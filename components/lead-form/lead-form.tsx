@@ -113,6 +113,8 @@ const parseIdr = (v: string | undefined) =>
 type LeadFormProps = {
   staff: StaffRef[];
   stages: EnumOption[];
+  /** Token upload ảnh bill (trang chưa đăng nhập) — page cấp, hạn 24h. */
+  uploadToken: string;
 };
 
 // Form nhúng trong khung SMAX hẹp → control/nhãn/khoảng cách gọn hơn phần còn lại của app.
@@ -131,7 +133,7 @@ export function LeadForm(props: LeadFormProps) {
   );
 }
 
-function LeadFormInner({ staff, stages }: LeadFormProps) {
+function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
   const groups = useServiceGroups();
   const t = useTranslations("leadForm");
   const ta = useTranslations("appointments");
@@ -438,7 +440,7 @@ function LeadFormInner({ staff, stages }: LeadFormProps) {
             />
           </Form.Item>
           <Form.Item name="payment_confirm_url" label={t("paymentConfirm")}>
-            <ImageUpload paste label={t("uploadImage")} className="aspect-auto h-20 w-full" />
+            <ImageUpload paste uploadToken={uploadToken} label={t("uploadImage")} className="aspect-auto h-20 w-full" />
           </Form.Item>
         </div>
         <Form.Item

@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { LeadForm } from "@/components/lead-form/lead-form";
 import { ServiceGroupsProvider } from "@/components/common/service-groups";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createUploadToken } from "@/lib/upload-token";
 import { CUSTOMER_OPTIONS } from "@/lib/customer-options";
 import { TELESALES_DEPARTMENTS } from "@/types/user";
 
@@ -40,6 +41,7 @@ export default async function LeadFormPage() {
             <LeadForm
               staff={staff ?? []}
               stages={CUSTOMER_OPTIONS.filter((o) => o.kind === "stage")}
+              uploadToken={createUploadToken(process.env.SUPABASE_SECRET_KEY!)}
             />
           </ServiceGroupsProvider>
         </Suspense>
