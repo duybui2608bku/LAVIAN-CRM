@@ -56,6 +56,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-11-30 — Gửi sự kiện Lead / Schedule lên Meta Conversions API (openspec `meta-capi-lead-schedule`)
+- **Thay đổi:** `lib/meta-capi.ts` gửi event vào dataset Meta "LAVIAN CRM Offline - GOMI 01" (`1542829802240028`, tạo qua Meta Ads MCP cho TK QC GOMI 01, BM Agency). Form SMAX: tạo khách có SĐT → `Lead`; cập nhật khách trước chưa có SĐT nay có → `Lead`; tạo lịch hẹn kèm → `Schedule`. `/appointments` `createAppointment` → `Schedule`. `user_data`: SHA-256 SĐT dạng `62…` + SHA-256 id khách (`external_id`); `event_id` `lead-<customerId>` / `schedule-<appointmentId>`; `action_source: chat`. Chạy nền `after()`, lỗi chỉ log, thiếu env thì bỏ qua. Không phân biệt kênh IG / WA (IG đang gắn dataset của BM chết → không gửi theo IGSID).
+- **File ảnh hưởng:** `lib/meta-capi.ts` (+test), `app/lead-form/actions.ts` (thêm `phone` vào `LEAD_FIELDS`), `app/(app)/appointments/actions.ts`, `.env.example`, `openspec/changes/meta-capi-lead-schedule/`.
+- **Còn dở / ghi chú:** Env `META_DATASET_ID` + `META_CAPI_TOKEN` mới có ở `.env.local` — **phải thêm trên môi trường deploy**. tsc + eslint + 129 test sạch; gửi thử Lead + Schedule (test_event_code, SĐT giả) → Meta `events_received: 2`. Chưa chạy qua form thật trên trình duyệt; chưa commit. Muốn Meta gán về camp: chọn dataset này ở phần Theo dõi của quảng cáo.
+
 ### 2026-11-30 — Thẻ liệu trình: UI phẳng (bỏ khung lồng khung)
 - **Thay đổi:** `CardPanel` (drawer lịch hẹn) bỏ khung ngoài; các mục Thanh toán / Lộ trình tour / Lịch sử cách nhau bằng đường kẻ (`CardBody` bọc `flex gap-4`, mỗi mục `border-t pt-4`). Dòng DV + danh sách thanh toán không khung (chỉ `divide-y`). Tiền thẻ = `MoneyStats` 1 dải 3 cột (Giá trị · Đã thu · Công nợ) dùng chung drawer thẻ + panel. Form thu tiền: 1 hàng số tiền + cách thu, nút nhanh "Thu đủ {Công nợ}"; ghi chú / ảnh / nút Thu tiền chỉ hiện khi đã nhập số tiền.
 - **File ảnh hưởng:** `components/cards/card-drawer.tsx`, `messages/{vi,en}.json` (`cards.collectAll`).

@@ -14,6 +14,7 @@ import { instagramUsername, isFollowUpStage, isStage, leadSource, needsAppointme
 import { serviceCategoriesSchema } from "@/lib/appointments";
 import { phoneOwner } from "@/lib/customers";
 import { formatPhone, isValidPhone } from "@/lib/phone";
+import { sendMetaEvent } from "@/lib/meta-capi";
 import type { CustomerNote } from "@/types/customer";
 
 const schema = z.object({
@@ -92,11 +93,12 @@ export type LeadCustomer = {
 };
 
 const LEAD_FIELDS =
-  "id, smax_customer_id, source, stage, staff_id, deposit_amount, payment_confirm_url, region_code, address_detail, follow_up_at, service_categories, staff:profiles!staff_id(user_name, avatar_url)";
+  "id, smax_customer_id, phone, source, stage, staff_id, deposit_amount, payment_confirm_url, region_code, address_detail, follow_up_at, service_categories, staff:profiles!staff_id(user_name, avatar_url)";
 
 type LeadRow = {
   id: string;
   smax_customer_id: string | null;
+  phone: string | null;
   source: string | null;
   stage: string | null;
   staff_id: string | null;
@@ -210,7 +212,7 @@ export async function submitLead(
         service_categories: d.service_categories,
         staff_id: d.staff_id,
         created_by: d.staff_id, // lead-form không có user đăng nhập → người tạo = Telesales đã chọn
-      });
+      }).select("id").single();
     const stage = d.stage;
     // Trường theo kênh SMAX (hội thoại đang mở).
     const channel = {
@@ -269,13 +271,16 @@ export async function submitLead(
       if (error) throw error;
 
       if (appointment) {
-        const { error: apptError } = await insertAppointment(created.id);
+        const { data: appt, error: apptError } = await insertAppointment(created.id);
         if (apptError) {
           // Không để khách Booking mà không có lịch: gỡ khách vừa tạo rồi báo lỗi.
           await supabase.from("customers").delete().eq("id", created.id);
           throw apptError;
         }
+        after(() => sendMetaEvent("Schedule", appt.id, created.id, d.phone));
       }
+      // Meta (chạy nền, sau khi chắc khách đã lưu): có SĐT → khách tiềm năng.
+      after(() => sendMetaEvent("Lead", created.id, created.id, d.phone));
       // Khách mới có tin SMAX → tự tóm tắt AI sau khi đã trả kết quả cho form (không bắt Telesales chờ).
       if ("smax_messages" in snap && snap.smax_messages.length && process.env.ANTHROPIC_API_KEY) {
         after(() => autoSummarize(created.id, snap.smax_messages, d.staff_id));
@@ -283,9 +288,11 @@ export async function submitLead(
     } else {
       const row = current!;
       // Tạo lịch TRƯỚC khi đổi stage: lịch lỗi thì khách giữ nguyên, không thành Booking mà thiếu lịch.
+      const phone = d.phone || row.phone;
       if (appointment) {
-        const { error: apptError } = await insertAppointment(row.id);
+        const { data: appt, error: apptError } = await insertAppointment(row.id);
         if (apptError) throw apptError;
+        after(() => sendMetaEvent("Schedule", appt.id, row.id, phone));
       }
 
       const { error } = await supabase
@@ -298,6 +305,8 @@ export async function submitLead(
       if (error) throw error;
       // Nối ghi chú nguyên tử (không ghi đè mảng đọc lúc đầu → không mất ghi chú NV vừa thêm ở CRM).
       if (notes.length) await appendNotes(supabase, { table: "customers", column: "notes" }, row.id, notes);
+      // Khách (IG) trước chưa có SĐT, nay có → mới thành khách tiềm năng với Meta.
+      if (d.phone && !row.phone) after(() => sendMetaEvent("Lead", row.id, row.id, d.phone));
     }
     if (appointment) revalidatePath("/appointments");
     if (followUp) revalidatePath("/customers/potential");
