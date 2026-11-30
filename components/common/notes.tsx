@@ -64,10 +64,12 @@ export function NoteTimeline({ notes, staff, canDelete, onDelete }: {
 }
 
 /** Ô soạn ghi chú: chip tiêu đề gợi ý (hoặc tự gõ, bỏ trống được) + nội dung, Ctrl/⌘ + Enter lưu. */
-export function NoteComposer({ onAdd, suggestions }: {
+export function NoteComposer({ onAdd, suggestions, autoFocus = true }: {
   onAdd: (input: { title: string; text: string }) => Promise<{ error?: string }>;
   /** Tiêu đề gợi ý, ngăn cách "|" — mặc định `notes.suggestions`. */
   suggestions?: string;
+  /** false khi nằm sẵn trong form khác (không giành focus lúc mở). */
+  autoFocus?: boolean;
 }) {
   const t = useTranslations("notes");
   const id = useId();
@@ -102,7 +104,7 @@ export function NoteComposer({ onAdd, suggestions }: {
       <label htmlFor={`${id}-text`} className="text-sm font-medium">
         {t("textLabel")} <span className="text-destructive" aria-hidden>*</span>
       </label>
-      <Input.TextArea id={`${id}-text`} value={text} autoFocus maxLength={10000} autoSize={{ minRows: 4, maxRows: 10 }}
+      <Input.TextArea id={`${id}-text`} value={text} autoFocus={autoFocus} maxLength={10000} autoSize={{ minRows: 4, maxRows: 10 }}
         placeholder={t("textPlaceholder")} aria-required onChange={(e) => setText(e.target.value)}
         onPressEnter={(e) => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); save(); } }} />
     </div>
@@ -113,29 +115,40 @@ export function NoteComposer({ onAdd, suggestions }: {
   </div>;
 }
 
-/** Drawer ghi chú dùng chung: ô soạn (khi có `onAdd`) ở trên, timeline bên dưới. */
-export function NotesDrawer({ open, title, notes, staff, onAdd, canDelete, onDelete, onClose }: {
-  open: boolean;
-  title: React.ReactNode;
+type NotesPanelProps = {
   notes: NoteEntry[];
   staff: StaffRef[];
   /** Không truyền = chỉ xem. */
   onAdd?: (input: { title: string; text: string }) => Promise<{ error?: string }>;
   canDelete?: (n: NoteEntry) => boolean;
   onDelete?: (n: NoteEntry) => Promise<{ error?: string }>;
-  onClose: () => void;
-}) {
+  autoFocus?: boolean;
+};
+
+/** Khối ghi chú: ô soạn (khi có `onAdd`) ở trên, timeline bên dưới — đặt thẳng trong drawer/form hoặc bọc NotesDrawer. */
+export function NotesPanel({ notes, staff, onAdd, canDelete, onDelete, autoFocus }: NotesPanelProps) {
   const t = useTranslations("notes");
   const remove = onDelete && (async (n: NoteEntry) => {
     const res = await onDelete(n);
     if (res.error) toast.error(res.error);
     else toast.success(t("deleted"));
   });
-  return <Drawer open={open} onClose={onClose} size={520} destroyOnHidden title={title}>
-    {onAdd && <NoteComposer onAdd={onAdd} />}
-    <Section title={<>{t("history")} <span className="font-normal text-muted-foreground">({notes.length})</span></>} className="mt-5">
+  return <>
+    {onAdd && <NoteComposer onAdd={onAdd} autoFocus={autoFocus} />}
+    <Section title={<>{t("history")} <span className="font-normal text-muted-foreground">({notes.length})</span></>} className={onAdd ? "mt-5" : undefined}>
       <NoteTimeline notes={notes} staff={staff} canDelete={canDelete} onDelete={remove} />
     </Section>
+  </>;
+}
+
+/** Drawer ghi chú dùng chung (bấm ô Ghi chú trên bảng). */
+export function NotesDrawer({ open, title, onClose, ...panel }: Omit<NotesPanelProps, "autoFocus"> & {
+  open: boolean;
+  title: React.ReactNode;
+  onClose: () => void;
+}) {
+  return <Drawer open={open} onClose={onClose} size={520} destroyOnHidden title={title}>
+    <NotesPanel {...panel} />
   </Drawer>;
 }
 

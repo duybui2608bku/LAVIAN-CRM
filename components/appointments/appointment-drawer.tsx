@@ -1,17 +1,18 @@
 "use client";
 
 import { useTransition } from "react";
-import { Button, ConfigProvider, Empty, Form, Select } from "antd";
-import { NotebookPen, PanelRightOpen, ShoppingCart } from "lucide-react";
+import { Button, ConfigProvider, Form, Select } from "antd";
+import { PanelRightOpen, ShoppingCart } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { patchAppointment } from "@/app/(app)/appointments/actions";
+import { addAppointmentNote, deleteAppointmentNote, patchAppointment } from "@/app/(app)/appointments/actions";
 import { AppointmentDate } from "@/components/appointments/appointment-date";
 import { type AppointmentStaff } from "@/components/appointments/appointments-manager";
 import { CardPanel, type CardMe } from "@/components/cards/card-drawer";
 import { confirmStatus, isArrived } from "@/lib/kpi";
 import { formatRupiah } from "@/lib/currency";
 import { StatusTag } from "@/components/common/cells";
-import { NoteItem } from "@/components/common/notes";
+import { NotesPanel } from "@/components/common/notes";
+import { useCurrentUserId } from "@/components/common/permissions";
 import { FormDrawer } from "@/components/common/form-drawer";
 import { Section } from "@/components/common/section";
 import { staffName, staffOptions } from "@/components/common/user-avatar";
@@ -47,7 +48,6 @@ type Props = {
   /** Bán thẻ cho lịch này; không truyền = không có quyền bán. */
   onSellCard?: () => void;
   onViewInfo: (customer: AppointmentCustomer) => void;
-  onOpenNotes: () => void;
   onClose: () => void;
 };
 
@@ -58,10 +58,10 @@ export function AppointmentDrawer({ appointment, ...props }: Omit<Props, "appoin
 }
 
 function AppointmentDrawerBody({
-  appointment: a, customer, staff, canEdit, visitChoices, card, cardTours, services, deposit, cardMe, onSellCard, onViewInfo, onOpenNotes, onClose,
+  appointment: a, customer, staff, canEdit, visitChoices, card, cardTours, services, deposit, cardMe, onSellCard, onViewInfo, onClose,
 }: Props) {
   const t = useTranslations("appointments");
-  const tn = useTranslations("notes");
+  const me = useCurrentUserId();
   const [form] = Form.useForm<Values>();
   const [pending, start] = useTransition();
   const submit = (values: Values) => {
@@ -144,16 +144,14 @@ function AppointmentDrawerBody({
               title={isArrived(a.visit_status) ? undefined : t("sellCardNeedsArrival")} onClick={onSellCard}>{t("sellCard")}</Button> : null}
           </div>}
       </ConfigProvider></Section>
-
-      {/* Ghi chú Sales: xem nhanh 2 ghi chú mới nhất, thêm / xem hết ở drawer Ghi chú Sales. */}
-      <Section title={t("sectionNote")}>
-        {a.sales_notes.length ? <div className="space-y-3">
-          {a.sales_notes.slice(-2).reverse().map((n) => <NoteItem key={n.id} note={n} staff={staff} clamp />)}
-        </div> : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={tn("empty")} />}
-        <Button block icon={<NotebookPen className="size-4" />} disabled={false} onClick={onOpenNotes}>
-          {tn("viewAll", { count: a.sales_notes.length })}
-        </Button>
-      </Section>
     </Form>
+
+    {/* Ghi chú Sales: soạn + timeline ngay trong drawer (ngoài Form → không bị khoá khi đang lưu lịch). */}
+    <Section title={t("sectionNote")}>
+      <NotesPanel notes={a.sales_notes} staff={staff} autoFocus={false}
+        onAdd={canEdit ? (input) => addAppointmentNote(a.id, "sales_notes", input) : undefined}
+        canDelete={(n) => canEdit && !!n.id && n.by_id === me}
+        onDelete={(n) => n.id ? deleteAppointmentNote(a.id, "sales_notes", n.id) : Promise.resolve({})} />
+    </Section>
   </FormDrawer>;
 }

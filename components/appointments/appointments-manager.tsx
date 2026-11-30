@@ -327,7 +327,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
       card={editingCard} cardTours={editingCard ? toursOfCard(editingCard, cardTours) : []} services={services}
       deposit={editing ? depositLeft(editing.customer_id) : 0} cardMe={cardMe}
       onSellCard={cardMe.canEdit && editing ? () => setSellFor(editing) : undefined}
-      onViewInfo={setInfoFor} onOpenNotes={() => editingId && setNotesOpen({ id: editingId, field: "sales_notes" })} onClose={() => setEditingId(null)} />
+      onViewInfo={setInfoFor} onClose={() => setEditingId(null)} />
     <AppointmentNotesDrawer appointment={notesFor} field={notesOpen?.field ?? "notes"} staff={staff} canEdit={canEdit}
       customerName={notesFor ? customerMap.get(notesFor.customer_id)?.full_name ?? "" : ""} onClose={() => setNotesOpen(null)} />
     <CustomerNotesDrawer customer={teleNotesFor} staff={staff} onClose={() => setTeleNotesFor(null)} />
