@@ -57,11 +57,11 @@ export function DueText({ due }: { due: number }) {
     : <span className="font-medium text-destructive tabular-nums" title={t("refundOwed")}>− {formatRupiah(-due)}</span>;
 }
 
-/** Giá trị · Đã thu · Công nợ — xếp dọc, nhãn trái – số phải, nền nhạt (không khung); dùng chung drawer thẻ + CardPanel. */
-function MoneyStats({ card, className }: { card: TreatmentCard; className?: string }) {
+/** Giá trị · Đã thu · Công nợ — dòng tổng cuối bảng dịch vụ (`CardServices`): nhãn trái, số phải, thẳng cột giá. */
+function MoneyStats({ card }: { card: TreatmentCard }) {
   const t = useTranslations("cards");
   const m = cardMoney(card);
-  return <dl className={`grid grid-cols-[1fr_auto] gap-y-2 rounded-lg bg-muted/50 px-4 py-3 text-sm tabular-nums ${className ?? ""}`}>
+  return <dl className="grid grid-cols-[1fr_auto] gap-y-2 border-t border-border pt-3 text-sm tabular-nums">
     <dt className="text-muted-foreground">{t("value")}</dt><dd className="text-right font-medium">{formatRupiah(m.value)}</dd>
     <dt className="text-muted-foreground">{t("collected")}</dt><dd className="text-right font-medium text-success">{formatRupiah(m.collected)}</dd>
     <dt className="font-medium">{m.due < 0 ? t("refundOwed") : t("due")}</dt><dd className="text-right"><DueText due={m.due} /></dd>
@@ -104,7 +104,6 @@ export function CardDrawer({ card, tours, services, staff, me, onOpenCustomer, o
       </div>
     </div>}>
     <CardPrint card={card} services={services} consultant={consultantOf(card, staff)} used={usageOf(tours)} />
-    <MoneyStats card={card} className="mb-4" />
     {card.note ? <p className="mb-4 whitespace-pre-line text-sm text-muted-foreground">{card.note}</p> : null}
 
     <Section title={t("services")} className="mb-4"
@@ -139,7 +138,6 @@ export function CardPanel({ card, tours, services, staff, me, beside }: CardProp
     </div>
     {/* Dòng dịch vụ sửa được tại chỗ (số buổi, xoá DV, kết quả laser) như drawer thẻ. */}
     <CardServices card={card} tours={tours} services={services} editable={canEdit} />
-    <MoneyStats card={card} />
     <CardPrint card={card} services={services} consultant={consultantOf(card, staff)} used={usageOf(tours)} />
     {card.note ? <p className="whitespace-pre-line text-sm text-muted-foreground">{card.note}</p> : null}
     <CardBody card={card} tours={tours} services={services} staff={staff} me={me} className="mt-1" />
@@ -176,7 +174,7 @@ function CardActions({ card, tours, me, onCancelled }: Pick<CardProps, "card" | 
   </>;
 }
 
-/** Dòng dịch vụ: tên, nhóm · giá, "Đã dùng x/y" (sửa tại chỗ khi `editable`), dòng đã hoàn, xoá DV, kết quả laser. */
+/** Bảng dịch vụ: tên, nhóm · giá, "Đã dùng x/y" (sửa tại chỗ khi `editable`), dòng đã hoàn, xoá DV, kết quả laser + dòng tổng tiền thẻ. */
 function CardServices({ card, tours, services, editable, className }: Pick<CardProps, "card" | "tours" | "services"> & {
   editable: boolean; className?: string;
 }) {
@@ -193,7 +191,8 @@ function CardServices({ card, tours, services, editable, className }: Pick<CardP
 
   // Cột thẳng hàng giữa các dòng (subgrid): dịch vụ (nhóm · buổi ở dòng dưới) · xoá · giá (mép phải, thẳng cột tiền thẻ).
   // Mỗi dòng luôn đủ 3 ô để không lệch cột. Nút xoá chỉ hiện khi hover dòng / focus (máy cảm ứng: luôn hiện).
-  return <ul className={`grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-3 divide-y divide-border ${className ?? ""}`}>
+  // 1 bảng: dòng DV + dòng tổng (Giá trị · Đã thu · Công nợ) cùng mép trái / phải.
+  return <div className={className}><ul className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-3 divide-y divide-border">
     {card.items.map((item) => {
       const s = serviceOf(item.service_id);
       const n = used(item.id);
@@ -219,7 +218,9 @@ function CardServices({ card, tours, services, editable, className }: Pick<CardP
         <div className={`text-right text-sm tabular-nums ${item.refunded_at ? "line-through opacity-60" : ""}`}>{formatRupiah(item.price)}</div>
       </li>;
     })}
-  </ul>;
+    </ul>
+    <MoneyStats card={card} />
+  </div>;
 }
 
 /** Thanh toán (form thu tiền — ẩn khi đã thu đủ, Công nợ ≤ 0) + Lộ trình tour (tạo tour, mở drawer tour) + Lịch sử — chung cho drawer thẻ và CardPanel. */
