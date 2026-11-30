@@ -179,21 +179,23 @@ function CardServices({ card, tours, services, editable, className }: Pick<CardP
   const laserPending = (item: CardItem) => !item.refunded_at && !browNew && used(item.id) > 0
     && serviceOf(item.service_id)?.group_id === "laser" && card.items.some((i) => !i.refunded_at && serviceOf(i.service_id)?.group_id === "alis");
 
-  return <ul className={`flex flex-col divide-y divide-border ${className ?? ""}`}>
+  // 3 cột thẳng hàng giữa các dòng (subgrid): dịch vụ · giá · buổi / xoá.
+  return <ul className={`grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-4 divide-y divide-border ${className ?? ""}`}>
     {card.items.map((item) => {
       const s = serviceOf(item.service_id);
       const n = used(item.id);
-      return <li key={item.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
+      return <li key={item.id} className="col-span-full grid grid-cols-subgrid items-center px-4 py-2.5">
         <div className="min-w-0">
           <div className={item.refunded_at ? "truncate text-sm line-through opacity-60" : "truncate text-sm font-medium"}>{s?.name ?? "—"}</div>
-          <div className="text-xs text-muted-foreground tabular-nums">{s ? `${groups.name(s.group_id)} · ` : ""}{formatRupiah(item.price)}</div>
+          {s ? <div className="truncate text-xs text-muted-foreground">{groups.name(s.group_id)}</div> : null}
           {editable && laserPending(item) ? <LaserResult item={item} used={n} /> : null}
           {item.refunded_at ? <div className="mt-1 text-xs text-destructive">
             {t("refundedLine", { amount: formatRupiah(item.refund_amount ?? 0), date: dayjs(item.refunded_at).format("DD/MM/YYYY") })}
             {item.refund_note ? ` · ${item.refund_note}` : ""}
           </div> : null}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className={`text-right text-sm tabular-nums ${item.refunded_at ? "line-through opacity-60" : ""}`}>{formatRupiah(item.price)}</div>
+        <div className="flex items-center justify-end gap-1">
           {/* Mực / phí Master: không tạo tour → không có buổi. */}
           {isTourable(item) ? <SessionsCell item={item} used={n} editable={editable && !item.refunded_at} /> : null}
           {editable && !item.refunded_at ? <DeleteItemButton item={item} name={s?.name ?? ""} used={n}

@@ -57,7 +57,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 ## Nhật ký session
 
 ### 2026-11-30 — Drawer lịch hẹn: thẻ liệu trình luôn hiện toàn bộ, tiền thẻ xếp dọc
-- **Thay đổi:** Theo yêu cầu sếp, `CardPanel` (thẻ trong drawer lịch hẹn) bỏ nút "Chi tiết thẻ / Thu gọn" và hiệu ứng sổ xuống → luôn hiện dịch vụ (sửa tại chỗ), tiền thẻ, thanh toán, lộ trình tour, lịch sử, Hoàn / Huỷ / In; nút "Thêm dịch vụ" luôn ở header khi có quyền. Khối Giá trị thẻ / Đã thu / Công nợ đổi từ 3 cột ngang sang xếp dọc (nhãn trái – số phải, giống drawer thẻ). Xoá khoá i18n `cards.details`, `cards.collapse`.
+- **Thay đổi:** Theo yêu cầu sếp, `CardPanel` (thẻ trong drawer lịch hẹn) bỏ nút "Chi tiết thẻ / Thu gọn" và hiệu ứng sổ xuống → luôn hiện dịch vụ (sửa tại chỗ), tiền thẻ, thanh toán, lộ trình tour, lịch sử, Hoàn / Huỷ / In; nút "Thêm dịch vụ" luôn ở header khi có quyền. Khối Giá trị thẻ / Đã thu / Công nợ đổi từ 3 cột ngang sang xếp dọc (nhãn trái – số phải, giống drawer thẻ). Xoá khoá i18n `cards.details`, `cards.collapse`. Dòng dịch vụ (`CardServices`, dùng chung drawer thẻ) tách giá ra cột riêng: 3 cột subgrid thẳng hàng giữa các dòng — tên + nhóm · giá (căn phải) · buổi / xoá.
 - **File ảnh hưởng:** `components/cards/card-drawer.tsx`, `messages/{vi,en}.json`.
 - **Còn dở / ghi chú:** eslint sạch, tsc chỉ báo lỗi cũ trong `.next/types` (route đã xoá). Chưa xem trên trình duyệt. Chưa commit (đang ở nhánh `claude/db-sync-notes-fetchall`). `CardPrint` giờ luôn dựng trong panel — an toàn vì drawer thẻ và drawer lịch hẹn không mở cùng lúc.
 
