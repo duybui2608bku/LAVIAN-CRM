@@ -10,9 +10,10 @@ import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 /** Upload qua /api/upload (proxy cfig.ibytecdn.org phía server), trả public URL. */
-export async function uploadImage(file: File): Promise<string> {
+export async function uploadImage(file: File, token?: string): Promise<string> {
   const form = new FormData();
   form.append("file", file);
+  if (token) form.append("token", token); // lead-form (chưa đăng nhập): token do trang cấp
   form.append("server", "server_1"); // ponytail: server CDN cố định, thêm chọn lựa khi upstream có nhiều server
   const res = await fetch("/api/upload", { method: "POST", body: form });
   const data = (await res.json().catch(() => ({}))) as {
@@ -42,6 +43,8 @@ export interface ImageUploadProps {
    * double-click = mở hộp chọn file. Mặc định (false): click 1 lần mở hộp chọn file.
    */
   paste?: boolean;
+  /** Token upload cho trang chưa đăng nhập (lead-form) — xem lib/upload-token.ts. */
+  uploadToken?: string;
 }
 
 /** Ô vuông upload 1 ảnh: chọn file, hoặc dán từ clipboard khi bật `paste`. */
@@ -53,6 +56,7 @@ export function ImageUpload({
   className,
   label = "Tải ảnh lên",
   paste = false,
+  uploadToken,
 }: ImageUploadProps) {
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -69,7 +73,7 @@ export function ImageUpload({
     }
     setBusy(true);
     try {
-      onChange?.(await uploadImage(file));
+      onChange?.(await uploadImage(file, uploadToken));
     } catch (err) {
       toast.error(normalizeError(err).message);
     } finally {

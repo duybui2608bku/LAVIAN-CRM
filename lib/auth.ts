@@ -48,9 +48,9 @@ export async function requireAnyPermission(...keys: Permission[]): Promise<Curre
   return profile;
 }
 
-/** Chặn thao tác nếu người gọi không phải admin. Dùng đầu mỗi Server Action admin. */
+/** Chặn thao tác nếu người gọi không phải admin đang hoạt động. Dùng đầu mỗi Server Action admin. */
 export async function requireAdmin(): Promise<CurrentProfile> {
   const profile = await getCurrentProfile();
-  if (!profile || profile.role !== "admin") throw forbidden();
+  if (profile?.status !== "active" || profile.role !== "admin") throw forbidden();
   return profile;
 }

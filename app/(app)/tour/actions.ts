@@ -34,6 +34,8 @@ async function run(action: (t: Awaited<ReturnType<typeof getTranslations<"tour">
     const code = error && typeof error === "object" && "code" in error ? error.code : null;
     const message = normalizeError(error).message;
     // card_cancelled = trigger tours_card_guard (nhận / gán Master cho tour của thẻ đã huỷ / hoàn).
+    // tour_master_locked = trigger tours_staff_guard (đổi Master / sửa tour người khác) — cũng 42501 nên xét trước.
+    if (message.includes("tour_master_locked")) return { error: t("forbidden") };
     return { error: code === "42501" ? t("locked") : message.includes("card_cancelled") ? t("cardClosed") : message };
   }
 }

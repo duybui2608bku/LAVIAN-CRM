@@ -1,15 +1,23 @@
 import { NextResponse } from "next/server";
 
+import { getCurrentProfile } from "@/lib/auth";
 import { normalizeError } from "@/lib/errors";
+import { sniffImageType } from "@/lib/image-type";
 import { uploadToCdn } from "@/lib/upload";
+import { verifyUploadToken } from "@/lib/upload-token";
 
-// Proxy upload ảnh sang CDN (lib/upload.ts).
-// CÔNG KHAI: proxy.ts không chạy cho /api, và lead form (khách chưa đăng nhập) cũng tải ảnh qua đây
-// → chặn ở server: chỉ ảnh, ≤ 10MB (khớp client), tên server CDN dạng server_N.
+// Proxy upload ảnh sang CDN (lib/upload.ts). proxy.ts không chạy cho /api → tự kiểm ở đây:
+// - Người gọi: user đang hoạt động, HOẶC token lead-form (khách chưa đăng nhập, trang /lead-form cấp, hạn 24h).
+// - File: nhận dạng bằng magic bytes (không tin `file.type`), ≤ 10MB (khớp client); server CDN dạng server_N.
 // ponytail: chưa giới hạn tần suất — thêm rate limit nếu bị spam upload.
 const MAX_BYTES = 10 * 1024 * 1024;
 
 const meta = () => ({ timestamp: new Date().toISOString() });
+
+async function allowed(token: FormDataEntryValue | null) {
+  if (typeof token === "string" && token && verifyUploadToken(token, process.env.SUPABASE_SECRET_KEY!)) return true;
+  return (await getCurrentProfile())?.status === "active";
+}
 
 export async function POST(request: Request) {
   const fail = (message: string, status: number) =>
@@ -19,13 +27,17 @@ export async function POST(request: Request) {
     );
 
   const form = await request.formData();
+  if (!(await allowed(form.get("token")))) return fail("Phiên đã hết hạn — tải lại trang rồi thử lại.", 401);
   const file = form.get("file");
-  if (!(file instanceof File) || !file.type.startsWith("image/")) return fail("Vui lòng chọn tệp ảnh.", 400);
+  if (!(file instanceof File)) return fail("Vui lòng chọn tệp ảnh.", 400);
   if (file.size > MAX_BYTES) return fail("Ảnh tối đa 10MB.", 413);
+  const type = sniffImageType(new Uint8Array(await file.slice(0, 16).arrayBuffer()));
+  if (!type) return fail("Vui lòng chọn tệp ảnh.", 400);
   const server = form.get("server");
 
   try {
-    const url = await uploadToCdn(file, file.name, typeof server === "string" && /^server_\d+$/.test(server) ? server : undefined);
+    const blob = new Blob([file], { type }); // gửi đúng MIME thật, không theo khai báo của client
+    const url = await uploadToCdn(blob, file.name, typeof server === "string" && /^server_\d+$/.test(server) ? server : undefined);
     return NextResponse.json({ success: true, data: { url }, meta: meta() });
   } catch (e) {
     return fail(normalizeError(e).message, 502);
