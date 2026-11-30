@@ -12,3 +12,8 @@ export async function fetchAll<T>(
     if (!data || data.length < PAGE) return out;
   }
 }
+
+/** Như fetchAll nhưng trả `{ data, error: null }` — thay thẳng 1 query đang đọc `.data` / kiểm `.error` (lỗi thì ném). */
+export async function fetchAllResult<T>(page: Parameters<typeof fetchAll<T>>[0]): Promise<{ data: T[]; error: null }> {
+  return { data: await fetchAll<T>(page), error: null };
+}

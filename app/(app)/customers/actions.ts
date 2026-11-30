@@ -20,6 +20,7 @@ import { phoneOwner } from "@/lib/customers";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile, requireAnyPermission, requirePermission } from "@/lib/auth";
 import { normalizeError } from "@/lib/errors";
+import { appendNotes } from "@/lib/notes";
 import { fetchFbAds } from "@/lib/marketing";
 import { rangeError } from "@/lib/reports";
 import type { Appointment, AppointmentLog } from "@/types/appointment";
@@ -215,7 +216,7 @@ export async function patchCustomer(
   }
 }
 
-/** Thêm 1 ghi chú (tiêu đề không bắt buộc): đọc notes hiện tại từ DB rồi append (server stamp id + at + by). */
+/** Thêm 1 ghi chú (tiêu đề không bắt buộc): nối nguyên tử qua RPC (server stamp id + at + by). */
 export async function addCustomerNote(
   id: string,
   input: { title: string; text: string },
@@ -226,21 +227,9 @@ export async function addCustomerNote(
     if (!trimmed) return {};
     const title = input.title.trim().slice(0, 120) || null;
     const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("customers")
-      .select("notes")
-      .eq("id", id)
-      .single();
-    if (error) throw error;
-    const notes = [
-      ...((data?.notes as CustomerNote[]) ?? []),
-      { id: crypto.randomUUID(), title, ...(await stampNote(trimmed)) },
-    ];
-    const { error: upErr } = await supabase
-      .from("customers")
-      .update({ notes })
-      .eq("id", id);
-    if (upErr) throw upErr;
+    const note = { id: crypto.randomUUID(), title, ...(await stampNote(trimmed)) };
+    if (!(await appendNotes(supabase, { table: "customers", column: "notes" }, id, [note])))
+      throw new Error("Không tìm thấy khách.");
     revalidateCustomers();
     return {};
   } catch (e) {

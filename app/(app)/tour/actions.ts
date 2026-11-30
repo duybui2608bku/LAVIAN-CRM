@@ -7,7 +7,7 @@ import { requireAnyPermission, requirePermission } from "@/lib/auth";
 import { normalizeError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import type { Permission } from "@/lib/permissions";
-import { newNote, withoutNote } from "@/lib/notes";
+import { appendNotes, newNote, removeNote, withoutNote } from "@/lib/notes";
 import { tourKindDetail } from "@/lib/cards";
 import { cardIdOfTour, syncRoadmap } from "@/lib/roadmap-sync";
 import { plannedDateError, tourPatchSchema } from "@/lib/tours";
@@ -167,10 +167,11 @@ export async function confirmPlannedTour(id: string, date: string) {
  * Thêm / xoá 1 ghi chú trên timeline tour — cùng phạm vi như sửa tour: admin mọi tour;
  * người khác chỉ tour chưa xác nhận, KTV chỉ tour của mình. Xoá: chỉ người ghi hoặc admin.
  */
-async function changeTourNotes(id: string, change: (notes: TimelineNote[], profile: Awaited<ReturnType<typeof context>>["profile"]) => TimelineNote[] | null) {
+async function changeTourNotes(id: string, write: (ctx: Awaited<ReturnType<typeof context>>, notes: TimelineNote[]) => Promise<unknown>) {
   return run(async (t) => {
     z.uuid().parse(id);
-    const { profile, isAdmin, db } = await context("tour.edit");
+    const ctx = await context("tour.edit");
+    const { profile, isAdmin, db } = ctx;
     let read = db.from("tours").select("notes").eq("id", id).is("deleted_at", null);
     if (!isAdmin) {
       read = read.is("confirmed_at", null);
@@ -179,19 +180,21 @@ async function changeTourNotes(id: string, change: (notes: TimelineNote[], profi
     const { data, error } = await read.maybeSingle();
     if (error) throw error;
     if (!data) return t("forbidden");
-    const notes = change((data.notes as TimelineNote[]) ?? [], profile);
-    if (!notes) return;
-    const { error: upErr } = await db.from("tours").update({ notes }).eq("id", id);
-    if (upErr) throw upErr;
+    // Ghi nguyên tử qua RPC (không ghi đè cả mảng) → 2 người ghi cùng lúc không mất ghi chú.
+    await write(ctx, (data.notes as TimelineNote[]) ?? []);
   });
 }
 
+const TOUR_NOTES = { table: "tours", column: "notes" } as const;
+
 export async function addTourNote(id: string, input: NoteInput) {
-  return changeTourNotes(id, (notes, profile) => [...notes, newNote(input, profile)]);
+  return changeTourNotes(id, ({ db, profile }) => appendNotes(db, TOUR_NOTES, id, [newNote(input, profile)]));
 }
 
 export async function deleteTourNote(id: string, noteId: string) {
-  return changeTourNotes(id, (notes, profile) => withoutNote(notes, noteId, profile));
+  return changeTourNotes(id, async ({ db, profile }, notes) => {
+    if (withoutNote(notes, noteId, profile)) await removeNote(db, TOUR_NOTES, id, noteId);
+  });
 }
 
 /** Admin xác nhận (cần có KTV + dịch vụ chi tiết) hoặc bỏ xác nhận. */

@@ -3,6 +3,7 @@ import type { PipelineAppointment } from "@/components/customers/customer-pipeli
 import { PotentialManager } from "@/components/customers/potential-manager";
 import { CUSTOMER_OPTIONS, FOLLOW_UP_STAGES, instagramUsername } from "@/lib/customer-options";
 import { createClient } from "@/lib/supabase/server";
+import { fetchAllResult } from "@/lib/supabase/fetch-all";
 import type { Customer } from "@/types/customer";
 
 import { CUSTOMER_LIST_FIELDS } from "../customers-view";
@@ -14,12 +15,13 @@ export default async function PotentialCustomersPage() {
   const startOfToday = new Date(`${todayVN}T00:00:00+07:00`).toISOString();
 
   const [customersRes, staffRes, convertedRes, appointmentsRes] = await Promise.all([
-    supabase
+    // fetchAllResult: đọc đủ mọi trang (PostgREST trả tối đa 1000 dòng/lần), id làm khoá phụ để phân trang ổn định.
+    fetchAllResult((a, b) => supabase
       .from("customers")
       .select(`${CUSTOMER_LIST_FIELDS}, potential_status`)
       .in("stage", FOLLOW_UP_STAGES)
       .is("deleted_at", null)
-      .order("created_at", { ascending: false }),
+      .order("created_at", { ascending: false }).order("id").range(a, b)),
     supabase
       .from("profiles")
       .select("id, user_name, avatar_url, department, status")
@@ -30,7 +32,8 @@ export default async function PotentialCustomersPage() {
       .gte("converted_at", startOfToday)
       .is("deleted_at", null),
     // Cột Sales Status: Status lịch gần nhất của khách.
-    supabase.from("clinic_appointments").select("customer_id, created_at, scheduled_at, checked_in, visit_status, service_categories").is("deleted_at", null),
+    fetchAllResult((a, b) => supabase.from("clinic_appointments").select("customer_id, created_at, scheduled_at, checked_in, visit_status, service_categories")
+      .is("deleted_at", null).order("id").range(a, b)),
   ]);
 
   const customers = ((customersRes.data ?? []) as unknown as Customer[]).map((c) => ({

@@ -4,6 +4,7 @@ import type { StaffRef } from "@/components/common/user-avatar";
 import { getCurrentProfile } from "@/lib/auth";
 import { firstTourIds } from "@/lib/tours";
 import { createClient } from "@/lib/supabase/server";
+import { fetchAllResult } from "@/lib/supabase/fetch-all";
 import { TOUR_FIELDS, type Tour } from "@/types/tour";
 import type { AppointmentCustomer } from "@/types/appointment";
 import type { Service } from "@/types/service";
@@ -35,7 +36,9 @@ export default async function TourPage({ searchParams }: { searchParams: Promise
     db.from("services").select("*").order("sort_order"),
     // Không lọc bộ phận: người đã đổi bộ phận vẫn hiện tên trên tour cũ.
     db.from("profiles").select("id,user_name,avatar_url,status,department").order("user_name"),
-    isTechnician ? null : db.from("customers").select("id,full_name,phone,source").is("deleted_at", null).order("full_name"),
+    // fetchAllResult: đọc đủ mọi trang (PostgREST trả tối đa 1000 dòng/lần), id làm khoá phụ để phân trang ổn định.
+    isTechnician ? null : fetchAllResult((a, b) => db.from("customers").select("id,full_name,phone,source")
+      .is("deleted_at", null).order("full_name").order("id").range(a, b)),
   ]);
   for (const result of [tours, pending, services, staff, customers]) {
     if (result?.error) throw new Error(result.error.message);

@@ -6,7 +6,7 @@ import { requireAnyPermission, requirePermission } from "@/lib/auth";
 import { canSeeFinance, canSeePhotos, customerRole } from "@/lib/customer-360";
 import { detectPortrait, SUMMARY_FIELDS, summarizeAndSave } from "@/lib/chat-summary";
 import { normalizeError } from "@/lib/errors";
-import { newNote } from "@/lib/notes";
+import { appendNotes, newNote } from "@/lib/notes";
 import { latestMaster } from "@/lib/tours";
 import { fetchThreadMessages, type ChatMessage } from "@/lib/smax-messages";
 import { createClient } from "@/lib/supabase/server";
@@ -201,10 +201,8 @@ export async function addQuickNote(customerId: string, input: NoteInput): Promis
     z.uuid().parse(customerId);
     const note = newNote(input, profile);
     const db = await createClient();
-    const { data, error } = await db.from("customers").select("notes").eq("id", customerId).single();
-    if (error) throw error;
-    const { error: upErr } = await db.from("customers").update({ notes: [...(data.notes ?? []), note] }).eq("id", customerId);
-    if (upErr) throw upErr;
+    if (!(await appendNotes(db, { table: "customers", column: "notes" }, customerId, [note])))
+      throw new Error("Không tìm thấy khách.");
     revalidatePath("/customers");
     revalidatePath("/customers/bookings");
     revalidatePath("/customers/potential");

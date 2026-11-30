@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { fetchAllResult } from "@/lib/supabase/fetch-all";
 import { CustomersManager } from "@/components/customers/customers-manager";
 import type { PipelineAppointment } from "@/components/customers/customer-pipeline";
 import type { AppointmentStaff } from "@/components/appointments/appointments-manager";
@@ -23,16 +24,17 @@ export async function CustomersView({ stages, title }: { stages?: readonly strin
     .is("deleted_at", null);
   if (stages) customersQuery = customersQuery.in("stage", stages);
   const [customersRes, staffRes, appointmentsRes, remindersRes] = await Promise.all([
-    customersQuery.order("created_at", { ascending: false }),
+    // fetchAllResult: đọc đủ mọi trang (PostgREST trả tối đa 1000 dòng/lần), id làm khoá phụ để phân trang ổn định.
+    fetchAllResult((a, b) => customersQuery.order("created_at", { ascending: false }).order("id").range(a, b)),
     supabase
       .from("profiles")
       .select("id, user_name, avatar_url, department, status")
       .order("user_name", { ascending: true }),
     // Lịch hẹn cho pipeline + cột Lịch hẹn / Sales Status.
-    supabase
+    fetchAllResult((a, b) => supabase
       .from("clinic_appointments")
       .select("customer_id, created_at, scheduled_at, checked_in, visit_status, service_categories")
-      .is("deleted_at", null),
+      .is("deleted_at", null).order("id").range(a, b)),
     // Booking management: lịch nhắc hẹn cho cột Nhắc hẹn (trang /customers không dùng).
     stages && REMINDERS_ENABLED
       ? supabase.from("customer_reminders").select("id, customer_id, remind_at, note, done_at, created_by, created_at")

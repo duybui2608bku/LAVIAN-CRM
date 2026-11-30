@@ -17,7 +17,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fetchThreadMessages, type ChatMessage } from "@/lib/smax-messages";
 import { SUMMARY_FIELDS } from "@/lib/chat-summary";
 import type { ChatSummary } from "@/types/customer-360";
-import { newNote, initialNotes, withoutNote } from "@/lib/notes";
+import { appendNotes, newNote, initialNotes, removeNote, withoutNote } from "@/lib/notes";
 import type { AppointmentPatch } from "@/types/appointment";
 import type { NoteInput, TimelineNote } from "@/types/note";
 import type { Customer } from "@/types/customer";
@@ -190,7 +190,7 @@ export async function patchAppointment(id: string, input: AppointmentPatch): Pro
 const noteField = z.enum(["notes", "sales_notes"]);
 type NoteField = z.infer<typeof noteField>;
 
-/** Thêm 1 ghi chú vào timeline của lịch: đọc mảng hiện tại rồi append (server stamp id, thời gian, người ghi). */
+/** Thêm 1 ghi chú vào timeline của lịch — nối nguyên tử qua RPC (server stamp id, thời gian, người ghi). */
 export async function addAppointmentNote(id: string, field: NoteField, input: NoteInput): Promise<{ error?: string }> {
   try {
     const profile = await requirePermission("appointments.edit");
@@ -198,12 +198,10 @@ export async function addAppointmentNote(id: string, field: NoteField, input: No
     const column = noteField.parse(field);
     const note = newNote(input, profile);
     const db = await client();
-    const { data, error } = await db.from("clinic_appointments").select(column)
+    const { data, error } = await db.from("clinic_appointments").select("id")
       .eq("id", id).is("deleted_at", null).single();
     if (error) throw error;
-    const notes = ((data as Record<string, TimelineNote[]>)[column] ?? []);
-    const { error: upErr } = await db.from("clinic_appointments").update({ [column]: [...notes, note] }).eq("id", id);
-    if (upErr) throw upErr;
+    await appendNotes(db, { table: "clinic_appointments", column }, data.id, [note]);
     refresh();
     return {};
   } catch (error) {
@@ -223,8 +221,7 @@ export async function deleteAppointmentNote(id: string, field: NoteField, noteId
     if (error) throw error;
     const notes = withoutNote((data as Record<string, TimelineNote[]>)[column] ?? [], noteId, profile);
     if (!notes) return {};
-    const { error: upErr } = await db.from("clinic_appointments").update({ [column]: notes }).eq("id", id);
-    if (upErr) throw upErr;
+    await removeNote(db, { table: "clinic_appointments", column }, id, noteId);
     refresh();
     return {};
   } catch (error) {

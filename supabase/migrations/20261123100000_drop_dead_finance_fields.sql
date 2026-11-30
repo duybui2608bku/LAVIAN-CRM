@@ -1,3 +1,5 @@
+-- ⚠ KHÔNG CHẠY FILE NÀY (30/11/2026): đã thay bằng 20261130110000_db_sync_notes_append.sql — file này định nghĩa lại
+--   tours_card_guard bản cũ (mất kiểm thẻ huỷ / hoàn). Giữ lại để xem lịch sử.
 -- Mục đích: tài chính chỉ còn ở thẻ liệu trình → drop các cột tiền / ghi chú đời cũ không còn tác dụng.
 --   clinic_appointments: bill_amount, paid_amount (0 dòng có giá trị), note, sales_note (đã chuyển sang notes / sales_notes jsonb).
 --   tours: bill_amount (= giá dòng thẻ, app đọc qua embed treatment_card_items.price), payment_method,
