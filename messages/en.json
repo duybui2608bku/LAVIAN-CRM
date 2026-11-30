@@ -1037,7 +1037,6 @@
     "addPayment": "Take payment",
     "paymentPhotos": "Photos (bill / transfer)",
     "amount": "Amount (IDR)",
-    "amountHint": "Enter a negative amount to refund the customer",
     "noPayments": "No payments yet",
     "method": {
       "cash": "Cash",
@@ -1159,8 +1158,7 @@
     "approveRefund": "Approve refund",
     "rejectRefund": "Reject",
     "rejectRefundTitle": "Reject this card refund request?",
-    "refundRejected": "Refund request rejected",
-    "collectAll": "Collect full {amount}"
+    "refundRejected": "Refund request rejected"
   },
   "journey": {
     "title": "Treatment follow-ups",
