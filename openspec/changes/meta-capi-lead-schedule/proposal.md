@@ -7,7 +7,7 @@
 
 - **Lead (khách tiềm năng):** form SMAX tạo khách có SĐT → gửi event `Lead`. Cập nhật khách trước đó chưa có SĐT (IG) nay có SĐT → gửi `Lead`. Không phân biệt kênh IG / WA.
 - **Schedule (đặt lịch):** mỗi lần tạo lịch hẹn (form SMAX lúc tạo / cập nhật, nút tạo lịch ở `/appointments`) → gửi event `Schedule`.
-- Dữ liệu gửi: SĐT (SHA-256, dạng `62…`) + mã khách CRM (SHA-256, `external_id`); `event_id` = `lead-<customerId>` / `schedule-<appointmentId>` để Meta bỏ trùng; `action_source: chat`.
+- Dữ liệu gửi (SHA-256, trường nào có mới gửi): SĐT dạng `62…`, tên / họ, thành phố / tỉnh (từ `region_code`), nước `id`, mã khách CRM (`external_id`); `event_id` = `lead-<customerId>` / `schedule-<appointmentId>` để Meta bỏ trùng; `action_source: chat`.
 - Gửi nền sau khi trả kết quả (`after()`), lỗi Meta chỉ ghi log, không chặn lưu khách / lịch. Thiếu env `META_DATASET_ID` / `META_CAPI_TOKEN` → bỏ qua.
 
 ## Non-goals

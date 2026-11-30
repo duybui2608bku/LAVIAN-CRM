@@ -14,6 +14,7 @@ import { instagramUsername, isFollowUpStage, isStage, leadSource, needsAppointme
 import { serviceCategoriesSchema } from "@/lib/appointments";
 import { phoneOwner } from "@/lib/customers";
 import { formatPhone, isValidPhone } from "@/lib/phone";
+import { regionNames } from "@/lib/id-regions";
 import { sendMetaEvent } from "@/lib/meta-capi";
 import type { CustomerNote } from "@/types/customer";
 
@@ -233,6 +234,8 @@ export async function submitLead(
       ? { other_channel: { source, link: d.thread?.link ?? null, username: instagramUsername(smaxCustomer?.instagram?.username) } }
       : {};
     const snap = await snapshot;
+    // Thông tin khách gửi Meta để khớp (ngoài SĐT + id).
+    const meta = { full_name: d.full_name, ...regionNames(d.region_code) };
     const customer = {
       full_name: d.full_name,
       // Cập nhật mà để trống SĐT → giữ SĐT đang có (form không điền sẵn SĐT từ CRM).
@@ -277,10 +280,10 @@ export async function submitLead(
           await supabase.from("customers").delete().eq("id", created.id);
           throw apptError;
         }
-        after(() => sendMetaEvent("Schedule", appt.id, created.id, d.phone));
+        after(() => sendMetaEvent("Schedule", appt.id, { id: created.id, phone: d.phone, ...meta }));
       }
       // Meta (chạy nền, sau khi chắc khách đã lưu): có SĐT → khách tiềm năng.
-      after(() => sendMetaEvent("Lead", created.id, created.id, d.phone));
+      after(() => sendMetaEvent("Lead", created.id, { id: created.id, phone: d.phone, ...meta }));
       // Khách mới có tin SMAX → tự tóm tắt AI sau khi đã trả kết quả cho form (không bắt Telesales chờ).
       if ("smax_messages" in snap && snap.smax_messages.length && process.env.ANTHROPIC_API_KEY) {
         after(() => autoSummarize(created.id, snap.smax_messages, d.staff_id));
@@ -292,7 +295,7 @@ export async function submitLead(
       if (appointment) {
         const { data: appt, error: apptError } = await insertAppointment(row.id);
         if (apptError) throw apptError;
-        after(() => sendMetaEvent("Schedule", appt.id, row.id, phone));
+        after(() => sendMetaEvent("Schedule", appt.id, { id: row.id, phone, ...meta }));
       }
 
       const { error } = await supabase
@@ -306,7 +309,7 @@ export async function submitLead(
       // Nối ghi chú nguyên tử (không ghi đè mảng đọc lúc đầu → không mất ghi chú NV vừa thêm ở CRM).
       if (notes.length) await appendNotes(supabase, { table: "customers", column: "notes" }, row.id, notes);
       // Khách (IG) trước chưa có SĐT, nay có → mới thành khách tiềm năng với Meta.
-      if (d.phone && !row.phone) after(() => sendMetaEvent("Lead", row.id, row.id, d.phone));
+      if (d.phone && !row.phone) after(() => sendMetaEvent("Lead", row.id, { id: row.id, phone: d.phone, ...meta }));
     }
     if (appointment) revalidatePath("/appointments");
     if (followUp) revalidatePath("/customers/potential");
