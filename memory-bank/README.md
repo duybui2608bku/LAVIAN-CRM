@@ -70,7 +70,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
   - Openspec: `openspec/changes/tour-audit-history/`.
 - **File ảnh hưởng:** `supabase/migrations/20261130120000_tour_audit_history.sql`, `app/(app)/tour/actions.ts`, `lib/cards.ts`, `components/cards/{audit-history,card-drawer}.tsx`, `components/tour/tour-drawer.tsx`, `messages/{vi,en}.json`.
 - **Còn dở / ghi chú:**
-  - **Chưa chạy migration** trên Supabase (đã thử trong transaction rollback OK). Trước khi chạy: chỉ admin xem được lịch sử tour ngoài thẻ; đổi ảnh / chốt lịch chưa được ghi.
+  - Migration **đã apply** lên Supabase (project Lavian) qua MCP 30/11, đã kiểm trigger + policy trên DB.
   - Chưa xem trên trình duyệt. Chưa archive openspec.
 
 ### 2026-11-30 — Drawer lịch hẹn: thẻ liệu trình luôn hiện toàn bộ, tiền thẻ xếp dọc

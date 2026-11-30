@@ -1,6 +1,6 @@
 ## 1. DB
 
-- [x] 1.1 Migration `20261130120000_tour_audit_history.sql` (trigger thêm cột + policy đọc theo quyền tour) — thử trong transaction rollback 30/11 OK
+- [x] 1.1 Migration `20261130120000_tour_audit_history.sql` (trigger thêm cột + policy đọc theo quyền tour) — thử trong transaction rollback 30/11 OK, đã apply qua MCP 30/11
 
 ## 2. Code
 
