@@ -179,28 +179,32 @@ function CardServices({ card, tours, services, editable, className }: Pick<CardP
   const laserPending = (item: CardItem) => !item.refunded_at && !browNew && used(item.id) > 0
     && serviceOf(item.service_id)?.group_id === "laser" && card.items.some((i) => !i.refunded_at && serviceOf(i.service_id)?.group_id === "alis");
 
-  // 3 cột thẳng hàng giữa các dòng (subgrid): dịch vụ · giá · buổi / xoá.
-  return <ul className={`grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-4 divide-y divide-border ${className ?? ""}`}>
+  // Cột thẳng hàng giữa các dòng (subgrid): dịch vụ (nhóm · buổi ở dòng dưới) · xoá · giá (mép phải, thẳng cột tiền thẻ).
+  // Mỗi dòng luôn đủ 3 ô để không lệch cột. Nút xoá chỉ hiện khi hover dòng / focus (máy cảm ứng: luôn hiện).
+  return <ul className={`grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-3 divide-y divide-border ${className ?? ""}`}>
     {card.items.map((item) => {
       const s = serviceOf(item.service_id);
       const n = used(item.id);
-      return <li key={item.id} className="col-span-full grid grid-cols-subgrid items-center px-4 py-2.5">
+      return <li key={item.id} className="group col-span-full grid grid-cols-subgrid items-center px-4 py-2.5">
         <div className="min-w-0">
           <div className={item.refunded_at ? "truncate text-sm line-through opacity-60" : "truncate text-sm font-medium"}>{s?.name ?? "—"}</div>
-          {s ? <div className="truncate text-xs text-muted-foreground">{groups.name(s.group_id)}</div> : null}
+          {/* Mực / phí Master: không tạo tour → không có buổi. */}
+          <div className="flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
+            {s ? <span>{groups.name(s.group_id)}</span> : null}
+            {s && isTourable(item) ? <span aria-hidden>·</span> : null}
+            {isTourable(item) ? <SessionsCell item={item} used={n} editable={editable && !item.refunded_at} /> : null}
+          </div>
           {editable && laserPending(item) ? <LaserResult item={item} used={n} /> : null}
           {item.refunded_at ? <div className="mt-1 text-xs text-destructive">
             {t("refundedLine", { amount: formatRupiah(item.refund_amount ?? 0), date: dayjs(item.refunded_at).format("DD/MM/YYYY") })}
             {item.refund_note ? ` · ${item.refund_note}` : ""}
           </div> : null}
         </div>
-        <div className={`text-right text-sm tabular-nums ${item.refunded_at ? "line-through opacity-60" : ""}`}>{formatRupiah(item.price)}</div>
-        <div className="flex items-center justify-end gap-1">
-          {/* Mực / phí Master: không tạo tour → không có buổi. */}
-          {isTourable(item) ? <SessionsCell item={item} used={n} editable={editable && !item.refunded_at} /> : null}
+        <div className="transition-opacity group-hover:opacity-100 focus-within:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:opacity-0">
           {editable && !item.refunded_at ? <DeleteItemButton item={item} name={s?.name ?? ""} used={n}
             last={card.items.length < 2} /> : null}
         </div>
+        <div className={`text-right text-sm tabular-nums ${item.refunded_at ? "line-through opacity-60" : ""}`}>{formatRupiah(item.price)}</div>
       </li>;
     })}
   </ul>;
@@ -388,10 +392,10 @@ function SessionsCell({ item, used, editable }: { item: CardItem; used: number; 
     onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); close(false); } }} />;
   const text = t("usedSessions", { used, total: item.sessions });
   const color = used >= item.sessions ? "text-success" : "text-muted-foreground";
-  if (!editable) return <span className={`text-sm tabular-nums ${color}`}>{text}</span>;
+  if (!editable) return <span className={`tabular-nums ${color}`}>{text}</span>;
   return <span role="button" tabIndex={0} title={t("editSessionsHint")} aria-label={`${text} — ${t("editSessionsHint")}`}
     onDoubleClick={open} onKeyDown={(e) => { if (e.key === "Enter" || e.key === "F2") { e.preventDefault(); open(); } }}
-    className={`cursor-text rounded px-1 text-sm tabular-nums select-none hover:bg-muted ${color} ${pending ? "opacity-50" : ""}`}>
+    className={`-mx-1 cursor-text rounded px-1 tabular-nums select-none hover:bg-muted ${color} ${pending ? "opacity-50" : ""}`}>
     {text}
   </span>;
 }
