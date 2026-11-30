@@ -2,6 +2,7 @@ import type { CardMe } from "@/components/cards/card-drawer";
 import type { CurrentProfile } from "@/lib/auth";
 import type { Permission } from "@/lib/permissions";
 import type { createClient } from "@/lib/supabase/server";
+import { fetchAllResult } from "@/lib/supabase/fetch-all";
 import { CARD_FIELDS, type TreatmentCard } from "@/types/card";
 import { TOUR_FIELDS, type Tour } from "@/types/tour";
 
@@ -11,11 +12,10 @@ import { TOUR_FIELDS, type Tour } from "@/types/tour";
  */
 export async function loadCards(db: Awaited<ReturnType<typeof createClient>>) {
   const [cards, tours] = await Promise.all([
-    db.from("treatment_cards").select(CARD_FIELDS).order("created_at", { ascending: false }),
-    db.from("tours").select(TOUR_FIELDS).not("card_item_id", "is", null).is("deleted_at", null),
+    // fetchAllResult: đọc đủ mọi trang (PostgREST trả tối đa 1000 dòng/lần), id làm khoá phụ để phân trang ổn định.
+    fetchAllResult((a, b) => db.from("treatment_cards").select(CARD_FIELDS).order("created_at", { ascending: false }).order("id").range(a, b)),
+    fetchAllResult((a, b) => db.from("tours").select(TOUR_FIELDS).not("card_item_id", "is", null).is("deleted_at", null).order("id").range(a, b)),
   ]);
-  if (cards.error) throw new Error(cards.error.message);
-  if (tours.error) throw new Error(tours.error.message);
   return { cards: (cards.data ?? []) as unknown as TreatmentCard[], cardTours: (tours.data ?? []) as unknown as Tour[] };
 }
 

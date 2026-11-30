@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import { summarizeAndSave } from "@/lib/chat-summary";
 import { normalizeError } from "@/lib/errors";
+import { appendNotes } from "@/lib/notes";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchThreadMessages, type ChatMessage } from "@/lib/smax-messages";
 import { instagramUsername, isFollowUpStage, isStage, leadSource, needsAppointment, needsServiceGroup, phoneOptional } from "@/lib/customer-options";
@@ -91,13 +92,12 @@ export type LeadCustomer = {
 };
 
 const LEAD_FIELDS =
-  "id, smax_customer_id, source, notes, stage, staff_id, deposit_amount, payment_confirm_url, region_code, address_detail, follow_up_at, service_categories, staff:profiles!staff_id(user_name, avatar_url)";
+  "id, smax_customer_id, source, stage, staff_id, deposit_amount, payment_confirm_url, region_code, address_detail, follow_up_at, service_categories, staff:profiles!staff_id(user_name, avatar_url)";
 
 type LeadRow = {
   id: string;
   smax_customer_id: string | null;
   source: string | null;
-  notes: CustomerNote[] | null;
   stage: string | null;
   staff_id: string | null;
   deposit_amount: number | string | null;
@@ -293,10 +293,11 @@ export async function submitLead(
         .update({
           ...(keepChannel ? otherChannel : channel),
           ...customer,
-          notes: notes.length ? [...(row.notes ?? []), ...notes] : row.notes,
         })
         .eq("id", row.id);
       if (error) throw error;
+      // Nối ghi chú nguyên tử (không ghi đè mảng đọc lúc đầu → không mất ghi chú NV vừa thêm ở CRM).
+      if (notes.length) await appendNotes(supabase, { table: "customers", column: "notes" }, row.id, notes);
     }
     if (appointment) revalidatePath("/appointments");
     if (followUp) revalidatePath("/customers/potential");
