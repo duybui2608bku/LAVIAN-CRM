@@ -2,10 +2,9 @@
 
 import { useTransition } from "react";
 import { Button, ConfigProvider, Empty, Form, Select } from "antd";
-import { NotebookPen, PanelRightOpen, Plus, ShoppingCart, X } from "lucide-react";
+import { NotebookPen, PanelRightOpen, ShoppingCart } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { patchAppointment } from "@/app/(app)/appointments/actions";
-import { setAppointmentPerformers } from "@/app/(app)/customers/customer-360-actions";
 import { AppointmentDate } from "@/components/appointments/appointment-date";
 import { type AppointmentStaff } from "@/components/appointments/appointments-manager";
 import { CardPanel, type CardMe } from "@/components/cards/card-drawer";
@@ -20,18 +19,14 @@ import { toast } from "@/lib/toast";
 import {
   BOOKING_STATUS_COLORS, VISIT_STATUSES, type Appointment, type AppointmentCustomer, type AppointmentPatch, type VisitStatus,
 } from "@/types/appointment";
-import { PERFORMER_ROLES, type AppointmentPerformer } from "@/types/customer-360";
 import type { TreatmentCard } from "@/types/card";
 import type { Service } from "@/types/service";
 import type { Tour } from "@/types/tour";
 
 // Trường drawer sửa được — gửi lên server chỉ những trường đã đổi. Dịch vụ / tiền nằm ở thẻ liệu trình (cột Thẻ trên bảng).
 const FIELDS = ["scheduled_at", "visit_status", "sales_id", "technician_id"] as const satisfies readonly (keyof AppointmentPatch)[];
-type Values = Pick<Appointment, (typeof FIELDS)[number]> & { performers: Partial<AppointmentPerformer>[] };
+type Values = Pick<Appointment, (typeof FIELDS)[number]>;
 const WIDTH = 560;
-// Vai trò theo bộ phận: Sales → "sales"; Master (technician) → Mapping / Phun-xăm / Hỗ trợ.
-const rolesOf = (department: string | null | undefined) =>
-  PERFORMER_ROLES.filter((r) => (department === "sales" ? r === "sales" : r !== "sales"));
 
 type Props = {
   appointment: Appointment;
@@ -73,16 +68,11 @@ function AppointmentDrawerBody({
     const patch = Object.fromEntries(FIELDS
       .map((f) => [f, values[f] ?? null] as const)
       .filter(([f, v]) => JSON.stringify(v) !== JSON.stringify(a[f] ?? null))) as AppointmentPatch;
-    const performers = (values.performers ?? []).filter((p): p is AppointmentPerformer => !!p?.profile_id && !!p.role)
-      .map(({ profile_id, role }) => ({ profile_id, role }));
-    const performersChanged = JSON.stringify(performers) !== JSON.stringify(a.performers ?? []);
-    if (!Object.keys(patch).length && !performersChanged) return onClose();
+    if (!Object.keys(patch).length) return onClose();
     start(async () => {
       try {
-        const result = Object.keys(patch).length ? await patchAppointment(a.id, patch) : {};
+        const result = await patchAppointment(a.id, patch);
         if (result.error) return void toast.error(result.error);
-        const saved = performersChanged ? await setAppointmentPerformers(a.id, performers) : {};
-        if (saved.error) return void toast.error(saved.error);
         toast.success(t("saved")); onClose();
       } catch { toast.error(t("saveError")); }
     });
@@ -101,7 +91,7 @@ function AppointmentDrawerBody({
     </div>}>
     {/* component={false}: không render <form> → form thu tiền trong thẻ không bị lồng form; lưu qua form.submit(). */}
     <Form form={form} component={false} layout="vertical" disabled={!canEdit || pending} onFinish={submit} requiredMark={false}
-      initialValues={{ ...Object.fromEntries(FIELDS.map((f) => [f, a[f]])), performers: a.performers ?? [] }}>
+      initialValues={Object.fromEntries(FIELDS.map((f) => [f, a[f]]))}>
       <Section title={t("sectionBooking")}>
         <div className="grid grid-cols-2 gap-x-4 max-sm:grid-cols-1">
           <Form.Item name="scheduled_at" label={t("date")} trigger="onSave" rules={[{ required: true, message: t("chooseDate") }]}>
@@ -152,35 +142,6 @@ function AppointmentDrawerBody({
             <Select allowClear showSearch={{ optionFilterProp: "title" }} placeholder={t("unassigned")}
               options={staffOptions(staff, a.technician_id, ["technician"])} />
           </Form.Item>
-        </div>
-
-        {/* Người thực hiện thêm (ngoài Master): mỗi người 1 vai trò, mỗi người tối đa 1 lần. */}
-        <div className="mb-4">
-          <div className="mb-2 text-sm">{t("performers")}</div>
-          <Form.List name="performers">{(fields, { add, remove }) => <div className="flex flex-col gap-2">
-            {fields.map((field) => <div key={field.key} className="flex items-start gap-2">
-              <Form.Item name={[field.name, "profile_id"]} className="mb-0 min-w-0 flex-1" rules={[
-                { required: true, message: t("performer") },
-                { validator: (_, v?: string) => v && (form.getFieldValue("performers") as Partial<AppointmentPerformer>[])
-                  .filter((p) => p?.profile_id === v).length > 1 ? Promise.reject(new Error(t("performerDuplicate"))) : Promise.resolve() },
-              ]}>
-                <Select showSearch={{ optionFilterProp: "title" }} placeholder={t("performer")} aria-label={t("performer")}
-                  options={staffOptions(staff, a.performers?.[field.name]?.profile_id, ["technician", "sales"])}
-                  // Đổi người → chọn sẵn vai trò hợp bộ phận.
-                  onChange={(id: string) => form.setFieldValue(["performers", field.name, "role"],
-                    rolesOf(staff.find((s) => s.id === id)?.department)[0])} />
-              </Form.Item>
-              <Form.Item noStyle shouldUpdate>{() => {
-                const person = staff.find((s) => s.id === form.getFieldValue(["performers", field.name, "profile_id"]));
-                return <Form.Item name={[field.name, "role"]} className="mb-0 w-36" rules={[{ required: true, message: t("performerRole") }]}>
-                  <Select placeholder={t("performerRole")} aria-label={t("performerRole")}
-                    options={rolesOf(person?.department).map((r) => ({ value: r, label: t(`performerRoles.${r}`) }))} />
-                </Form.Item>;
-              }}</Form.Item>
-              <Button type="text" aria-label={tn("delete")} icon={<X className="size-4" />} onClick={() => remove(field.name)} />
-            </div>)}
-            <Button type="dashed" icon={<Plus className="size-4" />} onClick={() => add({})} className="self-start">{t("addPerformer")}</Button>
-          </div>}</Form.List>
         </div>
       </Section>
 

@@ -210,7 +210,7 @@ function CardServices({ card, tours, services, editable, className }: Pick<CardP
   </ul>;
 }
 
-/** Thanh toán (form thu tiền) + Lộ trình tour (tạo tour, mở drawer tour) + Lịch sử — chung cho drawer thẻ và CardPanel. */
+/** Thanh toán (form thu tiền — ẩn khi đã thu đủ, Công nợ ≤ 0) + Lộ trình tour (tạo tour, mở drawer tour) + Lịch sử — chung cho drawer thẻ và CardPanel. */
 function CardBody({ card, tours, services, staff, me }: CardProps) {
   const t = useTranslations("cards");
   const tt = useTranslations("tour");
@@ -225,7 +225,7 @@ function CardBody({ card, tours, services, staff, me }: CardProps) {
 
   return <>
     <Section title={t("payments")} className="mb-4">
-      {canEdit ? <PaymentForm card={card} /> : null}
+      {canEdit && cardMoney(card).due > 0 ? <PaymentForm card={card} /> : null}
       {card.deposit_used || card.payments.length || card.refunded_at ? <ul className="flex flex-col divide-y divide-border rounded-lg border border-border text-sm">
         {card.deposit_used ? <li className="flex justify-between gap-3 p-3">
           <span className="text-muted-foreground">{t("depositUsed")}</span>
