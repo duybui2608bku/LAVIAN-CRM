@@ -1037,7 +1037,6 @@
     "addPayment": "Thu tiền",
     "paymentPhotos": "Ảnh (bill / chuyển khoản)",
     "amount": "Số tiền (IDR)",
-    "amountHint": "Nhập số âm khi hoàn tiền cho khách",
     "noPayments": "Chưa thu tiền",
     "method": {
       "cash": "Tiền mặt",
@@ -1159,8 +1158,7 @@
     "approveRefund": "Duyệt hoàn",
     "rejectRefund": "Từ chối",
     "rejectRefundTitle": "Từ chối yêu cầu hoàn thẻ này?",
-    "refundRejected": "Đã từ chối yêu cầu hoàn",
-    "collectAll": "Thu đủ {amount}"
+    "refundRejected": "Đã từ chối yêu cầu hoàn"
   },
   "journey": {
     "title": "Đến hạn liệu trình",

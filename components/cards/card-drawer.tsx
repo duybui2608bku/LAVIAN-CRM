@@ -57,15 +57,14 @@ export function DueText({ due }: { due: number }) {
     : <span className="font-medium text-destructive tabular-nums" title={t("refundOwed")}>− {formatRupiah(-due)}</span>;
 }
 
-/** Giá trị · Đã thu · Công nợ — 1 dải 3 cột nền nhạt (không khung), dùng chung drawer thẻ + CardPanel. */
+/** Giá trị · Đã thu · Công nợ — xếp dọc, nhãn trái – số phải, nền nhạt (không khung); dùng chung drawer thẻ + CardPanel. */
 function MoneyStats({ card, className }: { card: TreatmentCard; className?: string }) {
   const t = useTranslations("cards");
   const m = cardMoney(card);
-  const cell = "min-w-0 px-2";
-  return <dl className={`grid grid-cols-3 divide-x divide-border rounded-lg bg-muted/50 py-3 text-center text-sm tabular-nums ${className ?? ""}`}>
-    <div className={cell}><dt className="text-xs text-muted-foreground">{t("value")}</dt><dd className="mt-0.5 font-medium">{formatRupiah(m.value)}</dd></div>
-    <div className={cell}><dt className="text-xs text-muted-foreground">{t("collected")}</dt><dd className="mt-0.5 font-medium text-success">{formatRupiah(m.collected)}</dd></div>
-    <div className={cell}><dt className="text-xs text-muted-foreground">{m.due < 0 ? t("refundOwed") : t("due")}</dt><dd className="mt-0.5"><DueText due={m.due} /></dd></div>
+  return <dl className={`grid grid-cols-[1fr_auto] gap-y-2 rounded-lg bg-muted/50 px-4 py-3 text-sm tabular-nums ${className ?? ""}`}>
+    <dt className="text-muted-foreground">{t("value")}</dt><dd className="text-right font-medium">{formatRupiah(m.value)}</dd>
+    <dt className="text-muted-foreground">{t("collected")}</dt><dd className="text-right font-medium text-success">{formatRupiah(m.collected)}</dd>
+    <dt className="font-medium">{m.due < 0 ? t("refundOwed") : t("due")}</dt><dd className="text-right"><DueText due={m.due} /></dd>
   </dl>;
 }
 
@@ -449,7 +448,7 @@ function RefundCardButton({ card, used, mode }: {
 }
 
 /**
- * Form thu tiền hiện sẵn (số âm = hoàn tiền khách): 1 hàng số tiền + cách thu, "Thu đủ" điền nhanh Công nợ còn lại.
+ * Form thu tiền hiện sẵn (số âm = hoàn tiền khách): 1 hàng số tiền + cách thu.
  * Ghi chú + ảnh bill + nút Thu tiền chỉ hiện khi đã nhập số tiền; Enter để lưu.
  */
 function PaymentForm({ card }: { card: TreatmentCard }) {
@@ -481,11 +480,7 @@ function PaymentForm({ card }: { card: TreatmentCard }) {
       <Radio.Group optionType="button" value={method} onChange={(e) => setMethod(e.target.value)}
         options={CARD_PAYMENT_METHODS.map((m) => ({ value: m, label: t(`method.${m}`), className: "whitespace-nowrap" }))} />
     </div>
-    {over ? <span className="text-xs text-destructive">{over}</span> : <span className="text-xs text-muted-foreground">
-      <button type="button" className="cursor-pointer font-medium text-primary hover:underline" onClick={() => setAmount(range.max)}>
-        {t("collectAll", { amount: formatRupiah(range.max) })}
-      </button> · {t("amountHint")}
-    </span>}
+    {over ? <span className="text-xs text-destructive">{over}</span> : null}
     {amount ? <>
       <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("note")} maxLength={2000} />
       <div className="flex flex-wrap items-end justify-between gap-3">
