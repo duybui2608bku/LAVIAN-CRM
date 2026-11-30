@@ -553,7 +553,6 @@
     "colPotential": "Potential leads",
     "colBooking": "Bookings",
     "colShowUp": "Show-ups",
-    "potentialSharedWa": "{count} campaigns share {wa} — this is the total for the whole WA number",
     "showMore": "Show more ({n})"
   },
   "reports": {

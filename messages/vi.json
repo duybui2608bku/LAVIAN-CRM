@@ -553,7 +553,6 @@
     "colPotential": "KH tiềm năng",
     "colBooking": "Đặt lịch",
     "colShowUp": "Đến cơ sở",
-    "potentialSharedWa": "{count} chiến dịch dùng chung số {wa} — số này là tổng của cả số WA",
     "showMore": "Xem thêm ({n})"
   },
   "reports": {

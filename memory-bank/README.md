@@ -56,6 +56,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-11-30 — Marketing: bảng chiến dịch bỏ cột Đến cơ sở + bỏ dòng con WA/IG
+- **Thay đổi:** Bảng chiến dịch (và danh sách mobile) ẩn cột **Đến cơ sở** (phễu SMAX theo chiến dịch sai vì nhiều camp chung số WA — xem ở khối "Theo số WA"; thẻ số liệu Đến cơ sở đầu trang giữ nguyên). Bỏ logic **dòng con WA/IG** (chiến dịch chạy cả 2 nền tảng không còn bung 2 dòng) cùng code phễu theo chiến dịch (`funnelOf/funnelCell/funnelColumn`, type `CampaignRow`). Xoá khoá i18n `marketing.potentialSharedWa`.
+- **File ảnh hưởng:** `components/marketing/ads-stats.tsx`, `messages/{vi,en}.json`.
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt. `potential.byCampaign` (IG theo ad_id) trong `getAdsStats` giờ không còn nơi dùng ở bảng — giữ lại phòng khi bật lại phễu theo chiến dịch.
+
 ### 2026-11-30 — Drawer lịch hẹn: thẻ liệu trình luôn hiện toàn bộ, tiền thẻ xếp dọc
 - **Thay đổi:** Theo yêu cầu sếp, `CardPanel` (thẻ trong drawer lịch hẹn) bỏ nút "Chi tiết thẻ / Thu gọn" và hiệu ứng sổ xuống → luôn hiện dịch vụ (sửa tại chỗ), tiền thẻ, thanh toán, lộ trình tour, lịch sử, Hoàn / Huỷ / In; nút "Thêm dịch vụ" luôn ở header khi có quyền. Khối Giá trị thẻ / Đã thu / Công nợ đổi từ 3 cột ngang sang xếp dọc (nhãn trái – số phải, giống drawer thẻ). Xoá khoá i18n `cards.details`, `cards.collapse`. Dòng dịch vụ (`CardServices`, dùng chung drawer thẻ) tách giá ra cột riêng: cột subgrid thẳng hàng giữa các dòng — tên (dòng dưới: nhóm · "Đã dùng x/y buổi", sửa tại chỗ bằng double-click như cũ) · xoá · giá (mép phải, thẳng cột với tiền thẻ bên dưới); nút xoá chỉ hiện khi hover dòng / focus (`[@media(hover:hover)]:opacity-0`, máy cảm ứng luôn hiện). Đã merge PR #145 (bố cục đầu) và #146 (buổi dưới tên, xoá khi hover). Sau đó: `FormDrawer` có `beside` (chỉ drawer Thêm dịch vụ dùng) không còn giãn hết phần màn hình còn lại mà rộng `min(width, 100vw − beside)` → Thêm dịch vụ rộng 760px sát cạnh drawer lịch hẹn / thẻ.
 - **File ảnh hưởng:** `components/cards/card-drawer.tsx`, `messages/{vi,en}.json`.
