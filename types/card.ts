@@ -42,6 +42,12 @@ export interface TreatmentCard {
   refund_method: CardPaymentMethod | null;
   refund_note: string;
   refunded_by: string | null;
+  /** Yêu cầu hoàn chờ admin duyệt (Sales gửi): chờ duyệt = có refund_requested_at, thẻ chưa hoàn / huỷ. */
+  refund_requested_at: string | null;
+  refund_requested_by: string | null;
+  refund_request_amount: number | null;
+  refund_request_method: CardPaymentMethod | null;
+  refund_request_note: string;
   created_by: string | null;
   created_at: string;
   items: CardItem[];
@@ -49,7 +55,8 @@ export interface TreatmentCard {
   customer: { full_name: string; phone: string; address_detail: string | null } | null;
 }
 
-export const CARD_FIELDS = "id,code,customer_id,appointment_id,deposit_used,note,cancelled_at,refunded_at,refund_amount,refund_method,refund_note,refunded_by,created_by,created_at,"
+export const CARD_FIELDS = "id,code,customer_id,appointment_id,deposit_used,note,cancelled_at,refunded_at,refund_amount,refund_method,refund_note,refunded_by,"
+  + "refund_requested_at,refund_requested_by,refund_request_amount,refund_request_method,refund_request_note,created_by,created_at,"
   + "items:treatment_card_items(id,card_id,service_id,price,sessions,refunded_at,refund_amount,refund_note,created_at,service:services(group_id,tourable)),"
   + "payments:treatment_card_payments(id,card_id,amount,method,paid_at,note,images,created_by),"
   + "customer:customers(full_name,phone,address_detail)";

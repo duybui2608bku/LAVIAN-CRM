@@ -61,6 +61,10 @@ export function notificationParts(n: Pick<AppNotification, "kind" | "data">): Pa
     case "card_payment":
     case "card_cancelled":
       return [[n.kind, { customer, code: str(d.code), amount: formatIdr(count(d.amount)) }]];
+    case "card_refund_requested":
+      return [[n.kind, { by: str(d.by), customer, code: str(d.code), amount: formatIdr(count(d.amount)) }]];
+    case "card_refund_rejected":
+      return [[n.kind, { customer, code: str(d.code), amount: formatIdr(count(d.amount)) }]];
     case "card_refunded":
       return [[d.service ? "card_refunded_service" : "card_refunded",
         { customer, code: str(d.code), amount: formatIdr(count(d.amount)), service: str(d.service) }]];

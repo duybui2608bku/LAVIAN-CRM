@@ -999,14 +999,16 @@
       "active": "In use",
       "done": "Completed",
       "cancelled": "Cancelled",
-      "refunded": "Refunded"
+      "refunded": "Refunded",
+      "refundPending": "Refund pending"
     },
     "filter": {
       "active": "In use",
       "debt": "Balance due",
       "done": "Completed",
       "refunded": "Refunded",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "refundPending": "Refund pending"
     },
     "allStatuses": "All statuses",
     "allDates": "Any sale date",
@@ -1075,7 +1077,8 @@
       "hasPayments": "The card has payments — use Refund card instead of cancelling.",
       "overSessions": "All sessions are used — only an admin can add more tours.",
       "itemHasTours": "This service already has tours — delete them before removing the service.",
-      "lastItem": "Only 1 service left — cancel or refund the card instead."
+      "lastItem": "Only 1 service left — cancel or refund the card instead.",
+      "refundPending": "This card already has a refund request waiting for admin approval."
     },
     "selected": "Selected ({count})",
     "sessionsShort": "sess.",
@@ -1133,7 +1136,9 @@
       "photos_after": "after photos",
       "photos_extra": "extra photos",
       "edited": "Edited {fields}",
-      "cardRefunded": "Card refunded: {amount}"
+      "cardRefunded": "Card refunded: {amount}",
+      "refundRequested": "Refund requested: {amount}",
+      "refundRejected": "Refund request rejected: {amount}"
     },
     "refundCard": "Refund card",
     "refundCardTitle": "Refund the whole card",
@@ -1145,7 +1150,17 @@
     "deleteItemTitle": "Remove {name} from the card?",
     "deleteItemBody": "Card value drops by the service price. The action is recorded in the history.",
     "itemDeleted": "Service removed",
-    "editSessionsHint": "Double-click to edit sessions"
+    "editSessionsHint": "Double-click to edit sessions",
+    "refundRequest": "Request refund",
+    "refundRequestTitle": "Request card refund",
+    "refundRequestBody": "The request goes to an admin for approval. Once approved the card locks: no payments, service changes or new tours; planned and unclaimed tours are removed.",
+    "refundRequested": "Refund request sent — waiting for admin approval",
+    "refundPendingLine": "{by} requested a refund of {amount} · {date}",
+    "approveRefund": "Approve refund",
+    "rejectRefund": "Reject",
+    "rejectRefundTitle": "Reject this card refund request?",
+    "refundRejected": "Refund request rejected",
+    "collectAll": "Collect full {amount}"
   },
   "journey": {
     "title": "Treatment follow-ups",
@@ -1200,6 +1215,8 @@
     "card_cancelled": "Card {code} of {customer} was cancelled",
     "document_new": "{by} posted a new document: {title}",
     "document_comment": "{by} commented on {title}",
-    "document_reply": "{by} replied to your comment on {title}"
+    "document_reply": "{by} replied to your comment on {title}",
+    "card_refund_requested": "{by} requested a refund for card {code} ({customer}): {amount} — needs approval",
+    "card_refund_rejected": "Refund request for card {code} ({customer}) {amount} was rejected"
   }
 }

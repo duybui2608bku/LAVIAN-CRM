@@ -56,6 +56,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-11-30 — Thẻ liệu trình: UI phẳng (bỏ khung lồng khung)
+- **Thay đổi:** `CardPanel` (drawer lịch hẹn) bỏ khung ngoài; các mục Thanh toán / Lộ trình tour / Lịch sử cách nhau bằng đường kẻ (`CardBody` bọc `flex gap-4`, mỗi mục `border-t pt-4`). Dòng DV + danh sách thanh toán không khung (chỉ `divide-y`). Tiền thẻ = `MoneyStats` 1 dải 3 cột (Giá trị · Đã thu · Công nợ) dùng chung drawer thẻ + panel. Form thu tiền: 1 hàng số tiền + cách thu, nút nhanh "Thu đủ {Công nợ}"; ghi chú / ảnh / nút Thu tiền chỉ hiện khi đã nhập số tiền.
+- **File ảnh hưởng:** `components/cards/card-drawer.tsx`, `messages/{vi,en}.json` (`cards.collectAll`).
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt.
+
+### 2026-11-30 — Hoàn thẻ cần admin duyệt + ẩn nút Huỷ thẻ khi không huỷ được
+- **Thay đổi:** Người có `cards.edit` không phải admin bấm "Yêu cầu hoàn" → RPC `request_card_refund` lưu yêu cầu trên thẻ (`refund_requested_at/_by`, `refund_request_amount/_method/_note`), thẻ ở trạng thái **Chờ duyệt hoàn** (chưa khoá, mỗi thẻ 1 yêu cầu: `refund_pending`). Admin: "Duyệt hoàn" (form điền sẵn, sửa được) = `refund_treatment_card` (nay **chỉ admin**), hoặc "Từ chối" (`rejectCardRefund`, update cột yêu cầu về null). Admin tự hoàn vẫn chạy ngay. Thông báo: yêu cầu → admin, từ chối → người yêu cầu, hoàn → admin + Sales bán thẻ + người yêu cầu. Trạng thái + bộ lọc "Chờ duyệt hoàn" ở trang Thẻ; nhật ký "Yêu cầu hoàn / Từ chối yêu cầu hoàn". Nút **Huỷ thẻ** chỉ hiện khi huỷ được (admin + `cards.delete`, Σ thanh toán = 0, không tour có Master nhận).
+- **File ảnh hưởng:** `supabase/migrations/20261130130000_card_refund_approval.sql`, `app/(app)/cards/actions.ts`, `types/card.ts`, `lib/cards.ts` (+test), `lib/notifications.ts`, `components/cards/card-drawer.tsx`, `components/cards/cards-view.tsx`, `messages/{vi,en}.json`, `openspec/changes/card-refund-approval/`.
+- **Còn dở / ghi chú:** Migration `20261130130000` ĐÃ chạy trên DB Lavian (30/11, qua MCP; đã kiểm cột / hàm / trigger). Chưa xem trên trình duyệt. Chặn "đã thu tiền thì không huỷ" vẫn chỉ ở server action (DB chưa chặn; admin xoá payment rồi huỷ vẫn được).
+
 ### 2026-11-30 — Thẻ liệu trình: ẩn form Thanh toán khi đã thu đủ
 - **Thay đổi:** `CardBody` chỉ hiện `PaymentForm` khi `cardMoney(card).due > 0` (Công nợ còn). Thu đủ → mất form thu tiền; tiêu đề "Thanh toán" + lịch sử thanh toán vẫn hiện. Áp dụng cả drawer thẻ lẫn `CardPanel` trong drawer lịch hẹn.
 - **File ảnh hưởng:** `components/cards/card-drawer.tsx`.

@@ -72,13 +72,15 @@ type GroupService = { group_id: string; tourable: boolean };
 export const groupTaken = (service: GroupService, taken: GroupService[]) =>
   service.tourable && taken.some((s) => s.tourable && s.group_id === service.group_id);
 
-/** Thẻ hoàn thành: mọi dịch vụ (tạo tour được) chưa hoàn đã dùng đủ số buổi. */
-/** Trạng thái thẻ: huỷ / đã hoàn (khoá) / hoàn thành (đủ buổi) / đang dùng. */
-export function cardStatus(card: { cancelled_at: string | null; refunded_at?: string | null; items: Parameters<typeof cardDone>[0] },
-  used: (itemId: string) => number) {
-  return card.cancelled_at ? "cancelled" : card.refunded_at ? "refunded" : cardDone(card.items, used) ? "done" : "active";
+/** Trạng thái thẻ: huỷ / đã hoàn (khoá) / chờ admin duyệt hoàn / hoàn thành (đủ buổi) / đang dùng. */
+export function cardStatus(card: {
+  cancelled_at: string | null; refunded_at?: string | null; refund_requested_at?: string | null; items: Parameters<typeof cardDone>[0];
+}, used: (itemId: string) => number) {
+  return card.cancelled_at ? "cancelled" : card.refunded_at ? "refunded" : card.refund_requested_at ? "refundPending"
+    : cardDone(card.items, used) ? "done" : "active";
 }
 
+/** Thẻ hoàn thành: mọi dịch vụ (tạo tour được) chưa hoàn đã dùng đủ số buổi. */
 export function cardDone(items: ({ id: string; sessions: number; refunded_at: string | null } & ItemService)[], used: (itemId: string) => number) {
   const list = items.filter(isTourable);
   return list.some((i) => !i.refunded_at) && list.every((i) => i.refunded_at || used(i.id) >= i.sessions);
@@ -331,7 +333,11 @@ export function auditEntries(a: CardAudit): AuditEntry[] {
       else if (a.op === "DELETE") add("cardDeleted");
       else if (changed("cancelled_at")) add(n.cancelled_at ? "cardCancelled" : "cardRestored");
       else if (changed("refunded_at") && n.refunded_at) add("cardRefunded", { amount: n.refund_amount });
-      handled.push("cancelled_at", "cancelled_by", "refunded_at", "refunded_by", "refund_amount", "refund_method", "refund_note");
+      else if (changed("refund_requested_at")) {
+        add(n.refund_requested_at ? "refundRequested" : "refundRejected", { amount: n.refund_requested_at ? n.refund_request_amount : o.refund_request_amount });
+      }
+      handled.push("cancelled_at", "cancelled_by", "refunded_at", "refunded_by", "refund_amount", "refund_method", "refund_note",
+        "refund_requested_at", "refund_requested_by", "refund_request_amount", "refund_request_method", "refund_request_note");
       break;
     case "treatment_card_items":
       if (a.op === "INSERT") add("itemAdded", { n: r.sessions, amount: r.price });

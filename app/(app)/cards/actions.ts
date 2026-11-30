@@ -21,7 +21,7 @@ const DB_ERRORS: Record<string, string> = {
   card_needs_items: "card_needs_items", customer_not_found: "customer_not_found", appointment_not_arrived: "appointment_not_arrived",
   card_cancelled: "cancelled", item_refunded: "itemUnavailable", tour_card_mismatch: "itemUnavailable",
   payment_over_due: "paymentOverDue", refund_over_paid: "refundOverPaid", service_group_taken: "groupTaken",
-  item_has_tours: "itemHasTours", card_area_taken: "areaTaken",
+  item_has_tours: "itemHasTours", card_area_taken: "areaTaken", refund_pending: "refundPending",
 };
 
 /** Thẻ Mày hoặc thẻ Môi (`areaTaken`): kiểm ở server trước khi ghi — DB trigger card_area_taken là chốt chặn cuối. */
@@ -108,16 +108,33 @@ export async function deleteCardItem(itemId: string) {
   });
 }
 
-/** Hoàn cả thẻ: tiền hoàn ≤ Đã thu; thẻ khoá, tour dự kiến bị xoá (RPC). */
+/**
+ * Hoàn cả thẻ (tiền hoàn ≤ Đã thu). Admin: hoàn ngay / duyệt yêu cầu — thẻ khoá, tour dự kiến + Chờ nhận bị xoá.
+ * Người khác (cards.edit): chỉ gửi yêu cầu, chờ admin duyệt.
+ */
 export async function refundCard(cardId: string, input: z.input<typeof cardRefundSchema>) {
   return run(async (_, db) => {
     z.uuid().parse(cardId);
     const { amount, method, note } = cardRefundSchema.parse(input);
-    await requirePermission("cards.edit");
-    const { error } = await db.rpc("refund_treatment_card", { p_card_id: cardId, p_amount: amount, p_method: method, p_note: note });
+    const profile = await requirePermission("cards.edit");
+    const rpc = profile.role === "admin" ? "refund_treatment_card" : "request_card_refund";
+    const { error } = await db.rpc(rpc, { p_card_id: cardId, p_amount: amount, p_method: method, p_note: note });
     if (error) throw error;
     revalidatePath("/customers");
-    revalidatePath("/tour"); // tour Chờ nhận của thẻ bị xoá
+  });
+}
+
+/** Admin từ chối yêu cầu hoàn: xoá yêu cầu, thẻ dùng tiếp như cũ (người yêu cầu nhận thông báo). */
+export async function rejectCardRefund(cardId: string) {
+  return run(async (t, db) => {
+    z.uuid().parse(cardId);
+    const profile = await requirePermission("cards.edit");
+    if (profile.role !== "admin") return t("error.forbidden");
+    const { data, error } = await db.from("treatment_cards")
+      .update({ refund_requested_at: null, refund_requested_by: null, refund_request_amount: null, refund_request_method: null, refund_request_note: "" })
+      .eq("id", cardId).is("refunded_at", null).is("cancelled_at", null).not("refund_requested_at", "is", null).select("id");
+    if (error) throw error;
+    if (!data.length) return t("error.cancelled");
   });
 }
 

@@ -165,6 +165,10 @@ test("nhật ký thẻ → thao tác: sửa buổi, hoàn, thu / xoá tiền, to
   const item = { id: "i", card_id: "c", service_id: "s", price: 100, sessions: 2, refunded_at: null, refund_amount: null };
 
   assert.deepEqual(row("treatment_cards", "INSERT", null, { id: "c" }).map((e) => e.key), ["cardCreated"]);
+  const card = { id: "c", refund_requested_at: null, refund_request_amount: null };
+  const asked = { ...card, refund_requested_at: "x", refund_request_amount: 70, refund_requested_by: "u", refund_request_note: "đổi ý" };
+  assert.deepEqual(row("treatment_cards", "UPDATE", card, asked), [{ key: "refundRequested", values: { service: undefined, amount: 70 } }]);
+  assert.deepEqual(row("treatment_cards", "UPDATE", asked, card), [{ key: "refundRejected", values: { service: undefined, amount: 70 } }]);
   assert.deepEqual(row("treatment_card_items", "UPDATE", item, { ...item, sessions: 3 }),
     [{ key: "sessions", values: { service: "s", oldN: 2, n: 3 } }]);
   assert.deepEqual(row("treatment_card_items", "UPDATE", item, { ...item, refunded_at: "x", refund_amount: 50, refund_note: "đổi ý" }),
@@ -273,6 +277,9 @@ test("trạng thái thẻ: huỷ > đã hoàn > hoàn thành > đang dùng; th�
   assert.equal(cardStatus({ cancelled_at: "x", refunded_at: "x", items }, () => 0), "cancelled");
   assert.equal(cardStatus({ cancelled_at: null, items }, () => 1), "done");
   assert.equal(cardStatus({ cancelled_at: null, refunded_at: null, items }, () => 0), "active");
+  // Yêu cầu hoàn chờ admin duyệt: trên hoàn thành; duyệt rồi (refunded_at) hoặc huỷ thì theo trạng thái đó.
+  assert.equal(cardStatus({ cancelled_at: null, refunded_at: null, refund_requested_at: "x", items }, () => 1), "refundPending");
+  assert.equal(cardStatus({ cancelled_at: null, refunded_at: "x", refund_requested_at: "x", items }, () => 0), "refunded");
   const tours = [{ card_item_id: "a", tour_date: "2026-11-01", service_detail: "new", service_session: null }];
   const card = { cancelled_at: null, items: [{ ...items[0], sessions: 3 }] };
   assert.equal(journeyDue([card], tours).length, 1);
