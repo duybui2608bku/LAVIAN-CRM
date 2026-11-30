@@ -32,7 +32,8 @@ export function FormDrawer({
   /** Nút phụ canh trái footer (vd. Xác nhận, Trả tour). */
   footerExtra?: React.ReactNode;
   /**
-   * Mở bên trái 1 drawer khác rộng `beside` px, lấp phần còn lại — drawer kia vẫn nhìn thấy (vd. thêm DV cạnh drawer thẻ).
+   * Mở sát bên trái 1 drawer khác rộng `beside` px, rộng `width` (tối đa phần màn hình còn lại) — drawer kia vẫn nhìn thấy
+   * (vd. thêm DV cạnh drawer thẻ).
    * Màn hình < xl: mở đè như thường. Không render lồng trong drawer kia (antd sẽ đẩy nó sang trái).
    */
   beside?: number;
@@ -47,7 +48,7 @@ export function FormDrawer({
     <Drawer
       open={open}
       onClose={onClose}
-      size={side ? `calc(100vw - ${side}px)` : width}
+      size={side ? `min(${width}px, calc(100vw - ${side}px))` : width}
       styles={side ? { wrapper: { right: side } } : undefined}
       destroyOnHidden
       push={push}
