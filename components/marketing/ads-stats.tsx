@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Alert, Button, Switch, Table, Tooltip, type TableColumnType } from "antd";
+import { Alert, Button, Switch, Table, type TableColumnType } from "antd";
 
 import { StatusTag } from "@/components/common/cells";
 import { Section } from "@/components/common/section";
@@ -34,7 +34,6 @@ import { PageHeader } from "@/components/layout/page";
 import { formatISODate } from "@/lib/date";
 import { toast } from "@/lib/toast";
 import type { FbCampaign } from "@/lib/marketing";
-import type { FunnelKey } from "@/lib/smax-inbox";
 import { cn } from "@/lib/utils";
 import { campaignIg, campaignWa, summarizeByWa } from "@/lib/wa";
 import { useCan } from "@/components/common/permissions";
@@ -45,9 +44,6 @@ const ratio = (a: number | null, b: number | null) =>
   a != null && b ? Math.round(a / b) : null;
 
 const LOCALE_TAG: Record<string, string> = { vi: "vi-VN", en: "en-US" };
-
-/** Dòng bảng: chiến dịch, hoặc dòng con WA/IG (`platform`) của chiến dịch chạy cả 2 nền tảng. */
-type CampaignRow = FbCampaign & { platform?: "wa" | "ig"; children?: CampaignRow[] };
 
 // BM chứa cả 2 tài khoản ads (GOMI, RASA).
 const FB_BUSINESS_ID = "1389222792022238";
@@ -153,66 +149,21 @@ export function AdsStatsView() {
   const accounts = [...new Set(campaigns.map((c) => c.accountName))];
   // Tin nhắn theo số WA (theo tên chiến dịch) trong khoảng ngày đang chọn.
   const byWa = summarizeByWa(campaigns);
-  // Khách tiềm năng: IG theo chiến dịch (ad_id), WA theo số WA của chiến dịch (nhiều camp chung 1 số → cùng số liệu).
+  // Phễu SMAX theo số WA (khối "Theo số WA").
   const potential = stats?.potential;
-  const waCampaigns = new Map<string, number>();
-  for (const c of campaigns) {
-    const wa = campaignWa(c.name);
-    if (wa) waCampaigns.set(wa, (waCampaigns.get(wa) ?? 0) + 1);
-  }
   // Nền tảng = ĐÍCH nhắn tin theo destination_type nhóm QC (không lấy được → đoán theo tên); vị trí hiển thị
-  // (video trên IG) không tính. Số WA luôn lấy từ tên (Meta không trả). Dòng con chỉ giữ nền tảng của nó.
-  const platformsOf = (r: CampaignRow) => {
-    const waOn = r.platforms ? r.platforms.includes("wa") : campaignWa(r.name) != null;
-    const igOn = r.platforms ? r.platforms.includes("ig") : campaignIg(r.name);
-    const wa = r.platform !== "ig" && waOn;
-    return { wa, waNo: wa ? campaignWa(r.name) : null, ig: r.platform !== "wa" && igOn };
+  // (video trên IG) không tính. Số WA luôn lấy từ tên (Meta không trả).
+  const platformsOf = (r: FbCampaign) => {
+    const wa = r.platforms ? r.platforms.includes("wa") : campaignWa(r.name) != null;
+    const ig = r.platforms ? r.platforms.includes("ig") : campaignIg(r.name);
+    return { wa, waNo: wa ? campaignWa(r.name) : null, ig };
   };
-  // Dòng cha luôn cộng khách IG gán qua ad_id: quảng cáo đích WA hiện trên IG vẫn có người nhắn thẳng vào IG.
-  const funnelOf = (r: CampaignRow, key: FunnelKey) => {
-    if (!potential) return null;
-    const waNo = r.platform === "ig" ? null : campaignWa(r.name);
-    const ig = r.platform !== "wa" ? (potential.byCampaign[r.id]?.[key] ?? 0) : 0;
-    return ig + (waNo ? (potential.byWa[waNo]?.[key] ?? 0) : 0);
-  };
-  // Chạy cả WA + IG → bung 2 dòng con, phễu riêng từng bên (Meta không tách chi tiêu/tin nhắn theo đích).
-  const rows: CampaignRow[] = campaigns.map((c) => {
-    const { wa, ig } = platformsOf(c);
-    return wa && ig ? { ...c, children: [{ ...c, platform: "wa" }, { ...c, platform: "ig" }] } : c;
-  });
-  // Ô số liệu từ phễu SMAX: lỗi → "—" kèm lỗi; số WA dùng chung nhiều chiến dịch → gạch chấm + tooltip.
-  const funnelCell = (r: CampaignRow, text: React.ReactNode) => {
-    if (text == null)
-      return (
-        <Tooltip title={e?.potential}>
-          <span className="text-muted-foreground">—</span>
-        </Tooltip>
-      );
-    const { waNo: wa } = platformsOf(r);
-    const shared = wa ? (waCampaigns.get(wa) ?? 0) : 0;
-    return shared > 1 ? (
-      <Tooltip title={t("potentialSharedWa", { wa: wa!, count: shared })}>
-        <span className="underline decoration-dotted underline-offset-4">{text}</span>
-      </Tooltip>
-    ) : (
-      text
-    );
-  };
-  // Phễu theo chiến dịch (hiện chỉ còn Đến cơ sở): cùng cách gán chiến dịch, cùng tooltip WA dùng chung / lỗi.
-  const funnelColumn = (key: FunnelKey, title: string, width: number): TableColumnType<CampaignRow> => ({
-    key,
-    title,
-    align: "right",
-    width,
-    render: (_, r) => funnelCell(r, count(funnelOf(r, key))),
-    sorter: (a, b) => (funnelOf(a, key) ?? -1) - (funnelOf(b, key) ?? -1),
-  });
 
   const statusLabel = (status: string) =>
     t.has(`status_${status}`) ? t(`status_${status}`) : status;
   const numSorter = (key: keyof FbCampaign) => (a: FbCampaign, b: FbCampaign) =>
     Number(a[key]) - Number(b[key]);
-  const columns: TableColumnType<CampaignRow>[] = [
+  const columns: TableColumnType<FbCampaign>[] = [
     {
       key: "status",
       title: t("colStatus"),
@@ -271,9 +222,7 @@ export function AdsStatsView() {
           <span className="inline-flex items-center gap-1.5 align-middle">
             {wa && <SourceIcon source="whatsapp" className="size-4" />}
             {waNo}
-            {r.platform === "wa" && !waNo && "WhatsApp"}
             {ig && <SourceIcon source="instagrams" className="size-4" />}
-            {r.platform === "ig" && "Instagram"}
           </span>
         );
       },
@@ -313,9 +262,8 @@ export function AdsStatsView() {
         (ratio(a.spend, a.messages) ?? Infinity) -
         (ratio(b.spend, b.messages) ?? Infinity),
     },
-    // KH tiềm năng / Đặt lịch / Tỉ lệ / Chi tiêu ÷ Đặt lịch theo chiến dịch đang sai (số WA dùng chung nhiều camp)
-    // → tạm ẩn, xem theo từng số WA ở khối "Theo số WA" phía trên.
-    funnelColumn("showUp", t("colShowUp"), 110),
+    // Phễu SMAX (KH tiềm năng / Đặt lịch / Đến cơ sở) theo chiến dịch đang sai (số WA dùng chung nhiều camp)
+    // → không hiện trong bảng, xem theo từng số WA ở khối "Theo số WA" phía trên.
     {
       key: "impressions",
       title: t("colImpressions"),
@@ -333,18 +281,6 @@ export function AdsStatsView() {
       sorter: numSorter("reach"),
     },
   ];
-
-  // Dòng con WA/IG chỉ hiện nền tảng + phễu; các cột khác là số của cả chiến dịch (ở dòng cha).
-  const SPLIT_KEYS = ["platform", "showUp"];
-  const tableColumns = columns.map((c) =>
-    SPLIT_KEYS.includes(String(c.key))
-      ? c
-      : {
-          ...c,
-          render: (v: unknown, r: CampaignRow, i: number) =>
-            r.platform ? null : c.render ? c.render(v, r, i) : (v as React.ReactNode),
-        },
-  );
 
   return (
     <>
@@ -459,7 +395,7 @@ export function AdsStatsView() {
                     </span>
                   ),
                   aside: cell("status"),
-                  metrics: (["spend", "messages", "costPerMessage", "showUp", "impressions", "reach"] as const).map((k) => ({
+                  metrics: (["spend", "messages", "costPerMessage", "impressions", "reach"] as const).map((k) => ({
                     label: columns.find((c) => c.key === k)!.title as React.ReactNode,
                     value: cell(k),
                   })),
@@ -475,10 +411,9 @@ export function AdsStatsView() {
         ) : (
         <div className="surface overflow-hidden">
           <Table
-            rowKey={(r) => (r.platform ? `${r.id}-${r.platform}` : r.id)}
-            columns={tableColumns}
-            dataSource={rows}
-            expandable={{ expandIconColumnIndex: 2 }}
+            rowKey="id"
+            columns={columns}
+            dataSource={campaigns}
             loading={!stats || pending}
             pagination={{
               defaultPageSize: 20,

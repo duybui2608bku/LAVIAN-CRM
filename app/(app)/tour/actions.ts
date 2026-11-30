@@ -8,7 +8,7 @@ import { normalizeError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import type { Permission } from "@/lib/permissions";
 import { appendNotes, newNote, removeNote, withoutNote } from "@/lib/notes";
-import { tourKindDetail } from "@/lib/cards";
+import { tourKindDetail, type CardAudit } from "@/lib/cards";
 import { cardIdOfTour, syncRoadmap } from "@/lib/roadmap-sync";
 import { plannedDateError, tourPatchSchema } from "@/lib/tours";
 import type { NoteInput, TimelineNote } from "@/types/note";
@@ -229,4 +229,19 @@ export async function deleteTour(id: string) {
     if (!data.length) return t("forbidden");
     await syncCardOf(db, id);
   });
+}
+
+/** Lịch sử thao tác của tour (drawer tour) — nhật ký `card_audit` do trigger DB ghi, mới nhất trước. */
+export async function getTourHistory(id: string): Promise<{ rows?: CardAudit[]; error?: string }> {
+  try {
+    await requireAnyPermission("tour.view", "tour.edit", "tour.delete");
+    z.uuid().parse(id);
+    const db = await createClient();
+    const { data, error } = await db.from("card_audit").select("id,table_name,op,old_row,new_row,actor,at")
+      .eq("table_name", "tours").eq("row_id", id).order("at", { ascending: false }).order("id").limit(200);
+    if (error) throw error;
+    return { rows: data as CardAudit[] };
+  } catch (error) {
+    return { error: normalizeError(error).message };
+  }
 }

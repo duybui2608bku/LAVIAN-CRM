@@ -553,7 +553,6 @@
     "colPotential": "Potential leads",
     "colBooking": "Bookings",
     "colShowUp": "Show-ups",
-    "potentialSharedWa": "{count} campaigns share {wa} — this is the total for the whole WA number",
     "showMore": "Show more ({n})"
   },
   "reports": {
@@ -1126,6 +1125,13 @@
       "tourTech": "Tour Master {service} on {date}: {oldTech} → {tech}",
       "tourConfirmed": "Tour confirmed {service} on {date}",
       "tourUnconfirmed": "Tour unconfirmed {service} on {date}",
+      "tourScheduled": "Tour scheduled {service} on {date}",
+      "tourCustomer": "Tour customer changed {service} on {date}",
+      "tourService": "Tour service on {date}: {oldService} → {service}",
+      "tourPhotos": "Updated {photos} of tour {service} on {date}: {oldN} → {n} photos",
+      "photos_before": "before photos",
+      "photos_after": "after photos",
+      "photos_extra": "extra photos",
       "edited": "Edited {fields}",
       "cardRefunded": "Card refunded: {amount}"
     },
