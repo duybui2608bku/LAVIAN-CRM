@@ -984,8 +984,6 @@
     }
   },
   "cards": {
-    "details": "Card details",
-    "collapse": "Collapse",
     "title": "Treatment cards",
     "column": "Treatment card",
     "code": "Card",

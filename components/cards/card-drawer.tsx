@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, Checkbox, Divider, Empty, Image, Input, InputNumber, Modal, Popover, Radio, Select } from "antd";
-import { ChevronDown, History as HistoryIcon, Plus, Printer, RotateCcw, Route, Trash2, Wallet } from "lucide-react";
+import { History as HistoryIcon, Plus, Printer, RotateCcw, Route, Trash2, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import {
@@ -111,23 +111,15 @@ export function CardDrawer({ card, tours, services, staff, me, onOpenCustomer, o
 }
 
 /**
- * Thẻ liệu trình nằm trong drawer khác (drawer lịch hẹn): dịch vụ + 3 số tiền luôn hiện; "Chi tiết thẻ" sổ xuống ngay dưới
- * (thanh toán, lộ trình tour, lịch sử, hoàn / huỷ / in) thay vì mở thêm drawer thẻ chồng lên.
+ * Thẻ liệu trình nằm trong drawer khác (drawer lịch hẹn): luôn hiện toàn bộ — dịch vụ, tiền (xếp dọc), thanh toán,
+ * lộ trình tour, lịch sử, hoàn / huỷ / in — không thu gọn, không mở thêm drawer thẻ chồng lên.
  * `beside` = rộng drawer chứa panel → drawer Thêm dịch vụ mở cạnh. Drawer chứa nên tắt `push` (drawer con không đẩy nó).
  */
 export function CardPanel({ card, tours, services, staff, me, beside }: CardProps & { beside: number }) {
   const t = useTranslations("cards");
-  const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false); // chỉ dựng phần chi tiết từ lần mở đầu, sau đó giữ để thu gọn vẫn mượt
   const [adding, setAdding] = useState(false);
-  const bodyId = useId();
   const m = cardMoney(card);
   const canEdit = me.canEdit && isActive(card);
-  const money: [string, React.ReactNode][] = [
-    [t("value"), formatRupiah(m.value)],
-    [t("collected"), <span key="c" className="text-success">{formatRupiah(m.collected)}</span>],
-    [m.due < 0 ? t("refundOwed") : t("due"), <DueText key="d" due={m.due} />],
-  ];
 
   return <div className="overflow-hidden rounded-lg border border-border">
     <div className="flex items-center justify-between gap-2 py-2 ps-4 pe-2">
@@ -135,36 +127,22 @@ export function CardPanel({ card, tours, services, staff, me, beside }: CardProp
         <span className="font-semibold">{card.code}</span>
         <CardStatusTag card={card} tours={tours} />
       </span>
-      <span className="flex shrink-0 items-center gap-1">
-        {open && canEdit ? <Button size="small" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("addService")}</Button> : null}
-        <Button type="link" size="small" aria-expanded={open} aria-controls={bodyId} iconPlacement="end"
-          icon={<ChevronDown className={`size-4 transition-transform duration-300 motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />}
-          onClick={() => { setMounted(true); setOpen((v) => !v); }}>
-          {t(open ? "collapse" : "details")}
-        </Button>
-      </span>
+      {canEdit ? <Button size="small" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("addService")}</Button> : null}
     </div>
-    {/* Đang mở: dòng dịch vụ sửa được tại chỗ (số buổi, xoá DV, kết quả laser) như drawer thẻ. */}
-    <CardServices card={card} tours={tours} services={services} editable={open && canEdit} className="border-t border-border" />
-    <dl className="grid grid-cols-3 gap-3 border-t border-border bg-muted/50 px-4 py-3 tabular-nums max-sm:grid-cols-1">
-      {money.map(([label, value]) => <div key={label} className="min-w-0">
-        <dt className="text-xs text-muted-foreground">{label}</dt>
-        <dd className="mt-0.5 truncate font-medium">{value}</dd>
-      </div>)}
+    {/* Dòng dịch vụ sửa được tại chỗ (số buổi, xoá DV, kết quả laser) như drawer thẻ. */}
+    <CardServices card={card} tours={tours} services={services} editable={canEdit} className="border-t border-border" />
+    {/* Tiền thẻ: xếp dọc, nhãn trái – số phải. */}
+    <dl className="grid grid-cols-[1fr_auto] gap-y-2 border-t border-border bg-muted/50 px-4 py-3 text-sm tabular-nums">
+      <dt className="text-muted-foreground">{t("value")}</dt><dd className="text-right font-medium">{formatRupiah(m.value)}</dd>
+      <dt className="text-muted-foreground">{t("collected")}</dt><dd className="text-right font-medium text-success">{formatRupiah(m.collected)}</dd>
+      <dt className="font-medium">{m.due < 0 ? t("refundOwed") : t("due")}</dt><dd className="text-right"><DueText due={m.due} /></dd>
     </dl>
-    {/* Sổ xuống: grid-rows 0fr → 1fr (cao theo nội dung, không đo bằng JS); thu gọn = inert (không tab vào được). */}
-    <div id={bodyId} inert={!open} className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
-      open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
-      <div className="min-h-0 overflow-hidden">
-        {mounted ? <div className="border-t border-border p-4">
-          {/* Bản in chỉ dựng khi đang mở → không trùng bản in của drawer thẻ. */}
-          {open ? <CardPrint card={card} services={services} consultant={consultantOf(card, staff)} used={usageOf(tours)} /> : null}
-          {card.note ? <p className="mb-4 whitespace-pre-line text-sm text-muted-foreground">{card.note}</p> : null}
-          <CardBody card={card} tours={tours} services={services} staff={staff} me={me} />
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4 max-sm:[&>*]:flex-1">
-            <CardActions card={card} tours={tours} me={me} />
-          </div>
-        </div> : null}
+    <div className="border-t border-border p-4">
+      <CardPrint card={card} services={services} consultant={consultantOf(card, staff)} used={usageOf(tours)} />
+      {card.note ? <p className="mb-4 whitespace-pre-line text-sm text-muted-foreground">{card.note}</p> : null}
+      <CardBody card={card} tours={tours} services={services} staff={staff} me={me} />
+      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4 max-sm:[&>*]:flex-1">
+        <CardActions card={card} tours={tours} me={me} />
       </div>
     </div>
     <AddServiceDrawer open={adding} card={card} tours={tours} services={services} beside={beside} onClose={() => setAdding(false)} />
@@ -201,21 +179,23 @@ function CardServices({ card, tours, services, editable, className }: Pick<CardP
   const laserPending = (item: CardItem) => !item.refunded_at && !browNew && used(item.id) > 0
     && serviceOf(item.service_id)?.group_id === "laser" && card.items.some((i) => !i.refunded_at && serviceOf(i.service_id)?.group_id === "alis");
 
-  return <ul className={`flex flex-col divide-y divide-border ${className ?? ""}`}>
+  // 3 cột thẳng hàng giữa các dòng (subgrid): dịch vụ · giá · buổi / xoá.
+  return <ul className={`grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-4 divide-y divide-border ${className ?? ""}`}>
     {card.items.map((item) => {
       const s = serviceOf(item.service_id);
       const n = used(item.id);
-      return <li key={item.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
+      return <li key={item.id} className="col-span-full grid grid-cols-subgrid items-center px-4 py-2.5">
         <div className="min-w-0">
           <div className={item.refunded_at ? "truncate text-sm line-through opacity-60" : "truncate text-sm font-medium"}>{s?.name ?? "—"}</div>
-          <div className="text-xs text-muted-foreground tabular-nums">{s ? `${groups.name(s.group_id)} · ` : ""}{formatRupiah(item.price)}</div>
+          {s ? <div className="truncate text-xs text-muted-foreground">{groups.name(s.group_id)}</div> : null}
           {editable && laserPending(item) ? <LaserResult item={item} used={n} /> : null}
           {item.refunded_at ? <div className="mt-1 text-xs text-destructive">
             {t("refundedLine", { amount: formatRupiah(item.refund_amount ?? 0), date: dayjs(item.refunded_at).format("DD/MM/YYYY") })}
             {item.refund_note ? ` · ${item.refund_note}` : ""}
           </div> : null}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className={`text-right text-sm tabular-nums ${item.refunded_at ? "line-through opacity-60" : ""}`}>{formatRupiah(item.price)}</div>
+        <div className="flex items-center justify-end gap-1">
           {/* Mực / phí Master: không tạo tour → không có buổi. */}
           {isTourable(item) ? <SessionsCell item={item} used={n} editable={editable && !item.refunded_at} /> : null}
           {editable && !item.refunded_at ? <DeleteItemButton item={item} name={s?.name ?? ""} used={n}

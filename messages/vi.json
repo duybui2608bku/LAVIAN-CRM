@@ -984,8 +984,6 @@
     }
   },
   "cards": {
-    "details": "Chi tiết thẻ",
-    "collapse": "Thu gọn",
     "title": "Thẻ liệu trình",
     "column": "Thẻ liệu trình",
     "code": "Mã thẻ",
