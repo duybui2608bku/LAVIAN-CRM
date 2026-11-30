@@ -22,7 +22,7 @@ import type { CardItem, TreatmentCard } from "@/types/card";
 import type { Service } from "@/types/service";
 import type { Tour } from "@/types/tour";
 
-const STATUSES = ["active", "debt", "done", "refunded", "cancelled"] as const;
+const STATUSES = ["active", "debt", "refundPending", "done", "refunded", "cancelled"] as const;
 const MAX_ITEMS = 2;
 
 /** Bảng thẻ liệu trình — lọc theo ngày bán (doanh số theo kỳ), trạng thái, tìm mã / tên / SĐT. */

@@ -6,7 +6,8 @@ import { Plus, Printer, RotateCcw, Route, Trash2, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import {
-  addCardItems, addCardPayment, cancelCard, createCardTours, deleteCardItem, deleteCardPayment, getCardHistory, refundCard, updateCardItemSessions,
+  addCardItems, addCardPayment, cancelCard, createCardTours, deleteCardItem, deleteCardPayment, getCardHistory, refundCard, rejectCardRefund,
+  updateCardItemSessions,
 } from "@/app/(app)/cards/actions";
 import { AuditHistory } from "@/components/cards/audit-history";
 import { CardItemsDrawer } from "@/components/cards/card-items-drawer";
@@ -44,7 +45,7 @@ export function CardStatusTag({ card, tours }: {
 }) {
   const t = useTranslations("cards");
   const status = cardStatus(card, usageOf(tours));
-  return <StatusTag color={{ cancelled: "red", refunded: "orange", done: "green", active: "blue" }[status]} label={t(`status.${status}`)} />;
+  return <StatusTag color={{ cancelled: "red", refunded: "orange", refundPending: "gold", done: "green", active: "blue" }[status]} label={t(`status.${status}`)} />;
 }
 
 /** Công nợ: dương = còn phải thu (cam), âm = phải hoàn khách (đỏ), 0 = "—". */
@@ -56,7 +57,21 @@ export function DueText({ due }: { due: number }) {
     : <span className="font-medium text-destructive tabular-nums" title={t("refundOwed")}>− {formatRupiah(-due)}</span>;
 }
 
+/** Giá trị · Đã thu · Công nợ — 1 dải 3 cột nền nhạt (không khung), dùng chung drawer thẻ + CardPanel. */
+function MoneyStats({ card, className }: { card: TreatmentCard; className?: string }) {
+  const t = useTranslations("cards");
+  const m = cardMoney(card);
+  const cell = "min-w-0 px-2";
+  return <dl className={`grid grid-cols-3 divide-x divide-border rounded-lg bg-muted/50 py-3 text-center text-sm tabular-nums ${className ?? ""}`}>
+    <div className={cell}><dt className="text-xs text-muted-foreground">{t("value")}</dt><dd className="mt-0.5 font-medium">{formatRupiah(m.value)}</dd></div>
+    <div className={cell}><dt className="text-xs text-muted-foreground">{t("collected")}</dt><dd className="mt-0.5 font-medium text-success">{formatRupiah(m.collected)}</dd></div>
+    <div className={cell}><dt className="text-xs text-muted-foreground">{m.due < 0 ? t("refundOwed") : t("due")}</dt><dd className="mt-0.5"><DueText due={m.due} /></dd></div>
+  </dl>;
+}
+
 const isActive = (card: TreatmentCard) => !card.cancelled_at && !card.refunded_at; // thẻ huỷ / đã hoàn: chỉ xem
+/** Có yêu cầu hoàn đang chờ admin duyệt (thẻ chưa khoá). */
+const refundPending = (card: TreatmentCard) => isActive(card) && !!card.refund_requested_at;
 const consultantOf = (card: TreatmentCard, staff: StaffRef[]) => staff.find((s) => s.id === card.created_by)?.user_name ?? "";
 
 type CardProps = {
@@ -78,7 +93,6 @@ export function CardDrawer({ card, tours, services, staff, me, onOpenCustomer, o
 }) {
   const t = useTranslations("cards");
   const [adding, setAdding] = useState(false);
-  const money = cardMoney(card);
   const canEdit = me.canEdit && isActive(card);
 
   return <><FormDrawer open onClose={onClose} width={CARD_DRAWER_WIDTH}
@@ -91,17 +105,12 @@ export function CardDrawer({ card, tours, services, staff, me, onOpenCustomer, o
       </div>
     </div>}>
     <CardPrint card={card} services={services} consultant={consultantOf(card, staff)} used={usageOf(tours)} />
-    {/* Tiền thẻ */}
-    <dl className="mb-4 grid grid-cols-[1fr_auto] gap-y-2 rounded-lg border border-border p-4 text-sm tabular-nums">
-      <dt className="text-muted-foreground">{t("value")}</dt><dd className="text-right font-medium">{formatRupiah(money.value)}</dd>
-      <dt className="text-muted-foreground">{t("collected")}</dt><dd className="text-right text-success">{formatRupiah(money.collected)}</dd>
-      <dt className="font-medium">{money.due < 0 ? t("refundOwed") : t("due")}</dt><dd className="text-right"><DueText due={money.due} /></dd>
-    </dl>
+    <MoneyStats card={card} className="mb-4" />
     {card.note ? <p className="mb-4 whitespace-pre-line text-sm text-muted-foreground">{card.note}</p> : null}
 
     <Section title={t("services")} className="mb-4"
         extra={canEdit ? <Button size="small" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("addService")}</Button> : null}>
-      <CardServices card={card} tours={tours} services={services} editable={canEdit} className="rounded-lg border border-border" />
+      <CardServices card={card} tours={tours} services={services} editable={canEdit} />
     </Section>
     <CardBody card={card} tours={tours} services={services} staff={staff} me={me} />
   </FormDrawer>
@@ -111,18 +120,18 @@ export function CardDrawer({ card, tours, services, staff, me, onOpenCustomer, o
 }
 
 /**
- * Thẻ liệu trình nằm trong drawer khác (drawer lịch hẹn): luôn hiện toàn bộ — dịch vụ, tiền (xếp dọc), thanh toán,
+ * Thẻ liệu trình nằm trong drawer khác (drawer lịch hẹn): luôn hiện toàn bộ — dịch vụ, tiền, thanh toán,
  * lộ trình tour, lịch sử, hoàn / huỷ / in — không thu gọn, không mở thêm drawer thẻ chồng lên.
+ * Phẳng (không khung lồng khung): các mục cách nhau bằng đường kẻ, như các mục khác của drawer.
  * `beside` = rộng drawer chứa panel → drawer Thêm dịch vụ mở cạnh. Drawer chứa nên tắt `push` (drawer con không đẩy nó).
  */
 export function CardPanel({ card, tours, services, staff, me, beside }: CardProps & { beside: number }) {
   const t = useTranslations("cards");
   const [adding, setAdding] = useState(false);
-  const m = cardMoney(card);
   const canEdit = me.canEdit && isActive(card);
 
-  return <div className="overflow-hidden rounded-lg border border-border">
-    <div className="flex items-center justify-between gap-2 py-2 ps-4 pe-2">
+  return <div className="flex flex-col gap-3">
+    <div className="flex items-center justify-between gap-2">
       <span className="flex min-w-0 items-center gap-2">
         <span className="font-semibold">{card.code}</span>
         <CardStatusTag card={card} tours={tours} />
@@ -130,32 +139,36 @@ export function CardPanel({ card, tours, services, staff, me, beside }: CardProp
       {canEdit ? <Button size="small" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("addService")}</Button> : null}
     </div>
     {/* Dòng dịch vụ sửa được tại chỗ (số buổi, xoá DV, kết quả laser) như drawer thẻ. */}
-    <CardServices card={card} tours={tours} services={services} editable={canEdit} className="border-t border-border" />
-    {/* Tiền thẻ: xếp dọc, nhãn trái – số phải. */}
-    <dl className="grid grid-cols-[1fr_auto] gap-y-2 border-t border-border bg-muted/50 px-4 py-3 text-sm tabular-nums">
-      <dt className="text-muted-foreground">{t("value")}</dt><dd className="text-right font-medium">{formatRupiah(m.value)}</dd>
-      <dt className="text-muted-foreground">{t("collected")}</dt><dd className="text-right font-medium text-success">{formatRupiah(m.collected)}</dd>
-      <dt className="font-medium">{m.due < 0 ? t("refundOwed") : t("due")}</dt><dd className="text-right"><DueText due={m.due} /></dd>
-    </dl>
-    <div className="border-t border-border p-4">
-      <CardPrint card={card} services={services} consultant={consultantOf(card, staff)} used={usageOf(tours)} />
-      {card.note ? <p className="mb-4 whitespace-pre-line text-sm text-muted-foreground">{card.note}</p> : null}
-      <CardBody card={card} tours={tours} services={services} staff={staff} me={me} />
-      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4 max-sm:[&>*]:flex-1">
-        <CardActions card={card} tours={tours} me={me} />
-      </div>
+    <CardServices card={card} tours={tours} services={services} editable={canEdit} />
+    <MoneyStats card={card} />
+    <CardPrint card={card} services={services} consultant={consultantOf(card, staff)} used={usageOf(tours)} />
+    {card.note ? <p className="whitespace-pre-line text-sm text-muted-foreground">{card.note}</p> : null}
+    <CardBody card={card} tours={tours} services={services} staff={staff} me={me} className="mt-1" />
+    <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4 max-sm:[&>*]:flex-1">
+      <CardActions card={card} tours={tours} me={me} />
     </div>
     <AddServiceDrawer open={adding} card={card} tours={tours} services={services} beside={beside} onClose={() => setAdding(false)} />
   </div>;
 }
 
-/** Hoàn thẻ · Huỷ thẻ · In thẻ (canh phải). In cần `CardPrint` đang được dựng (ẩn trên màn hình) + window.print() → "Save as PDF". */
+/**
+ * Hoàn thẻ · Huỷ thẻ · In thẻ (canh phải). In cần `CardPrint` đang được dựng (ẩn trên màn hình) + window.print() → "Save as PDF".
+ * Hoàn: admin hoàn ngay; người khác gửi yêu cầu → chờ admin Duyệt hoàn (form điền sẵn) / Từ chối.
+ * Huỷ thẻ chỉ hiện khi huỷ được (khớp `cancelCard`): chưa thu tiền (Σ thanh toán = 0), chưa tour nào có Master nhận.
+ */
 function CardActions({ card, tours, me, onCancelled }: Pick<CardProps, "card" | "tours" | "me"> & { onCancelled?: () => void }) {
   const t = useTranslations("cards");
   const active = isActive(card);
+  const pending = refundPending(card);
+  const canCancel = me.canCancel && active && card.payments.reduce((s, p) => s + p.amount, 0) === 0 && !tours.some((x) => x.technician_id);
   return <>
-    {me.canEdit && active ? <RefundCardButton card={card} used={usageOf(tours)} /> : null}
-    {me.canCancel && active ? <ConfirmAction title={t("cancelTitle")} description={t("cancelBody")}
+    {me.canEdit && active && (!pending || me.isAdmin)
+      ? <RefundCardButton card={card} used={usageOf(tours)} mode={!me.isAdmin ? "request" : pending ? "approve" : "refund"} /> : null}
+    {me.isAdmin && me.canEdit && pending ? <ConfirmAction title={t("rejectRefundTitle")} okText={t("rejectRefund")} cancelText={t("back")}
+      onConfirm={() => runAction(rejectCardRefund(card.id), t("refundRejected"), t("saveError"))}>
+      <Button>{t("rejectRefund")}</Button>
+    </ConfirmAction> : null}
+    {canCancel ? <ConfirmAction title={t("cancelTitle")} description={t("cancelBody")}
       okText={t("cancelCard")} cancelText={t("back")}
       onConfirm={async () => { if (await runAction(cancelCard(card.id), t("cancelled"), t("saveError"))) onCancelled?.(); }}>
       <Button danger>{t("cancelCard")}</Button>
@@ -185,7 +198,7 @@ function CardServices({ card, tours, services, editable, className }: Pick<CardP
     {card.items.map((item) => {
       const s = serviceOf(item.service_id);
       const n = used(item.id);
-      return <li key={item.id} className="group col-span-full grid grid-cols-subgrid items-center px-4 py-2.5">
+      return <li key={item.id} className="group col-span-full grid grid-cols-subgrid items-center py-2.5">
         <div className="min-w-0">
           <div className={item.refunded_at ? "truncate text-sm line-through opacity-60" : "truncate text-sm font-medium"}>{s?.name ?? "—"}</div>
           {/* Mực / phí Master: không tạo tour → không có buổi. */}
@@ -211,7 +224,7 @@ function CardServices({ card, tours, services, editable, className }: Pick<CardP
 }
 
 /** Thanh toán (form thu tiền — ẩn khi đã thu đủ, Công nợ ≤ 0) + Lộ trình tour (tạo tour, mở drawer tour) + Lịch sử — chung cho drawer thẻ và CardPanel. */
-function CardBody({ card, tours, services, staff, me }: CardProps) {
+function CardBody({ card, tours, services, staff, me, className }: CardProps & { className?: string }) {
   const t = useTranslations("cards");
   const tt = useTranslations("tour");
   const [creatingTour, setCreatingTour] = useState(false);
@@ -223,15 +236,16 @@ function CardBody({ card, tours, services, staff, me }: CardProps) {
   const journey = [...tours].sort((a, b) => a.tour_date.localeCompare(b.tour_date));
   const openTour = tours.find((x) => x.id === tourId);
 
-  return <>
-    <Section title={t("payments")} className="mb-4">
+  const block = "border-t border-border pt-4";
+  return <div className={`flex flex-col gap-4 ${className ?? ""}`}>
+    <Section title={t("payments")} className={block}>
       {canEdit && cardMoney(card).due > 0 ? <PaymentForm card={card} /> : null}
-      {card.deposit_used || card.payments.length || card.refunded_at ? <ul className="flex flex-col divide-y divide-border rounded-lg border border-border text-sm">
-        {card.deposit_used ? <li className="flex justify-between gap-3 p-3">
+      {card.deposit_used || card.payments.length || card.refunded_at || refundPending(card) ? <ul className="flex flex-col divide-y divide-border text-sm">
+        {card.deposit_used ? <li className="flex justify-between gap-3 py-3">
           <span className="text-muted-foreground">{t("depositUsed")}</span>
           <span className="tabular-nums text-success">{formatRupiah(card.deposit_used)}</span>
         </li> : null}
-        {[...card.payments].sort((a, b) => a.paid_at.localeCompare(b.paid_at)).map((p) => <li key={p.id} className="flex items-center justify-between gap-3 p-3">
+        {[...card.payments].sort((a, b) => a.paid_at.localeCompare(b.paid_at)).map((p) => <li key={p.id} className="flex items-center justify-between gap-3 py-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2">{dayjs(p.paid_at).format("DD/MM/YYYY")} · {t(`method.${p.method}`)}
               {p.created_by ? <span className="text-muted-foreground">{staffName(staff, p.created_by)}</span> : null}
@@ -252,7 +266,7 @@ function CardBody({ card, tours, services, staff, me }: CardProps) {
           </div>
         </li>)}
         {/* Hoàn cả thẻ: dòng cuối, trừ vào Đã thu. */}
-        {card.refunded_at ? <li className="flex items-center justify-between gap-3 p-3">
+        {card.refunded_at ? <li className="flex items-center justify-between gap-3 py-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 font-medium text-destructive">{t("cardRefund")} · {dayjs(card.refunded_at).format("DD/MM/YYYY")}
               {card.refund_method ? ` · ${t(`method.${card.refund_method}`)}` : ""}
@@ -262,10 +276,23 @@ function CardBody({ card, tours, services, staff, me }: CardProps) {
           </div>
           <span className="shrink-0 tabular-nums text-destructive">− {formatRupiah(card.refund_amount ?? 0)}</span>
         </li> : null}
+        {/* Yêu cầu hoàn chờ admin duyệt: chưa trừ vào Đã thu. */}
+        {refundPending(card) ? <li className="flex items-center justify-between gap-3 rounded-md bg-warning/10 px-3 py-3">
+          <div className="min-w-0">
+            <div className="font-medium text-warning">{t("status.refundPending")}</div>
+            <div className="text-xs text-muted-foreground">
+              {t("refundPendingLine", { by: staff.find((s) => s.id === card.refund_requested_by)?.user_name ?? "—",
+                amount: formatRupiah(card.refund_request_amount ?? 0), date: dayjs(card.refund_requested_at).format("DD/MM/YYYY") })}
+              {card.refund_request_method ? ` · ${t(`method.${card.refund_request_method}`)}` : ""}
+            </div>
+            {card.refund_request_note ? <div className="text-xs text-muted-foreground">{card.refund_request_note}</div> : null}
+          </div>
+          <span className="shrink-0 tabular-nums text-warning">− {formatRupiah(card.refund_request_amount ?? 0)}</span>
+        </li> : null}
       </ul> : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("noPayments")} />}
     </Section>
 
-    <Section title={t("journey")} className="mb-4" extra={canEdit && card.items.some((i) => !i.refunded_at && isTourable(i))
+    <Section title={t("journey")} className={block} extra={canEdit && card.items.some((i) => !i.refunded_at && isTourable(i))
         ? <Button size="small" type="primary" icon={<Route className="size-4" />} onClick={() => setCreatingTour(true)}>{t("createTour")}</Button> : null}>
       {journey.length ? <ol className="relative ms-2 border-s border-border">
         {journey.map((tour) => {
@@ -289,13 +316,13 @@ function CardBody({ card, tours, services, staff, me }: CardProps) {
       </ol> : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("noTours")} />}
     </Section>
     <AuditHistory queryKey={["card-history", card.id]} load={() => getCardHistory(card.id)} refresh={[card, tours]}
-      services={services} staff={staff} kindLabel={(k) => kindText(tt, k)} />
+      services={services} staff={staff} kindLabel={(k) => kindText(tt, k)} className={block} />
 
     {creatingTour ? <CreateCardTourModal card={card} services={services} tours={tours} isAdmin={me.isAdmin}
       onClose={() => setCreatingTour(false)} /> : null}
     {openTour ? <TourDrawer key={openTour.id} tour={openTour} me={me.tour} services={services} staff={staff}
       customers={[]} onClose={() => setTourId(null)} /> : null}
-  </>;
+  </div>;
 }
 
 /** Drawer thêm DV vào thẻ, mở cạnh drawer đang chứa thẻ (rộng `beside` px). */
@@ -374,23 +401,39 @@ function DeleteItemButton({ item, name, used, last }: { item: CardItem; name: st
   </ConfirmAction>;
 }
 
-/** Hoàn cả thẻ: tiền hoàn ≤ Đã thu (gợi ý theo buổi chưa làm) → thẻ khoá, Công nợ 0, tour dự kiến bị xoá. */
-function RefundCardButton({ card, used }: { card: TreatmentCard; used: (itemId: string) => number }) {
+/**
+ * Hoàn cả thẻ: tiền hoàn ≤ Đã thu (gợi ý theo buổi chưa làm) → thẻ khoá, Công nợ 0, tour dự kiến bị xoá.
+ * mode: refund = admin hoàn ngay; request = gửi yêu cầu chờ admin duyệt; approve = admin duyệt (điền sẵn theo yêu cầu, sửa được).
+ */
+function RefundCardButton({ card, used, mode }: {
+  card: TreatmentCard; used: (itemId: string) => number; mode: "refund" | "request" | "approve";
+}) {
   const t = useTranslations("cards");
   const range = cardRefundRange(card, used);
+  const approve = mode === "approve";
+  const request = mode === "request";
+  const initial = () => approve
+    ? { amount: card.refund_request_amount, method: card.refund_request_method ?? "cash", note: card.refund_request_note }
+    : { amount: range.suggest, method: "cash" as CardPaymentMethod, note: "" };
   const [open, setOpen] = useState(false);
-  const [amount, setAmount] = useState<number | null>(range.suggest);
-  const [method, setMethod] = useState<CardPaymentMethod>("cash");
-  const [note, setNote] = useState("");
+  const [amount, setAmount] = useState<number | null>(() => initial().amount);
+  const [method, setMethod] = useState<CardPaymentMethod>(() => initial().method);
+  const [note, setNote] = useState(() => initial().note);
   const [pending, start] = useTransition();
   const over = amount != null && amount > range.max;
+  const label = t(approve ? "approveRefund" : request ? "refundRequest" : "refundCard");
   const save = () => start(async () => {
-    if (await runAction(refundCard(card.id, { amount: amount ?? 0, method, note }), t("cardRefunded"), t("saveError"))) setOpen(false);
+    const ok = await runAction(refundCard(card.id, { amount: amount ?? 0, method, note }),
+      t(request ? "refundRequested" : "cardRefunded"), t("saveError"));
+    if (ok) setOpen(false);
   });
-  return <Popover trigger="click" placement="topLeft" open={open} title={t("refundCardTitle")}
-    onOpenChange={(v) => { setOpen(v); if (v) setAmount(range.suggest); }}
+  return <Popover trigger="click" placement="topLeft" open={open} title={t(request ? "refundRequestTitle" : "refundCardTitle")}
+    onOpenChange={(v) => {
+      setOpen(v);
+      if (v) { const x = initial(); setAmount(x.amount); setMethod(x.method); setNote(x.note); }
+    }}
     content={<div className="flex w-72 flex-col gap-3">
-      <p className="text-xs text-muted-foreground">{t("refundCardBody")}</p>
+      <p className="text-xs text-muted-foreground">{t(request ? "refundRequestBody" : "refundCardBody")}</p>
       <label className="flex flex-col gap-1 text-xs text-muted-foreground">{t("refundAmount")}
         <MoneyInput value={amount} onChange={setAmount} ariaLabel={t("refundAmount")} />
         {over ? <span className="text-destructive">{t("error.refundOverPaid")} ({formatRupiah(range.max)})</span>
@@ -399,13 +442,16 @@ function RefundCardButton({ card, used }: { card: TreatmentCard; used: (itemId: 
       {amount ? <Radio.Group optionType="button" value={method} onChange={(e) => setMethod(e.target.value)} className="flex! w-full"
         options={CARD_PAYMENT_METHODS.map((m) => ({ value: m, label: t(`method.${m}`), className: "flex-auto px-2! text-center whitespace-nowrap" }))} /> : null}
       <Input.TextArea value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("refundReason")} autoSize={{ minRows: 2 }} maxLength={2000} />
-      <Button danger type="primary" loading={pending} disabled={amount == null || over || !note.trim()} onClick={save}>{t("refundCard")}</Button>
+      <Button danger type="primary" loading={pending} disabled={amount == null || over || !note.trim()} onClick={save}>{label}</Button>
     </div>}>
-    <Button danger icon={<RotateCcw className="size-4" />}>{t("refundCard")}</Button>
+    <Button danger type={approve ? "primary" : "default"} icon={<RotateCcw className="size-4" />}>{label}</Button>
   </Popover>;
 }
 
-/** Form thu tiền hiện sẵn (số âm = hoàn tiền khách), kèm 0..n ảnh bill / chuyển khoản; Enter để lưu. */
+/**
+ * Form thu tiền hiện sẵn (số âm = hoàn tiền khách): 1 hàng số tiền + cách thu, "Thu đủ" điền nhanh Công nợ còn lại.
+ * Ghi chú + ảnh bill + nút Thu tiền chỉ hiện khi đã nhập số tiền; Enter để lưu.
+ */
 function PaymentForm({ card }: { card: TreatmentCard }) {
   const t = useTranslations("cards");
   const [amount, setAmount] = useState<number | null>(null);
@@ -429,20 +475,24 @@ function PaymentForm({ card }: { card: TreatmentCard }) {
       }
     });
   };
-  return <form onSubmit={save} className="mb-3 flex flex-col gap-3 rounded-lg border border-border p-3">
-    <div className="flex flex-wrap items-start gap-3">
-      <label className="flex min-w-48 flex-1 flex-col gap-1 text-xs text-muted-foreground">{t("amount")}
-        <MoneyInput value={amount} onChange={setAmount} min={-1e13} ariaLabel={t("amount")} />
-        {over ? <span className="text-destructive">{over}</span> : <span>{t("amountHint")}</span>}
-      </label>
-      <Radio.Group optionType="button" value={method} onChange={(e) => setMethod(e.target.value)} className="mt-5"
+  return <form onSubmit={save} className="flex flex-col gap-2">
+    <div className="flex flex-wrap items-center gap-2">
+      <MoneyInput className="min-w-40 flex-1" value={amount} onChange={setAmount} min={-1e13} ariaLabel={t("amount")} />
+      <Radio.Group optionType="button" value={method} onChange={(e) => setMethod(e.target.value)}
         options={CARD_PAYMENT_METHODS.map((m) => ({ value: m, label: t(`method.${m}`), className: "whitespace-nowrap" }))} />
     </div>
-    <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("note")} maxLength={2000} />
-    <div className="flex flex-wrap items-end justify-between gap-3">
-      <PhotoField label={t("paymentPhotos")} value={images} onChange={async (next) => setImages(next)} />
-      <Button type="primary" htmlType="submit" loading={pending} disabled={!amount || !!over} icon={<Wallet className="size-4" />}>{t("addPayment")}</Button>
-    </div>
+    {over ? <span className="text-xs text-destructive">{over}</span> : <span className="text-xs text-muted-foreground">
+      <button type="button" className="cursor-pointer font-medium text-primary hover:underline" onClick={() => setAmount(range.max)}>
+        {t("collectAll", { amount: formatRupiah(range.max) })}
+      </button> · {t("amountHint")}
+    </span>}
+    {amount ? <>
+      <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("note")} maxLength={2000} />
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <PhotoField label={t("paymentPhotos")} value={images} onChange={async (next) => setImages(next)} />
+        <Button type="primary" htmlType="submit" loading={pending} disabled={!!over} icon={<Wallet className="size-4" />}>{t("addPayment")}</Button>
+      </div>
+    </> : null}
   </form>;
 }
 

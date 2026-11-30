@@ -999,14 +999,16 @@
       "active": "Đang dùng",
       "done": "Hoàn thành",
       "cancelled": "Đã huỷ",
-      "refunded": "Đã hoàn"
+      "refunded": "Đã hoàn",
+      "refundPending": "Chờ duyệt hoàn"
     },
     "filter": {
       "active": "Đang dùng",
       "debt": "Còn công nợ",
       "done": "Hoàn thành",
       "refunded": "Đã hoàn",
-      "cancelled": "Đã huỷ"
+      "cancelled": "Đã huỷ",
+      "refundPending": "Chờ duyệt hoàn"
     },
     "allStatuses": "Tất cả trạng thái",
     "allDates": "Mọi ngày bán",
@@ -1075,7 +1077,8 @@
       "hasPayments": "Thẻ đã thu tiền — dùng Hoàn thẻ thay vì huỷ.",
       "overSessions": "Dịch vụ đã đủ số buổi — chỉ admin tạo thêm tour.",
       "itemHasTours": "Dịch vụ đã có tour — xoá tour trước khi xoá dịch vụ.",
-      "lastItem": "Thẻ chỉ còn 1 dịch vụ — huỷ hoặc hoàn thẻ thay vì xoá."
+      "lastItem": "Thẻ chỉ còn 1 dịch vụ — huỷ hoặc hoàn thẻ thay vì xoá.",
+      "refundPending": "Thẻ đang có yêu cầu hoàn chờ admin duyệt."
     },
     "selected": "Đã chọn ({count})",
     "sessionsShort": "buổi",
@@ -1133,7 +1136,9 @@
       "photos_after": "ảnh sau",
       "photos_extra": "ảnh khác",
       "edited": "Sửa {fields}",
-      "cardRefunded": "Hoàn thẻ: {amount}"
+      "cardRefunded": "Hoàn thẻ: {amount}",
+      "refundRequested": "Yêu cầu hoàn thẻ: {amount}",
+      "refundRejected": "Từ chối yêu cầu hoàn: {amount}"
     },
     "refundCard": "Hoàn thẻ",
     "refundCardTitle": "Hoàn cả thẻ",
@@ -1145,7 +1150,17 @@
     "deleteItemTitle": "Xoá {name} khỏi thẻ?",
     "deleteItemBody": "Giá trị thẻ giảm theo giá bán của DV. Thao tác được ghi vào Lịch sử thao tác.",
     "itemDeleted": "Đã xoá dịch vụ",
-    "editSessionsHint": "Nhấp đúp để sửa số buổi"
+    "editSessionsHint": "Nhấp đúp để sửa số buổi",
+    "refundRequest": "Yêu cầu hoàn",
+    "refundRequestTitle": "Yêu cầu hoàn thẻ",
+    "refundRequestBody": "Yêu cầu sẽ gửi admin duyệt. Duyệt xong thẻ mới khoá: không thu tiền, thêm / xoá DV, tạo tour được nữa; tour dự kiến và tour Chờ nhận bị xoá.",
+    "refundRequested": "Đã gửi yêu cầu hoàn — chờ admin duyệt",
+    "refundPendingLine": "{by} yêu cầu hoàn {amount} · {date}",
+    "approveRefund": "Duyệt hoàn",
+    "rejectRefund": "Từ chối",
+    "rejectRefundTitle": "Từ chối yêu cầu hoàn thẻ này?",
+    "refundRejected": "Đã từ chối yêu cầu hoàn",
+    "collectAll": "Thu đủ {amount}"
   },
   "journey": {
     "title": "Đến hạn liệu trình",
@@ -1200,6 +1215,8 @@
     "card_cancelled": "Đã huỷ thẻ {code} của khách {customer}",
     "document_new": "{by} đăng tài liệu mới: {title}",
     "document_comment": "{by} bình luận tài liệu {title}",
-    "document_reply": "{by} trả lời bình luận của bạn trong {title}"
+    "document_reply": "{by} trả lời bình luận của bạn trong {title}",
+    "card_refund_requested": "{by} yêu cầu hoàn thẻ {code} ({customer}): {amount} — chờ duyệt",
+    "card_refund_rejected": "Yêu cầu hoàn thẻ {code} ({customer}) {amount} bị từ chối"
   }
 }
