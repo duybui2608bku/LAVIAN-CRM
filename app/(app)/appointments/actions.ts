@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { getCurrentProfile, requireAnyPermission, requirePermission } from "@/lib/auth";
@@ -13,6 +14,7 @@ import { phoneOwner } from "@/lib/customers";
 import { AppError, normalizeError } from "@/lib/errors";
 import { regionNames } from "@/lib/id-regions";
 import { formatPhone, isValidPhone } from "@/lib/phone";
+import { sendMetaEvent, type MetaCustomer } from "@/lib/meta-capi";
 import { createClient } from "@/lib/supabase/server";
 import { fetchThreadMessages, type ChatMessage } from "@/lib/smax-messages";
 import { SUMMARY_FIELDS } from "@/lib/chat-summary";
@@ -129,12 +131,14 @@ export async function createAppointment(
     let customerId: string;
     let createdCustomer = false;
     let customerStaff: string | null = null;
+    let meta: Omit<MetaCustomer, "id"> = { phone: null }; // thông tin khách gửi Meta để khớp
     if (typeof customerRef === "string") {
       customerId = z.uuid().parse(customerRef);
       const { data, error } = await db.from("customers")
-        .select("staff_id").eq("id", customerId).is("deleted_at", null).single();
+        .select("staff_id, phone, full_name, region_code").eq("id", customerId).is("deleted_at", null).single();
       if (error) throw error;
       customerStaff = data.staff_id;
+      meta = { phone: data.phone, full_name: data.full_name, ...regionNames(data.region_code) };
     } else {
       const c = newCustomerSchema.parse(customerRef);
       const owner = await phoneOwner(db, c.phone);
@@ -145,21 +149,23 @@ export async function createAppointment(
       }).select("id").single();
       if (error) throw error;
       customerId = data.id;
+      meta = { phone: c.phone, full_name: c.full_name };
       createdCustomer = true;
     }
 
     // Dịch vụ chỉ chọn trên lịch hẹn (khách không còn gắn dịch vụ).
-    const { error } = await db.from("clinic_appointments").insert({
+    const { data: appt, error } = await db.from("clinic_appointments").insert({
       customer_id: customerId, ...patch, service_ids: patch.service_ids ?? [],
       staff_id: patch.staff_id || customerStaff || null,
       created_by: profile.id,
       notes: initialNotes(note, profile), // ô Ghi chú ở form tạo → ghi chú đầu tiên của timeline
-    });
+    }).select("id").single();
     if (error) {
       // Không để khách Booking mồ côi (không lịch) — gỡ khách vừa tạo nhanh.
       if (createdCustomer) await db.from("customers").delete().eq("id", customerId);
       throw error;
     }
+    after(() => sendMetaEvent("Schedule", appt.id, { id: customerId, ...meta })); // Meta: đặt lịch (chạy nền)
     refresh();
     return {};
   } catch (error) {

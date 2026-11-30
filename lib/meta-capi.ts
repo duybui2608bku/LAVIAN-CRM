@@ -1,0 +1,84 @@
+/**
+ * Gửi sự kiện CRM lên Meta Conversions API (dataset "LAVIAN CRM Offline - GOMI 01") — CHỈ server
+ * (env `META_DATASET_ID`, `META_CAPI_TOKEN`). Lead = khách có SĐT lần đầu, Schedule = lịch hẹn mới.
+ * Meta tự khớp thông tin khách (SĐT, tên, vùng…) với người đã xem / bấm QC để gán về chiến dịch;
+ * không phân biệt kênh IG / WA. Gửi mọi trường CRM có để tăng tỉ lệ khớp.
+ */
+import { createHash } from "node:crypto";
+
+const API = "https://graph.facebook.com/v25.0";
+const COUNTRY = "id"; // khách Indonesia
+
+export type MetaEventName = "Lead" | "Schedule";
+/** Thông tin khách để khớp; `city` / `province` = tên vùng (`regionNames`). */
+export type MetaCustomer = { id: string; phone: string | null; full_name?: string | null; city?: string; province?: string };
+
+const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
+
+/** SĐT dạng Meta: chỉ số, có mã nước (lưu "0812-…" → "62812…"). */
+export function metaPhone(phone: string): string {
+  const d = phone.replace(/\D/g, "");
+  return d.startsWith("0") ? `62${d.slice(1)}` : d;
+}
+
+/** Chuẩn Meta cho tên / vùng: chữ thường, bỏ dấu, chỉ giữ chữ + số, không khoảng trắng. */
+export function metaText(s: string): string {
+  return s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+}
+
+/** Tên vùng Kemendagri → tên thường gọi: bỏ "Kota/Kabupaten (Administrasi)", "Daerah Khusus Ibukota"… */
+export function metaRegion(name: string): string {
+  return metaText(
+    name
+      .replace(/^(kota|kabupaten)\s+(administrasi\s+)?/i, "")
+      .replace(/^(daerah khusus ibukota|daerah khusus|daerah istimewa|provinsi)\s+/i, ""),
+  );
+}
+
+/** Họ tên → tên (chữ đầu) + họ (chữ cuối, nếu có hơn 1 chữ). */
+function nameParts(full: string): { fn?: string; ln?: string } {
+  const words = full.trim().split(/\s+/).map(metaText).filter(Boolean);
+  if (!words.length) return {};
+  return words.length > 1 ? { fn: words[0], ln: words.at(-1) } : { fn: words[0] };
+}
+
+export function metaEvent(name: MetaEventName, id: string, c: MetaCustomer, now = Date.now()) {
+  const ph = c.phone ? metaPhone(c.phone) : "";
+  const { fn, ln } = nameParts(c.full_name ?? "");
+  const ct = c.city ? metaRegion(c.city) : "";
+  const st = c.province ? metaRegion(c.province) : "";
+  const hashed = (v: string | undefined) => (v ? [sha256(v)] : undefined);
+  return {
+    event_name: name,
+    event_time: Math.floor(now / 1000),
+    event_id: `${name === "Lead" ? "lead" : "schedule"}-${id}`,
+    action_source: "chat",
+    // undefined bị JSON bỏ qua → chỉ gửi trường có dữ liệu.
+    user_data: {
+      ph: hashed(ph),
+      fn: hashed(fn),
+      ln: hashed(ln),
+      ct: hashed(ct),
+      st: hashed(st),
+      country: hashed(COUNTRY),
+      external_id: hashed(c.id),
+    },
+  };
+}
+
+/** Gửi 1 sự kiện; thiếu env / khách không có SĐT → bỏ qua; Meta lỗi chỉ ghi log (gọi trong `after()`). */
+export async function sendMetaEvent(name: MetaEventName, id: string, customer: MetaCustomer) {
+  const dataset = process.env.META_DATASET_ID;
+  const token = process.env.META_CAPI_TOKEN;
+  if (!dataset || !token || !customer.phone?.trim()) return;
+  try {
+    const res = await fetch(`${API}/${dataset}/events?access_token=${encodeURIComponent(token)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ data: [metaEvent(name, id, customer)] }),
+    });
+    if (!res.ok) console.error(`[meta-capi] ${name} lỗi ${res.status}:`, (await res.text()).slice(0, 300));
+  } catch (e) {
+    console.error(`[meta-capi] ${name} lỗi:`, e instanceof Error ? e.message : e);
+  }
+}
