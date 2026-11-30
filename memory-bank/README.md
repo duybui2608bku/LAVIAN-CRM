@@ -61,6 +61,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **File ảnh hưởng:** `components/cards/card-drawer.tsx`.
 - **Còn dở / ghi chú:** Chưa xem trên trình duyệt. Hệ quả: khi đã thu đủ không còn nhập số âm (hoàn 1 phần) ở form này — hoàn tiền dùng nút Hoàn thẻ / hoàn DV.
 - **Thêm:** Drawer lịch hẹn bỏ khung **"Người thực hiện thêm"** (Form.List performers) và bỏ gọi `setAppointmentPerformers` khi lưu (`components/appointments/appointment-drawer.tsx`). Dữ liệu `performers` cũ trong DB giữ nguyên, hồ sơ 360° vẫn hiển thị; server action + i18n `appointments.performer*` giữ lại để bật lại nếu cần.
+- **Thêm (sau PR #150):** Drawer lịch hẹn đổi thứ tự section: Khách hàng & Đặt lịch → **Nhân sự** → Thẻ liệu trình → Ghi chú Sales.
 
 ### 2026-11-30 — Marketing: bảng chiến dịch bỏ cột Đến cơ sở + bỏ dòng con WA/IG
 - **Thay đổi:** Bảng chiến dịch (và danh sách mobile) ẩn cột **Đến cơ sở** (phễu SMAX theo chiến dịch sai vì nhiều camp chung số WA — xem ở khối "Theo số WA"; thẻ số liệu Đến cơ sở đầu trang giữ nguyên). Bỏ logic **dòng con WA/IG** (chiến dịch chạy cả 2 nền tảng không còn bung 2 dòng) cùng code phễu theo chiến dịch (`funnelOf/funnelCell/funnelColumn`, type `CampaignRow`). Xoá khoá i18n `marketing.potentialSharedWa`.

@@ -106,20 +106,6 @@ function AppointmentDrawerBody({
         </div>
       </Section>
 
-      {/* Thẻ liệu trình: "Chi tiết thẻ" sổ xuống ngay dưới (thu tiền / tour / hoàn / in). Quyền theo cards.edit,
-          không theo quyền sửa lịch → bỏ disabled của Form cho khung thẻ. */}
-      <Section title={t("sectionCard")} className="mb-6"><ConfigProvider componentDisabled={false}>
-        {card ? <CardPanel card={card} tours={cardTours} services={services} staff={staff} me={cardMe} beside={WIDTH} />
-          : <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-border px-4 py-3">
-            <div>
-              <div className="text-xs text-muted-foreground">{t("deposit")}</div>
-              <div className="font-medium tabular-nums">{formatRupiah(deposit)}</div>
-            </div>
-            {onSellCard ? <Button icon={<ShoppingCart className="size-4" />} disabled={!isArrived(a.visit_status)}
-              title={isArrived(a.visit_status) ? undefined : t("sellCardNeedsArrival")} onClick={onSellCard}>{t("sellCard")}</Button> : null}
-          </div>}
-      </ConfigProvider></Section>
-
       <Section title={t("sectionStaff")}>
         {/* Telesales · Sales · Master cùng 1 hàng (điện thoại: xếp dọc). */}
         <div className="grid grid-cols-3 gap-x-4 max-sm:grid-cols-1">
@@ -144,6 +130,20 @@ function AppointmentDrawerBody({
           </Form.Item>
         </div>
       </Section>
+
+      {/* Thẻ liệu trình: "Chi tiết thẻ" sổ xuống ngay dưới (thu tiền / tour / hoàn / in). Quyền theo cards.edit,
+          không theo quyền sửa lịch → bỏ disabled của Form cho khung thẻ. */}
+      <Section title={t("sectionCard")} className="mb-6"><ConfigProvider componentDisabled={false}>
+        {card ? <CardPanel card={card} tours={cardTours} services={services} staff={staff} me={cardMe} beside={WIDTH} />
+          : <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-border px-4 py-3">
+            <div>
+              <div className="text-xs text-muted-foreground">{t("deposit")}</div>
+              <div className="font-medium tabular-nums">{formatRupiah(deposit)}</div>
+            </div>
+            {onSellCard ? <Button icon={<ShoppingCart className="size-4" />} disabled={!isArrived(a.visit_status)}
+              title={isArrived(a.visit_status) ? undefined : t("sellCardNeedsArrival")} onClick={onSellCard}>{t("sellCard")}</Button> : null}
+          </div>}
+      </ConfigProvider></Section>
 
       {/* Ghi chú Sales: xem nhanh 2 ghi chú mới nhất, thêm / xem hết ở drawer Ghi chú Sales. */}
       <Section title={t("sectionNote")}>
