@@ -5,7 +5,8 @@ import { Button, Form, Select } from "antd";
 import { CheckCircle2, NotebookPen, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
-import { addTourNote, claimTour, confirmPlannedTour, confirmTour, deleteTourNote, releaseTour, updateTour } from "@/app/(app)/tour/actions";
+import { addTourNote, claimTour, confirmPlannedTour, confirmTour, deleteTourNote, getTourHistory, releaseTour, updateTour } from "@/app/(app)/tour/actions";
+import { AuditHistory } from "@/components/cards/audit-history";
 import { StatusTag } from "@/components/common/cells";
 import { ConfirmAction } from "@/components/common/confirm-action";
 import { DatePicker } from "@/components/common/date-picker";
@@ -58,6 +59,13 @@ const customerOptions = (customers: AppointmentCustomer[]) =>
 const serviceOptions = (services: Service[], current?: string) => services
   .filter((s) => s.is_active || s.id === current).map((s) => ({ value: s.id, label: s.name }));
 
+/** Lịch sử thao tác của tour (nhật ký DB) — cuối drawer. */
+function TourHistory({ tour, services, staff }: Pick<DrawerProps, "tour" | "services" | "staff">) {
+  const t = useTranslations("tour");
+  return <AuditHistory queryKey={["tour-history", tour.id]} load={() => getTourHistory(tour.id)} refresh={[tour]}
+    services={services} staff={staff} kindLabel={(k) => kindText(t, k)} className="mt-4" />;
+}
+
 type WorkValues = Pick<TourPatch, "tour_date" | "customer_id" | "service_id" | "technician_id">
   & { kind?: string | null };
 
@@ -79,7 +87,7 @@ export function TourDrawer(props: DrawerProps) {
 }
 
 /** Tour dự kiến: chỉ xem + chọn ngày + Chốt lịch (thành tour thật, vào Chờ nhận; tour dự kiến sau dời theo). */
-function PlannedTourDrawer({ tour, me, services, onClose }: DrawerProps) {
+function PlannedTourDrawer({ tour, me, services, staff, onClose }: DrawerProps) {
   const t = useTranslations("tour");
   const [date, setDate] = useState(tour.tour_date);
   const [pending, start] = useTransition();
@@ -101,6 +109,7 @@ function PlannedTourDrawer({ tour, me, services, onClose }: DrawerProps) {
       <dt className="text-muted-foreground">{t("kind")}</dt>
       <dd>{kindText(t, tour) || "—"}</dd>
     </dl>
+    <TourHistory tour={tour} services={services} staff={staff} />
   </FormDrawer>;
 }
 
@@ -220,5 +229,6 @@ function WorkTourDrawer({ tour, me, services, staff, customers, onClose }: Drawe
       <PhotoField label={t("afterPhotos")} capture value={tour.after_images} disabled={!canEdit} onChange={savePhotos("after_images")} />
       <PhotoField label={t("extraPhotos")} value={tour.extra_images} disabled={!canEdit} onChange={savePhotos("extra_images")} />
     </div> : null}
+    <TourHistory tour={tour} services={services} staff={staff} />
   </FormDrawer>;
 }

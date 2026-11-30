@@ -61,6 +61,18 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **File ảnh hưởng:** `components/marketing/ads-stats.tsx`, `messages/{vi,en}.json`.
 - **Còn dở / ghi chú:** Chưa xem trên trình duyệt. `potential.byCampaign` (IG theo ad_id) trong `getAdsStats` giờ không còn nơi dùng ở bảng — giữ lại phòng khi bật lại phễu theo chiến dịch.
 
+### 2026-11-30 — Lịch sử thao tác trong drawer Tour
+- **Thay đổi:**
+  - Drawer tour (tour thật + tour dự kiến) có mục **"Lịch sử thao tác"** cuối drawer (bấm Xem mới tải) — đọc `card_audit` theo `table_name='tours'` + `row_id`. Server action `getTourHistory` (quyền tour.view/edit/delete).
+  - Tách component dùng chung `components/cards/audit-history.tsx` (`AuditHistory`) — drawer thẻ dùng lại (thay `CardHistory` cũ).
+  - `auditEntries` thêm: chốt lịch tour dự kiến, đổi khách, đổi dịch vụ, cập nhật ảnh trước/sau/khác (số ảnh cũ → mới). i18n `cards.history.*` vi/en.
+  - Migration `20261130120000_tour_audit_history.sql`: trigger `tours_audit` theo dõi thêm `planned, before_images, after_images, extra_images`; policy `card_audit_read` cho người có quyền tour đọc nhật ký bảng `tours` (trước chỉ admin / cards.view với tour gắn thẻ).
+  - Openspec: `openspec/changes/tour-audit-history/`.
+- **File ảnh hưởng:** `supabase/migrations/20261130120000_tour_audit_history.sql`, `app/(app)/tour/actions.ts`, `lib/cards.ts`, `components/cards/{audit-history,card-drawer}.tsx`, `components/tour/tour-drawer.tsx`, `messages/{vi,en}.json`.
+- **Còn dở / ghi chú:**
+  - **Chưa chạy migration** trên Supabase (đã thử trong transaction rollback OK). Trước khi chạy: chỉ admin xem được lịch sử tour ngoài thẻ; đổi ảnh / chốt lịch chưa được ghi.
+  - Chưa xem trên trình duyệt. Chưa archive openspec.
+
 ### 2026-11-30 — Drawer lịch hẹn: thẻ liệu trình luôn hiện toàn bộ, tiền thẻ xếp dọc
 - **Thay đổi:** Theo yêu cầu sếp, `CardPanel` (thẻ trong drawer lịch hẹn) bỏ nút "Chi tiết thẻ / Thu gọn" và hiệu ứng sổ xuống → luôn hiện dịch vụ (sửa tại chỗ), tiền thẻ, thanh toán, lộ trình tour, lịch sử, Hoàn / Huỷ / In; nút "Thêm dịch vụ" luôn ở header khi có quyền. Khối Giá trị thẻ / Đã thu / Công nợ đổi từ 3 cột ngang sang xếp dọc (nhãn trái – số phải, giống drawer thẻ). Xoá khoá i18n `cards.details`, `cards.collapse`. Dòng dịch vụ (`CardServices`, dùng chung drawer thẻ) tách giá ra cột riêng: cột subgrid thẳng hàng giữa các dòng — tên (dòng dưới: nhóm · "Đã dùng x/y buổi", sửa tại chỗ bằng double-click như cũ) · xoá · giá (mép phải, thẳng cột với tiền thẻ bên dưới); nút xoá chỉ hiện khi hover dòng / focus (`[@media(hover:hover)]:opacity-0`, máy cảm ứng luôn hiện). Đã merge PR #145 (bố cục đầu) và #146 (buổi dưới tên, xoá khi hover). Sau đó: `FormDrawer` có `beside` (chỉ drawer Thêm dịch vụ dùng) không còn giãn hết phần màn hình còn lại mà rộng `min(width, 100vw − beside)` → Thêm dịch vụ rộng 760px sát cạnh drawer lịch hẹn / thẻ.
 - **File ảnh hưởng:** `components/cards/card-drawer.tsx`, `messages/{vi,en}.json`.

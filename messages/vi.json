@@ -1125,6 +1125,13 @@
       "tourTech": "Đổi Master tour {service} ngày {date}: {oldTech} → {tech}",
       "tourConfirmed": "Xác nhận tour {service} ngày {date}",
       "tourUnconfirmed": "Bỏ xác nhận tour {service} ngày {date}",
+      "tourScheduled": "Chốt lịch tour {service} ngày {date}",
+      "tourCustomer": "Đổi khách hàng tour {service} ngày {date}",
+      "tourService": "Đổi dịch vụ tour ngày {date}: {oldService} → {service}",
+      "tourPhotos": "Cập nhật {photos} tour {service} ngày {date}: {oldN} → {n} ảnh",
+      "photos_before": "ảnh trước",
+      "photos_after": "ảnh sau",
+      "photos_extra": "ảnh khác",
       "edited": "Sửa {fields}",
       "cardRefunded": "Hoàn thẻ: {amount}"
     },

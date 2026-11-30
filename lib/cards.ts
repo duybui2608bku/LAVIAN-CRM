@@ -310,7 +310,7 @@ export type CardAudit = {
   actor: string | null;
   at: string;
 };
-/** Khoá i18n `cards.history.*` + giá trị: `service` = id DV, `*amount` = tiền, `*date` = ngày, `*tech` = NV, `*kind` = loại tour. */
+/** Khoá i18n `cards.history.*` + giá trị: `*service` = id DV, `*amount` = tiền, `*date` = ngày, `*tech` = NV, `*kind` = loại tour, `photos` = before/after/extra. */
 export type AuditEntry = { key: string; values: Record<string, unknown> };
 
 /** Dòng nhật ký → các thao tác đáng kể. Rỗng = lưu lại y nguyên (drawer tour gửi lại bill / loại không đổi) → không hiện. */
@@ -353,11 +353,18 @@ export function auditEntries(a: CardAudit): AuditEntry[] {
       else if (a.op === "DELETE" || (changed("deleted_at") && n.deleted_at)) add("tourDeleted");
       else {
         if (changed("deleted_at")) add("tourRestored");
+        if (changed("planned") && !n.planned) add("tourScheduled");
         if (changed("card_item_id")) add(n.card_item_id ? "tourLinked" : "tourUnlinked");
+        if (changed("customer_id")) add("tourCustomer");
+        if (changed("service_id")) add("tourService", { oldService: o.service_id });
         if (changed("tour_date")) add("tourDate", { oldDate: o.tour_date });
         if (changed("service_detail") || changed("service_session")) add("tourKind", { oldKind: kind(o), kind: kind(n) });
         if (changed("technician_id")) add("tourTech", { oldTech: o.technician_id, tech: n.technician_id });
         if (changed("confirmed_at")) add(n.confirmed_at ? "tourConfirmed" : "tourUnconfirmed");
+        for (const f of ["before", "after", "extra"]) {
+          const k = `${f}_images`;
+          if (changed(k)) add("tourPhotos", { photos: f, oldN: (o[k] as unknown[] | null)?.length ?? 0, n: (n[k] as unknown[] | null)?.length ?? 0 });
+        }
       }
       break;
   }
