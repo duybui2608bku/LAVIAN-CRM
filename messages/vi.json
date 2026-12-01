@@ -340,7 +340,10 @@
     "noDepartment": "Chưa gán bộ phận",
     "colSmaxId": "ID SMAX",
     "smaxIdHint": "Sửa ID nhân viên SMAX (24 ký tự) — dùng cho báo cáo Telesales",
-    "smaxIdOk": "Đã cập nhật ID SMAX"
+    "smaxIdOk": "Đã cập nhật ID SMAX",
+    "editTitle": "Sửa người dùng",
+    "save": "Lưu",
+    "updateOk": "Đã cập nhật người dùng"
   },
   "services": {
     "title": "Dịch vụ",
@@ -807,7 +810,6 @@
     "colCustomer": "Khách hàng",
     "colTele": "Telesales",
     "colStatus": "Tình trạng",
-    "colSalesStatus": "Trạng thái Sales",
     "colFollowUp": "Ngày giờ liên hệ lại",
     "empty": "Không có khách tiềm năng nào",
     "convertedOk": "Đã chuyển khách sang Đã đặt lịch"

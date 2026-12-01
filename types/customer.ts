@@ -66,6 +66,7 @@ export interface CustomerInput {
   address_detail?: string | null; // địa chỉ chi tiết (text tự do)
   follow_up_at?: string | null; // lịch nhắc — bắt buộc khi stage Tiềm năng / Cân nhắc
   service_categories?: string[]; // nhóm dịch vụ — bắt buộc khi needsServiceGroup(stage)
+  potential_status?: string | null; // chỉ gửi từ Quản lý khách hàng; không gửi = giữ nguyên
 }
 
 /** Khách hàng — ánh xạ bảng `public.customers`. */

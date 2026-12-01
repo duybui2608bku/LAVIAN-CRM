@@ -1,28 +1,25 @@
 "use client";
 
-import { useMemo, useOptimistic, useState, useTransition } from "react";
-import { Badge, Button, type TableProps } from "antd";
+import { useMemo, useState, useTransition } from "react";
+import { Button, type TableProps } from "antd";
 import { useLocale, useTranslations } from "next-intl";
-import { CalendarCheck, CircleAlert, MessageCircleMore, MessageSquareText, PhoneCall, Users } from "lucide-react";
+import { CalendarCheck, CircleAlert, MessageCircleMore, PanelRightOpen, PhoneCall, Users } from "lucide-react";
 
-import { convertPotentialCustomer, patchCustomer } from "@/app/(app)/customers/actions";
-import { AppointmentDate } from "@/components/appointments/appointment-date";
-import { CreateAppointmentDrawer, VisitStatusTag, type AppointmentStaff } from "@/components/appointments/appointments-manager";
+import { convertPotentialCustomer } from "@/app/(app)/customers/actions";
+import { CreateAppointmentDrawer, type AppointmentStaff } from "@/components/appointments/appointments-manager";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { DataTable } from "@/components/common/data-table";
 import { MessagesModal, type MessagesCustomer } from "@/components/appointments/messages-modal";
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { DASH, DateTimeCell, StatusTag } from "@/components/common/cells";
 import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
-import { InlineSelect } from "@/components/common/inline-select";
+import { NoteCell } from "@/components/common/notes";
 import { useCan } from "@/components/common/permissions";
 import { NamePhone } from "@/components/common/name-phone";
 import { StatCard } from "@/components/common/stat-card";
 import { staffName, staffOptions } from "@/components/common/user-avatar";
-import type { PipelineAppointment } from "@/components/customers/customer-pipeline";
-import { CustomerNotesDrawer, SourceCell } from "@/components/customers/customers-manager";
+import { CustomerDialog, CustomerNotesDrawer, SourceCell } from "@/components/customers/customers-manager";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
-import { nearestByCustomer } from "@/lib/appointments";
 import { CONVERTED_STATUS } from "@/lib/customer-options";
 import { matchesNameOrPhone, optionLabel } from "@/lib/customers";
 import { reminderState } from "@/lib/reminders";
@@ -32,12 +29,11 @@ import type { Customer, EnumOption } from "@/types/customer";
 import { useServiceGroups } from "@/components/common/service-groups";
 
 type Tab = "all" | "overdue" | "today" | "upcoming";
-type Patch = { staff_id?: string | null; potential_status?: string | null; follow_up_at?: string | null };
 
-/** Hạn follow-up tô màu chính ô giờ hẹn: quá hạn đỏ, hôm nay cam (input antd tự đặt màu chữ → cần `!`). */
+/** Hạn liên hệ lại tô màu ô ngày: quá hạn đỏ, hôm nay cam. */
 const FOLLOW_UP_TONE: Partial<Record<Exclude<Tab, "all">, string>> = {
-  overdue: "[&_input]:text-destructive!",
-  today: "[&_input]:text-warning!",
+  overdue: "text-destructive",
+  today: "text-warning",
 };
 
 /** Mốc liên hệ lại so với `now`: quá hạn (đã qua) / hôm nay (còn trong ngày) / sắp tới; chưa đặt → null. */
@@ -49,13 +45,11 @@ export function PotentialManager({
   staff,
   options,
   convertedToday,
-  appointments,
 }: {
   customers: Customer[];
   staff: AppointmentStaff[];
   options: EnumOption[];
   convertedToday: number;
-  appointments: PipelineAppointment[];
 }) {
   const groups = useServiceGroups();
   const t = useTranslations("potential");
@@ -72,22 +66,12 @@ export function PotentialManager({
   const [tab, setTab] = useState<Tab>("all");
   const [page, setPage] = useState(1);
   const [notesFor, setNotesFor] = useState<string | null>(null);
+  const [editFor, setEditFor] = useState<string | null>(null); // drawer sửa khách
   const [chatFor, setChatFor] = useState<MessagesCustomer | null>(null); // modal tin SMAX
   const [convertFor, setConvertFor] = useState<string | null>(null);
   const [now] = useState(() => Date.now());
-  const nearestAppt = useMemo(() => nearestByCustomer(appointments, now), [appointments, now]);
 
-  const [rows, patchOptimistic] = useOptimistic(customers, (state: Customer[], p: Patch & { id: string }) =>
-    state.map((c) => (c.id === p.id ? { ...c, ...p } : c)),
-  );
-
-  const patchField = (id: string, patch: Patch) =>
-    start(async () => {
-      patchOptimistic({ id, ...patch });
-      const res = await patchCustomer(id, patch);
-      if (res.error) toast.error(res.error);
-      else toast.success(tc("updateOk"));
-    });
+  const rows = customers;
 
   // Option select = chữ trần; tag màu chỉ ở ô hiển thị trên bảng.
   const statusDefs = options.filter((o) => o.kind === "potential_status");
@@ -135,50 +119,53 @@ export function PotentialManager({
   const c360 = useCustomer360({ ids: filtered.map((c) => c.id), staff });
 
   const columns: TableProps<Customer>["columns"] = [
+    // Danh sách việc liên hệ lại (đã sắp theo giờ hẹn) → cột đầu. Chỉ xem; sửa trong drawer.
+    {
+      title: t("colFollowUp"),
+      key: "followUp",
+      width: 120,
+      render: (_, c) => {
+        const s = followUpState(c.follow_up_at, now);
+        return <DateTimeCell value={c.follow_up_at} className={cn(s && FOLLOW_UP_TONE[s])} />;
+      },
+    },
     {
       title: t("colCustomer"),
       key: "customer",
-      width: 320,
-      render: (_, c) => {
-        const last = c.notes?.at(-1)?.text;
-        return (
-          <div className="flex items-center gap-1">
-            <div className="min-w-0 flex-1 leading-tight">
-              {/* Bấm tên → popup hồ sơ 360° (hội thoại SMAX mở bằng icon tin nhắn). */}
-              <NamePhone
-                phone={c.phone}
-                title={c.full_name}
-                name={
-                  <button
-                    type="button"
-                    title={tc("openProfile")}
-                    onClick={() => c360.open(c.id)}
-                    className="max-w-full truncate text-start font-medium hover:text-primary hover:underline"
-                  >
-                    {c.full_name}
-                  </button>
-                }
-              />
-              {last ? (
-                <div className="mt-0.5 max-w-72 truncate text-xs text-muted-foreground" title={last}>
-                  {last}
-                </div>
-              ) : null}
-            </div>
-            {/* Badge = số lần liên hệ lại (ghi chú). */}
-            <Badge count={c.notes?.length ?? 0} size="small" overflowCount={9} color="var(--primary)">
-              <Button
-                type="text"
-                size="small"
-                aria-label={tc("viewNotes")}
-                title={tc("viewNotes")}
-                icon={<MessageSquareText className="size-4" />}
-                onClick={() => setNotesFor(c.id)}
-              />
-            </Badge>
-          </div>
-        );
-      },
+      width: 240,
+      render: (_, c) => (
+        // Cột rộng cố định + tên flex-1 → icon mở drawer luôn sát mép phải, thẳng hàng giữa các dòng.
+        <div className="flex items-center gap-1">
+          {/* Bấm tên → popup hồ sơ 360° (hội thoại SMAX mở bằng icon tin nhắn). */}
+          <NamePhone
+            className="flex-1"
+            phone={c.phone}
+            title={c.full_name}
+            name={
+              <button
+                type="button"
+                title={tc("openProfile")}
+                onClick={() => c360.open(c.id)}
+                className="max-w-full truncate text-start font-medium hover:text-primary hover:underline"
+              >
+                {c.full_name}
+              </button>
+            }
+          />
+          {/* Hover dòng → hiện nút mở drawer sửa (dòng bảng có class `group`). Cảm ứng: luôn hiện. */}
+          {canEdit && (
+            <Button
+              type="text"
+              size="small"
+              aria-label={tc("editTitle")}
+              title={tc("editTitle")}
+              icon={<PanelRightOpen className="size-4" />}
+              className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+              onClick={() => setEditFor(c.id)}
+            />
+          )}
+        </div>
+      ),
     },
     // Tin nhắn: icon mở modal 30 tin SMAX gần nhất (chưa có hội thoại → "—").
     {
@@ -198,87 +185,34 @@ export function PotentialManager({
           />
         ) : DASH,
     },
-    // Danh sách việc follow-up (đã sắp theo giờ liên hệ lại) → cột hành động đứng ngay sau tên.
-    {
-      title: t("colFollowUp"),
-      key: "followUp",
-      width: 180,
-      render: (_, c) => {
-        const s = followUpState(c.follow_up_at, now);
-        return (
-          <div className={cn(s && FOLLOW_UP_TONE[s])}>
-            <AppointmentDate
-              inline
-              value={c.follow_up_at}
-              disabled={!canEdit}
-              onSave={(iso) => patchField(c.id, { follow_up_at: iso })}
-            />
-          </div>
-        );
-      },
-    },
     {
       title: t("colStatus"),
       key: "status",
       width: 190,
-      render: (_, c) => (
-        <InlineSelect
-          value={c.potential_status ?? ""}
-          // Khách Cân nhắc: thêm tag Cân nhắc; chưa chọn Trạng thái thì chỉ hiện tag này, không hiện "—".
-          display={
-            c.stage === "consider" && considerOpt ? (
-              <span className="inline-flex items-center gap-1">
-                {c.potential_status ? statusTag(c.potential_status) : null}
-                <StatusTag label={optionLabel(considerOpt, locale)} color={considerOpt.color} />
-              </span>
-            ) : (
-              statusTag(c.potential_status)
-            )
-          }
-          // "Chuyển đổi đặt lịch" chỉ hiện khi được tạo lịch hẹn — chọn thì mở form, không lưu ngay.
-          options={statusOptions.filter((o) => o.value !== CONVERTED_STATUS || canBook)}
-          noneLabel={tc("noneOption")}
-          ariaLabel={t("colStatus")}
-          disabled={!canEdit}
-          onSave={(v) =>
-            v === CONVERTED_STATUS ? setConvertFor(c.id) : patchField(c.id, { potential_status: v || null })
-          }
-        />
-      ),
+      // Chỉ xem — đổi trạng thái (kể cả Chuyển đổi đặt lịch) trong drawer sửa khách.
+      // Khách Cân nhắc: thêm tag Cân nhắc; chưa chọn Trạng thái thì chỉ hiện tag này, không hiện "—".
+      render: (_, c) =>
+        c.stage === "consider" && considerOpt ? (
+          <span className="inline-flex items-center gap-1">
+            {c.potential_status ? statusTag(c.potential_status) : null}
+            <StatusTag label={optionLabel(considerOpt, locale)} color={considerOpt.color} />
+          </span>
+        ) : (
+          statusTag(c.potential_status)
+        ),
     },
-    // Nhóm dịch vụ: của lịch gần nhất, chưa có thì của khách; không có → để trống.
+    // Khách tiềm năng chưa có lịch hẹn → nhóm dịch vụ của khách; không có → để trống.
     {
       title: tc("serviceCategories"),
       key: "serviceGroups",
       width: 140,
-      render: (_, c) =>
-        groups.label(nearestAppt.get(c.id)?.service_categories) || groups.label(c.service_categories),
-    },
-    // Sales Status: Status lịch gần nhất của khách (Sales đổi ở trang Lịch hẹn).
-    {
-      title: t("colSalesStatus"),
-      key: "salesStatus",
-      width: 150,
-      render: (_, c) => {
-        const a = nearestAppt.get(c.id);
-        return a ? <VisitStatusTag status={a.visit_status} /> : DASH;
-      },
+      render: (_, c) => groups.label(c.service_categories),
     },
     {
       title: t("colTele"),
       key: "staff",
       width: 160,
-      render: (_, c) => (
-        <InlineSelect
-          value={c.staff_id ?? ""}
-          display={staffName(staff, c.staff_id)}
-          options={staffOptions(staff, c.staff_id)}
-          noneLabel={tc("noneOption")}
-          ariaLabel={t("colTele")}
-          disabled={!canEdit}
-          onSave={(v) => patchField(c.id, { staff_id: v || null })}
-        />
-      ),
+      render: (_, c) => staffName(staff, c.staff_id),
     },
     { title: tc("colSource"), key: "source", width: 160, render: (_, c) => <SourceCell customer={c} /> },
     {
@@ -287,6 +221,16 @@ export function PotentialManager({
       dataIndex: "created_at",
       width: 120,
       render: (v: string) => <DateTimeCell value={v} />,
+    },
+    // Ghi chú: cột riêng như Booking / Sales Management — bấm mở lịch sử + thêm ghi chú.
+    {
+      title: tc("colNotes"),
+      key: "notes",
+      width: 280,
+      render: (_, c) => (
+        <NoteCell notes={c.notes ?? []} label={tc("colNotes")}
+          emptyText={canEdit ? `+ ${tc("addNote")}` : "—"} onOpen={() => setNotesFor(c.id)} />
+      ),
     },
   ];
 
@@ -344,9 +288,25 @@ export function PotentialManager({
       </PageToolbar>
 
       <DataTable columns={columns} dataSource={filtered} page={page} onPageChange={setPage} empty={t("empty")}
-        onChange={c360.onTableChange} />
+        rowClassName="group" onChange={c360.onTableChange} />
       {c360.modal}
       <MessagesModal customer={chatFor} onClose={() => setChatFor(null)} />
+
+      {/* Sửa khách (Trạng thái, Telesales, Liên hệ lại lúc…): trang lọc theo stage → khoá stage như Booking Management. */}
+      <CustomerDialog
+        open={editFor !== null}
+        editing={rows.find((c) => c.id === editFor) ?? null}
+        lockStage
+        staff={staff}
+        options={options}
+        // "Chuyển đổi đặt lịch" chỉ hiện khi được tạo lịch hẹn — chọn thì lưu xong mở form tạo lịch.
+        potentialStatus={{
+          label: t("colStatus"),
+          options: statusOptions.filter((o) => o.value !== CONVERTED_STATUS || canBook),
+          onConvert: setConvertFor,
+        }}
+        onClose={() => setEditFor(null)}
+      />
 
       <CustomerNotesDrawer
         customer={rows.find((c) => c.id === notesFor) ?? null}

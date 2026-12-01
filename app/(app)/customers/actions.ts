@@ -119,6 +119,7 @@ function clean(input: CustomerInput, noPhoneOk = false) {
   return {
     service_categories: cats.data,
     ...(isFollowUpStage(input.stage) ? { follow_up_at: followUpIso(input.follow_up_at) } : {}),
+    ...(input.potential_status !== undefined ? { potential_status: validPotentialStatus(input.potential_status) } : {}),
     full_name: input.full_name.trim(),
     phone: noPhone ? "" : formatPhone(input.phone),
     social_name: nz(input.social_name),

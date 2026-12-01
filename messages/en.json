@@ -340,7 +340,10 @@
     "noDepartment": "No department",
     "colSmaxId": "SMAX ID",
     "smaxIdHint": "Edit SMAX staff ID (24 chars) — used by the Leader Telesales report",
-    "smaxIdOk": "SMAX ID updated"
+    "smaxIdOk": "SMAX ID updated",
+    "editTitle": "Edit user",
+    "save": "Save",
+    "updateOk": "User updated"
   },
   "services": {
     "title": "Services",
@@ -807,7 +810,6 @@
     "colCustomer": "Customer",
     "colTele": "Tele",
     "colStatus": "Status",
-    "colSalesStatus": "Sales Status",
     "colFollowUp": "Follow-up at",
     "empty": "No potential customers",
     "convertedOk": "Customer moved to Booking"
