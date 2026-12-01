@@ -124,4 +124,8 @@ test("Quy tắc E3: Master/Sales theo trạng thái", () => {
   assert.equal(validateVisitStatus({ scheduled_at: "x" } as never, { ...cur, visit_status: "done" }), null);
   // Gỡ Master khỏi lịch Đã thực hiện → lỗi.
   assert.deepEqual(validateVisitStatus({ technician_id: null }, { ...cur, visit_status: "done", technician_id: "m" })?.code, "doneNeedsMaster");
+  // Sales bắt buộc: không gỡ Sales đã chọn; lịch mới / chưa có Sales thì không chặn ở đây.
+  assert.deepEqual(validateVisitStatus({ sales_id: null }, { ...cur, sales_id: "s" }), { code: "salesRequired", field: "sales_id" });
+  assert.equal(validateVisitStatus({ sales_id: null }, cur), null);
+  assert.equal(validateVisitStatus({ sales_id: "s2" }, { ...cur, sales_id: "s" }), null);
 });

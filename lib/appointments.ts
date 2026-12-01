@@ -23,15 +23,17 @@ export function canSetVisitStatus(profile: { role: string; department: string | 
 
 type RuleFields = { visit_status: string; technician_id: string | null; sales_id: string | null };
 /** Mã lỗi quy tắc E3 → i18n `appointments.rule.<code>`; field = ô hiện lỗi ở Drawer. */
-export type AppointmentRuleError = { code: "doneNeedsMaster" | "inProgressNeedsStaff"; field: keyof RuleFields };
+export type AppointmentRuleError = { code: "doneNeedsMaster" | "inProgressNeedsStaff" | "salesRequired"; field: keyof RuleFields };
 
 /**
  * Quy tắc E3 khi lưu lịch (chỉ xét quy tắc có trường nằm trong `patch`, để lịch cũ vẫn sửa được trường khác):
  * Đang thực hiện cần Master hoặc Sales; Đã thực hiện cần Master. DB có check NOT VALID tương ứng.
+ * Sales bắt buộc: lịch đã có Sales thì không gỡ về trống (drawer chặn luôn lịch chưa có Sales).
  * Tiền không còn ở lịch hẹn — chỉ ở thẻ liệu trình.
  */
 export function validateVisitStatus(patch: Partial<RuleFields>, current: RuleFields): AppointmentRuleError | null {
   if (!["visit_status", "technician_id", "sales_id"].some((k) => k in patch)) return null;
+  if ("sales_id" in patch && !patch.sales_id && current.sales_id) return { code: "salesRequired", field: "sales_id" };
   const next = { ...current, ...patch };
   if (next.visit_status === "done" && !next.technician_id) return { code: "doneNeedsMaster", field: "technician_id" };
   if (next.visit_status === "in_progress" && !next.technician_id && !next.sales_id)

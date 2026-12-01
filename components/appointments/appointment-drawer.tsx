@@ -81,61 +81,61 @@ function AppointmentDrawerBody({
   // push={false}: drawer con (Thêm dịch vụ, Tour) mở trong thẻ không đẩy drawer này sang trái.
   return <FormDrawer open onClose={onClose} pending={pending} width={WIDTH} push={false} submitText={t("saveUpdate")}
     onSubmit={canEdit ? () => form.submit() : undefined}
-    title={<div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-      <span className="truncate">{customer?.full_name}</span>
-      <StatusTag color={BOOKING_STATUS_COLORS[confirmStatus(a)]} label={t(`bookingStatus.${confirmStatus(a)}`)} className="font-normal" />
-      {/* Cùng hàng: icon nguồn + SĐT (khách IG chưa có SĐT → username IG). */}
+    title={<div className="min-w-0">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="truncate">{customer?.full_name}</span>
+        <StatusTag color={BOOKING_STATUS_COLORS[confirmStatus(a)]} label={t(`bookingStatus.${confirmStatus(a)}`)} className="font-normal" />
+      </div>
+      {/* Dưới tên: icon nguồn + SĐT (khách IG chưa có SĐT → username IG). */}
       {customer && (customer.source || customer.phone || customer.instagram_username)
-        ? <span className="flex min-w-0 items-center gap-1.5 text-sm font-normal text-muted-foreground tabular-nums">
+        ? <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm font-normal text-muted-foreground tabular-nums">
           {customer.source ? <SourceIcon source={customer.source} className="size-4" /> : null}
           <span className="truncate">{customer.phone || customer.instagram_username}</span>
-        </span> : null}
+        </div> : null}
     </div>}>
     {/* component={false}: không render <form> → form thu tiền trong thẻ không bị lồng form; lưu qua form.submit(). */}
     <Form form={form} component={false} layout="vertical" disabled={!canEdit || pending} onFinish={submit} requiredMark={false}
       initialValues={Object.fromEntries(FIELDS.map((f) => [f, a[f]]))}>
-      <Section title={t("sectionBooking")}>
-        <div className="grid grid-cols-2 gap-x-4 max-sm:grid-cols-1">
-          <Form.Item name="scheduled_at" label={t("date")} trigger="onSave" rules={[{ required: true, message: t("chooseDate") }]}>
-            <AppointmentDate className="w-full" onSave={() => {}} />
-          </Form.Item>
-          {/* Status: Sales/admin đổi mọi trạng thái; Master chỉ chọn được Đã thực hiện. */}
-          <Form.Item name="visit_status" label={t("confirmation")}>
-            <Select disabled={!visitChoices.length} options={VISIT_STATUSES.map((value) => ({
-              value, label: t(`visitStatus.${value}`), disabled: value !== a.visit_status && !visitChoices.includes(value),
-            }))} />
-          </Form.Item>
-        </div>
-      </Section>
+      {/* Không tiêu đề mục (theo sếp): ngày giờ + status · nhân sự · thẻ liệu trình xếp liền nhau. */}
+      <div className="grid grid-cols-2 gap-x-4 max-sm:grid-cols-1">
+        <Form.Item name="scheduled_at" label={t("date")} trigger="onSave" rules={[{ required: true, message: t("chooseDate") }]}>
+          <AppointmentDate className="w-full" onSave={() => {}} />
+        </Form.Item>
+        {/* Status: Sales/admin đổi mọi trạng thái; Master chỉ chọn được Đã thực hiện. */}
+        <Form.Item name="visit_status" label={t("confirmation")}>
+          <Select disabled={!visitChoices.length} options={VISIT_STATUSES.map((value) => ({
+            value, label: t(`visitStatus.${value}`), disabled: value !== a.visit_status && !visitChoices.includes(value),
+          }))} />
+        </Form.Item>
+      </div>
 
-      <Section title={t("sectionStaff")}>
-        {/* Telesales · Sales · Master cùng 1 hàng (điện thoại: xếp dọc). */}
-        <div className="grid grid-cols-3 gap-x-4 max-sm:grid-cols-1">
-          <Form.Item label={t("staff")}>
-            {staffName(staff, a.staff_id)}
-          </Form.Item>
-          <Form.Item name="sales_id" label={t("sales")}>
-            <Select allowClear showSearch={{ optionFilterProp: "title" }} placeholder={t("choose")}
-              options={staffOptions(staff, a.sales_id, ["sales"])} />
-          </Form.Item>
-          {/* E3: Đã thực hiện cần Master; Đang thực hiện cần Master hoặc Sales. */}
-          <Form.Item name="technician_id" label={t("master")} dependencies={["visit_status", "sales_id"]} rules={[{
-            validator: (_, v?: string | null) => {
-              const status = form.getFieldValue("visit_status");
-              if (!v && status === "done") return Promise.reject(new Error(t("rule.doneNeedsMaster")));
-              if (!v && status === "in_progress" && !form.getFieldValue("sales_id")) return Promise.reject(new Error(t("rule.inProgressNeedsStaff")));
-              return Promise.resolve();
-            },
-          }]}>
-            <Select allowClear showSearch={{ optionFilterProp: "title" }} placeholder={t("unassigned")}
-              options={staffOptions(staff, a.technician_id, ["technician"])} />
-          </Form.Item>
-        </div>
-      </Section>
+      {/* Telesales · Sales · Master cùng 1 hàng (điện thoại: xếp dọc). */}
+      <div className="grid grid-cols-3 gap-x-4 max-sm:grid-cols-1">
+        <Form.Item label={t("staff")}>
+          {staffName(staff, a.staff_id)}
+        </Form.Item>
+        {/* Sales bắt buộc — chưa chọn thì không lưu được. */}
+        <Form.Item name="sales_id" label={t("sales")} rules={[{ required: true, message: t("rule.salesRequired") }]}>
+          <Select showSearch={{ optionFilterProp: "title" }} placeholder={t("choose")}
+            options={staffOptions(staff, a.sales_id, ["sales"])} />
+        </Form.Item>
+        {/* E3: Đã thực hiện cần Master; Đang thực hiện cần Master hoặc Sales. */}
+        <Form.Item name="technician_id" label={t("master")} dependencies={["visit_status", "sales_id"]} rules={[{
+          validator: (_, v?: string | null) => {
+            const status = form.getFieldValue("visit_status");
+            if (!v && status === "done") return Promise.reject(new Error(t("rule.doneNeedsMaster")));
+            if (!v && status === "in_progress" && !form.getFieldValue("sales_id")) return Promise.reject(new Error(t("rule.inProgressNeedsStaff")));
+            return Promise.resolve();
+          },
+        }]}>
+          <Select allowClear showSearch={{ optionFilterProp: "title" }} placeholder={t("unassigned")}
+            options={staffOptions(staff, a.technician_id, ["technician"])} />
+        </Form.Item>
+      </div>
 
       {/* Thẻ liệu trình: "Chi tiết thẻ" sổ xuống ngay dưới (thu tiền / tour / hoàn / in). Quyền theo cards.edit,
           không theo quyền sửa lịch → bỏ disabled của Form cho khung thẻ. */}
-      <Section title={t("sectionCard")} className="mb-6"><ConfigProvider componentDisabled={false}>
+      <div className="mb-6"><ConfigProvider componentDisabled={false}>
         {card ? <CardPanel card={card} tours={cardTours} services={services} staff={staff} me={cardMe} beside={WIDTH} />
           : <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-border px-4 py-3">
             <div>
@@ -145,7 +145,7 @@ function AppointmentDrawerBody({
             {onSellCard ? <Button icon={<ShoppingCart className="size-4" />} disabled={!isArrived(a.visit_status)}
               title={isArrived(a.visit_status) ? undefined : t("sellCardNeedsArrival")} onClick={onSellCard}>{t("sellCard")}</Button> : null}
           </div>}
-      </ConfigProvider></Section>
+      </ConfigProvider></div>
     </Form>
 
     {/* Ghi chú Sales: soạn + timeline ngay trong drawer (ngoài Form → không bị khoá khi đang lưu lịch). */}

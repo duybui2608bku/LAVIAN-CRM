@@ -76,9 +76,6 @@
     "phoneInvalid": "Số điện thoại không hợp lệ",
     "phoneExists": "SĐT này đã thuộc khách {name} — hãy chọn khách có sẵn.",
     "editTitle": "Sửa lịch hẹn",
-    "sectionBooking": "Khách hàng & Đặt lịch",
-    "sectionCard": "Thẻ liệu trình",
-    "sectionStaff": "Nhân sự",
     "sectionNote": "Ghi chú Sales",
     "paidTotal": "Đã thu",
     "due": "Công nợ",
@@ -100,7 +97,8 @@
     "notesTitle": "Ghi chú lịch hẹn · {name}",
     "rule": {
       "doneNeedsMaster": "Cần chọn Master trước khi kết thúc",
-      "inProgressNeedsStaff": "Cần chọn Master hoặc Sales trước khi bắt đầu"
+      "inProgressNeedsStaff": "Cần chọn Master hoặc Sales trước khi bắt đầu",
+      "salesRequired": "Bắt buộc chọn Sales"
     },
     "dueUnknown": "Chưa xác định",
     "performers": "Người thực hiện thêm",
@@ -1042,6 +1040,8 @@
     "delete": "Xoá",
     "journey": "Lộ trình tour",
     "noTours": "Chưa có tour nào.",
+    "journeyShow": "Xem chi tiết ({count})",
+    "journeyHide": "Thu gọn",
     "createTour": "Tạo tour",
     "createTourTitle": "Tạo tour · thẻ {code}",
     "toursCreated": "Đã tạo {count} tour",

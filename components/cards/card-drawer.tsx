@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { Button, Checkbox, Divider, Empty, Image, Input, InputNumber, Modal, Popover, Radio, Select } from "antd";
-import { Plus, Printer, RotateCcw, Route, Trash2, Wallet } from "lucide-react";
+import { ChevronDown, ChevronUp, Plus, Printer, RotateCcw, Route, Trash2, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import {
@@ -141,7 +141,7 @@ export function CardPanel({ card, tours, services, staff, me, beside }: CardProp
     <CardServices card={card} tours={tours} services={services} editable={canEdit} />
     <CardPrint card={card} services={services} consultant={consultantOf(card, staff)} used={usageOf(tours)} />
     {card.note ? <p className="whitespace-pre-line text-sm text-muted-foreground">{card.note}</p> : null}
-    <CardBody card={card} tours={tours} services={services} staff={staff} me={me} className="mt-1" />
+    <CardBody card={card} tours={tours} services={services} staff={staff} me={me} className="mt-1" hidePaymentsTitle />
     <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4 max-sm:[&>*]:flex-1">
       <CardActions card={card} tours={tours} me={me} />
     </div>
@@ -232,11 +232,17 @@ function CardServices({ card, tours, services, editable, className }: Pick<CardP
 }
 
 /** Thanh toán (form thu tiền — ẩn khi đã thu đủ, Công nợ ≤ 0) + Lộ trình tour (tạo tour, mở drawer tour) + Lịch sử — chung cho drawer thẻ và CardPanel. */
-function CardBody({ card, tours, services, staff, me, className }: CardProps & { className?: string }) {
+function CardBody({ card, tours, services, staff, me, className, hidePaymentsTitle }: CardProps & {
+  className?: string;
+  /** Drawer lịch hẹn (CardPanel): bỏ tiêu đề "Thanh toán" — form thu tiền tự rõ nghĩa. */
+  hidePaymentsTitle?: boolean;
+}) {
   const t = useTranslations("cards");
   const tt = useTranslations("tour");
   const [creatingTour, setCreatingTour] = useState(false);
   const [tourId, setTourId] = useState<string | null>(null);
+  // Lộ trình tour mặc định thu gọn — bấm "Xem chi tiết" mới sổ ra.
+  const [showJourney, setShowJourney] = useState(false);
   const active = isActive(card);
   const canEdit = me.canEdit && active;
   const serviceOf = (id: string) => services.find((s) => s.id === id);
@@ -246,7 +252,7 @@ function CardBody({ card, tours, services, staff, me, className }: CardProps & {
 
   const block = "border-t border-border pt-4";
   return <div className={`flex flex-col gap-4 ${className ?? ""}`}>
-    <Section title={t("payments")} className={block}>
+    <Section title={hidePaymentsTitle ? undefined : t("payments")} className={block}>
       {canEdit && cardMoney(card).due > 0 ? <PaymentForm card={card} /> : null}
       {card.deposit_used || card.payments.length || card.refunded_at || refundPending(card) ? <ul className="flex flex-col divide-y divide-border text-sm">
         {card.deposit_used ? <li className="flex justify-between gap-3 py-3">
@@ -300,9 +306,13 @@ function CardBody({ card, tours, services, staff, me, className }: CardProps & {
       </ul> : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("noPayments")} />}
     </Section>
 
-    <Section title={t("journey")} className={block} extra={canEdit && card.items.some((i) => !i.refunded_at && isTourable(i))
-        ? <Button size="small" type="primary" icon={<Route className="size-4" />} onClick={() => setCreatingTour(true)}>{t("createTour")}</Button> : null}>
-      {journey.length ? <ol className="relative ms-2 border-s border-border">
+    <Section title={t("journey")} className={block} extra={<div className="flex items-center gap-2">
+      {canEdit && card.items.some((i) => !i.refunded_at && isTourable(i))
+        ? <Button size="small" type="primary" icon={<Route className="size-4" />} onClick={() => setCreatingTour(true)}>{t("createTour")}</Button> : null}
+      <Button size="small" aria-expanded={showJourney} icon={showJourney ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+        onClick={() => setShowJourney((v) => !v)}>{showJourney ? t("journeyHide") : t("journeyShow", { count: journey.length })}</Button>
+    </div>}>
+      {!showJourney ? null : journey.length ? <ol className="relative ms-2 border-s border-border">
         {journey.map((tour) => {
           const item = itemOf(tour.card_item_id);
           return <li key={tour.id} className={tour.planned ? "ms-4 pb-3 opacity-70" : "ms-4 pb-3"}>
