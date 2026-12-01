@@ -13,7 +13,7 @@ import { CardDrawer, DueText, toursOfCard, type CardMe } from "@/components/card
 import { CardItemsDrawer } from "@/components/cards/card-items-drawer";
 import { runAction } from "@/components/tour/tour-drawer";
 import { AppointmentDate, nowMinute } from "@/components/appointments/appointment-date";
-import { AppointmentDrawer } from "@/components/appointments/appointment-drawer";
+import { APPOINTMENT_DRAWER_WIDTH, AppointmentDrawer } from "@/components/appointments/appointment-drawer";
 import { MessagesModal } from "@/components/appointments/messages-modal";
 import { DataTable } from "@/components/common/data-table";
 import { NamePhone } from "@/components/common/name-phone";
@@ -290,6 +290,8 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
     <CardItemsDrawer open={sellFor !== null} services={services}
       title={tc("sellTitle", { name: sellFor ? customerMap.get(sellFor.customer_id)?.full_name ?? "" : "" })}
       submitText={tc("confirmSell")} deposit={sellFor ? depositLeft(sellFor.customer_id) : 0} onClose={() => setSellFor(null)} previewRoadmap
+      // Bán từ drawer lịch hẹn → mở sát bên trái drawer đó (như Thêm dịch vụ cạnh thẻ); bán từ giỏ hàng trên bảng → mở thường.
+      beside={editing && sellFor?.id === editing.id ? APPOINTMENT_DRAWER_WIDTH : undefined}
       onSubmit={(items, note, plan) => sellFor ? runAction(createCard({ customer_id: sellFor.customer_id, appointment_id: sellFor.id, items, note, plan }),
         tc("created"), tc("saveError")) : Promise.resolve(false)} />
     {openCard ? <CardDrawer key={openCard.id} card={openCard} tours={toursOfCard(openCard, cardTours)} services={services}

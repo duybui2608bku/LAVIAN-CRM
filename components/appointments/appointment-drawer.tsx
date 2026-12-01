@@ -30,7 +30,9 @@ import type { Tour } from "@/types/tour";
 const FIELDS = ["scheduled_at", "visit_status", "service_categories", "sales_id", "technician_id"] as const satisfies readonly (keyof AppointmentPatch)[];
 // Xác nhận lịch dạng 4 trạng thái (Huỷ / Đổi lịch server ghi vào visit_status; visit_status gửi kèm thắng).
 type Values = Pick<Appointment, (typeof FIELDS)[number]> & { booking_confirm: ConfirmStatus };
-const WIDTH = 560;
+/** Rộng drawer lịch hẹn — drawer Bán thẻ mở từ đây đặt sát bên trái (`beside`). */
+export const APPOINTMENT_DRAWER_WIDTH = 560;
+const WIDTH = APPOINTMENT_DRAWER_WIDTH;
 
 type Props = {
   appointment: Appointment;
