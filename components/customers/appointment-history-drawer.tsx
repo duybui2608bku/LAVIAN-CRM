@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Drawer, Empty, Skeleton, Timeline } from "antd";
+import { Empty, Skeleton, Timeline } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 
 import { getCustomerAppointments, type CustomerAppointmentsData } from "@/app/(app)/customers/actions";
+import { AppDrawer } from "@/components/common/app-drawer";
 import { NoteItem } from "@/components/common/notes";
 import { Section } from "@/components/common/section";
 import { staffName, type StaffRef } from "@/components/common/user-avatar";
@@ -141,7 +142,7 @@ export function AppointmentHistoryDrawer({
   const showData = data?.for === customerId && !loading;
 
   return (
-    <Drawer
+    <AppDrawer
       open={customer !== null}
       onClose={onClose}
       size={560}
@@ -192,6 +193,6 @@ export function AppointmentHistoryDrawer({
           </Section>
         </div>
       )}
-    </Drawer>
+    </AppDrawer>
   );
 }

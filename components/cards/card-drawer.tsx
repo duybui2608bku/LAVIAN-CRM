@@ -99,7 +99,7 @@ export function CardDrawer({ card, tours, services, staff, me, onOpenCustomer, o
     footerExtra={<CardActions card={card} tours={tours} me={me} onCancelled={onClose} />}
     title={<div className="min-w-0">
       <div className="flex items-center gap-2 text-lg font-semibold">{card.code} <CardStatusTag card={card} tours={tours} /></div>
-      <div className="mt-1 text-sm font-normal">
+      <div className="mt-0.5 text-sm font-normal text-muted-foreground">
         {onOpenCustomer ? <button type="button" title={t("openProfile")} onClick={() => onOpenCustomer(card.customer_id)}
           className="hover:text-primary hover:underline">{card.customer?.full_name}</button> : card.customer?.full_name}
       </div>
@@ -255,11 +255,11 @@ function CardBody({ card, tours, services, staff, me, className, hidePaymentsTit
     <Section title={hidePaymentsTitle ? undefined : t("payments")} className={block}>
       {canEdit && cardMoney(card).due > 0 ? <PaymentForm card={card} /> : null}
       {card.deposit_used || card.payments.length || card.refunded_at || refundPending(card) ? <ul className="flex flex-col divide-y divide-border text-sm">
-        {card.deposit_used ? <li className="flex justify-between gap-3 py-3">
+        {card.deposit_used ? <li className="flex justify-between gap-3 py-2.5">
           <span className="text-muted-foreground">{t("depositUsed")}</span>
           <span className="tabular-nums text-success">{formatRupiah(card.deposit_used)}</span>
         </li> : null}
-        {[...card.payments].sort((a, b) => a.paid_at.localeCompare(b.paid_at)).map((p) => <li key={p.id} className="flex items-center justify-between gap-3 py-3">
+        {[...card.payments].sort((a, b) => a.paid_at.localeCompare(b.paid_at)).map((p) => <li key={p.id} className="flex items-center justify-between gap-3 py-2.5">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2">{dayjs(p.paid_at).format("DD/MM/YYYY")} · {t(`method.${p.method}`)}
               {p.created_by ? <span className="text-muted-foreground">{staffName(staff, p.created_by)}</span> : null}
@@ -280,7 +280,7 @@ function CardBody({ card, tours, services, staff, me, className, hidePaymentsTit
           </div>
         </li>)}
         {/* Hoàn cả thẻ: dòng cuối, trừ vào Đã thu. */}
-        {card.refunded_at ? <li className="flex items-center justify-between gap-3 py-3">
+        {card.refunded_at ? <li className="flex items-center justify-between gap-3 py-2.5">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 font-medium text-destructive">{t("cardRefund")} · {dayjs(card.refunded_at).format("DD/MM/YYYY")}
               {card.refund_method ? ` · ${t(`method.${card.refund_method}`)}` : ""}

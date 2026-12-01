@@ -30,7 +30,11 @@
   --radius-xl: 12px;
   /* Thang chữ = token antd (fontSizeSM 12 · fontSize 14 · fontSizeLG 16 · heading 20/24/30).
      Gốc html 14px làm rem lệch (text-sm 12.25px cạnh nút antd 14px) → cố định px để 1 chuẩn:
-     meta 12 · nội dung 14 · tiêu đề 16+. */
+     meta 12 · nội dung 14 · tiêu đề 16+.
+     Khai ở @theme thường (không inline) → utility đọc qua biến, drawer gọn ghi đè được (.drawer-compact). */
+}
+
+@theme {
   --text-xs: 12px;
   --text-sm: 14px;
   --text-lg: 16px;
@@ -193,6 +197,9 @@
 }
 /* Drawer form (FormDrawer) không tràn màn hình điện thoại. */
 .ant-drawer-content-wrapper { max-width: 100vw; }
+
+/* Drawer gọn (AppDrawer, máy có chuột): chữ Tailwind nhỏ 1 bậc, khớp token antd 13/15. */
+.drawer-compact { --text-sm: 13px; --text-lg: 15px; }
 
 /* Điện thoại: drawer full màn hình nên bớt padding, footer chừa vùng home indicator. */
 @media (max-width: 639px) {
