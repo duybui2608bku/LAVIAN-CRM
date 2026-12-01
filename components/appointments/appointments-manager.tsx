@@ -22,7 +22,6 @@ import { FormDrawer } from "@/components/common/form-drawer";
 import { InlineMultiSelect, InlineSelect } from "@/components/common/inline-select";
 import { NoteCell, NotesDrawer } from "@/components/common/notes";
 import { useCan, useCurrentUserId } from "@/components/common/permissions";
-import { CustomerInfoDrawer } from "@/components/customers/customer-info-drawer";
 import { CustomerNotesDrawer, SourceCell } from "@/components/customers/customers-manager";
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { staffName, staffOptions, type StaffRef } from "@/components/common/user-avatar";
@@ -91,7 +90,6 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
   const [chatFor, setChatFor] = useState<AppointmentCustomer | null>(null);
-  const [infoFor, setInfoFor] = useState<AppointmentCustomer | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [notesOpen, setNotesOpen] = useState<{ id: string; field: AppointmentNoteField } | null>(null);
   const [teleNotesFor, setTeleNotesFor] = useState<AppointmentCustomer | null>(null);
@@ -327,11 +325,10 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
       card={editingCard} cardTours={editingCard ? toursOfCard(editingCard, cardTours) : []} services={services}
       deposit={editing ? depositLeft(editing.customer_id) : 0} cardMe={cardMe}
       onSellCard={cardMe.canEdit && editing ? () => setSellFor(editing) : undefined}
-      onViewInfo={setInfoFor} onClose={() => setEditingId(null)} />
+      onClose={() => setEditingId(null)} />
     <AppointmentNotesDrawer appointment={notesFor} field={notesOpen?.field ?? "notes"} staff={staff} canEdit={canEdit}
       customerName={notesFor ? customerMap.get(notesFor.customer_id)?.full_name ?? "" : ""} onClose={() => setNotesOpen(null)} />
     <CustomerNotesDrawer customer={teleNotesFor} staff={staff} onClose={() => setTeleNotesFor(null)} />
-    <CustomerInfoDrawer customer={infoFor} staff={staff} onClose={() => setInfoFor(null)} />
     {/* Bán thẻ liệu trình: chọn dịch vụ → thẻ mới trừ cọc chưa dùng của khách. */}
     <CardItemsDrawer open={sellFor !== null} services={services}
       title={tc("sellTitle", { name: sellFor ? customerMap.get(sellFor.customer_id)?.full_name ?? "" : "" })}

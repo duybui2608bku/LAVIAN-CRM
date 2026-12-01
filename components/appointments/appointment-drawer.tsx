@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { Button, ConfigProvider, Form, Select } from "antd";
-import { PanelRightOpen, ShoppingCart } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { addAppointmentNote, deleteAppointmentNote, patchAppointment } from "@/app/(app)/appointments/actions";
 import { AppointmentDate } from "@/components/appointments/appointment-date";
@@ -48,7 +48,6 @@ type Props = {
   cardMe: CardMe;
   /** Bán thẻ cho lịch này; không truyền = không có quyền bán. */
   onSellCard?: () => void;
-  onViewInfo: (customer: AppointmentCustomer) => void;
   onClose: () => void;
 };
 
@@ -59,7 +58,7 @@ export function AppointmentDrawer({ appointment, ...props }: Omit<Props, "appoin
 }
 
 function AppointmentDrawerBody({
-  appointment: a, customer, staff, canEdit, visitChoices, card, cardTours, services, deposit, cardMe, onSellCard, onViewInfo, onClose,
+  appointment: a, customer, staff, canEdit, visitChoices, card, cardTours, services, deposit, cardMe, onSellCard, onClose,
 }: Props) {
   const t = useTranslations("appointments");
   const me = useCurrentUserId();
@@ -82,21 +81,15 @@ function AppointmentDrawerBody({
   // push={false}: drawer con (Thêm dịch vụ, Tour) mở trong thẻ không đẩy drawer này sang trái.
   return <FormDrawer open onClose={onClose} pending={pending} width={WIDTH} push={false} submitText={t("saveUpdate")}
     onSubmit={canEdit ? () => form.submit() : undefined}
-    title={<div className="flex items-center justify-between gap-2">
-      <div className="min-w-0">
-        <span className="flex min-w-0 items-center gap-2">
-          <span className="truncate">{customer?.full_name}</span>
-          <StatusTag color={BOOKING_STATUS_COLORS[confirmStatus(a)]} label={t(`bookingStatus.${confirmStatus(a)}`)} className="font-normal" />
-        </span>
-        {/* Dòng phụ: icon nguồn + SĐT (khách IG chưa có SĐT → username IG). */}
-        {customer && (customer.source || customer.phone || customer.instagram_username)
-          ? <div className="mt-1 flex items-center gap-1.5 text-sm font-normal text-muted-foreground tabular-nums">
-            {customer.source ? <SourceIcon source={customer.source} className="size-4" /> : null}
-            <span className="truncate">{customer.phone || customer.instagram_username}</span>
-          </div> : null}
-      </div>
-      {customer && <Button type="text" size="small" aria-label={t("viewInfo")} title={t("viewInfo")}
-        icon={<PanelRightOpen className="size-4" />} onClick={() => onViewInfo(customer)} />}
+    title={<div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+      <span className="truncate">{customer?.full_name}</span>
+      <StatusTag color={BOOKING_STATUS_COLORS[confirmStatus(a)]} label={t(`bookingStatus.${confirmStatus(a)}`)} className="font-normal" />
+      {/* Cùng hàng: icon nguồn + SĐT (khách IG chưa có SĐT → username IG). */}
+      {customer && (customer.source || customer.phone || customer.instagram_username)
+        ? <span className="flex min-w-0 items-center gap-1.5 text-sm font-normal text-muted-foreground tabular-nums">
+          {customer.source ? <SourceIcon source={customer.source} className="size-4" /> : null}
+          <span className="truncate">{customer.phone || customer.instagram_username}</span>
+        </span> : null}
     </div>}>
     {/* component={false}: không render <form> → form thu tiền trong thẻ không bị lồng form; lưu qua form.submit(). */}
     <Form form={form} component={false} layout="vertical" disabled={!canEdit || pending} onFinish={submit} requiredMark={false}
