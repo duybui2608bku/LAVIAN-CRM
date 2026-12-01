@@ -56,6 +56,17 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-01 — Sales bắt buộc; Master nhận tour ghi đè Master của lịch
+- **Thay đổi:** (1) Drawer sửa lịch: ô Sales bắt buộc (`rules required`, bỏ nút xoá) → chưa chọn Sales thì không lưu. Popup Nhân sự trên bảng: Sales không xoá được (Master vẫn xoá được). Server (`validateVisitStatus`): chặn gỡ Sales đã có về trống (mã `salesRequired`); lịch cũ chưa có Sales vẫn đổi trạng thái được từ bảng, tạo lịch mới không bắt buộc Sales. (2) Trigger `tours_fill_appointment_master`: tour thật có Master → **ghi đè** Master của lịch cùng khách cùng ngày (trước chỉ điền khi lịch trống), kể cả lịch Đang / Đã thực hiện.
+- **File ảnh hưởng:** `lib/appointments.ts`, `lib/appointments.test.ts`, `components/appointments/appointment-drawer.tsx`, `components/appointments/appointments-manager.tsx`, `messages/vi.json`, `messages/en.json`, `supabase/migrations/20261201100000_tour_master_overwrites_appointment.sql`.
+- **Còn dở / ghi chú:** ⚠ Cần dán migration `20261201100000_tour_master_overwrites_appointment.sql` vào Supabase SQL Editor. Khách nhiều tour cùng ngày do nhiều Master → lịch hiện người nhận sau cùng (lịch chỉ có 1 Master). Kiểm tra 01/12: 0 lịch lệch Master, không cần cập nhật dữ liệu cũ.
+
+### 2026-12-01 — Drawer lịch hẹn: SĐT + nguồn về lại dưới tên, bỏ tiêu đề mục
+- **Thay đổi:** Theo sếp (đổi lại so với bản "1 hàng" trước đó): hàng 1 = tên · trạng thái; hàng 2 = icon nguồn + SĐT (IG chưa có SĐT → username). Bỏ tiêu đề các mục "Khách hàng & Đặt lịch", "Nhân sự", "Thẻ liệu trình" (xoá key `appointments.sectionBooking/sectionStaff/sectionCard`) và tiêu đề "Thanh toán" khi thẻ nằm trong drawer lịch hẹn (`CardBody` prop `hidePaymentsTitle`, drawer thẻ riêng vẫn giữ). `Section.title` thành optional — không title/extra thì không render hàng tiêu đề.
+- **File ảnh hưởng:** `components/appointments/appointment-drawer.tsx`, `components/cards/card-drawer.tsx`, `components/common/section.tsx`, `messages/vi.json`, `messages/en.json`.
+- **Thêm:** "Lộ trình tour" (`CardBody`, chung drawer lịch hẹn + drawer thẻ) mặc định thu gọn; nút "Xem chi tiết (n)" / "Thu gọn" cạnh nút Tạo tour (key `cards.journeyShow/journeyHide`).
+- **Còn dở / ghi chú:** Mục "Lộ trình tour" và "Ghi chú" vẫn giữ tiêu đề. Chưa xem trực tiếp trên trình duyệt.
+
 ### 2026-12-01 — Drawer lịch hẹn 1 hàng, bỏ "Xem thông tin khách", nền thẻ nhạt hơn
 - **Thay đổi:** Tiêu đề drawer lịch hẹn gộp 1 hàng: tên · trạng thái · icon nguồn + SĐT. Bỏ nút "Xem thông tin khách" (drawer Customer info) → xoá `components/customers/customer-info-drawer.tsx` (không còn nơi dùng) + key `appointments.viewInfo`; thông tin khách xem ở popup 360°. Drawer thẻ: nền khối DV theo nhóm 10% → 5%, khối tổng / dòng đã hoàn `bg-muted/50`.
 - **File ảnh hưởng:** `components/appointments/appointment-drawer.tsx`, `components/appointments/appointments-manager.tsx`, `components/cards/card-drawer.tsx`, `components/customers/customer-info-drawer.tsx` (xoá), `messages/vi.json`, `messages/en.json`.

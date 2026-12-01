@@ -76,9 +76,6 @@
     "phoneInvalid": "Invalid phone number",
     "phoneExists": "This phone already belongs to {name} — pick the existing customer.",
     "editTitle": "Edit appointment",
-    "sectionBooking": "Customer & booking",
-    "sectionCard": "Treatment card",
-    "sectionStaff": "Staff",
     "sectionNote": "Sales note",
     "paidTotal": "Collected",
     "due": "Balance due",
@@ -100,7 +97,8 @@
     "notesTitle": "Appointment notes · {name}",
     "rule": {
       "doneNeedsMaster": "Choose a Master before finishing",
-      "inProgressNeedsStaff": "Choose a Master or Sales before starting"
+      "inProgressNeedsStaff": "Choose a Master or Sales before starting",
+      "salesRequired": "Sales is required"
     },
     "dueUnknown": "Not determined",
     "performers": "Additional performers",
@@ -1042,6 +1040,8 @@
     "delete": "Delete",
     "journey": "Tour journey",
     "noTours": "No tours yet.",
+    "journeyShow": "View details ({count})",
+    "journeyHide": "Collapse",
     "createTour": "New tour",
     "createTourTitle": "New tour · card {code}",
     "toursCreated": "Created {count} tour(s)",

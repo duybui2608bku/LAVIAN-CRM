@@ -253,7 +253,8 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
       const pick = (field: "sales_id" | "technician_id", label: string, depts: string[], placeholder: string) =>
         <label className="flex flex-col gap-1">
           <span className="text-xs text-muted-foreground">{label}</span>
-          <Select allowClear showSearch={{ optionFilterProp: "title" }} placeholder={placeholder} aria-label={label}
+          {/* Sales bắt buộc → không có nút xoá; Master xoá được (để Master tự nhận tour). */}
+          <Select allowClear={field === "technician_id"} showSearch={{ optionFilterProp: "title" }} placeholder={placeholder} aria-label={label}
             value={row[field] ?? undefined} options={staffOptions(staff, row[field], depts)}
             onChange={(v?: string) => { if ((v ?? null) !== row[field]) save(row.id, { [field]: v ?? null }); }} />
         </label>;
