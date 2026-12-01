@@ -10,11 +10,13 @@ test("metaPhone: số lưu dạng 0812-… → 62812…, số có mã nước gi
   assert.equal(metaPhone("0812-1214-1243"), "6281212141243");
   assert.equal(metaPhone("+62 812 1214 1243"), "6281212141243");
   assert.equal(metaPhone("84912345678"), "84912345678");
+  assert.equal(metaPhone("0060 17-902 9839"), "60179029839");
 });
 
-test("metaText / metaRegion: chữ thường, bỏ dấu + ký tự đặc biệt, bỏ tiền tố vùng", () => {
+test("metaText / metaRegion: chữ thường, bỏ dấu câu + khoảng trắng (giữ chữ có dấu), bỏ tiền tố vùng", () => {
   assert.equal(metaText("Siti Nur'aini"), "sitinuraini");
-  assert.equal(metaText("Nguyễn"), "nguyen");
+  assert.equal(metaText("Valéry"), "valéry");
+  assert.equal(metaText("Nguyễn"), "nguyễn"); // dạng NFD → gộp NFC rồi mới băm
   assert.equal(metaRegion("Kota Administrasi Jakarta Pusat"), "jakartapusat");
   assert.equal(metaRegion("Kabupaten Bogor"), "bogor");
   assert.equal(metaRegion("Daerah Khusus Ibukota Jakarta"), "jakarta");
@@ -32,7 +34,8 @@ test("metaEvent: event_id theo loại, mọi trường có dữ liệu đều b�
     event_name: "Schedule",
     event_time: 1_700_000_000,
     event_id: "schedule-appt1",
-    action_source: "chat",
+    action_source: "physical_store",
+    custom_data: { order_id: "schedule-appt1" },
     user_data: {
       ph: [sha("6281212141243")],
       fn: [sha("siti")],
