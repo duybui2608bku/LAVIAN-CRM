@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
@@ -9,6 +10,7 @@ import {
   type CardAudit,
 } from "@/lib/cards";
 import { normalizeError } from "@/lib/errors";
+import { sendCustomerMetaEvent } from "@/lib/meta-customer";
 import { initialNotes } from "@/lib/notes";
 import { syncRoadmap } from "@/lib/roadmap-sync";
 import { createClient } from "@/lib/supabase/server";
@@ -49,6 +51,8 @@ async function run(action: (t: T, db: Awaited<ReturnType<typeof createClient>>) 
   }
 }
 
+const sum = (items: { price: number }[]) => items.reduce((s, i) => s + i.price, 0);
+
 /** Thẻ còn hiệu lực (chưa huỷ, chưa hoàn) — null khi không có. */
 async function openCard(db: Awaited<ReturnType<typeof createClient>>, id: string) {
   const { data, error } = await db.from("treatment_cards").select("id,customer_id")
@@ -67,8 +71,11 @@ export async function createCard(input: z.input<typeof cardCreateSchema>) {
       p_customer_id: values.customer_id, p_appointment_id: values.appointment_id, p_items: values.items, p_note: values.note,
     });
     if (error) throw error;
+    const cardId = (card as { id: string }).id;
     // Lộ trình lập lúc bán (ngày bắt đầu + ngày sửa tay) → tour dự kiến ngay.
-    if (values.plan) await syncRoadmap(db, (card as { id: string }).id, values.plan);
+    if (values.plan) await syncRoadmap(db, cardId, values.plan);
+    // Meta: mua thẻ = tổng giá bán DV (chạy nền).
+    after(() => sendCustomerMetaEvent(db, "Purchase", cardId, values.customer_id, sum(values.items)));
     revalidatePath("/customers");
   });
 }
@@ -79,15 +86,18 @@ export async function addCardItems(cardId: string, input: z.input<typeof cardIte
     z.uuid().parse(cardId);
     const items = cardItemsAddSchema.parse(input);
     const profile = await requirePermission("cards.edit");
-    if (!(await openCard(db, cardId))) return t("error.cancelled");
+    const card = await openCard(db, cardId);
+    if (!card) return t("error.cancelled");
     const { data: have, error: haveErr } = await db.from("treatment_card_items").select("service_id")
       .eq("card_id", cardId).is("refunded_at", null);
     if (haveErr) throw haveErr;
     if (await areaMixed(db, [...have.map((i) => i.service_id), ...items.map((i) => i.service_id)])) return t("error.areaTaken");
-    const { error } = await db.from("treatment_card_items")
-      .insert(items.map((i) => ({ ...i, card_id: cardId, created_by: profile.id })));
+    const { data: added, error } = await db.from("treatment_card_items")
+      .insert(items.map((i) => ({ ...i, card_id: cardId, created_by: profile.id }))).select("id");
     if (error) throw error;
     await syncRoadmap(db, cardId); // bán thêm mày / laser → lộ trình dự kiến tính lại
+    // Meta: bán thêm = 1 Purchase nữa (giá DV thêm), mã theo DV đầu tiên vừa thêm.
+    after(() => sendCustomerMetaEvent(db, "Purchase", added[0].id, card.customer_id, sum(items)));
   });
 }
 

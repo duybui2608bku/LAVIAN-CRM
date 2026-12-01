@@ -6,7 +6,7 @@ import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { getCurrentProfile, requireAnyPermission, requirePermission } from "@/lib/auth";
 import { appointmentPatchSchema, canSetVisitStatus, validateVisitStatus } from "@/lib/appointments";
-import { confirmPatch } from "@/lib/kpi";
+import { ARRIVED_STATUSES, confirmPatch } from "@/lib/kpi";
 import { latestMaster } from "@/lib/tours";
 import { CUSTOMER_LIST_FIELDS } from "@/app/(app)/customers/customers-view";
 import { BOOKED_STAGE, instagramUsername } from "@/lib/customer-options";
@@ -15,6 +15,7 @@ import { AppError, normalizeError } from "@/lib/errors";
 import { regionNames } from "@/lib/id-regions";
 import { formatPhone, isValidPhone } from "@/lib/phone";
 import { sendMetaEvent, type MetaCustomer } from "@/lib/meta-capi";
+import { sendCustomerMetaEvent } from "@/lib/meta-customer";
 import { createClient } from "@/lib/supabase/server";
 import { fetchThreadMessages, type ChatMessage } from "@/lib/smax-messages";
 import { SUMMARY_FIELDS } from "@/lib/chat-summary";
@@ -165,7 +166,10 @@ export async function createAppointment(
       if (createdCustomer) await db.from("customers").delete().eq("id", customerId);
       throw error;
     }
-    after(() => sendMetaEvent("Schedule", appt.id, { id: customerId, ...meta })); // Meta: đặt lịch (chạy nền)
+    after(async () => { // Meta (chạy nền): đặt lịch; tạo lịch khi khách đã đến (walk-in) → thêm ShowUp.
+      await sendMetaEvent("Schedule", appt.id, { id: customerId, ...meta });
+      if (patch.visit_status && ARRIVED_STATUSES.includes(patch.visit_status)) await sendMetaEvent("ShowUp", appt.id, { id: customerId, ...meta });
+    });
     refresh();
     return {};
   } catch (error) {
@@ -182,9 +186,17 @@ export async function patchAppointment(id: string, input: AppointmentPatch): Pro
     const db = await client();
     const patch = await resolveConfirm(db, id, parsed);
     await Promise.all([validateReferences(db, patch), checkRules(db, id, patch)]);
-    const { error } = await db.from("clinic_appointments").update(patch)
-      .eq("id", id).is("deleted_at", null).select("id").single();
+    // Chuyển sang trạng thái đến → cần trạng thái cũ để chỉ gửi ShowUp 1 lần (chưa đến → đến).
+    const arriving = patch.visit_status !== undefined && ARRIVED_STATUSES.includes(patch.visit_status);
+    const before = arriving
+      ? (await db.from("clinic_appointments").select("visit_status").eq("id", id).is("deleted_at", null).single()).data
+      : null;
+    const { data: saved, error } = await db.from("clinic_appointments").update(patch)
+      .eq("id", id).is("deleted_at", null).select("id, customer_id").single();
     if (error) throw error;
+    if (before && !ARRIVED_STATUSES.includes(before.visit_status)) {
+      after(() => sendCustomerMetaEvent(db, "ShowUp", id, saved.customer_id)); // Meta: khách đến (chạy nền)
+    }
     refresh();
     return {};
   } catch (error) {

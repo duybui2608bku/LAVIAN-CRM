@@ -8,7 +8,8 @@ import { createHash } from "node:crypto";
 
 const API = "https://graph.facebook.com/v25.0";
 
-export type MetaEventName = "Lead" | "Schedule";
+/** Lead = có SĐT, Schedule = đặt lịch, ShowUp (tùy chỉnh) = khách đến, Purchase = mua thẻ (kèm giá trị IDR). */
+export type MetaEventName = "Lead" | "Schedule" | "ShowUp" | "Purchase";
 /** Thông tin khách để khớp; `city` / `province` = tên vùng (`regionNames`). */
 export type MetaCustomer = { id: string; phone: string | null; full_name?: string | null; city?: string; province?: string };
 
@@ -45,13 +46,14 @@ function nameParts(full: string): { fn?: string; ln?: string } {
   return words.length > 1 ? { fn: words[0], ln: words.at(-1) } : { fn: words[0] };
 }
 
-export function metaEvent(name: MetaEventName, id: string, c: MetaCustomer, now = Date.now()) {
+/** `value` (IDR) chỉ có ở Purchase. */
+export function metaEvent(name: MetaEventName, id: string, c: MetaCustomer, now = Date.now(), value?: number) {
   const ph = c.phone ? metaPhone(c.phone) : "";
   const { fn, ln } = nameParts(c.full_name ?? "");
   const ct = c.city ? metaRegion(c.city) : "";
   const st = c.province ? metaRegion(c.province) : "";
   const hashed = (v: string | undefined) => (v ? [sha256(v)] : undefined);
-  const eventId = `${name === "Lead" ? "lead" : "schedule"}-${id}`;
+  const eventId = `${name.toLowerCase()}-${id}`;
   return {
     event_name: name,
     event_time: Math.floor(now / 1000),
@@ -59,7 +61,7 @@ export function metaEvent(name: MetaEventName, id: string, c: MetaCustomer, now 
     // Ads Manager chỉ tính vào cột "… offline" khi action_source = physical_store ("chat" bị xếp kênh web
     // → không có số offline). Sự kiện offline bỏ trùng theo order_id, không theo event_id.
     action_source: "physical_store",
-    custom_data: { order_id: eventId },
+    custom_data: value === undefined ? { order_id: eventId } : { order_id: eventId, value, currency: "IDR" },
     // undefined bị JSON bỏ qua → chỉ gửi trường có dữ liệu.
     user_data: {
       ph: hashed(ph),
@@ -75,7 +77,7 @@ export function metaEvent(name: MetaEventName, id: string, c: MetaCustomer, now 
 }
 
 /** Gửi 1 sự kiện; thiếu env / khách không có SĐT → bỏ qua; Meta lỗi chỉ ghi log (gọi trong `after()`). */
-export async function sendMetaEvent(name: MetaEventName, id: string, customer: MetaCustomer) {
+export async function sendMetaEvent(name: MetaEventName, id: string, customer: MetaCustomer, value?: number) {
   const dataset = process.env.META_DATASET_ID;
   const token = process.env.META_CAPI_TOKEN;
   if (!dataset || !token || !customer.phone?.trim()) return;
@@ -83,7 +85,7 @@ export async function sendMetaEvent(name: MetaEventName, id: string, customer: M
     const res = await fetch(`${API}/${dataset}/events?access_token=${encodeURIComponent(token)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ data: [metaEvent(name, id, customer)] }),
+      body: JSON.stringify({ data: [metaEvent(name, id, customer, Date.now(), value)] }),
     });
     if (!res.ok) console.error(`[meta-capi] ${name} lỗi ${res.status}:`, (await res.text()).slice(0, 300));
   } catch (e) {
