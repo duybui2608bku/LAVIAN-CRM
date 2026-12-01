@@ -49,3 +49,8 @@ test("metaEvent: tên 1 chữ, không vùng → chỉ gửi trường có", () =
   const u = JSON.parse(JSON.stringify(metaEvent("Lead", "cust1", { id: "cust1", phone: "0812-1214-1243", full_name: "Ratna" }))).user_data;
   assert.deepEqual(Object.keys(u), ["ph", "fn", "country", "external_id"]);
 });
+
+test("metaEvent: số nước ngoài → không gửi country (tránh gán sai Indonesia)", () => {
+  const u = JSON.parse(JSON.stringify(metaEvent("Lead", "c1", { id: "c1", phone: "60179029839" }))).user_data;
+  assert.deepEqual(Object.keys(u), ["ph", "external_id"]);
+});

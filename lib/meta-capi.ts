@@ -7,7 +7,6 @@
 import { createHash } from "node:crypto";
 
 const API = "https://graph.facebook.com/v25.0";
-const COUNTRY = "id"; // khách Indonesia
 
 export type MetaEventName = "Lead" | "Schedule";
 /** Thông tin khách để khớp; `city` / `province` = tên vùng (`regionNames`). */
@@ -60,7 +59,8 @@ export function metaEvent(name: MetaEventName, id: string, c: MetaCustomer, now 
       ln: hashed(ln),
       ct: hashed(ct),
       st: hashed(st),
-      country: hashed(COUNTRY),
+      // Chỉ số Indonesia (62…) mới chắc nước; số ngoại (60…, 65…) bỏ trống thay vì gán sai "id".
+      country: hashed(ph.startsWith("62") ? "id" : undefined),
       external_id: hashed(c.id),
     },
   };
