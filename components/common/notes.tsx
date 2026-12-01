@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button, Drawer, Empty, Input, Tag, Timeline } from "antd";
+import { Button, Empty, Input, Tag, Timeline } from "antd";
 import { Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
+import { AppDrawer } from "@/components/common/app-drawer";
 import { ConfirmAction } from "@/components/common/confirm-action";
 import { Section } from "@/components/common/section";
 import { UserAvatar, type StaffRef } from "@/components/common/user-avatar";
@@ -134,9 +135,9 @@ export function NotesDrawer({ open, title, onClose, ...panel }: Omit<NotesPanelP
   title: React.ReactNode;
   onClose: () => void;
 }) {
-  return <Drawer open={open} onClose={onClose} size={520} destroyOnHidden title={title}>
+  return <AppDrawer open={open} onClose={onClose} size={520} destroyOnHidden title={title}>
     <NotesPanel {...panel} />
-  </Drawer>;
+  </AppDrawer>;
 }
 
 /** Ô bảng: ghi chú gần nhất (thời gian · +N, tiêu đề, nội dung 2 dòng); `contentOnly` = chỉ nội dung. Bấm mở drawer. */

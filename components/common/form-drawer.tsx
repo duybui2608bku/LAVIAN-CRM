@@ -1,7 +1,9 @@
 "use client";
 
-import { Button, Drawer, Grid } from "antd";
+import { Button, Grid } from "antd";
 import { useTranslations } from "next-intl";
+
+import { AppDrawer } from "@/components/common/app-drawer";
 
 /**
  * Khung chung cho mọi form tạo/sửa bản ghi: Drawer bên phải, footer canh phải
@@ -45,7 +47,7 @@ export function FormDrawer({
   const xl = Grid.useBreakpoint().xl;
   const side = beside && xl ? beside : 0;
   return (
-    <Drawer
+    <AppDrawer
       open={open}
       onClose={onClose}
       size={side ? `min(${width}px, calc(100vw - ${side}px))` : width}
@@ -75,6 +77,6 @@ export function FormDrawer({
       }
     >
       {children}
-    </Drawer>
+    </AppDrawer>
   );
 }
