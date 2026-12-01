@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Button, Drawer, Empty, Input, Tag, Timeline } from "antd";
 import { Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -29,14 +29,15 @@ export function noteAuthor(n: NoteEntry, staff: StaffRef[]) {
   return { name: s?.user_name || n.by || "", avatar: s?.avatar_url };
 }
 
-/** Thời gian → tiêu đề đậm → "Người ghi · nội dung". `clamp` = cắt 2 dòng (xem nhanh). */
+/** "Thời gian · Người ghi" (chữ phụ) → [nhãn] nội dung. `clamp` = cắt 2 dòng (xem nhanh). */
 export function NoteItem({ note, staff, clamp }: { note: NoteEntry; staff: StaffRef[]; clamp?: boolean }) {
   const author = noteAuthor(note, staff);
   return <div className="min-w-0">
-    <div className="text-xs text-muted-foreground tabular-nums">{dayjs(note.at).format("DD/MM/YYYY · HH:mm")}</div>
-    {note.title && <div className="mt-0.5 font-semibold">{note.title}</div>}
-    <p className={`mt-0.5 break-words whitespace-pre-wrap text-muted-foreground ${clamp ? "line-clamp-2" : ""}`}>
-      {author.name && <span className="font-medium text-foreground">{author.name} · </span>}{note.text}
+    <div className="text-xs text-muted-foreground tabular-nums">
+      {dayjs(note.at).format("DD/MM/YYYY · HH:mm")}{author.name && <> · <span className="font-medium text-foreground">{author.name}</span></>}
+    </div>
+    <p className={`mt-1 break-words whitespace-pre-wrap ${clamp ? "line-clamp-2" : ""}`}>
+      {note.title && <Tag bordered={false} className="me-1.5">{note.title}</Tag>}{note.text}
     </p>
   </div>;
 }
@@ -63,7 +64,7 @@ export function NoteTimeline({ notes, staff, canDelete, onDelete }: {
   }))} />;
 }
 
-/** Ô soạn ghi chú: chip tiêu đề gợi ý (hoặc tự gõ, bỏ trống được) + nội dung, Ctrl/⌘ + Enter lưu. */
+/** Ô soạn ghi chú gọn: chọn nhanh 1 nhãn (không bắt buộc, bấm lại để bỏ) → nội dung → Lưu; Ctrl/⌘ + Enter lưu. */
 export function NoteComposer({ onAdd, suggestions, autoFocus = true }: {
   onAdd: (input: { title: string; text: string }) => Promise<{ error?: string }>;
   /** Tiêu đề gợi ý, ngăn cách "|" — mặc định `notes.suggestions`. */
@@ -72,7 +73,6 @@ export function NoteComposer({ onAdd, suggestions, autoFocus = true }: {
   autoFocus?: boolean;
 }) {
   const t = useTranslations("notes");
-  const id = useId();
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
   const [pending, start] = useTransition();
@@ -86,28 +86,15 @@ export function NoteComposer({ onAdd, suggestions, autoFocus = true }: {
     setText("");
   });
 
-  // 2 phần tách rõ: Tiêu đề (tuỳ chọn, chip gợi ý ngay dưới) → Nội dung (bắt buộc) → hàng nút.
-  return <div className="flex flex-col gap-4 rounded-lg border border-border bg-muted/40 p-4">
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={`${id}-title`} className="text-sm font-medium">
-        {t("titleLabel")} <span className="font-normal text-muted-foreground">({t("optional")})</span>
-      </label>
-      <Input id={`${id}-title`} value={title} maxLength={120} allowClear placeholder={t("titlePlaceholder")}
-        onChange={(e) => setTitle(e.target.value)} />
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-xs text-muted-foreground">{t("suggest")}</span>
-        {(suggestions ?? t("suggestions")).split("|").map((s) => <Tag.CheckableTag key={s} checked={title === s}
-          className="me-0 border border-border" onChange={(on) => setTitle(on ? s : "")}>{s}</Tag.CheckableTag>)}
-      </div>
+  // Không nhãn field: hàng chip nhãn → ô nội dung → hàng nút. Nhãn lưu vào `title` (note cũ có tiêu đề tự gõ vẫn hiện).
+  return <div className="flex flex-col gap-2">
+    <div role="group" aria-label={t("titleLabel")} className="flex flex-wrap gap-1.5">
+      {(suggestions ?? t("suggestions")).split("|").map((s) => <Tag.CheckableTag key={s} checked={title === s}
+        className="me-0 border border-border" onChange={(on) => setTitle(on ? s : "")}>{s}</Tag.CheckableTag>)}
     </div>
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={`${id}-text`} className="text-sm font-medium">
-        {t("textLabel")} <span className="text-destructive" aria-hidden>*</span>
-      </label>
-      <Input.TextArea id={`${id}-text`} value={text} autoFocus={autoFocus} maxLength={10000} autoSize={{ minRows: 4, maxRows: 10 }}
-        placeholder={t("textPlaceholder")} aria-required onChange={(e) => setText(e.target.value)}
-        onPressEnter={(e) => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); save(); } }} />
-    </div>
+    <Input.TextArea value={text} autoFocus={autoFocus} maxLength={10000} autoSize={{ minRows: 3, maxRows: 10 }}
+      placeholder={t("textPlaceholder")} aria-label={t("textLabel")} aria-required onChange={(e) => setText(e.target.value)}
+      onPressEnter={(e) => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); save(); } }} />
     <div className="flex items-center justify-between gap-3">
       <span className="text-xs text-muted-foreground max-sm:hidden">{t("shortcut")}</span>
       <Button type="primary" className="ms-auto" loading={pending} disabled={!text.trim()} onClick={save}>{t("add")}</Button>

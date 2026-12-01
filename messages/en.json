@@ -841,7 +841,6 @@
     "empty": "No appointments"
   },
   "notes": {
-    "titlePlaceholder": "Type a title or pick a suggestion",
     "textPlaceholder": "Write the note…",
     "add": "Add note",
     "added": "Note added",
@@ -852,9 +851,7 @@
     "history": "Note history",
     "suggestions": "Consultation|Needs|Technical|Payment|Aftercare",
     "viewAll": "View all & add note ({count})",
-    "titleLabel": "Title",
-    "optional": "optional",
-    "suggest": "Suggestions:",
+    "titleLabel": "Note label",
     "textLabel": "Content",
     "shortcut": "Ctrl + Enter to save"
   },
@@ -879,7 +876,6 @@
     "noTasks": "No open reminders",
     "stage": "Status",
     "source": "Source",
-    "firstContact": "First contact",
     "appointments": "Appointments ({count})",
     "noAppointments": "No appointments",
     "tours": "Tours ({count})",

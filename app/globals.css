@@ -28,6 +28,15 @@
   --radius-md: var(--radius);
   --radius-lg: var(--radius);
   --radius-xl: 12px;
+  /* Thang chữ = token antd (fontSizeSM 12 · fontSize 14 · fontSizeLG 16 · heading 20/24/30).
+     Gốc html 14px làm rem lệch (text-sm 12.25px cạnh nút antd 14px) → cố định px để 1 chuẩn:
+     meta 12 · nội dung 14 · tiêu đề 16+. */
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
 }
 
 :root {

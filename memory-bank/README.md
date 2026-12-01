@@ -56,6 +56,23 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-01 — Drawer lịch hẹn: SĐT + nguồn khách dưới tên
+- **Thay đổi:** Tiêu đề drawer sửa lịch (Sales Management) thêm dòng phụ: icon nguồn (WhatsApp / Instagram, `SourceIcon`) + SĐT khách; khách IG chưa có SĐT → hiện username IG.
+  Popup Customer 360°: đầu popup gộp 1 hàng — avatar · tên · trạng thái · SĐT | Nguồn (icon + nhãn "Instagram"/"WhatsApp" thay giá trị thô `instagrams`) · Telesales · Sales · Master | Trước/Tiếp; bỏ dải nền xám và mục "Liên hệ đầu" (xoá key `c360.firstContact`). Màn < lg dải thông tin xuống hàng riêng.
+- **File ảnh hưởng:** `components/appointments/appointment-drawer.tsx`, `components/customers/customer-360/customer-360-modal.tsx`, `messages/vi.json`, `messages/en.json`.
+- **Còn dở / ghi chú:** Không hiện kênh thứ hai (`other_channel`) — xem ở cột Nguồn trên bảng.
+
+### 2026-12-01 — Ô soạn ghi chú gọn: bỏ ô Tiêu đề, chọn nhanh 1 nhãn
+- **Thay đổi:** `NoteComposer` (dùng chung: ghi chú Sales lịch hẹn, Telesales, Customer 360°) bỏ khung nền + nhãn field "Tiêu đề (không bắt buộc)" / "Nội dung *" + ô gõ tiêu đề → chỉ còn hàng chip nhãn (chọn 1, bấm lại để bỏ; lưu vào `title` như cũ, không đổi DB) → ô nội dung 3 dòng → hàng nút. `NoteItem`: dòng phụ "thời gian · người ghi", dòng chính = [Tag nhãn] nội dung (bỏ tiêu đề đậm to). Note cũ có tiêu đề tự gõ vẫn hiện dạng tag. Xoá key i18n `notes.titlePlaceholder/optional/suggest`.
+- **File ảnh hưởng:** `components/common/notes.tsx`, `messages/vi.json`, `messages/en.json`.
+- **Còn dở / ghi chú:** Không còn gõ được tiêu đề tự do — chỉ chọn trong danh sách gợi ý (`notes.suggestions`, Customer 360° dùng `noteSuggestions`).
+
+### 2026-12-01 — Chuẩn hoá cỡ chữ toàn app theo thang antd (12 · 14 · 16+)
+- **Thay đổi:** Gốc `html` 14px làm cỡ Tailwind theo rem bị co (`text-sm` 12.25px, `text-xs` 10.5px) trong khi nút / ô nhập antd 14px cố định → 1 màn có ~5 cỡ chữ (vd. nút "Clean → new brows" to hơn tên dịch vụ). Cố định thang Tailwind bằng px khớp token antd: `text-xs` 12 · `text-sm` 14 · `text-lg` 16 · `xl` 20 · `2xl` 24 · `3xl` 30 (spacing rem giữ nguyên). Nút `size="small"` chữ 12 (`contentFontSizeSM`) — nút phụ nhỏ hơn tiêu đề mục.
+  Drawer thẻ: nút xoá DV chuyển ra sau cột giá (mép phải); dòng tổng tiền chung lưới subgrid nên vẫn thẳng cột giá; thẻ chỉ xem thì không có cột xoá. Bỏ đường kẻ giữa các DV → mỗi DV 1 khối bo góc nền nhạt theo nhóm (`GROUP_TINT`: Alis tím · Laser vàng cam · Bibir hồng · khác xanh; dòng đã hoàn xám), khối Giá trị/Đã thu/Công nợ nền xám.
+- **File ảnh hưởng:** `app/globals.css` (`@theme`), `components/common/antd-provider.tsx`, `components/cards/card-drawer.tsx`.
+- **Còn dở / ghi chú:** Ảnh hưởng mọi trang (chữ Tailwind to lên ~14%) — chưa soát bằng mắt các bảng / dashboard dày chữ. Còn 3 chỗ `text-[10px]`/`text-[11px]` tuỳ ý chưa đưa về thang.
+
 ### 2026-11-30 — Drawer lịch hẹn: ghi chú Sales hiển thị ngay bên dưới (bỏ drawer phụ)
 - **Thay đổi:** Drawer sửa lịch (Sales Management) không còn nút "Xem tất cả & thêm ghi chú" mở drawer ghi chú riêng — ô soạn + timeline ghi chú Sales nằm thẳng cuối drawer (ngoài `<Form>` nên không bị khoá khi đang lưu lịch; textarea không autoFocus). Tách `NotesPanel` (composer + timeline) trong `components/common/notes.tsx`, `NotesDrawer` giờ chỉ bọc `NotesPanel`. Bỏ prop `onOpenNotes` của `AppointmentDrawer`.
 - **File ảnh hưởng:** `components/common/notes.tsx`, `components/appointments/appointment-drawer.tsx`, `components/appointments/appointments-manager.tsx`.

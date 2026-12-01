@@ -15,6 +15,7 @@ import { NotesPanel } from "@/components/common/notes";
 import { useCurrentUserId } from "@/components/common/permissions";
 import { FormDrawer } from "@/components/common/form-drawer";
 import { Section } from "@/components/common/section";
+import { SourceIcon } from "@/components/common/source-icon";
 import { staffName, staffOptions } from "@/components/common/user-avatar";
 import { toast } from "@/lib/toast";
 import {
@@ -82,10 +83,18 @@ function AppointmentDrawerBody({
   return <FormDrawer open onClose={onClose} pending={pending} width={WIDTH} push={false} submitText={t("saveUpdate")}
     onSubmit={canEdit ? () => form.submit() : undefined}
     title={<div className="flex items-center justify-between gap-2">
-      <span className="flex min-w-0 items-center gap-2">
-        <span className="truncate">{customer?.full_name}</span>
-        <StatusTag color={BOOKING_STATUS_COLORS[confirmStatus(a)]} label={t(`bookingStatus.${confirmStatus(a)}`)} className="font-normal" />
-      </span>
+      <div className="min-w-0">
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate">{customer?.full_name}</span>
+          <StatusTag color={BOOKING_STATUS_COLORS[confirmStatus(a)]} label={t(`bookingStatus.${confirmStatus(a)}`)} className="font-normal" />
+        </span>
+        {/* Dòng phụ: icon nguồn + SĐT (khách IG chưa có SĐT → username IG). */}
+        {customer && (customer.source || customer.phone || customer.instagram_username)
+          ? <div className="mt-1 flex items-center gap-1.5 text-sm font-normal text-muted-foreground tabular-nums">
+            {customer.source ? <SourceIcon source={customer.source} className="size-4" /> : null}
+            <span className="truncate">{customer.phone || customer.instagram_username}</span>
+          </div> : null}
+      </div>
       {customer && <Button type="text" size="small" aria-label={t("viewInfo")} title={t("viewInfo")}
         icon={<PanelRightOpen className="size-4" />} onClick={() => onViewInfo(customer)} />}
     </div>}>

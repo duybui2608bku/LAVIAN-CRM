@@ -94,7 +94,8 @@ function buildTheme(dark: boolean, touch: boolean): ThemeConfig {
         groupTitleColor: c.colorTextSecondary,
         groupTitleFontSize: 12,
       },
-      Button: { primaryShadow: "none", defaultShadow: "none", dangerShadow: "none" },
+      // Nút nhỏ (nút phụ cạnh tiêu đề mục, nút trong dòng) chữ 12 = cỡ meta, nhỏ hơn tiêu đề / nội dung 14.
+      Button: { primaryShadow: "none", defaultShadow: "none", dangerShadow: "none", contentFontSizeSM: 12 },
       Form: { itemMarginBottom: 16, verticalLabelPadding: "0 0 6px" },
       Table: {
         headerBg: c.colorBgContainer,

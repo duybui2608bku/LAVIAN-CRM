@@ -841,7 +841,6 @@
     "empty": "Không có lịch hẹn nào"
   },
   "notes": {
-    "titlePlaceholder": "Nhập tiêu đề hoặc chọn gợi ý",
     "textPlaceholder": "Nhập nội dung ghi chú…",
     "add": "Thêm ghi chú",
     "added": "Đã thêm ghi chú",
@@ -852,9 +851,7 @@
     "history": "Lịch sử ghi chú",
     "suggestions": "Tư vấn|Nhu cầu|Kỹ thuật|Thanh toán|Chăm sóc",
     "viewAll": "Xem tất cả & thêm ghi chú ({count})",
-    "titleLabel": "Tiêu đề",
-    "optional": "không bắt buộc",
-    "suggest": "Gợi ý:",
+    "titleLabel": "Nhãn ghi chú",
     "textLabel": "Nội dung",
     "shortcut": "Ctrl + Enter để lưu nhanh"
   },
@@ -879,7 +876,6 @@
     "noTasks": "Không có lịch nhắc đang mở",
     "stage": "Trạng thái",
     "source": "Nguồn",
-    "firstContact": "Liên hệ đầu",
     "appointments": "Lịch hẹn ({count})",
     "noAppointments": "Chưa có lịch hẹn",
     "tours": "Tour ({count})",
