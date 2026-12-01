@@ -175,11 +175,6 @@ function CardActions({ card, tours, me, onCancelled }: Pick<CardProps, "card" | 
   </>;
 }
 
-/** Nền khối DV theo nhóm (alpha → hợp cả theme tối); nhóm khác (mực, phí Master…) dùng `other`. */
-const GROUP_TINT: Record<string, string> = {
-  alis: "bg-violet-500/5", laser: "bg-amber-500/5", bibir: "bg-pink-500/5", other: "bg-sky-500/5",
-};
-
 /** Bảng dịch vụ: tên, nhóm · giá, "Đã dùng x/y" (sửa tại chỗ khi `editable`), dòng đã hoàn, xoá DV, kết quả laser + dòng tổng tiền thẻ. */
 function CardServices({ card, tours, services, editable, className }: Pick<CardProps, "card" | "tours" | "services"> & {
   editable: boolean; className?: string;
@@ -197,14 +192,13 @@ function CardServices({ card, tours, services, editable, className }: Pick<CardP
 
   // Cột thẳng hàng giữa các dòng (subgrid): dịch vụ (nhóm · buổi ở dòng dưới) · giá · xoá (mép phải, chỉ khi sửa được).
   // Dòng tổng (Giá trị · Đã thu · Công nợ) cùng lưới → số thẳng cột giá. Nút xoá chỉ hiện khi hover dòng / focus (máy cảm ứng: luôn hiện).
-  // Không kẻ dòng: mỗi DV 1 khối nền nhạt theo màu nhóm (GROUP_TINT), khối tổng nền xám.
+  // Dòng DV không nền (lề ngang px-3 = khối tổng → số thẳng cột); chỉ khối tổng nền xám.
   return <div className={`grid gap-x-3 gap-y-2 ${editable ? "grid-cols-[minmax(0,1fr)_auto_auto]" : "grid-cols-[minmax(0,1fr)_auto]"} ${className ?? ""}`}>
     <ul className="col-span-full grid grid-cols-subgrid gap-y-2">
     {card.items.map((item) => {
       const s = serviceOf(item.service_id);
       const n = used(item.id);
-      const tint = item.refunded_at ? "bg-muted/50" :GROUP_TINT[s?.group_id ?? ""] ?? GROUP_TINT.other;
-      return <li key={item.id} className={`group col-span-full grid grid-cols-subgrid items-center rounded-lg px-3 py-2.5 ${tint}`}>
+      return <li key={item.id} className={`group col-span-full grid grid-cols-subgrid items-center px-3 py-1.5`}>
         <div className="min-w-0">
           <div className={item.refunded_at ? "truncate text-sm line-through opacity-60" : "truncate text-sm font-medium"}>{s?.name ?? "—"}</div>
           {/* Mực / phí Master: không tạo tour → không có buổi. */}

@@ -57,7 +57,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 ## Nhật ký session
 
 ### 2026-12-01 — Drawer gọn: chữ nhỏ 1 bậc, khoảng cách chặt hơn
-- **Thay đổi:** thêm `AppDrawer` (ConfigProvider lồng: fontSize 13, fontSizeLG 15, controlHeight 32, nhãn Form 12, item cách 14, padding drawer 20, footer 10/20) — chỉ áp dụng máy có chuột, cảm ứng giữ 14/40. Thang `--text-*` chuyển từ `@theme inline` sang `@theme` để `.drawer-compact` hạ `text-sm` → 13, `text-lg` → 15 trong drawer. `FormDrawer`, `NotesDrawer`, drawer lịch sử lịch hẹn chuyển sang `AppDrawer`. Drawer thẻ: tên khách dưới mã thẻ màu phụ, dòng thanh toán bớt đệm.
+- **Thay đổi:** thêm `AppDrawer` (ConfigProvider lồng: fontSize 13, fontSizeLG 15, controlHeight 32, nhãn Form 12, item cách 14, padding drawer 20, footer 10/20) — chỉ áp dụng máy có chuột, cảm ứng giữ 14/40. Thang `--text-*` chuyển từ `@theme inline` sang `@theme` để `.drawer-compact` hạ `text-sm` → 13, `text-lg` → 15 trong drawer. `FormDrawer`, `NotesDrawer`, drawer lịch sử lịch hẹn chuyển sang `AppDrawer`. Drawer thẻ: tên khách dưới mã thẻ màu phụ, dòng thanh toán bớt đệm; dòng dịch vụ bỏ nền màu theo nhóm (bỏ `GROUP_TINT`), chỉ khối tổng (Giá trị · Đã thu · Công nợ) giữ nền xám.
 - **File ảnh hưởng:** `components/common/app-drawer.tsx` (mới), `components/common/form-drawer.tsx`, `components/common/notes.tsx`, `components/customers/appointment-history-drawer.tsx`, `components/cards/card-drawer.tsx`, `app/globals.css`.
 - **Còn dở / ghi chú:** chưa xem trực quan trên trình duyệt (máy ít RAM, chưa bật dev server). Drawer menu điện thoại (`app-shell.tsx`) cố ý giữ antd `Drawer`. Modal/Popover mở từ trong drawer cũng ăn theme gọn.
 
