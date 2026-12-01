@@ -14,15 +14,19 @@ export type MetaCustomer = { id: string; phone: string | null; full_name?: strin
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 
-/** SĐT dạng Meta: chỉ số, có mã nước (lưu "0812-…" → "62812…"). */
+/**
+ * SĐT dạng Meta: chỉ số, có mã nước, không số 0 đầu. "0812-…" (số nội địa Indonesia) → "62812…";
+ * "00<mã nước>…" (gọi quốc tế) → bỏ các số 0 đầu.
+ */
 export function metaPhone(phone: string): string {
   const d = phone.replace(/\D/g, "");
+  if (d.startsWith("00")) return d.replace(/^0+/, "");
   return d.startsWith("0") ? `62${d.slice(1)}` : d;
 }
 
-/** Chuẩn Meta cho tên / vùng: chữ thường, bỏ dấu, chỉ giữ chữ + số, không khoảng trắng. */
+/** Chuẩn Meta cho tên / vùng: chữ thường, bỏ dấu câu + khoảng trắng, GIỮ chữ có dấu (UTF-8, vd "Valéry" → "valéry"). */
 export function metaText(s: string): string {
-  return s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  return s.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 }
 
 /** Tên vùng Kemendagri → tên thường gọi: bỏ "Kota/Kabupaten (Administrasi)", "Daerah Khusus Ibukota"… */
@@ -47,11 +51,15 @@ export function metaEvent(name: MetaEventName, id: string, c: MetaCustomer, now 
   const ct = c.city ? metaRegion(c.city) : "";
   const st = c.province ? metaRegion(c.province) : "";
   const hashed = (v: string | undefined) => (v ? [sha256(v)] : undefined);
+  const eventId = `${name === "Lead" ? "lead" : "schedule"}-${id}`;
   return {
     event_name: name,
     event_time: Math.floor(now / 1000),
-    event_id: `${name === "Lead" ? "lead" : "schedule"}-${id}`,
-    action_source: "chat",
+    event_id: eventId,
+    // Ads Manager chỉ tính vào cột "… offline" khi action_source = physical_store ("chat" bị xếp kênh web
+    // → không có số offline). Sự kiện offline bỏ trùng theo order_id, không theo event_id.
+    action_source: "physical_store",
+    custom_data: { order_id: eventId },
     // undefined bị JSON bỏ qua → chỉ gửi trường có dữ liệu.
     user_data: {
       ph: hashed(ph),
