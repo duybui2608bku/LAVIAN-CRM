@@ -26,14 +26,13 @@ type Props = {
   className?: string;
 };
 
-/** Lịch sử thao tác (nhật ký DB `card_audit`: ai làm gì, lúc nào) — dùng chung drawer thẻ + drawer tour, bấm Xem mới tải. */
+/** Lịch sử thao tác (nhật ký DB `card_audit`: ai làm gì, lúc nào) — dùng chung drawer thẻ + drawer tour. Tải sẵn khi mở drawer; nút Xem / Ẩn chỉ hiện / ẩn. */
 export function AuditHistory({ queryKey, load, refresh, services, staff, kindLabel, className }: Props) {
   const t = useTranslations("cards");
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const history = useQuery({
     queryKey,
-    enabled: open,
     queryFn: async () => {
       const res = await load();
       if (res.error) throw new Error(res.error);
@@ -67,7 +66,7 @@ export function AuditHistory({ queryKey, load, refresh, services, staff, kindLab
   }
 
   return <Section title={t("history.title")} className={className} extra={<Button size="small" icon={<HistoryIcon className="size-4" />}
-    loading={open && history.isFetching} onClick={() => setOpen((v) => !v)}>{t(open ? "history.hide" : "history.show")}</Button>}>
+    loading={open && history.isPending} onClick={() => setOpen((v) => !v)}>{t(open ? "history.hide" : "history.show")}</Button>}>
     {!open || history.isPending ? null
       : history.error ? <p className="text-sm text-destructive">{history.error.message}</p>
       : !groups.length ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("history.empty")} />

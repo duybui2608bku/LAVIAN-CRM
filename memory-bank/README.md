@@ -56,6 +56,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-01 — Lịch sử thao tác tải sẵn
+- **Thay đổi:** `AuditHistory` (drawer thẻ, drawer tour, thẻ trong drawer lịch hẹn) tải nhật ký ngay khi mở drawer (bỏ `enabled: open`); nút Xem / Ẩn chỉ hiện / ẩn, chỉ xoay khi lần tải đầu chưa xong. Lộ trình tour vốn đã có sẵn dữ liệu (props `tours`).
+- **File ảnh hưởng:** `components/cards/audit-history.tsx`.
+- **Còn dở / ghi chú:** Mỗi lần mở drawer thêm 1 request lịch sử. Chưa commit.
+
 ### 2026-12-01 — Sales bắt buộc; Master nhận tour ghi đè Master của lịch
 - **Thay đổi:** (1) Drawer sửa lịch: ô Sales bắt buộc (`rules required`, bỏ nút xoá) → chưa chọn Sales thì không lưu. Popup Nhân sự trên bảng: Sales không xoá được (Master vẫn xoá được). Server (`validateVisitStatus`): chặn gỡ Sales đã có về trống (mã `salesRequired`); lịch cũ chưa có Sales vẫn đổi trạng thái được từ bảng, tạo lịch mới không bắt buộc Sales. (2) Trigger `tours_fill_appointment_master`: tour thật có Master → **ghi đè** Master của lịch cùng khách cùng ngày (trước chỉ điền khi lịch trống), kể cả lịch Đang / Đã thực hiện.
 - **File ảnh hưởng:** `lib/appointments.ts`, `lib/appointments.test.ts`, `components/appointments/appointment-drawer.tsx`, `components/appointments/appointments-manager.tsx`, `messages/vi.json`, `messages/en.json`, `supabase/migrations/20261201100000_tour_master_overwrites_appointment.sql`.
