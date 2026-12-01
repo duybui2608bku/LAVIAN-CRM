@@ -58,15 +58,20 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-01 — Drawer lịch hẹn: "Bán thẻ liệu trình" mở sát bên cạnh
+- **Thay đổi:** Lịch chưa có thẻ, bấm "Bán thẻ liệu trình" trong drawer lịch hẹn (Quản lý bán hàng) → `CardItemsDrawer` mở sát bên trái drawer lịch (prop `beside`, như Thêm dịch vụ cạnh drawer thẻ) thay vì đè lên. Bán từ icon giỏ hàng trên bảng (drawer lịch không mở) vẫn mở thường. Export `APPOINTMENT_DRAWER_WIDTH` (560) từ `appointment-drawer.tsx`.
+- **File ảnh hưởng:** `components/appointments/appointment-drawer.tsx`, `components/appointments/appointments-manager.tsx`.
+- **Còn dở / ghi chú:** Màn < xl vẫn mở đè (quy tắc chung của `FormDrawer beside`). Chưa xem trên trình duyệt. Nhánh `claude/sell-card-beside`.
+
 ### 2026-12-01 — Quản lý khách hàng: bỏ cột Sales Status
 - **Thay đổi:** Khách Tiềm năng / Cân nhắc chưa có lịch hẹn (kiểm 01/12: 108 khách, 0 có lịch) → bỏ cột Sales Status; Nhóm dịch vụ lấy từ khách (`customers.service_categories`). Trang `/customers/potential` thôi tải toàn bộ `clinic_appointments` (bỏ prop `appointments` của `PotentialManager`). Xoá key `potential.colSalesStatus` (vi, en); trang Khách hàng vẫn giữ cột này (key `customers.colSalesStatus`).
 - **File ảnh hưởng:** `components/customers/potential-manager.tsx`, `app/(app)/customers/potential/page.tsx`, `messages/vi.json`, `messages/en.json`.
-- **Còn dở / ghi chú:** Chưa commit.
+- **Còn dở / ghi chú:** Đã merge PR #166 (nhánh `claude/read-only-tables`).
 
 ### 2026-12-01 — Trang Người dùng: bảng chỉ xem + drawer sửa; xoá InlineSelect
 - **Thay đổi:** Bảng `/users` bỏ sửa inline Bộ phận, ID SMAX (Typography editable), đổi avatar bấm-upload (`EditableAvatar` xoá). Thêm `EditUserDrawer` (Ảnh đại diện · Bộ phận · ID SMAX, kiểm 24 hex ở client + server) — chỉ gọi action có sẵn cho trường đã đổi (`setUserAvatar/Department/SmaxId`). Icon mở drawer hover dòng như các bảng khác; menu ⋯ (đặt lại mật khẩu, khoá) giữ nguyên. Key mới `users.editTitle/save/updateOk` (vi, en). Không còn nơi dùng → xoá `components/common/inline-select.tsx`, CSS `.inline-select` ở `globals.css`, prop `inline` của `AppointmentDate`.
 - **File ảnh hưởng:** `components/users/users-manager.tsx`, `components/appointments/appointment-date.tsx`, `components/common/inline-select.tsx` (xoá), `app/globals.css`, `messages/vi.json`, `messages/en.json`.
-- **Còn dở / ghi chú:** Drawer không gỡ được ảnh đại diện (action chỉ nhận URL — như trước). Chưa xem trên trình duyệt. Chưa commit. tsc + eslint + 133 test sạch.
+- **Còn dở / ghi chú:** Drawer không gỡ được ảnh đại diện (action chỉ nhận URL — như trước). Chưa xem trên trình duyệt. Đã merge PR #166 (nhánh `claude/read-only-tables`). tsc + eslint + 133 test sạch.
 
 ### 2026-12-01 — Bảng chỉ xem, sửa qua drawer; icon mở drawer hiện khi hover dòng (mọi bảng khách / lịch)
 - **Thay đổi:** Quy ước mới: **bảng không sửa inline** — chỉ hiển thị; sửa trong drawer mở bằng icon `PanelRightOpen` sát mép phải ô tên, **chỉ hiện khi hover dòng** (`DataTable rowClassName="group"` + `opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100`, cột tên rộng cố định + tên `flex-1` truncate → icon thẳng hàng). Áp dụng:
@@ -75,12 +80,12 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
   - **Quản lý bán hàng** (`appointments-manager`): bỏ inline giờ, nhóm DV, Xác nhận lịch, Status, popup Nhân sự; icon ✎ luôn hiện → `PanelRightOpen` hover. `AppointmentDrawer` thêm **Nhóm dịch vụ** + **Xác nhận lịch** (4 trạng thái, chỉ gửi khi đổi; visit_status gửi kèm thắng ở server).
   - **Quản lý đặt lịch** (`bookings-manager`): bỏ inline giờ, Telesales, Trạng thái; thêm `BookingDrawer` (Giờ hẹn · Xác nhận lịch — khách đã đến chỉ xem · Telesales).
 - **File ảnh hưởng:** `components/customers/{customers-manager,potential-manager}.tsx`, `components/appointments/{appointments-manager,appointment-drawer,bookings-manager}.tsx`, `app/(app)/customers/actions.ts`, `types/customer.ts`.
-- **Còn dở / ghi chú:** Chưa xem trên trình duyệt. Chưa đụng (trang Người dùng làm ở mục sau): công tắc bật/tắt quảng cáo (Marketing) và bật/tắt dịch vụ (Dịch vụ), popover Nhắc hẹn ở Booking management. `InlineSelect` còn dùng ở Người dùng; `InlineMultiSelect` + `AppointmentDate inline` hết nơi dùng. Test chạy bằng `node --test lib/*.test.ts` (không phải vitest) — 133 pass. Chưa commit.
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt. Chưa đụng (trang Người dùng làm ở mục sau): công tắc bật/tắt quảng cáo (Marketing) và bật/tắt dịch vụ (Dịch vụ), popover Nhắc hẹn ở Booking management. `InlineSelect` còn dùng ở Người dùng; `InlineMultiSelect` + `AppointmentDate inline` hết nơi dùng. Test chạy bằng `node --test lib/*.test.ts` (không phải vitest) — 133 pass. Đã merge PR #166 (nhánh `claude/read-only-tables`).
 
 ### 2026-12-01 — Quản lý khách hàng: cột Ghi chú riêng, Liên hệ lại lên đầu + sửa qua drawer
 - **Thay đổi:** Bảng `/customers/potential`: (1) Ghi chú tách thành cột riêng cuối bảng dùng `NoteCell` (như Booking / Sales Management) — bỏ dòng ghi chú gần nhất + nút badge trong ô tên. (2) Cột "Liên hệ lại lúc" lên đầu, chỉ hiển thị (`DateTimeCell`, quá hạn đỏ · hôm nay cam), bỏ sửa inline. (3) Hover dòng (`rowClassName="group"`) → hiện icon `PanelRightOpen` sát mép phải ô tên (cột 240 cố định, tên `flex-1` truncate → icon thẳng hàng mọi dòng; cảm ứng luôn hiện) → mở `CustomerDialog` (export từ `customers-manager.tsx`, `lockStage` như trang lọc stage) để sửa khách, kể cả giờ liên hệ lại. Trạng thái + Telesales vẫn sửa inline.
 - **File ảnh hưởng:** `components/customers/potential-manager.tsx`, `components/customers/customers-manager.tsx`.
-- **Còn dở / ghi chú:** Chưa xem trên trình duyệt (chưa bật dev server). Drawer khoá stage → đổi Tiềm năng ↔ Cân nhắc vẫn làm ở trang Khách hàng. Không đổi DB. Chưa commit.
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt (chưa bật dev server). Drawer khoá stage → đổi Tiềm năng ↔ Cân nhắc vẫn làm ở trang Khách hàng. Không đổi DB. Đã merge PR #166 (nhánh `claude/read-only-tables`).
 
 ### 2026-12-01 — Drawer gọn: chữ nhỏ 1 bậc, khoảng cách chặt hơn
 - **Thay đổi:** thêm `AppDrawer` (ConfigProvider lồng: fontSize 13, fontSizeLG 15, controlHeight 32, nhãn Form 12, item cách 14, padding drawer 20, footer 10/20) — chỉ áp dụng máy có chuột, cảm ứng giữ 14/40. Thang `--text-*` chuyển từ `@theme inline` sang `@theme` để `.drawer-compact` hạ `text-sm` → 13, `text-lg` → 15 trong drawer. `FormDrawer`, `NotesDrawer`, drawer lịch sử lịch hẹn chuyển sang `AppDrawer`. Drawer thẻ: tên khách dưới mã thẻ màu phụ, dòng thanh toán bớt đệm; dòng dịch vụ bỏ nền màu theo nhóm (bỏ `GROUP_TINT`), chỉ khối tổng (Giá trị · Đã thu · Công nợ) giữ nền xám.
