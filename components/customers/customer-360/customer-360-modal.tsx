@@ -99,7 +99,7 @@ export function Customer360Modal({ customerId, ids, staff, onNavigate, onEdit, o
   </Modal>;
 }
 
-/** Đầu popup: avatar + tên + trạng thái + SĐT, thông tin cơ bản (nguồn, liên hệ đầu, người phụ trách), nút Trước/Tiếp. */
+/** Đầu popup 1 hàng: avatar + tên + trạng thái + SĐT · nguồn + người phụ trách (nhãn trên / giá trị dưới) · nút Trước/Tiếp. */
 function Header({ data, staff, index, total, onPrev, onNext }: {
   data: Customer360 | undefined; staff: StaffRef[]; index: number; total: number; onPrev: () => void; onNext: () => void;
 }) {
@@ -108,18 +108,18 @@ function Header({ data, staff, index, total, onPrev, onNext }: {
   const locale = useLocale();
   const c = data?.customer;
   const stage = c && CUSTOMER_OPTIONS.find((o) => o.kind === "stage" && o.value === c.stage);
+  const source = c && CUSTOMER_OPTIONS.find((o) => o.kind === "source" && o.value === c.source);
   const info: [string, React.ReactNode][] = c ? [
-    [t("source"), <span key="s" className="flex items-center gap-1.5"><SourceIcon source={c.source} />{c.source ?? DASH}</span>],
-    [t("firstContact"), c.first_contact ? dayjs(c.first_contact).format("DD/MM/YYYY") : DASH],
+    [t("source"), source ? <span key="s" className="flex items-center gap-1.5"><SourceIcon source={c.source} className="size-4" />{optionLabel(source, locale)}</span> : DASH],
     [ta("staff"), staffName(staff, c.staff_id)],
     [ta("sales"), staffName(staff, c.sales_id)],
     [ta("master"), staffName(staff, c.technician_id)],
   ] : [];
-  // 2 tầng: danh tính (avatar · tên · trạng thái · SĐT) + Trước/Tiếp, rồi dải thông tin nhãn trên / giá trị dưới.
-  return <div className="flex flex-col gap-3 pe-8 font-normal">
-    <div className="flex items-center gap-3">
+  // Màn rộng: tất cả trên 1 hàng (thông tin đẩy sát nút Trước/Tiếp); màn hẹp: dải thông tin xuống hàng riêng.
+  return <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pe-8 font-normal">
+    <div className="flex min-w-0 items-center gap-3">
       <Avatar src={c?.picture || undefined} size={48} className="shrink-0 bg-accent text-lg font-semibold text-primary">{c?.full_name.charAt(0)}</Avatar>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <span className="truncate text-lg font-semibold leading-tight">{c?.full_name ?? t("title")}</span>
           {stage && <StatusTag label={optionLabel(stage, locale)} color={stage.color} />}
@@ -128,18 +128,18 @@ function Header({ data, staff, index, total, onPrev, onNext }: {
           {c?.phone && <><Phone className="size-3.5 shrink-0" aria-hidden />{c.phone}</>}
         </div>
       </div>
-      {index >= 0 && <div className="flex shrink-0 items-center gap-1">
-        <Button aria-label={t("prev")} title={t("prev")} disabled={index <= 0} icon={<ChevronLeft className="size-4" />} onClick={onPrev} />
-        <span className="min-w-12 text-center text-sm text-muted-foreground tabular-nums">{t("position", { index: index + 1, total })}</span>
-        <Button aria-label={t("next")} title={t("next")} disabled={index >= total - 1} icon={<ChevronRight className="size-4" />} onClick={onNext} />
-      </div>}
     </div>
-    {info.length > 0 && <dl className="grid grid-cols-2 gap-x-6 gap-y-2 rounded-lg bg-muted px-4 py-2.5 text-sm sm:grid-cols-3 lg:grid-cols-5">
+    {info.length > 0 && <dl className="flex flex-wrap gap-x-6 gap-y-2 text-sm max-lg:order-last max-lg:w-full lg:ms-auto">
       {info.map(([label, value]) => <div key={label} className="min-w-0">
         <dt className="text-xs text-muted-foreground">{label}</dt>
-        <dd className="mt-0.5 flex min-h-5 min-w-0 items-center tabular-nums">{value}</dd>
+        <dd className="mt-0.5 flex min-h-5 min-w-0 items-center">{value}</dd>
       </div>)}
     </dl>}
+    {index >= 0 && <div className="ms-auto flex shrink-0 items-center gap-1 lg:ms-0">
+      <Button aria-label={t("prev")} title={t("prev")} disabled={index <= 0} icon={<ChevronLeft className="size-4" />} onClick={onPrev} />
+      <span className="min-w-12 text-center text-sm text-muted-foreground tabular-nums">{t("position", { index: index + 1, total })}</span>
+      <Button aria-label={t("next")} title={t("next")} disabled={index >= total - 1} icon={<ChevronRight className="size-4" />} onClick={onNext} />
+    </div>}
   </div>;
 }
 

@@ -57,14 +57,15 @@ export function DueText({ due }: { due: number }) {
     : <span className="font-medium text-destructive tabular-nums" title={t("refundOwed")}>− {formatRupiah(-due)}</span>;
 }
 
-/** Giá trị · Đã thu · Công nợ — dòng tổng cuối bảng dịch vụ (`CardServices`): nhãn trái, số phải, thẳng cột giá. */
+/** Giá trị · Đã thu · Công nợ — dòng tổng cuối bảng dịch vụ (`CardServices`, subgrid): nhãn cột 1, số cột 2 = thẳng cột giá. */
 function MoneyStats({ card }: { card: TreatmentCard }) {
   const t = useTranslations("cards");
   const m = cardMoney(card);
-  return <dl className="grid grid-cols-[1fr_auto] gap-y-2 border-t border-border pt-3 text-sm tabular-nums">
-    <dt className="text-muted-foreground">{t("value")}</dt><dd className="text-right font-medium">{formatRupiah(m.value)}</dd>
-    <dt className="text-muted-foreground">{t("collected")}</dt><dd className="text-right font-medium text-success">{formatRupiah(m.collected)}</dd>
-    <dt className="font-medium">{m.due < 0 ? t("refundOwed") : t("due")}</dt><dd className="text-right"><DueText due={m.due} /></dd>
+  const dt = "col-start-1";
+  return <dl className="col-span-full grid grid-cols-subgrid gap-y-2 rounded-lg bg-muted px-3 py-2.5 text-sm tabular-nums">
+    <dt className={`${dt} text-muted-foreground`}>{t("value")}</dt><dd className="text-right font-medium">{formatRupiah(m.value)}</dd>
+    <dt className={`${dt} text-muted-foreground`}>{t("collected")}</dt><dd className="text-right font-medium text-success">{formatRupiah(m.collected)}</dd>
+    <dt className={`${dt} font-medium`}>{m.due < 0 ? t("refundOwed") : t("due")}</dt><dd className="text-right"><DueText due={m.due} /></dd>
   </dl>;
 }
 
@@ -174,6 +175,11 @@ function CardActions({ card, tours, me, onCancelled }: Pick<CardProps, "card" | 
   </>;
 }
 
+/** Nền khối DV theo nhóm (alpha → hợp cả theme tối); nhóm khác (mực, phí Master…) dùng `other`. */
+const GROUP_TINT: Record<string, string> = {
+  alis: "bg-violet-500/10", laser: "bg-amber-500/10", bibir: "bg-pink-500/10", other: "bg-sky-500/10",
+};
+
 /** Bảng dịch vụ: tên, nhóm · giá, "Đã dùng x/y" (sửa tại chỗ khi `editable`), dòng đã hoàn, xoá DV, kết quả laser + dòng tổng tiền thẻ. */
 function CardServices({ card, tours, services, editable, className }: Pick<CardProps, "card" | "tours" | "services"> & {
   editable: boolean; className?: string;
@@ -189,14 +195,16 @@ function CardServices({ card, tours, services, editable, className }: Pick<CardP
   const laserPending = (item: CardItem) => !item.refunded_at && !browNew && used(item.id) > 0
     && serviceOf(item.service_id)?.group_id === "laser" && card.items.some((i) => !i.refunded_at && serviceOf(i.service_id)?.group_id === "alis");
 
-  // Cột thẳng hàng giữa các dòng (subgrid): dịch vụ (nhóm · buổi ở dòng dưới) · xoá · giá (mép phải, thẳng cột tiền thẻ).
-  // Mỗi dòng luôn đủ 3 ô để không lệch cột. Nút xoá chỉ hiện khi hover dòng / focus (máy cảm ứng: luôn hiện).
-  // 1 bảng: dòng DV + dòng tổng (Giá trị · Đã thu · Công nợ) cùng mép trái / phải.
-  return <div className={className}><ul className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-3 divide-y divide-border">
+  // Cột thẳng hàng giữa các dòng (subgrid): dịch vụ (nhóm · buổi ở dòng dưới) · giá · xoá (mép phải, chỉ khi sửa được).
+  // Dòng tổng (Giá trị · Đã thu · Công nợ) cùng lưới → số thẳng cột giá. Nút xoá chỉ hiện khi hover dòng / focus (máy cảm ứng: luôn hiện).
+  // Không kẻ dòng: mỗi DV 1 khối nền nhạt theo màu nhóm (GROUP_TINT), khối tổng nền xám.
+  return <div className={`grid gap-x-3 gap-y-2 ${editable ? "grid-cols-[minmax(0,1fr)_auto_auto]" : "grid-cols-[minmax(0,1fr)_auto]"} ${className ?? ""}`}>
+    <ul className="col-span-full grid grid-cols-subgrid gap-y-2">
     {card.items.map((item) => {
       const s = serviceOf(item.service_id);
       const n = used(item.id);
-      return <li key={item.id} className="group col-span-full grid grid-cols-subgrid items-center py-2.5">
+      const tint = item.refunded_at ? "bg-muted" : GROUP_TINT[s?.group_id ?? ""] ?? GROUP_TINT.other;
+      return <li key={item.id} className={`group col-span-full grid grid-cols-subgrid items-center rounded-lg px-3 py-2.5 ${tint}`}>
         <div className="min-w-0">
           <div className={item.refunded_at ? "truncate text-sm line-through opacity-60" : "truncate text-sm font-medium"}>{s?.name ?? "—"}</div>
           {/* Mực / phí Master: không tạo tour → không có buổi. */}
@@ -211,11 +219,11 @@ function CardServices({ card, tours, services, editable, className }: Pick<CardP
             {item.refund_note ? ` · ${item.refund_note}` : ""}
           </div> : null}
         </div>
-        <div className="transition-opacity group-hover:opacity-100 focus-within:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:opacity-0">
-          {editable && !item.refunded_at ? <DeleteItemButton item={item} name={s?.name ?? ""} used={n}
-            last={card.items.length < 2} /> : null}
-        </div>
         <div className={`text-right text-sm tabular-nums ${item.refunded_at ? "line-through opacity-60" : ""}`}>{formatRupiah(item.price)}</div>
+        {editable ? <div className="transition-opacity group-hover:opacity-100 focus-within:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:opacity-0">
+          {!item.refunded_at ? <DeleteItemButton item={item} name={s?.name ?? ""} used={n}
+            last={card.items.length < 2} /> : null}
+        </div> : null}
       </li>;
     })}
     </ul>
