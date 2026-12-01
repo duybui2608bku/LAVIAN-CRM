@@ -53,6 +53,15 @@ test("metaEvent: tên 1 chữ, không vùng → chỉ gửi trường có", () =
   assert.deepEqual(Object.keys(u), ["ph", "fn", "country", "external_id"]);
 });
 
+test("metaEvent: ShowUp / Purchase — mã theo loại, Purchase kèm value + IDR", () => {
+  const c = { id: "c1", phone: "0812-1214-1243" };
+  assert.deepEqual(metaEvent("ShowUp", "appt1", c).custom_data, { order_id: "showup-appt1" });
+  const p = metaEvent("Purchase", "card1", c, Date.now(), 5_000_000);
+  assert.equal(p.event_id, "purchase-card1");
+  assert.equal(p.action_source, "physical_store");
+  assert.deepEqual(p.custom_data, { order_id: "purchase-card1", value: 5_000_000, currency: "IDR" });
+});
+
 test("metaEvent: số nước ngoài → không gửi country (tránh gán sai Indonesia)", () => {
   const u = JSON.parse(JSON.stringify(metaEvent("Lead", "c1", { id: "c1", phone: "60179029839" }))).user_data;
   assert.deepEqual(Object.keys(u), ["ph", "external_id"]);
