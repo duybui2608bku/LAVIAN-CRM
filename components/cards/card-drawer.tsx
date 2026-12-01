@@ -62,7 +62,7 @@ function MoneyStats({ card }: { card: TreatmentCard }) {
   const t = useTranslations("cards");
   const m = cardMoney(card);
   const dt = "col-start-1";
-  return <dl className="col-span-full grid grid-cols-subgrid gap-y-2 rounded-lg bg-muted px-3 py-2.5 text-sm tabular-nums">
+  return <dl className="col-span-full grid grid-cols-subgrid gap-y-2 rounded-lg bg-muted/50 px-3 py-2.5 text-sm tabular-nums">
     <dt className={`${dt} text-muted-foreground`}>{t("value")}</dt><dd className="text-right font-medium">{formatRupiah(m.value)}</dd>
     <dt className={`${dt} text-muted-foreground`}>{t("collected")}</dt><dd className="text-right font-medium text-success">{formatRupiah(m.collected)}</dd>
     <dt className={`${dt} font-medium`}>{m.due < 0 ? t("refundOwed") : t("due")}</dt><dd className="text-right"><DueText due={m.due} /></dd>
@@ -177,7 +177,7 @@ function CardActions({ card, tours, me, onCancelled }: Pick<CardProps, "card" | 
 
 /** Nền khối DV theo nhóm (alpha → hợp cả theme tối); nhóm khác (mực, phí Master…) dùng `other`. */
 const GROUP_TINT: Record<string, string> = {
-  alis: "bg-violet-500/10", laser: "bg-amber-500/10", bibir: "bg-pink-500/10", other: "bg-sky-500/10",
+  alis: "bg-violet-500/5", laser: "bg-amber-500/5", bibir: "bg-pink-500/5", other: "bg-sky-500/5",
 };
 
 /** Bảng dịch vụ: tên, nhóm · giá, "Đã dùng x/y" (sửa tại chỗ khi `editable`), dòng đã hoàn, xoá DV, kết quả laser + dòng tổng tiền thẻ. */
@@ -203,7 +203,7 @@ function CardServices({ card, tours, services, editable, className }: Pick<CardP
     {card.items.map((item) => {
       const s = serviceOf(item.service_id);
       const n = used(item.id);
-      const tint = item.refunded_at ? "bg-muted" : GROUP_TINT[s?.group_id ?? ""] ?? GROUP_TINT.other;
+      const tint = item.refunded_at ? "bg-muted/50" :GROUP_TINT[s?.group_id ?? ""] ?? GROUP_TINT.other;
       return <li key={item.id} className={`group col-span-full grid grid-cols-subgrid items-center rounded-lg px-3 py-2.5 ${tint}`}>
         <div className="min-w-0">
           <div className={item.refunded_at ? "truncate text-sm line-through opacity-60" : "truncate text-sm font-medium"}>{s?.name ?? "—"}</div>

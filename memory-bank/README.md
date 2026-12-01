@@ -56,6 +56,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-01 — Drawer lịch hẹn 1 hàng, bỏ "Xem thông tin khách", nền thẻ nhạt hơn
+- **Thay đổi:** Tiêu đề drawer lịch hẹn gộp 1 hàng: tên · trạng thái · icon nguồn + SĐT. Bỏ nút "Xem thông tin khách" (drawer Customer info) → xoá `components/customers/customer-info-drawer.tsx` (không còn nơi dùng) + key `appointments.viewInfo`; thông tin khách xem ở popup 360°. Drawer thẻ: nền khối DV theo nhóm 10% → 5%, khối tổng / dòng đã hoàn `bg-muted/50`.
+- **File ảnh hưởng:** `components/appointments/appointment-drawer.tsx`, `components/appointments/appointments-manager.tsx`, `components/cards/card-drawer.tsx`, `components/customers/customer-info-drawer.tsx` (xoá), `messages/vi.json`, `messages/en.json`.
+- **Còn dở / ghi chú:** —
+
 ### 2026-12-01 — Drawer lịch hẹn: SĐT + nguồn khách dưới tên
 - **Thay đổi:** Tiêu đề drawer sửa lịch (Sales Management) thêm dòng phụ: icon nguồn (WhatsApp / Instagram, `SourceIcon`) + SĐT khách; khách IG chưa có SĐT → hiện username IG.
   Popup Customer 360°: đầu popup gộp 1 hàng — avatar · tên · trạng thái · SĐT | Nguồn (icon + nhãn "Instagram"/"WhatsApp" thay giá trị thô `instagrams`) · Telesales · Sales · Master | Trước/Tiếp; bỏ dải nền xám và mục "Liên hệ đầu" (xoá key `c360.firstContact`). Màn < lg dải thông tin xuống hàng riêng.
