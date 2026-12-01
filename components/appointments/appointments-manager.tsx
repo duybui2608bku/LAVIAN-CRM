@@ -1,13 +1,13 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
-import { Button, Form, Input, Popover, Select, type TableProps } from "antd";
+import { useState, useTransition } from "react";
+import { Button, Form, Input, Select, type TableProps } from "antd";
 import {
-  CalendarPlus, CalendarX2, CircleCheck, Clock, HandCoins, MessageCircleMore, ReceiptText, Rows3, ShoppingCart, SquarePen, Users, Wallet,
+  CalendarPlus, CalendarX2, CircleCheck, Clock, HandCoins, MessageCircleMore, ReceiptText, Rows3, ShoppingCart, PanelRightOpen, Users, Wallet,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
-import { addAppointmentNote, createAppointment, deleteAppointmentNote, patchAppointment } from "@/app/(app)/appointments/actions";
+import { addAppointmentNote, createAppointment, deleteAppointmentNote } from "@/app/(app)/appointments/actions";
 import { createCard } from "@/app/(app)/cards/actions";
 import { CardDrawer, DueText, toursOfCard, type CardMe } from "@/components/cards/card-drawer";
 import { CardItemsDrawer } from "@/components/cards/card-items-drawer";
@@ -19,7 +19,6 @@ import { DataTable } from "@/components/common/data-table";
 import { NamePhone } from "@/components/common/name-phone";
 import { DateRangePicker } from "@/components/common/date-picker";
 import { FormDrawer } from "@/components/common/form-drawer";
-import { InlineMultiSelect, InlineSelect } from "@/components/common/inline-select";
 import { NoteCell, NotesDrawer } from "@/components/common/notes";
 import { useCan, useCurrentUserId } from "@/components/common/permissions";
 import { CustomerNotesDrawer, SourceCell } from "@/components/customers/customers-manager";
@@ -31,7 +30,7 @@ import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
 import { formatIdr, formatRupiah } from "@/lib/currency";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { appointmentStats, newCustomerAppointmentIds } from "@/lib/appointments";
-import { confirmStatus, isArrived, withPatch, type ConfirmStatus } from "@/lib/kpi";
+import { confirmStatus, isArrived } from "@/lib/kpi";
 import { cardMoney } from "@/lib/cards";
 import { StatCard } from "@/components/common/stat-card";
 import { matchesNameOrPhone } from "@/lib/customers";
@@ -81,7 +80,6 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const groups = useServiceGroups();
   const can = useCan();
   const canEdit = can("appointments.edit");
-  const [, start] = useTransition();
   const [search, setSearch] = useState("");
   const [dates, setDates] = useState({ from: "", to: "" });
   const [customerFilter, setCustomerFilter] = useState(initialCustomer);
@@ -96,18 +94,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const [grouped, setGrouped] = useState(false);
   const [sellFor, setSellFor] = useState<Appointment | null>(null); // lịch đang bán thẻ (giỏ hàng)
   const [cardId, setCardId] = useState<string | null>(null);
-  const [rows, patchOptimistic] = useOptimistic(appointments,
-    (state: Appointment[], patch: AppointmentPatch & { id: string }) =>
-      state.map((row) => row.id === patch.id ? withPatch(row, patch) : row));
-
-  const save = (id: string, patch: AppointmentPatch) => start(async () => {
-    patchOptimistic({ id, ...patch });
-    try {
-      const result = await patchAppointment(id, patch);
-      if (result.error) toast.error(result.error);
-      else toast.success(t("saved"));
-    } catch { toast.error(t("saveError")); }
-  });
+  const rows = appointments;
 
   // Lọc theo ngày hẹn (giờ máy); chỉ chọn "từ" = đúng 1 ngày.
   const inRange = (day: string) => !dates.from || (day >= dates.from && day <= (dates.to || dates.from));
@@ -153,10 +140,10 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
     // Giờ to ở trên, ngày nhỏ bên dưới — giống cột lịch ở Booking management.
     { title: t("date"), width: 130, fixed: "left", sorter: (a, b) => Date.parse(a.scheduled_at) - Date.parse(b.scheduled_at),
       render: (_, row) => <div className="leading-tight tabular-nums">
-        <AppointmentDate inline format="HH:mm" disabled={!canEdit} value={row.scheduled_at} onSave={(iso) => save(row.id, { scheduled_at: iso })} />
+        <div className="font-medium">{dayjs(row.scheduled_at).format("HH:mm")}</div>
         <div className="mt-0.5 text-xs text-muted-foreground">{dayjs(row.scheduled_at).format("DD/MM/YYYY")}</div>
       </div> },
-    // Tên (bấm mở popup hồ sơ 360°; + chấm xanh = khách mới) + SĐT · nhóm DV (bấm nhóm để sửa) + icon ✎ mở drawer sửa lịch.
+    // Tên (bấm mở popup hồ sơ 360°; + chấm xanh = khách mới) + SĐT · nhóm DV + icon mở drawer sửa lịch (hiện khi hover dòng).
     { title: t("name"), width: 240, fixed: "left", render: (_, row) => {
       const customer = customerMap.get(row.customer_id);
       const cats = groups.label(row.service_categories);
@@ -166,11 +153,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
           name={<><button type="button" aria-label={t("openProfile")} title={t("openProfile")} onClick={() => c360.open(row.customer_id)}
             className="font-medium hover:text-primary hover:underline">{customer?.full_name}</button>{newIds.has(row.id) && <span role="img" aria-label={t("newCustomer")} title={t("newCustomer")}
             className="ms-1 inline-block size-2 rounded-full bg-success align-super" />}</>}
-          extra={cats || canEdit ? <>{" · "}<InlineMultiSelect
-            value={row.service_categories} ariaLabel={t("serviceCategories")} disabled={!canEdit}
-            display={cats || <span className="opacity-70">{t("addCategory")}</span>}
-            options={groups.options}
-            onSave={(c) => save(row.id, { service_categories: c })} /></> : null} />
+          extra={cats ? <>{" · "}{cats}</> : null} />
         {/* Note Telesales (ghi chú gần nhất của khách, customers.notes) — dưới dòng SĐT, bấm mở drawer ghi chú khách. */}
         {customer?.notes?.length ? <button type="button" onClick={() => setTeleNotesFor(customer)}
           title={customer.notes.map((n) => n.text).join("\n\n")} aria-label={t("teleNote")}
@@ -184,9 +167,10 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
           {row.notes.at(-1)!.text}{row.notes.length > 1 && ` (+${row.notes.length - 1})`}
         </button>}
         </div>
-        {/* Icon ✎ mở drawer Sửa lịch hẹn; Thông tin khách mở từ icon trong drawer đó. */}
+        {/* Icon mở drawer Sửa lịch hẹn — hover dòng mới hiện (cảm ứng: luôn hiện); cột rộng cố định → icon thẳng hàng. */}
         {customer && <Button type="text" size="small" aria-label={t("openEdit")} title={t("openEdit")}
-          icon={<SquarePen className="size-4" />} onClick={() => setEditingId(row.id)} />}
+          icon={<PanelRightOpen className="size-4" />} onClick={() => setEditingId(row.id)}
+          className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100" />}
       </div>;
     } },
     // Nguồn: icon + số WA nhận tin / username IG — giống Booking management & Khách hàng.
@@ -202,17 +186,10 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
           icon={<MessageCircleMore className="size-4" />} onClick={() => setChatFor(customer)} />
         : DASH;
     } },
-    { title: t("bookingConfirm"), width: 160, render: (_, row) => <InlineSelect
-      value={confirmStatus(row)} ariaLabel={t("bookingConfirm")} disabled={!canEdit}
-      display={<BookingStatusTag status={confirmStatus(row)} />}
-      options={statusOptions}
-      onSave={(value) => save(row.id, { booking_confirm: value as ConfirmStatus })} /> },
+    // Chỉ xem — Xác nhận lịch / Status / Nhân sự sửa trong drawer.
+    { title: t("bookingConfirm"), width: 160, render: (_, row) => <BookingStatusTag status={confirmStatus(row)} /> },
     // Status 5 bước (thay Clinic confirmation); Đã đến / Đang thực hiện / Đã thực hiện = khách đã đến (DB tự tính checked_in).
-    { title: t("confirmation"), width: 170, render: (_, row) => <InlineSelect
-      value={row.visit_status} ariaLabel={t("confirmation")} disabled={!canEdit || !visitChoices.length}
-      display={<VisitStatusTag status={row.visit_status} />}
-      options={visitOptions.map((o) => ({ ...o, disabled: o.value !== row.visit_status && !visitChoices.includes(o.value) }))}
-      onSave={(value) => save(row.id, { visit_status: value as VisitStatus })} /> },
+    { title: t("confirmation"), width: 170, render: (_, row) => <VisitStatusTag status={row.visit_status} /> },
     // Cột Nhóm dịch vụ đã gộp vào ô Khách hàng (sau SĐT).
     // Thẻ liệu trình: có thẻ → chỉ mã thẻ (bấm mở thẻ xem chi tiết); khách đã đến chưa có thẻ → giỏ hàng bán thẻ.
     { title: tc("column"), width: 140, render: (_, row) => {
@@ -241,35 +218,14 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
       </div>;
     } },
     // Nhân sự: Telesales · Sales · Master gộp 1 cột, đứng sát nhau trên 1 hàng (cột hẹp thì tự xuống dòng);
-    // người chưa gán thì bỏ qua, hover thấy vai trò. Bấm → popup chọn Sales / Master (lưu ngay; Telesales chỉ xem).
+    // người chưa gán thì bỏ qua, hover thấy vai trò. Chỉ xem — đổi Sales / Master trong drawer.
     { title: t("staffColumn"), width: 300, render: (_, row) => {
       const people = ([["staff", row.staff_id], ["sales", row.sales_id], ["master", row.technician_id]] as const)
         .filter(([, id]) => id);
-      const display = people.length
+      return people.length
         ? <div className="flex flex-wrap items-center gap-x-3 gap-y-1">{people.map(([role, id]) =>
           <span key={role} title={t(role)} className="flex max-w-36 min-w-0">{staffName(staff, id)}</span>)}</div>
         : DASH;
-      if (!canEdit) return display;
-      const pick = (field: "sales_id" | "technician_id", label: string, depts: string[], placeholder: string) =>
-        <label className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">{label}</span>
-          {/* Sales bắt buộc → không có nút xoá; Master xoá được (để Master tự nhận tour). */}
-          <Select allowClear={field === "technician_id"} showSearch={{ optionFilterProp: "title" }} placeholder={placeholder} aria-label={label}
-            value={row[field] ?? undefined} options={staffOptions(staff, row[field], depts)}
-            onChange={(v?: string) => { if ((v ?? null) !== row[field]) save(row.id, { [field]: v ?? null }); }} />
-        </label>;
-      return <Popover trigger="click" placement="bottomLeft" title={t("staffColumn")} content={<div className="flex w-64 flex-col gap-3">
-        <div className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">{t("staff")}</span>
-          {staffName(staff, row.staff_id)}
-        </div>
-        {pick("sales_id", t("sales"), ["sales"], t("choose"))}
-        {pick("technician_id", t("master"), ["technician"], t("unassigned"))}
-      </div>}>
-        <button type="button" aria-label={t("staffColumn")} className="-mx-1 w-full cursor-pointer rounded px-1 py-0.5 text-left hover:bg-muted">
-          {display}
-        </button>
-      </Popover>;
     } },
     // Cột Người tạo tạm ẩn — dữ liệu created_by vẫn ghi + vẫn tải.
     // Note Sales: ghi chú Sales gần nhất (tiêu đề + người ghi · nội dung), bấm mở drawer Ghi chú Sales.
@@ -313,10 +269,10 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
           {t(`bookingStatus.${s}`)}
           <span className="font-normal text-muted-foreground">{t("count", { count: items.length })}</span>
         </h3>
-        <DataTable columns={columns} dataSource={items} scroll={{ x: 1990 }} pageSize={30} onChange={c360.onTableChange} />
+        <DataTable columns={columns} dataSource={items} scroll={{ x: 1990 }} pageSize={30} rowClassName="group" onChange={c360.onTableChange} />
       </section> : null;
     }) : <DataTable columns={columns} dataSource={filtered} scroll={{ x: 1990 }} empty={t("empty")}
-      page={page} onPageChange={setPage} pageSize={30} onChange={c360.onTableChange} />}
+      page={page} onPageChange={setPage} pageSize={30} rowClassName="group" onChange={c360.onTableChange} />}
     <CreateAppointmentDrawer open={creating} onClose={() => setCreating(false)} initialCustomer={customerFilter}
       customers={customers} staff={staff}
       onCreated={() => { setCreating(false); clearFilters(); }} />

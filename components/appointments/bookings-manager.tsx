@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useOptimistic, useState, useTransition } from "react";
-import { Button, Image, type TableProps } from "antd";
+import { useMemo, useState, useTransition } from "react";
+import { Button, Form, Image, Select, type TableProps } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
-import { CalendarDays, CalendarPlus, CircleAlert, CircleCheck, Clock, MessageCircleMore } from "lucide-react";
+import { CalendarDays, CalendarPlus, CircleAlert, CircleCheck, Clock, MessageCircleMore, PanelRightOpen } from "lucide-react";
 
 import { patchAppointment } from "@/app/(app)/appointments/actions";
 import { AppointmentDate } from "@/components/appointments/appointment-date";
@@ -20,7 +20,7 @@ import { DataTable } from "@/components/common/data-table";
 import { MessagesModal, type MessagesCustomer } from "@/components/appointments/messages-modal";
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
-import { InlineSelect } from "@/components/common/inline-select";
+import { FormDrawer } from "@/components/common/form-drawer";
 import { NamePhone } from "@/components/common/name-phone";
 import { NoteCell } from "@/components/common/notes";
 import { useCan } from "@/components/common/permissions";
@@ -30,7 +30,7 @@ import { SourceCell } from "@/components/customers/customers-manager";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { formatRupiah } from "@/lib/currency";
 import { matchesNameOrPhone } from "@/lib/customers";
-import { confirmStatus, isArrived, withPatch, type ConfirmStatus } from "@/lib/kpi";
+import { confirmStatus, isArrived, type ConfirmStatus } from "@/lib/kpi";
 import { toast } from "@/lib/toast";
 import {
   BOOKING_STATUSES,
@@ -77,7 +77,6 @@ export function BookingsManager({
   const tc = useTranslations("customers");
   const can = useCan();
   const canEdit = can("appointments.edit");
-  const [, start] = useTransition();
 
   const [tab, setTab] = useState<Tab>("today");
   const [search, setSearch] = useState("");
@@ -86,20 +85,11 @@ export function BookingsManager({
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
   const [notesId, setNotesId] = useState<string | null>(null);
+  const [editId, setEditId] = useState<string | null>(null); // drawer sửa lịch
   const [today] = useState(() => dayjs().format("YYYY-MM-DD"));
   const tomorrow = dayjs(today).add(1, "day").format("YYYY-MM-DD");
 
-  const [rows, patchOptimistic] = useOptimistic(appointments, (state: Appointment[], p: AppointmentPatch & { id: string }) =>
-    state.map((a) => (a.id === p.id ? withPatch(a, p) : a)),
-  );
-
-  const save = (id: string, patch: AppointmentPatch) =>
-    start(async () => {
-      patchOptimistic({ id, ...patch });
-      const res = await patchAppointment(id, patch);
-      if (res.error) toast.error(res.error);
-      else toast.success(ta("saved"));
-    });
+  const rows = appointments;
 
   const customerMap = useMemo(() => new Map(customers.map((c) => [c.id, c])), [customers]);
   const serviceMap = useMemo(() => new Map(services.map((s) => [s.id, s])), [services]);
@@ -176,13 +166,7 @@ export function BookingsManager({
       width: 130,
       render: (_, a) => (
         <div className="leading-tight tabular-nums">
-          <AppointmentDate
-            inline
-            format="HH:mm"
-            value={a.scheduled_at}
-            disabled={!canEdit}
-            onSave={(iso) => save(a.id, { scheduled_at: iso })}
-          />
+          <div className="font-medium">{dayjs(a.scheduled_at).format("HH:mm")}</div>
           <div className="mt-0.5 text-xs text-muted-foreground">{dayjs(a.scheduled_at).format("DD/MM/YYYY")}</div>
         </div>
       ),
@@ -194,9 +178,12 @@ export function BookingsManager({
       render: (_, a) => {
         const c = customerMap.get(a.customer_id)!;
         const svc = serviceText(a);
-        // Bấm tên → popup hồ sơ 360°; tin SMAX mở ở cột Tin nhắn.
+        // Bấm tên → popup hồ sơ 360°; tin SMAX mở ở cột Tin nhắn. Hover dòng → icon mở drawer sửa lịch
+        // (cột rộng cố định + tên flex-1 → icon thẳng hàng mọi dòng; cảm ứng: luôn hiện).
         return (
+          <div className="flex items-center gap-1">
           <NamePhone
+            className="flex-1"
             phone={c.phone}
             title={c.full_name}
             extra={svc ? <span title={svc}> · {svc}</span> : null}
@@ -211,6 +198,18 @@ export function BookingsManager({
               </button>
             }
           />
+          {canEdit && (
+            <Button
+              type="text"
+              size="small"
+              aria-label={ta("openEdit")}
+              title={ta("openEdit")}
+              icon={<PanelRightOpen className="size-4" />}
+              className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+              onClick={() => setEditId(a.id)}
+            />
+          )}
+          </div>
         );
       },
     },
@@ -263,17 +262,7 @@ export function BookingsManager({
       title: t("colTele"),
       key: "staff",
       width: 150,
-      render: (_, a) => (
-        <InlineSelect
-          value={a.staff_id ?? ""}
-          display={staffName(staff, a.staff_id)}
-          options={staffOptions(staff, a.staff_id)}
-          noneLabel={ta("choose")}
-          ariaLabel={t("colTele")}
-          disabled={!canEdit}
-          onSave={(v) => save(a.id, { staff_id: v || null })}
-        />
-      ),
+      render: (_, a) => staffName(staff, a.staff_id),
     },
     {
       title: t("colSource"),
@@ -288,20 +277,8 @@ export function BookingsManager({
       title: t("colStatus"),
       key: "status",
       width: 160,
-      // Đã đến do Sales xác nhận ở trang Lịch hẹn — ở đây chỉ hiển thị.
-      render: (_, a) =>
-        isArrived(a.visit_status) ? (
-          statusTag("show_up")
-        ) : (
-          <InlineSelect
-            value={confirmStatus(a)}
-            display={statusTag(confirmStatus(a))}
-            options={statusOptions}
-            ariaLabel={t("colStatus")}
-            disabled={!canEdit}
-            onSave={(v) => save(a.id, { booking_confirm: v as ConfirmStatus })}
-          />
-        ),
+      // Chỉ xem — đổi trong drawer; Đã đến do Sales xác nhận ở trang Lịch hẹn.
+      render: (_, a) => statusTag(statusOf(a)),
     },
     {
       title: t("colNote"),
@@ -314,6 +291,7 @@ export function BookingsManager({
   ];
 
   const activeFilters = [search, status, staffId].filter(Boolean).length;
+  const editing = editId ? rows.find((a) => a.id === editId) ?? null : null;
   const notesFor = notesId ? rows.find((a) => a.id === notesId) ?? null : null;
 
   return (
@@ -381,7 +359,20 @@ export function BookingsManager({
         onPageChange={setPage}
         pageSize={30}
         empty={t("empty")}
+        rowClassName="group"
       />
+
+      {editing && (
+        <BookingDrawer
+          key={editing.id}
+          appointment={editing}
+          customerName={customerMap.get(editing.customer_id)?.full_name ?? ""}
+          staff={staff}
+          statusOptions={statusOptions}
+          arrivedTag={statusTag("show_up")}
+          onClose={() => setEditId(null)}
+        />
+      )}
 
       {/* Ghi chú lịch hẹn (timeline): bấm ô Ghi chú để xem / thêm. */}
       <AppointmentNotesDrawer
@@ -404,5 +395,61 @@ export function BookingsManager({
       {c360.modal}
       <MessagesModal customer={chatFor} onClose={() => setChatFor(null)} />
     </Page>
+  );
+}
+
+type BookingValues = { scheduled_at: string; staff_id: string; booking_confirm: ConfirmStatus };
+
+/** Drawer sửa lịch ở Quản lý đặt lịch (bảng chỉ xem): giờ hẹn · xác nhận lịch · Telesales. Gửi lên chỉ trường đã đổi. */
+function BookingDrawer({ appointment: a, customerName, staff, statusOptions, arrivedTag, onClose }: {
+  appointment: Appointment;
+  customerName: string;
+  staff: AppointmentStaff[];
+  statusOptions: { value: string; label: string }[];
+  arrivedTag: React.ReactNode;
+  onClose: () => void;
+}) {
+  const t = useTranslations("bookings");
+  const ta = useTranslations("appointments");
+  const [form] = Form.useForm<BookingValues>();
+  const [pending, start] = useTransition();
+  const arrived = isArrived(a.visit_status);
+
+  const submit = (v: BookingValues) => {
+    const patch: AppointmentPatch = {};
+    if (v.scheduled_at !== a.scheduled_at) patch.scheduled_at = v.scheduled_at;
+    if ((v.staff_id || null) !== a.staff_id) patch.staff_id = v.staff_id || null;
+    if (!arrived && v.booking_confirm !== confirmStatus(a)) patch.booking_confirm = v.booking_confirm;
+    if (!Object.keys(patch).length) return onClose();
+    start(async () => {
+      const res = await patchAppointment(a.id, patch);
+      if (res.error) return void toast.error(res.error);
+      toast.success(ta("saved"));
+      onClose();
+    });
+  };
+
+  return (
+    <FormDrawer open onClose={onClose} pending={pending} title={customerName} submitText={ta("saveUpdate")}
+      onSubmit={() => form.submit()}>
+      <Form form={form} layout="vertical" requiredMark={false} disabled={pending} onFinish={submit}
+        initialValues={{ scheduled_at: a.scheduled_at, staff_id: a.staff_id ?? "", booking_confirm: confirmStatus(a) }}>
+        <Form.Item name="scheduled_at" label={t("colSchedule")} trigger="onSave"
+          rules={[{ required: true, message: ta("chooseDate") }]}>
+          <AppointmentDate className="w-full" onSave={() => {}} />
+        </Form.Item>
+        {/* Khách đã đến (Sales xác nhận ở Quản lý bán hàng) → chỉ xem. */}
+        {arrived ? (
+          <Form.Item label={t("colStatus")}>{arrivedTag}</Form.Item>
+        ) : (
+          <Form.Item name="booking_confirm" label={t("colStatus")}>
+            <Select options={statusOptions} />
+          </Form.Item>
+        )}
+        <Form.Item name="staff_id" label={t("colTele")}>
+          <ClearableSelect options={staffOptions(staff, a.staff_id)} placeholder={ta("choose")} ariaLabel={t("colTele")} />
+        </Form.Item>
+      </Form>
+    </FormDrawer>
   );
 }

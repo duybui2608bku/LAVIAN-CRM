@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useOptimistic, useState, useTransition } from "react";
-import { Avatar, Button, Form, Input, Modal, Tooltip, Typography, Upload, type TableProps } from "antd";
+import { useMemo, useState, useTransition } from "react";
+import { Avatar, Button, Form, Input, Modal, type TableProps } from "antd";
 import { useTranslations } from "next-intl";
-import { Ban, Camera, KeyRound, Loader2, ShieldCheck, User, UserPlus } from "lucide-react";
+import { Ban, KeyRound, PanelRightOpen, ShieldCheck, User, UserPlus } from "lucide-react";
 
 import {
   createUser,
@@ -19,11 +19,9 @@ import { useConfirm } from "@/components/common/confirm-action";
 import { DataTable } from "@/components/common/data-table";
 import { SearchInput } from "@/components/common/filter-controls";
 import { FormDrawer } from "@/components/common/form-drawer";
-import { InlineSelect } from "@/components/common/inline-select";
 import { RowActions } from "@/components/common/row-actions";
-import { ImageUpload, uploadImage } from "@/components/common/image-upload";
+import { ImageUpload } from "@/components/common/image-upload";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
-import { normalizeError } from "@/lib/errors";
 import { toast } from "@/lib/toast";
 import { DEPARTMENTS, type Profile, type UserDepartment } from "@/types/user";
 
@@ -42,14 +40,9 @@ export function UsersManager({
   const [department, setDepartment] = useState(""); // "" = tất cả, NO_DEPT = chưa gán
   const [createOpen, setCreateOpen] = useState(false);
   const [resetTarget, setResetTarget] = useState<Profile | null>(null);
-  const [, start] = useTransition();
+  const [editId, setEditId] = useState<string | null>(null); // drawer sửa người dùng
   const confirm = useConfirm();
-  // Đổi phòng ban/avatar hiện ngay; server trả về thì React tự đồng bộ (lỗi → quay lại).
-  const [rows, patchRow] = useOptimistic(
-    profiles,
-    (state: Profile[], p: Pick<Profile, "id"> & Partial<Profile>) =>
-      state.map((r) => (r.id === p.id ? { ...r, ...p } : r)),
-  );
+  const rows = profiles;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -68,45 +61,6 @@ export function UsersManager({
     label: t(`dept_${d}`),
   }));
 
-  const changeDepartment = (p: Profile, value: string) =>
-    start(async () => {
-      patchRow({ id: p.id, department: (value || null) as UserDepartment | null });
-      const res = await setUserDepartment(
-        p.id,
-        (value || null) as UserDepartment | null,
-      );
-      if (res.error) {
-        toast.error(res.error);
-        return;
-      }
-      toast.success(t("departmentOk"));
-    });
-
-  const changeSmaxId = (p: Profile, value: string) => {
-    const next = value.trim();
-    if (next === (p.smax_user_id ?? "")) return;
-    start(async () => {
-      patchRow({ id: p.id, smax_user_id: next || null });
-      const res = await setUserSmaxId(p.id, next);
-      if (res.error) {
-        toast.error(res.error);
-        return;
-      }
-      toast.success(t("smaxIdOk"));
-    });
-  };
-
-  const changeAvatar = (p: Profile, avatar_url: string) =>
-    start(async () => {
-      patchRow({ id: p.id, avatar_url });
-      const res = await setUserAvatar(p.id, avatar_url);
-      if (res.error) {
-        toast.error(res.error);
-        return;
-      }
-      toast.success(t("avatarOk"));
-    });
-
   const toggleBan = async (p: Profile) => {
     const next = p.status === "banned" ? "active" : "banned";
     const res = await setUserStatus(p.id, next);
@@ -121,15 +75,22 @@ export function UsersManager({
     {
       title: t("colName"),
       dataIndex: "user_name",
+      width: 280,
+      // Hover dòng → icon mở drawer sửa (cột rộng cố định + tên flex-1 → icon thẳng hàng; cảm ứng: luôn hiện).
       render: (v: string, p) => (
-        <span className="flex items-center gap-2">
-          <EditableAvatar
-            src={p.avatar_url}
-            hint={t("changeAvatar")}
-            onUploaded={(url) => changeAvatar(p, url)}
+        <div className="flex items-center gap-2">
+          <Avatar size={28} src={p.avatar_url || undefined} icon={<User className="size-4" />} alt="" className="shrink-0" />
+          <span className="min-w-0 flex-1 truncate font-medium">{v || "—"}</span>
+          <Button
+            type="text"
+            size="small"
+            aria-label={t("editTitle")}
+            title={t("editTitle")}
+            icon={<PanelRightOpen className="size-4" />}
+            className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+            onClick={() => setEditId(p.id)}
           />
-          <span className="truncate font-medium">{v || "—"}</span>
-        </span>
+        </div>
       ),
     },
     { title: t("colEmail"), dataIndex: "email" },
@@ -141,30 +102,12 @@ export function UsersManager({
     {
       title: t("colDepartment"),
       dataIndex: "department",
-      render: (_, p) => (
-        <InlineSelect
-          value={p.department ?? ""}
-          display={
-            p.department ? t(`dept_${p.department}`) : <span className="text-muted-foreground">—</span>
-          }
-          options={departmentOptions}
-          noneLabel="—"
-          ariaLabel={t("colDepartment")}
-          onSave={(v) => changeDepartment(p, v)}
-        />
-      ),
+      render: (_, p) => (p.department ? t(`dept_${p.department}`) : <span className="text-muted-foreground">—</span>),
     },
     {
       title: t("colSmaxId"),
       dataIndex: "smax_user_id",
-      render: (v: string | null, p) => (
-        <Typography.Text
-          className="font-mono text-xs"
-          editable={{ text: v ?? "", tooltip: t("smaxIdHint"), onChange: (next) => changeSmaxId(p, next) }}
-        >
-          {v || <span className="text-muted-foreground">—</span>}
-        </Typography.Text>
-      ),
+      render: (v: string | null) => <span className="font-mono text-xs">{v || <span className="text-muted-foreground">—</span>}</span>,
     },
     {
       title: t("colStatus"),
@@ -249,7 +192,14 @@ export function UsersManager({
         />
       </PageToolbar>
 
-      <DataTable columns={columns} dataSource={filtered} pageSize={0} empty={t("empty")} />
+      <DataTable columns={columns} dataSource={filtered} pageSize={0} empty={t("empty")} rowClassName="group" />
+
+      <EditUserDrawer
+        key={editId ?? ""}
+        target={rows.find((p) => p.id === editId) ?? null}
+        departmentOptions={departmentOptions}
+        onClose={() => setEditId(null)}
+      />
 
       <CreateUserDialog open={createOpen} onClose={() => setCreateOpen(false)} />
       <ResetPasswordDialog
@@ -260,55 +210,81 @@ export function UsersManager({
   );
 }
 
-/** Avatar bấm được: chọn ảnh → upload → onUploaded(url). */
-function EditableAvatar({
-  src,
-  hint,
-  onUploaded,
-}: {
-  src: string | null;
-  hint: string;
-  onUploaded: (url: string) => void;
-}) {
-  const [busy, setBusy] = useState(false);
+type EditValues = { avatar_url: string | null; department: string; smax_user_id: string };
 
-  const onFile = async (file: File) => {
-    if (!file.type.startsWith("image/")) return toast.error("Vui lòng chọn tệp ảnh.");
-    if (file.size > 10 * 1024 * 1024) return toast.error("Ảnh vượt quá 10MB.");
-    setBusy(true);
-    try {
-      onUploaded(await uploadImage(file));
-    } catch (err) {
-      toast.error(normalizeError(err).message);
-    } finally {
-      setBusy(false);
-    }
-  };
+/** Drawer sửa người dùng (bảng chỉ xem): ảnh đại diện · bộ phận · ID SMAX — chỉ gọi action cho trường đã đổi. */
+function EditUserDrawer({
+  target,
+  departmentOptions,
+  onClose,
+}: {
+  target: Profile | null;
+  departmentOptions: { value: string; label: string }[];
+  onClose: () => void;
+}) {
+  const t = useTranslations("users");
+  const [form] = Form.useForm<EditValues>();
+  const [pending, start] = useTransition();
+
+  const onFinish = (v: EditValues) =>
+    start(async () => {
+      if (!target) return;
+      const smax = (v.smax_user_id ?? "").trim();
+      const avatar = v.avatar_url || null;
+      const calls = [
+        avatar && avatar !== target.avatar_url ? () => setUserAvatar(target.id, avatar) : null,
+        (v.department || null) !== target.department
+          ? () => setUserDepartment(target.id, (v.department || null) as UserDepartment | null) : null,
+        smax !== (target.smax_user_id ?? "") ? () => setUserSmaxId(target.id, smax) : null,
+      ].filter((c) => c !== null);
+      for (const call of calls) {
+        const res = await call();
+        if (res.error) return void toast.error(res.error);
+      }
+      if (calls.length) toast.success(t("updateOk"));
+      onClose();
+    });
 
   return (
-    <Tooltip title={hint}>
-      <Upload
-        accept="image/*"
-        showUploadList={false}
-        disabled={busy}
-        beforeUpload={(file) => {
-          void onFile(file);
-          return false; // tự upload, không để antd POST
+    <FormDrawer
+      open={!!target}
+      onClose={onClose}
+      title={t("editTitle")}
+      submitText={t("save")}
+      pending={pending}
+      onSubmit={() => form.submit()}
+    >
+      <p className="mb-4 text-sm text-muted-foreground">{target?.email}</p>
+      <Form
+        form={form}
+        layout="vertical"
+        requiredMark={false}
+        disabled={pending}
+        onFinish={onFinish}
+        initialValues={{
+          avatar_url: target?.avatar_url ?? null,
+          department: target?.department ?? "",
+          smax_user_id: target?.smax_user_id ?? "",
         }}
       >
-        <span aria-label={hint} className="group relative flex shrink-0 cursor-pointer rounded-full">
-          {/* Không có ảnh → icon người thay vì ảnh mặc định. */}
-          <Avatar size={28} src={src || undefined} icon={<User className="size-4" />} alt="" />
-          <span
-            className={`absolute inset-0 flex items-center justify-center rounded-full bg-black/50 text-white transition-opacity ${
-              busy ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-            }`}
-          >
-            {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Camera className="size-3.5" />}
-          </span>
-        </span>
-      </Upload>
-    </Tooltip>
+        <Form.Item name="avatar_url" label={t("avatarUrl")}>
+          <ImageUpload className="rounded-full" />
+        </Form.Item>
+        <Form.Item name="department" label={t("colDepartment")}>
+          <ClearableSelect options={departmentOptions} placeholder="—" ariaLabel={t("colDepartment")} />
+        </Form.Item>
+        {/* ID SMAX = ObjectId 24 ký tự hex (server kiểm lại); để trống = gỡ. */}
+        <Form.Item
+          name="smax_user_id"
+          label={t("colSmaxId")}
+          extra={t("smaxIdHint")}
+          className="mb-0"
+          rules={[{ pattern: /^\s*([a-f0-9]{24})?\s*$/i, message: t("smaxIdHint") }]}
+        >
+          <Input className="font-mono" autoComplete="off" />
+        </Form.Item>
+      </Form>
+    </FormDrawer>
   );
 }
 
