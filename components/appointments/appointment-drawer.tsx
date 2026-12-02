@@ -67,19 +67,25 @@ function AppointmentDrawerBody({
   const me = useCurrentUserId();
   const [form] = Form.useForm<Values>();
   const [pending, start] = useTransition();
-  const submit = (values: Values) => {
+  // Trạng thái đang chọn (chưa lưu) — chọn "Đã đến" là bật nút Bán thẻ ngay.
+  const visitStatus = Form.useWatch("visit_status", form) ?? a.visit_status;
+  // Lưu các trường đã đổi rồi chạy `then` (Lưu cập nhật: đóng drawer; Bán thẻ: mở giỏ hàng).
+  const save = (values: Values, then: () => void) => {
     const patch = Object.fromEntries(FIELDS
       .map((f) => [f, values[f] ?? null] as const)
       .filter(([f, v]) => JSON.stringify(v) !== JSON.stringify(a[f] ?? null))) as AppointmentPatch;
-    if (!Object.keys(patch).length) return onClose();
+    if (!Object.keys(patch).length) return then();
     start(async () => {
       try {
         const result = await patchAppointment(a.id, patch);
         if (result.error) return void toast.error(result.error);
-        toast.success(t("saved")); onClose();
+        toast.success(t("saved")); then();
       } catch { toast.error(t("saveError")); }
     });
   };
+  const submit = (values: Values) => save(values, onClose);
+  // Server chỉ cho bán thẻ khi lịch ĐÃ LƯU trạng thái đến → lưu thay đổi trước rồi mở Bán thẻ.
+  const sellCard = onSellCard && (() => form.validateFields().then((values) => save(values, onSellCard), () => {}));
 
   // push={false}: drawer con (Thêm dịch vụ, Tour) mở trong thẻ không đẩy drawer này sang trái.
   return <FormDrawer open onClose={onClose} pending={pending} width={WIDTH} push={false} submitText={t("saveUpdate")}
@@ -145,8 +151,8 @@ function AppointmentDrawerBody({
               <div className="text-xs text-muted-foreground">{t("deposit")}</div>
               <div className="font-medium tabular-nums">{formatRupiah(deposit)}</div>
             </div>
-            {onSellCard ? <Button icon={<ShoppingCart className="size-4" />} disabled={!isArrived(a.visit_status)}
-              title={isArrived(a.visit_status) ? undefined : t("sellCardNeedsArrival")} onClick={onSellCard}>{t("sellCard")}</Button> : null}
+            {sellCard ? <Button icon={<ShoppingCart className="size-4" />} disabled={!isArrived(visitStatus)} loading={pending}
+              title={isArrived(visitStatus) ? undefined : t("sellCardNeedsArrival")} onClick={sellCard}>{t("sellCard")}</Button> : null}
           </div>}
       </ConfigProvider></div>
     </Form>
