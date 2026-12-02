@@ -227,7 +227,9 @@
     "onlyTechnician": "Chỉ Master được nhận tour",
     "confirmMissing": "Cần có Master và lần trước khi xác nhận",
     "kind": "Loại",
-    "commission": "Công"
+    "commission": "Công",
+    "card": "Thẻ",
+    "cardSection": "Thẻ liệu trình"
   },
   "nav": {
     "usersList": "Danh sách",

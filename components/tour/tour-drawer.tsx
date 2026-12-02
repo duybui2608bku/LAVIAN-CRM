@@ -77,6 +77,8 @@ type DrawerProps = {
   customers: AppointmentCustomer[];
   /** Mở cạnh drawer chứa nó (rộng `beside` px, vd. drawer thẻ / lịch hẹn) thay vì đè lên. */
   beside?: number;
+  /** Thẻ liệu trình của tour (trang Tour) — hiện ngay trong drawer tour, không mở drawer thẻ riêng. */
+  card?: React.ReactNode;
   onClose: () => void;
 };
 
@@ -89,7 +91,7 @@ export function TourDrawer(props: DrawerProps) {
 }
 
 /** Tour dự kiến: chỉ xem + chọn ngày + Chốt lịch (thành tour thật, vào Chờ nhận; tour dự kiến sau dời theo). */
-function PlannedTourDrawer({ tour, me, services, staff, beside, onClose }: DrawerProps) {
+function PlannedTourDrawer({ tour, me, services, staff, beside, card, onClose }: DrawerProps) {
   const t = useTranslations("tour");
   const [date, setDate] = useState(tour.tour_date);
   const [pending, start] = useTransition();
@@ -111,11 +113,12 @@ function PlannedTourDrawer({ tour, me, services, staff, beside, onClose }: Drawe
       <dt className="text-muted-foreground">{t("kind")}</dt>
       <dd>{kindText(t, tour) || "—"}</dd>
     </dl>
+    {card ? <Section title={t("cardSection")} className="mt-6">{card}</Section> : null}
     <TourHistory tour={tour} services={services} staff={staff} />
   </FormDrawer>;
 }
 
-function WorkTourDrawer({ tour, me, services, staff, customers, beside, onClose }: DrawerProps) {
+function WorkTourDrawer({ tour, me, services, staff, customers, beside, card, onClose }: DrawerProps) {
   const t = useTranslations("tour");
   const [form] = Form.useForm<WorkValues>();
   const [pending, start] = useTransition();
@@ -214,6 +217,8 @@ function WorkTourDrawer({ tour, me, services, staff, customers, beside, onClose 
       <PhotoField label={t("afterPhotos")} capture value={tour.after_images} disabled={!canEdit} onChange={savePhotos("after_images")} />
       <PhotoField label={t("extraPhotos")} value={tour.extra_images} disabled={!canEdit} onChange={savePhotos("extra_images")} />
     </div> : null}
+
+    {card ? <Section title={t("cardSection")} className="mt-6">{card}</Section> : null}
 
     {/* Ghi chú tour: soạn + timeline ngay cuối drawer (như drawer lịch hẹn), không mở drawer phụ. */}
     <Section title={t("note")} className="mt-6">
