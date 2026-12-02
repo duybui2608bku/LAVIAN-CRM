@@ -620,6 +620,10 @@ export function CustomerDialog({
   const [form] = Form.useForm<Values>();
   const stage = Form.useWatch("stage", form);
   const [pending, start] = useTransition();
+  // Sửa ở trang lọc theo stage (Quản lý khách hàng / Đặt lịch): tên, SĐT, tên MXH, stage chỉ xem
+  // (hiện 1 hàng trên tiêu đề) — muốn sửa vào trang Khách hàng.
+  const locked = lockStage && !!editing;
+  const stageOpt = options.find((o) => o.kind === "stage" && o.value === editing?.stage);
 
   // Option cho Select trong form: active + giá trị hiện tại (kể cả inactive).
   const selectOptions = (kind: EnumKind, current?: string | null): SelectOption[] =>
@@ -634,10 +638,9 @@ export function CustomerDialog({
       const ps = potentialStatus ? v.potential_status || null : undefined;
       const convert = ps === CONVERTED_STATUS;
       const input: CustomerInput = {
-        full_name: v.full_name.trim(),
-        phone: formatPhone(v.phone),
-        social_name: v.social_name || null,
-        stage: lockStage && editing ? editing.stage : v.stage,
+        ...(locked
+          ? { full_name: editing.full_name, phone: editing.phone, social_name: editing.social_name, stage: editing.stage }
+          : { full_name: v.full_name.trim(), phone: formatPhone(v.phone), social_name: v.social_name || null, stage: v.stage }),
         rating: v.rating || null,
         staff_id: v.staff_id || null,
         // Sales đã ẩn khỏi form → giữ nguyên giá trị đang có. Master lấy từ tour.
@@ -677,7 +680,19 @@ export function CustomerDialog({
       onClose={onClose}
       width={DRAWER_WIDTH[cols]}
       pending={pending}
-      title={editing ? t("editTitle") : t("createTitle")}
+      title={
+        locked ? (
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="shrink-0">{t("editTitle")}</span>
+            <span className="min-w-0 truncate font-normal text-muted-foreground">
+              {[editing.full_name, editing.phone, editing.social_name !== editing.full_name && editing.social_name]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+            <StatusTag color={stageOpt?.color} label={stageOpt ? optionLabel(stageOpt, locale) : editing.stage} className="font-normal" />
+          </div>
+        ) : editing ? t("editTitle") : t("createTitle")
+      }
       submitText={editing ? t("save") : t("createSubmit")}
       onSubmit={() => form.submit()}
     >
@@ -710,6 +725,12 @@ export function CustomerDialog({
           potential_status: editing?.potential_status ?? "",
         }}
       >
+        {locked ? (
+          // Giữ field stage (ẩn) để `useWatch("stage")` còn chạy cho Liên hệ lại / nhóm dịch vụ.
+          <Form.Item name="stage" hidden>
+            <Input />
+          </Form.Item>
+        ) : (<>
         <Form.Item name="full_name" label={t("colName")} rules={required}>
           <Input />
         </Form.Item>
@@ -736,10 +757,10 @@ export function CustomerDialog({
             options={selectOptions("stage", editing?.stage).filter(
               (o) => o.value !== SHOW_UP_STAGE || o.value === editing?.stage,
             )}
-            disabled={lockStage && !!editing}
             ariaLabel={t("colStage")}
           />
         </Form.Item>
+        </>)}
         {potentialStatus && (
           <Form.Item name="potential_status" label={potentialStatus.label}>
             <ClearableSelect options={potentialStatus.options} placeholder={t("noneOption")} ariaLabel={potentialStatus.label} />
