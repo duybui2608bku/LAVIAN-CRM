@@ -1,10 +1,12 @@
 import dayjs from "dayjs";
+import { cardMe } from "@/app/(app)/cards/data";
 import { TourView } from "@/components/tour/tour-view";
 import type { StaffRef } from "@/components/common/user-avatar";
 import { getCurrentProfile } from "@/lib/auth";
 import { firstTourIds } from "@/lib/tours";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllResult } from "@/lib/supabase/fetch-all";
+import { CARD_FIELDS, type TreatmentCard } from "@/types/card";
 import { TOUR_FIELDS, type Tour } from "@/types/tour";
 import type { AppointmentCustomer } from "@/types/appointment";
 import type { Service } from "@/types/service";
@@ -54,6 +56,13 @@ export default async function TourPage({ searchParams }: { searchParams: Promise
     for (const x of monthTours) if (x.card_item_id) x.billed = first.has(x.id);
   }
 
+  // Thẻ liệu trình của tour trên trang (tháng + chờ nhận) — icon mở drawer thẻ. Master (tour.upsell) xem DV + bán thêm,
+  // người có cards.* xem đủ. Không quyền nào → không tải.
+  const pendingTours = (pending?.data ?? []) as unknown as Tour[];
+  const me = cardMe(profile);
+  const { cards, cardTours } = me.finance || me.canUpsell
+    ? await loadTourCards(db, [...monthTours, ...pendingTours]) : { cards: [], cardTours: [] };
+
   return <TourView
     me={{
       id: profile.id, isAdmin, isTechnician,
@@ -62,9 +71,28 @@ export default async function TourPage({ searchParams }: { searchParams: Promise
     }}
     month={month.format("YYYY-MM")}
     tours={monthTours}
-    pending={(pending?.data ?? []) as unknown as Tour[]}
+    pending={pendingTours}
+    cards={cards}
+    cardTours={cardTours}
+    cardMe={me}
     services={(services.data ?? []) as Service[]}
     staff={(staff.data ?? []) as StaffRef[]}
     customers={(customers?.data ?? []) as AppointmentCustomer[]}
   />;
+}
+
+/** Thẻ của các tour + mọi tour (chưa xoá) của các thẻ đó (lộ trình trong drawer thẻ). */
+async function loadTourCards(db: Awaited<ReturnType<typeof createClient>>, tours: Tour[]) {
+  const itemIds = [...new Set(tours.flatMap((x) => x.card_item_id ?? []))];
+  if (!itemIds.length) return { cards: [], cardTours: [] };
+  const { data: items, error } = await db.from("treatment_card_items").select("card_id").in("id", itemIds);
+  if (error) throw new Error(error.message);
+  const { data: cards, error: cardsErr } = await db.from("treatment_cards").select(CARD_FIELDS)
+    .in("id", [...new Set(items.map((i) => i.card_id))]);
+  if (cardsErr) throw new Error(cardsErr.message);
+  const list = (cards ?? []) as unknown as TreatmentCard[];
+  const { data: cardTours, error: toursErr } = await db.from("tours").select(TOUR_FIELDS)
+    .in("card_item_id", list.flatMap((c) => c.items.map((i) => i.id))).is("deleted_at", null);
+  if (toursErr) throw new Error(toursErr.message);
+  return { cards: list, cardTours: (cardTours ?? []) as unknown as Tour[] };
 }

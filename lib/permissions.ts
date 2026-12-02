@@ -5,7 +5,7 @@ export const PERMISSION_MODULES = {
   customers: ["view", "edit", "delete"],
   appointments: ["view", "edit", "delete"],
   cards: ["view", "edit", "delete"], // thẻ liệu trình — delete = huỷ thẻ (chỉ admin)
-  tour: ["view", "edit", "delete"],
+  tour: ["view", "edit", "delete", "upsell"], // upsell = Master mở thẻ của tour + bán thêm DV (không đụng tiền thu)
   services: ["view", "edit", "delete"],
   reports: ["view"],
   telesales: ["view"],

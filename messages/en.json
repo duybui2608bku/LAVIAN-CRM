@@ -143,6 +143,7 @@
     }
   },
   "tour": {
+    "openCard": "Open treatment card {code}",
     "title": "Tours",
     "month": "Month",
     "technician": "Technician",
@@ -298,6 +299,7 @@
     "perm_view": "View",
     "perm_edit": "Create / Edit",
     "perm_delete": "Delete",
+    "perm_upsell": "Upsell services",
     "memberCount": "{n} members",
     "selectAll": "Select all",
     "clearAll": "Clear all",
@@ -308,6 +310,7 @@
     "perm_view_desc": "Open the menu and view data",
     "perm_edit_desc": "Create and edit",
     "perm_delete_desc": "Delete records",
+    "perm_upsell_desc": "Open the tour's treatment card and add services (no payments / refunds / cancel)",
     "departmentOk": "Department updated",
     "avatarOk": "Avatar updated",
     "changeAvatar": "Click to change avatar",
