@@ -250,7 +250,8 @@
     "documents": "Tài liệu",
     "reminders": "Lịch nhắc hẹn",
     "potential": "Quản lý khách hàng",
-    "care": "Chăm sóc khách hàng"
+    "care": "Chăm sóc khách hàng",
+    "upsells": "Lịch sử upsale"
   },
   "errors": {
     "notFoundTitle": "Không tìm thấy trang",
@@ -1085,7 +1086,8 @@
       "refundPending": "Thẻ đang có yêu cầu hoàn chờ admin duyệt.",
       "voucherInvalid": "Mã voucher không đúng hoặc không phải của khách này.",
       "voucherExpired": "Mã voucher đã hết hạn — chỉ dùng được trong ngày tạo.",
-      "voucherUsed": "Mã voucher đã được dùng cho thẻ khác."
+      "voucherUsed": "Mã voucher đã được dùng cho thẻ khác.",
+      "sharedSalesInvalid": "Người chia tour phải là nhân viên Sales đang hoạt động."
     },
     "selected": "Đã chọn ({count})",
     "sessionsShort": "buổi",
@@ -1170,7 +1172,10 @@
     "voucher": "Voucher",
     "voucherPlaceholder": "Nhập mã voucher",
     "voucherApply": "Áp dụng",
-    "voucherRemove": "Bỏ voucher"
+    "voucherRemove": "Bỏ voucher",
+    "sharedSales": "Sales chia tour",
+    "sharedSalesPlaceholder": "Chọn Sales (không bắt buộc)",
+    "sharedSalesHint": "Sales hỗ trợ tư vấn lần bán thêm này"
   },
   "care": {
     "title": "CSKH thẻ liệu trình",
@@ -1262,5 +1267,28 @@
     "card_refund_requested": "{by} yêu cầu hoàn thẻ {code} ({customer}): {amount} — chờ duyệt",
     "card_refund_rejected": "Yêu cầu hoàn thẻ {code} ({customer}) {amount} bị từ chối",
     "careWaiting": "{n} khách cần hỏi thăm sau tour"
+  },
+  "upsells": {
+    "title": "Lịch sử upsale",
+    "month": "Tháng",
+    "search": "Tìm tên, SĐT khách",
+    "staff": "Nhân viên",
+    "allStaff": "Tất cả nhân viên",
+    "count": "DV bán thêm",
+    "sharedCount": "Có Sales chia tour",
+    "total": "Tổng tiền upsale",
+    "date": "Ngày",
+    "customer": "Khách hàng",
+    "card": "Mã thẻ",
+    "service": "Dịch vụ",
+    "price": "Giá",
+    "seller": "Người bán",
+    "sharedSales": "Sales chia tour",
+    "status": "Trạng thái",
+    "valid": "Hiệu lực",
+    "refunded": "Đã hoàn DV",
+    "cardRefunded": "Thẻ đã hoàn",
+    "cancelled": "Thẻ huỷ",
+    "empty": "Chưa có lần upsale nào trong tháng"
   }
 }

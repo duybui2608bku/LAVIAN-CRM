@@ -250,7 +250,8 @@
     "documents": "Documents",
     "reminders": "Reminders",
     "potential": "Customers Management",
-    "care": "Customer care"
+    "care": "Customer care",
+    "upsells": "Upsale history"
   },
   "errors": {
     "notFoundTitle": "Page not found",
@@ -1085,7 +1086,8 @@
       "refundPending": "This card already has a refund request waiting for admin approval.",
       "voucherInvalid": "Invalid voucher code or it belongs to another customer.",
       "voucherExpired": "Voucher expired — it is only valid on the day it was created.",
-      "voucherUsed": "This voucher has already been used on another card."
+      "voucherUsed": "This voucher has already been used on another card.",
+      "sharedSalesInvalid": "The shared person must be an active Sales staff."
     },
     "selected": "Selected ({count})",
     "sessionsShort": "sess.",
@@ -1170,7 +1172,10 @@
     "voucher": "Voucher",
     "voucherPlaceholder": "Enter voucher code",
     "voucherApply": "Apply",
-    "voucherRemove": "Remove voucher"
+    "voucherRemove": "Remove voucher",
+    "sharedSales": "Shared with Sales",
+    "sharedSalesPlaceholder": "Choose Sales (optional)",
+    "sharedSalesHint": "Sales who helped with this upsale"
   },
   "care": {
     "title": "Treatment card customer care",
@@ -1262,5 +1267,28 @@
     "card_refund_requested": "{by} requested a refund for card {code} ({customer}): {amount} — needs approval",
     "card_refund_rejected": "Refund request for card {code} ({customer}) {amount} was rejected",
     "careWaiting": "{n} customers need a post-tour follow-up"
+  },
+  "upsells": {
+    "title": "Upsale history",
+    "month": "Month",
+    "search": "Search customer name, phone",
+    "staff": "Staff",
+    "allStaff": "All staff",
+    "count": "Upsold services",
+    "sharedCount": "Shared with Sales",
+    "total": "Upsale total",
+    "date": "Date",
+    "customer": "Customer",
+    "card": "Card",
+    "service": "Service",
+    "price": "Price",
+    "seller": "Seller",
+    "sharedSales": "Shared Sales",
+    "status": "Status",
+    "valid": "Active",
+    "refunded": "Refunded",
+    "cardRefunded": "Card refunded",
+    "cancelled": "Card cancelled",
+    "empty": "No upsales this month"
   }
 }

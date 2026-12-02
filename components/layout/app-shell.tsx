@@ -28,6 +28,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   HeartHandshake,
+  TrendingUp,
   UserCog,
   UserPen,
   UsersRound,
@@ -73,6 +74,8 @@ const ITEMS = [
   { key: "appointments", href: "/appointments", icon: CalendarDays },
   { key: "cards", href: "/cards", icon: CreditCard },
   { key: "tour", href: "/tour", icon: Wallet },
+  // Lịch sử upsale: ai bán thêm được (Sales cards.edit / Master tour.upsell) — không thuộc module nào (proxy không chặn).
+  { key: "upsells", href: "/upsells", icon: TrendingUp },
   { key: "documents", href: "/documents", icon: BookOpen },
 ] as const;
 
@@ -151,6 +154,7 @@ export function AppShell({
       if (i.key === "users") return isAdmin ? [i] : [];
       // Tài liệu: mọi user — RLS lọc theo bộ phận ở từng tài liệu.
       if (i.key === "documents") return [i];
+      if (i.key === "upsells") return isAdmin || permissions.includes("cards.edit") || permissions.includes("tour.upsell") ? [i] : [];
       if (!("children" in i)) return permissions.includes(`${i.key}.view` as Permission) ? [i] : [];
       const kids = i.children.filter(
         (c) => (REMINDERS_ENABLED || c.key !== "reminders") && (!c.perm || permissions.includes(c.perm)),
