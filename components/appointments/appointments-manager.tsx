@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
-import { addAppointmentNote, createAppointment, deleteAppointmentNote } from "@/app/(app)/appointments/actions";
+import { addAppointmentNote, createAppointment, deleteAppointmentNote, patchAppointment } from "@/app/(app)/appointments/actions";
 import { createCard } from "@/app/(app)/cards/actions";
 import { CardDrawer, DueText, toursOfCard, type CardMe } from "@/components/cards/card-drawer";
 import { CardItemsDrawer } from "@/components/cards/card-items-drawer";
@@ -93,6 +93,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const [teleNotesFor, setTeleNotesFor] = useState<AppointmentCustomer | null>(null);
   const [grouped, setGrouped] = useState(false);
   const [sellFor, setSellFor] = useState<Appointment | null>(null); // lịch đang bán thẻ (giỏ hàng)
+  const [sellPatch, setSellPatch] = useState<AppointmentPatch>({}); // thay đổi chưa lưu ở drawer lịch hẹn khi bấm Bán thẻ
   const [cardId, setCardId] = useState<string | null>(null);
   const rows = appointments;
 
@@ -281,7 +282,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
       staff={staff} canEdit={canEdit} visitChoices={visitChoices}
       card={editingCard} cardTours={editingCard ? toursOfCard(editingCard, cardTours) : []} services={services}
       deposit={editing ? depositLeft(editing.customer_id) : 0} cardMe={cardMe}
-      onSellCard={cardMe.canEdit && editing ? () => setSellFor(editing) : undefined}
+      onSellCard={cardMe.canEdit && editing ? (patch) => { setSellPatch(patch); setSellFor(editing); } : undefined}
       onClose={() => setEditingId(null)} />
     <AppointmentNotesDrawer appointment={notesFor} field={notesOpen?.field ?? "notes"} staff={staff} canEdit={canEdit}
       customerName={notesFor ? customerMap.get(notesFor.customer_id)?.full_name ?? "" : ""} onClose={() => setNotesOpen(null)} />
@@ -289,11 +290,21 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
     {/* Bán thẻ liệu trình: chọn dịch vụ → thẻ mới trừ cọc chưa dùng của khách. */}
     <CardItemsDrawer open={sellFor !== null} services={services}
       title={tc("sellTitle", { name: sellFor ? customerMap.get(sellFor.customer_id)?.full_name ?? "" : "" })}
-      submitText={tc("confirmSell")} deposit={sellFor ? depositLeft(sellFor.customer_id) : 0} voucherFor={sellFor?.customer_id} onClose={() => setSellFor(null)} previewRoadmap
+      submitText={tc("confirmSell")} deposit={sellFor ? depositLeft(sellFor.customer_id) : 0} voucherFor={sellFor?.customer_id}
+      onClose={() => { setSellFor(null); setSellPatch({}); }} previewRoadmap
       // Bán từ drawer lịch hẹn → mở sát bên trái drawer đó (như Thêm dịch vụ cạnh thẻ); bán từ giỏ hàng trên bảng → mở thường.
       beside={editing && sellFor?.id === editing.id ? APPOINTMENT_DRAWER_WIDTH : undefined}
-      onSubmit={(items, note, plan, sendMeta, voucher) => sellFor ? runAction(createCard({ customer_id: sellFor.customer_id, appointment_id: sellFor.id, items, note, plan, send_meta: sendMeta, voucher }),
-        tc("created"), tc("saveError")) : Promise.resolve(false)} />
+      onSubmit={async (items, note, plan, sendMeta, voucher) => {
+        if (!sellFor) return false;
+        // RPC chỉ bán thẻ khi lịch ĐÃ LƯU trạng thái đến → lưu thay đổi của drawer lịch hẹn trước (im lặng, lỗi mới báo).
+        if (Object.keys(sellPatch).length) {
+          const saved = await patchAppointment(sellFor.id, sellPatch).catch(() => ({ error: t("saveError") }));
+          if (saved.error) { toast.error(saved.error); return false; }
+          setSellPatch({});
+        }
+        return runAction(createCard({ customer_id: sellFor.customer_id, appointment_id: sellFor.id, items, note, plan, send_meta: sendMeta, voucher }),
+          tc("created"), tc("saveError"));
+      }} />
     {openCard ? <CardDrawer key={openCard.id} card={openCard} tours={toursOfCard(openCard, cardTours)} services={services}
       staff={staff} me={cardMe} onOpenCustomer={c360.open} onClose={() => setCardId(null)} /> : null}
     {c360.modal}

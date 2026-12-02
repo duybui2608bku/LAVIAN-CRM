@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Alert, Button } from "antd";
 import { useTranslations } from "next-intl";
-import { CalendarCheck, CalendarPlus, CircleCheck, RefreshCw, Repeat, UserPlus } from "lucide-react";
+import { CalendarCheck, CalendarClock, CalendarPlus, CircleCheck, RefreshCw, Repeat, UserPlus } from "lucide-react";
 
 import { getSmaxReport } from "@/app/(app)/customers/smax-report/actions";
 import { ClearableSelect } from "@/components/common/clearable-select";
@@ -35,13 +35,14 @@ const CARD_ICON: Record<string, [React.ElementType, IconTone]> = {
   newCustomers: [UserPlus, "primary"],
   bookingTotal: [CalendarCheck, "primary"],
   bookingNew: [CalendarPlus, "warning"],
+  bookingOld: [CalendarClock, "info"],
   showUp: [CircleCheck, "success"],
 };
 
 type Card = {
   key: string;
   value: (c: InboxCounts) => number;
-  /** Tỉ lệ = value / mẫu số (đều chia cho Khách mới; tooltip ở `smaxReport.rate.<key>`). */
+  /** Tỉ lệ = value / mẫu số (chia cho Khách mới, riêng lịch cũ chia Khách cũ quay lại; tooltip ở `smaxReport.rate.<key>`). */
   of?: (c: InboxCounts) => number;
   hint?: (c: InboxCounts) => string;
 };
@@ -85,7 +86,9 @@ export function SmaxReportView() {
       of: (c) => c.conversations,
       hint: (c) => t("hint.deposit", { n: num(c.deposit) }),
     },
-    { key: "bookingNew", value: bookingNew, of: (c) => c.conversations, hint: (c) => t("hint.bookingOld", { n: num(c.bookingOld) }) },
+    { key: "bookingNew", value: bookingNew, of: (c) => c.conversations },
+    // Lịch của khách cũ → tỉ lệ trên Khách cũ quay lại (khách cũ gắn Booking trong kỳ đã nằm trong reEngaged → ≤ 100%).
+    { key: "bookingOld", value: (c) => c.bookingOld, of: (c) => c.reEngaged },
     { key: "showUp", value: (c) => c.showUp, of: (c) => c.conversations, hint: (c) => t("hint.showUpSameDay", { n: num(c.showUpSameDay) }) },
   ];
 
@@ -128,7 +131,7 @@ export function SmaxReportView() {
       {result?.error ? <Alert type="error" showIcon title={result.error} /> : null}
 
       <div className={cn("flex flex-col gap-4 transition-opacity duration-200", pending && result && "opacity-60")}>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5 max-sm:[&>*:last-child]:col-span-2">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
           {cards.map((c) => (
             <StatCard
               key={c.key}

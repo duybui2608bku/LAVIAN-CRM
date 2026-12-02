@@ -105,7 +105,7 @@ type NavLink = { key: string; href: string; icon: typeof Users; perm?: Permissio
 /** `page`: mục cha có trang riêng (bấm vào cha là mở `href`) — tính trong `visible()` theo `perm` của cha. */
 type NavItem = NavLink | (NavLink & { children: readonly NavLink[]; page?: boolean });
 
-// Mục có menu con → trải thành trang của cha (nếu có) + các trang con (sheet điện thoại, tìm mục đang chọn).
+// Mục có menu con → trải thành trang của cha (nếu có) + các trang con (menu desktop, sheet điện thoại, tìm mục đang chọn).
 const flatten = (items: readonly NavItem[]): NavLink[] =>
   items.flatMap<NavLink>((i) =>
     "children" in i ? [...(i.page ? [{ key: i.key, href: i.href, icon: i.icon }] : []), ...i.children] : [i],
@@ -185,24 +185,8 @@ export function AppShell({
     icon: <Icon className="size-4" />,
     label: <Link href={href} prefetch={false}>{t(`nav.${key}`)}</Link>,
   });
-  const toMenu = (items: readonly NavItem[]): NonNullable<MenuProps["items"]> =>
-    items.map((i) =>
-      "children" in i
-        ? {
-            key: `${i.href}:sub`,
-            icon: <i.icon className="size-4" />,
-            // Cha có trang riêng: tiêu đề là link (bấm vừa mở trang vừa bung menu con); đang ở trang đó → tô màu chọn.
-            label: i.page ? (
-              <Link href={i.href} prefetch={false} className={cn(pathname === i.href && "font-medium text-primary!")}>
-                {t(`nav.${i.key}`)}
-              </Link>
-            ) : (
-              t(`nav.${i.key}`)
-            ),
-            children: i.children.map(link),
-          }
-        : link(i),
-    );
+  // Menu phẳng (sếp chốt 2026-12-02): trang con là mục ngang hàng, không thu/mở menu con.
+  const toMenu = (items: readonly NavItem[]): NonNullable<MenuProps["items"]> => flatten(items).map(link);
 
   const menuItems = (compact: boolean): MenuProps["items"] => {
     if (!main.length || !admin.length) return toMenu(all);
@@ -239,16 +223,10 @@ export function AppShell({
             {logo}
             {!collapsed && brand}
           </Link>
-          {/* Thu gọn mà vẫn truyền defaultOpenKeys → antd bật sẵn popup menu con, che tiêu đề trang.
-              Đổi `key` theo trạng thái thu gọn để mở rộng lại thì menu con của trang hiện tại vẫn bung. */}
           <Menu
-            key={collapsed ? "collapsed" : "expanded"}
             mode="inline"
             inlineCollapsed={collapsed}
             selectedKeys={[selected]}
-            defaultOpenKeys={collapsed ? [] : all
-              .filter((i) => "children" in i && (pathname === i.href || i.children.some((c) => pathname === c.href || pathname.startsWith(`${c.href}/`))))
-              .map((i) => `${i.href}:sub`)}
             items={menuItems(collapsed)}
             className="min-h-0 flex-1 overflow-y-auto border-0! py-2"
           />

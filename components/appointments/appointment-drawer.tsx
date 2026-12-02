@@ -49,8 +49,8 @@ type Props = {
   deposit: number;
   /** Quyền thẻ (cards.edit / huỷ / tour) — chi tiết thẻ sổ xuống ngay trong drawer này. */
   cardMe: CardMe;
-  /** Bán thẻ cho lịch này; không truyền = không có quyền bán. */
-  onSellCard?: () => void;
+  /** Bán thẻ cho lịch này (`patch` = thay đổi chưa lưu ở drawer, cha lưu trước khi tạo thẻ); không truyền = không có quyền bán. */
+  onSellCard?: (patch: AppointmentPatch) => void;
   onClose: () => void;
 };
 
@@ -69,23 +69,23 @@ function AppointmentDrawerBody({
   const [pending, start] = useTransition();
   // Trạng thái đang chọn (chưa lưu) — chọn "Đã đến" là bật nút Bán thẻ ngay.
   const visitStatus = Form.useWatch("visit_status", form) ?? a.visit_status;
-  // Lưu các trường đã đổi rồi chạy `then` (Lưu cập nhật: đóng drawer; Bán thẻ: mở giỏ hàng).
-  const save = (values: Values, then: () => void) => {
-    const patch = Object.fromEntries(FIELDS
-      .map((f) => [f, values[f] ?? null] as const)
-      .filter(([f, v]) => JSON.stringify(v) !== JSON.stringify(a[f] ?? null))) as AppointmentPatch;
-    if (!Object.keys(patch).length) return then();
+  // Chỉ những trường đã đổi so với lịch đã lưu.
+  const changes = (values: Values) => Object.fromEntries(FIELDS
+    .map((f) => [f, values[f] ?? null] as const)
+    .filter(([f, v]) => JSON.stringify(v) !== JSON.stringify(a[f] ?? null))) as AppointmentPatch;
+  const submit = (values: Values) => {
+    const patch = changes(values);
+    if (!Object.keys(patch).length) return onClose();
     start(async () => {
       try {
         const result = await patchAppointment(a.id, patch);
         if (result.error) return void toast.error(result.error);
-        toast.success(t("saved")); then();
+        toast.success(t("saved")); onClose();
       } catch { toast.error(t("saveError")); }
     });
   };
-  const submit = (values: Values) => save(values, onClose);
-  // Server chỉ cho bán thẻ khi lịch ĐÃ LƯU trạng thái đến → lưu thay đổi trước rồi mở Bán thẻ.
-  const sellCard = onSellCard && (() => form.validateFields().then((values) => save(values, onSellCard), () => {}));
+  // Mở giỏ Bán thẻ ngay, không gọi server: thay đổi chưa lưu (vd vừa chọn "Đã đến") gửi kèm → lưu lúc xác nhận bán.
+  const sellCard = onSellCard && (() => form.validateFields().then((values) => onSellCard(changes(values)), () => {}));
 
   // push={false}: drawer con (Thêm dịch vụ, Tour) mở trong thẻ không đẩy drawer này sang trái.
   return <FormDrawer open onClose={onClose} pending={pending} width={WIDTH} push={false} submitText={t("saveUpdate")}
