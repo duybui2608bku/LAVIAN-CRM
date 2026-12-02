@@ -1177,7 +1177,10 @@
     "voucherRemove": "Remove voucher",
     "sharedSales": "Shared with Sales",
     "sharedSalesPlaceholder": "Choose Sales (optional)",
-    "sharedSalesHint": "Sales who helped with this upsale"
+    "sharedSalesHint": "Sales who helped with this upsale",
+    "colService": "Service",
+    "colPrice": "Price",
+    "usedHeader": "Used"
   },
   "care": {
     "title": "Treatment card customer care",

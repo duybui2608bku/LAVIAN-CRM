@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { Button, Checkbox, Divider, Empty, Image, Input, InputNumber, Modal, Popover, Radio, Select } from "antd";
-import { ChevronDown, ChevronUp, Plus, Printer, RotateCcw, Route, Trash2, TrendingUp, Wallet } from "lucide-react";
+import { ChevronDown, ChevronUp, Handshake, Plus, Printer, RotateCcw, Route, Trash2, TrendingUp, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import {
@@ -13,7 +13,7 @@ import { AuditHistory } from "@/components/cards/audit-history";
 import { CardItemsDrawer } from "@/components/cards/card-items-drawer";
 import { MoneyInput } from "@/components/common/money-input";
 import { CardPrint } from "@/components/cards/card-print";
-import { StatusTag } from "@/components/common/cells";
+import { DASH, StatusTag } from "@/components/common/cells";
 import { ConfirmAction } from "@/components/common/confirm-action";
 import { DatePicker } from "@/components/common/date-picker";
 import { FormDrawer } from "@/components/common/form-drawer";
@@ -65,7 +65,7 @@ export function DueText({ due }: { due: number }) {
 function MoneyStats({ card }: { card: TreatmentCard }) {
   const t = useTranslations("cards");
   const m = cardMoney(card);
-  const dt = "col-start-1";
+  const dt = "col-span-3"; // nhãn trải 3 cột đầu (DV · Đã dùng · Upsale) → số nằm thẳng cột Giá
   return <dl className="col-span-full grid grid-cols-subgrid gap-y-2 rounded-lg bg-muted/50 px-3 py-2.5 text-sm tabular-nums">
     <dt className={`${dt} text-muted-foreground`}>{t("value")}</dt><dd className="text-right font-medium">{formatRupiah(m.value)}</dd>
     <dt className={`${dt} text-muted-foreground`}>{t("collected")}</dt><dd className="text-right font-medium text-success">{formatRupiah(m.collected)}</dd>
@@ -202,41 +202,45 @@ function CardServices({ card, tours, services, staff, editable, money, className
   const laserPending = (item: CardItem) => !item.refunded_at && !browNew && used(item.id) > 0
     && serviceOf(item.service_id)?.group_id === "laser" && card.items.some((i) => !i.refunded_at && serviceOf(i.service_id)?.group_id === "alis");
 
-  // Cột thẳng hàng giữa các dòng (subgrid): dịch vụ (nhóm · buổi ở dòng dưới) · giá · xoá (mép phải, chỉ khi sửa được).
-  // Dòng tổng (Giá trị · Đã thu · Công nợ) cùng lưới → số thẳng cột giá. Nút xoá chỉ hiện khi hover dòng / focus (máy cảm ứng: luôn hiện).
+  // Bảng chia cột (subgrid, thẳng hàng giữa các dòng + dòng tổng): Dịch vụ (nhóm ở dòng dưới) · Đã dùng · Upsale (người bán,
+  // Sales chia tour) · Giá · xoá (mép phải, chỉ khi sửa được). Nút xoá chỉ hiện khi hover dòng / focus (máy cảm ứng: luôn hiện).
   // Dòng DV không nền (lề ngang px-3 = khối tổng → số thẳng cột); chỉ khối tổng nền xám.
-  return <div className={`grid gap-x-3 gap-y-2 ${editable ? "grid-cols-[minmax(0,1fr)_auto_auto]" : "grid-cols-[minmax(0,1fr)_auto]"} ${className ?? ""}`}>
-    <ul className="col-span-full grid grid-cols-subgrid gap-y-2">
+  const head = "text-xs font-medium text-muted-foreground";
+  return <div className={`grid gap-x-4 gap-y-1 ${editable ? "grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]" : "grid-cols-[minmax(0,1fr)_auto_auto_auto]"} ${className ?? ""}`}>
+    <div className="col-span-full grid grid-cols-subgrid border-b border-border px-3 pb-1.5">
+      <span className={head}>{t("colService")}</span>
+      <span className={head}>{t("usedHeader")}</span>
+      <span className={head}>{t("upsale")}</span>
+      <span className={`${head} text-right`}>{t("colPrice")}</span>
+    </div>
+    <ul className="col-span-full grid grid-cols-subgrid">
     {card.items.map((item) => {
       const s = serviceOf(item.service_id);
       const n = used(item.id);
-      return <li key={item.id} className={`group col-span-full grid grid-cols-subgrid items-center px-3 py-1.5`}>
+      return <li key={item.id} className="group col-span-full grid grid-cols-subgrid items-center border-b border-border/60 px-3 py-2 last:border-b-0">
         <div className="min-w-0">
           <div className={item.refunded_at ? "truncate text-sm line-through opacity-60" : "truncate text-sm font-medium"}>{s?.name ?? "—"}</div>
-          {/* Mực / phí Master: không tạo tour → không có buổi. */}
-          <div className="flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
-            {s ? <span>{groups.name(s.group_id)}</span> : null}
-            {s && isTourable(item) ? <span aria-hidden>·</span> : null}
-            {isTourable(item) ? <SessionsCell item={item} used={n} editable={editable && !item.refunded_at} /> : null}
-            {/* Upsale: DV bán thêm vào thẻ đã có sẵn. */}
-            {item.is_upsale ? <>
-              <span aria-hidden>·</span>
-              <span className="inline-flex items-center gap-0.5 font-medium text-success" title={t("upsaleHint")}>
-                <TrendingUp className="size-3.5" aria-hidden />{t("upsale")}
-              </span>
-              {/* Người bán thêm (Sales / Master). */}
-              {item.created_by ? <span>{staffName(staff, item.created_by)}</span> : null}
-              {/* Sales chia tour (Master bán thêm có Sales hỗ trợ). */}
-              {item.shared_sales_id ? <span className="inline-flex items-center gap-1" title={t("sharedSales")}>
-                <span aria-hidden>·</span>{staffName(staff, item.shared_sales_id)}
-              </span> : null}
-            </> : null}
-          </div>
+          {s ? <div className="text-xs text-muted-foreground">{groups.name(s.group_id)}</div> : null}
           {editable && laserPending(item) ? <LaserResult item={item} used={n} /> : null}
           {item.refunded_at ? <div className="mt-1 text-xs text-destructive">
             {t("refundedLine", { amount: formatRupiah(item.refund_amount ?? 0), date: dayjs(item.refunded_at).format("DD/MM/YYYY") })}
             {item.refund_note ? ` · ${item.refund_note}` : ""}
           </div> : null}
+        </div>
+        {/* Mực / phí Master: không tạo tour → không có buổi. */}
+        <div className="text-sm">{isTourable(item) ? <SessionsCell item={item} used={n} editable={editable && !item.refunded_at} /> : DASH}</div>
+        {/* Upsale (bán thêm vào thẻ có sẵn): người bán + Sales chia tour. DV bán lúc tạo thẻ: trống. */}
+        <div className="flex max-w-40 min-w-0 flex-col gap-0.5 text-xs">
+          {item.is_upsale ? <>
+            <span className="inline-flex min-w-0 items-center gap-1" title={t("upsaleHint")}>
+              <TrendingUp className="size-3.5 shrink-0 text-success" aria-label={t("upsale")} />
+              {item.created_by ? staffName(staff, item.created_by) : DASH}
+            </span>
+            {item.shared_sales_id ? <span className="inline-flex min-w-0 items-center gap-1 text-muted-foreground" title={t("sharedSales")}>
+              <Handshake className="size-3.5 shrink-0" aria-label={t("sharedSales")} />
+              {staffName(staff, item.shared_sales_id)}
+            </span> : null}
+          </> : null}
         </div>
         <div className={`text-right text-sm tabular-nums ${item.refunded_at ? "line-through opacity-60" : ""}`}>{formatRupiah(item.price)}</div>
         {editable ? <div className="transition-opacity group-hover:opacity-100 focus-within:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:opacity-0">
@@ -409,13 +413,15 @@ function SessionsCell({ item, used, editable }: { item: CardItem; used: number; 
     value={value} onChange={setValue} aria-label={t("sessions")} suffix={`/${item.sessions}`}
     onPressEnter={() => close(true)} onBlur={() => close(true)}
     onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); close(false); } }} />;
+  // Cột "Đã dùng": hiện gọn x/y, câu đầy đủ ở title / aria.
   const text = t("usedSessions", { used, total: item.sessions });
+  const short = `${used}/${item.sessions}`;
   const color = used >= item.sessions ? "text-success" : "text-muted-foreground";
-  if (!editable) return <span className={`tabular-nums ${color}`}>{text}</span>;
+  if (!editable) return <span className={`tabular-nums ${color}`} title={text}>{short}</span>;
   return <span role="button" tabIndex={0} title={t("editSessionsHint")} aria-label={`${text} — ${t("editSessionsHint")}`}
     onDoubleClick={open} onKeyDown={(e) => { if (e.key === "Enter" || e.key === "F2") { e.preventDefault(); open(); } }}
     className={`-mx-1 cursor-text rounded px-1 tabular-nums select-none hover:bg-muted ${color} ${pending ? "opacity-50" : ""}`}>
-    {text}
+    {short}
   </span>;
 }
 

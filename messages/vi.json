@@ -1177,7 +1177,10 @@
     "voucherRemove": "Bỏ voucher",
     "sharedSales": "Sales chia tour",
     "sharedSalesPlaceholder": "Chọn Sales (không bắt buộc)",
-    "sharedSalesHint": "Sales hỗ trợ tư vấn lần bán thêm này"
+    "sharedSalesHint": "Sales hỗ trợ tư vấn lần bán thêm này",
+    "colService": "Dịch vụ",
+    "colPrice": "Giá",
+    "usedHeader": "Đã dùng"
   },
   "care": {
     "title": "CSKH thẻ liệu trình",

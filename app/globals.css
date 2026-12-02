@@ -48,6 +48,12 @@
   :root { --text-sm: 14px; --text-lg: 16px; }
 }
 
+/* Drawer (máy có chuột): nhỏ hơn trang 1 bậc — meta 11 · nội dung 12 · tiêu đề 14 (khớp antd fontSize 12 ở AppDrawer).
+   Cảm ứng giữ cỡ chuẩn. Drawer render qua portal → gắn ở rootClassName `.app-drawer`. */
+@media not all and (pointer: coarse) {
+  .app-drawer { --text-xs: 11px; --text-sm: 12px; --text-lg: 14px; font-size: var(--text-sm); }
+}
+
 :root {
   /* Font hệ thống: không tải webfont, mỗi OS dùng font gốc (Segoe UI / San Francisco / Roboto). */
   --font-system: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
