@@ -7,7 +7,7 @@ import dayjs from "dayjs";
 import { Bell, BellRing, CalendarClock, CreditCard, FileText, PhoneCall, Sparkles, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { ensureJourneyDigest } from "@/app/(app)/customers/journey/actions";
+import { ensureCareDigest } from "@/app/(app)/care/cards/actions";
 import { createClient } from "@/lib/supabase/client";
 import {
   mergeNotification, notificationIcon, notificationParts, todayUtc7,
@@ -73,12 +73,12 @@ export function useNotifications(userId: string | null) {
       )
       .subscribe();
 
-    // Tổng hợp Đến hạn liệu trình: 1 lần / ngày / trình duyệt (server chặn trùng lần nữa).
+    // Tổng hợp CSKH thẻ (liệu trình + cần hỏi thăm): 1 lần / ngày / trình duyệt (server chặn trùng lần nữa).
     const digestKey = `journey-digest:${userId}`;
     const today = todayUtc7();
     if (localStorage.getItem(digestKey) !== today) {
       localStorage.setItem(digestKey, today);
-      void ensureJourneyDigest();
+      void ensureCareDigest();
     }
 
     return () => {

@@ -11,6 +11,7 @@ test("admin có toàn quyền, bộ phận chỉ giữ key hợp lệ", () => {
 test("module theo đường dẫn", () => {
   assert.equal(moduleOfPath("/customers"), "customers");
   assert.equal(moduleOfPath("/tour/abc"), "tour");
+  assert.equal(moduleOfPath("/care/cards"), "care");
   assert.equal(moduleOfPath("/tourist"), null);
   assert.equal(moduleOfPath("/users"), null);
   // Trang con có quyền riêng: khớp route dài nhất.

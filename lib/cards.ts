@@ -112,7 +112,7 @@ const gapOf = (area: string) => GAPS[area] ?? GAPS.alis;
 
 type KindTour = { tour_date: string; service_detail: string | null };
 // Cùng ngày: tour xoá cũ (laser/plasma) xếp trước → tour Làm mới cùng ngày mới là "tour cuối".
-const order = (a: KindTour, b: KindTour) =>
+export const tourOrder = (a: KindTour, b: KindTour) =>
   a.tour_date.localeCompare(b.tour_date) || Number(isRemoval(b.service_detail)) - Number(isRemoval(a.service_detail));
 
 /** Loại gợi ý cho tour mới của 1 dòng DV: nhóm Laser / tên "laser" → Laser; tên "plasma" → Plasma; chưa Làm mới → Làm mới; còn lại Dặm. */
@@ -156,7 +156,7 @@ export type JourneyDue<C, T> = {
 export function journeyDue<C extends DueCard, T extends DueTour>(cards: C[], tours: T[]): JourneyDue<C, T>[] {
   const out: JourneyDue<C, T>[] = [];
   const real = tours.filter((t) => !t.planned); // tour dự kiến chưa chốt với khách → vẫn nhắc
-  const ofItem = (id: string) => real.filter((t) => t.card_item_id === id).sort(order);
+  const ofItem = (id: string) => real.filter((t) => t.card_item_id === id).sort(tourOrder);
   for (const card of cards) {
     if (card.cancelled_at || card.refunded_at) continue;
     const areas = new Map<string, DueItem[]>();
@@ -168,7 +168,7 @@ export function journeyDue<C extends DueCard, T extends DueTour>(cards: C[], tou
       const gap = gapOf(area);
       const open = items.filter((i) => !i.refunded_at && ofItem(i.id).length < i.sessions);
       const last = items.flatMap((item) => ofItem(item.id).map((tour) => ({ tour, item })))
-        .sort((a, b) => order(a.tour, b.tour)).at(-1);
+        .sort((a, b) => tourOrder(a.tour, b.tour)).at(-1);
       if (last && isRemoval(last.tour.service_detail)) {
         if (open.length) out.push({ card, item: last.item, task: "laser_check", n: last.tour.service_session ?? 1,
           due: addDays(last.tour.tour_date, gap.removal), last: last.tour });
@@ -231,7 +231,7 @@ export function planRoadmap(
     const main = list.find((i) => i.service?.group_id === area);
     const removal = list.find((i) => i !== main && removalKind(i.service));
     const own = [main, removal].filter((i): i is PlanItem => !!i);
-    const real = tours.filter((t) => own.some((i) => i.id === t.card_item_id)).sort(order);
+    const real = tours.filter((t) => own.some((i) => i.id === t.card_item_id)).sort(tourOrder);
     const anchor = real.at(-1);
     const begin = typeof start === "function" ? start(own.map((i) => i.id)) : start;
     if (!own.length || (!anchor && !begin)) continue;

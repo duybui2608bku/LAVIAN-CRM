@@ -17,6 +17,8 @@ test("gộp thông báo cùng ref: thay bản chưa đọc, giữ bản đã đ�
 
 test("chữ thông báo theo kind", () => {
   assert.deepEqual(notificationParts({ kind: "journey_digest", data: { today: 0, overdue: 3 } }), [["journeyOverdue", { n: 3 }]]);
+  assert.deepEqual(notificationParts({ kind: "journey_digest", data: { today: 1, overdue: 0, care: 2 } }),
+    [["journeyToday", { n: 1 }], ["careWaiting", { n: 2 }]]);
   assert.deepEqual(notificationParts({ kind: "card_refunded", data: { code: "LV1", customer: "A", amount: 1000, service: "Mày" } })[0][0],
     "card_refunded_service");
   assert.equal(notificationParts({ kind: "tour_pending", data: { customer: "B", tour_date: "2026-12-01" } })[0][1]?.date, "01-12");

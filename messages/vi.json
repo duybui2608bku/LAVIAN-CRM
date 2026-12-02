@@ -249,7 +249,8 @@
     "documents": "Tài liệu",
     "reminders": "Lịch nhắc hẹn",
     "potential": "Quản lý khách hàng",
-    "journey": "Đến hạn liệu trình"
+    "care": "Chăm sóc khách hàng",
+    "careCards": "Thẻ liệu trình"
   },
   "errors": {
     "notFoundTitle": "Không tìm thấy trang",
@@ -1157,33 +1158,66 @@
     "rejectRefundTitle": "Từ chối yêu cầu hoàn thẻ này?",
     "refundRejected": "Đã từ chối yêu cầu hoàn"
   },
-  "journey": {
-    "title": "Đến hạn liệu trình",
-    "dueDate": "Hạn",
+  "care": {
+    "title": "CSKH thẻ liệu trình",
+    "type": "Loại việc",
+    "types": {
+      "all": "Tất cả việc",
+      "aftercare": "Cần hỏi thăm",
+      "journey": "Đến hạn liệu trình"
+    },
+    "range": "Thời hạn",
+    "ranges": {
+      "todo": "Cần làm",
+      "soon": "7 ngày tới",
+      "booked": "Đã hẹn",
+      "done": "Đã hỏi thăm (7 ngày)",
+      "all": "Tất cả"
+    },
+    "when": "Mốc",
+    "waitDays": "Chờ {n} ngày",
+    "doneToday": "Làm hôm nay",
     "overdueDays": "Quá hạn {n} ngày",
     "dueToday": "Hôm nay",
     "daysLeft": "Còn {n} ngày",
     "customer": "Khách hàng",
     "openProfile": "Mở hồ sơ khách hàng",
     "task": "Việc",
+    "taskAftercare": "Hỏi thăm sau tour",
     "taskCheck": "Kiểm tra {kind}",
-    "lastTour": "Tour gần nhất",
+    "lastTour": "tour gần nhất {tour}",
+    "moreTours": "+{n} tour trước chưa hỏi thăm",
+    "booked": "Đã hẹn {date}",
+    "nextTour": "Tour tiếp theo",
+    "planned": "Dự kiến",
+    "scheduled": "Đã lên lịch",
+    "noNextTour": "Chưa có",
     "telesales": "Telesales",
     "allTelesales": "Tất cả Telesales",
     "unassigned": "Chưa phân",
-    "dueRange": "Thời hạn",
-    "range": {
-      "todo": "Cần gọi",
-      "soon": "7 ngày tới",
-      "booked": "Đã hẹn",
-      "all": "Tất cả"
-    },
-    "booked": "Đã hẹn {date}",
-    "dueEmpty": "Không có khách cần gọi.",
     "contact": "Liên hệ",
     "chat": "Mở chat SMAX",
     "whatsapp": "Nhắn WhatsApp",
-    "call": "Gọi"
+    "call": "Gọi",
+    "empty": "Không có việc cần làm.",
+    "doneEmpty": "Chưa có lượt hỏi thăm nào trong 7 ngày.",
+    "checkin": "Đã hỏi thăm",
+    "checkinTitle": "Ghi nhận đã hỏi thăm",
+    "note": "Ghi chú",
+    "notePlaceholder": "Khách thấy thế nào? (không bắt buộc)",
+    "noteHint": "Ghi chú lưu vào hồ sơ khách với nhãn CSKH. Ctrl + Enter để lưu.",
+    "cancel": "Huỷ",
+    "save": "Lưu",
+    "checkedIn": "Đã ghi nhận hỏi thăm {name}",
+    "undo": "Hoàn tác",
+    "undone": "Đã hoàn tác",
+    "checkedAt": "Thời điểm",
+    "checkedBy": "Người hỏi thăm",
+    "error": {
+      "invalid": "Dữ liệu không hợp lệ.",
+      "customerNotFound": "Không tìm thấy khách.",
+      "undoDenied": "Chỉ người ghi hoặc quản trị viên được hoàn tác (hoặc lượt này đã được hoàn tác)."
+    }
   },
   "notify": {
     "reminderToday": "Hôm nay bạn có {n} lịch nhắc hẹn",
@@ -1212,6 +1246,7 @@
     "document_comment": "{by} bình luận tài liệu {title}",
     "document_reply": "{by} trả lời bình luận của bạn trong {title}",
     "card_refund_requested": "{by} yêu cầu hoàn thẻ {code} ({customer}): {amount} — chờ duyệt",
-    "card_refund_rejected": "Yêu cầu hoàn thẻ {code} ({customer}) {amount} bị từ chối"
+    "card_refund_rejected": "Yêu cầu hoàn thẻ {code} ({customer}) {amount} bị từ chối",
+    "careWaiting": "{n} khách cần hỏi thăm sau tour"
   }
 }
