@@ -389,17 +389,15 @@ export function CreateAppointmentDrawer({ open, onClose, onCreated, initialCusto
       // Ngày giờ hẹn mặc định = bây giờ (drawer huỷ khi đóng → mỗi lần mở lấy giờ mới).
       initialValues={{ customer_id: initialCustomer || undefined, staff_id: customerStaff(initialCustomer), scheduled_at: nowMinute() }}>
       {quick ? <>
-        <div className="grid grid-cols-2 gap-x-4 max-sm:grid-cols-1">
-          <Form.Item name="new_name" label={t("name")} rules={[{ required: true, whitespace: true, message: t("enterName") }, { max: 200 }]}>
-            <Input autoFocus />
-          </Form.Item>
-          <Form.Item name="new_phone" label={t("phone")} normalize={normalizePhone} rules={[
-            { required: true, message: t("enterPhone") },
-            { validator: (_, v?: string) => !v || isValidPhone(v) ? Promise.resolve() : Promise.reject(new Error(t("phoneInvalid"))) },
-          ]}>
-            <Input inputMode="tel" autoComplete="off" />
-          </Form.Item>
-        </div>
+        <Form.Item name="new_name" label={t("name")} rules={[{ required: true, whitespace: true, message: t("enterName") }, { max: 200 }]}>
+          <Input autoFocus />
+        </Form.Item>
+        <Form.Item name="new_phone" label={t("phone")} normalize={normalizePhone} rules={[
+          { required: true, message: t("enterPhone") },
+          { validator: (_, v?: string) => !v || isValidPhone(v) ? Promise.resolve() : Promise.reject(new Error(t("phoneInvalid"))) },
+        ]}>
+          <Input inputMode="tel" autoComplete="off" />
+        </Form.Item>
         <div className="-mt-3 mb-4">{toggle(t("pickExisting"), () => setQuick(false))}</div>
       </> : <Form.Item name="customer_id" label={t("name")} rules={[{ required: true, message: t("chooseCustomer") }]}
         extra={toggle(t("quickCustomer"), startQuick)}>
@@ -408,15 +406,13 @@ export function CreateAppointmentDrawer({ open, onClose, onCreated, initialCusto
           notFoundContent={search.trim() ? toggle(t("quickCreate", { name: search.trim() }), startQuick) : undefined}
           options={customers.map((c) => ({ value: c.id, label: [c.full_name, c.phone].filter(Boolean).join(" · ") }))} />
       </Form.Item>}
-      <div className="grid grid-cols-2 gap-x-4 max-sm:grid-cols-1">
-        <Form.Item name="staff_id" label={t("staff")}>
-          <Select allowClear showSearch={{ optionFilterProp: "title" }} placeholder={t("choose")}
-            options={staffOptions(staff, staffId)} />
-        </Form.Item>
-        <Form.Item name="scheduled_at" label={t("date")} trigger="onSave" rules={[{ required: true, message: t("chooseDate") }]}>
-          <AppointmentDate className="w-full" onSave={() => {}} />
-        </Form.Item>
-      </div>
+      <Form.Item name="staff_id" label={t("staff")}>
+        <Select allowClear showSearch={{ optionFilterProp: "title" }} placeholder={t("choose")}
+          options={staffOptions(staff, staffId)} />
+      </Form.Item>
+      <Form.Item name="scheduled_at" label={t("date")} trigger="onSave" rules={[{ required: true, message: t("chooseDate") }]}>
+        <AppointmentDate className="w-full" onSave={() => {}} />
+      </Form.Item>
       {/* Telesales chỉ chọn nhóm; dịch vụ chi tiết điền sau trên bảng lịch hẹn / tour. */}
       <Form.Item name="service_categories" label={t("serviceCategories")}>
         <Select mode="multiple" allowClear placeholder={t("choose")} options={groups.options} />
