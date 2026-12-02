@@ -13,12 +13,11 @@ import { MessagesModal, type MessagesCustomer } from "@/components/appointments/
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { DASH, DateTimeCell, StatusTag } from "@/components/common/cells";
 import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
-import { NoteCell } from "@/components/common/notes";
 import { useCan } from "@/components/common/permissions";
 import { NamePhone } from "@/components/common/name-phone";
 import { StatCard } from "@/components/common/stat-card";
 import { staffName, staffOptions } from "@/components/common/user-avatar";
-import { CustomerDialog, CustomerNotesDrawer, SourceCell } from "@/components/customers/customers-manager";
+import { CustomerDialog, SourceCell } from "@/components/customers/customers-manager";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { CONVERTED_STATUS } from "@/lib/customer-options";
 import { matchesNameOrPhone, optionLabel } from "@/lib/customers";
@@ -65,7 +64,6 @@ export function PotentialManager({
   const [status, setStatus] = useState("");
   const [tab, setTab] = useState<Tab>("all");
   const [page, setPage] = useState(1);
-  const [notesFor, setNotesFor] = useState<string | null>(null);
   const [editFor, setEditFor] = useState<string | null>(null); // drawer sửa khách
   const [chatFor, setChatFor] = useState<MessagesCustomer | null>(null); // modal tin SMAX
   const [convertFor, setConvertFor] = useState<string | null>(null);
@@ -133,39 +131,44 @@ export function PotentialManager({
       title: t("colCustomer"),
       key: "customer",
       width: 240,
-      render: (_, c) => (
-        // Cột rộng cố định + tên flex-1 → icon mở drawer luôn sát mép phải, thẳng hàng giữa các dòng.
-        <div className="flex items-center gap-1">
-          {/* Bấm tên → popup hồ sơ 360° (hội thoại SMAX mở bằng icon tin nhắn). */}
-          <NamePhone
-            className="flex-1"
-            phone={c.phone}
-            title={c.full_name}
-            name={
-              <button
-                type="button"
-                title={tc("openProfile")}
-                onClick={() => c360.open(c.id)}
-                className="max-w-full truncate text-start font-medium hover:text-primary hover:underline"
-              >
-                {c.full_name}
-              </button>
-            }
-          />
-          {/* Hover dòng → hiện nút mở drawer sửa (dòng bảng có class `group`). Cảm ứng: luôn hiện. */}
-          {canEdit && (
-            <Button
-              type="text"
-              size="small"
-              aria-label={tc("editTitle")}
-              title={tc("editTitle")}
-              icon={<PanelRightOpen className="size-4" />}
-              className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
-              onClick={() => setEditFor(c.id)}
+      render: (_, c) => {
+        // Nhóm dịch vụ của khách nối sau SĐT (như bảng Lịch hẹn/Booking); không có → chỉ SĐT.
+        const svc = groups.label(c.service_categories);
+        return (
+          // Cột rộng cố định + tên flex-1 → icon mở drawer luôn sát mép phải, thẳng hàng giữa các dòng.
+          <div className="flex items-center gap-1">
+            {/* Bấm tên → popup hồ sơ 360° (hội thoại SMAX mở bằng icon tin nhắn). */}
+            <NamePhone
+              className="flex-1"
+              phone={c.phone}
+              extra={svc ? <span title={svc}>{c.phone ? " · " : ""}{svc}</span> : null}
+              title={c.full_name}
+              name={
+                <button
+                  type="button"
+                  title={tc("openProfile")}
+                  onClick={() => c360.open(c.id)}
+                  className="max-w-full truncate text-start font-medium hover:text-primary hover:underline"
+                >
+                  {c.full_name}
+                </button>
+              }
             />
-          )}
-        </div>
-      ),
+            {/* Hover dòng → hiện nút mở drawer sửa (dòng bảng có class `group`). Cảm ứng: luôn hiện. */}
+            {canEdit && (
+              <Button
+                type="text"
+                size="small"
+                aria-label={tc("editTitle")}
+                title={tc("editTitle")}
+                icon={<PanelRightOpen className="size-4" />}
+                className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+                onClick={() => setEditFor(c.id)}
+              />
+            )}
+          </div>
+        );
+      },
     },
     // Tin nhắn: icon mở modal 30 tin SMAX gần nhất (chưa có hội thoại → "—").
     {
@@ -201,13 +204,6 @@ export function PotentialManager({
           statusTag(c.potential_status)
         ),
     },
-    // Khách tiềm năng chưa có lịch hẹn → nhóm dịch vụ của khách; không có → để trống.
-    {
-      title: tc("serviceCategories"),
-      key: "serviceGroups",
-      width: 140,
-      render: (_, c) => groups.label(c.service_categories),
-    },
     {
       title: t("colTele"),
       key: "staff",
@@ -222,16 +218,7 @@ export function PotentialManager({
       width: 120,
       render: (v: string) => <DateTimeCell value={v} />,
     },
-    // Ghi chú: cột riêng như Booking / Sales Management — bấm mở lịch sử + thêm ghi chú.
-    {
-      title: tc("colNotes"),
-      key: "notes",
-      width: 280,
-      render: (_, c) => (
-        <NoteCell notes={c.notes ?? []} label={tc("colNotes")}
-          emptyText={canEdit ? `+ ${tc("addNote")}` : "—"} onOpen={() => setNotesFor(c.id)} />
-      ),
-    },
+    // Ghi chú: không còn cột riêng — xem/thêm trong drawer sửa khách (`withNotes`).
   ];
 
   const activeFilters = [search, staffId, status].filter(Boolean).length;
@@ -297,6 +284,7 @@ export function PotentialManager({
         open={editFor !== null}
         editing={rows.find((c) => c.id === editFor) ?? null}
         lockStage
+        withNotes
         staff={staff}
         options={options}
         // "Chuyển đổi đặt lịch" chỉ hiện khi được tạo lịch hẹn — chọn thì lưu xong mở form tạo lịch.
@@ -306,12 +294,6 @@ export function PotentialManager({
           onConvert: setConvertFor,
         }}
         onClose={() => setEditFor(null)}
-      />
-
-      <CustomerNotesDrawer
-        customer={rows.find((c) => c.id === notesFor) ?? null}
-        staff={staff}
-        onClose={() => setNotesFor(null)}
       />
 
       {/* Chuyển đổi đặt lịch: tạo lịch hẹn xong mới chuyển khách sang Booking; đóng form = không đổi gì. */}

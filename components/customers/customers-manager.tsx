@@ -26,7 +26,8 @@ import {
   createCustomer,
   updateCustomer,
 } from "@/app/(app)/customers/actions";
-import { NoteCell, NotesDrawer } from "@/components/common/notes";
+import { NoteCell, NotesDrawer, NotesPanel } from "@/components/common/notes";
+import { Section } from "@/components/common/section";
 import { CreateAppointmentDrawer, VisitStatusTag, type AppointmentStaff } from "@/components/appointments/appointments-manager";
 import { AppointmentDate, nowMinute } from "@/components/appointments/appointment-date";
 import { ClearableSelect, type SelectOption } from "@/components/common/clearable-select";
@@ -196,39 +197,43 @@ export function CustomersManager({
       title: t("colName"),
       dataIndex: "full_name",
       width: 240,
-      render: (_, c) => (
-        // Hover dòng (DataTable `rowClassName="group"`) → hiện nút mở drawer sửa. Cảm ứng: luôn hiện.
-        // Cột rộng cố định + tên flex-1 → nút sửa luôn sát mép phải, thẳng hàng giữa các dòng.
-        <div className="flex items-center gap-1">
-          {/* Gộp Tên + SĐT; bấm tên → popup hồ sơ 360°. */}
-          <NamePhone
-            className="flex-1"
-            phone={c.phone}
-            title={c.full_name}
-            name={
-              <button
-                type="button"
-                title={t("openProfile")}
-                onClick={() => c360.open(c.id)}
-                className="max-w-full truncate text-start font-medium hover:text-primary hover:underline"
-              >
-                {c.full_name}
-              </button>
-            }
-          />
-          {canEdit && (
-            <Button
-              type="text"
-              size="small"
-              aria-label={t("editTitle")}
-              title={t("editTitle")}
-              icon={<PanelRightOpen className="size-4" />}
-              className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
-              onClick={() => setTarget(c)}
+      render: (_, c) => {
+        const svc = serviceGroups(c);
+        return (
+          // Hover dòng (DataTable `rowClassName="group"`) → hiện nút mở drawer sửa. Cảm ứng: luôn hiện.
+          // Cột rộng cố định + tên flex-1 → nút sửa luôn sát mép phải, thẳng hàng giữa các dòng.
+          <div className="flex items-center gap-1">
+            {/* Gộp Tên + SĐT · Nhóm DV (như bảng Lịch hẹn/Booking); bấm tên → popup hồ sơ 360°. */}
+            <NamePhone
+              className="flex-1"
+              phone={c.phone}
+              extra={svc ? <span title={svc}> · {svc}</span> : null}
+              title={c.full_name}
+              name={
+                <button
+                  type="button"
+                  title={t("openProfile")}
+                  onClick={() => c360.open(c.id)}
+                  className="max-w-full truncate text-start font-medium hover:text-primary hover:underline"
+                >
+                  {c.full_name}
+                </button>
+              }
             />
-          )}
-        </div>
-      ),
+            {canEdit && (
+              <Button
+                type="text"
+                size="small"
+                aria-label={t("editTitle")}
+                title={t("editTitle")}
+                icon={<PanelRightOpen className="size-4" />}
+                className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+                onClick={() => setTarget(c)}
+              />
+            )}
+          </div>
+        );
+      },
     },
     // Tin nhắn: icon mở modal 30 tin SMAX gần nhất (chưa có hội thoại → "—").
     {
@@ -255,7 +260,6 @@ export function CustomersManager({
       // Chỉ xem — đổi giai đoạn trong drawer sửa khách.
       render: (_, c) => tagFor("stage", c.stage),
     },
-    { title: t("serviceCategories"), key: "serviceGroups", width: 140, render: (_, c) => serviceGroups(c) },
     // Sales Status: Status của lịch gần nhất (cùng lịch với cột Lịch hẹn) — Sales đổi ở trang Lịch hẹn.
     {
       title: t("colSalesStatus"),
@@ -402,7 +406,7 @@ export function CustomersManager({
       key: "notes",
       width: 280,
       render: (_, c) => (
-        <NoteCell notes={c.notes ?? []} label={t("colNotes")}
+        <NoteCell notes={c.notes ?? []} staff={staff} label={t("colNotes")}
           emptyText={canEdit ? `+ ${t("addNote")}` : "—"} onOpen={() => setNotesFor(c.id)} />
       ),
     },
@@ -602,10 +606,13 @@ export function CustomerDialog({
   staff,
   options,
   potentialStatus,
+  withNotes,
   onClose,
 }: {
   open: boolean;
   editing: Customer | null;
+  /** Hiện khối Ghi chú Telesales (soạn + lịch sử) cuối drawer khi sửa khách. */
+  withNotes?: boolean;
   /** Trang Quản lý khách hàng: thêm ô Trạng thái; chọn "Chuyển đổi đặt lịch" → lưu xong gọi `onConvert` (mở form tạo lịch). */
   potentialStatus?: { label: string; options: SelectOption[]; onConvert: (id: string) => void };
   /** Sửa khách ở trang lọc theo stage → không đổi stage (tạo mới vẫn chọn được). */
@@ -617,6 +624,7 @@ export function CustomerDialog({
   const groups = useServiceGroups();
   const t = useTranslations("customers");
   const locale = useLocale();
+  const canEdit = useCan()("customers.edit");
   const [form] = Form.useForm<Values>();
   const stage = Form.useWatch("stage", form);
   const [pending, start] = useTransition();
@@ -804,6 +812,13 @@ export function CustomerDialog({
           </Form.Item>
         )}
       </Form>
+      {/* Ghi chú Telesales: soạn + timeline ngay trong drawer (ngoài Form → lưu ghi chú độc lập với nút Lưu), chỉ thêm không xoá. */}
+      {withNotes && editing && (
+        <Section title={t("colNotes")} className="mt-6">
+          <NotesPanel notes={editing.notes ?? []} staff={staff} autoFocus={false}
+            onAdd={canEdit ? (input) => addCustomerNote(editing.id, input) : undefined} />
+        </Section>
+      )}
     </FormDrawer>
   );
 }

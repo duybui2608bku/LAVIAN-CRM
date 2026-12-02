@@ -1,20 +1,21 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Button, Form, Image, Select, type TableProps } from "antd";
+import { useQuery } from "@tanstack/react-query";
+import { Button, Form, Image, Select, Skeleton, type TableProps } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { CalendarDays, CalendarPlus, CircleAlert, CircleCheck, Clock, MessageCircleMore, PanelRightOpen } from "lucide-react";
 
-import { patchAppointment } from "@/app/(app)/appointments/actions";
+import { addAppointmentNote, deleteAppointmentNote, getAppointmentLogs, patchAppointment } from "@/app/(app)/appointments/actions";
+import { AppointmentLogTimeline } from "@/components/customers/appointment-history-drawer";
 import { AppointmentDate } from "@/components/appointments/appointment-date";
 import {
-  AppointmentNotesDrawer,
   BookingStatusTag,
   CreateAppointmentDrawer,
   type AppointmentStaff,
 } from "@/components/appointments/appointments-manager";
-import { DASH, StatusTag } from "@/components/common/cells";
+import { DASH, DateTimeCell, StatusTag } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { DataTable } from "@/components/common/data-table";
 import { MessagesModal, type MessagesCustomer } from "@/components/appointments/messages-modal";
@@ -22,8 +23,10 @@ import { useCustomer360 } from "@/components/customers/customer-360/customer-360
 import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
 import { FormDrawer } from "@/components/common/form-drawer";
 import { NamePhone } from "@/components/common/name-phone";
-import { NoteCell } from "@/components/common/notes";
-import { useCan } from "@/components/common/permissions";
+import { NotesPanel } from "@/components/common/notes";
+import { useCan, useCurrentUserId } from "@/components/common/permissions";
+import { Section } from "@/components/common/section";
+import { SourceIcon } from "@/components/common/source-icon";
 import { StatCard } from "@/components/common/stat-card";
 import { staffName, staffOptions } from "@/components/common/user-avatar";
 import { SourceCell } from "@/components/customers/customers-manager";
@@ -44,6 +47,7 @@ import { useServiceGroups } from "@/components/common/service-groups";
 
 /** Khách kèm cột cần cho bảng Booking (cọc + nguồn). */
 export type BookingCustomer = AppointmentCustomer & {
+  created_at: string; // ngày tạo khách — cột cuối bảng
   deposit_amount: number | null;
   payment_confirm_url: string | null; // ảnh xác nhận thanh toán cọc
   instagram_username: string | null;
@@ -84,7 +88,6 @@ export function BookingsManager({
   const [staffId, setStaffId] = useState("");
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
-  const [notesId, setNotesId] = useState<string | null>(null);
   const [editId, setEditId] = useState<string | null>(null); // drawer sửa lịch
   const [today] = useState(() => dayjs().format("YYYY-MM-DD"));
   const tomorrow = dayjs(today).add(1, "day").format("YYYY-MM-DD");
@@ -280,19 +283,17 @@ export function BookingsManager({
       // Chỉ xem — đổi trong drawer; Đã đến do Sales xác nhận ở trang Lịch hẹn.
       render: (_, a) => statusTag(statusOf(a)),
     },
+    // Ghi chú: không còn cột riêng — xem/thêm trong drawer sửa lịch.
     {
-      title: t("colNote"),
-      key: "note",
-      width: 280,
-      render: (_, a) => (
-        <NoteCell notes={a.notes} label={t("colNote")} emptyText={canEdit ? `+ ${ta("addNote")}` : "—"} onOpen={() => setNotesId(a.id)} />
-      ),
+      title: tc("colCreated"),
+      key: "customerCreated",
+      width: 120,
+      render: (_, a) => <DateTimeCell value={customerMap.get(a.customer_id)!.created_at} />,
     },
   ];
 
   const activeFilters = [search, status, staffId].filter(Boolean).length;
   const editing = editId ? rows.find((a) => a.id === editId) ?? null : null;
-  const notesFor = notesId ? rows.find((a) => a.id === notesId) ?? null : null;
 
   return (
     <Page>
@@ -366,23 +367,15 @@ export function BookingsManager({
         <BookingDrawer
           key={editing.id}
           appointment={editing}
-          customerName={customerMap.get(editing.customer_id)?.full_name ?? ""}
+          customer={customerMap.get(editing.customer_id)}
+          service={serviceText(editing)}
+          services={services}
           staff={staff}
           statusOptions={statusOptions}
           arrivedTag={statusTag("show_up")}
           onClose={() => setEditId(null)}
         />
       )}
-
-      {/* Ghi chú lịch hẹn (timeline): bấm ô Ghi chú để xem / thêm. */}
-      <AppointmentNotesDrawer
-        appointment={notesFor}
-        field="notes"
-        customerName={notesFor ? customers.find((c) => c.id === notesFor.customer_id)?.full_name ?? "" : ""}
-        staff={staff}
-        canEdit={canEdit}
-        onClose={() => setNotesId(null)}
-      />
 
       <CreateAppointmentDrawer
         open={creating}
@@ -400,10 +393,15 @@ export function BookingsManager({
 
 type BookingValues = { scheduled_at: string; staff_id: string; booking_confirm: ConfirmStatus };
 
-/** Drawer sửa lịch ở Quản lý đặt lịch (bảng chỉ xem): giờ hẹn · xác nhận lịch · Telesales. Gửi lên chỉ trường đã đổi. */
-function BookingDrawer({ appointment: a, customerName, staff, statusOptions, arrivedTag, onClose }: {
+/**
+ * Drawer sửa lịch ở Quản lý đặt lịch (bảng chỉ xem): giờ hẹn · xác nhận lịch · Telesales. Gửi lên chỉ trường đã đổi.
+ * Đầu drawer (chỉ xem, như drawer lịch hẹn): tên khách → icon nguồn · SĐT · dịch vụ. Cuối drawer: ghi chú lịch hẹn.
+ */
+function BookingDrawer({ appointment: a, customer, service, services, staff, statusOptions, arrivedTag, onClose }: {
   appointment: Appointment;
-  customerName: string;
+  customer: BookingCustomer | undefined;
+  service: string;
+  services: Service[];
   staff: AppointmentStaff[];
   statusOptions: { value: string; label: string }[];
   arrivedTag: React.ReactNode;
@@ -413,7 +411,18 @@ function BookingDrawer({ appointment: a, customerName, staff, statusOptions, arr
   const ta = useTranslations("appointments");
   const [form] = Form.useForm<BookingValues>();
   const [pending, start] = useTransition();
+  const tl = useTranslations("customers.apptHistory");
+  const me = useCurrentUserId();
+  const logs = useQuery({
+    queryKey: ["appointment-logs", a.id],
+    queryFn: async () => {
+      const res = await getAppointmentLogs(a.id);
+      if (res.error) throw new Error(res.error);
+      return res.logs ?? [];
+    },
+  });
   const arrived = isArrived(a.visit_status);
+  const contact = customer?.phone || customer?.instagram_username;
 
   const submit = (v: BookingValues) => {
     const patch: AppointmentPatch = {};
@@ -430,8 +439,16 @@ function BookingDrawer({ appointment: a, customerName, staff, statusOptions, arr
   };
 
   return (
-    <FormDrawer open onClose={onClose} pending={pending} title={customerName} submitText={ta("saveUpdate")}
-      onSubmit={() => form.submit()}>
+    <FormDrawer open onClose={onClose} pending={pending} submitText={ta("saveUpdate")} onSubmit={() => form.submit()}
+      title={<div className="min-w-0">
+        <div className="truncate">{customer?.full_name}</div>
+        {/* Dưới tên: icon nguồn + SĐT (khách IG chưa có SĐT → username IG) · dịch vụ. */}
+        {customer?.source || contact || service
+          ? <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm font-normal text-muted-foreground tabular-nums">
+            {customer?.source ? <SourceIcon source={customer.source} className="size-4" /> : null}
+            <span className="truncate" title={service || undefined}>{[contact, service].filter(Boolean).join(" · ")}</span>
+          </div> : null}
+      </div>}>
       <Form form={form} layout="vertical" requiredMark={false} disabled={pending} onFinish={submit}
         initialValues={{ scheduled_at: a.scheduled_at, staff_id: a.staff_id ?? "", booking_confirm: confirmStatus(a) }}>
         <Form.Item name="scheduled_at" label={t("colSchedule")} trigger="onSave"
@@ -450,6 +467,19 @@ function BookingDrawer({ appointment: a, customerName, staff, statusOptions, arr
           <ClearableSelect options={staffOptions(staff, a.staff_id)} placeholder={ta("choose")} ariaLabel={t("colTele")} />
         </Form.Item>
       </Form>
+      {/* Ghi chú lịch hẹn: soạn + timeline ngay trong drawer (ngoài Form → lưu độc lập với nút Lưu). Xoá: chỉ note của mình. */}
+      <Section title={t("colNote")} className="mt-6">
+        <NotesPanel notes={a.notes} staff={staff} autoFocus={false}
+          onAdd={(input) => addAppointmentNote(a.id, "notes", input)}
+          canDelete={(n) => !!n.id && n.by_id === me}
+          onDelete={(n) => n.id ? deleteAppointmentNote(a.id, "notes", n.id) : Promise.resolve({})} />
+      </Section>
+      {/* Lịch sử thay đổi lịch này (đổi giờ, xác nhận, Telesales…) — log DB do trigger ghi. Chưa tải xong → skeleton. */}
+      <Section title={tl("history")} className="mt-6">
+        {logs.isPending ? <Skeleton active paragraph={{ rows: 2 }} />
+          : logs.error ? <p className="text-sm text-destructive">{logs.error.message}</p>
+          : <AppointmentLogTimeline logs={logs.data} staff={staff} services={services} />}
+      </Section>
     </FormDrawer>
   );
 }

@@ -30,16 +30,28 @@ export function noteAuthor(n: NoteEntry, staff: StaffRef[]) {
   return { name: s?.user_name || n.by || "", avatar: s?.avatar_url };
 }
 
-/** "Thời gian · Người ghi" (chữ phụ) → [nhãn] nội dung. `clamp` = cắt 2 dòng (xem nhanh). */
-export function NoteItem({ note, staff, clamp }: { note: NoteEntry; staff: StaffRef[]; clamp?: boolean }) {
+/** Dòng phụ dưới nội dung note, chữ rất nhỏ: [avatar] Người ghi · ngày giờ (· +N note cũ hơn). */
+function NoteMeta({ note, staff, avatar, more }: { note: NoteEntry; staff: StaffRef[]; avatar?: boolean; more?: number }) {
   const author = noteAuthor(note, staff);
+  return <div className="mt-1 flex min-w-0 items-center gap-1 text-[10px] leading-none text-muted-foreground tabular-nums">
+    {avatar && <UserAvatar src={author.avatar} size={14} />}
+    <span className="truncate">
+      {author.name && <><span className="font-medium">{author.name}</span> · </>}
+      {dayjs(note.at).format("DD/MM/YYYY HH:mm")}{more ? ` · +${more}` : ""}
+    </span>
+  </div>;
+}
+
+/**
+ * [nhãn] nội dung ở trên → dòng phụ người ghi · ngày giờ ở dưới. `clamp` = cắt 2 dòng (xem nhanh).
+ * `avatar`: hiện avatar người ghi ở dòng phụ — bỏ khi đã nằm trong timeline (chấm timeline là avatar).
+ */
+export function NoteItem({ note, staff, clamp, avatar }: { note: NoteEntry; staff: StaffRef[]; clamp?: boolean; avatar?: boolean }) {
   return <div className="min-w-0">
-    <div className="text-xs text-muted-foreground tabular-nums">
-      {dayjs(note.at).format("DD/MM/YYYY · HH:mm")}{author.name && <> · <span className="font-medium text-foreground">{author.name}</span></>}
-    </div>
-    <p className={`mt-1 break-words whitespace-pre-wrap ${clamp ? "line-clamp-2" : ""}`}>
+    <p className={`break-words whitespace-pre-wrap ${clamp ? "line-clamp-2" : ""}`}>
       {note.title && <Tag bordered={false} className="me-1.5">{note.title}</Tag>}{note.text}
     </p>
+    <NoteMeta note={note} staff={staff} avatar={avatar} />
   </div>;
 }
 
@@ -140,10 +152,10 @@ export function NotesDrawer({ open, title, onClose, ...panel }: Omit<NotesPanelP
   </AppDrawer>;
 }
 
-/** Ô bảng: ghi chú gần nhất (thời gian · +N, tiêu đề, nội dung 2 dòng); `contentOnly` = chỉ nội dung. Bấm mở drawer. */
-export function NoteCell({ notes, contentOnly, emptyText, label, onOpen }: {
+/** Ô bảng: ghi chú gần nhất (tiêu đề, nội dung 2 dòng) → dòng phụ avatar · người ghi · ngày giờ · +N. Bấm mở drawer. */
+export function NoteCell({ notes, staff, emptyText, label, onOpen }: {
   notes: NoteEntry[];
-  contentOnly?: boolean;
+  staff: StaffRef[];
   emptyText: string;
   label: string;
   onOpen: () => void;
@@ -151,13 +163,11 @@ export function NoteCell({ notes, contentOnly, emptyText, label, onOpen }: {
   const last = notes.at(-1);
   return <button type="button" aria-label={label}
     className="block w-full cursor-pointer rounded text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
-    title={contentOnly ? notes.map((n) => n.text).join("\n\n") : undefined} onClick={onOpen}>
+    onClick={onOpen}>
     {last ? <div className="leading-tight">
-      {!contentOnly && <div className="text-xs text-muted-foreground tabular-nums">
-        {dayjs(last.at).format("DD/MM/YYYY HH:mm")}{notes.length > 1 && ` · +${notes.length - 1}`}
-      </div>}
-      {!contentOnly && last.title && <div className="mt-0.5 truncate font-medium">{last.title}</div>}
-      <div className={`line-clamp-2 whitespace-pre-wrap ${contentOnly ? "" : "mt-0.5"}`}>{last.text}</div>
+      {last.title && <div className="truncate font-medium">{last.title}</div>}
+      <div className={`line-clamp-2 whitespace-pre-wrap ${last.title ? "mt-0.5" : ""}`}>{last.text}</div>
+      <NoteMeta note={last} staff={staff} avatar more={notes.length - 1} />
     </div> : <span className="text-muted-foreground">{emptyText}</span>}
   </button>;
 }

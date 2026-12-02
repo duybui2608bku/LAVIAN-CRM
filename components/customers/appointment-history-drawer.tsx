@@ -16,6 +16,7 @@ import {
   BOOKING_STATUSES, VISIT_STATUSES,
   type Appointment, type AppointmentLog, type AppointmentLogField, type BookingStatus, type VisitStatus,
 } from "@/types/appointment";
+import type { Service } from "@/types/service";
 
 // checked_in: log cũ (trước khi có Status 5 bước) — log mới ghi visit_status.
 const FIELDS: AppointmentLogField[] = ["scheduled_at", "booking_confirm", "visit_status", "checked_in", "service_categories", "service_ids",
@@ -23,46 +24,30 @@ const FIELDS: AppointmentLogField[] = ["scheduled_at", "booking_confirm", "visit
 const ACTION_COLOR = { create: "green", update: "blue", delete: "red" } as const;
 const fmt = (v: string, f = "DD-MM-YYYY HH:mm") => dayjs(v).format(f);
 
-/** Drawer cột Lịch hẹn ở /customers: mọi lịch hẹn của khách + lịch sử thay đổi (ai, lúc nào, cũ → mới). */
-export function AppointmentHistoryDrawer({
-  customer,
-  staff,
-  onClose,
-}: {
-  customer: { id: string; full_name: string } | null;
+type ServiceName = Pick<Service, "id" | "name">;
+
+/** Tên dịch vụ theo id; DV đã xoá (bảng dịch vụ cũ) → bỏ qua, không hiện uuid. */
+const namesOf = (services: ServiceName[], ids: unknown) =>
+  Array.isArray(ids) && ids.length
+    ? ids.map((id) => services.find((x) => x.id === id)?.name).filter(Boolean).join(", ") || "—"
+    : "—";
+
+/**
+ * Timeline log thay đổi lịch hẹn (`clinic_appointment_logs`, mới nhất trước): ai, lúc nào, trường nào cũ → mới.
+ * Dùng chung: drawer Lịch hẹn của khách (/customers) + drawer sửa lịch ở Quản lý đặt lịch.
+ * Log có `appointment` → tiêu đề kèm giờ hẹn của lịch đó (khi xem log nhiều lịch cùng lúc).
+ */
+export function AppointmentLogTimeline({ logs, staff, services }: {
+  logs: AppointmentLog[];
   staff: StaffRef[];
-  onClose: () => void;
+  services: ServiceName[];
 }) {
   const groups = useServiceGroups();
   const t = useTranslations("customers.apptHistory");
   const tStatus = useTranslations("appointments.bookingStatus");
   const tVisit = useTranslations("appointments.visitStatus");
-  const [data, setData] = useState<(CustomerAppointmentsData & { error?: string; for: string; now: number }) | null>(null);
-  const [loading, startLoading] = useTransition();
-  const requestId = useRef(0);
-  const customerId = customer?.id;
 
-  // Mở drawer cho khách nào → tải lại dữ liệu khách đó; bỏ kết quả của request cũ.
-  useEffect(() => {
-    if (!customerId) return;
-    const current = ++requestId.current;
-    startLoading(async () => {
-      const res = await getCustomerAppointments(customerId);
-      if (current === requestId.current) setData({ ...res, for: customerId, now: Date.now() });
-    });
-  }, [customerId]);
-
-  const now = data?.now ?? 0; // mốc "bây giờ" lấy lúc tải xong
   const staffOf = (id: unknown) => staffName(staff, typeof id === "string" ? id : null);
-  const servicesOf = (ids: unknown) => {
-    if (!Array.isArray(ids) || ids.length === 0) return "—";
-    // DV đã xoá (bảng dịch vụ cũ) → bỏ qua, không hiện uuid.
-    return ids.map((id) => data?.services.find((x) => x.id === id)?.name).filter(Boolean).join(", ") || "—";
-  };
-  const categoriesOf = (cats: unknown) =>
-    Array.isArray(cats) && cats.length
-      ? cats.map((c) => groups.name(String(c))).join(", ")
-      : "—";
   const valueOf = (field: AppointmentLogField, v: unknown): React.ReactNode => {
     if (v === null || v === undefined || v === "") return "—";
     switch (field) {
@@ -75,9 +60,9 @@ export function AppointmentHistoryDrawer({
       case "checked_in":
         return v ? t("yes") : t("no");
       case "service_categories":
-        return categoriesOf(v);
+        return Array.isArray(v) && v.length ? v.map((c) => groups.name(String(c))).join(", ") : "—";
       case "service_ids":
-        return servicesOf(v);
+        return namesOf(services, v);
       case "staff_id":
       case "sales_id":
       case "technician_id":
@@ -109,6 +94,63 @@ export function AppointmentHistoryDrawer({
         </li>
       ));
 
+  if (!logs.length) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("noHistory")} />;
+  return (
+    <Timeline
+      items={logs.map((log) => ({
+        key: log.id,
+        color: ACTION_COLOR[log.action],
+        content: (
+          <div className="space-y-1 text-sm">
+            <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+              <span className="tabular-nums">{fmt(log.created_at, "DD-MM-YYYY HH:mm:ss")}</span>
+              <span aria-hidden>·</span>
+              {log.actor_id ? staffOf(log.actor_id) : t("systemActor")}
+            </div>
+            <p className="font-medium">
+              {t(`action.${log.action}`)}
+              {log.appointment && (
+                <span className="tabular-nums"> {fmt(log.appointment.scheduled_at, "DD-MM HH:mm")}</span>
+              )}
+            </p>
+            <ul className="space-y-0.5">{changeLines(log)}</ul>
+          </div>
+        ),
+      }))}
+    />
+  );
+}
+
+/** Drawer cột Lịch hẹn ở /customers: mọi lịch hẹn của khách + lịch sử thay đổi (ai, lúc nào, cũ → mới). */
+export function AppointmentHistoryDrawer({
+  customer,
+  staff,
+  onClose,
+}: {
+  customer: { id: string; full_name: string } | null;
+  staff: StaffRef[];
+  onClose: () => void;
+}) {
+  const groups = useServiceGroups();
+  const t = useTranslations("customers.apptHistory");
+  const [data, setData] = useState<(CustomerAppointmentsData & { error?: string; for: string; now: number }) | null>(null);
+  const [loading, startLoading] = useTransition();
+  const requestId = useRef(0);
+  const customerId = customer?.id;
+
+  // Mở drawer cho khách nào → tải lại dữ liệu khách đó; bỏ kết quả của request cũ.
+  useEffect(() => {
+    if (!customerId) return;
+    const current = ++requestId.current;
+    startLoading(async () => {
+      const res = await getCustomerAppointments(customerId);
+      if (current === requestId.current) setData({ ...res, for: customerId, now: Date.now() });
+    });
+  }, [customerId]);
+
+  const now = data?.now ?? 0; // mốc "bây giờ" lấy lúc tải xong
+  const categoriesOf = (cats: readonly string[]) => (cats.length ? cats.map(groups.name).join(", ") : "—");
+
   const apptCard = (a: Appointment) => {
     return (
       <li key={a.id} className="space-y-1.5 rounded-lg border border-border p-3">
@@ -124,15 +166,15 @@ export function AppointmentHistoryDrawer({
         </p>
         <p className="text-sm">
           <span className="text-muted-foreground">{t("field.service_ids")}: </span>
-          {servicesOf(a.service_ids)}
+          {namesOf(data?.services ?? [], a.service_ids)}
         </p>
         <div className="flex items-center gap-1.5 text-sm">
           <span className="text-muted-foreground">{t("field.staff_id")}:</span>
-          {staffOf(a.staff_id)}
+          {staffName(staff, a.staff_id)}
         </div>
         {/* Ghi chú lịch hẹn (timeline) — mới nhất trước. */}
         {a.notes?.length ? <div className="space-y-2 pt-1">
-          {[...a.notes].reverse().map((n) => <NoteItem key={n.id} note={n} staff={staff} clamp />)}
+          {[...a.notes].reverse().map((n) => <NoteItem key={n.id} note={n} staff={staff} clamp avatar />)}
         </div> : null}
       </li>
     );
@@ -164,32 +206,7 @@ export function AppointmentHistoryDrawer({
           </Section>
 
           <Section title={t("history")}>
-            {data.logs.length ? (
-              <Timeline
-                items={data.logs.map((log) => ({
-                  key: log.id,
-                  color: ACTION_COLOR[log.action],
-                  content: (
-                    <div className="space-y-1 text-sm">
-                      <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-                        <span className="tabular-nums">{fmt(log.created_at, "DD-MM-YYYY HH:mm:ss")}</span>
-                        <span aria-hidden>·</span>
-                        {log.actor_id ? staffOf(log.actor_id) : t("systemActor")}
-                      </div>
-                      <p className="font-medium">
-                        {t(`action.${log.action}`)}
-                        {log.appointment && (
-                          <span className="tabular-nums"> {fmt(log.appointment.scheduled_at, "DD-MM HH:mm")}</span>
-                        )}
-                      </p>
-                      <ul className="space-y-0.5">{changeLines(log)}</ul>
-                    </div>
-                  ),
-                }))}
-              />
-            ) : (
-              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("noHistory")} />
-            )}
+            <AppointmentLogTimeline logs={data.logs} staff={staff} services={data.services} />
           </Section>
         </div>
       )}
