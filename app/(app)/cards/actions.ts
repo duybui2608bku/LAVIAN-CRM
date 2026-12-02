@@ -74,16 +74,17 @@ export async function createCard(input: z.input<typeof cardCreateSchema>) {
     const cardId = (card as { id: string }).id;
     // Lộ trình lập lúc bán (ngày bắt đầu + ngày sửa tay) → tour dự kiến ngay.
     if (values.plan) await syncRoadmap(db, cardId, values.plan);
-    // Meta: mua thẻ = tổng giá bán DV (chạy nền).
-    after(() => sendCustomerMetaEvent(db, "Purchase", cardId, values.customer_id, sum(values.items)));
+    // Meta: mua thẻ = tổng giá bán DV (chạy nền) — bỏ qua khi thẻ test.
+    if (values.send_meta) after(() => sendCustomerMetaEvent(db, "Purchase", cardId, values.customer_id, sum(values.items)));
     revalidatePath("/customers");
   });
 }
 
 /** Bán thêm dịch vụ vào thẻ. */
-export async function addCardItems(cardId: string, input: z.input<typeof cardItemsAddSchema>) {
+export async function addCardItems(cardId: string, input: z.input<typeof cardItemsAddSchema>, sendMeta = true) {
   return run(async (t, db) => {
     z.uuid().parse(cardId);
+    z.boolean().parse(sendMeta);
     const items = cardItemsAddSchema.parse(input);
     const profile = await requirePermission("cards.edit");
     const card = await openCard(db, cardId);
@@ -97,7 +98,7 @@ export async function addCardItems(cardId: string, input: z.input<typeof cardIte
     if (error) throw error;
     await syncRoadmap(db, cardId); // bán thêm mày / laser → lộ trình dự kiến tính lại
     // Meta: bán thêm = 1 Purchase nữa (giá DV thêm), mã theo DV đầu tiên vừa thêm.
-    after(() => sendCustomerMetaEvent(db, "Purchase", added[0].id, card.customer_id, sum(items)));
+    if (sendMeta) after(() => sendCustomerMetaEvent(db, "Purchase", added[0].id, card.customer_id, sum(items)));
   });
 }
 

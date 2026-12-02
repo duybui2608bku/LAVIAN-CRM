@@ -345,7 +345,7 @@ function AddServiceDrawer({ open, card, tours, services, beside, onClose }: Pick
   return <CardItemsDrawer open={open} title={t("addServiceTitle", { code: card.code })} submitText={t("addService")}
     services={services} existing={card.items.filter((i) => !i.refunded_at)} currentValue={cardMoney(card).value} beside={beside}
     planned={tours.filter((x) => x.planned)}
-    onClose={onClose} onSubmit={(items) => runAction(addCardItems(card.id, items), t("saved"), t("saveError"))} />;
+    onClose={onClose} onSubmit={(items, _note, _plan, sendMeta) => runAction(addCardItems(card.id, items, sendMeta), t("saved"), t("saveError"))} />;
 }
 
 /**

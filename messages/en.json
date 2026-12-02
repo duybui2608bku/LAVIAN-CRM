@@ -1020,6 +1020,8 @@
     "addServiceTitle": "Add services to {code}",
     "needItems": "Pick at least 1 service",
     "emptyItems": "Pick services from the price list.",
+    "sendMeta": "Send Purchase event to Meta",
+    "sendMetaHint": "Untick for test cards so no purchase is reported.",
     "removeLine": "Remove service",
     "price": "Sale price (IDR)",
     "sessions": "Sessions",

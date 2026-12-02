@@ -279,6 +279,7 @@ export const cardCreateSchema = z.object({
   items,
   note,
   plan: cardPlanSchema.optional(),
+  send_meta: z.boolean().default(true), // false = thẻ test, không gửi Purchase lên Meta
 }).strict();
 
 export const cardItemsAddSchema = items;

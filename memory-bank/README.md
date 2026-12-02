@@ -58,6 +58,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-02 — Checkbox gửi Purchase lên Meta khi bán thẻ + xoá thẻ/tour test
+- **Thay đổi:** (1) `CardItemsDrawer` (bán thẻ + bán thêm DV) có checkbox "Gửi sự kiện mua (Purchase) lên Meta", mặc định tích; bỏ tích (thẻ test) → `createCard` (`send_meta` trong `cardCreateSchema`, mặc định true) / `addCardItems(cardId, items, sendMeta)` không gọi `sendCustomerMetaEvent`. (2) Theo sếp: xoá vĩnh viễn trên Lavian 5 thẻ test ALIS0009, ALIS0010, BIBIR0011, ALIS0012, ALIS0014 + 14 tour + khoản thu + `card_audit` của chúng; 5 khách trả stage `purchase` → `show_up`. DB giờ 0 thẻ, 0 tour. Không đổi cấu trúc DB.
+- **File ảnh hưởng:** `components/cards/{card-items-drawer,card-drawer}.tsx`, `components/appointments/appointments-manager.tsx`, `app/(app)/cards/actions.ts`, `lib/cards.ts`, `messages/{en,vi}.json`
+- **Còn dở / ghi chú:** Sự kiện Purchase của 5 thẻ test đã gửi lên Meta trước đó — không thu hồi được. Chưa xem trên trình duyệt. Chưa commit.
+
 ### 2026-12-02 — Customer care: 1 mục menu + bỏ tag to ở bảng
 - **Thay đổi:** Menu "Chăm sóc khách hàng" thành 1 mục lá trỏ `/care/cards` (bỏ mục con "Thẻ liệu trình", xoá key i18n `nav.careCards`; quyền vẫn `care.view` theo key). Bảng `/care/cards`: bỏ tag dưới ngày (Chờ N ngày / Còn N ngày / Quá hạn / Hôm nay) và tag Dự kiến/Đã lên lịch ở cột Tour tiếp theo → dòng chữ nhỏ `text-xs` có màu (info / muted / warning / destructive / success), cách dòng trên `mt-1`, đồng bộ dòng phụ cột Việc.
 - **File ảnh hưởng:** `components/layout/app-shell.tsx`, `components/care/care-cards-table.tsx`, `messages/{en,vi}.json`
