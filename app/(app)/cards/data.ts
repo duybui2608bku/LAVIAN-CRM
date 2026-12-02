@@ -25,6 +25,8 @@ export function cardMe(profile: CurrentProfile): CardMe {
   const can = (p: Permission) => profile.permissions.includes(p);
   return {
     id: profile.id, isAdmin, canEdit: can("cards.edit"), canCancel: isAdmin && can("cards.delete"),
+    canUpsell: can("cards.edit") || can("tour.upsell"),
+    finance: can("cards.view") || can("cards.edit") || can("cards.delete"),
     tour: {
       id: profile.id, isAdmin, isTechnician: !isAdmin && profile.department === "technician",
       canEdit: can("tour.edit"), canDelete: can("tour.delete"), canPlan: can("tour.edit") || can("cards.edit"),

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
-import { requirePermission } from "@/lib/auth";
+import { requireAnyPermission, requirePermission } from "@/lib/auth";
 import {
   areaTaken, cardCreateSchema, cardItemSessionsSchema, cardItemsAddSchema, cardPaymentSchema, cardRefundSchema, cardTourSchema, isTourable, tourKindDetail,
   type CardAudit,
@@ -13,6 +13,7 @@ import { normalizeError } from "@/lib/errors";
 import { sendCustomerMetaEvent } from "@/lib/meta-customer";
 import { initialNotes } from "@/lib/notes";
 import { syncRoadmap } from "@/lib/roadmap-sync";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 type Result = { error?: string };
@@ -80,13 +81,16 @@ export async function createCard(input: z.input<typeof cardCreateSchema>) {
   });
 }
 
-/** Bán thêm dịch vụ vào thẻ. */
+/**
+ * Bán thêm dịch vụ vào thẻ — Sales (cards.edit) hoặc Master (tour.upsell, từ trang Tour). RLS: Master chỉ insert được
+ * DV upsale đứng tên mình, không đụng khoản thu / hoàn / huỷ.
+ */
 export async function addCardItems(cardId: string, input: z.input<typeof cardItemsAddSchema>, sendMeta = true) {
   return run(async (t, db) => {
     z.uuid().parse(cardId);
     z.boolean().parse(sendMeta);
     const items = cardItemsAddSchema.parse(input);
-    const profile = await requirePermission("cards.edit");
+    const profile = await requireAnyPermission("cards.edit", "tour.upsell");
     const card = await openCard(db, cardId);
     if (!card) return t("error.cancelled");
     const { data: have, error: haveErr } = await db.from("treatment_card_items").select("service_id")
@@ -96,7 +100,9 @@ export async function addCardItems(cardId: string, input: z.input<typeof cardIte
     const { data: added, error } = await db.from("treatment_card_items")
       .insert(items.map((i) => ({ ...i, card_id: cardId, created_by: profile.id, is_upsale: true }))).select("id");
     if (error) throw error;
-    await syncRoadmap(db, cardId); // bán thêm mày / laser → lộ trình dự kiến tính lại
+    // Bán thêm mày / laser → lộ trình dự kiến tính lại. Master không sửa được tour dự kiến chưa có Master (tours_staff_guard)
+    // → DV đã insert dưới RLS của Master xong, tính lại lộ trình của đúng thẻ này bằng client server.
+    await syncRoadmap(profile.permissions.includes("cards.edit") ? db : createAdminClient(), cardId);
     // Meta: bán thêm = 1 Purchase nữa (giá DV thêm), mã theo DV đầu tiên vừa thêm.
     if (sendMeta) after(() => sendCustomerMetaEvent(db, "Purchase", added[0].id, card.customer_id, sum(items)));
   });

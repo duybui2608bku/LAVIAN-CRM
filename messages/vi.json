@@ -143,6 +143,7 @@
     }
   },
   "tour": {
+    "openCard": "Mở thẻ liệu trình {code}",
     "title": "Tour",
     "month": "Tháng",
     "technician": "Master",
@@ -298,6 +299,7 @@
     "perm_view": "Xem",
     "perm_edit": "Thêm / Sửa",
     "perm_delete": "Xoá",
+    "perm_upsell": "Bán thêm DV",
     "memberCount": "{n} nhân viên",
     "selectAll": "Chọn tất cả",
     "clearAll": "Bỏ chọn hết",
@@ -308,6 +310,7 @@
     "perm_view_desc": "Mở menu và xem dữ liệu",
     "perm_edit_desc": "Tạo mới và chỉnh sửa",
     "perm_delete_desc": "Xoá bản ghi",
+    "perm_upsell_desc": "Mở thẻ liệu trình của tour, thêm DV vào thẻ (không thu tiền / hoàn / huỷ)",
     "departmentOk": "Đã cập nhật bộ phận",
     "avatarOk": "Đã cập nhật ảnh đại diện",
     "changeAvatar": "Bấm để đổi ảnh đại diện",

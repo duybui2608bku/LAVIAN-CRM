@@ -31,8 +31,12 @@ import type { CardItem, TreatmentCard } from "@/types/card";
 import type { Service } from "@/types/service";
 import type { Tour } from "@/types/tour";
 
-/** canEdit = cards.edit; canCancel = cards.delete + admin; tour = quyền mở drawer tour (menu Tour). */
-export type CardMe = { id: string; isAdmin: boolean; canEdit: boolean; canCancel: boolean; tour: TourMe };
+/**
+ * canEdit = cards.edit; canCancel = cards.delete + admin; tour = quyền mở drawer tour (menu Tour).
+ * canUpsell = thêm DV vào thẻ (cards.edit hoặc tour.upsell của Master); finance = có quyền cards.* → thấy tiền thu,
+ * thanh toán, lịch sử, hoàn / huỷ / in. Master chỉ có tour.upsell: xem DV + lộ trình, bán thêm DV.
+ */
+export type CardMe = { id: string; isAdmin: boolean; canEdit: boolean; canCancel: boolean; canUpsell: boolean; finance: boolean; tour: TourMe };
 
 const CARD_DRAWER_WIDTH = 600;
 
@@ -94,10 +98,11 @@ export function CardDrawer({ card, tours, services, staff, me, onOpenCustomer, o
   const t = useTranslations("cards");
   const [adding, setAdding] = useState(false);
   const canEdit = me.canEdit && isActive(card);
+  const canAdd = me.canUpsell && isActive(card);
 
   // push={false}: drawer tour mở cạnh (beside) — không đẩy drawer thẻ sang trái.
   return <><FormDrawer open onClose={onClose} width={CARD_DRAWER_WIDTH} push={false}
-    footerExtra={<CardActions card={card} tours={tours} me={me} onCancelled={onClose} />}
+    footerExtra={me.finance ? <CardActions card={card} tours={tours} me={me} onCancelled={onClose} /> : null}
     title={<div className="min-w-0">
       <div className="flex items-center gap-2 text-lg font-semibold">{card.code} <CardStatusTag card={card} tours={tours} /></div>
       <div className="mt-0.5 text-sm font-normal text-muted-foreground">
@@ -105,12 +110,12 @@ export function CardDrawer({ card, tours, services, staff, me, onOpenCustomer, o
           className="hover:text-primary hover:underline">{card.customer?.full_name}</button> : card.customer?.full_name}
       </div>
     </div>}>
-    <CardPrint card={card} services={services} consultant={consultantOf(card, staff)} used={usageOf(tours)} />
+    {me.finance ? <CardPrint card={card} services={services} consultant={consultantOf(card, staff)} used={usageOf(tours)} /> : null}
     {card.note ? <p className="mb-4 whitespace-pre-line text-sm text-muted-foreground">{card.note}</p> : null}
 
     <Section title={t("services")} className="mb-4"
-        extra={canEdit ? <Button size="small" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("addService")}</Button> : null}>
-      <CardServices card={card} tours={tours} services={services} editable={canEdit} />
+        extra={canAdd ? <Button size="small" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("addService")}</Button> : null}>
+      <CardServices card={card} tours={tours} services={services} staff={staff} editable={canEdit} money={me.finance} />
     </Section>
     <CardBody card={card} tours={tours} services={services} staff={staff} me={me} beside={CARD_DRAWER_WIDTH} />
   </FormDrawer>
@@ -129,6 +134,7 @@ export function CardPanel({ card, tours, services, staff, me, beside }: CardProp
   const t = useTranslations("cards");
   const [adding, setAdding] = useState(false);
   const canEdit = me.canEdit && isActive(card);
+  const canAdd = me.canUpsell && isActive(card);
 
   return <div className="flex flex-col gap-3">
     <div className="flex items-center justify-between gap-2">
@@ -136,16 +142,16 @@ export function CardPanel({ card, tours, services, staff, me, beside }: CardProp
         <span className="font-semibold">{card.code}</span>
         <CardStatusTag card={card} tours={tours} />
       </span>
-      {canEdit ? <Button size="small" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("addService")}</Button> : null}
+      {canAdd ? <Button size="small" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("addService")}</Button> : null}
     </div>
     {/* Dòng dịch vụ sửa được tại chỗ (số buổi, xoá DV, kết quả laser) như drawer thẻ. */}
-    <CardServices card={card} tours={tours} services={services} editable={canEdit} />
-    <CardPrint card={card} services={services} consultant={consultantOf(card, staff)} used={usageOf(tours)} />
+    <CardServices card={card} tours={tours} services={services} staff={staff} editable={canEdit} money={me.finance} />
+    {me.finance ? <CardPrint card={card} services={services} consultant={consultantOf(card, staff)} used={usageOf(tours)} /> : null}
     {card.note ? <p className="whitespace-pre-line text-sm text-muted-foreground">{card.note}</p> : null}
     <CardBody card={card} tours={tours} services={services} staff={staff} me={me} beside={beside} className="mt-1" hidePaymentsTitle />
-    <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4 max-sm:[&>*]:flex-1">
+    {me.finance ? <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4 max-sm:[&>*]:flex-1">
       <CardActions card={card} tours={tours} me={me} />
-    </div>
+    </div> : null}
     <AddServiceDrawer open={adding} card={card} tours={tours} services={services} beside={beside} onClose={() => setAdding(false)} />
   </div>;
 }
@@ -176,9 +182,12 @@ function CardActions({ card, tours, me, onCancelled }: Pick<CardProps, "card" | 
   </>;
 }
 
-/** Bảng dịch vụ: tên, nhóm · giá, "Đã dùng x/y" (sửa tại chỗ khi `editable`), dòng đã hoàn, xoá DV, kết quả laser + dòng tổng tiền thẻ. */
-function CardServices({ card, tours, services, editable, className }: Pick<CardProps, "card" | "tours" | "services"> & {
-  editable: boolean; className?: string;
+/**
+ * Bảng dịch vụ: tên, nhóm · giá, "Đã dùng x/y" (sửa tại chỗ khi `editable`), Upsale · người bán, dòng đã hoàn, xoá DV, kết quả laser
+ * + dòng tổng tiền thẻ (`money` — người không có quyền thẻ, vd Master, không thấy Đã thu / Công nợ).
+ */
+function CardServices({ card, tours, services, staff, editable, money, className }: Pick<CardProps, "card" | "tours" | "services" | "staff"> & {
+  editable: boolean; money: boolean; className?: string;
 }) {
   const t = useTranslations("cards");
   const groups = useServiceGroups();
@@ -213,6 +222,8 @@ function CardServices({ card, tours, services, editable, className }: Pick<CardP
               <span className="inline-flex items-center gap-0.5 font-medium text-success" title={t("upsaleHint")}>
                 <TrendingUp className="size-3.5" aria-hidden />{t("upsale")}
               </span>
+              {/* Người bán thêm (Sales / Master). */}
+              {item.created_by ? <span>{staffName(staff, item.created_by)}</span> : null}
             </> : null}
           </div>
           {editable && laserPending(item) ? <LaserResult item={item} used={n} /> : null}
@@ -229,7 +240,7 @@ function CardServices({ card, tours, services, editable, className }: Pick<CardP
       </li>;
     })}
     </ul>
-    <MoneyStats card={card} />
+    {money ? <MoneyStats card={card} /> : null}
   </div>;
 }
 
@@ -256,7 +267,7 @@ function CardBody({ card, tours, services, staff, me, beside, className, hidePay
 
   const block = "border-t border-border pt-4";
   return <div className={`flex flex-col gap-4 ${className ?? ""}`}>
-    <Section title={hidePaymentsTitle ? undefined : t("payments")} className={block}>
+    {me.finance ? <Section title={hidePaymentsTitle ? undefined : t("payments")} className={block}>
       {canEdit && cardMoney(card).due > 0 ? <PaymentForm card={card} /> : null}
       {card.deposit_used || card.payments.length || card.refunded_at || refundPending(card) ? <ul className="flex flex-col divide-y divide-border text-sm">
         {card.deposit_used ? <li className="flex justify-between gap-3 py-2.5">
@@ -308,7 +319,7 @@ function CardBody({ card, tours, services, staff, me, beside, className, hidePay
           <span className="shrink-0 tabular-nums text-warning">− {formatRupiah(card.refund_request_amount ?? 0)}</span>
         </li> : null}
       </ul> : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("noPayments")} />}
-    </Section>
+    </Section> : null}
 
     <Section title={t("journey")} className={block} extra={<div className="flex items-center gap-2">
       {canEdit && card.items.some((i) => !i.refunded_at && isTourable(i))
@@ -337,8 +348,9 @@ function CardBody({ card, tours, services, staff, me, beside, className, hidePay
         })}
       </ol> : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("noTours")} />}
     </Section>
-    <AuditHistory queryKey={["card-history", card.id]} load={() => getCardHistory(card.id)} refresh={[card, tours]}
-      services={services} staff={staff} kindLabel={(k) => kindText(tt, k)} className={block} />
+    {/* Nhật ký thẻ có thao tác tiền (thu / hoàn) — cần quyền thẻ (getCardHistory: cards.view). */}
+    {me.finance ? <AuditHistory queryKey={["card-history", card.id]} load={() => getCardHistory(card.id)} refresh={[card, tours]}
+      services={services} staff={staff} kindLabel={(k) => kindText(tt, k)} className={block} /> : null}
 
     {creatingTour ? <CreateCardTourModal card={card} services={services} tours={tours} isAdmin={me.isAdmin}
       onClose={() => setCreatingTour(false)} /> : null}
