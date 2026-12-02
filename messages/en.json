@@ -249,7 +249,8 @@
     "documents": "Documents",
     "reminders": "Reminders",
     "potential": "Customers Management",
-    "journey": "Treatment follow-ups"
+    "care": "Customer care",
+    "careCards": "Treatment cards"
   },
   "errors": {
     "notFoundTitle": "Page not found",
@@ -1157,33 +1158,66 @@
     "rejectRefundTitle": "Reject this card refund request?",
     "refundRejected": "Refund request rejected"
   },
-  "journey": {
-    "title": "Treatment follow-ups",
-    "dueDate": "Due",
+  "care": {
+    "title": "Treatment card customer care",
+    "type": "Task type",
+    "types": {
+      "all": "All tasks",
+      "aftercare": "Needs follow-up",
+      "journey": "Treatment due"
+    },
+    "range": "Timing",
+    "ranges": {
+      "todo": "To do",
+      "soon": "Next 7 days",
+      "booked": "Booked",
+      "done": "Followed up (7 days)",
+      "all": "All"
+    },
+    "when": "Date",
+    "waitDays": "Waiting {n} days",
+    "doneToday": "Done today",
     "overdueDays": "{n} days overdue",
     "dueToday": "Today",
     "daysLeft": "{n} days left",
     "customer": "Customer",
     "openProfile": "Open customer profile",
     "task": "Task",
-    "taskCheck": "Check {kind}",
-    "lastTour": "Last tour",
+    "taskAftercare": "Post-tour follow-up",
+    "taskCheck": "{kind} check",
+    "lastTour": "last tour {tour}",
+    "moreTours": "+{n} earlier tours not followed up",
+    "booked": "Booked {date}",
+    "nextTour": "Next tour",
+    "planned": "Planned",
+    "scheduled": "Scheduled",
+    "noNextTour": "None",
     "telesales": "Telesales",
     "allTelesales": "All Telesales",
     "unassigned": "Unassigned",
-    "dueRange": "Due range",
-    "range": {
-      "todo": "To call",
-      "soon": "Next 7 days",
-      "booked": "Booked",
-      "all": "All"
-    },
-    "booked": "Booked {date}",
-    "dueEmpty": "No customers to call.",
     "contact": "Contact",
     "chat": "Open SMAX chat",
-    "whatsapp": "WhatsApp",
-    "call": "Call"
+    "whatsapp": "Message on WhatsApp",
+    "call": "Call",
+    "empty": "Nothing to do.",
+    "doneEmpty": "No follow-ups in the last 7 days.",
+    "checkin": "Followed up",
+    "checkinTitle": "Mark as followed up",
+    "note": "Note",
+    "notePlaceholder": "How is the customer doing? (optional)",
+    "noteHint": "The note is saved to the customer profile with the CSKH label. Ctrl + Enter to save.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "checkedIn": "Follow-up recorded for {name}",
+    "undo": "Undo",
+    "undone": "Undone",
+    "checkedAt": "Time",
+    "checkedBy": "Followed up by",
+    "error": {
+      "invalid": "Invalid data.",
+      "customerNotFound": "Customer not found.",
+      "undoDenied": "Only the person who recorded it or an admin can undo (or it was already undone)."
+    }
   },
   "notify": {
     "reminderToday": "You have {n} reminders today",
@@ -1212,6 +1246,7 @@
     "document_comment": "{by} commented on {title}",
     "document_reply": "{by} replied to your comment on {title}",
     "card_refund_requested": "{by} requested a refund for card {code} ({customer}): {amount} — needs approval",
-    "card_refund_rejected": "Refund request for card {code} ({customer}) {amount} was rejected"
+    "card_refund_rejected": "Refund request for card {code} ({customer}) {amount} was rejected",
+    "careWaiting": "{n} customers need a post-tour follow-up"
   }
 }

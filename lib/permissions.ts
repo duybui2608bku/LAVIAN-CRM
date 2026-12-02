@@ -10,6 +10,7 @@ export const PERMISSION_MODULES = {
   reports: ["view"],
   telesales: ["view"],
   marketing: ["view", "edit"],
+  care: ["view", "edit"], // Chăm sóc khách hàng (/care/**) — edit = ghi / hoàn tác lượt hỏi thăm
 } as const;
 
 export type PermissionModule = keyof typeof PERMISSION_MODULES;

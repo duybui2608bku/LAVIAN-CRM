@@ -1,6 +1,5 @@
 import dayjs from "dayjs";
 
-import { journeyDue } from "./cards.ts";
 import { formatIdr } from "./currency.ts";
 
 /** Dòng bảng `notifications` (chữ dựng ở client theo kind + data — migration 20261128100000). */
@@ -43,7 +42,8 @@ export function notificationParts(n: Pick<AppNotification, "kind" | "data">): Pa
   switch (n.kind) {
     case "reminder_digest": return digest(d, "reminderToday", "reminderOverdue");
     case "follow_up_digest": return digest(d, "followUpToday", "followUpOverdue");
-    case "journey_digest": return digest(d, "journeyToday", "journeyOverdue");
+    case "journey_digest": // CSKH thẻ: liệu trình hôm nay / quá hạn + khách cần hỏi thăm
+      return [...digest(d, "journeyToday", "journeyOverdue"), ...(count(d.care) ? [["careWaiting", { n: count(d.care) }] as Part] : [])];
     case "reminder_assigned": return [["reminderAssigned", { by: str(d.by), customer, time: time(d.remind_at) }]];
     case "follow_up_due": return [["followUpDue", { customer, time: time(d.follow_up_at) }]];
     case "appointment_created":
@@ -87,26 +87,3 @@ export function mergeNotification(list: AppNotification[], n: AppNotification, l
 
 /** Ngày hôm nay (YYYY-MM-DD) theo UTC+7 — cùng mốc với cron / trang Đến hạn. */
 export const todayUtc7 = (now = Date.now()) => new Date(now + 7 * 3_600_000).toISOString().slice(0, 10);
-
-type JourneySource = {
-  cards: (Parameters<typeof journeyDue>[0][number] & { customer_id: string })[];
-  tours: Parameters<typeof journeyDue>[1];
-  customers: { id: string; staff_id: string | null; next_at: string | null }[];
-};
-
-/**
- * Đếm việc Đến hạn liệu trình của 1 Telesales (giống tab "Cần gọi" ở /customers/journey: khách của mình,
- * chưa có lịch hẹn sắp tới): `today` = đến hạn hôm nay, `overdue` = đã quá hạn.
- */
-export function journeyDigestCounts(src: JourneySource, me: string, today: string) {
-  const customers = new Map(src.customers.map((c) => [c.id, c]));
-  let dueToday = 0;
-  let overdue = 0;
-  for (const d of journeyDue(src.cards, src.tours)) {
-    const c = customers.get(d.card.customer_id);
-    if (!c || c.staff_id !== me || c.next_at || d.due > today) continue;
-    if (d.due === today) dueToday++;
-    else overdue++;
-  }
-  return { today: dueToday, overdue };
-}

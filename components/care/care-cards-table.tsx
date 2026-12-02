@@ -1,0 +1,234 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { App, Button, Input, Popover, Select, type TableProps } from "antd";
+import { Check, MessageCircle, Phone, Undo2 } from "lucide-react";
+import { useTranslations } from "next-intl";
+import dayjs from "dayjs";
+import { checkinCare, undoCareCheckin } from "@/app/(app)/care/cards/actions";
+import { StatusTag } from "@/components/common/cells";
+import { ClearableSelect } from "@/components/common/clearable-select";
+import { DataTable } from "@/components/common/data-table";
+import { ClearFilters } from "@/components/common/filter-controls";
+import { NamePhone } from "@/components/common/name-phone";
+import { staffLabel, staffOptions, type StaffRef } from "@/components/common/user-avatar";
+import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
+import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
+import { kindText } from "@/components/tour/tour-drawer";
+import type { CareCheckin, CareCustomer, CareTaskKind } from "@/lib/care";
+import { toast } from "@/lib/toast";
+import type { ServiceDetail } from "@/lib/tours";
+
+/** Tour hiển thị (không có tiền): Loại + DV + Master + dự kiến / đã lên lịch. */
+type TourInfo = {
+  tour_date: string; service_detail: ServiceDetail | null; service_session: number | null; technician_id: string | null;
+  planned: boolean; service: string;
+};
+/** 1 việc CSKH (tính ở server — lib/care.ts careTasks). */
+export type CareRow = {
+  key: string;
+  task: CareTaskKind;
+  n: number; // hỏi thăm: số tour chưa hỏi; dặm / kiểm tra: lần
+  date: string; // hỏi thăm: ngày tour đã làm gần nhất; liệu trình: hạn
+  customer: CareCustomer;
+  service: string;
+  last: TourInfo;
+  next: TourInfo | null;
+};
+type Me = { id: string; admin: boolean; telesales: boolean; canEdit: boolean };
+
+const TYPES = ["all", "aftercare", "journey"] as const;
+const RANGES = ["todo", "soon", "booked", "done", "all"] as const;
+const SOON_DAYS = 7;
+const UNASSIGNED = "none";
+const UNDO_SECONDS = 8;
+
+/** Số ngày từ `from` tới `to` (YYYY-MM-DD). */
+const days = (from: string, to: string) => dayjs(to).diff(dayjs(from), "day");
+const ddmm = (d: string) => dayjs(d).format("DD/MM/YYYY");
+/** SĐT Indonesia 08… → wa.me/628… */
+const waLink = (phone: string) => `https://wa.me/${phone.replace(/\D/g, "").replace(/^0/, "62")}`;
+
+/**
+ * Chăm sóc khách hàng → Thẻ liệu trình (openspec customer-care-cards).
+ * - Cần hỏi thăm: khách vừa làm tour (có Master) chưa được hỏi thăm → "Đã hỏi thăm" (+ ghi chú CSKH) → hết; có Hoàn tác.
+ * - Đến hạn liệu trình: kiểm tra Laser / Dặm — đặt lịch hẹn → "Đã hẹn"; tạo tour kế tiếp → tự hết.
+ * Mọi dòng có "Tour tiếp theo" (dự kiến / đã lên lịch). Telesales mặc định thấy khách của mình.
+ */
+export function CareCardsTable({ rows, checkins, today, staff, me }: {
+  rows: CareRow[];
+  checkins: CareCheckin[];
+  today: string;
+  staff: StaffRef[];
+  me: Me;
+}) {
+  const t = useTranslations("care");
+  const tt = useTranslations("tour");
+  const [type, setType] = useState<(typeof TYPES)[number]>("all");
+  const [range, setRange] = useState<(typeof RANGES)[number]>("todo");
+  const [owner, setOwner] = useState(me.telesales ? me.id : ""); // "" = tất cả
+  const [page, setPage] = useState(1);
+  const staffById = new Map(staff.map((s) => [s.id, s]));
+  // Khách chưa gán Telesales / Telesales đã nghỉ → "Chưa phân" để leader chia lại.
+  const ownerOf = (c: Pick<CareCustomer, "staff_id">) => {
+    const s = c.staff_id ? staffById.get(c.staff_id) : undefined;
+    return s && s.status !== "banned" ? s.id : UNASSIGNED;
+  };
+  const mine = (c: Pick<CareCustomer, "staff_id">) => !owner || ownerOf(c) === owner;
+
+  // Nhóm thời hạn của 1 việc: hỏi thăm luôn "Cần làm"; liệu trình theo hạn + lịch hẹn.
+  const bucket = (r: CareRow): "todo" | "soon" | "booked" | "later" => {
+    if (r.task === "aftercare") return "todo";
+    if (r.customer.next_at) return "booked";
+    const d = days(today, r.date);
+    return d <= 0 ? "todo" : d <= SOON_DAYS ? "soon" : "later";
+  };
+  const typed = rows.filter((r) => mine(r.customer)
+    && (type === "all" || (type === "aftercare") === (r.task === "aftercare")));
+  const doneRows = checkins.filter((c) => mine(c.customer));
+  const count = (v: (typeof RANGES)[number]) =>
+    v === "done" ? doneRows.length : v === "all" ? typed.length : typed.filter((r) => bucket(r) === v).length;
+  const filtered = range === "all" ? typed : typed.filter((r) => bucket(r) === range);
+  const done = range === "done";
+  const c360 = useCustomer360({ ids: done ? doneRows.map((c) => c.customer_id) : filtered.map((r) => r.customer.id), staff });
+
+  const customerCell = (c: Pick<CareCustomer, "id" | "full_name" | "phone">) => <NamePhone phone={c.phone} name={
+    <button type="button" title={t("openProfile")} aria-label={t("openProfile")} className="font-medium hover:text-primary hover:underline"
+      onClick={() => c360.open(c.id)}>{c.full_name}</button>} />;
+  const ownerCell = (c: Pick<CareCustomer, "staff_id">) => {
+    const id = ownerOf(c);
+    return id === UNASSIGNED ? <span className="text-muted-foreground">{t("unassigned")}</span> : staffLabel(staffById.get(id)!);
+  };
+  const contactCell = (c: Pick<CareCustomer, "phone" | "thread_link">) => <div className="flex gap-1">
+    <Button size="small" type="text" href={`tel:${c.phone}`} aria-label={t("call")} title={t("call")} icon={<Phone className="size-4" />} />
+    {/* Ưu tiên chat SMAX (tin vào lịch sử hội thoại); khách không có hội thoại SMAX → WhatsApp. */}
+    <Button size="small" type="text" target="_blank" rel="noopener noreferrer" href={c.thread_link || waLink(c.phone)}
+      aria-label={c.thread_link ? t("chat") : t("whatsapp")} title={c.thread_link ? t("chat") : t("whatsapp")}
+      icon={<MessageCircle className="size-4" />} />
+  </div>;
+  const tourLine = (x: TourInfo) => [ddmm(x.tour_date), kindText(tt, x) || null, x.service].filter(Boolean).join(" · ");
+  const masterName = (id: string | null) => (id ? staffById.get(id)?.user_name : null);
+
+  const taskColumns: TableProps<CareRow>["columns"] = [
+    { title: t("when"), width: 150, fixed: "left", render: (_, r) => {
+      if (r.task === "aftercare") {
+        const d = days(r.date, today);
+        return <div className="leading-tight tabular-nums">{ddmm(r.date)}
+          <div><StatusTag color="blue" label={d ? t("waitDays", { n: d }) : t("doneToday")} /></div></div>;
+      }
+      const d = days(today, r.date);
+      return <div className="leading-tight tabular-nums">{ddmm(r.date)}
+        <div>{d < 0 ? <StatusTag color="red" label={t("overdueDays", { n: -d })} />
+          : d === 0 ? <StatusTag color="orange" label={t("dueToday")} />
+          : <StatusTag color={d <= SOON_DAYS ? "gold" : "default"} label={t("daysLeft", { n: d })} />}</div>
+      </div>;
+    } },
+    { title: t("customer"), width: 200, render: (_, r) => customerCell(r.customer) },
+    { title: t("task"), width: 260, render: (_, r) => <div className="leading-tight">
+      <div className="font-medium">
+        {r.task === "aftercare" ? t("taskAftercare")
+          : r.task === "laser_check" ? t("taskCheck", { kind: tt(`detail_${r.last.service_detail ?? "laser"}`) })
+          : `${tt("detail_retouch")} ${r.n}`}
+      </div>
+      <div className="mt-0.5 text-xs text-muted-foreground">
+        {r.task === "aftercare"
+          ? [tourLine(r.last), masterName(r.last.technician_id)].filter(Boolean).join(" · ")
+          : `${r.service} · ${t("lastTour", { tour: tourLine(r.last) })}`}
+      </div>
+      {r.task === "aftercare" && r.n > 1 ? <div className="mt-0.5 text-xs text-muted-foreground">{t("moreTours", { n: r.n - 1 })}</div> : null}
+      {r.task !== "aftercare" && r.customer.next_at ? <div className="mt-0.5 text-xs tabular-nums text-success">
+        {t("booked", { date: dayjs(r.customer.next_at).format("DD/MM HH:mm") })}
+      </div> : null}
+    </div> },
+    { title: t("nextTour"), width: 230, render: (_, r) => r.next ? <div className="leading-tight">
+      <div className="tabular-nums">{tourLine(r.next)}</div>
+      <StatusTag className="mt-0.5" color={r.next.planned ? "default" : "green"} label={t(r.next.planned ? "planned" : "scheduled")} />
+    </div> : <span className="text-muted-foreground">{t("noNextTour")}</span> },
+    { title: t("telesales"), width: 170, render: (_, r) => ownerCell(r.customer) },
+    { title: t("contact"), width: 90, render: (_, r) => contactCell(r.customer) },
+    ...(me.canEdit ? [{ title: "", width: 140, render: (_: unknown, r: CareRow) =>
+      r.task === "aftercare" ? <CheckinButton row={r} /> : null }] : []),
+  ];
+
+  const doneColumns: TableProps<CareCheckin>["columns"] = [
+    { title: t("checkedAt"), width: 150, fixed: "left", render: (_, c) => <span className="tabular-nums">
+      {dayjs(c.created_at).format("DD/MM/YYYY HH:mm")}</span> },
+    { title: t("customer"), width: 200, render: (_, c) => customerCell(c.customer) },
+    { title: t("checkedBy"), width: 170, render: (_, c) => staffLabel(staffById.get(c.created_by)) },
+    { title: t("note"), width: 280, render: (_, c) => c.note
+      ? <span className="line-clamp-3 whitespace-pre-line">{c.note}</span> : <span className="text-muted-foreground">—</span> },
+    { title: t("telesales"), width: 170, render: (_, c) => ownerCell(c.customer) },
+    { title: t("contact"), width: 90, render: (_, c) => contactCell(c.customer) },
+    ...(me.canEdit ? [{ title: "", width: 120, render: (_: unknown, c: CareCheckin) =>
+      c.created_by === me.id || me.admin ? <UndoButton id={c.id} /> : null }] : []),
+  ];
+
+  return <Page>
+    <PageHeader title={t("title")} />
+    <PageToolbar>
+      {done ? null : <Select value={type} aria-label={t("type")} className="min-w-44" onChange={(v) => { setType(v); setPage(1); }}
+        options={TYPES.map((v) => ({ value: v, label: t(`types.${v}`) }))} />}
+      <Select value={range} aria-label={t("range")} className="min-w-44" onChange={(v) => { setRange(v); setPage(1); }}
+        options={RANGES.map((v) => ({ value: v, label: `${t(`ranges.${v}`)} (${count(v)})` }))} />
+      <ClearableSelect value={owner} ariaLabel={t("telesales")} className="min-w-48" placeholder={t("allTelesales")}
+        onChange={(v) => { setOwner(v); setPage(1); }}
+        options={[...staffOptions(staff, owner), { value: UNASSIGNED, label: t("unassigned") }]} />
+      <ClearFilters show={!!owner || type !== "all"} onClick={() => { setOwner(""); setType("all"); setPage(1); }} />
+    </PageToolbar>
+    {done
+      ? <DataTable key="done" columns={doneColumns} dataSource={doneRows} rowKey="id" scroll={{ x: 1180 }} empty={t("doneEmpty")}
+        page={page} onPageChange={setPage} />
+      : <DataTable key="tasks" columns={taskColumns} dataSource={filtered} rowKey="key" scroll={{ x: 1240 }} empty={t("empty")}
+        page={page} onPageChange={setPage} />}
+    {c360.modal}
+  </Page>;
+}
+
+/**
+ * "Đã hỏi thăm": Popover ghi chú tuỳ chọn → lưu ngay (không hỏi "chắc chưa?"), thông báo có nút Hoàn tác trong vài giây;
+ * hoàn tác muộn hơn ở bộ lọc "Đã hỏi thăm".
+ */
+function CheckinButton({ row }: { row: CareRow }) {
+  const t = useTranslations("care");
+  const { message } = App.useApp();
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState("");
+  const [pending, start] = useTransition();
+  const save = () => start(async () => {
+    const result = await checkinCare({ customerId: row.customer.id, coveredUntil: row.date, note });
+    if (result.error !== undefined) { toast.error(result.error); return; }
+    setOpen(false);
+    setNote("");
+    const key = `care-undo:${result.id}`;
+    void message.open({ key, type: "success", duration: UNDO_SECONDS, content: <span className="inline-flex items-center gap-2">
+      {t("checkedIn", { name: row.customer.full_name })}
+      <Button size="small" type="link" className="px-1!" onClick={async () => {
+        message.destroy(key);
+        const undo = await undoCareCheckin(result.id);
+        if (undo.error !== undefined) toast.error(undo.error); else toast.success(t("undone"));
+      }}>{t("undo")}</Button>
+    </span> });
+  });
+  return <Popover trigger="click" placement="leftTop" open={open} onOpenChange={setOpen} title={t("checkinTitle")}
+    content={<div className="flex w-72 flex-col gap-3">
+      <Input.TextArea value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("notePlaceholder")} aria-label={t("note")}
+        autoSize={{ minRows: 3, maxRows: 6 }} maxLength={2000} autoFocus
+        onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) save(); }} />
+      <p className="text-xs text-muted-foreground">{t("noteHint")}</p>
+      <div className="flex justify-end gap-2">
+        <Button onClick={() => setOpen(false)} disabled={pending}>{t("cancel")}</Button>
+        <Button type="primary" loading={pending} onClick={save} icon={<Check className="size-4" />}>{t("save")}</Button>
+      </div>
+    </div>}>
+    <Button icon={<Check className="size-4" />}>{t("checkin")}</Button>
+  </Popover>;
+}
+
+function UndoButton({ id }: { id: string }) {
+  const t = useTranslations("care");
+  const [pending, start] = useTransition();
+  return <Button loading={pending} icon={<Undo2 className="size-4" />} onClick={() => start(async () => {
+    const result = await undoCareCheckin(id);
+    if (result.error !== undefined) toast.error(result.error); else toast.success(t("undone"));
+  })}>{t("undo")}</Button>;
+}
