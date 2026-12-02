@@ -58,6 +58,31 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-02 — Quản lý đặt lịch: cột Ngày tạo khách (cuối bảng)
+- **Thay đổi:** Trang `/customers/bookings` lấy thêm `customers.created_at`; `BookingCustomer.created_at`; cột cuối **Ngày tạo** (`DateTimeCell`, ngày + giờ như bảng Khách hàng).
+- **File ảnh hưởng:** `app/(app)/customers/bookings/page.tsx`, `components/appointments/bookings-manager.tsx`.
+- **Còn dở / ghi chú:** tsc (trừ lỗi cũ `.next/types`) + eslint sạch. Chưa xem trên trình duyệt. Chưa commit.
+
+### 2026-12-02 — Quản lý đặt lịch: lịch sử thay đổi lịch trong drawer
+- **Thay đổi:** Log đổi lịch đã có sẵn (`clinic_appointment_logs`, trigger ghi giờ hẹn, xác nhận, visit_status, nhóm DV/DV, Telesales/Sales/Master). Thêm server action `getAppointmentLogs(appointmentId)` (quyền `appointments.view`, 100 log mới nhất). Tách `AppointmentLogTimeline` từ drawer Lịch hẹn của khách để dùng chung; `BookingDrawer` có khối **Lịch sử thay đổi** cuối drawer (React Query, key `["appointment-logs", id]`). Không cần migration.
+- **File ảnh hưởng:** `app/(app)/appointments/actions.ts`, `components/customers/appointment-history-drawer.tsx`, `components/appointments/bookings-manager.tsx`.
+- **Còn dở / ghi chú:** tsc (trừ lỗi cũ `.next/types`) + eslint sạch. Chưa xem trên trình duyệt. Chưa commit. Ghi chú (notes) không nằm trong log — đã có timeline riêng.
+
+### 2026-12-02 — Quản lý đặt lịch: thông tin khách ở đầu drawer, Ghi chú vào drawer
+- **Thay đổi:** `BookingDrawer` — tiêu đề tên khách, dòng dưới chỉ xem: icon nguồn · SĐT (IG chưa có SĐT → username) · dịch vụ (như drawer lịch hẹn). Cuối drawer khối Ghi chú lịch hẹn (`NotesPanel` field `notes`: soạn + timeline, xoá note của mình). Bỏ cột Ghi chú + `AppointmentNotesDrawer` ở bảng Booking.
+- **File ảnh hưởng:** `components/appointments/bookings-manager.tsx`.
+- **Còn dở / ghi chú:** tsc (trừ lỗi cũ `.next/types`) + eslint sạch. Chưa xem trên trình duyệt. Chưa commit.
+
+### 2026-12-02 — Note: nội dung trên, ngày nhỏ ở dưới + avatar người ghi (mọi nơi)
+- **Thay đổi:** Thêm `NoteMeta` (dòng phụ 10px: [avatar 14px] người ghi · `DD/MM/YYYY HH:mm` · +N) đặt **dưới** nội dung. `NoteCell` (ô Ghi chú ở bảng Khách hàng, Booking, Ghi chú Sales ở Lịch hẹn) có avatar + tên người ghi, prop mới bắt buộc `staff`; bỏ prop `contentOnly` không còn dùng. `NoteItem` (timeline drawer ghi chú, drawer lịch hẹn/tour, popup 360°, lịch sử lịch hẹn) cũng đảo nội dung lên trên; prop `avatar` chỉ bật ở drawer lịch sử lịch hẹn (timeline đã lấy avatar làm chấm).
+- **File ảnh hưởng:** `components/common/notes.tsx`, `components/appointments/{appointments,bookings}-manager.tsx`, `components/customers/{customers-manager,appointment-history-drawer}.tsx`.
+- **Còn dở / ghi chú:** tsc (trừ lỗi cũ `.next/types`) + eslint sạch. Chưa xem trên trình duyệt. Chưa commit.
+
+### 2026-12-02 — Quản lý khách hàng (`/customers/potential`): Nhóm DV vào dòng SĐT, Ghi chú vào drawer
+- **Thay đổi:** (1) Bỏ cột **Nhóm dịch vụ**; nhóm DV của khách nối sau SĐT dưới tên (`0817… · Alis`), kiểu `NamePhone extra` như Lịch hẹn/Booking. (2) Bỏ cột **Ghi chú** + `CustomerNotesDrawer` riêng; drawer **Sửa khách hàng** có khối Ghi chú (soạn + lịch sử, `NotesPanel`, chỉ thêm không xoá) cuối drawer qua prop mới `CustomerDialog withNotes`. (3) Lần đầu sửa nhầm trang `/customers` (Khách hàng): cũng bỏ cột Nhóm DV, gộp vào dòng SĐT (nhóm của lịch gần nhất, không có thì của khách) — người dùng chốt giữ luôn.
+- **File ảnh hưởng:** `components/customers/potential-manager.tsx`, `components/customers/customers-manager.tsx`.
+- **Còn dở / ghi chú:** tsc (trừ lỗi cũ `.next/types`) + eslint sạch. Chưa xem trên trình duyệt. Chưa commit.
+
 ### 2026-12-02 — Drawer thẻ: bảng DV chia cột + chữ drawer nhỏ hơn
 - **Thay đổi:** (1) `CardServices` (drawer thẻ + `CardPanel`) thành bảng có hàng tiêu đề: **Dịch vụ** (tên, nhóm dòng dưới, kết quả laser / dòng hoàn) · **Đã dùng** (`x/y`, câu đầy đủ ở title; nhấp đúp sửa như cũ; mực → —) · **Upsale** (↗ người bán, 🤝 Sales chia tour; DV bán lúc tạo thẻ để trống) · **Giá** · xoá (hover). Dòng tổng `MoneyStats` nhãn trải 3 cột → số thẳng cột Giá. (2) Mọi drawer (máy có chuột) chữ nhỏ hơn 1 bậc: 11/12/14 + antd fontSize 12; cảm ứng giữ nguyên. i18n `cards.colService/colPrice/usedHeader`.
 - **File ảnh hưởng:** `components/cards/card-drawer.tsx`, `components/common/app-drawer.tsx`, `app/globals.css`, `messages/{vi,en}.json`.

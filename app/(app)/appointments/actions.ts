@@ -21,7 +21,7 @@ import { fetchThreadMessages, type ChatMessage } from "@/lib/smax-messages";
 import { SUMMARY_FIELDS } from "@/lib/chat-summary";
 import type { ChatSummary } from "@/types/customer-360";
 import { appendNotes, newNote, initialNotes, removeNote, withoutNote } from "@/lib/notes";
-import type { AppointmentPatch } from "@/types/appointment";
+import type { AppointmentLog, AppointmentPatch } from "@/types/appointment";
 import type { NoteInput, TimelineNote } from "@/types/note";
 import type { Customer } from "@/types/customer";
 import { TELESALES_DEPARTMENTS } from "@/types/user";
@@ -244,6 +244,25 @@ export async function deleteAppointmentNote(id: string, field: NoteField, noteId
     return {};
   } catch (error) {
     return failure(error);
+  }
+}
+
+/** Log thay đổi của 1 lịch hẹn (`clinic_appointment_logs`, trigger ghi), mới nhất trước — drawer Quản lý đặt lịch. */
+export async function getAppointmentLogs(appointmentId: string): Promise<{ logs?: AppointmentLog[]; error?: string }> {
+  try {
+    await requirePermission("appointments.view");
+    z.uuid().parse(appointmentId);
+    const db = await createClient();
+    const { data, error } = await db
+      .from("clinic_appointment_logs")
+      .select("id, appointment_id, action, changes, actor_id, created_at")
+      .eq("appointment_id", appointmentId)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) throw error;
+    return { logs: (data ?? []).map((l) => ({ ...l, appointment: null })) as AppointmentLog[] };
+  } catch (error) {
+    return { error: normalizeError(error).message };
   }
 }
 
