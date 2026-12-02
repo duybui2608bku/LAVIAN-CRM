@@ -43,13 +43,15 @@ export function CardItemsDrawer({ open, title, submitText, services, deposit, ex
   planned?: Tour[];
   /** Bán thẻ mới: xem trước lộ trình từ DV đang chọn (ngày bắt đầu + sửa ngày) → gửi kèm `plan` khi tạo thẻ. */
   previewRoadmap?: boolean;
-  onSubmit: (items: CardItemInput[], note: string, plan?: CardPlan) => Promise<boolean>;
+  /** sendMeta = false: thẻ test, không gửi Purchase lên Meta. */
+  onSubmit: (items: CardItemInput[], note: string, plan: CardPlan | undefined, sendMeta: boolean) => Promise<boolean>;
   onClose: () => void;
 }) {
   const t = useTranslations("cards");
   const groups = useServiceGroups();
   const [lines, setLines] = useState<CardItemInput[]>([]);
   const [note, setNote] = useState("");
+  const [sendMeta, setSendMeta] = useState(true);
   const [pending, start] = useTransition();
   const byId = new Map(services.map((s) => [s.id, s]));
   const active = services.filter((s) => s.is_active);
@@ -76,7 +78,7 @@ export function CardItemsDrawer({ open, title, submitText, services, deposit, ex
       .filter((p) => picked.has(p.service_id)),
   } : undefined;
 
-  const close = () => { setLines([]); setNote(""); setPins({}); setPlanStart(dayjs().format("YYYY-MM-DD")); onClose(); };
+  const close = () => { setLines([]); setNote(""); setSendMeta(true); setPins({}); setPlanStart(dayjs().format("YYYY-MM-DD")); onClose(); };
   const toggle = (s: Service, on: boolean) =>
     setLines((ls) => on
       ? [...ls, { service_id: s.id, price: s.price, sessions: 1 }]
@@ -86,7 +88,7 @@ export function CardItemsDrawer({ open, title, submitText, services, deposit, ex
   const submit = () => {
     if (!lines.length) return void toast.error(t("needItems"));
     start(async () => {
-      if (await onSubmit(lines.map((l) => ({ ...l, price: l.price ?? 0, sessions: l.sessions ?? 1 })), note, plan)) close();
+      if (await onSubmit(lines.map((l) => ({ ...l, price: l.price ?? 0, sessions: l.sessions ?? 1 })), note, plan, sendMeta)) close();
     });
   };
 
@@ -183,6 +185,11 @@ export function CardItemsDrawer({ open, title, submitText, services, deposit, ex
 
         <Input.TextArea value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("note")} aria-label={t("note")}
           autoSize={{ minRows: 2, maxRows: 5 }} maxLength={2000} />
+
+        <Checkbox checked={sendMeta} disabled={pending} onChange={(e) => setSendMeta(e.target.checked)}>
+          <span className="text-sm">{t("sendMeta")}</span>
+          <span className="block text-xs text-muted-foreground">{t("sendMetaHint")}</span>
+        </Checkbox>
 
         {planned?.length ? <PlannedTours tours={planned} services={byId} /> : null}
         {steps.length ? <RoadmapList title={t("plannedTours")} hint={t("plannedPreviewHint")} rows={steps.map((step, i) => {

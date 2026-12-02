@@ -1020,6 +1020,8 @@
     "addServiceTitle": "Thêm dịch vụ vào thẻ {code}",
     "needItems": "Chọn ít nhất 1 dịch vụ",
     "emptyItems": "Chọn dịch vụ từ bảng giá.",
+    "sendMeta": "Gửi sự kiện mua (Purchase) lên Meta",
+    "sendMetaHint": "Bỏ tích khi tạo thẻ test để không báo lượt mua.",
     "removeLine": "Bỏ dịch vụ",
     "price": "Giá bán (IDR)",
     "sessions": "Số buổi",
