@@ -227,7 +227,9 @@
     "onlyTechnician": "Only technicians can take tours",
     "confirmMissing": "Technician and session are required before confirming",
     "kind": "Type",
-    "commission": "Commission"
+    "commission": "Commission",
+    "card": "Card",
+    "cardSection": "Treatment card"
   },
   "nav": {
     "usersList": "All users",

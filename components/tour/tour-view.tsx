@@ -4,12 +4,12 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button, DatePicker, Empty, Segmented, Select, type TableProps } from "antd";
 import {
-  CalendarClock, CheckCircle2, CircleDashed, ClipboardList, FileSpreadsheet, HandCoins, Hourglass, PanelRightOpen, PencilLine, Printer, ReceiptText, Trash2,
+  CalendarClock, CheckCircle2, CircleDashed, ClipboardList, FileSpreadsheet, HandCoins, Hourglass, PencilLine, Printer, ReceiptText, Trash2,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { claimTour, confirmTour, deleteTour } from "@/app/(app)/tour/actions";
-import { CardDrawer, toursOfCard, type CardMe } from "@/components/cards/card-drawer";
+import { CardDrawer, CardPanel, toursOfCard, type CardMe } from "@/components/cards/card-drawer";
 import { DASH } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { useConfirm } from "@/components/common/confirm-action";
@@ -55,6 +55,7 @@ export function TourView(props: Props) {
   const [cardId, setCardId] = useState<string | null>(null);
   const find = (id: string | null) => (id ? [...props.pending, ...props.tours].find((t) => t.id === id) : undefined);
   const open = find(openId);
+  const openTourCard = open ? props.cards.find((c) => c.items.some((i) => i.id === open.card_item_id)) : undefined;
   const openCard = props.cards.find((c) => c.id === cardId);
   const cardOf = (tour: Tour) => props.cards.find((c) => c.items.some((i) => i.id === tour.card_item_id));
   const goMonth = (month: string) => router.push(`/tour?month=${month}`);
@@ -62,11 +63,14 @@ export function TourView(props: Props) {
 
   return <Page>
     {props.me.isTechnician ? <TechnicianTours {...shared} /> : <TourTable {...shared} />}
+    {/* Tour gắn thẻ: thẻ (DV + toàn bộ lộ trình tour) nằm luôn trong drawer tour — 1 drawer, không mở drawer thẻ riêng. */}
     {open ? <TourDrawer key={open.id} tour={open} me={props.me} services={props.services} staff={props.staff}
-      customers={props.customers} onClose={() => setOpenId(null)} /> : null}
+      customers={props.customers} onClose={() => setOpenId(null)}
+      card={openTourCard ? <CardPanel card={openTourCard} tours={toursOfCard(openTourCard, props.cardTours)} services={props.services}
+        staff={props.staff} me={props.cardMe} beside={520} journeyOpen /> : null} /> : null}
     <TourPhotosModal tour={find(photosId)} onClose={() => setPhotosId(null)} />
     {openCard ? <CardDrawer key={openCard.id} card={openCard} tours={toursOfCard(openCard, props.cardTours)} services={props.services}
-      staff={props.staff} me={props.cardMe} onClose={() => setCardId(null)} /> : null}
+      staff={props.staff} me={props.cardMe} journeyOpen onClose={() => setCardId(null)} /> : null}
   </Page>;
 }
 
@@ -75,25 +79,12 @@ type ViewProps = Props & {
   cardOf: (tour: Tour) => TreatmentCard | undefined; onOpenCard: (cardId: string) => void;
 };
 
-/**
- * Icon mở drawer thẻ liệu trình của tour (tour gắn thẻ + có quyền) — trên bảng chỉ hiện khi hover dòng (`rowClassName="group"`),
- * máy cảm ứng / danh sách thẻ điện thoại luôn hiện (`always`). Không lan click ra dòng (dòng mở drawer tour).
- */
-function OpenCardButton({ card, onOpenCard, always }: { card?: TreatmentCard; onOpenCard: (id: string) => void; always?: boolean }) {
+/** Mã thẻ liệu trình của tour (cột Thẻ) — bấm mở drawer thẻ: thông tin cơ bản + toàn bộ tour của thẻ. Không lan click ra dòng. */
+function CardCode({ card, onOpenCard }: { card?: TreatmentCard; onOpenCard: (id: string) => void }) {
   const t = useTranslations("tour");
-  if (!card) return null;
-  const label = t("openCard", { code: card.code });
-  return <Button type="text" size="small" aria-label={label} title={label}
-    icon={<PanelRightOpen className="size-4" />} onClick={(e) => { e.stopPropagation(); onOpenCard(card.id); }}
-    className={always ? "shrink-0" : "shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"} />;
-}
-
-/** Ô Khách hàng: tên + SĐT, icon mở thẻ canh phải (cột rộng cố định → icon thẳng hàng). */
-function CustomerCell({ tour, cardOf, onOpenCard }: { tour: Tour } & Pick<ViewProps, "cardOf" | "onOpenCard">) {
-  return <div className="flex items-center justify-between gap-1">
-    <div className="min-w-0 flex-1"><NamePhone name={tour.customer?.full_name ?? "—"} phone={tour.customer?.phone} /></div>
-    <OpenCardButton card={cardOf(tour)} onOpenCard={onOpenCard} />
-  </div>;
+  if (!card) return DASH;
+  return <Button type="link" size="small" className="h-auto! px-0! font-medium" title={t("openCard", { code: card.code })}
+    onClick={(e) => { e.stopPropagation(); onOpenCard(card.id); }}>{card.code}</Button>;
 }
 
 function MonthPicker({ month, goMonth }: { month: string; goMonth: (m: string) => void }) {
@@ -148,7 +139,8 @@ function TechnicianTours({ me, month, tours, pending, services, onOpen, onPhotos
 
   const baseColumns: TableProps<Tour>["columns"] = [
     { title: t("date"), width: 110, render: (_, r) => dayjs(r.tour_date).format("DD/MM/YYYY") },
-    { title: t("customer"), width: 220, render: (_, r) => <CustomerCell tour={r} cardOf={cardOf} onOpenCard={onOpenCard} /> },
+    { title: t("customer"), width: 200, render: (_, r) => <NamePhone name={r.customer?.full_name ?? "—"} phone={r.customer?.phone} /> },
+    { title: t("card"), width: 110, render: (_, r) => <CardCode card={cardOf(r)} onOpenCard={onOpenCard} /> },
     { title: t("service"), width: 180, render: (_, r) => serviceLabel(r.service_id) },
     { title: t("kind"), width: 110, render: (_, r) => kindCell(r) },
   ];
@@ -227,11 +219,9 @@ function TourCardBody({ tour, service, card, onOpenCard }: {
       <div className="min-w-0">
         <p className="truncate font-medium">{tour.customer?.full_name ?? "—"}</p>
         <p className="text-sm text-muted-foreground">{dayjs(tour.tour_date).format("DD/MM/YYYY")} · {service}</p>
+        {card ? <CardCode card={card} onOpenCard={onOpenCard} /> : null}
       </div>
-      <span className="flex shrink-0 items-center gap-1">
-        <OpenCardButton card={card} onOpenCard={onOpenCard} always />
-        <TourStatusTag tour={tour} />
-      </span>
+      <TourStatusTag tour={tour} />
     </div>
   </>;
 }
@@ -278,7 +268,8 @@ function TourTable({ me, month, tours, services, staff, onOpen, onPhotos, goMont
 
   const columns: TableProps<Tour>["columns"] = [
     { title: t("date"), width: 110, render: (_, r) => dayjs(r.tour_date).format("DD/MM/YYYY") },
-    { title: t("customer"), width: 220, render: (_, r) => <CustomerCell tour={r} cardOf={cardOf} onOpenCard={onOpenCard} /> },
+    { title: t("customer"), width: 200, render: (_, r) => <NamePhone name={r.customer?.full_name ?? "—"} phone={r.customer?.phone} /> },
+    { title: t("card"), width: 110, render: (_, r) => <CardCode card={cardOf(r)} onOpenCard={onOpenCard} /> },
     { title: t("service"), width: 140, render: (_, r) => serviceLabel(r.service_id) },
     { title: t("kind"), width: 100, render: (_, r) => r.service_detail ? kindText(t, r) : DASH },
     { title: t("technician"), width: 170, render: (_, r) => staffName(staff, r.technician_id) },

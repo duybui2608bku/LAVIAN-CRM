@@ -90,7 +90,9 @@ type CardProps = {
  * Chi tiết thẻ liệu trình dạng drawer (cột Thẻ trên bảng, trang Thẻ): tiền, dịch vụ, thanh toán, lộ trình tour, lịch sử.
  * Cha giữ id và truyền `card` mới nhất (sau mỗi action server revalidate → props đổi).
  */
-export function CardDrawer({ card, tours, services, staff, me, onOpenCustomer, onClose }: CardProps & {
+export function CardDrawer({ card, tours, services, staff, me, journeyOpen, onOpenCustomer, onClose }: CardProps & {
+  /** Sổ sẵn Lộ trình tour (trang Tour: xem toàn bộ tour của thẻ). */
+  journeyOpen?: boolean;
   /** Bấm tên khách → popup hồ sơ 360° (trang cha giữ popup). */
   onOpenCustomer?: (customerId: string) => void;
   onClose: () => void;
@@ -117,7 +119,7 @@ export function CardDrawer({ card, tours, services, staff, me, onOpenCustomer, o
         extra={canAdd ? <Button size="small" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("addService")}</Button> : null}>
       <CardServices card={card} tours={tours} services={services} staff={staff} editable={canEdit} money={me.finance} />
     </Section>
-    <CardBody card={card} tours={tours} services={services} staff={staff} me={me} beside={CARD_DRAWER_WIDTH} />
+    <CardBody card={card} tours={tours} services={services} staff={staff} me={me} beside={CARD_DRAWER_WIDTH} journeyOpen={journeyOpen} />
   </FormDrawer>
   {/* Ngoài drawer thẻ (không lồng) → mở bên cạnh, drawer thẻ giữ nguyên để xem thẻ đang có DV gì. */}
   <AddServiceDrawer open={adding} card={card} tours={tours} services={services} staff={staff} me={me} beside={CARD_DRAWER_WIDTH} onClose={() => setAdding(false)} />
@@ -130,7 +132,7 @@ export function CardDrawer({ card, tours, services, staff, me, onOpenCustomer, o
  * Phẳng (không khung lồng khung): các mục cách nhau bằng đường kẻ, như các mục khác của drawer.
  * `beside` = rộng drawer chứa panel → drawer Thêm dịch vụ mở cạnh. Drawer chứa nên tắt `push` (drawer con không đẩy nó).
  */
-export function CardPanel({ card, tours, services, staff, me, beside }: CardProps & { beside: number }) {
+export function CardPanel({ card, tours, services, staff, me, beside, journeyOpen }: CardProps & { beside: number; journeyOpen?: boolean }) {
   const t = useTranslations("cards");
   const [adding, setAdding] = useState(false);
   const canEdit = me.canEdit && isActive(card);
@@ -148,7 +150,7 @@ export function CardPanel({ card, tours, services, staff, me, beside }: CardProp
     <CardServices card={card} tours={tours} services={services} staff={staff} editable={canEdit} money={me.finance} />
     {me.finance ? <CardPrint card={card} services={services} consultant={consultantOf(card, staff)} used={usageOf(tours)} /> : null}
     {card.note ? <p className="whitespace-pre-line text-sm text-muted-foreground">{card.note}</p> : null}
-    <CardBody card={card} tours={tours} services={services} staff={staff} me={me} beside={beside} className="mt-1" hidePaymentsTitle />
+    <CardBody card={card} tours={tours} services={services} staff={staff} me={me} beside={beside} className="mt-1" hidePaymentsTitle journeyOpen={journeyOpen} />
     {me.finance ? <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4 max-sm:[&>*]:flex-1">
       <CardActions card={card} tours={tours} me={me} />
     </div> : null}
@@ -249,7 +251,9 @@ function CardServices({ card, tours, services, staff, editable, money, className
 }
 
 /** Thanh toán (form thu tiền — ẩn khi đã thu đủ, Công nợ ≤ 0) + Lộ trình tour (tạo tour, mở drawer tour) + Lịch sử — chung cho drawer thẻ và CardPanel. */
-function CardBody({ card, tours, services, staff, me, beside, className, hidePaymentsTitle }: CardProps & {
+function CardBody({ card, tours, services, staff, me, beside, className, hidePaymentsTitle, journeyOpen = false }: CardProps & {
+  /** Lộ trình tour sổ sẵn (mặc định thu gọn). */
+  journeyOpen?: boolean;
   /** Rộng drawer chứa thẻ → drawer tour mở cạnh, không đè. */
   beside: number;
   className?: string;
@@ -260,8 +264,8 @@ function CardBody({ card, tours, services, staff, me, beside, className, hidePay
   const tt = useTranslations("tour");
   const [creatingTour, setCreatingTour] = useState(false);
   const [tourId, setTourId] = useState<string | null>(null);
-  // Lộ trình tour mặc định thu gọn — bấm "Xem chi tiết" mới sổ ra.
-  const [showJourney, setShowJourney] = useState(false);
+  // Lộ trình tour mặc định thu gọn — bấm "Xem chi tiết" mới sổ ra (trang Tour: sổ sẵn).
+  const [showJourney, setShowJourney] = useState(journeyOpen);
   const active = isActive(card);
   const canEdit = me.canEdit && active;
   const serviceOf = (id: string) => services.find((s) => s.id === id);
