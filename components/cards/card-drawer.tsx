@@ -19,7 +19,7 @@ import { DatePicker } from "@/components/common/date-picker";
 import { FormDrawer } from "@/components/common/form-drawer";
 import { Section } from "@/components/common/section";
 import { useServiceGroups } from "@/components/common/service-groups";
-import { staffName, type StaffRef } from "@/components/common/user-avatar";
+import { staffName, staffOptions, type StaffRef } from "@/components/common/user-avatar";
 import { PhotoField } from "@/components/tour/photo-field";
 import { runAction, kindText, TourDrawer, TourStatusTag, type TourMe } from "@/components/tour/tour-drawer";
 import {
@@ -120,7 +120,7 @@ export function CardDrawer({ card, tours, services, staff, me, onOpenCustomer, o
     <CardBody card={card} tours={tours} services={services} staff={staff} me={me} beside={CARD_DRAWER_WIDTH} />
   </FormDrawer>
   {/* Ngoài drawer thẻ (không lồng) → mở bên cạnh, drawer thẻ giữ nguyên để xem thẻ đang có DV gì. */}
-  <AddServiceDrawer open={adding} card={card} tours={tours} services={services} beside={CARD_DRAWER_WIDTH} onClose={() => setAdding(false)} />
+  <AddServiceDrawer open={adding} card={card} tours={tours} services={services} staff={staff} me={me} beside={CARD_DRAWER_WIDTH} onClose={() => setAdding(false)} />
   </>;
 }
 
@@ -152,7 +152,7 @@ export function CardPanel({ card, tours, services, staff, me, beside }: CardProp
     {me.finance ? <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4 max-sm:[&>*]:flex-1">
       <CardActions card={card} tours={tours} me={me} />
     </div> : null}
-    <AddServiceDrawer open={adding} card={card} tours={tours} services={services} beside={beside} onClose={() => setAdding(false)} />
+    <AddServiceDrawer open={adding} card={card} tours={tours} services={services} staff={staff} me={me} beside={beside} onClose={() => setAdding(false)} />
   </div>;
 }
 
@@ -224,6 +224,10 @@ function CardServices({ card, tours, services, staff, editable, money, className
               </span>
               {/* Người bán thêm (Sales / Master). */}
               {item.created_by ? <span>{staffName(staff, item.created_by)}</span> : null}
+              {/* Sales chia tour (Master bán thêm có Sales hỗ trợ). */}
+              {item.shared_sales_id ? <span className="inline-flex items-center gap-1" title={t("sharedSales")}>
+                <span aria-hidden>·</span>{staffName(staff, item.shared_sales_id)}
+              </span> : null}
             </> : null}
           </div>
           {editable && laserPending(item) ? <LaserResult item={item} used={n} /> : null}
@@ -365,14 +369,17 @@ function CardBody({ card, tours, services, staff, me, beside, className, hidePay
 }
 
 /** Drawer thêm DV vào thẻ, mở cạnh drawer đang chứa thẻ (rộng `beside` px). */
-function AddServiceDrawer({ open, card, tours, services, beside, onClose }: Pick<CardProps, "card" | "tours" | "services"> & {
+function AddServiceDrawer({ open, card, tours, services, staff, me, beside, onClose }: CardProps & {
   open: boolean; beside: number; onClose: () => void;
 }) {
   const t = useTranslations("cards");
+  // Master bán thêm (không có cards.edit) → chọn Sales chia tour.
+  const salesOptions = me.canEdit ? undefined : staffOptions(staff, null, ["sales"]);
   return <CardItemsDrawer open={open} title={t("addServiceTitle", { code: card.code })} submitText={t("addService")}
     services={services} existing={card.items.filter((i) => !i.refunded_at)} currentValue={cardMoney(card).value} beside={beside}
-    planned={tours.filter((x) => x.planned)}
-    onClose={onClose} onSubmit={(items, _note, _plan, sendMeta) => runAction(addCardItems(card.id, items, sendMeta), t("saved"), t("saveError"))} />;
+    planned={tours.filter((x) => x.planned)} salesOptions={salesOptions}
+    onClose={onClose} onSubmit={(items, _note, _plan, sendMeta, _voucher, sharedSales) =>
+      runAction(addCardItems(card.id, items, sendMeta, sharedSales ?? null), t("saved"), t("saveError"))} />;
 }
 
 /**

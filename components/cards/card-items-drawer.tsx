@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button, Checkbox, Empty, Input, InputNumber, Tooltip } from "antd";
+import { Button, Checkbox, Empty, Input, InputNumber, Select, Tooltip } from "antd";
 import { CircleAlert, TicketPercent, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
@@ -27,7 +27,7 @@ export type CardItemInput = { service_id: string; price: number; sessions: numbe
  * và khi bán thêm dịch vụ vào thẻ. Trái: cả bảng giá dạng checkbox theo nhóm (như tờ bảng giá giấy, không cần cuộn);
  * phải: dịch vụ đã chọn — giá bán mặc định = bảng giá, sửa được (giảm giá / voucher), số buổi mặc định 1.
  */
-export function CardItemsDrawer({ open, title, submitText, services, deposit, voucherFor, existing = [], currentValue, beside, planned, previewRoadmap, onSubmit, onClose }: {
+export function CardItemsDrawer({ open, title, submitText, services, deposit, voucherFor, existing = [], currentValue, beside, planned, previewRoadmap, salesOptions, onSubmit, onClose }: {
   open: boolean;
   title: React.ReactNode;
   submitText: string;
@@ -46,8 +46,10 @@ export function CardItemsDrawer({ open, title, submitText, services, deposit, vo
   planned?: Tour[];
   /** Bán thẻ mới: xem trước lộ trình từ DV đang chọn (ngày bắt đầu + sửa ngày) → gửi kèm `plan` khi tạo thẻ. */
   previewRoadmap?: boolean;
-  /** sendMeta = false: thẻ test, không gửi Purchase lên Meta. voucher = mã đã Áp dụng (chỉ khi có `voucherFor`). */
-  onSubmit: (items: CardItemInput[], note: string, plan: CardPlan | undefined, sendMeta: boolean, voucher?: string) => Promise<boolean>;
+  /** Master bán thêm: option Sales → ô "Sales chia tour" (tuỳ chọn). */
+  salesOptions?: { value: string; label: React.ReactNode; title: string }[];
+  /** sendMeta = false: thẻ test, không gửi Purchase lên Meta. voucher = mã đã Áp dụng (chỉ khi có `voucherFor`). sharedSales = Sales chia tour. */
+  onSubmit: (items: CardItemInput[], note: string, plan: CardPlan | undefined, sendMeta: boolean, voucher?: string, sharedSales?: string) => Promise<boolean>;
   onClose: () => void;
 }) {
   const t = useTranslations("cards");
@@ -55,6 +57,7 @@ export function CardItemsDrawer({ open, title, submitText, services, deposit, vo
   const [lines, setLines] = useState<CardItemInput[]>([]);
   const [note, setNote] = useState("");
   const [sendMeta, setSendMeta] = useState(true);
+  const [sharedSales, setSharedSales] = useState<string>();
   // Voucher: ô đang gõ + mã đã kiểm tra hợp lệ (server) kèm số tiền giảm.
   const [voucherText, setVoucherText] = useState("");
   const [voucher, setVoucher] = useState<{ code: string; amount: number } | null>(null);
@@ -96,7 +99,7 @@ export function CardItemsDrawer({ open, title, submitText, services, deposit, vo
       setVoucherText("");
     });
   };
-  const close = () => { setLines([]); setNote(""); setSendMeta(true); setVoucher(null); setVoucherText(""); setPins({}); setPlanStart(dayjs().format("YYYY-MM-DD")); onClose(); };
+  const close = () => { setLines([]); setNote(""); setSendMeta(true); setSharedSales(undefined); setVoucher(null); setVoucherText(""); setPins({}); setPlanStart(dayjs().format("YYYY-MM-DD")); onClose(); };
   const toggle = (s: Service, on: boolean) =>
     setLines((ls) => on
       ? [...ls, { service_id: s.id, price: s.price, sessions: 1 }]
@@ -106,7 +109,7 @@ export function CardItemsDrawer({ open, title, submitText, services, deposit, vo
   const submit = () => {
     if (!lines.length) return void toast.error(t("needItems"));
     start(async () => {
-      if (await onSubmit(lines.map((l) => ({ ...l, price: l.price ?? 0, sessions: l.sessions ?? 1 })), note, plan, sendMeta, voucher?.code)) close();
+      if (await onSubmit(lines.map((l) => ({ ...l, price: l.price ?? 0, sessions: l.sessions ?? 1 })), note, plan, sendMeta, voucher?.code, sharedSales)) close();
     });
   };
 
@@ -214,6 +217,13 @@ export function CardItemsDrawer({ open, title, submitText, services, deposit, vo
             <dd className="text-right font-semibold text-warning">{formatRupiah(Math.abs(due))}</dd>
           </> : null}
         </dl>
+
+        {salesOptions ? <label className="flex flex-col gap-1">
+          <span className="text-sm">{t("sharedSales")}</span>
+          <Select value={sharedSales} onChange={setSharedSales} options={salesOptions} allowClear disabled={pending}
+            placeholder={t("sharedSalesPlaceholder")} aria-label={t("sharedSales")} showSearch={{ optionFilterProp: "title" }} />
+          <span className="text-xs text-muted-foreground">{t("sharedSalesHint")}</span>
+        </label> : null}
 
         <Input.TextArea value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("note")} aria-label={t("note")}
           autoSize={{ minRows: 2, maxRows: 5 }} maxLength={2000} />

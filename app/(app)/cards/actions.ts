@@ -46,8 +46,8 @@ async function run(action: (t: T, db: Awaited<ReturnType<typeof createClient>>) 
   try {
     const error = await action(t, await createClient());
     if (error) return { error };
-    // Thẻ hiện ở Thẻ liệu trình, Sales Management (cột Thẻ + Tài chính), Tour (lộ trình).
-    for (const path of ["/cards", "/appointments", "/tour"]) revalidatePath(path);
+    // Thẻ hiện ở Thẻ liệu trình, Sales Management (cột Thẻ + Tài chính), Tour (lộ trình), Lịch sử upsale.
+    for (const path of ["/cards", "/appointments", "/tour", "/upsells"]) revalidatePath(path);
     return {};
   } catch (error) {
     const message = normalizeError(error).message;
@@ -107,22 +107,29 @@ export async function checkCardVoucher(customerId: string, code: string): Promis
 
 /**
  * Bán thêm dịch vụ vào thẻ — Sales (cards.edit) hoặc Master (tour.upsell, từ trang Tour). RLS: Master chỉ insert được
- * DV upsale đứng tên mình, không đụng khoản thu / hoàn / huỷ.
+ * DV upsale đứng tên mình, không đụng khoản thu / hoàn / huỷ. `sharedSalesId` = Sales chia tour (Master chọn, phải là Sales).
  */
-export async function addCardItems(cardId: string, input: z.input<typeof cardItemsAddSchema>, sendMeta = true) {
+export async function addCardItems(cardId: string, input: z.input<typeof cardItemsAddSchema>, sendMeta = true, sharedSalesId: string | null = null) {
   return run(async (t, db) => {
     z.uuid().parse(cardId);
     z.boolean().parse(sendMeta);
+    z.uuid().nullable().parse(sharedSalesId);
     const items = cardItemsAddSchema.parse(input);
     const profile = await requireAnyPermission("cards.edit", "tour.upsell");
     const card = await openCard(db, cardId);
     if (!card) return t("error.cancelled");
+    if (sharedSalesId) {
+      const { data: sales, error: salesErr } = await db.from("profiles").select("id")
+        .eq("id", sharedSalesId).eq("department", "sales").neq("status", "banned").maybeSingle();
+      if (salesErr) throw salesErr;
+      if (!sales) return t("error.sharedSalesInvalid");
+    }
     const { data: have, error: haveErr } = await db.from("treatment_card_items").select("service_id")
       .eq("card_id", cardId).is("refunded_at", null);
     if (haveErr) throw haveErr;
     if (await areaMixed(db, [...have.map((i) => i.service_id), ...items.map((i) => i.service_id)])) return t("error.areaTaken");
     const { data: added, error } = await db.from("treatment_card_items")
-      .insert(items.map((i) => ({ ...i, card_id: cardId, created_by: profile.id, is_upsale: true }))).select("id");
+      .insert(items.map((i) => ({ ...i, card_id: cardId, created_by: profile.id, is_upsale: true, shared_sales_id: sharedSalesId }))).select("id");
     if (error) throw error;
     // Bán thêm mày / laser → lộ trình dự kiến tính lại. Master không sửa được tour dự kiến chưa có Master (tours_staff_guard)
     // → DV đã insert dưới RLS của Master xong, tính lại lộ trình của đúng thẻ này bằng client server.
