@@ -32,7 +32,6 @@ import { CreateAppointmentDrawer, VisitStatusTag, type AppointmentStaff } from "
 import { AppointmentDate, nowMinute } from "@/components/appointments/appointment-date";
 import { ClearableSelect, type SelectOption } from "@/components/common/clearable-select";
 import { useCan } from "@/components/common/permissions";
-import { useIsMobile, useMedia } from "@/hooks/use-is-mobile";
 import { DataTable } from "@/components/common/data-table";
 import { MessagesModal, type MessagesCustomer } from "@/components/appointments/messages-modal";
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
@@ -65,9 +64,6 @@ import { useServiceGroups } from "@/components/common/service-groups";
 import { ReferrerSelect } from "@/components/referrals/referrer-select";
 
 type Staff = AppointmentStaff;
-
-// Rộng drawer theo số cột form (1 cột giữ 560 như các drawer khác).
-const DRAWER_WIDTH = { 1: 560, 2: 720, 3: 1000 } as const;
 
 // Ngày nhắc: quá hạn chữ đỏ, hôm nay chữ cam, còn lại chữ thường.
 const REMINDER_TONE: Partial<Record<ReminderState, string>> = { overdue: "text-destructive", today: "text-warning" };
@@ -678,18 +674,10 @@ export function CustomerDialog({
 
   const required = [{ required: true, whitespace: true, message: t("required") }];
 
-  // Màn càng thấp → càng nhiều cột (drawer rộng ra) để form không phải cuộn dọc.
-  // ponytail: ngưỡng đo tay theo bộ field hiện tại — thêm/bớt field thì chỉnh lại.
-  const mobile = useIsMobile();
-  const tall = useMedia("(min-height: 1000px)", false);
-  const mid = useMedia("(min-height: 720px)", true);
-  const cols = mobile || tall ? 1 : mid ? 2 : 3;
-
   return (
     <FormDrawer
       open={open}
       onClose={onClose}
-      width={DRAWER_WIDTH[cols]}
       pending={pending}
       title={
         locked ? (
@@ -717,8 +705,6 @@ export function CustomerDialog({
             form.setFieldValue("follow_up_at", nowMinute());
           }
         }}
-        className="grid gap-x-4"
-        style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
         initialValues={{
           full_name: editing?.full_name ?? "",
           phone: editing?.phone ?? "",
@@ -760,7 +746,6 @@ export function CustomerDialog({
         <Form.Item name="social_name" label={t("socialName")}>
           <Input />
         </Form.Item>
-        {/* Thứ tự xếp theo hàng: 2–3 cột vẫn đọc tự nhiên (định danh → trạng thái → địa chỉ/ảnh). */}
         <Form.Item name="stage" label={t("colStage")} rules={required}>
           <ClearableSelect
             clearable={false}
@@ -809,7 +794,8 @@ export function CustomerDialog({
           <RegionSelect provinceLabel={t("province")} cityLabel={t("city")} />
         </Form.Item>
         <Form.Item name="address_detail" label={t("addressDetail")} rules={[{ max: 500 }]}>
-          <Input.TextArea autoSize={{ minRows: 2, maxRows: 4 }} />
+          {/* 1 dòng = cao bằng các ô khác; gõ dài tự giãn. */}
+          <Input.TextArea autoSize={{ minRows: 1, maxRows: 4 }} />
         </Form.Item>
         {/* Ảnh chuyển khoản cọc: khách tiềm năng chưa đặt lịch → chưa có cọc, ẩn ở trang Quản lý khách hàng. */}
         {!potentialStatus && (

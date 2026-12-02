@@ -171,14 +171,12 @@ function WorkTourDrawer({ tour, me, services, staff, customers, beside, card, on
         technician_id: tour.technician_id ?? undefined, kind: tour.service_detail ?? undefined,
       }}>
       {canEditBasic && !fromCard ? <>
-        <div className="grid grid-cols-2 gap-3">
-          <Form.Item name="tour_date" label={t("date")} rules={[{ required: true, message: t("required") }]}>
-            <DatePicker allowClear={false} />
-          </Form.Item>
-          <Form.Item name="service_id" label={t("service")} rules={[{ required: true, message: t("required") }]}>
-            <Select showSearch={{ optionFilterProp: "label" }} options={serviceOptions(services, tour.service_id)} />
-          </Form.Item>
-        </div>
+        <Form.Item name="tour_date" label={t("date")} rules={[{ required: true, message: t("required") }]}>
+          <DatePicker allowClear={false} />
+        </Form.Item>
+        <Form.Item name="service_id" label={t("service")} rules={[{ required: true, message: t("required") }]}>
+          <Select showSearch={{ optionFilterProp: "label" }} options={serviceOptions(services, tour.service_id)} />
+        </Form.Item>
         <Form.Item name="customer_id" label={t("customer")} rules={[{ required: true, message: t("required") }]}>
           <Select showSearch={{ optionFilterProp: "label" }} options={customerOptions(customers)} />
         </Form.Item>
@@ -198,7 +196,7 @@ function WorkTourDrawer({ tour, me, services, staff, customers, beside, card, on
           options={staffOptions(staff, tour.technician_id, ["technician"])} />
       </Form.Item> : null}
 
-      {canClaim ? null : <div className="grid grid-cols-2 gap-3">
+      {canClaim ? null : <>
         <Form.Item name="kind" label={t("kind")}>
           <Select placeholder="—"
             options={[...TOUR_KINDS, ...(tour.service_detail === "debt" ? ["debt"] : [])]
@@ -209,7 +207,7 @@ function WorkTourDrawer({ tour, me, services, staff, customers, beside, card, on
           <span className="tabular-nums">{tour.bill_amount == null ? "—" : formatRupiah(tour.bill_amount)}</span>
           <div className="text-xs text-muted-foreground tabular-nums">{t("commission")}: {formatRupiah(tourCommission(tour))}</div>
         </Form.Item>
-      </div>}
+      </>}
     </Form>
 
     {status !== "pending" ? <div className="flex flex-col gap-4">

@@ -16,6 +16,9 @@ const COMPACT: ThemeConfig = {
   },
 };
 
+/** Độ rộng drawer form (sếp chốt): ~2/10 màn hình, mỗi field 1 hàng; tối thiểu 360px cho màn nhỏ (điện thoại: full, xem globals.css). */
+export const DRAWER_NARROW = "max(360px, 20vw)";
+
 /** Thay thế trực tiếp cho antd `Drawer` — mọi drawer trong app dùng cái này. */
 export function AppDrawer(props: DrawerProps) {
   const touch = useIsTouch();

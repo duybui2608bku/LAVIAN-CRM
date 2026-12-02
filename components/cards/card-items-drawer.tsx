@@ -192,8 +192,9 @@ export function CardItemsDrawer({ open, submitText, services, deposit, voucherFo
               {/* Nhóm DV + số buổi cùng hàng; spinner − / + luôn hiện (không thụt ra vào khi hover như mũi tên mặc định). */}
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 <div className="min-w-0 text-xs text-muted-foreground">{s ? groups.name(s.group_id) : ""}</div>
-                <InputNumber<number> mode="spinner" size="small" className="w-32 shrink-0" min={1} max={100} precision={0} value={l.sessions}
-                  aria-label={t("sessions")} suffix={t("sessionsShort")} onChange={(v) => update(l.service_id, { sessions: v ?? 1 })} />
+                {/* Không hậu tố "buổi" (sếp kêu vướng) — nhãn đọc màn hình vẫn có "Số buổi". */}
+                <InputNumber<number> mode="spinner" size="small" className="w-24 shrink-0" min={1} max={100} precision={0} value={l.sessions}
+                  aria-label={t("sessions")} onChange={(v) => update(l.service_id, { sessions: v ?? 1 })} />
               </div>
               <MoneyInput size="small" value={l.price} ariaLabel={t("price")} onChange={(v) => update(l.service_id, { price: v ?? 0 })} />
             </li>;

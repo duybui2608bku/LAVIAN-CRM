@@ -241,33 +241,30 @@ function ServiceDialog({
           tourable: editing?.tourable ?? true,
         }}
       >
-        <div className="grid grid-cols-2 gap-x-3">
-          <Form.Item
-            name="group_id"
-            label={t("colCategory")}
-            rules={[{ required: true, message: t("required") }]}
-          >
-            <Select options={groups.allOptions} />
-          </Form.Item>
-          <Form.Item
-            name="price"
-            label={t("colPrice")}
-            rules={[{ required: true, message: t("required") }]}
-          >
-            <MoneyInput ariaLabel={t("colPrice")} />
-          </Form.Item>
-          <Form.Item
-            name="name"
-            label={t("colName")}
-            className="col-span-2"
-            rules={[{ required: true, whitespace: true, message: t("required") }]}
-          >
-            <Input />
-          </Form.Item>
-          <Form.Item name="sort_order" label={t("colSort")}>
-            <InputNumber className="w-full" />
-          </Form.Item>
-        </div>
+        <Form.Item
+          name="group_id"
+          label={t("colCategory")}
+          rules={[{ required: true, message: t("required") }]}
+        >
+          <Select options={groups.allOptions} />
+        </Form.Item>
+        <Form.Item
+          name="name"
+          label={t("colName")}
+          rules={[{ required: true, whitespace: true, message: t("required") }]}
+        >
+          <Input />
+        </Form.Item>
+        <Form.Item
+          name="price"
+          label={t("colPrice")}
+          rules={[{ required: true, message: t("required") }]}
+        >
+          <MoneyInput ariaLabel={t("colPrice")} />
+        </Form.Item>
+        <Form.Item name="sort_order" label={t("colSort")}>
+          <InputNumber className="w-full" />
+        </Form.Item>
         <Form.Item name="is_active" valuePropName="checked" className="mb-2">
           <Checkbox>{t("activeLabel")}</Checkbox>
         </Form.Item>

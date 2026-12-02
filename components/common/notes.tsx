@@ -5,7 +5,7 @@ import { Button, Empty, Input, Tag, Timeline } from "antd";
 import { Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
-import { AppDrawer } from "@/components/common/app-drawer";
+import { AppDrawer, DRAWER_NARROW } from "@/components/common/app-drawer";
 import { ConfirmAction } from "@/components/common/confirm-action";
 import { Section } from "@/components/common/section";
 import { UserAvatar, type StaffRef } from "@/components/common/user-avatar";
@@ -146,7 +146,7 @@ export function NotesDrawer({ open, onClose, ...panel }: Omit<NotesPanelProps, "
   open: boolean;
   onClose: () => void;
 }) {
-  return <AppDrawer open={open} onClose={onClose} size={520} destroyOnHidden>
+  return <AppDrawer open={open} onClose={onClose} size={DRAWER_NARROW} destroyOnHidden>
     <NotesPanel {...panel} />
   </AppDrawer>;
 }

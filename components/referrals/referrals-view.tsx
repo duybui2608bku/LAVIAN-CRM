@@ -116,7 +116,8 @@ function ReferrerDrawer({ row, customers, payouts, staff, canEdit, isAdmin, onCl
     return <StatusTag color={o?.color} label={o ? optionLabel(o, locale) : value} />;
   };
 
-  return <FormDrawer open onClose={onClose} pending={pending}
+  // Rộng hơn drawer form thường: 3 ô số tiền + danh sách khách có cột tiền.
+  return <FormDrawer open onClose={onClose} pending={pending} width={480}
     onSubmit={canEdit ? () => form.submit() : undefined}
     footerExtra={canEdit && row && row.customers === 0 && row.paid === 0
       ? <ConfirmAction title={t("deleteConfirm")} onConfirm={() => run(() => deleteReferrer(row.id), t("deleted"), onClose)}>
