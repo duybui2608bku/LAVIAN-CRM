@@ -249,7 +249,6 @@ function EditUserDrawer({
     <FormDrawer
       open={!!target}
       onClose={onClose}
-      title={t("editTitle")}
       submitText={t("save")}
       pending={pending}
       onSubmit={() => form.submit()}
@@ -330,7 +329,6 @@ function CreateUserDialog({
     <FormDrawer
       open={open}
       onClose={onClose}
-      title={t("createTitle")}
       submitText={t("createSubmit")}
       pending={pending}
       onSubmit={() => form.submit()}

@@ -88,14 +88,9 @@ function CustomerCell({ tour, onOpen }: { tour: Tour; onOpen?: (id: string) => v
   </div>;
 }
 
-/** Mã thẻ liệu trình (cột Thẻ) + icon mở drawer thẻ: thông tin cơ bản + toàn bộ tour của thẻ. */
-function CardCode({ card, onOpenCard }: { card?: TreatmentCard; onOpenCard: (id: string) => void }) {
-  const t = useTranslations("tour");
-  if (!card) return DASH;
-  return <span className="flex items-center justify-between gap-1">
-    <span className="font-medium">{card.code}</span>
-    <OpenIcon label={t("openCard", { code: card.code })} onClick={() => onOpenCard(card.id)} />
-  </span>;
+/** Mã thẻ liệu trình (cột Thẻ) — chỉ chữ; thẻ xem trong drawer tour (icon ô Khách hàng), điện thoại có nút Thẻ riêng. */
+function CardCode({ card }: { card?: TreatmentCard }) {
+  return card ? <span className="font-medium">{card.code}</span> : DASH;
 }
 
 function MonthPicker({ month, goMonth }: { month: string; goMonth: (m: string) => void }) {
@@ -151,7 +146,7 @@ function TechnicianTours({ me, month, tours, pending, services, onOpen, onPhotos
   const baseColumns: TableProps<Tour>["columns"] = [
     { title: t("date"), width: 110, render: (_, r) => dayjs(r.tour_date).format("DD/MM/YYYY") },
     { title: t("customer"), width: 220, render: (_, r) => <CustomerCell tour={r} onOpen={tab === "mine" ? onOpen : undefined} /> },
-    { title: t("card"), width: 130, render: (_, r) => <CardCode card={cardOf(r)} onOpenCard={onOpenCard} /> },
+    { title: t("card"), width: 130, render: (_, r) => <CardCode card={cardOf(r)} /> },
     { title: t("service"), width: 180, render: (_, r) => serviceLabel(r.service_id) },
     { title: t("kind"), width: 110, render: (_, r) => kindCell(r) },
   ];
@@ -258,7 +253,7 @@ function CardActionsRow({ children }: { children: React.ReactNode }) {
 
 // ───────────────────────── CSKH / admin ─────────────────────────
 
-function TourTable({ me, month, tours, services, staff, onOpen, onPhotos, goMonth, cardOf, onOpenCard }: ViewProps) {
+function TourTable({ me, month, tours, services, staff, onOpen, onPhotos, goMonth, cardOf }: ViewProps) {
   const t = useTranslations("tour");
   const confirm = useConfirm();
   const serviceLabel = useServiceLabel(services);
@@ -299,7 +294,7 @@ function TourTable({ me, month, tours, services, staff, onOpen, onPhotos, goMont
   const columns: TableProps<Tour>["columns"] = [
     { title: t("date"), width: 110, render: (_, r) => dayjs(r.tour_date).format("DD/MM/YYYY") },
     { title: t("customer"), width: 220, render: (_, r) => <CustomerCell tour={r} onOpen={onOpen} /> },
-    { title: t("card"), width: 130, render: (_, r) => <CardCode card={cardOf(r)} onOpenCard={onOpenCard} /> },
+    { title: t("card"), width: 130, render: (_, r) => <CardCode card={cardOf(r)} /> },
     { title: t("service"), width: 140, render: (_, r) => serviceLabel(r.service_id) },
     { title: t("kind"), width: 100, render: (_, r) => r.service_detail ? kindText(t, r) : DASH },
     { title: t("technician"), width: 170, render: (_, r) => staffName(staff, r.technician_id) },

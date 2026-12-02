@@ -30,14 +30,14 @@ export function StatusTag({ color, label, className }: { color?: string | null; 
   );
 }
 
-/** Ô ngày giờ 2 dòng: ngày trên, giờ nhỏ màu phụ dưới. `className` vd. "text-destructive" khi quá hạn. */
+/** Ô ngày giờ 2 dòng: giờ nhỏ màu phụ trên, ngày dưới (sếp chốt). `className` vd. "text-destructive" khi quá hạn. */
 export function DateTimeCell({ value, className }: { value?: string | null; className?: string }) {
   if (!value) return DASH;
   const d = dayjs(value);
   return (
     <div className={cn("leading-tight tabular-nums", className)}>
-      <div>{d.format("DD/MM/YYYY")}</div>
       <div className="text-xs text-muted-foreground">{d.format("HH:mm")}</div>
+      <div>{d.format("DD/MM/YYYY")}</div>
     </div>
   );
 }

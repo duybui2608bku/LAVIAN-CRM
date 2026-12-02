@@ -43,9 +43,8 @@ const saveSendMeta = (on: boolean) => {
  * và khi bán thêm dịch vụ vào thẻ. Trái: cả bảng giá dạng checkbox theo nhóm (như tờ bảng giá giấy, không cần cuộn);
  * phải: dịch vụ đã chọn — giá bán mặc định = bảng giá, sửa được (giảm giá / voucher), số buổi mặc định 1.
  */
-export function CardItemsDrawer({ open, title, submitText, services, deposit, voucherFor, existing = [], currentValue, beside, planned, previewRoadmap, salesOptions, onSubmit, onClose }: {
+export function CardItemsDrawer({ open, submitText, services, deposit, voucherFor, existing = [], currentValue, beside, planned, previewRoadmap, salesOptions, onSubmit, onClose }: {
   open: boolean;
-  title: React.ReactNode;
   submitText: string;
   services: Service[];
   /** Cọc chưa dùng của khách sẽ trừ vào thẻ (chỉ khi tạo thẻ). */
@@ -131,7 +130,7 @@ export function CardItemsDrawer({ open, title, submitText, services, deposit, vo
   };
 
   // Bố cục theo bề rộng drawer (container query) — mở cạnh drawer thẻ thì hẹp hơn màn hình.
-  return <FormDrawer open={open} onClose={close} title={title} submitText={submitText} pending={pending} width={760} beside={beside} onSubmit={submit}>
+  return <FormDrawer open={open} onClose={close} submitText={submitText} pending={pending} width={760} beside={beside} onSubmit={submit}>
     <div className="@container"><div className="grid gap-5 @xl:grid-cols-[minmax(0,1fr)_320px]">
       {/* Bảng giá: 1 cột chữ nhỏ, mỗi nhóm 1 khối. */}
       <div>

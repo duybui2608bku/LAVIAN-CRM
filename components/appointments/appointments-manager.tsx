@@ -285,11 +285,10 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
       onSellCard={cardMe.canEdit && editing ? (patch) => { setSellPatch(patch); setSellFor(editing); } : undefined}
       onClose={() => setEditingId(null)} />
     <AppointmentNotesDrawer appointment={notesFor} field={notesOpen?.field ?? "notes"} staff={staff} canEdit={canEdit}
-      customerName={notesFor ? customerMap.get(notesFor.customer_id)?.full_name ?? "" : ""} onClose={() => setNotesOpen(null)} />
+      onClose={() => setNotesOpen(null)} />
     <CustomerNotesDrawer customer={teleNotesFor} staff={staff} onClose={() => setTeleNotesFor(null)} />
     {/* Bán thẻ liệu trình: chọn dịch vụ → thẻ mới trừ cọc chưa dùng của khách. */}
     <CardItemsDrawer open={sellFor !== null} services={services}
-      title={tc("sellTitle", { name: sellFor ? customerMap.get(sellFor.customer_id)?.full_name ?? "" : "" })}
       submitText={tc("confirmSell")} deposit={sellFor ? depositLeft(sellFor.customer_id) : 0} voucherFor={sellFor?.customer_id}
       onClose={() => { setSellFor(null); setSellPatch({}); }} previewRoadmap
       // Bán từ drawer lịch hẹn → mở sát bên trái drawer đó (như Thêm dịch vụ cạnh thẻ); bán từ giỏ hàng trên bảng → mở thường.
@@ -317,19 +316,16 @@ export type AppointmentNoteField = "notes" | "sales_notes";
  * Ghi chú timeline của 1 lịch: notes (ghi chú lịch hẹn / Telesales) hoặc sales_notes (ghi chú Sales).
  * Người có quyền sửa lịch thêm được; người ghi xoá được ghi chú của mình. Dùng ở Sales + Booking Management.
  */
-export function AppointmentNotesDrawer({ appointment, field, customerName, staff, canEdit, onClose }: {
+export function AppointmentNotesDrawer({ appointment, field, staff, canEdit, onClose }: {
   appointment: Appointment | null;
   field: AppointmentNoteField;
-  customerName: string;
   staff: StaffRef[];
   canEdit: boolean;
   onClose: () => void;
 }) {
-  const t = useTranslations("appointments");
   const me = useCurrentUserId();
   const a = appointment;
   return <NotesDrawer open={a !== null} staff={staff} notes={a?.[field] ?? []}
-    title={t(field === "sales_notes" ? "salesNotesTitle" : "notesTitle", { name: customerName })}
     onAdd={canEdit && a ? (input) => addAppointmentNote(a.id, field, input) : undefined}
     canDelete={(n) => canEdit && !!n.id && n.by_id === me}
     onDelete={(n) => a && n.id ? deleteAppointmentNote(a.id, field, n.id) : Promise.resolve({})}
@@ -383,7 +379,7 @@ export function CreateAppointmentDrawer({ open, onClose, onCreated, initialCusto
   const toggle = (label: string, onClick: () => void) =>
     <Button type="link" size="small" className="h-auto p-0" onClick={onClick}>{label}</Button>;
 
-  return <FormDrawer open={open} onClose={close} title={t("create")} submitText={t("create")}
+  return <FormDrawer open={open} onClose={close} submitText={t("create")}
     pending={pending} onSubmit={() => form.submit()}>
     <Form form={form} layout="vertical" requiredMark={false} disabled={pending} onFinish={onFinish}
       // Chọn khách → Telesales tự điền theo khách (vẫn đổi được).

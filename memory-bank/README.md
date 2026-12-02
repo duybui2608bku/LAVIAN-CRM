@@ -60,6 +60,21 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-02 — Bảng Tour: bỏ icon mở thẻ ở cột Thẻ
+- **Thay đổi:** Cột Thẻ (`/tour`, cả bảng Master lẫn bảng quản lý) chỉ còn mã thẻ, bỏ `OpenIcon` mở drawer thẻ — giữ icon ở ô Khách hàng (mở drawer tour, trong đó đã có `CardPanel` đủ DV + lộ trình). Thẻ tour điện thoại vẫn có nút Thẻ / Bán thêm mở `CardDrawer`.
+- **File ảnh hưởng:** `components/tour/tour-view.tsx`.
+- **Còn dở / ghi chú:** tsc + eslint sạch. Chưa xem trên trình duyệt (cần đăng nhập). Đã commit + merge (nhánh `claude/drawer-no-title`).
+
+### 2026-12-02 — Ô ngày giờ: giờ lên trên ngày
+- **Thay đổi:** `DateTimeCell` đảo thứ tự — giờ `HH:mm` (nhỏ, màu phụ) ở trên, ngày `DD/MM/YYYY` ở dưới (sếp chốt). Áp cho mọi chỗ dùng: Ngày tạo ở `/customers`, Quản lý đặt lịch, Quản lý khách hàng (cả cột Liên hệ lại).
+- **File ảnh hưởng:** `components/common/cells.tsx`.
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt (cần đăng nhập). Đã commit + merge (nhánh `claude/drawer-no-title`).
+
+### 2026-12-02 — Bỏ tiêu đề nhãn thao tác ở drawer (openspec `drawer-no-title`)
+- **Thay đổi:** Sếp bỏ dòng tiêu đề kiểu "Sửa khách hàng" ở drawer. Bỏ `title` ở 11 drawer: khách hàng (tạo/sửa — sửa khi khoá giai đoạn **giữ** tên · SĐT · tag giai đoạn), thêm lịch hẹn, dịch vụ, người dùng (sửa/tạo), người giới thiệu, bán thẻ, thêm DV vào thẻ, ghi chú khách, ghi chú lịch hẹn/Sales, lịch sử lịch hẹn. **Giữ nút X** (điện thoại ẩn Huỷ, drawer chỉ xem không footer). `FormDrawer.title` thành tuỳ chọn; `NotesDrawer`, `CardItemsDrawer` bỏ prop `title`; `AppointmentNotesDrawer` bỏ prop `customerName`. Giữ tiêu đề mang thông tin: drawer lịch hẹn, đặt lịch, thẻ, tour. Xoá 10 key i18n thừa (`*.createTitle`, `noteHistoryTitle`, `notesTitle`, `salesNotesTitle`, `addServiceTitle`, `sellTitle`, `services.addTitle/editTitle`, `apptHistory.title`).
+- **File ảnh hưởng:** `components/common/{form-drawer,notes}.tsx`, `components/cards/{card-items-drawer,card-drawer}.tsx`, `components/customers/{customers-manager,appointment-history-drawer}.tsx`, `components/appointments/appointments-manager.tsx`, `components/services/services-manager.tsx`, `components/users/users-manager.tsx`, `components/referrals/referrals-view.tsx`, `messages/{vi,en}.json`, `openspec/changes/drawer-no-title/`.
+- **Còn dở / ghi chú:** Quy ước mới: drawer mới **không** đặt tiêu đề nhãn thao tác, chỉ truyền `title` khi mang thông tin. tsc + eslint sạch. Chưa xem trên trình duyệt (cần đăng nhập). Đã commit + merge (nhánh `claude/drawer-no-title`). Phần xoá key i18n bị gộp nhầm vào commit hoa hồng (#187) trong khi code còn gọi key → main thiếu bản dịch tới khi merge nhánh này; 2 chat dùng chung 1 thư mục thì commit tách file cẩn thận.
+
 ### 2026-12-02 — Báo cáo SMAX: thẻ số riêng "Lượt đặt lịch cũ" có tỉ lệ
 - **Thay đổi:** Bỏ dòng phụ "Lượt đặt lịch cũ: N" dưới thẻ Lượt đặt lịch mới; thêm thẻ số thứ 6 **Lượt đặt lịch cũ** (icon `CalendarClock`, tone info) ngay sau Lượt đặt lịch mới: giá trị `bookingOld` + tỉ lệ **trên Khách cũ quay lại** (`reEngaged` — khách cũ gắn Booking trong kỳ đã nằm trong reEngaged nên ≤ 100%; tooltip `smaxReport.rate.bookingOld`). Lưới thẻ `xl:grid-cols-6`, bỏ luật thẻ cuối trải 2 cột trên điện thoại (6 thẻ = 3 hàng chẵn). i18n `smaxReport.card.bookingOld`, `rate.bookingOld`; xoá `hint.bookingOld`.
 - **File ảnh hưởng:** `components/customers/smax-report-view.tsx`, `messages/{vi,en}.json`.
