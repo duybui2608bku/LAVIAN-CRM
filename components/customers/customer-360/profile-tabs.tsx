@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Button, Collapse, Empty, Form, Image, Input, Radio, Select } from "antd";
-import { CalendarDays, CreditCard, Lightbulb, Plus, ReceiptText, Route, ShoppingBag, Wallet } from "lucide-react";
+import { CalendarDays, CreditCard, Lightbulb, Plus, ReceiptText, Route, ShoppingBag, TrendingUp, Wallet } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { addCustomerNeed, addPortraitNote, setNeedStatus } from "@/app/(app)/customers/customer-360-actions";
@@ -251,7 +251,16 @@ function PurchasedServices({ data }: { data: Customer360 }) {
         return <li key={item.id} className="flex items-center justify-between gap-3 px-3 py-2">
           <div className="min-w-0">
             <div className={item.refunded_at ? "font-medium line-through opacity-60" : "font-medium"}>{s?.name ?? DASH}</div>
-            <div className="text-xs text-muted-foreground">{[s && groups.name(s.group_id), card.code].filter(Boolean).join(" · ")}</div>
+            <div className="flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
+              <span>{[s && groups.name(s.group_id), card.code].filter(Boolean).join(" · ")}</span>
+              {/* Upsale: DV bán thêm vào thẻ đã có sẵn (cùng kiểu drawer thẻ). */}
+              {item.is_upsale ? <>
+                <span aria-hidden>·</span>
+                <span className="inline-flex items-center gap-0.5 font-medium text-success" title={tc("upsaleHint")}>
+                  <TrendingUp className="size-3.5" aria-hidden />{tc("upsale")}
+                </span>
+              </> : null}
+            </div>
           </div>
           {/* Mực / phí Master không tạo tour → không có buổi. */}
           {isTourable(item) && !item.refunded_at ? <span className={`shrink-0 tabular-nums ${n >= item.sessions ? "text-success" : "text-muted-foreground"}`}>
