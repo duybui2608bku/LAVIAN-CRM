@@ -386,7 +386,7 @@ function AddServiceDrawer({ open, card, tours, services, staff, me, beside, onCl
   const t = useTranslations("cards");
   // Master bán thêm (không có cards.edit) → chọn Sales chia tour.
   const salesOptions = me.canEdit ? undefined : staffOptions(staff, null, ["sales"]);
-  return <CardItemsDrawer open={open} title={t("addServiceTitle", { code: card.code })} submitText={t("addService")}
+  return <CardItemsDrawer open={open} submitText={t("addService")}
     services={services} existing={card.items.filter((i) => !i.refunded_at)} currentValue={cardMoney(card).value} beside={beside}
     planned={tours.filter((x) => x.planned)} salesOptions={salesOptions}
     onClose={onClose} onSubmit={(items, _note, _plan, sendMeta, _voucher, sharedSales) =>

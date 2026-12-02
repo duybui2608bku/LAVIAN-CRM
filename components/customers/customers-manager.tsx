@@ -570,12 +570,10 @@ export function CustomerNotesDrawer({
   staff: StaffRef[];
   onClose: () => void;
 }) {
-  const t = useTranslations("customers");
   const canEdit = useCan()("customers.edit");
   return (
     <NotesDrawer
       open={customer !== null}
-      title={t("noteHistoryTitle", { name: customer?.full_name ?? "" })}
       notes={customer?.notes ?? []}
       staff={staff}
       onAdd={canEdit && customer ? (input) => addCustomerNote(customer.id, input) : undefined}
@@ -696,15 +694,14 @@ export function CustomerDialog({
       title={
         locked ? (
           <div className="flex min-w-0 items-center gap-2">
-            <span className="shrink-0">{t("editTitle")}</span>
-            <span className="min-w-0 truncate font-normal text-muted-foreground">
+            <span className="min-w-0 truncate">
               {[editing.full_name, editing.phone, editing.social_name !== editing.full_name && editing.social_name]
                 .filter(Boolean)
                 .join(" · ")}
             </span>
             <StatusTag color={stageOpt?.color} label={stageOpt ? optionLabel(stageOpt, locale) : editing.stage} className="font-normal" />
           </div>
-        ) : editing ? t("editTitle") : t("createTitle")
+        ) : undefined
       }
       submitText={editing ? t("save") : t("createSubmit")}
       onSubmit={() => form.submit()}

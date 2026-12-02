@@ -224,7 +224,6 @@ function ServiceDialog({
     <FormDrawer
       open={!!state}
       onClose={onClose}
-      title={editing ? t("editTitle") : t("addTitle")}
       pending={pending}
       onSubmit={() => form.submit()}
     >

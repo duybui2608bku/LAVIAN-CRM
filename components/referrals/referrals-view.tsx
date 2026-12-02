@@ -116,7 +116,7 @@ function ReferrerDrawer({ row, customers, payouts, staff, canEdit, isAdmin, onCl
     return <StatusTag color={o?.color} label={o ? optionLabel(o, locale) : value} />;
   };
 
-  return <FormDrawer open onClose={onClose} pending={pending} title={row?.full_name ?? t("add")}
+  return <FormDrawer open onClose={onClose} pending={pending}
     onSubmit={canEdit ? () => form.submit() : undefined}
     footerExtra={canEdit && row && row.customers === 0 && row.paid === 0
       ? <ConfirmAction title={t("deleteConfirm")} onConfirm={() => run(() => deleteReferrer(row.id), t("deleted"), onClose)}>

@@ -142,12 +142,11 @@ export function NotesPanel({ notes, staff, onAdd, canDelete, onDelete, autoFocus
 }
 
 /** Drawer ghi chú dùng chung (bấm ô Ghi chú trên bảng). */
-export function NotesDrawer({ open, title, onClose, ...panel }: Omit<NotesPanelProps, "autoFocus"> & {
+export function NotesDrawer({ open, onClose, ...panel }: Omit<NotesPanelProps, "autoFocus"> & {
   open: boolean;
-  title: React.ReactNode;
   onClose: () => void;
 }) {
-  return <AppDrawer open={open} onClose={onClose} size={520} destroyOnHidden title={title}>
+  return <AppDrawer open={open} onClose={onClose} size={520} destroyOnHidden>
     <NotesPanel {...panel} />
   </AppDrawer>;
 }

@@ -189,7 +189,6 @@ export function AppointmentHistoryDrawer({
       onClose={onClose}
       size={560}
       destroyOnHidden
-      title={customer ? t("title", { name: customer.full_name }) : ""}
     >
       {!showData || !data ? (
         <Skeleton active />

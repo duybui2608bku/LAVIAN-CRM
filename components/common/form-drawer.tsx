@@ -25,7 +25,8 @@ export function FormDrawer({
   children,
 }: {
   open: boolean;
-  title: React.ReactNode;
+  /** Bỏ trống = header chỉ còn nút X (sếp bỏ tiêu đề kiểu "Sửa khách hàng"); chỉ truyền khi mang thông tin (tên, trạng thái). */
+  title?: React.ReactNode;
   submitText?: string;
   pending?: boolean;
   width?: number;
