@@ -58,6 +58,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-02 — Trang Tour điện thoại: thẻ tour tách nút Chi tiết tour / Thẻ · Bán thêm (openspec `tour-mobile-card-actions`)
+- **Thay đổi:** Danh sách thẻ tour điện thoại (Master): bỏ kiểu cả thẻ bấm mở tour + icon mở thẻ lồng bên trong (2 vùng bấm chồng nhau). Thân thẻ chỉ hiển thị: tên + trạng thái · ngày · DV · **mã thẻ (chữ)** · loại · ảnh · "Công" + tiền. Cuối thẻ (đường kẻ) hàng nút `CardActionsRow` (grid chia đều, size large): tab **Tour của tôi** = **Chi tiết tour** + **Thẻ · Bán thêm** (người không `canUpsell` thấy "Xem thẻ"); tab **Chờ nhận** = **Xem thẻ** + **Nhận tour**. Tour không thẻ → 1 nút rộng cả hàng. `TourCardBody` bỏ prop `onOpenCard`, `CardCode` bỏ prop `always` (chỉ còn bảng PC). i18n `tour.tourDetail/cardUpsell/cardView`. Bảng PC không đổi.
+- **File ảnh hưởng:** `components/tour/tour-view.tsx`, `messages/{vi,en}.json`, `openspec/changes/tour-mobile-card-actions/`.
+- **Còn dở / ghi chú:** tsc + eslint sạch. Chưa xem trên điện thoại (cần đăng nhập). Đã commit nhánh `claude/flat-menu-card-tweaks`. Bảng DV thẻ trong drawer tour trên điện thoại vẫn chật (tên DV bị cắt "Hairst…") — chưa sửa.
+
 ### 2026-12-02 — OpenSpec: hoa hồng người giới thiệu (referral-commission) — CHỈ LẬP KẾ HOẠCH
 - **Thay đổi:** Viết change `openspec/changes/referral-commission/` (proposal, design, spec, tasks). Chốt hướng: người giới thiệu (tên + SĐT, bảng riêng `referrers`) gắn ở **khách hàng** (`customers.referrer_id`) → mọi thẻ của khách tự quy về; hoa hồng = `REFERRAL_RATE` × tiền thực thu thẻ (khớp `cardMoney().collected`), cộng dồn toàn thời gian; sổ chi `referral_payouts`; RPC `referral_collected()` security definer; quyền mới `referrals.view/edit`; trang `/referrals`; ô chọn trong `CustomerDialog`; KHÔNG có ở lead form (form công khai). Khách đã có thẻ → đổi / gỡ người giới thiệu chỉ admin.
 - **File ảnh hưởng:** `openspec/changes/referral-commission/{proposal,design,tasks}.md`, `openspec/changes/referral-commission/specs/referral-commission/spec.md`.

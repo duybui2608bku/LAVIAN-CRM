@@ -144,6 +144,9 @@
   },
   "tour": {
     "openCard": "Mở thẻ liệu trình {code}",
+    "tourDetail": "Chi tiết tour",
+    "cardUpsell": "Thẻ · Bán thêm",
+    "cardView": "Xem thẻ",
     "title": "Tour",
     "month": "Tháng",
     "technician": "Master",

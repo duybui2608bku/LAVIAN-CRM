@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button, DatePicker, Empty, Segmented, Select, type TableProps } from "antd";
 import {
-  CalendarClock, CheckCircle2, CircleDashed, ClipboardList, FileSpreadsheet, HandCoins, Hourglass, PencilLine, Printer, ReceiptText, Trash2,
+  CalendarClock, CheckCircle2, CircleDashed, ClipboardList, CreditCard, FileSpreadsheet, HandCoins, Hourglass, PencilLine, Printer, ReceiptText, Trash2,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
@@ -89,12 +89,12 @@ function CustomerCell({ tour, onOpen }: { tour: Tour; onOpen?: (id: string) => v
 }
 
 /** Mã thẻ liệu trình (cột Thẻ) + icon mở drawer thẻ: thông tin cơ bản + toàn bộ tour của thẻ. */
-function CardCode({ card, onOpenCard, always }: { card?: TreatmentCard; onOpenCard: (id: string) => void; always?: boolean }) {
+function CardCode({ card, onOpenCard }: { card?: TreatmentCard; onOpenCard: (id: string) => void }) {
   const t = useTranslations("tour");
   if (!card) return DASH;
   return <span className="flex items-center justify-between gap-1">
     <span className="font-medium">{card.code}</span>
-    <OpenIcon label={t("openCard", { code: card.code })} onClick={() => onOpenCard(card.id)} always={always} />
+    <OpenIcon label={t("openCard", { code: card.code })} onClick={() => onOpenCard(card.id)} />
   </span>;
 }
 
@@ -114,7 +114,7 @@ function useServiceLabel(services: Service[]) {
 // ───────────────────────── KTV ─────────────────────────
 
 /** KTV: điện thoại → danh sách thẻ, PC (≥ sm) → bảng. Lọc khách / dịch vụ (+ trạng thái ở Tour của tôi) dùng chung 2 tab. */
-function TechnicianTours({ me, month, tours, pending, services, onOpen, onPhotos, goMonth, cardOf, onOpenCard }: ViewProps) {
+function TechnicianTours({ me, month, tours, pending, services, onOpen, onPhotos, goMonth, cardOf, onOpenCard, cardMe }: ViewProps) {
   const t = useTranslations("tour");
   const mobile = useIsMobile();
   const serviceLabel = useServiceLabel(services);
@@ -198,42 +198,62 @@ function TechnicianTours({ me, month, tours, pending, services, onOpen, onPhotos
     {!mobile ? <DataTable<Tour> columns={tab === "pending" ? pendingColumns : mineColumns} dataSource={shown} pageSize={50}
       empty={t(tab === "pending" ? "noPending" : "empty")} rowClassName="group" />
     : tab === "pending" ? <div className="flex flex-col gap-2">
-      {shown.length ? shown.map((tour) => <div key={tour.id} className="surface flex flex-col gap-2 p-3">
-        <TourCardBody tour={tour} service={serviceLabel(tour.service_id)} card={cardOf(tour)} onOpenCard={onOpenCard} />
-        {tour.notes.length ? <p className="line-clamp-3 text-sm whitespace-pre-wrap text-muted-foreground">{tour.notes.at(-1)!.text}</p> : null}
-        {claimButton(tour, "large")}
-      </div>) : <div className="surface py-10"><Empty description={t("noPending")} /></div>}
+      {shown.length ? shown.map((tour) => {
+        const card = cardOf(tour);
+        return <div key={tour.id} className="surface flex flex-col gap-3 p-3">
+          <TourCardBody tour={tour} service={serviceLabel(tour.service_id)} card={card} />
+          {tour.notes.length ? <p className="line-clamp-3 text-sm whitespace-pre-wrap text-muted-foreground">{tour.notes.at(-1)!.text}</p> : null}
+          {card || me.canEdit ? <CardActionsRow>
+            {card ? <Button size="large" icon={<CreditCard className="size-4" />} onClick={() => onOpenCard(card.id)}
+              aria-label={t("openCard", { code: card.code })}>{t("cardView")}</Button> : null}
+            {claimButton(tour, "large")}
+          </CardActionsRow> : null}
+        </div>;
+      }) : <div className="surface py-10"><Empty description={t("noPending")} /></div>}
     </div> : <div className="flex flex-col gap-2">
-      {/* div role=button: thẻ chứa nút ảnh bên trong, không lồng <button>. */}
-      {shown.length ? shown.map((tour) => <div key={tour.id} role="button" tabIndex={0} onClick={() => onOpen(tour.id)}
-        onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onOpen(tour.id); } }}
-        className="surface flex cursor-pointer flex-col gap-2 p-3 text-left transition-colors hover:border-primary active:bg-muted">
-        <TourCardBody tour={tour} service={serviceLabel(tour.service_id)} card={cardOf(tour)} onOpenCard={onOpenCard} />
-        <div className="flex items-center justify-between gap-2 text-sm">
-          <span className="flex items-center gap-2">
-            {kindCell(tour)}
-            <PhotoCountButton tour={tour} onOpen={onPhotos} />
-          </span>
-          <span className="font-semibold tabular-nums" title={t("commission")}>{formatRupiah(tourCommission(tour))}</span>
-        </div>
-      </div>) : <div className="surface py-10"><Empty description={t("empty")} /></div>}
+      {/* Thân thẻ chỉ hiển thị (không bấm cả thẻ) — mở tour / mở thẻ là 2 nút riêng ở cuối, không lồng vùng bấm. */}
+      {shown.length ? shown.map((tour) => {
+        const card = cardOf(tour);
+        return <div key={tour.id} className="surface flex flex-col gap-3 p-3">
+          <TourCardBody tour={tour} service={serviceLabel(tour.service_id)} card={card} />
+          <div className="flex items-center justify-between gap-2 text-sm">
+            <span className="flex items-center gap-3">
+              {kindCell(tour)}
+              <PhotoCountButton tour={tour} onOpen={onPhotos} />
+            </span>
+            <span className="tabular-nums">
+              <span className="text-xs text-muted-foreground">{t("commission")} </span>
+              <span className="font-semibold">{formatRupiah(tourCommission(tour))}</span>
+            </span>
+          </div>
+          <CardActionsRow>
+            <Button size="large" icon={<ClipboardList className="size-4" />} onClick={() => onOpen(tour.id)}>{t("tourDetail")}</Button>
+            {/* Thẻ = chỗ bán thêm DV → ghi rõ trên nút cho Master biết. */}
+            {card ? <Button size="large" icon={<CreditCard className="size-4" />} onClick={() => onOpenCard(card.id)}
+              aria-label={t("openCard", { code: card.code })}>{cardMe.canUpsell ? t("cardUpsell") : t("cardView")}</Button> : null}
+          </CardActionsRow>
+        </div>;
+      }) : <div className="surface py-10"><Empty description={t("empty")} /></div>}
     </div>}
   </>;
 }
 
-function TourCardBody({ tour, service, card, onOpenCard }: {
-  tour: Tour; service: string; card?: TreatmentCard; onOpenCard: (id: string) => void;
-}) {
-  return <>
-    <div className="flex items-start justify-between gap-2">
-      <div className="min-w-0">
-        <p className="truncate font-medium">{tour.customer?.full_name ?? "—"}</p>
-        <p className="text-sm text-muted-foreground">{dayjs(tour.tour_date).format("DD/MM/YYYY")} · {service}</p>
-        {card ? <CardCode card={card} onOpenCard={onOpenCard} always /> : null}
-      </div>
-      <TourStatusTag tour={tour} />
+/** Thẻ tour điện thoại: tên + trạng thái, ngày · dịch vụ · mã thẻ (chữ thường — mở thẻ bằng nút ở cuối thẻ). */
+function TourCardBody({ tour, service, card }: { tour: Tour; service: string; card?: TreatmentCard }) {
+  return <div className="flex items-start justify-between gap-2">
+    <div className="min-w-0">
+      <p className="truncate font-medium">{tour.customer?.full_name ?? "—"}</p>
+      <p className="text-sm text-muted-foreground">
+        {dayjs(tour.tour_date).format("DD/MM/YYYY")} · {service}{card ? <> · <span className="font-medium text-foreground">{card.code}</span></> : null}
+      </p>
     </div>
-  </>;
+    <TourStatusTag tour={tour} />
+  </div>;
+}
+
+/** Hàng nút cuối thẻ tour điện thoại: cách thân bằng đường kẻ; 2 nút chia đôi hàng, 1 nút thì rộng cả hàng. */
+function CardActionsRow({ children }: { children: React.ReactNode }) {
+  return <div className="grid auto-cols-fr grid-flow-col gap-2 border-t border-border pt-3 [&>.ant-btn]:w-full">{children}</div>;
 }
 
 // ───────────────────────── CSKH / admin ─────────────────────────

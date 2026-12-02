@@ -144,6 +144,9 @@
   },
   "tour": {
     "openCard": "Open treatment card {code}",
+    "tourDetail": "Tour details",
+    "cardUpsell": "Card · Add service",
+    "cardView": "View card",
     "title": "Tours",
     "month": "Month",
     "technician": "Technician",
