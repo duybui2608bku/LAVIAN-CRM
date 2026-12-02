@@ -69,6 +69,16 @@ export function leadSource(threadLink: string | null | undefined): "whatsapp" | 
   return threadLink && /\/chats\/waw\d/.test(threadLink) ? "whatsapp" : "instagrams";
 }
 
+/** Stage tính là khách tiềm năng với Meta khi khách nhắn WhatsApp (Tiềm năng trở lên; show_up do trigger tự đặt). */
+const WA_LEAD_STAGES: readonly string[] = [POTENTIAL_STAGE, BOOKED_STAGE, "deposited", SHOW_UP_STAGE, "purchase"];
+
+/**
+ * Có gửi sự kiện Lead (khách tiềm năng) lên Meta không: WhatsApp luôn có SĐT nên chỉ gửi khi stage đã từ
+ * Tiềm năng trở lên (Đang tư vấn / Cân nhắc thì không); kênh khác gửi như cũ (có SĐT là Lead).
+ */
+export const isMetaLead = (source: string | null | undefined, stage: string | null | undefined) =>
+  source !== "whatsapp" || (!!stage && WA_LEAD_STAGES.includes(stage));
+
 /** Khách Instagram có thể chưa cho SĐT mà vẫn quan tâm → SĐT không bắt buộc (lưu ""). WhatsApp luôn có số. */
 export const phoneOptional = (source: string | null | undefined) => source === "instagrams";
 

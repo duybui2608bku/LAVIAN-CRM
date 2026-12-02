@@ -10,7 +10,7 @@ import { normalizeError } from "@/lib/errors";
 import { appendNotes } from "@/lib/notes";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchThreadMessages, type ChatMessage } from "@/lib/smax-messages";
-import { instagramUsername, isFollowUpStage, isStage, leadSource, needsAppointment, needsServiceGroup, phoneOptional } from "@/lib/customer-options";
+import { instagramUsername, isFollowUpStage, isMetaLead, isStage, leadSource, needsAppointment, needsServiceGroup, phoneOptional } from "@/lib/customer-options";
 import { serviceCategoriesSchema } from "@/lib/appointments";
 import { phoneOwner } from "@/lib/customers";
 import { formatPhone, isValidPhone } from "@/lib/phone";
@@ -282,8 +282,8 @@ export async function submitLead(
         }
         after(() => sendMetaEvent("Schedule", appt.id, { id: created.id, phone: d.phone, ...meta }));
       }
-      // Meta (chạy nền, sau khi chắc khách đã lưu): có SĐT → khách tiềm năng.
-      after(() => sendMetaEvent("Lead", created.id, { id: created.id, phone: d.phone, ...meta }));
+      // Meta (chạy nền, sau khi chắc khách đã lưu): có SĐT → khách tiềm năng (WA: stage từ Tiềm năng trở lên).
+      if (isMetaLead(source, stage)) after(() => sendMetaEvent("Lead", created.id, { id: created.id, phone: d.phone, ...meta }));
       // Khách mới có tin SMAX → tự tóm tắt AI sau khi đã trả kết quả cho form (không bắt Telesales chờ).
       if ("smax_messages" in snap && snap.smax_messages.length && process.env.ANTHROPIC_API_KEY) {
         after(() => autoSummarize(created.id, snap.smax_messages, d.staff_id));
@@ -308,8 +308,11 @@ export async function submitLead(
       if (error) throw error;
       // Nối ghi chú nguyên tử (không ghi đè mảng đọc lúc đầu → không mất ghi chú NV vừa thêm ở CRM).
       if (notes.length) await appendNotes(supabase, { table: "customers", column: "notes" }, row.id, notes);
-      // Khách (IG) trước chưa có SĐT, nay có → mới thành khách tiềm năng với Meta.
-      if (d.phone && !row.phone) after(() => sendMetaEvent("Lead", row.id, { id: row.id, phone: d.phone, ...meta }));
+      // Vừa thành khách tiềm năng với Meta → gửi Lead 1 lần: IG trước chưa có SĐT nay có;
+      // WA đổi từ Đang tư vấn / Cân nhắc lên Tiềm năng trở lên.
+      const wasLead = !!row.phone && isMetaLead(row.source, row.stage);
+      const isLead = !!phone && isMetaLead(keepChannel ? row.source : source, stage);
+      if (isLead && !wasLead) after(() => sendMetaEvent("Lead", row.id, { id: row.id, phone, ...meta }));
     }
     if (appointment) revalidatePath("/appointments");
     if (followUp) revalidatePath("/customers/potential");

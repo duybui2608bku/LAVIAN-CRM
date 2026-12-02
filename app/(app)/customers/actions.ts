@@ -13,6 +13,7 @@ import {
 } from "@/lib/customer-options";
 import { formatPhone, isValidPhone } from "@/lib/phone";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { getTranslations } from "next-intl/server";
 
 import { serviceCategoriesSchema } from "@/lib/appointments";
@@ -22,6 +23,7 @@ import { getCurrentProfile, requireAnyPermission, requirePermission } from "@/li
 import { normalizeError } from "@/lib/errors";
 import { appendNotes } from "@/lib/notes";
 import { fetchFbAds } from "@/lib/marketing";
+import { leadState, sendLeadIfNew } from "@/lib/meta-customer";
 import { rangeError } from "@/lib/reports";
 import type { Appointment, AppointmentLog } from "@/types/appointment";
 import type { CustomerInput, CustomerNote } from "@/types/customer";
@@ -157,8 +159,7 @@ export async function updateCustomer(
   try {
     await requirePermission("customers.edit");
     const supabase = await createClient();
-    const { data: cur, error: curError } = await supabase.from("customers").select("source").eq("id", id).single();
-    if (curError) throw curError;
+    const cur = await leadState(supabase, id);
     const row = clean(input, phoneOptional(cur.source));
     const taken = await phoneTaken(supabase, row.phone, id);
     if (taken) return { error: taken };
@@ -167,6 +168,7 @@ export async function updateCustomer(
       .update(row)
       .eq("id", id);
     if (error) throw error;
+    after(() => sendLeadIfNew(supabase, id, cur)); // Meta: vừa thành khách tiềm năng (WA: lên Tiềm năng trở lên)
     revalidateCustomers();
     return {};
   } catch (e) {
@@ -205,11 +207,13 @@ export async function patchCustomer(
     }
     if (Object.keys(data).length === 0) return {};
     const supabase = await createClient();
+    const before = data.stage !== undefined ? await leadState(supabase, id) : null;
     const { error } = await supabase
       .from("customers")
       .update(data)
       .eq("id", id);
     if (error) throw error;
+    if (before) after(() => sendLeadIfNew(supabase, id, before)); // Meta: đổi stage → có thể vừa thành tiềm năng
     revalidateCustomers();
     return {};
   } catch (e) {
@@ -246,6 +250,7 @@ export async function convertPotentialCustomer(id: string): Promise<Result> {
   try {
     await requirePermission("customers.edit");
     const supabase = await createClient();
+    const before = await leadState(supabase, id);
     const { error } = await supabase
       .from("customers")
       .update({
@@ -257,6 +262,7 @@ export async function convertPotentialCustomer(id: string): Promise<Result> {
       .eq("id", id)
       .in("stage", FOLLOW_UP_STAGES);
     if (error) throw error;
+    after(() => sendLeadIfNew(supabase, id, before)); // Meta: WA Cân nhắc → Đặt lịch = vừa thành tiềm năng
     revalidateCustomers();
     return {};
   } catch (e) {
