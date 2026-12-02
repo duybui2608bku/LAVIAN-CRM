@@ -6,13 +6,16 @@ import { addDays } from "./date-presets.ts";
 export const CARD_PAYMENT_METHODS = ["cash", "bank", "card"] as const; // khớp check DB treatment_card_payments.method
 export type CardPaymentMethod = (typeof CARD_PAYMENT_METHODS)[number];
 export const MAX_TOUR_SESSION = 20; // khớp check tours.service_session
+/** Voucher lead-form: giảm cố định khi mua thẻ trong ngày tạo khách — khớp RPC check_card_voucher. */
+export const VOUCHER_AMOUNT = 500_000;
 
 type MoneyItem = { price: number; refund_amount: number | null };
 /** `refund_amount` của thẻ: hoàn cả thẻ (null = chưa hoàn). */
-type MoneyCard = { deposit_used: number; items: MoneyItem[]; payments: { amount: number }[]; refund_amount?: number | null };
+/** `voucher_amount`: giảm giá voucher (thiếu = 0, vd select không có cột). */
+type MoneyCard = { deposit_used: number; voucher_amount?: number; items: MoneyItem[]; payments: { amount: number }[]; refund_amount?: number | null };
 
 /**
- * Giá trị thẻ = Σ giá bán − Σ tiền hoàn DV (dữ liệu cũ); Đã thu = cọc trừ vào thẻ + Σ thanh toán (âm = đã hoàn khách)
+ * Giá trị thẻ = Σ giá bán − Σ tiền hoàn DV (dữ liệu cũ) − voucher (giảm giá, không phải tiền thu); Đã thu = cọc trừ vào thẻ + Σ thanh toán (âm = đã hoàn khách)
  * − tiền hoàn thẻ; Công nợ = Giá trị − Đã thu (âm = phải hoàn khách).
  * Thẻ đã hoàn: Giá trị = Đã thu sau hoàn (phần cơ sở giữ lại) → Công nợ 0.
  */
@@ -22,7 +25,7 @@ export function cardMoney(card: MoneyCard) {
     const collected = paid - card.refund_amount;
     return { value: collected, collected, due: 0 };
   }
-  const value = card.items.reduce((s, i) => s + i.price - (i.refund_amount ?? 0), 0);
+  const value = card.items.reduce((s, i) => s + i.price - (i.refund_amount ?? 0), 0) - (card.voucher_amount ?? 0);
   return { value, collected: paid, due: value - paid };
 }
 
@@ -280,6 +283,7 @@ export const cardCreateSchema = z.object({
   note,
   plan: cardPlanSchema.optional(),
   send_meta: z.boolean().default(true), // false = thẻ test, không gửi Purchase lên Meta
+  voucher: z.string().trim().max(20).optional(), // mã voucher lead-form — RPC kiểm tra + giảm
 }).strict();
 
 export const cardItemsAddSchema = items;

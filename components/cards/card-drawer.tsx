@@ -269,7 +269,12 @@ function CardBody({ card, tours, services, staff, me, beside, className, hidePay
   return <div className={`flex flex-col gap-4 ${className ?? ""}`}>
     {me.finance ? <Section title={hidePaymentsTitle ? undefined : t("payments")} className={block}>
       {canEdit && cardMoney(card).due > 0 ? <PaymentForm card={card} /> : null}
-      {card.deposit_used || card.payments.length || card.refunded_at || refundPending(card) ? <ul className="flex flex-col divide-y divide-border text-sm">
+      {card.deposit_used || card.voucher_amount || card.payments.length || card.refunded_at || refundPending(card) ? <ul className="flex flex-col divide-y divide-border text-sm">
+        {/* Voucher = giảm giá (đã trừ vào Giá trị), hiện cùng chỗ cọc cho Sales thấy đủ. */}
+        {card.voucher_amount ? <li className="flex justify-between gap-3 py-2.5">
+          <span className="text-muted-foreground">{t("voucher")} <span className="font-mono text-xs">{card.voucher_code}</span></span>
+          <span className="tabular-nums text-success">− {formatRupiah(card.voucher_amount)}</span>
+        </li> : null}
         {card.deposit_used ? <li className="flex justify-between gap-3 py-2.5">
           <span className="text-muted-foreground">{t("depositUsed")}</span>
           <span className="tabular-nums text-success">{formatRupiah(card.deposit_used)}</span>

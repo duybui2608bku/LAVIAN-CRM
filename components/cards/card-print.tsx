@@ -105,6 +105,7 @@ export function CardPrint({ card, services, consultant, used }: {
           <tbody>
             <tr><th>Subtotal</th><td>{formatIdr(subtotal)}</td></tr>
             {refunded ? <tr><th>Refunded</th><td>−{formatIdr(refunded)}</td></tr> : null}
+            {card.voucher_amount ? <tr><th>Voucher {card.voucher_code}</th><td>−{formatIdr(card.voucher_amount)}</td></tr> : null}
             <tr className="cp-strong"><th>Total payment</th><td>{formatIdr(money.value)}</td></tr>
             {card.deposit_used ? <tr><th>Deposit (DP)</th><td>{formatIdr(card.deposit_used)}</td></tr> : null}
             {paid ? <tr><th>Paid amount</th><td>{formatIdr(paid)}</td></tr> : null}

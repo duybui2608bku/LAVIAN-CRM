@@ -1,5 +1,6 @@
 "use server";
 
+import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { getTranslations } from "next-intl/server";
@@ -91,10 +92,19 @@ export type LeadCustomer = {
   address_detail: string;
   follow_up_at: string | null;
   service_categories: string[];
+  /** Mã voucher còn dùng được hôm nay (tạo khách hôm nay ở lead-form) — null khi không có / hết hạn. */
+  voucher: string | null;
 };
 
+/** Ngày hôm nay theo giờ VN (= WIB, UTC+7) — dạng YYYY-MM-DD, khớp `customers.voucher_date` / `first_contact`. */
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
+
+// Mã voucher: LV + 6 ký tự dễ đọc (bỏ 0/O, 1/I/L) — khách đọc/gõ lại không nhầm.
+const VOUCHER_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const newVoucherCode = () => "LV" + Array.from({ length: 6 }, () => VOUCHER_CHARS[randomInt(VOUCHER_CHARS.length)]).join("");
+
 const LEAD_FIELDS =
-  "id, smax_customer_id, phone, source, stage, staff_id, deposit_amount, payment_confirm_url, region_code, address_detail, follow_up_at, service_categories, staff:profiles!staff_id(user_name, avatar_url)";
+  "id, smax_customer_id, phone, source, stage, staff_id, deposit_amount, payment_confirm_url, region_code, address_detail, follow_up_at, service_categories, voucher_code, voucher_date, staff:profiles!staff_id(user_name, avatar_url)";
 
 type LeadRow = {
   id: string;
@@ -109,6 +119,8 @@ type LeadRow = {
   address_detail: string | null;
   follow_up_at: string | null;
   service_categories: string[] | null;
+  voucher_code: string | null;
+  voucher_date: string | null;
   staff: unknown;
   /** Tìm theo SĐT (không khớp SMAX id) — vd khách IG chuyển sang WA có SMAX id mới. */
   viaPhone: boolean;
@@ -159,13 +171,14 @@ export async function checkLeadCustomer(
     address_detail: data.address_detail ?? "",
     follow_up_at: data.follow_up_at ?? null,
     service_categories: data.service_categories ?? [],
+    voucher: data.voucher_code && data.voucher_date === today() ? data.voucher_code : null,
   };
 }
 
 export async function submitLead(
   input: LeadInput,
   mode: LeadMode,
-): Promise<{ error?: string }> {
+): Promise<{ error?: string; voucher?: string }> {
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { error: "Dữ liệu không hợp lệ" };
   const d = parsed.data;
@@ -234,6 +247,7 @@ export async function submitLead(
       ? { other_channel: { source, link: d.thread?.link ?? null, username: instagramUsername(smaxCustomer?.instagram?.username) } }
       : {};
     const snap = await snapshot;
+    let voucher: string | undefined;
     // Thông tin khách gửi Meta để khớp (ngoài SĐT + id).
     const meta = { full_name: d.full_name, ...regionNames(d.region_code) };
     const customer = {
@@ -265,9 +279,10 @@ export async function submitLead(
           ...customer,
           notes,
           // Chỉ đặt lúc tạo — cập nhật giữ ngày liên hệ đầu tiên.
-          first_contact: new Date().toLocaleDateString("en-CA", {
-            timeZone: "Asia/Ho_Chi_Minh",
-          }),
+          first_contact: today(),
+          // Voucher gửi khách: chỉ dùng được trong hôm nay (check_card_voucher khi bán thẻ).
+          voucher_code: (voucher = newVoucherCode()),
+          voucher_date: today(),
         })
         .select("id")
         .single();
@@ -316,7 +331,7 @@ export async function submitLead(
     }
     if (appointment) revalidatePath("/appointments");
     if (followUp) revalidatePath("/customers/potential");
-    return {};
+    return { voucher };
   } catch (e) {
     const dup = duplicateKey(e);
     if (dup) return { error: (await getTranslations("appointments"))(dup) };
