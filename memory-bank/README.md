@@ -58,6 +58,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-02 — Báo cáo SMAX: thẻ số riêng "Lượt đặt lịch cũ" có tỉ lệ
+- **Thay đổi:** Bỏ dòng phụ "Lượt đặt lịch cũ: N" dưới thẻ Lượt đặt lịch mới; thêm thẻ số thứ 6 **Lượt đặt lịch cũ** (icon `CalendarClock`, tone info) ngay sau Lượt đặt lịch mới: giá trị `bookingOld` + tỉ lệ **trên Khách cũ quay lại** (`reEngaged` — khách cũ gắn Booking trong kỳ đã nằm trong reEngaged nên ≤ 100%; tooltip `smaxReport.rate.bookingOld`). Lưới thẻ `xl:grid-cols-6`, bỏ luật thẻ cuối trải 2 cột trên điện thoại (6 thẻ = 3 hàng chẵn). i18n `smaxReport.card.bookingOld`, `rate.bookingOld`; xoá `hint.bookingOld`.
+- **File ảnh hưởng:** `components/customers/smax-report-view.tsx`, `messages/{vi,en}.json`.
+- **Còn dở / ghi chú:** Không đổi DB / cách đếm. tsc + eslint + 144 test sạch. Chưa xem trên trình duyệt (cần đăng nhập). Đã commit + PR (nhánh `claude/flat-menu-card-tweaks`). Nếu sếp muốn tỉ lệ lịch cũ chia Khách mới như các thẻ khác → đổi `of` của thẻ `bookingOld`.
+
 ### 2026-12-02 — Lịch sử tour & upsale: gộp tour đã làm vào trang `/upsells`, tag Loại (openspec `history-tours-upsells`)
 - **Thay đổi:** Menu + tiêu đề "Lịch sử upsale" → **"Lịch sử tour & upsale"** (route `/upsells`, quyền giữ nguyên). Trang tải thêm **tour tháng** (`tour_date` trong tháng, `planned=false`, có Master, `deleted_at` null; không admin → `technician_id` = mình; embed DV, khách, `item:treatment_card_items(price, card(code))`). Bảng gộp `Row` (tour | upsale), mới nhất trên: cột **Loại** = tag `Tour` (blue) / `Upsale` (purple), Ngày, Khách, Mã thẻ, Dịch vụ (tour kèm loại "Làm mới / Dặm 1"), Giá (upsale), **Công** (tour, `tourCommission` trên giá dòng thẻ), Master / Người bán, Sales chia tour, Trạng thái (tour = `TourStatusTag`). Lọc mới **Loại**; lọc nhân viên (admin) khớp cả Master. Thẻ số thêm **Tour đã làm** + **Công tour**. Không có tour nào (vd Sales) → ẩn cột Loại / Công, lọc Loại, 2 thẻ số tour; cột người = "Người bán" như cũ.
 - **File ảnh hưởng:** `app/(app)/upsells/page.tsx`, `components/upsells/upsells-view.tsx`, `messages/{vi,en}.json`, `openspec/changes/history-tours-upsells/`.

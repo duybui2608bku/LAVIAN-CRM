@@ -646,16 +646,17 @@
       "newCustomers": "New customers",
       "bookingTotal": "Total Booking",
       "bookingNew": "New Booking",
+      "bookingOld": "Old booking",
       "showUp": "Showed up"
     },
     "hint": {
       "deposit": "{n} deposit",
-      "bookingOld": "Old booking: {n}",
       "showUpSameDay": "Same-day show-up: {n}"
     },
     "rate": {
       "bookingTotal": "Total Booking / New customers",
       "bookingNew": "New Booking / New customers",
+      "bookingOld": "Old booking / Returning customers",
       "showUp": "Showed up / New customers"
     },
     "status": {

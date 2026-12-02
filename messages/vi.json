@@ -646,16 +646,17 @@
       "newCustomers": "Khách mới",
       "bookingTotal": "Tổng lượt đặt lịch",
       "bookingNew": "Lượt đặt lịch mới",
+      "bookingOld": "Lượt đặt lịch cũ",
       "showUp": "Khách đến"
     },
     "hint": {
       "deposit": "{n} khách đặt cọc",
-      "bookingOld": "Lượt đặt lịch cũ: {n}",
       "showUpSameDay": "Đến cơ sở trong ngày: {n}"
     },
     "rate": {
       "bookingTotal": "Tổng lượt đặt lịch / Khách mới",
       "bookingNew": "Lượt đặt lịch mới / Khách mới",
+      "bookingOld": "Lượt đặt lịch cũ / Khách cũ quay lại",
       "showUp": "Khách đến / Khách mới"
     },
     "status": {
