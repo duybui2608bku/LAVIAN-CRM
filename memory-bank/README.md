@@ -58,6 +58,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-02 — Ẩn Payment confirm ở drawer Quản lý khách hàng
+- **Thay đổi:** `CustomerDialog` có `potentialStatus` (trang `/customers/potential`) → ẩn ô ảnh chuyển khoản cọc (khách tiềm năng chưa đặt lịch, chưa có cọc); lưu giữ nguyên ảnh cũ. Booking management + `/customers` vẫn có.
+- **File ảnh hưởng:** `components/customers/customers-manager.tsx`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. PR #170.
+
 ### 2026-12-02 — Drawer sửa khách: 4 field định danh chỉ xem + giảm cỡ chữ toàn app
 - **Thay đổi:** (1) `CustomerDialog` khi sửa ở trang khoá stage (Customers Management `/customers/potential`, Booking management) → Họ tên · SĐT · Tên MXH · Stage KHÔNG sửa được, hiện 1 hàng chỉ đọc cạnh tiêu đề "Sửa khách hàng" (tên MXH trùng họ tên thì ẩn); lưu giữ nguyên giá trị cũ. Muốn sửa vào trang Khách hàng `/customers` (vẫn sửa đủ). (2) Chữ toàn app nhỏ 1 bậc trên máy có chuột: nội dung 14→13, tiêu đề 16→15, heading 20/24/30→18/22/28; meta giữ 12; cảm ứng giữ cỡ cũ.
 - **File ảnh hưởng:** `components/customers/customers-manager.tsx`, `app/globals.css`, `components/common/antd-provider.tsx`, `components/common/app-drawer.tsx`

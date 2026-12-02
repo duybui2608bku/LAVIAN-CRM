@@ -646,7 +646,8 @@ export function CustomerDialog({
         // Sales đã ẩn khỏi form → giữ nguyên giá trị đang có. Master lấy từ tour.
         sales_id: editing?.sales_id ?? null,
         first_contact: v.first_contact || null,
-        payment_confirm_url: v.payment_confirm_url || null,
+        // Trang Quản lý khách hàng ẩn ô ảnh cọc → giữ nguyên ảnh đang có.
+        payment_confirm_url: potentialStatus ? editing?.payment_confirm_url ?? null : v.payment_confirm_url || null,
         region_code: v.region_code || null,
         address_detail: v.address_detail || null,
         follow_up_at: v.follow_up_at ?? null,
@@ -796,9 +797,12 @@ export function CustomerDialog({
         <Form.Item name="address_detail" label={t("addressDetail")} rules={[{ max: 500 }]}>
           <Input.TextArea autoSize={{ minRows: 2, maxRows: 4 }} />
         </Form.Item>
-        <Form.Item name="payment_confirm_url" label={t("paymentConfirm")} className="mb-0">
-          <ImageUpload paste label={t("uploadImage")} />
-        </Form.Item>
+        {/* Ảnh chuyển khoản cọc: khách tiềm năng chưa đặt lịch → chưa có cọc, ẩn ở trang Quản lý khách hàng. */}
+        {!potentialStatus && (
+          <Form.Item name="payment_confirm_url" label={t("paymentConfirm")} className="mb-0">
+            <ImageUpload paste label={t("uploadImage")} />
+          </Form.Item>
+        )}
       </Form>
     </FormDrawer>
   );
