@@ -58,6 +58,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-02 — Quản lý bán hàng: chọn "Đã đến" là bán thẻ được ngay
+- **Thay đổi:** Nút **Bán thẻ liệu trình** trong `AppointmentDrawer` bật theo Trạng thái **đang chọn** (`Form.useWatch`), không phải trạng thái đã lưu. Bấm nút → validate form → lưu các trường đã đổi (`patchAppointment`) → mở giỏ Bán thẻ (RPC `create_treatment_card` vẫn chặn `appointment_not_arrived` nếu lịch chưa lưu trạng thái đến, nên phải lưu trước).
+- **File ảnh hưởng:** `components/appointments/appointment-drawer.tsx`.
+- **Còn dở / ghi chú:** Sales bắt buộc chọn trước khi bán (rule lưu lịch). Chưa test trên trình duyệt.
+
+### 2026-12-02 — Quản lý bán hàng: bỏ Nhóm dịch vụ + Xác nhận lịch khỏi drawer
+- **Thay đổi:** Drawer sửa lịch ở `/appointments` (`AppointmentDrawer`) bỏ 2 field **Nhóm dịch vụ** và **Xác nhận lịch** (sếp: do Telesales nhập, Sales không sửa). Hàng đầu còn Ngày giờ hẹn | Trạng thái; tag xác nhận lịch cạnh tên khách vẫn hiện (chỉ xem). Lưu không còn gửi `service_categories` / `booking_confirm`.
+- **File ảnh hưởng:** `components/appointments/appointment-drawer.tsx`.
+- **Còn dở / ghi chú:** Không đổi DB. Xác nhận lịch vẫn sửa được ở drawer Quản lý đặt lịch; Nhóm dịch vụ chỉ nhập lúc tạo lịch (form tạo lịch / lead form), chưa có chỗ sửa sau khi tạo.
+
 ### 2026-12-02 — Upsale ở trang Chăm sóc + tour test ALIS0015
 - **Thay đổi:** RPC `journey_due_source` trả thêm `items[].is_upsale` (migration `20261202130000_care_source_upsale.sql`, **đã chạy** trên Lavian). `/care/cards`: `TourInfo.upsale` → nhãn icon `TrendingUp` + "Upsale" cạnh dòng tour ở cột Việc và Tour tiếp theo. Dữ liệu test: 2 tour thẻ ALIS0015 (khách Arsakha_ (fitri), Laser 02/12 + Shading 22/12) đã gán KTV **RND** (trigger gửi thông báo cho RND). Tour Laser 02/12 giờ đủ điều kiện "Cần hỏi thăm" (có Master, ngày ≤ hôm nay).
 - **File ảnh hưởng:** `supabase/migrations/20261202130000_care_source_upsale.sql`, `lib/care.ts`, `app/(app)/care/cards/page.tsx`, `components/care/care-cards-table.tsx`
