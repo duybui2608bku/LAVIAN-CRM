@@ -58,6 +58,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-02 — Trang Tour: bảng không bấm dòng, mở drawer bằng icon hover
+- **Thay đổi:** Bỏ `onRow` click mở drawer tour ở bảng Master (Tour của tôi) và bảng admin. Mở drawer bằng icon `PanelRightOpen` chỉ hiện khi hover dòng (cảm ứng luôn hiện) — giống Quản lý bán hàng: ô Khách hàng → drawer tour (tab Chờ nhận không có), cột Thẻ = mã thẻ chữ thường + icon → drawer thẻ (`OpenIcon`, `CustomerCell`, `CardCode` ở `tour-view.tsx`). Danh sách thẻ điện thoại vẫn chạm thẻ mở tour, icon thẻ luôn hiện.
+- **File ảnh hưởng:** `components/tour/tour-view.tsx`.
+- **Còn dở / ghi chú:** tsc + eslint + 153 test sạch. Chưa xem trên trình duyệt. Đã commit + PR (nhánh `claude/tour-hover-open`).
+
 ### 2026-12-02 — Trang Tour: thẻ gộp vào drawer tour + cột Thẻ
 - **Thay đổi:** Bỏ icon hover mở drawer thẻ ở ô Khách hàng (trước phải mở 2 drawer: tour + thẻ). (1) **Drawer tour** (`TourDrawer` prop mới `card`) hiện luôn mục **Thẻ liệu trình** (`CardPanel`: mã thẻ, DV, Thêm dịch vụ, lộ trình tour **sổ sẵn**; phần tiền vẫn theo `cardMe.finance`) — `tour-view.tsx` truyền khi tour gắn thẻ. (2) **Cột Thẻ** (mã thẻ, nút link) ở bảng Master (Chờ nhận + Tour của tôi) và bảng admin; thẻ điện thoại hiện mã dưới DV. Bấm mã → `CardDrawer` với `journeyOpen` (thông tin cơ bản + toàn bộ tour của thẻ sổ sẵn). `CardDrawer` / `CardPanel` / `CardBody` thêm prop `journeyOpen` (mặc định thu gọn như cũ). i18n `tour.card`, `tour.cardSection`.
 - **File ảnh hưởng:** `components/tour/{tour-view,tour-drawer}.tsx`, `components/cards/card-drawer.tsx`, `messages/{vi,en}.json`.
