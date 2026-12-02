@@ -249,8 +249,7 @@
     "documents": "Tài liệu",
     "reminders": "Lịch nhắc hẹn",
     "potential": "Quản lý khách hàng",
-    "care": "Chăm sóc khách hàng",
-    "careCards": "Thẻ liệu trình"
+    "care": "Chăm sóc khách hàng"
   },
   "errors": {
     "notFoundTitle": "Không tìm thấy trang",

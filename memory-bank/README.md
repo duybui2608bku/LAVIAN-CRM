@@ -58,6 +58,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-02 — Customer care: 1 mục menu + bỏ tag to ở bảng
+- **Thay đổi:** Menu "Chăm sóc khách hàng" thành 1 mục lá trỏ `/care/cards` (bỏ mục con "Thẻ liệu trình", xoá key i18n `nav.careCards`; quyền vẫn `care.view` theo key). Bảng `/care/cards`: bỏ tag dưới ngày (Chờ N ngày / Còn N ngày / Quá hạn / Hôm nay) và tag Dự kiến/Đã lên lịch ở cột Tour tiếp theo → dòng chữ nhỏ `text-xs` có màu (info / muted / warning / destructive / success), cách dòng trên `mt-1`, đồng bộ dòng phụ cột Việc.
+- **File ảnh hưởng:** `components/layout/app-shell.tsx`, `components/care/care-cards-table.tsx`, `messages/{en,vi}.json`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Thêm nhóm khách CSKH khác sau này → đổi lại thành menu có con.
+
 ### 2026-12-02 — Ẩn Payment confirm ở drawer Quản lý khách hàng
 - **Thay đổi:** `CustomerDialog` có `potentialStatus` (trang `/customers/potential`) → ẩn ô ảnh chuyển khoản cọc (khách tiềm năng chưa đặt lịch, chưa có cọc); lưu giữ nguyên ảnh cũ. Booking management + `/customers` vẫn có.
 - **File ảnh hưởng:** `components/customers/customers-manager.tsx`

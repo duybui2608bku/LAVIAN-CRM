@@ -6,7 +6,6 @@ import { Check, MessageCircle, Phone, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { checkinCare, undoCareCheckin } from "@/app/(app)/care/cards/actions";
-import { StatusTag } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { DataTable } from "@/components/common/data-table";
 import { ClearFilters } from "@/components/common/filter-controls";
@@ -110,18 +109,15 @@ export function CareCardsTable({ rows, checkins, today, staff, me }: {
   const masterName = (id: string | null) => (id ? staffById.get(id)?.user_name : null);
 
   const taskColumns: TableProps<CareRow>["columns"] = [
-    { title: t("when"), width: 150, fixed: "left", render: (_, r) => {
-      if (r.task === "aftercare") {
-        const d = days(r.date, today);
-        return <div className="leading-tight tabular-nums">{ddmm(r.date)}
-          <div><StatusTag color="blue" label={d ? t("waitDays", { n: d }) : t("doneToday")} /></div></div>;
-      }
-      const d = days(today, r.date);
+    // Hạn / thời gian chờ = dòng chữ nhỏ có màu dưới ngày (giống dòng phụ cột Việc), không dùng tag.
+    { title: t("when"), width: 140, fixed: "left", render: (_, r) => {
+      const d = r.task === "aftercare" ? days(r.date, today) : days(today, r.date);
+      const [hint, tone] = r.task === "aftercare" ? [d ? t("waitDays", { n: d }) : t("doneToday"), "text-info"]
+        : d < 0 ? [t("overdueDays", { n: -d }), "text-destructive"]
+        : d === 0 ? [t("dueToday"), "text-warning"]
+        : [t("daysLeft", { n: d }), d <= SOON_DAYS ? "text-warning" : "text-muted-foreground"];
       return <div className="leading-tight tabular-nums">{ddmm(r.date)}
-        <div>{d < 0 ? <StatusTag color="red" label={t("overdueDays", { n: -d })} />
-          : d === 0 ? <StatusTag color="orange" label={t("dueToday")} />
-          : <StatusTag color={d <= SOON_DAYS ? "gold" : "default"} label={t("daysLeft", { n: d })} />}</div>
-      </div>;
+        <div className={`mt-1 text-xs ${tone}`}>{hint}</div></div>;
     } },
     { title: t("customer"), width: 200, render: (_, r) => customerCell(r.customer) },
     { title: t("task"), width: 260, render: (_, r) => <div className="leading-tight">
@@ -130,19 +126,21 @@ export function CareCardsTable({ rows, checkins, today, staff, me }: {
           : r.task === "laser_check" ? t("taskCheck", { kind: tt(`detail_${r.last.service_detail ?? "laser"}`) })
           : `${tt("detail_retouch")} ${r.n}`}
       </div>
-      <div className="mt-0.5 text-xs text-muted-foreground">
+      <div className="mt-1 text-xs text-muted-foreground">
         {r.task === "aftercare"
           ? [tourLine(r.last), masterName(r.last.technician_id)].filter(Boolean).join(" · ")
           : `${r.service} · ${t("lastTour", { tour: tourLine(r.last) })}`}
       </div>
-      {r.task === "aftercare" && r.n > 1 ? <div className="mt-0.5 text-xs text-muted-foreground">{t("moreTours", { n: r.n - 1 })}</div> : null}
-      {r.task !== "aftercare" && r.customer.next_at ? <div className="mt-0.5 text-xs tabular-nums text-success">
+      {r.task === "aftercare" && r.n > 1 ? <div className="mt-1 text-xs text-muted-foreground">{t("moreTours", { n: r.n - 1 })}</div> : null}
+      {r.task !== "aftercare" && r.customer.next_at ? <div className="mt-1 text-xs tabular-nums text-success">
         {t("booked", { date: dayjs(r.customer.next_at).format("DD/MM HH:mm") })}
       </div> : null}
     </div> },
     { title: t("nextTour"), width: 230, render: (_, r) => r.next ? <div className="leading-tight">
       <div className="tabular-nums">{tourLine(r.next)}</div>
-      <StatusTag className="mt-0.5" color={r.next.planned ? "default" : "green"} label={t(r.next.planned ? "planned" : "scheduled")} />
+      <div className={`mt-1 text-xs ${r.next.planned ? "text-muted-foreground" : "text-success"}`}>
+        {t(r.next.planned ? "planned" : "scheduled")}
+      </div>
     </div> : <span className="text-muted-foreground">{t("noNextTour")}</span> },
     { title: t("telesales"), width: 170, render: (_, r) => ownerCell(r.customer) },
     { title: t("contact"), width: 90, render: (_, r) => contactCell(r.customer) },

@@ -68,13 +68,8 @@ const ITEMS = [
       { key: "smaxReport", href: "/customers/smax-report", icon: Inbox, perm: "customers.view" },
     ],
   },
-  {
-    // Chăm sóc khách hàng (openspec customer-care-cards): cha chỉ là nhóm, mỗi nhóm khách 1 mục con.
-    key: "care",
-    href: "/care",
-    icon: HeartHandshake,
-    children: [{ key: "careCards", href: "/care/cards", icon: CreditCard, perm: "care.view" }],
-  },
+  // Chăm sóc khách hàng: 1 mục (hiện chỉ có trang Thẻ liệu trình) — quyền care.view theo key.
+  { key: "care", href: "/care/cards", icon: HeartHandshake },
   { key: "appointments", href: "/appointments", icon: CalendarDays },
   { key: "cards", href: "/cards", icon: CreditCard },
   { key: "tour", href: "/tour", icon: Wallet },

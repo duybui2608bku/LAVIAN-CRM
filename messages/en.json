@@ -249,8 +249,7 @@
     "documents": "Documents",
     "reminders": "Reminders",
     "potential": "Customers Management",
-    "care": "Customer care",
-    "careCards": "Treatment cards"
+    "care": "Customer care"
   },
   "errors": {
     "notFoundTitle": "Page not found",
