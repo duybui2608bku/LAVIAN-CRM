@@ -8,28 +8,27 @@ import { addAppointmentNote, deleteAppointmentNote, patchAppointment } from "@/a
 import { AppointmentDate } from "@/components/appointments/appointment-date";
 import { type AppointmentStaff } from "@/components/appointments/appointments-manager";
 import { CardPanel, type CardMe } from "@/components/cards/card-drawer";
-import { confirmStatus, isArrived, type ConfirmStatus } from "@/lib/kpi";
+import { confirmStatus, isArrived } from "@/lib/kpi";
 import { formatRupiah } from "@/lib/currency";
 import { StatusTag } from "@/components/common/cells";
 import { NotesPanel } from "@/components/common/notes";
 import { useCurrentUserId } from "@/components/common/permissions";
 import { FormDrawer } from "@/components/common/form-drawer";
 import { Section } from "@/components/common/section";
-import { useServiceGroups } from "@/components/common/service-groups";
 import { SourceIcon } from "@/components/common/source-icon";
 import { staffName, staffOptions } from "@/components/common/user-avatar";
 import { toast } from "@/lib/toast";
 import {
-  BOOKING_STATUS_COLORS, BOOKING_STATUSES, VISIT_STATUSES, type Appointment, type AppointmentCustomer, type AppointmentPatch, type VisitStatus,
+  BOOKING_STATUS_COLORS, VISIT_STATUSES, type Appointment, type AppointmentCustomer, type AppointmentPatch, type VisitStatus,
 } from "@/types/appointment";
 import type { TreatmentCard } from "@/types/card";
 import type { Service } from "@/types/service";
 import type { Tour } from "@/types/tour";
 
 // Trường drawer sửa được (bảng chỉ xem) — gửi lên server chỉ những trường đã đổi. Dịch vụ / tiền nằm ở thẻ liệu trình.
-const FIELDS = ["scheduled_at", "visit_status", "service_categories", "sales_id", "technician_id"] as const satisfies readonly (keyof AppointmentPatch)[];
-// Xác nhận lịch dạng 4 trạng thái (Huỷ / Đổi lịch server ghi vào visit_status; visit_status gửi kèm thắng).
-type Values = Pick<Appointment, (typeof FIELDS)[number]> & { booking_confirm: ConfirmStatus };
+// Nhóm dịch vụ + Xác nhận lịch do Telesales nhập → không sửa ở đây (theo sếp).
+const FIELDS = ["scheduled_at", "visit_status", "sales_id", "technician_id"] as const satisfies readonly (keyof AppointmentPatch)[];
+type Values = Pick<Appointment, (typeof FIELDS)[number]>;
 /** Rộng drawer lịch hẹn — drawer Bán thẻ mở từ đây đặt sát bên trái (`beside`). */
 export const APPOINTMENT_DRAWER_WIDTH = 560;
 const WIDTH = APPOINTMENT_DRAWER_WIDTH;
@@ -65,7 +64,6 @@ function AppointmentDrawerBody({
   appointment: a, customer, staff, canEdit, visitChoices, card, cardTours, services, deposit, cardMe, onSellCard, onClose,
 }: Props) {
   const t = useTranslations("appointments");
-  const groups = useServiceGroups();
   const me = useCurrentUserId();
   const [form] = Form.useForm<Values>();
   const [pending, start] = useTransition();
@@ -73,7 +71,6 @@ function AppointmentDrawerBody({
     const patch = Object.fromEntries(FIELDS
       .map((f) => [f, values[f] ?? null] as const)
       .filter(([f, v]) => JSON.stringify(v) !== JSON.stringify(a[f] ?? null))) as AppointmentPatch;
-    if (values.booking_confirm !== confirmStatus(a)) patch.booking_confirm = values.booking_confirm;
     if (!Object.keys(patch).length) return onClose();
     start(async () => {
       try {
@@ -101,17 +98,11 @@ function AppointmentDrawerBody({
     </div>}>
     {/* component={false}: không render <form> → form thu tiền trong thẻ không bị lồng form; lưu qua form.submit(). */}
     <Form form={form} component={false} layout="vertical" disabled={!canEdit || pending} onFinish={submit} requiredMark={false}
-      initialValues={{ ...Object.fromEntries(FIELDS.map((f) => [f, a[f]])), booking_confirm: confirmStatus(a) }}>
+      initialValues={Object.fromEntries(FIELDS.map((f) => [f, a[f]]))}>
       {/* Không tiêu đề mục (theo sếp): ngày giờ + status · nhân sự · thẻ liệu trình xếp liền nhau. */}
       <div className="grid grid-cols-2 gap-x-4 max-sm:grid-cols-1">
         <Form.Item name="scheduled_at" label={t("date")} trigger="onSave" rules={[{ required: true, message: t("chooseDate") }]}>
           <AppointmentDate className="w-full" onSave={() => {}} />
-        </Form.Item>
-        <Form.Item name="service_categories" label={t("serviceCategories")}>
-          <Select mode="multiple" allowClear placeholder={t("addCategory")} options={groups.options} />
-        </Form.Item>
-        <Form.Item name="booking_confirm" label={t("bookingConfirm")}>
-          <Select options={BOOKING_STATUSES.map((value) => ({ value, label: t(`bookingStatus.${value}`) }))} />
         </Form.Item>
         {/* Status: Sales/admin đổi mọi trạng thái; Master chỉ chọn được Đã thực hiện. */}
         <Form.Item name="visit_status" label={t("confirmation")}>
