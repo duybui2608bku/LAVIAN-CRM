@@ -9,6 +9,7 @@ import {
   ChartColumn,
   CreditCard,
   Crown,
+  Handshake,
   HeartHandshake,
   Headset,
   Megaphone,
@@ -45,6 +46,7 @@ const MODULE_ICONS: Record<PermissionModule, typeof Users> = {
   telesales: Headset,
   marketing: Megaphone,
   care: HeartHandshake,
+  referrals: Handshake,
 };
 const DEPARTMENT_ICONS: Record<UserDepartment, typeof Users> = {
   telesales: Headset,

@@ -62,6 +62,7 @@ import { waNumber } from "@/lib/wa";
 import type { Customer, CustomerInput, CustomerNote, EnumKind, EnumOption } from "@/types/customer";
 import type { Reminder, ReminderState } from "@/types/reminder";
 import { useServiceGroups } from "@/components/common/service-groups";
+import { ReferrerSelect } from "@/components/referrals/referrer-select";
 
 type Staff = AppointmentStaff;
 
@@ -597,6 +598,7 @@ type Values = {
   follow_up_at?: string | null;
   service_categories?: string[];
   potential_status?: string;
+  referrer_id?: string | null;
 };
 
 export function CustomerDialog({
@@ -623,6 +625,7 @@ export function CustomerDialog({
 }) {
   const groups = useServiceGroups();
   const t = useTranslations("customers");
+  const tr = useTranslations("referrals");
   const locale = useLocale();
   const canEdit = useCan()("customers.edit");
   const [form] = Form.useForm<Values>();
@@ -661,6 +664,7 @@ export function CustomerDialog({
         follow_up_at: v.follow_up_at ?? null,
         service_categories: v.service_categories ?? [],
         ...(ps !== undefined && !convert ? { potential_status: ps } : {}),
+        referrer_id: v.referrer_id ?? null,
       };
       const res = editing
         ? await updateCustomer(editing.id, input)
@@ -732,6 +736,7 @@ export function CustomerDialog({
           follow_up_at: editing?.follow_up_at ?? null,
           service_categories: editing?.service_categories ?? [],
           potential_status: editing?.potential_status ?? "",
+          referrer_id: editing?.referrer_id ?? null,
         }}
       >
         {locked ? (
@@ -795,6 +800,10 @@ export function CustomerDialog({
             placeholder={t("noneOption")}
             ariaLabel={t("colStaff")}
           />
+        </Form.Item>
+        {/* Hoa hồng giới thiệu 5% tiền thực thu mọi thẻ của khách. Khách đã có thẻ → chỉ admin đổi / gỡ (trigger DB). */}
+        <Form.Item name="referrer_id" label={tr("referrer")}>
+          <ReferrerSelect />
         </Form.Item>
         <Form.Item name="first_contact" label={t("colFirstContact")}>
           <DatePicker placeholder={t("pickDate")} />

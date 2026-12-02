@@ -73,7 +73,7 @@ Người có `referrals.view` SHALL xem trang `/referrals`: mỗi người giớ
 
 #### Scenario: Xem danh sách
 - **WHEN** admin mở `/referrals`
-- **THEN** thấy bảng người giới thiệu kèm các cột tiền và hàng tổng
+- **THEN** thấy bảng người giới thiệu kèm các cột tiền và 4 thẻ số tổng
 
 #### Scenario: Không có quyền
 - **WHEN** Telesales (không có `referrals.view`) vào `/referrals`

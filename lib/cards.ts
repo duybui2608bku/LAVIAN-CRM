@@ -19,6 +19,7 @@ type MoneyCard = { deposit_used: number; voucher_amount?: number; items: MoneyIt
  * − tiền hoàn thẻ; Công nợ = Giá trị − Đã thu (âm = phải hoàn khách).
  * Thẻ đã hoàn: Giá trị = Đã thu sau hoàn (phần cơ sở giữ lại) → Công nợ 0.
  */
+// collected PHẢI KHỚP RPC `referral_collected()` (migration 20261202180000) — sửa 1 bên thì sửa cả bên kia.
 export function cardMoney(card: MoneyCard) {
   const paid = card.deposit_used + card.payments.reduce((s, p) => s + p.amount, 0);
   if (card.refund_amount != null) {
