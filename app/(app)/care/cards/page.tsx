@@ -27,10 +27,12 @@ export default async function CareCardsPage() {
   const customers = new Map(src.customers.map((c) => [c.id, c]));
   const serviceName = new Map((services.data ?? []).map((s) => [s.id as string, s.name as string]));
   const itemService = new Map(src.cards.flatMap((c) => c.items.map((i) => [i.id, serviceName.get(i.service_id) ?? "—"] as const)));
+  const upsale = new Set(src.cards.flatMap((c) => c.items.filter((i) => i.is_upsale).map((i) => i.id)));
   const next = nextTours(src, today);
   const tourInfo = (t: CareSource["tours"][number]) => ({
     tour_date: t.tour_date, service_detail: t.service_detail as ServiceDetail | null, service_session: t.service_session, technician_id: t.technician_id,
     planned: !!t.planned, service: (t.card_item_id && itemService.get(t.card_item_id)) || "—",
+    upsale: !!t.card_item_id && upsale.has(t.card_item_id),
   });
 
   const rows: CareRow[] = careTasks(src, today).flatMap((task) => {

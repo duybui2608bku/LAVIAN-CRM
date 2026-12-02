@@ -7,7 +7,10 @@ import { journeyDue, tourOrder } from "./cards.ts";
 // Literal import (./cards.ts) để node --test chạy được.
 
 type Item = Parameters<typeof journeyDue>[0][number]["items"][number];
-export type CareCard = { id: string; customer_id: string; cancelled_at: string | null; refunded_at?: string | null; items: Item[] };
+export type CareCard = {
+  id: string; customer_id: string; cancelled_at: string | null; refunded_at?: string | null;
+  items: (Item & { is_upsale?: boolean })[]; // is_upsale: DV bán thêm vào thẻ có sẵn (nhãn Upsale)
+};
 export type CareTour = {
   id: string; card_item_id: string | null; tour_date: string; service_detail: string | null; service_session: number | null;
   technician_id: string | null; planned?: boolean;
