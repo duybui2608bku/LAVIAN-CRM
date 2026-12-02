@@ -25,6 +25,13 @@ const DB_ERRORS: Record<string, string> = {
   card_cancelled: "cancelled", item_refunded: "itemUnavailable", tour_card_mismatch: "itemUnavailable",
   payment_over_due: "paymentOverDue", refund_over_paid: "refundOverPaid", service_group_taken: "groupTaken",
   item_has_tours: "itemHasTours", card_area_taken: "areaTaken", refund_pending: "refundPending",
+  voucher_invalid: "voucherInvalid", voucher_expired: "voucherExpired", voucher_used: "voucherUsed",
+};
+
+/** Lỗi nghiệp vụ DB (P0001) → câu i18n; null = lỗi khác. */
+const knownError = (t: T, message: string) => {
+  const known = Object.keys(DB_ERRORS).find((code) => message.includes(code));
+  return known ? t(`error.${DB_ERRORS[known]}`) : null;
 };
 
 /** Thẻ Mày hoặc thẻ Môi (`areaTaken`): kiểm ở server trước khi ghi — DB trigger card_area_taken là chốt chặn cuối. */
@@ -44,8 +51,8 @@ async function run(action: (t: T, db: Awaited<ReturnType<typeof createClient>>) 
     return {};
   } catch (error) {
     const message = normalizeError(error).message;
-    const known = Object.keys(DB_ERRORS).find((code) => message.includes(code));
-    if (known) return { error: t(`error.${DB_ERRORS[known]}`) };
+    const known = knownError(t, message);
+    if (known) return { error: known };
     // 23505 = unique: lịch hẹn đã có thẻ đang hiệu lực.
     const code = error && typeof error === "object" && "code" in error ? error.code : null;
     return { error: code === "23505" ? t("error.appointmentHasCard") : message };
@@ -70,15 +77,32 @@ export async function createCard(input: z.input<typeof cardCreateSchema>) {
     if (await areaMixed(db, values.items.map((i) => i.service_id))) return t("error.areaTaken");
     const { data: card, error } = await db.rpc("create_treatment_card", {
       p_customer_id: values.customer_id, p_appointment_id: values.appointment_id, p_items: values.items, p_note: values.note,
+      p_voucher: values.voucher || null,
     });
     if (error) throw error;
-    const cardId = (card as { id: string }).id;
+    const { id: cardId, voucher_amount: voucher } = card as { id: string; voucher_amount: number };
     // Lộ trình lập lúc bán (ngày bắt đầu + ngày sửa tay) → tour dự kiến ngay.
     if (values.plan) await syncRoadmap(db, cardId, values.plan);
     // Meta: mua thẻ = tổng giá bán DV (chạy nền) — bỏ qua khi thẻ test.
-    if (values.send_meta) after(() => sendCustomerMetaEvent(db, "Purchase", cardId, values.customer_id, sum(values.items)));
+    if (values.send_meta) after(() => sendCustomerMetaEvent(db, "Purchase", cardId, values.customer_id, sum(values.items) - voucher));
     revalidatePath("/customers");
   });
+}
+
+/** Nút "Áp dụng" voucher ở drawer bán thẻ: kiểm tra mã của khách (đúng khách, tạo hôm nay, chưa dùng) → số tiền giảm. */
+export async function checkCardVoucher(customerId: string, code: string): Promise<{ amount?: number; error?: string }> {
+  const t = await getTranslations("cards");
+  try {
+    z.uuid().parse(customerId);
+    const value = z.string().trim().min(1).max(20).parse(code);
+    await requirePermission("cards.edit");
+    const { data, error } = await (await createClient()).rpc("check_card_voucher", { p_customer_id: customerId, p_code: value });
+    if (error) throw error;
+    return { amount: Number(data) };
+  } catch (error) {
+    const message = normalizeError(error).message;
+    return { error: knownError(t, message) ?? message };
+  }
 }
 
 /**

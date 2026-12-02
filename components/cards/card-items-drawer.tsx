@@ -2,9 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { Button, Checkbox, Empty, Input, InputNumber, Tooltip } from "antd";
-import { CircleAlert, X } from "lucide-react";
+import { CircleAlert, TicketPercent, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
+import { checkCardVoucher } from "@/app/(app)/cards/actions";
 import { setPlannedTourDate } from "@/app/(app)/tour/actions";
 import { DatePicker } from "@/components/common/date-picker";
 import { FormDrawer } from "@/components/common/form-drawer";
@@ -26,13 +27,15 @@ export type CardItemInput = { service_id: string; price: number; sessions: numbe
  * và khi bán thêm dịch vụ vào thẻ. Trái: cả bảng giá dạng checkbox theo nhóm (như tờ bảng giá giấy, không cần cuộn);
  * phải: dịch vụ đã chọn — giá bán mặc định = bảng giá, sửa được (giảm giá / voucher), số buổi mặc định 1.
  */
-export function CardItemsDrawer({ open, title, submitText, services, deposit, existing = [], currentValue, beside, planned, previewRoadmap, onSubmit, onClose }: {
+export function CardItemsDrawer({ open, title, submitText, services, deposit, voucherFor, existing = [], currentValue, beside, planned, previewRoadmap, onSubmit, onClose }: {
   open: boolean;
   title: React.ReactNode;
   submitText: string;
   services: Service[];
   /** Cọc chưa dùng của khách sẽ trừ vào thẻ (chỉ khi tạo thẻ). */
   deposit?: number;
+  /** Bán thẻ mới cho khách này → ô nhập voucher lead-form (giảm giá thẻ, kiểm tra ngay khi Áp dụng). */
+  voucherFor?: string;
   /** DV chưa hoàn đang có trong thẻ (bán thêm) — hiện chỉ đọc ở "Đã chọn" + khoá nhóm đã có DV. */
   existing?: Pick<CardItem, "service_id" | "price" | "sessions">[];
   /** Giá trị thẻ hiện tại (bán thêm) → hiện giá trị thẻ sau cập nhật. */
@@ -43,8 +46,8 @@ export function CardItemsDrawer({ open, title, submitText, services, deposit, ex
   planned?: Tour[];
   /** Bán thẻ mới: xem trước lộ trình từ DV đang chọn (ngày bắt đầu + sửa ngày) → gửi kèm `plan` khi tạo thẻ. */
   previewRoadmap?: boolean;
-  /** sendMeta = false: thẻ test, không gửi Purchase lên Meta. */
-  onSubmit: (items: CardItemInput[], note: string, plan: CardPlan | undefined, sendMeta: boolean) => Promise<boolean>;
+  /** sendMeta = false: thẻ test, không gửi Purchase lên Meta. voucher = mã đã Áp dụng (chỉ khi có `voucherFor`). */
+  onSubmit: (items: CardItemInput[], note: string, plan: CardPlan | undefined, sendMeta: boolean, voucher?: string) => Promise<boolean>;
   onClose: () => void;
 }) {
   const t = useTranslations("cards");
@@ -52,6 +55,10 @@ export function CardItemsDrawer({ open, title, submitText, services, deposit, ex
   const [lines, setLines] = useState<CardItemInput[]>([]);
   const [note, setNote] = useState("");
   const [sendMeta, setSendMeta] = useState(true);
+  // Voucher: ô đang gõ + mã đã kiểm tra hợp lệ (server) kèm số tiền giảm.
+  const [voucherText, setVoucherText] = useState("");
+  const [voucher, setVoucher] = useState<{ code: string; amount: number } | null>(null);
+  const [checking, startCheck] = useTransition();
   const [pending, start] = useTransition();
   const byId = new Map(services.map((s) => [s.id, s]));
   const active = services.filter((s) => s.is_active);
@@ -59,7 +66,8 @@ export function CardItemsDrawer({ open, title, submitText, services, deposit, ex
   const picked = new Set(lines.map((l) => l.service_id));
   const total = lines.reduce((s, l) => s + (l.price ?? 0), 0);
   const listTotal = lines.reduce((s, l) => s + (byId.get(l.service_id)?.price ?? 0), 0);
-  const due = total - (deposit ?? 0);
+  const voucherOff = Math.min(voucher?.amount ?? 0, total); // RPC cũng giảm tối đa bằng tổng DV
+  const due = total - voucherOff - (deposit ?? 0);
   // Nhóm đã có DV (trong thẻ hoặc vừa chọn) → khoá các DV khác cùng nhóm; thẻ Mày khoá DV Môi và ngược lại.
   const taken = [...existing.map((i) => i.service_id), ...picked].flatMap((id) => byId.get(id) ?? []);
   const lockReason = (s: Service, group: string) => picked.has(s.id) ? null
@@ -78,7 +86,17 @@ export function CardItemsDrawer({ open, title, submitText, services, deposit, ex
       .filter((p) => picked.has(p.service_id)),
   } : undefined;
 
-  const close = () => { setLines([]); setNote(""); setSendMeta(true); setPins({}); setPlanStart(dayjs().format("YYYY-MM-DD")); onClose(); };
+  const applyVoucher = () => {
+    const code = voucherText.trim().toUpperCase();
+    if (!code || !voucherFor) return;
+    startCheck(async () => {
+      const res = await checkCardVoucher(voucherFor, code);
+      if (res.error) return void toast.error(res.error);
+      setVoucher({ code, amount: res.amount ?? 0 });
+      setVoucherText("");
+    });
+  };
+  const close = () => { setLines([]); setNote(""); setSendMeta(true); setVoucher(null); setVoucherText(""); setPins({}); setPlanStart(dayjs().format("YYYY-MM-DD")); onClose(); };
   const toggle = (s: Service, on: boolean) =>
     setLines((ls) => on
       ? [...ls, { service_id: s.id, price: s.price, sessions: 1 }]
@@ -88,7 +106,7 @@ export function CardItemsDrawer({ open, title, submitText, services, deposit, ex
   const submit = () => {
     if (!lines.length) return void toast.error(t("needItems"));
     start(async () => {
-      if (await onSubmit(lines.map((l) => ({ ...l, price: l.price ?? 0, sessions: l.sessions ?? 1 })), note, plan, sendMeta)) close();
+      if (await onSubmit(lines.map((l) => ({ ...l, price: l.price ?? 0, sessions: l.sessions ?? 1 })), note, plan, sendMeta, voucher?.code)) close();
     });
   };
 
@@ -163,6 +181,13 @@ export function CardItemsDrawer({ open, title, submitText, services, deposit, ex
           })}
         </ul> : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("emptyItems")} />}
 
+        {/* Voucher lead-form: nhập mã → Áp dụng (server kiểm tra) → dòng giảm giá như Tiền cọc. */}
+        {voucherFor && !voucher ? <Input.Search value={voucherText} onChange={(e) => setVoucherText(e.target.value)}
+          placeholder={t("voucherPlaceholder")} aria-label={t("voucher")} maxLength={20} allowClear
+          prefix={<TicketPercent className="size-4 text-muted-foreground" aria-hidden />}
+          enterButton={t("voucherApply")} loading={checking} disabled={pending} onSearch={applyVoucher}
+          classNames={{ input: "uppercase" }} /> : null}
+
         <dl className="grid grid-cols-[1fr_auto] gap-y-1.5 rounded-lg border border-border p-3 text-sm tabular-nums">
           {listTotal !== total ? <>
             <dt className="text-muted-foreground">{t("listTotal")}</dt><dd className="text-right">{formatRupiah(listTotal)}</dd>
@@ -175,6 +200,14 @@ export function CardItemsDrawer({ open, title, submitText, services, deposit, ex
           </> : <>
             <dt className="text-muted-foreground">{t("value")}</dt><dd className="text-right font-medium">{formatRupiah(total)}</dd>
           </>}
+          {voucher ? <>
+            <dt className="flex items-center gap-1 text-muted-foreground">
+              {t("voucher")} <span className="font-mono text-xs">{voucher.code}</span>
+              <Button type="text" size="small" aria-label={t("voucherRemove")} icon={<X className="size-3.5" />} disabled={pending}
+                onClick={() => setVoucher(null)} />
+            </dt>
+            <dd className="text-right text-success">− {formatRupiah(voucherOff)}</dd>
+          </> : null}
           {deposit !== undefined ? <>
             <dt className="text-muted-foreground">{t("depositUsed")}</dt><dd className="text-right text-success">− {formatRupiah(deposit)}</dd>
             <dt className="font-medium">{due < 0 ? t("refundOwed") : t("due")}</dt>

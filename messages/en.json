@@ -519,7 +519,9 @@
     "stageRequired": "Please choose a status",
     "followUpAt": "Follow-up reminder",
     "followUpRequired": "Please choose a follow-up time",
-    "serviceGroupRequired": "Please choose a service group"
+    "serviceGroupRequired": "Please choose a service group",
+    "voucherTitle": "Voucher code for the customer",
+    "voucherHint": "{amount} off a card · valid today only ({date})"
   },
   "marketing": {
     "title": "Marketing",
@@ -1080,7 +1082,10 @@
       "overSessions": "All sessions are used — only an admin can add more tours.",
       "itemHasTours": "This service already has tours — delete them before removing the service.",
       "lastItem": "Only 1 service left — cancel or refund the card instead.",
-      "refundPending": "This card already has a refund request waiting for admin approval."
+      "refundPending": "This card already has a refund request waiting for admin approval.",
+      "voucherInvalid": "Invalid voucher code or it belongs to another customer.",
+      "voucherExpired": "Voucher expired — it is only valid on the day it was created.",
+      "voucherUsed": "This voucher has already been used on another card."
     },
     "selected": "Selected ({count})",
     "sessionsShort": "sess.",
@@ -1161,7 +1166,11 @@
     "approveRefund": "Approve refund",
     "rejectRefund": "Reject",
     "rejectRefundTitle": "Reject this card refund request?",
-    "refundRejected": "Refund request rejected"
+    "refundRejected": "Refund request rejected",
+    "voucher": "Voucher",
+    "voucherPlaceholder": "Enter voucher code",
+    "voucherApply": "Apply",
+    "voucherRemove": "Remove voucher"
   },
   "care": {
     "title": "Treatment card customer care",

@@ -38,6 +38,9 @@ export interface TreatmentCard {
   customer_id: string;
   appointment_id: string | null; // lịch hẹn bán thẻ (Sales Management)
   deposit_used: number; // cọc của khách trừ vào thẻ
+  /** Voucher lead-form đã áp dụng (giảm giá thẻ) — null / 0 khi không dùng. */
+  voucher_code: string | null;
+  voucher_amount: number;
   note: string;
   cancelled_at: string | null;
   /** Hoàn cả thẻ: thẻ khoá, Giá trị = Đã thu sau hoàn (cardMoney). */
@@ -59,7 +62,7 @@ export interface TreatmentCard {
   customer: { full_name: string; phone: string; address_detail: string | null } | null;
 }
 
-export const CARD_FIELDS = "id,code,customer_id,appointment_id,deposit_used,note,cancelled_at,refunded_at,refund_amount,refund_method,refund_note,refunded_by,"
+export const CARD_FIELDS = "id,code,customer_id,appointment_id,deposit_used,voucher_code,voucher_amount,note,cancelled_at,refunded_at,refund_amount,refund_method,refund_note,refunded_by,"
   + "refund_requested_at,refund_requested_by,refund_request_amount,refund_request_method,refund_request_note,created_by,created_at,"
   + "items:treatment_card_items(id,card_id,service_id,price,sessions,refunded_at,refund_amount,refund_note,is_upsale,created_by,created_at,service:services(group_id,tourable)),"
   + "payments:treatment_card_payments(id,card_id,amount,method,paid_at,note,images,created_by),"

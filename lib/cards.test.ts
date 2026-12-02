@@ -55,6 +55,13 @@ test("khoảng thu: thu ≤ công nợ, hoàn ≤ Σ đã thu qua thanh toán (k
   assert.equal(paymentRange({ ...card, payments: [] }).min, 0);
 });
 
+test("voucher = giảm giá: trừ vào Giá trị, không tính là Đã thu; khoảng thu theo công nợ sau voucher", () => {
+  const card = { deposit_used: 300_000, voucher_amount: 500_000, items: [{ price: 6_000_000, refund_amount: null }], payments: [{ amount: 2_000_000 }] };
+  assert.deepEqual(cardMoney(card), { value: 5_500_000, collected: 2_300_000, due: 3_200_000 });
+  assert.equal(paymentRange(card).max, 3_200_000);
+  assert.equal(cardRefundRange({ ...card, items: [] }, () => 0).max, 2_300_000); // voucher không hoàn được
+});
+
 test("tiền khách qua mọi thẻ: bỏ thẻ huỷ, cọc chưa trừ tính là đã thu, chưa có thẻ mà có cọc → công nợ null", () => {
   const card = (deposit_used: number, price: number, paid: number, cancelled_at: string | null = null) =>
     ({ deposit_used, cancelled_at, items: [{ price, refund_amount: null }], payments: [{ amount: paid }] });

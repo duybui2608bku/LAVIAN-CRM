@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import { Button, ConfigProvider, Form, Input, InputNumber, Result, Select, Tooltip, type FormInstance, type ThemeConfig } from "antd";
+import { Button, ConfigProvider, Form, Input, InputNumber, Result, Select, Tooltip, Typography, type FormInstance, type ThemeConfig } from "antd";
+import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
-import { Bug, CircleAlert } from "lucide-react";
+import { Bug, CircleAlert, TicketPercent } from "lucide-react";
 
 import {
   checkLeadCustomer,
@@ -18,7 +19,8 @@ import { ClearableSelect } from "@/components/common/clearable-select";
 import { ImageUpload } from "@/components/common/image-upload";
 import { RegionSelect } from "@/components/common/region-select";
 import { staffLabel, type StaffRef } from "@/components/common/user-avatar";
-import { IDR_CURRENCY, sanitizeCurrencyInput } from "@/lib/currency";
+import { VOUCHER_AMOUNT } from "@/lib/cards";
+import { formatRupiah, IDR_CURRENCY, sanitizeCurrencyInput } from "@/lib/currency";
 import { optionLabel } from "@/lib/customers";
 import { isFollowUpStage, leadSource, needsAppointment, needsServiceGroup, phoneOptional, SHOW_UP_STAGE } from "@/lib/customer-options";
 import { formatPhone, isValidPhone, normalizePhone } from "@/lib/phone";
@@ -142,6 +144,8 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
   const integrationId = params.get("integration_id") ?? "";
   const [pending, start] = useTransition();
   const [done, setDone] = useState(false);
+  // Mã voucher hiện ở màn hình thành công (khách vừa tạo / khách có mã còn hạn hôm nay).
+  const [voucher, setVoucher] = useState<string | null>(null);
   const [eventLog, setEventLog] = useState("");
   const [showLog, setShowLog] = useState(false);
   const [customerId, setCustomerId] = useState("");
@@ -273,6 +277,7 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
         toast.error(res.error);
         return;
       }
+      setVoucher(res.voucher ?? existing?.voucher ?? null);
       setDone(true);
     }), () => {}); // thiếu dữ liệu: antd đã hiện lỗi dưới từng ô
 
@@ -296,17 +301,21 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
         title={t("successTitle")}
         subTitle={t("successBody")}
         extra={
-          <Button
-            type="primary"
-            onClick={() => {
-              form.resetFields();
-              setDone(false);
-              smaxIdRef.current = null;
-              if (embedded) requestCustomer(integrationId);
-            }}
-          >
-            {t("again")}
-          </Button>
+          <div className="flex flex-col items-center gap-4">
+            {voucher && <VoucherBox code={voucher} />}
+            <Button
+              type="primary"
+              onClick={() => {
+                form.resetFields();
+                setDone(false);
+                setVoucher(null);
+                smaxIdRef.current = null;
+                if (embedded) requestCustomer(integrationId);
+              }}
+            >
+              {t("again")}
+            </Button>
+          </div>
         }
       />
     );
@@ -488,8 +497,27 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
             </Button>
           )}
         </div>
+        {/* Khách tạo hôm nay ở lead-form → mã voucher vẫn còn hạn, xem lại để gửi khách. */}
+        {existing?.voucher && <VoucherBox code={existing.voucher} className="mt-3" />}
       </Form>
       </FitToHeight>
+    </div>
+  );
+}
+
+/** Mã voucher gửi khách: giảm VOUCHER_AMOUNT khi mua thẻ, chỉ dùng trong hôm nay. Bấm icon để copy. */
+function VoucherBox({ code, className }: { code: string; className?: string }) {
+  const t = useTranslations("leadForm");
+  return (
+    <div className={cn("flex w-full items-center gap-3 rounded-lg border border-dashed border-primary/50 bg-primary/5 p-3 text-left", className)}>
+      <TicketPercent className="size-6 shrink-0 text-primary" aria-hidden />
+      <div className="min-w-0 flex-1">
+        <div className="text-xs text-muted-foreground">{t("voucherTitle")}</div>
+        <Typography.Text copyable={{ text: code }} strong className="font-mono text-lg tracking-wider">{code}</Typography.Text>
+        <div className="text-xs text-muted-foreground">
+          {t("voucherHint", { amount: formatRupiah(VOUCHER_AMOUNT), date: dayjs().format("DD/MM/YYYY") })}
+        </div>
+      </div>
     </div>
   );
 }
