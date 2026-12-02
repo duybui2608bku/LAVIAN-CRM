@@ -63,7 +63,10 @@ function buildTheme(dark: boolean, touch: boolean): ThemeConfig {
       borderRadius: 8,
       borderRadiusSM: 6,
       borderRadiusLG: 12,
-      fontSize: 14,
+      // Máy có chuột: chữ 13 (nhỏ hơn mặc định 1 bậc, gọn cho CRM); cảm ứng giữ 14 cho dễ đọc.
+      fontSize: touch ? 14 : 13,
+      fontSizeSM: 12,
+      fontSizeLG: touch ? 16 : 15,
       fontFamily: "var(--font-system)",
       fontFamilyCode: "var(--font-geist-mono), monospace",
       // Cảm ứng: control 40px cho dễ chạm (antd tự suy ra padding/size).
