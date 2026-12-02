@@ -73,6 +73,8 @@ export function CardPrint({ card, services, consultant, used }: {
               <td>{s ? groups.name(s.group_id) : ""}</td>
               <td>
                 {s?.name ?? "—"}
+                {/* Bán thêm vào thẻ có sẵn — bản in tiếng Anh, ghi "Add-on" (không dùng chữ upsale với khách). */}
+                {item.is_upsale ? <div className="cp-sub">Add-on · {dayjs(item.created_at).format("DD/MM/YYYY")}</div> : null}
                 {item.refunded_at ? <div className="cp-sub">Refunded {formatIdr(item.refund_amount ?? 0)} · {dayjs(item.refunded_at).format("DD/MM/YYYY")}</div> : null}
               </td>
               <td className="num">{item.refunded_at || !isTourable(item) ? "—" : `${used(item.id)} / ${item.sessions}`}</td>

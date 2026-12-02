@@ -58,10 +58,15 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-02 — Upsale ở bản in thẻ + Customer 360
+- **Thay đổi:** Bản in thẻ (tiếng Anh): DV bán thêm có dòng phụ "Add-on · DD/MM/YYYY" (ngày thêm) — theo người dùng: với khách không dùng chữ upsale. Customer 360 › Dịch vụ đã mua: icon `TrendingUp` + "Upsale" như drawer thẻ (select thêm `is_upsale`).
+- **File ảnh hưởng:** `components/cards/card-print.tsx`, `app/(app)/customers/customer-360-actions.ts`, `types/customer-360.ts`, `components/customers/customer-360/profile-tabs.tsx`
+- **Còn dở / ghi chú:** Trang Chăm sóc (`/care/cards`) chưa hiện Upsale. Chưa xem trên trình duyệt.
+
 ### 2026-12-02 — Đánh dấu DV upsale trong thẻ
 - **Thay đổi:** Cột mới `treatment_card_items.is_upsale` (mặc định false; backfill DV tạo sau thẻ = true). `addCardItems` (bán thêm vào thẻ có sẵn) ghi `is_upsale: true`; bán thẻ mới qua RPC giữ false. Danh sách DV trong thẻ (`CardItemsList` ở `card-drawer.tsx`) hiện icon `TrendingUp` + chữ "Upsale" màu success ở dòng phụ (tooltip "Bán thêm vào thẻ đã có sẵn"). Openspec: `card-item-upsale`.
 - **File ảnh hưởng:** `supabase/migrations/20261202120000_card_item_upsale.sql`, `types/card.ts` (`CardItem.is_upsale`, `CARD_FIELDS`), `app/(app)/cards/actions.ts`, `components/cards/card-drawer.tsx`, `messages/{en,vi}.json`, `openspec/changes/card-item-upsale/*`
-- **Còn dở / ghi chú:** Migration đã chạy trên Supabase project Lavian (2026-12-02; lúc chạy DB có 0 dòng DV nên backfill không đổi gì). Chưa hiện Upsale ở bản in thẻ / Customer 360 / trang Chăm sóc. Chưa xem trên trình duyệt. Chưa commit.
+- **Còn dở / ghi chú:** Migration đã chạy trên Supabase project Lavian (2026-12-02; lúc chạy DB có 0 dòng DV nên backfill không đổi gì). Đã merge PR #173.
 
 ### 2026-12-02 — Ô số buổi ở drawer bán thẻ: cùng hàng nhóm DV + spinner − / +
 - **Thay đổi:** `CardItemsDrawer` (mục Đã chọn): ô số buổi chuyển lên cùng hàng với tên nhóm DV (vd "Laser"), dùng `InputNumber mode="spinner"` (nút − / + luôn hiện, không còn mũi tên hover làm hậu tố "sess." thụt ra vào); ô giá thành 1 hàng full width bên dưới. Không đổi DB.
