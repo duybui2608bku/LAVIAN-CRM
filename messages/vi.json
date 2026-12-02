@@ -256,7 +256,7 @@
     "reminders": "Lịch nhắc hẹn",
     "potential": "Quản lý khách hàng",
     "care": "Chăm sóc khách hàng",
-    "upsells": "Lịch sử upsale"
+    "upsells": "Lịch sử tour & upsale"
   },
   "errors": {
     "notFoundTitle": "Không tìm thấy trang",
@@ -1279,7 +1279,7 @@
     "careWaiting": "{n} khách cần hỏi thăm sau tour"
   },
   "upsells": {
-    "title": "Lịch sử upsale",
+    "title": "Lịch sử tour & upsale",
     "month": "Tháng",
     "search": "Tìm tên, SĐT khách",
     "staff": "Nhân viên",
@@ -1299,6 +1299,14 @@
     "refunded": "Đã hoàn DV",
     "cardRefunded": "Thẻ đã hoàn",
     "cancelled": "Thẻ huỷ",
-    "empty": "Chưa có lần upsale nào trong tháng"
+    "empty": "Chưa có tour hay upsale nào trong tháng",
+    "kind": "Loại",
+    "allKinds": "Tất cả loại",
+    "kindTour": "Tour",
+    "kindUpsale": "Upsale",
+    "tourCount": "Tour đã làm",
+    "commissionTotal": "Công tour",
+    "commission": "Công",
+    "person": "Master / Người bán"
   }
 }

@@ -256,7 +256,7 @@
     "reminders": "Reminders",
     "potential": "Customers Management",
     "care": "Customer care",
-    "upsells": "Upsale history"
+    "upsells": "Tour & upsale history"
   },
   "errors": {
     "notFoundTitle": "Page not found",
@@ -1279,7 +1279,7 @@
     "careWaiting": "{n} customers need a post-tour follow-up"
   },
   "upsells": {
-    "title": "Upsale history",
+    "title": "Tour & upsale history",
     "month": "Month",
     "search": "Search customer name, phone",
     "staff": "Staff",
@@ -1299,6 +1299,14 @@
     "refunded": "Refunded",
     "cardRefunded": "Card refunded",
     "cancelled": "Card cancelled",
-    "empty": "No upsales this month"
+    "empty": "No tours or upsales this month",
+    "kind": "Type",
+    "allKinds": "All types",
+    "kindTour": "Tour",
+    "kindUpsale": "Upsale",
+    "tourCount": "Tours done",
+    "commissionTotal": "Tour commission",
+    "commission": "Commission",
+    "person": "Master / Seller"
   }
 }
