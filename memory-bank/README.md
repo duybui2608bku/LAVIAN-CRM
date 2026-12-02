@@ -58,6 +58,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-02 — Meta CAPI: khách WhatsApp chỉ gửi Lead khi stage từ Tiềm năng trở lên (form SMAX + CRM)
+- **Thay đổi:** `isMetaLead(source, stage)` (`lib/customer-options.ts`): khách `whatsapp` chỉ tính Lead khi stage ∈ potential · booked · deposited · show_up · purchase (Đang tư vấn / Cân nhắc → KHÔNG gửi); kênh khác giữ như cũ (có SĐT là Lead). Lead gửi **1 lần khi khách vừa chuyển từ "chưa Lead" sang "Lead"** (IG nay có SĐT, hoặc WA lên Tiềm năng trở lên): form SMAX (tạo + cập nhật) và CRM — `updateCustomer`, `patchCustomer` (khi đổi stage), `convertPotentialCustomer` (Quản lý khách hàng: Cân nhắc/Tiềm năng → Đặt lịch) qua `leadState()` (đọc trước khi sửa) + `sendLeadIfNew()` (chạy `after()`, so sau khi sửa) ở `lib/meta-customer.ts`. Schedule / ShowUp / Purchase không đổi. Không đổi DB.
+- **File ảnh hưởng:** `lib/customer-options.ts` (+test), `lib/meta-customer.ts`, `app/lead-form/actions.ts`, `app/(app)/customers/actions.ts`.
+- **Còn dở / ghi chú:** `createCustomer` (tạo tay ở CRM) vẫn không gửi Lead như trước; stage do trigger DB tự đổi (show_up) không gửi Lead. Khách WA tạo trước bản này đã gửi Lead lúc "Đang tư vấn" → lên Tiềm năng sẽ gửi Lead lần 2. tsc + eslint + 143 test sạch; chưa thử trên trình duyệt; chưa commit.
+
 ### 2026-12-02 — Quản lý bán hàng: chọn "Đã đến" là bán thẻ được ngay
 - **Thay đổi:** Nút **Bán thẻ liệu trình** trong `AppointmentDrawer` bật theo Trạng thái **đang chọn** (`Form.useWatch`), không phải trạng thái đã lưu. Bấm nút → validate form → lưu các trường đã đổi (`patchAppointment`) → mở giỏ Bán thẻ (RPC `create_treatment_card` vẫn chặn `appointment_not_arrived` nếu lịch chưa lưu trạng thái đến, nên phải lưu trước).
 - **File ảnh hưởng:** `components/appointments/appointment-drawer.tsx`.
