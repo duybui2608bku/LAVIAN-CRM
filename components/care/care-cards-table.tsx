@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { App, Button, Input, Popover, Select, type TableProps } from "antd";
-import { Check, MessageCircle, Phone, Undo2 } from "lucide-react";
+import { Check, MessageCircle, Phone, TrendingUp, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { checkinCare, undoCareCheckin } from "@/app/(app)/care/cards/actions";
@@ -22,6 +22,7 @@ import type { ServiceDetail } from "@/lib/tours";
 type TourInfo = {
   tour_date: string; service_detail: ServiceDetail | null; service_session: number | null; technician_id: string | null;
   planned: boolean; service: string;
+  upsale: boolean; // DV của tour là DV bán thêm vào thẻ có sẵn
 };
 /** 1 việc CSKH (tính ở server — lib/care.ts careTasks). */
 export type CareRow = {
@@ -63,6 +64,7 @@ export function CareCardsTable({ rows, checkins, today, staff, me }: {
 }) {
   const t = useTranslations("care");
   const tt = useTranslations("tour");
+  const tc = useTranslations("cards");
   const [type, setType] = useState<(typeof TYPES)[number]>("all");
   const [range, setRange] = useState<(typeof RANGES)[number]>("todo");
   const [owner, setOwner] = useState(me.telesales ? me.id : ""); // "" = tất cả
@@ -107,6 +109,10 @@ export function CareCardsTable({ rows, checkins, today, staff, me }: {
   </div>;
   const tourLine = (x: TourInfo) => [ddmm(x.tour_date), kindText(tt, x) || null, x.service].filter(Boolean).join(" · ");
   const masterName = (id: string | null) => (id ? staffById.get(id)?.user_name : null);
+  // Nhãn Upsale cạnh dòng tour (cùng kiểu drawer thẻ / Customer 360).
+  const upsaleMark = (x: TourInfo) => x.upsale ? <span className="ml-1 inline-flex items-center gap-0.5 font-medium text-success" title={tc("upsaleHint")}>
+    · <TrendingUp className="size-3.5" aria-hidden />{tc("upsale")}
+  </span> : null;
 
   const taskColumns: TableProps<CareRow>["columns"] = [
     // Hạn / thời gian chờ = dòng chữ nhỏ có màu dưới ngày (giống dòng phụ cột Việc), không dùng tag.
@@ -130,6 +136,7 @@ export function CareCardsTable({ rows, checkins, today, staff, me }: {
         {r.task === "aftercare"
           ? [tourLine(r.last), masterName(r.last.technician_id)].filter(Boolean).join(" · ")
           : `${r.service} · ${t("lastTour", { tour: tourLine(r.last) })}`}
+        {upsaleMark(r.last)}
       </div>
       {r.task === "aftercare" && r.n > 1 ? <div className="mt-1 text-xs text-muted-foreground">{t("moreTours", { n: r.n - 1 })}</div> : null}
       {r.task !== "aftercare" && r.customer.next_at ? <div className="mt-1 text-xs tabular-nums text-success">
@@ -137,7 +144,7 @@ export function CareCardsTable({ rows, checkins, today, staff, me }: {
       </div> : null}
     </div> },
     { title: t("nextTour"), width: 230, render: (_, r) => r.next ? <div className="leading-tight">
-      <div className="tabular-nums">{tourLine(r.next)}</div>
+      <div className="tabular-nums">{tourLine(r.next)}{upsaleMark(r.next)}</div>
       <div className={`mt-1 text-xs ${r.next.planned ? "text-muted-foreground" : "text-success"}`}>
         {t(r.next.planned ? "planned" : "scheduled")}
       </div>

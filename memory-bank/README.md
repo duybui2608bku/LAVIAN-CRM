@@ -58,6 +58,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-02 — Upsale ở trang Chăm sóc + tour test ALIS0015
+- **Thay đổi:** RPC `journey_due_source` trả thêm `items[].is_upsale` (migration `20261202130000_care_source_upsale.sql`, **đã chạy** trên Lavian). `/care/cards`: `TourInfo.upsale` → nhãn icon `TrendingUp` + "Upsale" cạnh dòng tour ở cột Việc và Tour tiếp theo. Dữ liệu test: 2 tour thẻ ALIS0015 (khách Arsakha_ (fitri), Laser 02/12 + Shading 22/12) đã gán KTV **RND** (trigger gửi thông báo cho RND). Tour Laser 02/12 giờ đủ điều kiện "Cần hỏi thăm" (có Master, ngày ≤ hôm nay).
+- **File ảnh hưởng:** `supabase/migrations/20261202130000_care_source_upsale.sql`, `lib/care.ts`, `app/(app)/care/cards/page.tsx`, `components/care/care-cards-table.tsx`
+- **Còn dở / ghi chú:** 2 tour **chưa xác nhận** (`confirmed_at`): trigger `tours_protect_confirmation` chỉ cho admin, SQL ngoài app không có admin → admin bấm Xác nhận trên trang Tour. Chưa commit. Chưa xem trên trình duyệt.
+
 ### 2026-12-02 — Upsale ở bản in thẻ + Customer 360
 - **Thay đổi:** Bản in thẻ (tiếng Anh): DV bán thêm có dòng phụ "Add-on · DD/MM/YYYY" (ngày thêm) — theo người dùng: với khách không dùng chữ upsale. Customer 360 › Dịch vụ đã mua: icon `TrendingUp` + "Upsale" như drawer thẻ (select thêm `is_upsale`).
 - **File ảnh hưởng:** `components/cards/card-print.tsx`, `app/(app)/customers/customer-360-actions.ts`, `types/customer-360.ts`, `components/customers/customer-360/profile-tabs.tsx`
