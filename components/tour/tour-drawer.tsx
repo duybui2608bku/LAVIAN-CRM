@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Button, Form, Select } from "antd";
-import { CheckCircle2, NotebookPen, Undo2 } from "lucide-react";
+import { CheckCircle2, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { addTourNote, claimTour, confirmPlannedTour, confirmTour, deleteTourNote, getTourHistory, releaseTour, updateTour } from "@/app/(app)/tour/actions";
@@ -11,7 +11,7 @@ import { StatusTag } from "@/components/common/cells";
 import { ConfirmAction } from "@/components/common/confirm-action";
 import { DatePicker } from "@/components/common/date-picker";
 import { FormDrawer } from "@/components/common/form-drawer";
-import { NoteItem, NotesDrawer } from "@/components/common/notes";
+import { NotesPanel } from "@/components/common/notes";
 import { Section } from "@/components/common/section";
 import { staffName, staffOptions, type StaffRef } from "@/components/common/user-avatar";
 import { PhotoField } from "@/components/tour/photo-field";
@@ -75,6 +75,8 @@ type DrawerProps = {
   services: Service[];
   staff: StaffRef[];
   customers: AppointmentCustomer[];
+  /** Mở cạnh drawer chứa nó (rộng `beside` px, vd. drawer thẻ / lịch hẹn) thay vì đè lên. */
+  beside?: number;
   onClose: () => void;
 };
 
@@ -87,14 +89,14 @@ export function TourDrawer(props: DrawerProps) {
 }
 
 /** Tour dự kiến: chỉ xem + chọn ngày + Chốt lịch (thành tour thật, vào Chờ nhận; tour dự kiến sau dời theo). */
-function PlannedTourDrawer({ tour, me, services, staff, onClose }: DrawerProps) {
+function PlannedTourDrawer({ tour, me, services, staff, beside, onClose }: DrawerProps) {
   const t = useTranslations("tour");
   const [date, setDate] = useState(tour.tour_date);
   const [pending, start] = useTransition();
   const schedule = () => start(async () => {
     if (await runAction(confirmPlannedTour(tour.id, date), t("scheduled"), t("saveError"))) onClose();
   });
-  return <FormDrawer open onClose={onClose} pending={pending} width={520}
+  return <FormDrawer open onClose={onClose} pending={pending} width={520} beside={beside}
     title={<span className="flex items-center gap-2">{tour.customer?.full_name ?? t("title")} <TourStatusTag tour={tour} /></span>}
     submitText={t("schedule")} onSubmit={me.canPlan ? schedule : undefined}>
     <p className="mb-4 text-sm text-muted-foreground">{t("plannedHint")}</p>
@@ -113,12 +115,10 @@ function PlannedTourDrawer({ tour, me, services, staff, onClose }: DrawerProps) 
   </FormDrawer>;
 }
 
-function WorkTourDrawer({ tour, me, services, staff, customers, onClose }: DrawerProps) {
+function WorkTourDrawer({ tour, me, services, staff, customers, beside, onClose }: DrawerProps) {
   const t = useTranslations("tour");
   const [form] = Form.useForm<WorkValues>();
   const [pending, start] = useTransition();
-  const [notesOpen, setNotesOpen] = useState(false);
-  const tn = useTranslations("notes");
   const status = tourStatus(tour);
   const isOwner = tour.technician_id === me.id;
   const canEdit = me.canEdit && (me.isAdmin || (status !== "confirmed" && (!me.isTechnician || isOwner)));
@@ -159,7 +159,7 @@ function WorkTourDrawer({ tour, me, services, staff, customers, onClose }: Drawe
     </ConfirmAction> : null}
   </>;
 
-  return <FormDrawer open onClose={onClose} pending={pending} width={520} footerExtra={footerExtra}
+  return <FormDrawer open onClose={onClose} pending={pending} width={520} beside={beside} footerExtra={footerExtra}
     title={<span className="flex items-center gap-2">{tour.customer?.full_name ?? t("title")} <TourStatusTag tour={tour} /></span>}
     submitText={t("save")} onSubmit={canEdit ? () => save() : undefined}>
     <Form form={form} layout="vertical" requiredMark={false} disabled={!canEdit || pending}
@@ -209,26 +209,19 @@ function WorkTourDrawer({ tour, me, services, staff, customers, onClose }: Drawe
       </div>}
     </Form>
 
-    {/* Ghi chú tour (timeline): xem nhanh 2 ghi chú mới nhất, thêm / xem hết ở drawer ghi chú chung. */}
-    <Section title={t("note")} className="mb-4">
-      {tour.notes.length ? <div className="space-y-3">
-        {tour.notes.slice(-2).reverse().map((n) => <NoteItem key={n.id} note={n} staff={staff} clamp />)}
-      </div> : null}
-      <Button block icon={<NotebookPen className="size-4" />} onClick={() => setNotesOpen(true)}>
-        {tn("viewAll", { count: tour.notes.length })}
-      </Button>
-    </Section>
-    <NotesDrawer open={notesOpen} staff={staff} notes={tour.notes} onClose={() => setNotesOpen(false)}
-      title={[t("note"), tour.customer?.full_name].filter(Boolean).join(" · ")}
-      onAdd={canEdit ? (input) => addTourNote(tour.id, input) : undefined}
-      canDelete={(n) => canEdit && n.by_id === me.id}
-      onDelete={(n) => n.id ? deleteTourNote(tour.id, n.id) : Promise.resolve({})} />
-
     {status !== "pending" ? <div className="flex flex-col gap-4">
       <PhotoField label={t("beforePhotos")} capture value={tour.before_images} disabled={!canEdit} onChange={savePhotos("before_images")} />
       <PhotoField label={t("afterPhotos")} capture value={tour.after_images} disabled={!canEdit} onChange={savePhotos("after_images")} />
       <PhotoField label={t("extraPhotos")} value={tour.extra_images} disabled={!canEdit} onChange={savePhotos("extra_images")} />
     </div> : null}
+
+    {/* Ghi chú tour: soạn + timeline ngay cuối drawer (như drawer lịch hẹn), không mở drawer phụ. */}
+    <Section title={t("note")} className="mt-6">
+      <NotesPanel notes={tour.notes} staff={staff} autoFocus={false}
+        onAdd={canEdit ? (input) => addTourNote(tour.id, input) : undefined}
+        canDelete={(n) => canEdit && !!n.id && n.by_id === me.id}
+        onDelete={(n) => n.id ? deleteTourNote(tour.id, n.id) : Promise.resolve({})} />
+    </Section>
     <TourHistory tour={tour} services={services} staff={staff} />
   </FormDrawer>;
 }

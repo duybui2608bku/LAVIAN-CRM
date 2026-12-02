@@ -849,7 +849,6 @@
     "empty": "No notes yet",
     "history": "Note history",
     "suggestions": "Consultation|Needs|Technical|Payment|Aftercare",
-    "viewAll": "View all & add note ({count})",
     "titleLabel": "Note label",
     "textLabel": "Content",
     "shortcut": "Ctrl + Enter to save"

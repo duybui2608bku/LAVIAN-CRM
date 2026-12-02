@@ -95,7 +95,8 @@ export function CardDrawer({ card, tours, services, staff, me, onOpenCustomer, o
   const [adding, setAdding] = useState(false);
   const canEdit = me.canEdit && isActive(card);
 
-  return <><FormDrawer open onClose={onClose} width={CARD_DRAWER_WIDTH}
+  // push={false}: drawer tour mở cạnh (beside) — không đẩy drawer thẻ sang trái.
+  return <><FormDrawer open onClose={onClose} width={CARD_DRAWER_WIDTH} push={false}
     footerExtra={<CardActions card={card} tours={tours} me={me} onCancelled={onClose} />}
     title={<div className="min-w-0">
       <div className="flex items-center gap-2 text-lg font-semibold">{card.code} <CardStatusTag card={card} tours={tours} /></div>
@@ -111,7 +112,7 @@ export function CardDrawer({ card, tours, services, staff, me, onOpenCustomer, o
         extra={canEdit ? <Button size="small" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("addService")}</Button> : null}>
       <CardServices card={card} tours={tours} services={services} editable={canEdit} />
     </Section>
-    <CardBody card={card} tours={tours} services={services} staff={staff} me={me} />
+    <CardBody card={card} tours={tours} services={services} staff={staff} me={me} beside={CARD_DRAWER_WIDTH} />
   </FormDrawer>
   {/* Ngoài drawer thẻ (không lồng) → mở bên cạnh, drawer thẻ giữ nguyên để xem thẻ đang có DV gì. */}
   <AddServiceDrawer open={adding} card={card} tours={tours} services={services} beside={CARD_DRAWER_WIDTH} onClose={() => setAdding(false)} />
@@ -141,7 +142,7 @@ export function CardPanel({ card, tours, services, staff, me, beside }: CardProp
     <CardServices card={card} tours={tours} services={services} editable={canEdit} />
     <CardPrint card={card} services={services} consultant={consultantOf(card, staff)} used={usageOf(tours)} />
     {card.note ? <p className="whitespace-pre-line text-sm text-muted-foreground">{card.note}</p> : null}
-    <CardBody card={card} tours={tours} services={services} staff={staff} me={me} className="mt-1" hidePaymentsTitle />
+    <CardBody card={card} tours={tours} services={services} staff={staff} me={me} beside={beside} className="mt-1" hidePaymentsTitle />
     <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4 max-sm:[&>*]:flex-1">
       <CardActions card={card} tours={tours} me={me} />
     </div>
@@ -233,7 +234,9 @@ function CardServices({ card, tours, services, editable, className }: Pick<CardP
 }
 
 /** Thanh toán (form thu tiền — ẩn khi đã thu đủ, Công nợ ≤ 0) + Lộ trình tour (tạo tour, mở drawer tour) + Lịch sử — chung cho drawer thẻ và CardPanel. */
-function CardBody({ card, tours, services, staff, me, className, hidePaymentsTitle }: CardProps & {
+function CardBody({ card, tours, services, staff, me, beside, className, hidePaymentsTitle }: CardProps & {
+  /** Rộng drawer chứa thẻ → drawer tour mở cạnh, không đè. */
+  beside: number;
   className?: string;
   /** Drawer lịch hẹn (CardPanel): bỏ tiêu đề "Thanh toán" — form thu tiền tự rõ nghĩa. */
   hidePaymentsTitle?: boolean;
@@ -340,7 +343,7 @@ function CardBody({ card, tours, services, staff, me, className, hidePaymentsTit
     {creatingTour ? <CreateCardTourModal card={card} services={services} tours={tours} isAdmin={me.isAdmin}
       onClose={() => setCreatingTour(false)} /> : null}
     {openTour ? <TourDrawer key={openTour.id} tour={openTour} me={me.tour} services={services} staff={staff}
-      customers={[]} onClose={() => setTourId(null)} /> : null}
+      customers={[]} beside={beside} onClose={() => setTourId(null)} /> : null}
   </div>;
 }
 

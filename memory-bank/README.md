@@ -178,6 +178,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **File ảnh hưởng:** `components/appointments/appointment-drawer.tsx`, `components/customers/customer-360/customer-360-modal.tsx`, `messages/vi.json`, `messages/en.json`.
 - **Còn dở / ghi chú:** Không hiện kênh thứ hai (`other_channel`) — xem ở cột Nguồn trên bảng.
 
+### 2026-12-02 — Drawer tour: mở cạnh drawer thẻ (không đè) + ghi chú hiện ngay cuối drawer
+- **Thay đổi:** Bấm tour trong Lộ trình tour (drawer thẻ liệu trình / khung thẻ trong drawer lịch hẹn) → drawer tour mở **bên cạnh** (`beside`) như drawer Thêm dịch vụ, không đè lên drawer cha. `TourDrawer` nhận prop `beside`; `CardBody` nhận `beside` (drawer thẻ = `CARD_DRAWER_WIDTH`, CardPanel = rộng drawer lịch hẹn); drawer thẻ đặt `push={false}`. Ghi chú tour bỏ "xem nhanh 2 ghi chú + nút Xem tất cả & thêm ghi chú (drawer phụ)" → `NotesPanel` (soạn + timeline) nằm cuối drawer, sau ảnh, trước Lịch sử thao tác (giống Quản lý bán hàng). Xoá key i18n `notes.viewAll`.
+- **File ảnh hưởng:** `components/tour/tour-drawer.tsx`, `components/cards/card-drawer.tsx`, `messages/{vi,en}.json`.
+- **Còn dở / ghi chú:** Màn < xl (1200px) drawer tour vẫn mở đè (giới hạn sẵn của `beside`). Chưa xem trên trình duyệt. Trang Tour (`tour-view.tsx`) mở drawer tour độc lập — không đổi.
+
 ### 2026-12-01 — Ô soạn ghi chú gọn: bỏ ô Tiêu đề, chọn nhanh 1 nhãn
 - **Thay đổi:** `NoteComposer` (dùng chung: ghi chú Sales lịch hẹn, Telesales, Customer 360°) bỏ khung nền + nhãn field "Tiêu đề (không bắt buộc)" / "Nội dung *" + ô gõ tiêu đề → chỉ còn hàng chip nhãn (chọn 1, bấm lại để bỏ; lưu vào `title` như cũ, không đổi DB) → ô nội dung 3 dòng → hàng nút. `NoteItem`: dòng phụ "thời gian · người ghi", dòng chính = [Tag nhãn] nội dung (bỏ tiêu đề đậm to). Note cũ có tiêu đề tự gõ vẫn hiện dạng tag. Xoá key i18n `notes.titlePlaceholder/optional/suggest`.
 - **File ảnh hưởng:** `components/common/notes.tsx`, `messages/vi.json`, `messages/en.json`.
