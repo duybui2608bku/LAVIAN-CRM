@@ -26,11 +26,11 @@ Tiền hoa hồng tính từ **tiền thực thu của thẻ** — cùng dòng t
 - **Drawer khách hàng** (trang Khách hàng + Khách tiềm năng): ô **Người giới thiệu** (tìm theo tên / SĐT) + nút "Thêm người giới thiệu" (Tên, SĐT) ngay trong ô.
 - **Trang mới `/referrals` — Người giới thiệu** (quyền `referrals.view`): bảng mỗi người 1 dòng — số khách đã giới thiệu, số khách đã mua, tiền thực thu, **hoa hồng**, **đã chi**, **còn phải trả**. Drawer chi tiết: sửa tên/SĐT, danh sách khách được giới thiệu (tiền thực thu từng khách), lịch sử chi + **ghi chi hoa hồng** (`referrals.edit`).
 
-## Mặc định tạm — cần sếp chốt
+## Sếp chốt (2026-12-02)
 
-1. **Tỷ lệ**: tạm **5% tiền thực thu** (hằng số `REFERRAL_RATE`, đổi 1 chỗ). Sếp muốn % khác / số tiền cố định mỗi khách / mỗi người 1 tỷ lệ riêng?
-2. **Phạm vi**: tạm tính **mọi thẻ của khách, không giới hạn thời gian**. Hay chỉ thẻ đầu tiên / trong N tháng đầu?
-3. **Thời điểm**: tạm tính theo **tiền đã thu** (cọc trừ thẻ + các lần thu − hoàn). Hay chỉ khi thẻ đã trả đủ?
+1. **Tỷ lệ**: **5% tiền thực thu** (tạm — hằng số `REFERRAL_RATE`, đổi 1 chỗ).
+2. **Phạm vi**: **mọi thẻ của khách**, không giới hạn thời gian.
+3. **Thời điểm**: theo **tiền đã thu** (cọc trừ thẻ + các lần thu − hoàn), không chờ thẻ trả đủ.
 4. Lead form SMAX **không** có ô người giới thiệu (form công khai → không đưa danh sách tên + SĐT người giới thiệu ra ngoài). Telesales nhập ở drawer khách trong CRM.
 
 ## Impact

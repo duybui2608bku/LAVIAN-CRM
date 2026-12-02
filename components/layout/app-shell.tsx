@@ -27,6 +27,7 @@ import {
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  Handshake,
   HeartHandshake,
   TrendingUp,
   UserCog,
@@ -73,6 +74,8 @@ const ITEMS = [
   { key: "care", href: "/care/cards", icon: HeartHandshake },
   { key: "appointments", href: "/appointments", icon: CalendarDays },
   { key: "cards", href: "/cards", icon: CreditCard },
+  // Người giới thiệu + hoa hồng (referrals.view).
+  { key: "referrals", href: "/referrals", icon: Handshake },
   { key: "tour", href: "/tour", icon: Wallet },
   // Lịch sử upsale: ai bán thêm được (Sales cards.edit / Master tour.upsell) — không thuộc module nào (proxy không chặn).
   { key: "upsells", href: "/upsells", icon: TrendingUp },

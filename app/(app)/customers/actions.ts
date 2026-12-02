@@ -122,6 +122,7 @@ function clean(input: CustomerInput, noPhoneOk = false) {
     service_categories: cats.data,
     ...(isFollowUpStage(input.stage) ? { follow_up_at: followUpIso(input.follow_up_at) } : {}),
     ...(input.potential_status !== undefined ? { potential_status: validPotentialStatus(input.potential_status) } : {}),
+    ...(input.referrer_id !== undefined ? { referrer_id: nz(input.referrer_id) } : {}),
     full_name: input.full_name.trim(),
     phone: noPhone ? "" : formatPhone(input.phone),
     social_name: nz(input.social_name),
@@ -170,9 +171,12 @@ export async function updateCustomer(
     if (error) throw error;
     after(() => sendLeadIfNew(supabase, id, cur)); // Meta: vừa thành khách tiềm năng (WA: lên Tiềm năng trở lên)
     revalidateCustomers();
+    if (input.referrer_id !== undefined) revalidatePath("/referrals");
     return {};
   } catch (e) {
-    return { error: normalizeError(e).message };
+    const message = normalizeError(e).message;
+    // Trigger customers_referrer_guard: khách đã có thẻ → chỉ admin đổi / gỡ người giới thiệu.
+    return { error: message.includes("referrer_locked") ? (await getTranslations("referrals"))("locked") : message };
   }
 }
 

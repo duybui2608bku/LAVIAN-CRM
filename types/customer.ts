@@ -67,6 +67,7 @@ export interface CustomerInput {
   follow_up_at?: string | null; // lịch nhắc — bắt buộc khi stage Tiềm năng / Cân nhắc
   service_categories?: string[]; // nhóm dịch vụ — bắt buộc khi needsServiceGroup(stage)
   potential_status?: string | null; // chỉ gửi từ Quản lý khách hàng; không gửi = giữ nguyên
+  referrer_id?: string | null; // người giới thiệu; không gửi = giữ nguyên
 }
 
 /** Khách hàng — ánh xạ bảng `public.customers`. */
@@ -105,6 +106,8 @@ export interface Customer {
   follow_up_at?: string | null;
   /** Nhóm dịch vụ khách quan tâm (alis | bibir | laser). */
   service_categories?: string[];
+  /** Người giới thiệu (bảng `referrers`) — hoa hồng 5% tiền thực thu thẻ (lib/referrals.ts). */
+  referrer_id?: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

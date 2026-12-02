@@ -11,6 +11,7 @@ export const PERMISSION_MODULES = {
   telesales: ["view"],
   marketing: ["view", "edit"],
   care: ["view", "edit"], // Chăm sóc khách hàng (/care/**) — edit = ghi / hoàn tác lượt hỏi thăm
+  referrals: ["view", "edit"], // Người giới thiệu (/referrals) — view = xem hoa hồng, edit = sửa người + ghi chi
 } as const;
 
 export type PermissionModule = keyof typeof PERMISSION_MODULES;
