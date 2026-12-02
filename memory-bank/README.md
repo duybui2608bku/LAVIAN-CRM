@@ -58,6 +58,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-02 — Đánh dấu DV upsale trong thẻ
+- **Thay đổi:** Cột mới `treatment_card_items.is_upsale` (mặc định false; backfill DV tạo sau thẻ = true). `addCardItems` (bán thêm vào thẻ có sẵn) ghi `is_upsale: true`; bán thẻ mới qua RPC giữ false. Danh sách DV trong thẻ (`CardItemsList` ở `card-drawer.tsx`) hiện icon `TrendingUp` + chữ "Upsale" màu success ở dòng phụ (tooltip "Bán thêm vào thẻ đã có sẵn"). Openspec: `card-item-upsale`.
+- **File ảnh hưởng:** `supabase/migrations/20261202120000_card_item_upsale.sql`, `types/card.ts` (`CardItem.is_upsale`, `CARD_FIELDS`), `app/(app)/cards/actions.ts`, `components/cards/card-drawer.tsx`, `messages/{en,vi}.json`, `openspec/changes/card-item-upsale/*`
+- **Còn dở / ghi chú:** Migration đã chạy trên Supabase project Lavian (2026-12-02; lúc chạy DB có 0 dòng DV nên backfill không đổi gì). Chưa hiện Upsale ở bản in thẻ / Customer 360 / trang Chăm sóc. Chưa xem trên trình duyệt. Chưa commit.
+
+### 2026-12-02 — Ô số buổi ở drawer bán thẻ: cùng hàng nhóm DV + spinner − / +
+- **Thay đổi:** `CardItemsDrawer` (mục Đã chọn): ô số buổi chuyển lên cùng hàng với tên nhóm DV (vd "Laser"), dùng `InputNumber mode="spinner"` (nút − / + luôn hiện, không còn mũi tên hover làm hậu tố "sess." thụt ra vào); ô giá thành 1 hàng full width bên dưới. Không đổi DB.
+- **File ảnh hưởng:** `components/cards/card-items-drawer.tsx`
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt (chưa bật dev server). Chưa commit.
+
 ### 2026-12-02 — Checkbox gửi Purchase lên Meta khi bán thẻ + xoá thẻ/tour test
 - **Thay đổi:** (1) `CardItemsDrawer` (bán thẻ + bán thêm DV) có checkbox "Gửi sự kiện mua (Purchase) lên Meta", mặc định tích; bỏ tích (thẻ test) → `createCard` (`send_meta` trong `cardCreateSchema`, mặc định true) / `addCardItems(cardId, items, sendMeta)` không gọi `sendCustomerMetaEvent`. (2) Theo sếp: xoá vĩnh viễn trên Lavian 5 thẻ test ALIS0009, ALIS0010, BIBIR0011, ALIS0012, ALIS0014 + 14 tour + khoản thu + `card_audit` của chúng; 5 khách trả stage `purchase` → `show_up`. DB giờ 0 thẻ, 0 tour. Không đổi cấu trúc DB.
 - **File ảnh hưởng:** `components/cards/{card-items-drawer,card-drawer}.tsx`, `components/appointments/appointments-manager.tsx`, `app/(app)/cards/actions.ts`, `lib/cards.ts`, `messages/{en,vi}.json`

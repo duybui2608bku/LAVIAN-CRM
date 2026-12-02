@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { Button, Checkbox, Divider, Empty, Image, Input, InputNumber, Modal, Popover, Radio, Select } from "antd";
-import { ChevronDown, ChevronUp, Plus, Printer, RotateCcw, Route, Trash2, Wallet } from "lucide-react";
+import { ChevronDown, ChevronUp, Plus, Printer, RotateCcw, Route, Trash2, TrendingUp, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import {
@@ -206,6 +206,13 @@ function CardServices({ card, tours, services, editable, className }: Pick<CardP
             {s ? <span>{groups.name(s.group_id)}</span> : null}
             {s && isTourable(item) ? <span aria-hidden>·</span> : null}
             {isTourable(item) ? <SessionsCell item={item} used={n} editable={editable && !item.refunded_at} /> : null}
+            {/* Upsale: DV bán thêm vào thẻ đã có sẵn. */}
+            {item.is_upsale ? <>
+              <span aria-hidden>·</span>
+              <span className="inline-flex items-center gap-0.5 font-medium text-success" title={t("upsaleHint")}>
+                <TrendingUp className="size-3.5" aria-hidden />{t("upsale")}
+              </span>
+            </> : null}
           </div>
           {editable && laserPending(item) ? <LaserResult item={item} used={n} /> : null}
           {item.refunded_at ? <div className="mt-1 text-xs text-destructive">

@@ -147,19 +147,18 @@ export function CardItemsDrawer({ open, title, submitText, services, deposit, ex
           {lines.map((l) => {
             const s = byId.get(l.service_id);
             return <li key={l.service_id} className="rounded-lg border border-border p-2.5">
-              <div className="mb-1.5 flex items-start justify-between gap-2">
-                <div className="min-w-0 text-sm">
-                  <div className="font-medium">{s?.name}</div>
-                  <div className="text-xs text-muted-foreground">{s ? groups.name(s.group_id) : ""}</div>
-                </div>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 text-sm font-medium">{s?.name}</div>
                 <Button type="text" size="small" aria-label={t("removeLine")} icon={<X className="size-4" />} disabled={pending}
                   onClick={() => s && toggle(s, false)} />
               </div>
-              <div className="grid grid-cols-[1fr_5.5rem] gap-2">
-                <MoneyInput size="small" value={l.price} ariaLabel={t("price")} onChange={(v) => update(l.service_id, { price: v ?? 0 })} />
-                <InputNumber<number> size="small" className="w-full" min={1} max={100} precision={0} value={l.sessions}
+              {/* Nhóm DV + số buổi cùng hàng; spinner − / + luôn hiện (không thụt ra vào khi hover như mũi tên mặc định). */}
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <div className="min-w-0 text-xs text-muted-foreground">{s ? groups.name(s.group_id) : ""}</div>
+                <InputNumber<number> mode="spinner" size="small" className="w-32 shrink-0" min={1} max={100} precision={0} value={l.sessions}
                   aria-label={t("sessions")} suffix={t("sessionsShort")} onChange={(v) => update(l.service_id, { sessions: v ?? 1 })} />
               </div>
+              <MoneyInput size="small" value={l.price} ariaLabel={t("price")} onChange={(v) => update(l.service_id, { price: v ?? 0 })} />
             </li>;
           })}
         </ul> : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("emptyItems")} />}

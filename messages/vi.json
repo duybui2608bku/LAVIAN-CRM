@@ -1030,6 +1030,8 @@
     "refundAmount": "Tiền hoàn khách (IDR)",
     "refundReason": "Lý do hoàn",
     "refundedLine": "Đã hoàn {amount} · {date}",
+    "upsale": "Upsale",
+    "upsaleHint": "Bán thêm vào thẻ đã có sẵn (upsale)",
     "payments": "Thanh toán",
     "addPayment": "Thu tiền",
     "paymentPhotos": "Ảnh (bill / chuyển khoản)",

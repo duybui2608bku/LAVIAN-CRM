@@ -1030,6 +1030,8 @@
     "refundAmount": "Refund to customer (IDR)",
     "refundReason": "Refund reason",
     "refundedLine": "Refunded {amount} · {date}",
+    "upsale": "Upsale",
+    "upsaleHint": "Added to an existing card (upsale)",
     "payments": "Payments",
     "addPayment": "Take payment",
     "paymentPhotos": "Photos (bill / transfer)",

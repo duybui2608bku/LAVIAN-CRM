@@ -10,6 +10,8 @@ export interface CardItem {
   refunded_at: string | null;
   refund_amount: number | null;
   refund_note: string;
+  /** Bán thêm vào thẻ đã có sẵn (upsale) — false khi bán lúc tạo thẻ. */
+  is_upsale: boolean;
   created_at: string;
   /** Nhóm DV + có tạo tour không (mực / phí Master = false) — join `services`. */
   service: { group_id: string; tourable: boolean } | null;
@@ -57,6 +59,6 @@ export interface TreatmentCard {
 
 export const CARD_FIELDS = "id,code,customer_id,appointment_id,deposit_used,note,cancelled_at,refunded_at,refund_amount,refund_method,refund_note,refunded_by,"
   + "refund_requested_at,refund_requested_by,refund_request_amount,refund_request_method,refund_request_note,created_by,created_at,"
-  + "items:treatment_card_items(id,card_id,service_id,price,sessions,refunded_at,refund_amount,refund_note,created_at,service:services(group_id,tourable)),"
+  + "items:treatment_card_items(id,card_id,service_id,price,sessions,refunded_at,refund_amount,refund_note,is_upsale,created_at,service:services(group_id,tourable)),"
   + "payments:treatment_card_payments(id,card_id,amount,method,paid_at,note,images,created_by),"
   + "customer:customers(full_name,phone,address_detail)";

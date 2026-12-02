@@ -94,7 +94,7 @@ export async function addCardItems(cardId: string, input: z.input<typeof cardIte
     if (haveErr) throw haveErr;
     if (await areaMixed(db, [...have.map((i) => i.service_id), ...items.map((i) => i.service_id)])) return t("error.areaTaken");
     const { data: added, error } = await db.from("treatment_card_items")
-      .insert(items.map((i) => ({ ...i, card_id: cardId, created_by: profile.id }))).select("id");
+      .insert(items.map((i) => ({ ...i, card_id: cardId, created_by: profile.id, is_upsale: true }))).select("id");
     if (error) throw error;
     await syncRoadmap(db, cardId); // bán thêm mày / laser → lộ trình dự kiến tính lại
     // Meta: bán thêm = 1 Purchase nữa (giá DV thêm), mã theo DV đầu tiên vừa thêm.
