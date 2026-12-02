@@ -22,6 +22,22 @@ import type { Tour } from "@/types/tour";
 
 export type CardItemInput = { service_id: string; price: number; sessions: number };
 
+// Nhớ checkbox "Gửi Purchase" trên máy này (bỏ tích lúc test → lần sau vẫn bỏ).
+// try/catch: SSR (không có localStorage) / trình duyệt chặn storage → mặc định gửi, chỉ là không nhớ.
+const SEND_META_KEY = "lavian-send-meta";
+const readSendMeta = () => {
+  try {
+    return localStorage.getItem(SEND_META_KEY) !== "0";
+  } catch {
+    return true;
+  }
+};
+const saveSendMeta = (on: boolean) => {
+  try {
+    localStorage.setItem(SEND_META_KEY, on ? "1" : "0");
+  } catch {}
+};
+
 /**
  * Drawer chọn dịch vụ cho thẻ liệu trình — dùng khi bán thẻ (Sales Management, có `deposit` để trừ)
  * và khi bán thêm dịch vụ vào thẻ. Trái: cả bảng giá dạng checkbox theo nhóm (như tờ bảng giá giấy, không cần cuộn);
@@ -56,7 +72,8 @@ export function CardItemsDrawer({ open, title, submitText, services, deposit, vo
   const groups = useServiceGroups();
   const [lines, setLines] = useState<CardItemInput[]>([]);
   const [note, setNote] = useState("");
-  const [sendMeta, setSendMeta] = useState(true);
+  // Checkbox nằm trong drawer (chưa mở thì antd chưa render) → giá trị đọc ở client không lệch hydration.
+  const [sendMeta, setSendMeta] = useState(readSendMeta);
   const [sharedSales, setSharedSales] = useState<string>();
   // Voucher: ô đang gõ + mã đã kiểm tra hợp lệ (server) kèm số tiền giảm.
   const [voucherText, setVoucherText] = useState("");
@@ -99,7 +116,7 @@ export function CardItemsDrawer({ open, title, submitText, services, deposit, vo
       setVoucherText("");
     });
   };
-  const close = () => { setLines([]); setNote(""); setSendMeta(true); setSharedSales(undefined); setVoucher(null); setVoucherText(""); setPins({}); setPlanStart(dayjs().format("YYYY-MM-DD")); onClose(); };
+  const close = () => { setLines([]); setNote(""); setSharedSales(undefined); setVoucher(null); setVoucherText(""); setPins({}); setPlanStart(dayjs().format("YYYY-MM-DD")); onClose(); };
   const toggle = (s: Service, on: boolean) =>
     setLines((ls) => on
       ? [...ls, { service_id: s.id, price: s.price, sessions: 1 }]
@@ -228,7 +245,7 @@ export function CardItemsDrawer({ open, title, submitText, services, deposit, vo
         <Input.TextArea value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("note")} aria-label={t("note")}
           autoSize={{ minRows: 2, maxRows: 5 }} maxLength={2000} />
 
-        <Checkbox checked={sendMeta} disabled={pending} onChange={(e) => setSendMeta(e.target.checked)}>
+        <Checkbox checked={sendMeta} disabled={pending} onChange={(e) => { setSendMeta(e.target.checked); saveSendMeta(e.target.checked); }}>
           <span className="text-sm">{t("sendMeta")}</span>
           <span className="block text-xs text-muted-foreground">{t("sendMetaHint")}</span>
         </Checkbox>

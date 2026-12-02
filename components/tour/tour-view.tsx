@@ -4,13 +4,13 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button, DatePicker, Empty, Segmented, Select, type TableProps } from "antd";
 import {
-  CalendarClock, CheckCircle2, CircleDashed, ClipboardList, FileSpreadsheet, HandCoins, Hourglass, PanelRightOpen, PencilLine, Printer, ReceiptText, Trash2,
+  CalendarClock, CheckCircle2, CircleDashed, ClipboardList, FileSpreadsheet, HandCoins, Hourglass, PencilLine, Printer, ReceiptText, Trash2,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { claimTour, confirmTour, deleteTour } from "@/app/(app)/tour/actions";
 import { CardDrawer, CardPanel, toursOfCard, type CardMe } from "@/components/cards/card-drawer";
-import { DASH } from "@/components/common/cells";
+import { DASH, OpenIcon } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { useConfirm } from "@/components/common/confirm-action";
 import { DataTable } from "@/components/common/data-table";
@@ -78,16 +78,6 @@ type ViewProps = Props & {
   onOpen: (id: string) => void; onPhotos: (id: string) => void; goMonth: (month: string) => void;
   cardOf: (tour: Tour) => TreatmentCard | undefined; onOpenCard: (cardId: string) => void;
 };
-
-/**
- * Icon mở drawer — bảng không bấm dòng, mở drawer bằng icon: chỉ hiện khi hover dòng (`rowClassName="group"`),
- * máy cảm ứng / thẻ điện thoại (`always`) luôn hiện. Không lan click ra ngoài.
- */
-function OpenIcon({ label, onClick, always }: { label: string; onClick: () => void; always?: boolean }) {
-  return <Button type="text" size="small" aria-label={label} title={label} icon={<PanelRightOpen className="size-4" />}
-    onClick={(e) => { e.stopPropagation(); onClick(); }}
-    className={always ? "shrink-0" : "shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"} />;
-}
 
 /** Ô Khách hàng: tên + SĐT, icon mở drawer tour canh phải (không có `onOpen` → không icon, vd tab Chờ nhận). */
 function CustomerCell({ tour, onOpen }: { tour: Tour; onOpen?: (id: string) => void }) {

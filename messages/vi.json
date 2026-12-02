@@ -232,7 +232,7 @@
     "cardSection": "Thẻ liệu trình"
   },
   "nav": {
-    "usersList": "Danh sách",
+    "usersList": "Người dùng",
     "permissions": "Phân quyền",
     "tour": "Tour",
     "appointments": "Quản lý bán hàng",
@@ -1098,6 +1098,8 @@
     "addedValue": "Thêm mới",
     "valueAfter": "Giá trị thẻ sau cập nhật",
     "listTotal": "Tổng theo bảng giá",
+    "itemsTotal": "Tổng dịch vụ",
+    "openCard": "Mở thẻ {code}",
     "discount": "Giảm giá / voucher",
     "createdBy": "Người tạo",
     "allCreators": "Tất cả người tạo",

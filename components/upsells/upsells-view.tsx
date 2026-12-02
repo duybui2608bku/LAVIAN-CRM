@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { DatePicker, Tag, type TableProps } from "antd";
+import { DatePicker, type TableProps } from "antd";
 import { HandCoins, TrendingUp, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
+import { StatusTag } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { DataTable } from "@/components/common/data-table";
 import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
@@ -64,10 +65,11 @@ export function UpsellsView({ me, month, rows, staff }: {
       <span className={`tabular-nums ${voided(r) ? "line-through opacity-60" : ""}`}>{formatRupiah(r.price)}</span> },
     { title: t("seller"), width: 170, render: (_, r) => staffName(staff, r.created_by) },
     { title: t("sharedSales"), width: 170, render: (_, r) => staffName(staff, r.shared_sales_id) },
-    { title: t("status"), width: 120, render: (_, r) => r.refunded_at ? <Tag color="error">{t("refunded")}</Tag>
-      : r.card?.cancelled_at ? <Tag color="default">{t("cancelled")}</Tag>
-      : r.card?.refunded_at ? <Tag color="error">{t("cardRefunded")}</Tag>
-      : <Tag color="success">{t("valid")}</Tag> },
+    // Màu khớp tag trạng thái thẻ (CardStatusTag): hoàn = cam, huỷ = đỏ, còn hiệu lực = xanh lá.
+    { title: t("status"), width: 120, render: (_, r) => r.refunded_at ? <StatusTag color="orange" label={t("refunded")} />
+      : r.card?.cancelled_at ? <StatusTag color="red" label={t("cancelled")} />
+      : r.card?.refunded_at ? <StatusTag color="orange" label={t("cardRefunded")} />
+      : <StatusTag color="green" label={t("valid")} /> },
   ];
 
   return <Page>

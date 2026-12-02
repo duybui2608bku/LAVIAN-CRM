@@ -58,6 +58,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-02 — Menu phẳng, tag Lịch sử upsale, nhớ checkbox Purchase, icon mở thẻ, voucher ở khối Giá trị (openspec `flat-menu-card-tweaks`)
+- **Thay đổi:** (1) Sidebar desktop **phẳng**: `toMenu` = `flatten(items).map(link)` — trang con là mục ngang hàng trong nhóm Vận hành / Quản trị, bỏ menu con + `defaultOpenKeys`; `nav.usersList` vi "Danh sách" → "Người dùng" (đứng riêng không còn cha). Tab dưới + sheet điện thoại không đổi. (2) Trang `/upsells`: `Tag` thô → `StatusTag` (hoàn cam, thẻ huỷ đỏ, hiệu lực xanh lá — khớp `CardStatusTag`). (3) Checkbox "Gửi Purchase lên Meta" (`CardItemsDrawer`) nhớ trên máy: localStorage `lavian-send-meta` ("0" = bỏ tích), đóng drawer không reset. (4) `OpenIcon` chuyển từ `tour-view.tsx` sang `components/common/cells.tsx` (dùng chung); bảng `/cards` bỏ `onRow`, icon ở ô Mã thẻ (`rowClassName="group"`), mã thẻ chữ thường. (5) `MoneyStats` (drawer thẻ + `CardPanel`): thẻ có voucher (chưa hoàn) hiện **Tổng dịch vụ** + **Voucher CODE − tiền** trên Giá trị thẻ; bỏ dòng voucher lặp ở mục Thanh toán. Bản in đã có voucher từ trước. i18n `cards.itemsTotal`, `cards.openCard`. Không đổi DB.
+- **File ảnh hưởng:** `components/layout/app-shell.tsx`, `components/upsells/upsells-view.tsx`, `components/cards/{card-items-drawer,cards-view,card-drawer}.tsx`, `components/common/cells.tsx`, `components/tour/tour-view.tsx`, `messages/{vi,en}.json`, `openspec/changes/flat-menu-card-tweaks/`.
+- **Còn dở / ghi chú:** 3 thẻ hiện có trên DB (ALIS0015–17) **không có voucher** (khách tạo 18/11, không mã) → khối Giá trị sẽ như cũ; sếp chốt chỉ hiển thị, KHÔNG làm áp voucher vào thẻ đã tạo. tsc + eslint + 144 test sạch. **Chưa xem trên trình duyệt** (người dùng chọn bỏ qua). Đã commit nhánh `claude/flat-menu-card-tweaks`, chưa push / PR.
+
 ### 2026-12-02 — Quản lý đặt lịch: cột Ngày tạo khách (cuối bảng)
 - **Thay đổi:** Trang `/customers/bookings` lấy thêm `customers.created_at`; `BookingCustomer.created_at`; cột cuối **Ngày tạo** (`DateTimeCell`, ngày + giờ như bảng Khách hàng).
 - **File ảnh hưởng:** `app/(app)/customers/bookings/page.tsx`, `components/appointments/bookings-manager.tsx`.

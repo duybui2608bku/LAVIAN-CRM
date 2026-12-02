@@ -1098,6 +1098,8 @@
     "addedValue": "Adding",
     "valueAfter": "Card value after update",
     "listTotal": "List price total",
+    "itemsTotal": "Services total",
+    "openCard": "Open card {code}",
     "discount": "Discount / voucher",
     "createdBy": "Created by",
     "allCreators": "All creators",

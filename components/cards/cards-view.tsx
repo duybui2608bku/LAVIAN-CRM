@@ -7,6 +7,7 @@ import dayjs from "dayjs";
 import { CreditCard, HandCoins, ReceiptText, Wallet } from "lucide-react";
 import { CardDrawer, CardStatusTag, DueText, toursOfCard, usageOf, type CardMe } from "@/components/cards/card-drawer";
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
+import { OpenIcon } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { DataTable } from "@/components/common/data-table";
 import { DateRangePicker } from "@/components/common/date-picker";
@@ -75,7 +76,11 @@ export function CardsView({ cards, cardTours, services, staff, me }: {
     { title: t("createdAt"), width: 110, fixed: "left", render: (_, c) => <div className="leading-tight tabular-nums">
       {dayjs(c.created_at).format("DD/MM/YYYY")}<div className="text-xs text-muted-foreground">{dayjs(c.created_at).format("HH:mm")}</div>
     </div> },
-    { title: t("code"), width: 130, fixed: "left", render: (_, c) => <span className="font-medium text-primary">{c.code}</span> },
+    // Bảng không bấm dòng: icon mở drawer thẻ sát mép phải ô Mã thẻ, hover dòng mới hiện (cảm ứng luôn hiện).
+    { title: t("code"), width: 150, fixed: "left", render: (_, c) => <span className="flex items-center justify-between gap-1">
+      <span className="font-medium">{c.code}</span>
+      <OpenIcon label={t("openCard", { code: c.code })} onClick={() => setOpenId(c.id)} />
+    </span> },
     { title: t("customer"), width: 200, render: (_, c) => <NamePhone phone={c.customer?.phone} name={
       <button type="button" title={t("openProfile")} aria-label={t("openProfile")} className="font-medium hover:text-primary hover:underline"
         onClick={(e) => { e.stopPropagation(); c360.open(c.customer_id); }}>{c.customer?.full_name ?? "—"}</button>} /> },
@@ -121,8 +126,7 @@ export function CardsView({ cards, cardTours, services, staff, me }: {
       <ClearFilters show={!!(search || dates.from || status || creator)} onClick={clearFilters} />
     </PageToolbar>
     <DataTable columns={columns} dataSource={filtered} scroll={{ x: 1450 }} empty={t("empty")} page={page} onPageChange={setPage}
-      onChange={c360.onTableChange}
-      onRow={(c) => ({ onClick: () => setOpenId(c.id), className: "cursor-pointer" })} />
+      onChange={c360.onTableChange} rowClassName="group" />
     {open ? <CardDrawer key={open.id} card={open} tours={toursOfCard(open, cardTours)} services={services} staff={staff} me={me}
       onOpenCustomer={c360.open} onClose={() => setOpenId(null)} /> : null}
     {c360.modal}

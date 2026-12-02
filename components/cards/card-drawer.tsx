@@ -66,7 +66,14 @@ function MoneyStats({ card }: { card: TreatmentCard }) {
   const t = useTranslations("cards");
   const m = cardMoney(card);
   const dt = "col-span-3"; // nhãn trải 3 cột đầu (DV · Đã dùng · Upsale) → số nằm thẳng cột Giá
+  // Voucher = giảm giá đã trừ vào Giá trị → hiện Tổng DV − Voucher ngay trên. Thẻ đã hoàn: Giá trị = phần giữ lại, bỏ qua.
+  const voucher = card.voucher_amount && !card.refunded_at ? card.voucher_amount : 0;
   return <dl className="col-span-full grid grid-cols-subgrid gap-y-2 rounded-lg bg-muted/50 px-3 py-2.5 text-sm tabular-nums">
+    {voucher ? <>
+      <dt className={`${dt} text-muted-foreground`}>{t("itemsTotal")}</dt><dd className="text-right">{formatRupiah(m.value + voucher)}</dd>
+      <dt className={`${dt} text-muted-foreground`}>{t("voucher")} <span className="font-mono text-xs">{card.voucher_code}</span></dt>
+      <dd className="text-right text-success">− {formatRupiah(voucher)}</dd>
+    </> : null}
     <dt className={`${dt} text-muted-foreground`}>{t("value")}</dt><dd className="text-right font-medium">{formatRupiah(m.value)}</dd>
     <dt className={`${dt} text-muted-foreground`}>{t("collected")}</dt><dd className="text-right font-medium text-success">{formatRupiah(m.collected)}</dd>
     <dt className={`${dt} font-medium`}>{m.due < 0 ? t("refundOwed") : t("due")}</dt><dd className="text-right"><DueText due={m.due} /></dd>
@@ -281,12 +288,8 @@ function CardBody({ card, tours, services, staff, me, beside, className, hidePay
   return <div className={`flex flex-col gap-4 ${className ?? ""}`}>
     {me.finance ? <Section title={hidePaymentsTitle ? undefined : t("payments")} className={block}>
       {canEdit && cardMoney(card).due > 0 ? <PaymentForm card={card} /> : null}
-      {card.deposit_used || card.voucher_amount || card.payments.length || card.refunded_at || refundPending(card) ? <ul className="flex flex-col divide-y divide-border text-sm">
-        {/* Voucher = giảm giá (đã trừ vào Giá trị), hiện cùng chỗ cọc cho Sales thấy đủ. */}
-        {card.voucher_amount ? <li className="flex justify-between gap-3 py-2.5">
-          <span className="text-muted-foreground">{t("voucher")} <span className="font-mono text-xs">{card.voucher_code}</span></span>
-          <span className="tabular-nums text-success">− {formatRupiah(card.voucher_amount)}</span>
-        </li> : null}
+      {/* Voucher là giảm giá → nằm ở khối Giá trị thẻ (MoneyStats), không lặp ở đây. */}
+      {card.deposit_used || card.payments.length || card.refunded_at || refundPending(card) ? <ul className="flex flex-col divide-y divide-border text-sm">
         {card.deposit_used ? <li className="flex justify-between gap-3 py-2.5">
           <span className="text-muted-foreground">{t("depositUsed")}</span>
           <span className="tabular-nums text-success">{formatRupiah(card.deposit_used)}</span>
