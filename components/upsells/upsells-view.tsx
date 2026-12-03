@@ -18,7 +18,7 @@ import { staffLabel, staffName, type StaffRef } from "@/components/common/user-a
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { Page, PageToolbar } from "@/components/layout/page";
 import { kindText, TourStatusTag } from "@/components/tour/tour-drawer";
-import { formatIdr, formatRupiah } from "@/lib/currency";
+import { formatIdr, formatRupiah, idrToVnd, toVnd } from "@/lib/currency";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { DateRange } from "@/lib/date-presets";
 import { matchesNameOrPhone } from "@/lib/customers";
@@ -57,7 +57,8 @@ const peopleOf = (r: Row) => (r.kind === "tour" ? [r.tour.technician_id] : [r.up
  * admin xem tất cả + lọc nhân viên. Tag Loại phân biệt Tour / Upsale. Tổng upsale bỏ DV đã hoàn / thẻ huỷ.
  */
 export function UpsellsView({ me, range, rows, tours, staff }: {
-  me: { id: string; isAdmin: boolean };
+  /** vnd: Master (người Việt) xem tiền quy đổi VND, người khác Rupiah. */
+  me: { id: string; isAdmin: boolean; vnd: boolean };
   range: DateRange;
   rows: UpsellRow[];
   tours: HistoryTour[];
@@ -69,6 +70,7 @@ export function UpsellsView({ me, range, rows, tours, staff }: {
   const [search, setSearch] = useState("");
   const [person, setPerson] = useState("");
   const [detail, setDetail] = useState<Row | null>(null);
+  const money = me.vnd ? toVnd : formatRupiah;
   const mobile = useIsMobile();
   // Sales không làm tour → không có tour nào: ẩn cột / lọc / thẻ số của tour.
   const hasTours = tours.length > 0;
@@ -106,10 +108,10 @@ export function UpsellsView({ me, range, rows, tours, staff }: {
     } },
     // Upsale: giá DV bán thêm. Tour: giá dòng thẻ — cơ sở tính Công (không cộng vào tổng upsale).
     { title: t("price"), width: 130, align: "right", render: (_, r) => r.kind === "upsale"
-      ? <span className={`tabular-nums ${voided(r.upsale) ? "line-through opacity-60" : ""}`}>{formatRupiah(r.upsale.price)}</span>
-      : r.tour.item ? <span className="tabular-nums">{formatRupiah(r.tour.item.price)}</span> : DASH },
+      ? <span className={`tabular-nums ${voided(r.upsale) ? "line-through opacity-60" : ""}`}>{money(r.upsale.price)}</span>
+      : r.tour.item ? <span className="tabular-nums">{money(r.tour.item.price)}</span> : DASH },
     { title: t("commission"), width: 130, align: "right", hidden: !hasTours, render: (_, r) => r.kind === "tour"
-      ? <span className="tabular-nums">{formatRupiah(commission(r.tour))}</span> : DASH },
+      ? <span className="tabular-nums">{money(commission(r.tour))}</span> : DASH },
     { title: hasTours ? t("person") : t("seller"), width: 170, render: (_, r) =>
       staffName(staff, r.kind === "tour" ? r.tour.technician_id : r.upsale.created_by) },
     { title: t("sharedSales"), width: 170, render: (_, r) => r.kind === "upsale" ? staffName(staff, r.upsale.shared_sales_id) : DASH },
@@ -128,12 +130,12 @@ export function UpsellsView({ me, range, rows, tours, staff }: {
     <div className={`grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 ${hasTours ? "lg:grid-cols-5" : ""}`}>
       {hasTours ? <>
         <StatCard label={t("tourCount")} value={shownTours.length} icon={ClipboardList} />
-        <StatCard label={t("commissionTotal")} value={formatRupiah(shownTours.reduce((s, x) => s + commission(x), 0))} icon={ReceiptText} iconTone="info" />
+        <StatCard label={t("commissionTotal")} value={money(shownTours.reduce((s, x) => s + commission(x), 0))} icon={ReceiptText} iconTone="info" />
       </> : null}
       <StatCard label={t("count")} value={valid.length} icon={TrendingUp} />
       <StatCard label={t("sharedCount")} value={shared} icon={Users} iconTone="info" />
       <div className="col-span-2 sm:col-span-1">
-        <StatCard label={t("total")} value={formatRupiah(total)} icon={HandCoins} iconTone="success" />
+        <StatCard label={t("total")} value={money(total)} icon={HandCoins} iconTone="success" />
       </div>
     </div>
     <PageToolbar>
@@ -145,7 +147,7 @@ export function UpsellsView({ me, range, rows, tours, staff }: {
       <ClearFilters show={!!(search || person)} onClick={() => { setSearch(""); setPerson(""); }} />
     </PageToolbar>
     {/* Điện thoại: bảng gọn 1 dòng / mục để lướt nhanh, bấm dòng mới xem đủ cột. PC: bảng đầy đủ. */}
-    {mobile ? <CompactTable rows={shown} hasTours={hasTours} onOpen={setDetail} />
+    {mobile ? <CompactTable rows={shown} hasTours={hasTours} vnd={me.vnd} onOpen={setDetail} />
       : <DataTable<Row> rowKey="key" columns={columns} dataSource={shown} empty={t("empty")} />}
     {detail ? <FormDrawer open onClose={() => setDetail(null)}
       title={detail.kind === "tour" ? t("kindTour") : t("kindUpsale")}>
@@ -161,10 +163,12 @@ export function UpsellsView({ me, range, rows, tours, staff }: {
 }
 
 /** Bảng gọn điện thoại: Ngày · Loại · Khách · Giá · Công (Rp, không ký hiệu). Sales không có tour → ẩn Loại + Công. */
-function CompactTable({ rows, hasTours, onOpen }: { rows: Row[]; hasTours: boolean; onOpen: (row: Row) => void }) {
+function CompactTable({ rows, hasTours, vnd, onOpen }: { rows: Row[]; hasTours: boolean; vnd: boolean; onOpen: (row: Row) => void }) {
   const t = useTranslations("upsells");
   if (!rows.length) return <div className="surface py-10"><Empty description={t("empty")} /></div>;
   const th = "px-2 py-2 font-medium";
+  // Số không ký hiệu cho gọn; Master: số VND đã quy đổi.
+  const num = (idr: number) => formatIdr(vnd ? idrToVnd(idr) : idr);
   return <div className="surface overflow-hidden">
     <table className="w-full text-xs">
       <thead className="sticky top-0 bg-card text-muted-foreground">
@@ -190,9 +194,9 @@ function CompactTable({ rows, hasTours, onOpen }: { rows: Row[]; hasTours: boole
             {/* max-w-0 + w-full: cột Khách chiếm phần còn lại, tên dài thì cắt "…". */}
             <td className="w-full max-w-0 truncate px-2 py-2.5 text-sm">{customerOf(r)?.full_name ?? "—"}</td>
             <td className={`px-2 py-2.5 text-right whitespace-nowrap tabular-nums ${off ? "line-through opacity-60" : ""}`}>
-              {price == null ? DASH : formatIdr(price)}</td>
+              {price == null ? DASH : num(price)}</td>
             {hasTours ? <td className="px-2 py-2.5 text-right font-medium whitespace-nowrap tabular-nums">
-              {tour ? formatIdr(commission(tour)) : DASH}</td> : null}
+              {tour ? num(commission(tour)) : DASH}</td> : null}
           </tr>;
         })}
       </tbody>

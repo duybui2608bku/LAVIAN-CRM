@@ -15,7 +15,7 @@ import { NotesPanel } from "@/components/common/notes";
 import { Section } from "@/components/common/section";
 import { staffName, staffOptions, type StaffRef } from "@/components/common/user-avatar";
 import { PhotoField } from "@/components/tour/photo-field";
-import { formatRupiah, formatVnd, idrToVnd } from "@/lib/currency";
+import { formatRupiah, toVnd } from "@/lib/currency";
 import { toast } from "@/lib/toast";
 import { hhmm, tourCommission, tourStatus, type TourStatus } from "@/lib/tours";
 import type { AppointmentCustomer } from "@/types/appointment";
@@ -132,6 +132,8 @@ function WorkTourDrawer({ tour, me, services, staff, customers, beside, card, on
   const canClaim = me.canEdit && me.isTechnician && status === "pending";
   // Master không sửa trường nào trong form (ảnh / ghi chú tự lưu) → không có nút Lưu, footer chỉ còn Trả tour.
   const hasFields = canEditBasic || me.isAdmin;
+  // Master người Việt: tiền chỉ hiện VND (quy đổi); người khác: Rupiah.
+  const money = (v: number) => (me.isTechnician ? toVnd(v) : formatRupiah(v));
   const done = t("saved");
   const failed = t("saveError");
 
@@ -210,9 +212,8 @@ function WorkTourDrawer({ tour, me, services, staff, customers, beside, card, on
 
       {/* Hoá đơn chỉ xem (giá bán lấy từ thẻ khi tạo tour) — thanh toán thu ở thẻ liệu trình. */}
       {canClaim ? null : <Form.Item label={t("packagePrice")}>
-        <span className="tabular-nums">{tour.bill_amount == null ? "—" : formatRupiah(tour.bill_amount)}</span>
-        <div className="text-xs text-muted-foreground tabular-nums">{t("commission")}: {formatRupiah(tourCommission(tour))}
-          {" "}≈ {formatVnd(idrToVnd(tourCommission(tour)))}</div>
+        <span className="tabular-nums">{tour.bill_amount == null ? "—" : money(tour.bill_amount)}</span>
+        <div className="text-xs text-muted-foreground tabular-nums">{t("commission")}: {money(tourCommission(tour))}</div>
       </Form.Item>}
     </Form>
 

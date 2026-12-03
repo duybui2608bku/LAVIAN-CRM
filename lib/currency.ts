@@ -29,3 +29,6 @@ export function formatVnd(value: number | null | undefined) {
   if (value == null || !Number.isFinite(value)) return "";
   return new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 }).format(value);
 }
+
+/** Rupiah → chuỗi tiền Việt đã quy đổi (Master người Việt chỉ xem VND). */
+export const toVnd = (idr: number) => formatVnd(idrToVnd(idr));
