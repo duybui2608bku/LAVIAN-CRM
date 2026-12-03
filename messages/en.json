@@ -1202,6 +1202,14 @@
       "done": "Followed up (7 days)",
       "all": "All"
     },
+    "allDates": "All dates",
+    "stats": {
+      "notSent": "Not messaged",
+      "overdue": "Message overdue",
+      "sent": "Messaged",
+      "journeyDue": "Treatment due",
+      "checked": "Followed up (7 days)"
+    },
     "when": "Date",
     "overdueDays": "{n} days overdue",
     "dueToday": "Today",

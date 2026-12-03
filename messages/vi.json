@@ -1202,6 +1202,14 @@
       "done": "Đã hỏi thăm (7 ngày)",
       "all": "Tất cả"
     },
+    "allDates": "Tất cả ngày",
+    "stats": {
+      "notSent": "Chưa nhắn",
+      "overdue": "Quá hạn nhắn",
+      "sent": "Đã nhắn",
+      "journeyDue": "Liệu trình đến hạn",
+      "checked": "Đã hỏi thăm (7 ngày)"
+    },
     "when": "Mốc",
     "overdueDays": "Quá hạn {n} ngày",
     "dueToday": "Hôm nay",
