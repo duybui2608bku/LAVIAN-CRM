@@ -60,6 +60,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-03 — Báo cáo SMAX: bảng "Chuyển đổi theo Telesales" thay "Liên hệ lại theo Telesales" (openspec `smax-conversion-by-staff`)
+- **Thay đổi:** Bảng cuối trang `/customers/smax-report` đổi tên **Chuyển đổi theo Telesales**, cột (sếp chốt): Tổng khách hàng (= mới + cũ), Khách mới, Khách cũ (khách cũ quay lại), Booking mới (tỉ lệ / Khách mới), Booking cũ (tỉ lệ / Khách cũ), Đã đến. Số lấy từ `InboxReport` (`conversations`, `reEngaged`, `booking − bookingOld`, `bookingOld`, `showUp`) — khớp thẻ số đầu trang, theo bộ lọc nguồn WA/IG. Bỏ hẳn báo cáo Follow up (`buildFollowupReport`, `FollowupTable`, i18n `smaxFollowup` → `smaxConversion`; mất chỉ số "Chăm khách cũ thành công").
+- **File ảnh hưởng:** `components/customers/smax-report-{tables,view}.tsx`, `lib/smax-inbox.ts`, `lib/smax-inbox.test.ts` (gộp test `staffAvatars`), xoá `lib/smax-followup.test.ts`, `app/(app)/customers/smax-report/actions.ts`, `messages/{vi,en}.json`, `openspec/changes/smax-conversion-by-staff/`.
+- **Còn dở / ghi chú:** Test 13/13 + eslint sạch; tsc chỉ báo lỗi cũ trong `.next/types`. Chưa xem trên trình duyệt, chưa commit.
+
 ### 2026-12-02 — Bảng Tour: bỏ icon mở thẻ ở cột Thẻ
 - **Thay đổi:** Cột Thẻ (`/tour`, cả bảng Master lẫn bảng quản lý) chỉ còn mã thẻ, bỏ `OpenIcon` mở drawer thẻ — giữ icon ở ô Khách hàng (mở drawer tour, trong đó đã có `CardPanel` đủ DV + lộ trình). Thẻ tour điện thoại vẫn có nút Thẻ / Bán thêm mở `CardDrawer`.
 - **File ảnh hưởng:** `components/tour/tour-view.tsx`.

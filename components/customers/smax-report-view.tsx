@@ -15,7 +15,7 @@ import {
   bookingNew,
   CHANNEL_LABEL,
   ChannelTable,
-  FollowupTable,
+  ConversionTable,
   pickChannel,
   STATUS_COLOR,
   StaffTable,
@@ -49,7 +49,7 @@ type Card = {
 
 export function SmaxReportView() {
   const t = useTranslations("smaxReport");
-  const tf = useTranslations("smaxFollowup");
+  const tc = useTranslations("smaxConversion");
   const { num, pct } = useFormat();
   const [range, setRange] = React.useState(() => initialRange("today"));
   const [staff, setStaff] = React.useState("");
@@ -185,8 +185,8 @@ export function SmaxReportView() {
             >
               <StaffTable report={report} channel={channel} avatars={result?.avatars} loading={loading} onPick={setStaff} />
             </Section>
-            <Section title={tf("byStaff")} className="surface p-4">
-              <FollowupTable report={result?.data?.followup ?? null} avatars={result?.avatars} loading={loading} onPick={setStaff} />
+            <Section title={tc("title")} className="surface p-4">
+              <ConversionTable report={report} channel={channel} avatars={result?.avatars} loading={loading} onPick={setStaff} />
             </Section>
           </>
         ) : null}

@@ -1,6 +1,6 @@
 "use client";
 
-/** Các bảng của trang Smax report (Theo kênh, Theo Telesales, Follow up) + helper dùng chung với view. */
+/** Các bảng của trang Smax report (Theo kênh, Theo Telesales, Chuyển đổi) + helper dùng chung với view. */
 import * as React from "react";
 import { Table, Tooltip, type TableProps } from "antd";
 import { useLocale, useTranslations } from "next-intl";
@@ -15,8 +15,6 @@ import {
   sumChannels,
   UNASSIGNED,
   type ChannelCounts,
-  type FollowupCounts,
-  type FollowupReport,
   type InboxChannel,
   type InboxCounts,
   type InboxReport,
@@ -255,29 +253,50 @@ export function StaffTable({
   );
 }
 
-type FollowupRow = { alias: string; name: string; c: FollowupCounts };
+type ConversionRow = { alias: string; name: string; fresh: number; old: number; bookingNew: number; bookingOld: number; showUp: number };
 
-/** Bảng Follow up (bào data cũ) theo Telesales; bấm dòng để lọc theo người đó. */
-export function FollowupTable({
+/** Bảng chuyển đổi khách mới / khách cũ theo Telesales (cùng số với thẻ đầu trang); bấm dòng để lọc theo người đó. */
+export function ConversionTable({
   report,
+  channel,
   avatars,
   loading,
   onPick,
 }: {
-  report: FollowupReport | null;
+  report: InboxReport | null;
+  channel: InboxChannel | "";
   avatars?: Avatars;
   loading: boolean;
   onPick: (alias: string) => void;
 }) {
-  const t = useTranslations("smaxFollowup");
+  const t = useTranslations("smaxConversion");
   const tr = useTranslations("smaxReport");
   const { num, pct } = useFormat();
   const mobile = useIsMobile();
-  const rows: FollowupRow[] = (report?.staff ?? [])
-    .map((s) => ({ alias: s.alias, name: s.alias === UNASSIGNED ? tr("unassigned") : s.name, c: s.counts }))
-    // Bào nhiều nhất lên đầu; "Chưa gán" luôn cuối.
-    .sort((a, b) => Number(a.alias === UNASSIGNED) - Number(b.alias === UNASSIGNED) || b.c.worked - a.c.worked);
-  const name = (r: FollowupRow) => <StaffName alias={r.alias} name={r.name} avatars={avatars} />;
+  const rows: ConversionRow[] = (report?.staff ?? [])
+    .map((s) => {
+      const c = pickChannel(s.counts, channel);
+      return {
+        alias: s.alias,
+        name: s.alias === UNASSIGNED ? tr("unassigned") : s.name,
+        fresh: c.conversations,
+        old: c.reEngaged,
+        bookingNew: bookingNew(c),
+        bookingOld: c.bookingOld,
+        showUp: c.showUp,
+      };
+    })
+    // Nhiều khách nhất lên đầu; "Chưa gán" luôn cuối.
+    .sort((a, b) => Number(a.alias === UNASSIGNED) - Number(b.alias === UNASSIGNED) || b.fresh + b.old - (a.fresh + a.old));
+  const name = (r: ConversionRow) => <StaffName alias={r.alias} name={r.name} avatars={avatars} />;
+  const rated = (n: number, of: number, title: string) => (
+    <span className="whitespace-nowrap tabular-nums">
+      {num(n)}
+      <span className="ml-1.5 text-xs text-muted-foreground" title={title}>
+        {pct(n, of)}
+      </span>
+    </span>
+  );
 
   if (mobile)
     return (
@@ -290,59 +309,55 @@ export function FollowupTable({
           onClick: () => onPick(r.alias),
           aside: (
             <span className="text-sm">
-              <span className="font-semibold">{num(r.c.worked)}</span>{" "}
-              <span className="text-xs text-muted-foreground">{t("worked")}</span>
+              <span className="font-semibold">{num(r.fresh + r.old)}</span>{" "}
+              <span className="text-xs text-muted-foreground">{t("total")}</span>
             </span>
           ),
           metrics: [
-            { label: t("bookingOld"), value: num(r.c.bookingOld) },
-            { label: t("showUp"), value: num(r.c.showUp) },
-            { label: t("quality"), value: num(r.c.converted), sub: pct(r.c.converted, r.c.worked) },
-            { label: t("bookingNew"), value: num(r.c.bookingNew) },
-            { label: t("bookingTotal"), value: <span className="font-semibold">{num(r.c.bookingNew + r.c.bookingOld)}</span> },
+            { label: t("newCustomers"), value: num(r.fresh) },
+            { label: t("oldCustomers"), value: num(r.old) },
+            { label: t("showUp"), value: num(r.showUp) },
+            { label: t("bookingNew"), value: num(r.bookingNew), sub: pct(r.bookingNew, r.fresh) },
+            { label: t("bookingOld"), value: num(r.bookingOld), sub: pct(r.bookingOld, r.old) },
           ],
         }))}
       />
     );
 
-  const numCol = (key: keyof FollowupCounts, title: string, strong?: boolean) => ({
+  const numCol = (key: "fresh" | "old" | "showUp", title: string) => ({
     key,
     title,
     align: "right" as const,
-    render: (_: unknown, r: FollowupRow) => <span className={cn("tabular-nums", strong && "font-semibold")}>{num(r.c[key])}</span>,
+    render: (_: unknown, r: ConversionRow) => <span className="tabular-nums">{num(r[key])}</span>,
   });
 
-  const columns: TableProps<FollowupRow>["columns"] = [
+  const columns: TableProps<ConversionRow>["columns"] = [
+    { key: "name", title: tr("staff"), render: (_, r) => name(r) },
     {
-      key: "name",
-      title: tr("staff"),
-      render: (_, r) => name(r),
+      key: "total",
+      title: t("total"),
+      align: "right",
+      render: (_, r) => <span className="font-semibold tabular-nums">{num(r.fresh + r.old)}</span>,
     },
-    numCol("worked", t("worked"), true),
-    numCol("bookingOld", t("bookingOld")),
+    numCol("fresh", t("newCustomers")),
+    numCol("old", t("oldCustomers")),
+    {
+      key: "bookingNew",
+      title: <span title={t("rateNew")}>{t("bookingNew")}</span>,
+      align: "right",
+      render: (_, r) => rated(r.bookingNew, r.fresh, t("rateNew")),
+    },
+    {
+      key: "bookingOld",
+      title: <span title={t("rateOld")}>{t("bookingOld")}</span>,
+      align: "right",
+      render: (_, r) => rated(r.bookingOld, r.old, t("rateOld")),
+    },
     numCol("showUp", t("showUp")),
-    {
-      key: "quality",
-      title: t("quality"),
-      align: "right",
-      render: (_, r) => (
-        <span className="whitespace-nowrap tabular-nums">
-          {num(r.c.converted)}
-          <span className="ml-1.5 text-xs text-muted-foreground">{pct(r.c.converted, r.c.worked)}</span>
-        </span>
-      ),
-    },
-    numCol("bookingNew", t("bookingNew")),
-    {
-      key: "bookingTotal",
-      title: t("bookingTotal"),
-      align: "right",
-      render: (_, r) => <span className="font-semibold tabular-nums">{num(r.c.bookingNew + r.c.bookingOld)}</span>,
-    },
   ];
 
   return (
-    <Table<FollowupRow>
+    <Table<ConversionRow>
       rowKey="alias"
       columns={columns}
       dataSource={rows}
