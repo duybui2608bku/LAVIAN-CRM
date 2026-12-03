@@ -12,6 +12,8 @@ export type ChatMessage = {
   images: { src: string; thumb: string }[];
   /** Số tệp đính kèm không phải ảnh (template, video, file…) — chỉ hiện nhãn. */
   files: number;
+  /** Tin gửi từ SMAX: id tài khoản SMAX của nhân viên (khớp `profiles.smax_user_id`); gửi từ điện thoại / tự động → không có. */
+  author?: string;
 };
 
 type RawAttachment = { url?: string; thumbnail?: string; url_preview?: string; type?: string; mime_type?: string };
@@ -22,6 +24,7 @@ type RawMessage = {
   platform: string;
   message?: string;
   created_at: string;
+  author_id?: string;
   [platform: string]: unknown;
 };
 
@@ -53,6 +56,7 @@ export function toChatMessages(raw: RawMessage[]): ChatMessage[] {
         at: m.created_at,
         images,
         files: atts.length - images.length,
+        ...(m.sender_pid === m.page_pid && typeof m.author_id === "string" ? { author: m.author_id } : {}),
       };
     })
     .filter((m) => m.text || m.images.length || m.files)
@@ -80,17 +84,22 @@ export async function fetchMessagesByRef(ref: { page: string; tid: string }, lim
   return toChatMessages(json.data);
 }
 
+/** 1 lần đọc hội thoại cho CSKH: giờ tin Lavian gửi gần nhất (ms, null = chưa có) + tin cuối (null = hội thoại trống). */
+export type ThreadSnapshot = { lastOutAt: number | null; last: ChatMessage | null };
+
 /**
- * Giờ tin Lavian gửi gần nhất (ms) của từng hội thoại, trong `limit` tin gần nhất; không có tin gửi → null.
- * Lỗi đọc hội thoại → không có khoá trong Map. Tải song song tối đa 8 luồng (SMAX hay 502 khi cao hơn).
+ * Ảnh chụp `limit` tin gần nhất của từng hội thoại. Lỗi đọc → không có khoá trong Map.
+ * Tải song song tối đa 8 luồng (SMAX hay 502 khi cao hơn).
  */
-export async function lastOutboundAt(links: string[], limit = MESSAGE_LIMIT): Promise<Map<string, number | null>> {
-  const out = new Map<string, number | null>();
+export async function threadSnapshots(links: string[], limit = MESSAGE_LIMIT): Promise<Map<string, ThreadSnapshot>> {
+  const out = new Map<string, ThreadSnapshot>();
   const queue = [...new Set(links)];
   await Promise.all(Array.from({ length: Math.min(8, queue.length) }, async () => {
     for (let link = queue.shift(); link; link = queue.shift()) {
-      const sent = await fetchThreadMessages(link, limit).then((m) => m.filter((x) => x.out).at(-1)?.at ?? null, () => undefined);
-      if (sent !== undefined) out.set(link, sent ? Date.parse(sent) : null);
+      const msgs = await fetchThreadMessages(link, limit).catch(() => null);
+      if (!msgs) continue;
+      const sent = msgs.filter((x) => x.out).at(-1)?.at;
+      out.set(link, { lastOutAt: sent ? Date.parse(sent) : null, last: msgs.at(-1) ?? null });
     }
   }));
   return out;

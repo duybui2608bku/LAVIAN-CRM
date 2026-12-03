@@ -20,7 +20,7 @@ test("threadRef: WA + IG link, link lạ → null", () => {
 test("toChatMessages: chiều gửi, ảnh WA/IG, bỏ tin rỗng, cũ nhất trước", () => {
   const page = "waw1";
   const msgs = toChatMessages([
-    { id: "3", page_pid: page, sender_pid: page, platform: "whatsappweb", message: " Hi ", created_at: "c", whatsappweb: { attachments: [] } },
+    { id: "3", page_pid: page, sender_pid: page, platform: "whatsappweb", message: " Hi ", created_at: "c", author_id: "u1", whatsappweb: { attachments: [] } },
     {
       id: "2", page_pid: page, sender_pid: "cus", platform: "whatsappweb", created_at: "b",
       whatsappweb: { attachments: [{ url: "u", thumbnail: "t", type: "image" }] },
@@ -33,4 +33,6 @@ test("toChatMessages: chiều gửi, ảnh WA/IG, bỏ tin rỗng, cũ nhất tr
   assert.equal(msgs[2].text, "Hi");
   assert.deepEqual(msgs[1].images, [{ src: "u", thumb: "t" }]);
   assert.equal(msgs[0].files, 1);
+  assert.equal(msgs[2].author, "u1"); // nhân viên gửi từ SMAX
+  assert.equal(msgs[1].author, undefined); // khách gửi
 });

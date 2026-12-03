@@ -1,0 +1,7 @@
+- [x] `threadSnapshots` (giờ tin gửi gần nhất + tin cuối + author) thay `lastOutboundAt`
+- [x] Trang: đọc SMAX cho mọi khách trong bảng, map author → nhân viên CRM
+- [x] Bảng: Segmented loại việc, tag loại việc, bỏ cột Mốc, trạng thái rõ chữ, nút Hoàn tất
+- [x] Cột Liên hệ cuối: tin cuối + ai nhắn + chờ trả lời
+- [x] i18n vi / en
+- [x] tsc + eslint + test
+- [ ] Xem trên trình duyệt

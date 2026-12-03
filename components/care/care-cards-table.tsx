@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { App, Button, Input, Popover, Select, Tooltip, type TableProps } from "antd";
-import { CalendarClock, CalendarDays, Check, CheckCheck, Clock, HeartHandshake, ListTodo, MessageCircle, TrendingUp, TriangleAlert, Undo2, UserRound, Users } from "lucide-react";
+import { App, Button, Input, Popover, Segmented, Select, Tag, Tooltip, type TableProps } from "antd";
+import { BellRing, CalendarClock, CalendarDays, Check, CheckCheck, Clock, FileText, HeartHandshake, Image as ImageIcon, LayoutList, ListTodo, MessageCircle, TrendingUp, TriangleAlert, Undo2, UserRound, Users, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { checkinCare, undoCareCheckin } from "@/app/(app)/care/cards/actions";
@@ -43,8 +43,11 @@ export type CareRow = {
   last: TourInfo; // hỏi thăm: tour đã làm gần nhất; nhắc tour: tour sắp tới; liệu trình: tour mốc
   next: TourInfo | null;
   deadline: CareDeadline | null; // hỏi thăm / nhắc tour: hạn nhắn SMAX; liệu trình: null
-  smax: "ok" | "none" | "error"; // none = khách không có hội thoại SMAX; error = không đọc được
 };
+/** Tin cuối hội thoại SMAX: `out` = Lavian gửi; `by` = nhân viên CRM gửi từ SMAX (null = khách / không rõ). `at` ms. */
+export type LastChat = { out: boolean; text: string; at: number; by: string | null; images: number; files: number };
+/** Theo khách: thiếu khoá = không có hội thoại SMAX; "empty" = chưa có tin; "error" = không đọc được. */
+export type ChatState = LastChat | "empty" | "error";
 type Me = { id: string; admin: boolean; telesales: boolean; canEdit: boolean };
 
 const TYPES = ["all", "aftercare", "reminder", "journey"] as const;
@@ -58,6 +61,15 @@ const STATE_COLOR: Record<TourState, string> = { done: "green", claimed: "blue",
 const days = (from: string, to: string) => dayjs(to).diff(dayjs(from), "day");
 const ddmm = (d: string) => dayjs(d).format("DD/MM/YYYY");
 const isJourney = (k: CareTaskKind) => k === "laser_check" || k === "retouch";
+/** 3 nhóm việc — màu + icon + chữ (không chỉ màu): tím = sau tour, xanh dương = trước tour, xanh ngọc = liệu trình. */
+type Group = Exclude<(typeof TYPES)[number], "all">;
+const groupOf = (k: CareTaskKind): Group => (isJourney(k) ? "journey" : k === "reminder" ? "reminder" : "aftercare");
+const GROUP: Record<Group, { color: string; icon: LucideIcon }> = {
+  aftercare: { color: "purple", icon: HeartHandshake },
+  reminder: { color: "blue", icon: BellRing },
+  journey: { color: "cyan", icon: CalendarClock },
+};
+const tagIcon = (Icon: LucideIcon) => <Icon className="me-1 inline size-3.5 align-[-2px]" aria-hidden />;
 /** SĐT Indonesia 08… → wa.me/628… */
 const waLink = (phone: string) => `https://wa.me/${phone.replace(/\D/g, "").replace(/^0/, "62")}`;
 
@@ -66,12 +78,15 @@ const waLink = (phone: string) => `https://wa.me/${phone.replace(/\D/g, "").repl
  * - Cần hỏi thăm: khách vừa làm tour (có Master) — phải nhắn trong 48h sau giờ tour (SMAX); ✓ "Đã hỏi thăm" (+ ghi chú CSKH) → hết; có Hoàn tác.
  * - Nhắc trước tour: tour đã chốt lịch trong 7 ngày tới — phải nhắn trước tour 3 ngày (SMAX).
  * - Đến hạn liệu trình: kiểm tra Laser / Dặm — đặt lịch hẹn → "Đã hẹn"; tạo tour kế tiếp → tự hết.
- * Cột Trạng thái: hạn nhắn (đã nhắn / chưa nhắn / quá hạn) hoặc hạn liệu trình.
+ * 3 nhóm việc phân biệt bằng tag màu + icon + chữ, lọc bằng thanh Loại việc (openspec care-table-clarity).
+ * Cột Trạng thái trả lời "đã làm chưa": Đã / Chưa hỏi thăm · Đã / Chưa nhắc · Đã hẹn / Chưa đặt lịch (+ hạn); nút "Hoàn tất" ghi nhận hỏi thăm.
  * Mọi dòng có "Tour tiếp theo" (dự kiến / đã lên lịch). Cột Nhân viên: Telesales · Sales · Master; Telesales mặc định thấy khách của mình.
+ * Cột Liên hệ (cuối): tin cuối hội thoại SMAX — Khách nhắn (nền cam, "Chờ trả lời") hay nhân viên / Lavian nhắn.
  * Bấm tên khách → drawer CSKH: việc + trạng thái, nhân viên phụ trách, lịch trình tour; từ đó mở Hồ sơ 360° nếu có quyền.
  */
-export function CareCardsTable({ rows, journeys, checkins, today, now, staff, me }: {
+export function CareCardsTable({ rows, journeys, chats, checkins, today, now, staff, me }: {
   rows: CareRow[];
+  chats: Record<string, ChatState>; // tin cuối hội thoại SMAX theo khách (cột Liên hệ)
   journeys: Record<string, TourInfo[]>; // lịch trình tour theo khách (cũ → mới)
   checkins: CareCheckin[];
   today: string;
@@ -114,8 +129,8 @@ export function CareCardsTable({ rows, journeys, checkins, today, now, staff, me
   };
   // Lọc ngày: việc theo ngày mốc (ngày tour / ngày đến hạn), lượt hỏi thăm theo ngày hỏi thăm.
   const inDates = (d: string) => !dates.from || (d >= dates.from && d <= (dates.to || dates.from));
-  const typed = rows.filter((r) => mine(r.customer) && inDates(r.date)
-    && (type === "all" || (type === "journey" ? isJourney(r.task) : r.task === type)));
+  const scoped = rows.filter((r) => mine(r.customer) && inDates(r.date));
+  const typed = type === "all" ? scoped : scoped.filter((r) => groupOf(r.task) === type);
   const doneRows = checkins.filter((c) => mine(c.customer) && inDates(dayjs(c.created_at).format("YYYY-MM-DD")));
   // Thống kê theo Loại việc + Nhân viên + Ngày (không theo bộ lọc Thời hạn).
   const sms = (state: CareDeadline["state"]) => typed.filter((r) => r.deadline?.state === state).length;
@@ -128,7 +143,10 @@ export function CareCardsTable({ rows, journeys, checkins, today, now, staff, me
   ] as const;
   const count = (v: (typeof RANGES)[number]) =>
     v === "done" ? doneRows.length : v === "all" ? typed.length : typed.filter((r) => bucket(r) === v).length;
-  const filtered = range === "all" ? typed : typed.filter((r) => bucket(r) === range);
+  const inRange = (r: CareRow) => range === "all" || bucket(r) === range;
+  const filtered = typed.filter(inRange);
+  // Số đếm trên thanh Loại việc: theo Thời hạn + Nhân viên + Ngày đang chọn.
+  const typeCount = (v: (typeof TYPES)[number]) => scoped.filter((r) => inRange(r) && (v === "all" || groupOf(r.task) === v)).length;
   const done = range === "done";
   const c360 = useCustomer360({ ids: done ? doneRows.map((c) => c.customer_id) : filtered.map((r) => r.customer.id), staff });
   const can360 = C360_OPEN.some((p) => can(p)); // khớp quyền getCustomer360 (ma trận 360°)
@@ -150,41 +168,71 @@ export function CareCardsTable({ rows, journeys, checkins, today, now, staff, me
     {roles(c).filter(([role, node]) => role === "telesales" || node !== DASH).map(([role, node]) =>
       <Tooltip key={role} title={t(`role.${role}`)}><span className="min-w-0 max-w-28">{node}</span></Tooltip>)}
   </div>;
-  const contactCell = (c: Pick<CareCustomer, "phone" | "thread_link">, extra?: React.ReactNode) => <div className="flex gap-1">
-    {/* Ưu tiên chat SMAX (tin vào lịch sử hội thoại); khách không có hội thoại SMAX → WhatsApp. */}
+  const chatButton = (c: Pick<CareCustomer, "phone" | "thread_link">) =>
+    // Ưu tiên chat SMAX (tin vào lịch sử hội thoại); khách không có hội thoại SMAX → WhatsApp.
     <Button size="small" type="text" target="_blank" rel="noopener noreferrer" href={c.thread_link || waLink(c.phone)}
       aria-label={c.thread_link ? t("chat") : t("whatsapp")} title={c.thread_link ? t("chat") : t("whatsapp")}
-      icon={<MessageCircle className="size-4" />} />
-    {extra}
-  </div>;
+      icon={<MessageCircle className="size-4" />} />;
+  const ago = (ms: number) => {
+    const min = Math.max(0, Math.floor((now - ms) / 60_000));
+    return min < 1 ? t("ago.now") : min < 60 ? t("ago.min", { n: min }) : min < 1440 ? t("ago.hour", { n: Math.floor(min / 60) })
+      : t("ago.day", { n: Math.floor(min / 1440) });
+  };
+  // Liên hệ: tin cuối của hội thoại — ai nhắn (Khách / nhân viên / Lavian) + bao lâu + nội dung; khách nhắn cuối = chờ trả lời.
+  const lastChat = (c: Pick<CareCustomer, "id" | "phone" | "thread_link">) => {
+    const chat = chats[c.id];
+    const muted = (text: string) => <span className="text-xs text-muted-foreground">{text}</span>;
+    if (!chat || typeof chat === "string") return <div className="flex items-center justify-between gap-2">
+      {muted(t(!chat ? "chatNone" : chat === "empty" ? "chatEmpty" : "chatError"))}{chatButton(c)}</div>;
+    const waiting = !chat.out;
+    const who = chat.out
+      ? (chat.by && staffById.get(chat.by) ? staffLabel(staffById.get(chat.by), 16) : <span>{t("fromLavian")}</span>)
+      : <span className="inline-flex items-center gap-1 font-medium text-warning"><UserRound className="size-3.5" aria-hidden />{t("fromCustomer")}</span>;
+    const body = chat.text || (chat.images ? t("chatImage") : t("chatFile"));
+    const MediaIcon = chat.images ? ImageIcon : chat.files ? FileText : null;
+    return <div className={`flex items-start gap-1 rounded-md px-2 py-1.5 ${waiting ? "bg-warning/10" : ""}`}>
+      <div className="min-w-0 flex-1 leading-tight" title={`${dayjs(chat.at).format("HH:mm DD/MM/YYYY")}\n${chat.text}`}>
+        <div className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+          <span className="min-w-0 max-w-32 shrink">{who}</span>
+          <span className="shrink-0 tabular-nums">· {ago(chat.at)}</span>
+          {waiting ? <span className="shrink-0 font-medium text-warning">· {t("awaitingReply")}</span> : null}
+        </div>
+        <div className={`mt-1 line-clamp-2 break-words ${chat.out ? "text-muted-foreground" : ""}`}>
+          {MediaIcon ? <MediaIcon className="me-1 inline size-3.5 align-[-2px]" aria-hidden /> : null}{body}
+        </div>
+      </div>
+      {chatButton(c)}
+    </div>;
+  };
   const when = (x: Pick<TourInfo, "tour_date" | "tour_time">) => [ddmm(x.tour_date), x.tour_time].filter(Boolean).join(" ");
   const tourLine = (x: TourInfo) => [when(x), kindText(tt, x) || null, x.service].filter(Boolean).join(" · ");
   const hm = (ms: number) => dayjs(ms).format("HH:mm DD/MM");
-  // Trạng thái: tag + dòng phụ. Hỏi thăm / nhắc tour theo hạn nhắn SMAX; liệu trình theo hạn + lịch hẹn.
+  // Trạng thái trả lời "đã làm chưa?": tag (màu + icon + chữ) + dòng hạn. Hỏi thăm / nhắc tour theo tin SMAX; liệu trình theo lịch hẹn.
   const statusCell = (r: CareRow) => {
     const line = (text: React.ReactNode, tone = "text-muted-foreground") => <div className={`mt-1 text-xs tabular-nums ${tone}`}>{text}</div>;
+    const tag = (color: string | undefined, Icon: LucideIcon, label: string) => <StatusTag color={color} label={<>{tagIcon(Icon)}{label}</>} />;
     const d = r.deadline;
     if (d) {
-      const [color, label] = d.state === "sent" ? ["green", t("st.sent")]
-        : d.state === "overdue" ? ["red", t(r.task === "aftercare" ? "st.careOverdue" : "st.remindOverdue")]
-        : ["orange", t("st.notSent")];
+      const care = r.task === "aftercare";
       const hours = Math.ceil((d.due - now) / 3_600_000);
       return <div className="leading-tight">
-        <StatusTag color={color} label={label} />
+        {d.state === "sent" ? tag("green", CheckCheck, t(care ? "st.cared" : "st.reminded"))
+          : d.state === "overdue" ? tag("red", TriangleAlert, t(care ? "st.careOverdue" : "st.remindOverdue"))
+          : tag("orange", Clock, t(care ? "st.notCared" : "st.notReminded"))}
         {d.sent != null
           ? line(<>{t("st.sentAt", { time: hm(d.sent) })}{d.sent > d.due ? <span className="text-warning"> · {t("st.late")}</span> : null}</>)
           : line(<>{t("st.due", { time: hm(d.due) })}{d.state === "open"
             ? ` · ${hours < 24 ? t("st.hoursLeft", { n: hours }) : t("st.daysLeft", { n: Math.floor(hours / 24) })}` : null}</>,
           d.state === "overdue" ? "text-destructive" : "text-muted-foreground")}
-        {r.smax !== "ok" ? line(t(r.smax === "none" ? "st.noSmax" : "st.smaxError")) : null}
       </div>;
     }
-    if (r.customer.next_at) return <div className="leading-tight"><StatusTag color="green" label={t("booked")} />
-      {line(dayjs(r.customer.next_at).format("HH:mm DD/MM"))}</div>;
+    if (r.customer.next_at) return <div className="leading-tight">{tag("green", CheckCheck, t("booked"))}
+      {line(t("st.apptAt", { time: dayjs(r.customer.next_at).format("HH:mm DD/MM") }))}</div>;
     const n = days(today, r.date);
-    return n < 0 ? <StatusTag color="red" label={t("overdueDays", { n: -n })} />
-      : n === 0 ? <StatusTag color="orange" label={t("dueToday")} />
-      : <StatusTag color={n <= SOON_DAYS ? "orange" : undefined} label={t("daysLeft", { n })} />;
+    return <div className="leading-tight">
+      {n < 0 ? tag("red", TriangleAlert, t("overdueDays", { n: -n })) : tag(n <= SOON_DAYS ? "orange" : undefined, Clock, t("st.notBooked"))}
+      {line(n === 0 ? t("st.dueToday") : n > 0 ? t("st.dueIn", { n }) : t("st.dueOn", { date: ddmm(r.date) }))}
+    </div>;
   };
   const masterName = (id: string | null) => (id ? staffById.get(id)?.user_name : null);
   // Nhãn Upsale cạnh dòng tour (cùng kiểu drawer thẻ / Customer 360).
@@ -192,49 +240,57 @@ export function CareCardsTable({ rows, journeys, checkins, today, now, staff, me
     · <TrendingUp className="size-3.5" aria-hidden />{tc("upsale")}
   </span> : null;
 
+  // Tag nhóm việc (màu + icon + chữ).
+  const groupTag = (k: CareTaskKind) => {
+    const g = GROUP[groupOf(k)];
+    return <Tag color={g.color} variant="filled" className="me-0 whitespace-nowrap">{tagIcon(g.icon)}{t(`types.${groupOf(k)}`)}</Tag>;
+  };
   const taskTitle = (r: CareRow) => r.task === "aftercare" ? t("taskAftercare")
     : r.task === "reminder" ? t("taskReminder")
     : r.task === "laser_check" ? t("taskCheck", { kind: tt(`detail_${r.last.service_detail ?? "laser"}`) })
     : `${tt("detail_retouch")} ${r.n}`;
+  // Dòng chính có động từ + ngày: "Đã làm tour …" / "Tour …" / "Kiểm tra Laser · đến hạn …".
+  const taskHead = (r: CareRow) => r.task === "aftercare" ? t("doneTourOn", { when: when(r.last) })
+    : r.task === "reminder" ? t("tourOn", { when: when(r.last) })
+    : t("dueOn", { task: taskTitle(r), date: ddmm(r.date) });
   const taskLine = (r: CareRow) => !isJourney(r.task)
-    ? [tourLine(r.last), masterName(r.last.technician_id)].filter(Boolean).join(" · ")
+    ? [kindText(tt, r.last) || null, r.last.service, masterName(r.last.technician_id)].filter(Boolean).join(" · ")
     : `${r.service} · ${t("lastTour", { tour: tourLine(r.last) })}`;
+  const taskCell = (r: CareRow) => <div className="leading-tight">
+    {groupTag(r.task)}
+    <div className="mt-1.5 font-medium tabular-nums">{taskHead(r)}</div>
+    <div className="mt-1 text-xs text-muted-foreground">{taskLine(r)}{upsaleMark(r.last)}</div>
+    {r.task === "aftercare" && r.n > 1 ? <div className="mt-1 text-xs text-muted-foreground">{t("moreTours", { n: r.n - 1 })}</div> : null}
+  </div>;
 
   const taskColumns: TableProps<CareRow>["columns"] = [
-    // Mốc = ngày (hỏi thăm / nhắc tour: kèm giờ tour, giờ nhỏ ở trên như DateTimeCell); hạn nằm ở cột Trạng thái.
-    { title: t("when"), width: 120, fixed: "left", render: (_, r) => <div className="leading-tight tabular-nums">
-      {!isJourney(r.task) && r.last.tour_time ? <div className="text-xs text-muted-foreground">{r.last.tour_time}</div> : null}
-      <div>{ddmm(r.date)}</div>
+    { title: t("customer"), width: 190, fixed: "left", render: (_, r) => customerCell(r.customer) },
+    { title: t("task"), width: 280, render: (_, r) => taskCell(r) },
+    { title: t("status"), width: 200, render: (_, r) => <div className="flex flex-col items-start gap-2">
+      {statusCell(r)}
+      {me.canEdit && r.task === "aftercare" ? <CheckinButton row={r} /> : null}
     </div> },
-    { title: t("customer"), width: 200, render: (_, r) => customerCell(r.customer) },
-    { title: t("task"), width: 260, render: (_, r) => <div className="leading-tight">
-      <div className="font-medium">{taskTitle(r)}</div>
-      <div className="mt-1 text-xs text-muted-foreground">{taskLine(r)}{upsaleMark(r.last)}</div>
-      {r.task === "aftercare" && r.n > 1 ? <div className="mt-1 text-xs text-muted-foreground">{t("moreTours", { n: r.n - 1 })}</div> : null}
-    </div> },
-    { title: t("nextTour"), width: 230, render: (_, r) => r.next ? <div className="leading-tight">
+    { title: t("nextTour"), width: 220, render: (_, r) => r.next ? <div className="leading-tight">
       <div className="tabular-nums">{tourLine(r.next)}{upsaleMark(r.next)}</div>
       <div className={`mt-1 text-xs ${r.next.planned ? "text-muted-foreground" : "text-success"}`}>
         {t(r.next.planned ? "planned" : "scheduled")}
       </div>
     </div> : <span className="text-muted-foreground">{t("noNextTour")}</span> },
-    { title: t("staff"), width: 300, render: (_, r) => staffCell(r.customer) },
-    { title: t("contact"), width: 100, render: (_, r) => contactCell(r.customer,
-      me.canEdit && r.task === "aftercare" ? <CheckinButton row={r} /> : null) },
-    { title: t("status"), width: 190, render: (_, r) => statusCell(r) },
+    { title: t("staff"), width: 260, render: (_, r) => staffCell(r.customer) },
+    { title: t("contact"), width: 300, render: (_, r) => lastChat(r.customer) },
   ];
 
   const doneColumns: TableProps<CareCheckin>["columns"] = [
     { title: t("checkedAt"), width: 150, fixed: "left", render: (_, c) => <span className="tabular-nums">
       {dayjs(c.created_at).format("DD/MM/YYYY HH:mm")}</span> },
-    { title: t("customer"), width: 200, render: (_, c) => customerCell(c.customer) },
-    { title: t("checkedBy"), width: 170, render: (_, c) => staffLabel(staffById.get(c.created_by)) },
-    { title: t("note"), width: 280, render: (_, c) => c.note
+    { title: t("customer"), width: 190, render: (_, c) => customerCell(c.customer) },
+    { title: t("checkedBy"), width: 160, render: (_, c) => staffLabel(staffById.get(c.created_by)) },
+    { title: t("note"), width: 260, render: (_, c) => c.note
       ? <span className="line-clamp-3 whitespace-pre-line">{c.note}</span> : <span className="text-muted-foreground">—</span> },
-    { title: t("staff"), width: 300, render: (_, c) => staffCell(c.customer) },
-    { title: t("contact"), width: 80, render: (_, c) => contactCell(c.customer) },
+    { title: t("staff"), width: 260, render: (_, c) => staffCell(c.customer) },
     ...(me.canEdit ? [{ title: "", width: 120, render: (_: unknown, c: CareCheckin) =>
       c.created_by === me.id || me.admin ? <UndoButton id={c.id} /> : null }] : []),
+    { title: t("contact"), width: 300, render: (_, c) => lastChat({ ...c.customer, id: c.customer_id }) },
   ];
 
   return <Page>
@@ -243,9 +299,15 @@ export function CareCardsTable({ rows, journeys, checkins, today, now, staff, me
       {stats.map((x) => <StatCard key={x.key} label={t(`stats.${x.key}`)} value={x.value} icon={x.icon} iconTone={x.tone}
         tone={x.key === "overdue" && x.value ? "destructive" : "muted"} />)}
     </div>
+    {done ? null : <Segmented value={type} aria-label={t("type")} className="self-start max-sm:w-full max-sm:overflow-x-auto"
+      onChange={(v) => { setType(v); setPage(1); }}
+      options={TYPES.map((v) => {
+        const Icon = v === "all" ? LayoutList : GROUP[v].icon;
+        return { value: v, label: <span className="inline-flex items-center gap-1.5">
+          <Icon className="size-4" aria-hidden />{t(`types.${v}`)}<span className="text-muted-foreground tabular-nums">{typeCount(v)}</span>
+        </span> };
+      })} />}
     <PageToolbar>
-      {done ? null : <Select value={type} aria-label={t("type")} className="min-w-44" onChange={(v) => { setType(v); setPage(1); }}
-        options={TYPES.map((v) => ({ value: v, label: t(`types.${v}`) }))} />}
       <Select value={range} aria-label={t("range")} className="min-w-44" onChange={(v) => { setRange(v); setPage(1); }}
         options={RANGES.map((v) => ({ value: v, label: `${t(`ranges.${v}`)} (${count(v)})` }))} />
       <ClearableSelect value={owner} ariaLabel={t("staff")} className="min-w-48" placeholder={t("allStaff")}
@@ -256,9 +318,9 @@ export function CareCardsTable({ rows, journeys, checkins, today, now, staff, me
         onClick={() => { setOwner(""); setType("all"); setDates({ from: "", to: "" }); setPage(1); }} />
     </PageToolbar>
     {done
-      ? <DataTable key="done" columns={doneColumns} dataSource={doneRows} rowKey="id" scroll={{ x: 1280 }} empty={t("doneEmpty")}
+      ? <DataTable key="done" columns={doneColumns} dataSource={doneRows} rowKey="id" scroll={{ x: 1440 }} empty={t("doneEmpty")}
         page={page} onPageChange={setPage} />
-      : <DataTable key="tasks" columns={taskColumns} dataSource={filtered} rowKey="key" scroll={{ x: 1390 }} empty={t("empty")}
+      : <DataTable key="tasks" columns={taskColumns} dataSource={filtered} rowKey="key" scroll={{ x: 1450 }} empty={t("empty")}
         page={page} onPageChange={setPage} />}
     {drawerId ? careDrawer(drawerId) : null}
     {c360.modal}
@@ -276,17 +338,16 @@ export function CareCardsTable({ rows, journeys, checkins, today, now, staff, me
         <Button icon={<UserRound className="size-4" />} onClick={() => c360.open(id)}>{t("profile360")}</Button>
       </div> : null}>
       <div className="flex flex-col gap-6">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-col gap-2">
           <span className="text-muted-foreground tabular-nums">{customer.phone}</span>
-          {contactCell(customer)}
+          <div className="rounded-lg border border-border">{lastChat({ ...customer, id })}</div>
         </div>
         {tasks.length ? <Section title={t("tasksNow")} icon={ListTodo}>
           <ul className="flex flex-col gap-3">
             {tasks.map((r) => <li key={r.key} className="flex items-start justify-between gap-3 rounded-lg border border-border p-3">
-              <div className="min-w-0 leading-tight">
-                <div className="font-medium">{taskTitle(r)}</div>
-                <div className="mt-1 text-xs text-muted-foreground">{taskLine(r)}{upsaleMark(r.last)}</div>
-                {me.canEdit && r.task === "aftercare" ? <div className="mt-2"><CheckinButton row={r} withLabel /></div> : null}
+              <div className="min-w-0">
+                {taskCell(r)}
+                {me.canEdit && r.task === "aftercare" ? <div className="mt-2"><CheckinButton row={r} /></div> : null}
               </div>
               <div className="shrink-0 text-right">{statusCell(r)}</div>
             </li>)}
@@ -322,7 +383,7 @@ export function CareCardsTable({ rows, journeys, checkins, today, now, staff, me
  * "Đã hỏi thăm": Popover ghi chú tuỳ chọn → lưu ngay (không hỏi "chắc chưa?"), thông báo có nút Hoàn tác trong vài giây;
  * hoàn tác muộn hơn ở bộ lọc "Đã hỏi thăm".
  */
-function CheckinButton({ row, withLabel }: { row: CareRow; withLabel?: boolean }) {
+function CheckinButton({ row }: { row: CareRow }) {
   const t = useTranslations("care");
   const { message } = App.useApp();
   const [open, setOpen] = useState(false);
@@ -354,8 +415,7 @@ function CheckinButton({ row, withLabel }: { row: CareRow; withLabel?: boolean }
         <Button type="primary" loading={pending} onClick={save} icon={<Check className="size-4" />}>{t("save")}</Button>
       </div>
     </div>}>
-    {withLabel ? <Button size="small" icon={<CheckCheck className="size-4" />}>{t("checkin")}</Button>
-      : <Button size="small" type="text" aria-label={t("checkin")} title={t("checkin")} icon={<CheckCheck className="size-4" />} />}
+    <Button size="small" title={t("checkinHint")} icon={<Check className="size-4" />}>{t("checkin")}</Button>
   </Popover>;
 }
 
