@@ -1,4 +1,5 @@
-import dayjs from "dayjs";
+import { rangeParam } from "@/lib/date-presets";
+import { vnDay } from "@/lib/reports";
 import { cardMe } from "@/app/(app)/cards/data";
 import { TourView } from "@/components/tour/tour-view";
 import type { StaffRef } from "@/components/common/user-avatar";
@@ -12,26 +13,25 @@ import type { AppointmentCustomer } from "@/types/appointment";
 import type { Service } from "@/types/service";
 
 // Menu Tour. KTV (không phải admin): tour chờ nhận + tour của mình theo tháng.
-// CSKH / admin: tạo tour, bảng tour theo tháng; admin xác nhận + xuất. Tháng qua ?month=YYYY-MM.
-export default async function TourPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
+// CSKH / admin: tạo tour, bảng tour theo khoảng ngày; admin xác nhận + xuất. Khoảng qua ?from=&to= (mặc định cả tháng này).
+export default async function TourPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
   const [profile, params] = await Promise.all([getCurrentProfile(), searchParams]);
   if (!profile) throw new Error("Bạn cần đăng nhập.");
   const isAdmin = profile.role === "admin";
   const isTechnician = !isAdmin && profile.department === "technician";
   const db = await createClient();
 
-  const parsed = params.month && /^\d{4}-\d{2}$/.test(params.month) ? dayjs(`${params.month}-01`) : null;
-  const month = (parsed?.isValid() ? parsed : dayjs()).startOf("month");
+  const range = rangeParam(params, vnDay(new Date().toISOString()));
 
-  let monthQuery = db.from("tours").select(TOUR_FIELDS).is("deleted_at", null)
-    .gte("tour_date", month.format("YYYY-MM-DD")).lt("tour_date", month.add(1, "month").format("YYYY-MM-DD"))
+  let tourQuery = db.from("tours").select(TOUR_FIELDS).is("deleted_at", null)
+    .gte("tour_date", range.from).lte("tour_date", range.to)
     .order("tour_date", { ascending: false }).order("tour_time", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false });
-  if (isTechnician) monthQuery = monthQuery.eq("technician_id", profile.id);
+  if (isTechnician) tourQuery = tourQuery.eq("technician_id", profile.id);
 
   const [tours, pending, services, staff, customers] = await Promise.all([
-    monthQuery,
-    // Tour chờ nhận mọi ngày — chỉ KTV cần (người khác thấy trong bảng tháng).
+    tourQuery,
+    // Tour chờ nhận mọi ngày — chỉ KTV cần (người khác thấy trong bảng).
     isTechnician
       ? db.from("tours").select(TOUR_FIELDS).is("deleted_at", null).is("technician_id", null).eq("planned", false)
         .order("tour_date").order("tour_time", { nullsFirst: false }).order("created_at").limit(200)
@@ -47,22 +47,22 @@ export default async function TourPage({ searchParams }: { searchParams: Promise
     if (result?.error) throw new Error(result.error.message);
   }
   // Hoá đơn = giá trọn gói của dòng thẻ, chỉ ghi ở tour thật đầu tiên của dòng (mọi tháng) — tourBill.
-  const monthTours = (tours.data ?? []) as unknown as Tour[];
-  const itemIds = [...new Set(monthTours.flatMap((x) => x.card_item_id ?? []))];
+  const rangeTours = (tours.data ?? []) as unknown as Tour[];
+  const itemIds = [...new Set(rangeTours.flatMap((x) => x.card_item_id ?? []))];
   if (!isTechnician && itemIds.length) {
     const { data, error } = await db.from("tours").select("id,card_item_id,tour_date,created_at")
       .in("card_item_id", itemIds).is("deleted_at", null).eq("planned", false);
     if (error) throw new Error(error.message);
     const first = firstTourIds(data);
-    for (const x of monthTours) if (x.card_item_id) x.billed = first.has(x.id);
+    for (const x of rangeTours) if (x.card_item_id) x.billed = first.has(x.id);
   }
 
-  // Thẻ liệu trình của tour trên trang (tháng + chờ nhận) — icon mở drawer thẻ. Master (tour.upsell) xem DV + bán thêm,
+  // Thẻ liệu trình của tour trên trang (khoảng ngày + chờ nhận) — icon mở drawer thẻ. Master (tour.upsell) xem DV + bán thêm,
   // người có cards.* xem đủ. Không quyền nào → không tải.
   const pendingTours = (pending?.data ?? []) as unknown as Tour[];
   const me = cardMe(profile);
   const { cards, cardTours } = me.finance || me.canUpsell
-    ? await loadTourCards(db, [...monthTours, ...pendingTours]) : { cards: [], cardTours: [] };
+    ? await loadTourCards(db, [...rangeTours, ...pendingTours]) : { cards: [], cardTours: [] };
 
   return <TourView
     me={{
@@ -70,8 +70,8 @@ export default async function TourPage({ searchParams }: { searchParams: Promise
       canEdit: profile.permissions.includes("tour.edit"), canDelete: profile.permissions.includes("tour.delete"),
       canPlan: profile.permissions.includes("tour.edit") || profile.permissions.includes("cards.edit"),
     }}
-    month={month.format("YYYY-MM")}
-    tours={monthTours}
+    range={range}
+    tours={rangeTours}
     pending={pendingTours}
     cards={cards}
     cardTours={cardTours}

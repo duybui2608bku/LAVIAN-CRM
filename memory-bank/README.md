@@ -56,9 +56,21 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 - **Hoa hồng người giới thiệu (từ 2026-12-02):** `customers.referrer_id` → `referrers`; hoa hồng = 5% tiền thực thu mọi thẻ (`lib/referrals.ts`, RPC `referral_collected` phải khớp `cardMoney`), sổ chi `referral_payouts`, trang `/referrals` (quyền `referrals.view/edit`). Xem nhật ký 2026-12-02.
 
+- **Có ngày thì có lọc ngày (từ 2026-12-03):** mọi trang/bảng có dữ liệu theo ngày phải có bộ lọc khoảng ngày (`DateRangePicker` / `DateRangeFilter`). Lọc phía server qua URL `?from=&to=` → đọc bằng `rangeParam(params, vnDay(...))` (`lib/date-presets.ts`, mặc định trọn tháng hiện tại). Trang lịch (`/customers/reminders`) và số dư cộng dồn (`/referrals`) không cần.
+
 - **Bảng chỉ xem (từ 2026-12-01):** KHÔNG sửa inline trên bảng (đã xoá `InlineSelect`). Sửa qua drawer, mở bằng icon `PanelRightOpen` sát mép phải ô tên — chỉ hiện khi hover dòng (`DataTable rowClassName="group"` + `opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100`); cột tên rộng cố định, tên `flex-1` truncate để icon thẳng hàng. Ghi chú = cột riêng `NoteCell`. Ngoại lệ giữ: công tắc bật/tắt quảng cáo / dịch vụ, menu ⋯ thao tác dòng, popover Nhắc hẹn.
 
 ## Nhật ký session
+
+### 2026-12-03 — Tour + Lịch sử upsale lọc theo khoảng ngày
+- **Thay đổi:** Sếp chốt "có ngày thì có lọc ngày" → `/tour` và `/upsells` bỏ chọn tháng (`?month=`), dùng `DateRangePicker` (không xoá được, có mốc nhanh) đẩy `?from=&to=`; server đọc qua helper mới `rangeParam()` (mặc định trọn tháng này — vẫn thấy tour sắp tới trong tháng; ngày sai/thiếu → mặc định). Upsale lọc `created_at` theo ranh giới +07 (`addDays(to, 1)`). Excel tour: tên sheet/file theo khoảng (`tour-<from>_<to>.xlsx`); phiếu tour in: trọn tháng → "December 2026", còn lại "dd/mm/yyyy – dd/mm/yyyy". Xoá key i18n `tour.month`, `upsells.month`. Lịch sử upsale: cột **Giá** của dòng Tour hiện giá dòng thẻ (cơ sở tính Công, không cộng vào tổng upsale).
+- **File ảnh hưởng:** `lib/date-presets.ts`, `app/(app)/tour/page.tsx`, `components/tour/{tour-view.tsx,tour-export.ts,tour-slips.tsx}`, `app/(app)/upsells/page.tsx`, `components/upsells/upsells-view.tsx`, `messages/{vi,en}.json`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt.
+
+### 2026-12-03 — Sidebar bỏ nét cây + CSKH thành menu cha + căn icon tag CSKH
+- **Thay đổi:** Sếp bỏ nét nối `├/└` của sidebar → mục con chỉ thụt lề (`.ant-menu-item.nav-child { padding-inline-start: 48px }`, xoá `.nav-branch`). **Chăm sóc khách hàng** tách khỏi nhóm Khách hàng thành menu cha (cùng cấp, ngay sau Khách hàng). **Sidebar thu gọn** cũng cha-con: chỉ icon cha, cha có con = antd submenu (key `sub:<key>`), rê chuột hiện popup gồm trang cha + các con. Bảng CSKH: tag có icon (Hỏi thăm sau tour, Chưa hỏi thăm…) dùng `inline-flex items-center gap-1` thay `align-[-2px]` để icon căn giữa chữ; ô Liên hệ căn giữa nút chat theo chiều dọc (`items-center`).
+- **File ảnh hưởng:** `components/layout/app-shell.tsx`, `app/globals.css`, `components/care/care-cards-table.tsx`
+- **Còn dở / ghi chú:** chưa xem trực tiếp trên trình duyệt (máy ít RAM, chưa bật dev server).
 
 ### 2026-12-03 — Font toàn hệ thống nhỏ thêm 1 bậc + avatar Master ở CSKH
 - **Thay đổi:** Sếp muốn chữ nhỏ hơn nữa → máy có chuột 11/12/14/17/20/26 (trước 12/13/15/18/22/28): `--text-*` (`globals.css`), antd `fontSize 12 / SM 11 / LG 14`, `Button.contentFontSizeSM 11`, `Menu.groupTitleFontSize 11`, header bảng `var(--text-xs)`. Cảm ứng giữ 14/16. Drawer không nhỏ hơn trang nữa (tránh < 11px): bỏ ghi đè `.app-drawer` và `fontSize` trong `COMPACT`. `/care/cards` cột Chi tiết: "Master:" + avatar (`staffLabel`).

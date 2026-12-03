@@ -69,7 +69,9 @@ const GROUP: Record<Group, { color: string; icon: LucideIcon }> = {
   reminder: { color: "blue", icon: BellRing },
   journey: { color: "cyan", icon: CalendarClock },
 };
-const tagIcon = (Icon: LucideIcon) => <Icon className="me-1 inline size-3.5 align-[-2px]" aria-hidden />;
+// Tag có icon: inline-flex + items-center để icon căn giữa theo chữ (không dùng align-[-2px] — lệch khi đổi cỡ chữ).
+const TAG_ICON = "inline-flex items-center gap-1";
+const tagIcon = (Icon: LucideIcon) => <Icon className="size-3.5 shrink-0" aria-hidden />;
 /** SĐT Indonesia 08… → wa.me/628… */
 const waLink = (phone: string) => `https://wa.me/${phone.replace(/\D/g, "").replace(/^0/, "62")}`;
 
@@ -190,7 +192,7 @@ export function CareCardsTable({ rows, journeys, chats, checkins, today, now, st
       : <span className="inline-flex items-center gap-1 font-medium text-warning"><UserRound className="size-3.5" aria-hidden />{t("fromCustomer")}</span>;
     const body = chat.text || (chat.images ? t("chatImage") : t("chatFile"));
     const MediaIcon = chat.images ? ImageIcon : chat.files ? FileText : null;
-    return <div className={`flex items-start gap-1 rounded-md px-2 py-1.5 ${waiting ? "bg-warning/10" : ""}`}>
+    return <div className={`flex items-center gap-1 rounded-md px-2 py-1.5 ${waiting ? "bg-warning/10" : ""}`}>
       <div className="min-w-0 flex-1 leading-tight" title={`${dayjs(chat.at).format("HH:mm DD/MM/YYYY")}\n${chat.text}`}>
         <div className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
           <span className="min-w-0 max-w-32 shrink">{who}</span>
@@ -211,7 +213,7 @@ export function CareCardsTable({ rows, journeys, chats, checkins, today, now, st
   // Trạng thái trả lời "đã làm chưa?": tag (màu + icon + chữ) + hạn tách riêng (bảng: 2 cột; drawer: xếp chồng).
   // Hỏi thăm / nhắc tour theo tin SMAX; liệu trình theo lịch hẹn.
   const status = (r: CareRow): { tag: React.ReactNode; due: React.ReactNode } => {
-    const tag = (color: string | undefined, Icon: LucideIcon, label: string) => <StatusTag color={color} label={<>{tagIcon(Icon)}{label}</>} />;
+    const tag = (color: string | undefined, Icon: LucideIcon, label: string) => <StatusTag color={color} className={TAG_ICON} label={<>{tagIcon(Icon)}{label}</>} />;
     const text = (node: React.ReactNode, tone = "text-muted-foreground") => <span className={`text-xs tabular-nums ${tone}`}>{node}</span>;
     const d = r.deadline;
     if (d) {
@@ -245,7 +247,7 @@ export function CareCardsTable({ rows, journeys, chats, checkins, today, now, st
   // Tag nhóm việc (màu + icon + chữ).
   const groupTag = (k: CareTaskKind) => {
     const g = GROUP[groupOf(k)];
-    return <Tag color={g.color} variant="filled" className="me-0 whitespace-nowrap">{tagIcon(g.icon)}{t(`types.${groupOf(k)}`)}</Tag>;
+    return <Tag color={g.color} variant="filled" className={`me-0 whitespace-nowrap ${TAG_ICON}`}>{tagIcon(g.icon)}{t(`types.${groupOf(k)}`)}</Tag>;
   };
   const taskTitle = (r: CareRow) => r.task === "aftercare" ? t("taskAftercare")
     : r.task === "reminder" ? t("taskReminder")

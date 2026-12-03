@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { DatePicker, type TableProps } from "antd";
+import type { TableProps } from "antd";
 import { ClipboardList, HandCoins, ReceiptText, TrendingUp, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { DASH, StatusTag } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
+import { DateRangePicker } from "@/components/common/date-picker";
 import { DataTable } from "@/components/common/data-table";
 import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
 import { NameButton, NamePhone } from "@/components/common/name-phone";
@@ -17,6 +18,7 @@ import { useCustomer360 } from "@/components/customers/customer-360/customer-360
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { kindText, TourStatusTag } from "@/components/tour/tour-drawer";
 import { formatRupiah } from "@/lib/currency";
+import type { DateRange } from "@/lib/date-presets";
 import { matchesNameOrPhone } from "@/lib/customers";
 import { tourCommission } from "@/lib/tours";
 import type { Tour } from "@/types/tour";
@@ -50,12 +52,12 @@ const customerOf = (r: Row) => (r.kind === "tour" ? r.tour.customer : r.upsale.c
 const peopleOf = (r: Row) => (r.kind === "tour" ? [r.tour.technician_id] : [r.upsale.created_by, r.upsale.shared_sales_id]);
 
 /**
- * Lịch sử tour & upsale theo tháng: Master xem tour mình làm + DV mình bán thêm; Sales xem DV mình bán / được chia tour;
+ * Lịch sử tour & upsale theo khoảng ngày: Master xem tour mình làm + DV mình bán thêm; Sales xem DV mình bán / được chia tour;
  * admin xem tất cả + lọc nhân viên. Tag Loại phân biệt Tour / Upsale. Tổng upsale bỏ DV đã hoàn / thẻ huỷ.
  */
-export function UpsellsView({ me, month, rows, tours, staff }: {
+export function UpsellsView({ me, range, rows, tours, staff }: {
   me: { id: string; isAdmin: boolean };
-  month: string;
+  range: DateRange;
   rows: UpsellRow[];
   tours: HistoryTour[];
   staff: StaffRef[];
@@ -79,7 +81,7 @@ export function UpsellsView({ me, month, rows, tours, staff }: {
   const valid = shown.flatMap((r) => (r.kind === "upsale" && !voided(r.upsale) ? [r.upsale] : []));
   const total = valid.reduce((s, r) => s + r.price, 0);
   const shared = valid.filter((r) => r.shared_sales_id).length;
-  // Admin: lọc theo Master / người bán / Sales chia tour — chỉ người có trong danh sách tháng này.
+  // Admin: lọc theo Master / người bán / Sales chia tour — chỉ người có trong danh sách đang xem.
   const ids = new Set(all.flatMap(peopleOf));
   const people = staff.filter((s) => ids.has(s.id)).map((s) => ({ value: s.id, label: staffLabel(s) }));
   const c360 = useCustomer360({ ids: shown.flatMap((r) => customerOf(r)?.id ?? []), staff });
@@ -100,8 +102,10 @@ export function UpsellsView({ me, month, rows, tours, staff }: {
       const detail = kindText(tt, r.tour);
       return <>{r.tour.service?.name ?? "—"}{detail ? <span className="text-muted-foreground"> · {detail}</span> : null}</>;
     } },
+    // Upsale: giá DV bán thêm. Tour: giá dòng thẻ — cơ sở tính Công (không cộng vào tổng upsale).
     { title: t("price"), width: 130, align: "right", render: (_, r) => r.kind === "upsale"
-      ? <span className={`tabular-nums ${voided(r.upsale) ? "line-through opacity-60" : ""}`}>{formatRupiah(r.upsale.price)}</span> : DASH },
+      ? <span className={`tabular-nums ${voided(r.upsale) ? "line-through opacity-60" : ""}`}>{formatRupiah(r.upsale.price)}</span>
+      : r.tour.item ? <span className="tabular-nums">{formatRupiah(r.tour.item.price)}</span> : DASH },
     { title: t("commission"), width: 130, align: "right", hidden: !hasTours, render: (_, r) => r.kind === "tour"
       ? <span className="tabular-nums">{formatRupiah(commission(r.tour))}</span> : DASH },
     { title: hasTours ? t("person") : t("seller"), width: 170, render: (_, r) =>
@@ -132,8 +136,8 @@ export function UpsellsView({ me, month, rows, tours, staff }: {
       </div>
     </div>
     <PageToolbar>
-      <DatePicker picker="month" value={dayjs(`${month}-01`)} allowClear={false} format="MM/YYYY" aria-label={t("month")}
-        inputReadOnly onChange={(d) => d && router.push(`/upsells?month=${d.format("YYYY-MM")}`)} />
+      <DateRangePicker from={range.from} to={range.to} allowClear={false}
+        onChange={(r) => r.from && router.push(`/upsells?from=${r.from}&to=${r.to || r.from}`)} />
       <SearchInput value={search} placeholder={t("search")} onChange={setSearch} />
       {hasTours ? <ClearableSelect className="min-w-36" value={kind} ariaLabel={t("kind")} placeholder={t("allKinds")}
         onChange={setKind} options={(["tour", "upsale"] as const satisfies readonly Kind[]).map((k) => ({

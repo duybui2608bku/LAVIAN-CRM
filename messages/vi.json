@@ -146,7 +146,6 @@
     "cardUpsell": "Thẻ · Bán thêm",
     "cardView": "Xem thẻ",
     "title": "Tour",
-    "month": "Tháng",
     "technician": "Master",
     "date": "Ngày",
     "time": "Giờ",
@@ -1340,7 +1339,6 @@
   },
   "upsells": {
     "title": "Lịch sử tour & upsale",
-    "month": "Tháng",
     "search": "Tìm tên, SĐT khách",
     "staff": "Nhân viên",
     "allStaff": "Tất cả nhân viên",
