@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
-  buildFollowupReport,
   buildInboxReport,
   countPotential,
   createdIn,
   findPhones,
   igPhoneIndex,
   inboxDateRange,
+  staffAvatars,
   statusTotal,
   sumChannels,
   UNASSIGNED,
@@ -194,13 +194,6 @@ test("1 khách IG có tin nhắn + bình luận chỉ tính 1; khách cũ bình 
   assert.deepEqual(r.total.ig, { ...zero, conversations: 1, booking: 1 }); // không có "untagged" từ bình luận / khách cũ
   assert.equal(r.staff.find((s) => s.alias === "zila")!.counts.ig.conversations, 1);
 
-  assert.deepEqual(buildFollowupReport([cmt, dm, oldCmt], "2026-11-16", "2026-11-16").total, {
-    worked: 1, // khách B (cũ) bình luận trong kỳ
-    converted: 0,
-    bookingOld: 0,
-    showUp: 0,
-    bookingNew: 1, // khách A tính 1 lần
-  });
   assert.deepEqual(countPotential([{ ...cmt, tag_aliases: ["phone"], instagram: { ad_id: "x" } }, { ...dm, instagram: { ad_id: "x" } }], new Map([["x", "c"]])), {
     byCampaign: { c: { potential: 1, booking: 1, showUp: 0 } },
     byWa: {},
@@ -279,13 +272,6 @@ test("Khách IG chuyển sang WA cùng SĐT: 1 người, kênh = bên nhắn tr�
   const r2 = buildInboxReport([waNew], [waNew], "2026-11-16", "2026-11-16", igPhoneIndex([igOld]));
   assert.deepEqual(r2.total.ig, { ...zero, booking: 1, bookingOld: 1, reEngaged: 1 });
   assert.deepEqual(r2.total.wa, zero);
-  assert.deepEqual(buildFollowupReport([waNew], "2026-11-16", "2026-11-16", igPhoneIndex([igOld])).total, {
-    worked: 1,
-    converted: 1,
-    bookingOld: 1,
-    showUp: 0,
-    bookingNew: 0,
-  });
 
   // WA nhắn trước IG → giữ kênh WA.
   const waFirst = wa("w2", D15);
@@ -316,4 +302,15 @@ test("createdIn: lọc hội thoại tạo trong khoảng ngày WIB", () => {
     "2026-11-16",
   );
   assert.deepEqual(r.map((t) => t.id), ["b", "c"]);
+});
+
+test("staffAvatars ghép tag tên SMAX với tài khoản CRM theo tên", () => {
+  const avatars = staffAvatars([
+    { user_name: "Bulan", avatar_url: "b.png" },
+    { user_name: "tiara", avatar_url: "t.png" },
+    { user_name: "Resi", avatar_url: "r.png" },
+  ]);
+  assert.equal(avatars.bulan, "b.png");
+  assert.equal(avatars["tiara-kania"], "t.png");
+  assert.equal(avatars.angel, null);
 });

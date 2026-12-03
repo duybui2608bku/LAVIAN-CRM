@@ -3,7 +3,7 @@
 import { requirePermission } from "@/lib/auth";
 import { normalizeError } from "@/lib/errors";
 import { rangeError } from "@/lib/reports";
-import { buildFollowupReport, buildInboxReport, createdIn, staffAvatars, untilToday, type FollowupReport, type InboxReport } from "@/lib/smax-inbox";
+import { buildInboxReport, createdIn, staffAvatars, untilToday, type InboxReport } from "@/lib/smax-inbox";
 import { fetchIgByPhone, fetchInboxThreads } from "@/lib/smax-threads";
 import { createClient } from "@/lib/supabase/server";
 
@@ -28,9 +28,9 @@ async function withRange<T>(from: string, to: string, build: () => Promise<T>): 
   return { data: data.value, avatars: avatars.status === "fulfilled" ? avatars.value : undefined };
 }
 
-export type SmaxReport = { inbox: InboxReport; followup: FollowupReport };
+export type SmaxReport = { inbox: InboxReport };
 
-/** Báo cáo Smax (khách mới + Follow up khách cũ) theo khoảng ngày — 1 lượt tải hội thoại dùng chung cho cả 2 báo cáo. */
+/** Báo cáo Smax (khách mới + khách cũ quay lại) theo khoảng ngày — 1 lượt tải hội thoại. */
 export async function getSmaxReport(from: string, to: string): Promise<Result<SmaxReport>> {
   return withRange(from, to, async () => {
     // 1 lượt tải theo tin nhắn; khách mới lọc từ đó theo ngày tạo (`createdIn`).
@@ -39,7 +39,6 @@ export async function getSmaxReport(from: string, to: string): Promise<Result<Sm
     const [active, igByPhone] = await Promise.all([activeP, fetchIgByPhone(from, [activeP])]);
     return {
       inbox: buildInboxReport(createdIn(active, from, to), active, from, to, igByPhone),
-      followup: buildFollowupReport(active, from, to, igByPhone),
     };
   });
 }

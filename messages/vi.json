@@ -668,14 +668,16 @@
     "bookingRate": "Tỉ lệ đặt lịch",
     "distribution": "Phân bổ"
   },
-  "smaxFollowup": {
-    "worked": "Chăm khách cũ",
-    "quality": "Chăm khách cũ thành công",
+  "smaxConversion": {
+    "title": "Chuyển đổi theo Telesales",
+    "total": "Tổng khách hàng",
+    "newCustomers": "Khách mới",
+    "oldCustomers": "Khách cũ",
+    "bookingNew": "Booking mới",
+    "bookingOld": "Booking cũ",
     "showUp": "Đã đến",
-    "bookingNew": "Lượt đặt lịch mới",
-    "bookingOld": "Đặt lịch sau liên hệ lại",
-    "bookingTotal": "Tổng lượt đặt lịch",
-    "byStaff": "Liên hệ lại theo Telesales"
+    "rateNew": "Booking mới / Khách mới",
+    "rateOld": "Booking cũ / Khách cũ"
   },
   "documents": {
     "title": "Tài liệu",

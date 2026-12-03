@@ -668,14 +668,16 @@
     "bookingRate": "Booking rate",
     "distribution": "Distribution"
   },
-  "smaxFollowup": {
-    "worked": "Re-engaged",
-    "quality": "Re-engage quality",
-    "showUp": "Showed up",
+  "smaxConversion": {
+    "title": "Conversion by telesales",
+    "total": "Total customers",
+    "newCustomers": "New customers",
+    "oldCustomers": "Returning customers",
     "bookingNew": "New bookings",
-    "bookingOld": "Follow-up bookings",
-    "bookingTotal": "Total bookings",
-    "byStaff": "Follow-up by telesales"
+    "bookingOld": "Returning bookings",
+    "showUp": "Showed up",
+    "rateNew": "New bookings / New customers",
+    "rateOld": "Returning bookings / Returning customers"
   },
   "documents": {
     "title": "Documents",
