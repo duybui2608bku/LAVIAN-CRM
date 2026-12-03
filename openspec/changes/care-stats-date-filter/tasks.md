@@ -1,0 +1,5 @@
+- [x] Bộ lọc ngày (việc theo ngày mốc, Đã hỏi thăm theo ngày hỏi thăm)
+- [x] 5 thẻ thống kê theo bộ lọc Loại việc + Nhân viên + Ngày
+- [x] i18n vi / en
+- [x] tsc + eslint + test
+- [ ] Xem trên trình duyệt

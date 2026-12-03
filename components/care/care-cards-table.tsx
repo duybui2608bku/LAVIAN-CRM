@@ -1,19 +1,21 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { App, Button, Input, Popover, Select, type TableProps } from "antd";
-import { CalendarDays, Check, CheckCheck, ListTodo, MessageCircle, TrendingUp, Undo2, UserRound, Users } from "lucide-react";
+import { App, Button, Input, Popover, Select, Tooltip, type TableProps } from "antd";
+import { CalendarClock, CalendarDays, Check, CheckCheck, Clock, HeartHandshake, ListTodo, MessageCircle, TrendingUp, TriangleAlert, Undo2, UserRound, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { checkinCare, undoCareCheckin } from "@/app/(app)/care/cards/actions";
 import { AppDrawer } from "@/components/common/app-drawer";
 import { DASH, StatusTag } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
+import { DateRangePicker } from "@/components/common/date-picker";
 import { DataTable } from "@/components/common/data-table";
 import { ClearFilters } from "@/components/common/filter-controls";
 import { NamePhone } from "@/components/common/name-phone";
 import { useCan } from "@/components/common/permissions";
 import { Section } from "@/components/common/section";
+import { StatCard } from "@/components/common/stat-card";
 import { staffLabel, staffOptions, type StaffRef } from "@/components/common/user-avatar";
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
@@ -83,6 +85,7 @@ export function CareCardsTable({ rows, journeys, checkins, today, now, staff, me
   const [type, setType] = useState<(typeof TYPES)[number]>("all");
   const [range, setRange] = useState<(typeof RANGES)[number]>("todo");
   const [owner, setOwner] = useState(me.telesales ? me.id : ""); // "" = tất cả
+  const [dates, setDates] = useState({ from: "", to: "" }); // "" = mọi ngày
   const [page, setPage] = useState(1);
   const [drawerId, setDrawerId] = useState<string | null>(null);
   const can = useCan();
@@ -109,9 +112,20 @@ export function CareCardsTable({ rows, journeys, checkins, today, now, staff, me
     const d = days(today, r.date);
     return d <= 0 ? "todo" : d <= SOON_DAYS ? "soon" : "later";
   };
-  const typed = rows.filter((r) => mine(r.customer)
+  // Lọc ngày: việc theo ngày mốc (ngày tour / ngày đến hạn), lượt hỏi thăm theo ngày hỏi thăm.
+  const inDates = (d: string) => !dates.from || (d >= dates.from && d <= (dates.to || dates.from));
+  const typed = rows.filter((r) => mine(r.customer) && inDates(r.date)
     && (type === "all" || (type === "journey" ? isJourney(r.task) : r.task === type)));
-  const doneRows = checkins.filter((c) => mine(c.customer));
+  const doneRows = checkins.filter((c) => mine(c.customer) && inDates(dayjs(c.created_at).format("YYYY-MM-DD")));
+  // Thống kê theo Loại việc + Nhân viên + Ngày (không theo bộ lọc Thời hạn).
+  const sms = (state: CareDeadline["state"]) => typed.filter((r) => r.deadline?.state === state).length;
+  const stats = [
+    { key: "notSent", value: sms("open"), icon: Clock, tone: "warning" },
+    { key: "overdue", value: sms("overdue"), icon: TriangleAlert, tone: "destructive" },
+    { key: "sent", value: sms("sent"), icon: CheckCheck, tone: "success" },
+    { key: "journeyDue", value: typed.filter((r) => isJourney(r.task) && bucket(r) === "todo").length, icon: CalendarClock, tone: "info" },
+    { key: "checked", value: doneRows.length, icon: HeartHandshake, tone: "primary" },
+  ] as const;
   const count = (v: (typeof RANGES)[number]) =>
     v === "done" ? doneRows.length : v === "all" ? typed.length : typed.filter((r) => bucket(r) === v).length;
   const filtered = range === "all" ? typed : typed.filter((r) => bucket(r) === range);
@@ -130,12 +144,12 @@ export function CareCardsTable({ rows, journeys, checkins, today, now, staff, me
       ["master", m.master ? staffLabel(staffById.get(m.master), 16) : DASH],
     ] as const;
   };
-  // Cột Nhân viên: nhãn vai trò nhỏ + người; Sales / Master chưa có thì ẩn dòng (Telesales luôn hiện để thấy "Chưa phân").
-  const staffCell = (c: Pick<CareCustomer, "id" | "staff_id" | "sales_id">) => <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1">
-    {roles(c).filter(([role, node]) => role === "telesales" || node !== DASH).map(([role, node]) => <div key={role} className="contents">
-      <dt className="text-xs text-muted-foreground">{t(`role.${role}`)}</dt><dd className="min-w-0">{node}</dd>
-    </div>)}
-  </dl>;
+  // Cột Nhân viên 1 hàng: Telesales · Sales · Master (avatar + tên, vai trò ở tooltip); chưa có Sales / Master thì bỏ,
+  // Telesales luôn hiện để thấy "Chưa phân".
+  const staffCell = (c: Pick<CareCustomer, "id" | "staff_id" | "sales_id">) => <div className="flex min-w-0 items-center gap-3">
+    {roles(c).filter(([role, node]) => role === "telesales" || node !== DASH).map(([role, node]) =>
+      <Tooltip key={role} title={t(`role.${role}`)}><span className="min-w-0 max-w-28">{node}</span></Tooltip>)}
+  </div>;
   const contactCell = (c: Pick<CareCustomer, "phone" | "thread_link">, extra?: React.ReactNode) => <div className="flex gap-1">
     {/* Ưu tiên chat SMAX (tin vào lịch sử hội thoại); khách không có hội thoại SMAX → WhatsApp. */}
     <Button size="small" type="text" target="_blank" rel="noopener noreferrer" href={c.thread_link || waLink(c.phone)}
@@ -204,7 +218,7 @@ export function CareCardsTable({ rows, journeys, checkins, today, now, staff, me
         {t(r.next.planned ? "planned" : "scheduled")}
       </div>
     </div> : <span className="text-muted-foreground">{t("noNextTour")}</span> },
-    { title: t("staff"), width: 200, render: (_, r) => staffCell(r.customer) },
+    { title: t("staff"), width: 300, render: (_, r) => staffCell(r.customer) },
     { title: t("contact"), width: 100, render: (_, r) => contactCell(r.customer,
       me.canEdit && r.task === "aftercare" ? <CheckinButton row={r} /> : null) },
     { title: t("status"), width: 190, render: (_, r) => statusCell(r) },
@@ -217,7 +231,7 @@ export function CareCardsTable({ rows, journeys, checkins, today, now, staff, me
     { title: t("checkedBy"), width: 170, render: (_, c) => staffLabel(staffById.get(c.created_by)) },
     { title: t("note"), width: 280, render: (_, c) => c.note
       ? <span className="line-clamp-3 whitespace-pre-line">{c.note}</span> : <span className="text-muted-foreground">—</span> },
-    { title: t("staff"), width: 200, render: (_, c) => staffCell(c.customer) },
+    { title: t("staff"), width: 300, render: (_, c) => staffCell(c.customer) },
     { title: t("contact"), width: 80, render: (_, c) => contactCell(c.customer) },
     ...(me.canEdit ? [{ title: "", width: 120, render: (_: unknown, c: CareCheckin) =>
       c.created_by === me.id || me.admin ? <UndoButton id={c.id} /> : null }] : []),
@@ -225,6 +239,10 @@ export function CareCardsTable({ rows, journeys, checkins, today, now, staff, me
 
   return <Page>
     <PageHeader title={t("title")} />
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
+      {stats.map((x) => <StatCard key={x.key} label={t(`stats.${x.key}`)} value={x.value} icon={x.icon} iconTone={x.tone}
+        tone={x.key === "overdue" && x.value ? "destructive" : "muted"} />)}
+    </div>
     <PageToolbar>
       {done ? null : <Select value={type} aria-label={t("type")} className="min-w-44" onChange={(v) => { setType(v); setPage(1); }}
         options={TYPES.map((v) => ({ value: v, label: t(`types.${v}`) }))} />}
@@ -233,12 +251,14 @@ export function CareCardsTable({ rows, journeys, checkins, today, now, staff, me
       <ClearableSelect value={owner} ariaLabel={t("staff")} className="min-w-48" placeholder={t("allStaff")}
         onChange={(v) => { setOwner(v); setPage(1); }}
         options={[...staffOptions(staff, owner), { value: UNASSIGNED, label: t("unassigned") }]} />
-      <ClearFilters show={!!owner || type !== "all"} onClick={() => { setOwner(""); setType("all"); setPage(1); }} />
+      <DateRangePicker from={dates.from} to={dates.to} placeholder={t("allDates")} onChange={(r) => { setDates(r); setPage(1); }} />
+      <ClearFilters show={!!owner || type !== "all" || !!dates.from}
+        onClick={() => { setOwner(""); setType("all"); setDates({ from: "", to: "" }); setPage(1); }} />
     </PageToolbar>
     {done
-      ? <DataTable key="done" columns={doneColumns} dataSource={doneRows} rowKey="id" scroll={{ x: 1180 }} empty={t("doneEmpty")}
+      ? <DataTable key="done" columns={doneColumns} dataSource={doneRows} rowKey="id" scroll={{ x: 1280 }} empty={t("doneEmpty")}
         page={page} onPageChange={setPage} />
-      : <DataTable key="tasks" columns={taskColumns} dataSource={filtered} rowKey="key" scroll={{ x: 1290 }} empty={t("empty")}
+      : <DataTable key="tasks" columns={taskColumns} dataSource={filtered} rowKey="key" scroll={{ x: 1390 }} empty={t("empty")}
         page={page} onPageChange={setPage} />}
     {drawerId ? careDrawer(drawerId) : null}
     {c360.modal}
