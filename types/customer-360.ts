@@ -121,7 +121,8 @@ export interface Customer360 {
   smax_messages: ChatMessage[] | null;
   /** Bản tóm tắt AI hội thoại SMAX gần nhất (null = chưa tóm tắt). */
   chat_summary: ChatSummary | null;
-  can: { finance: boolean; photos: boolean };
+  /** Ma trận quyền 360° (c360Access): messages = tab Tin nhắn + tóm tắt AI; edit = ghi chân dung / nhu cầu / ghi chú. */
+  can: { finance: boolean; photos: boolean; messages: boolean; edit: boolean };
   role: ViewerRole;
   /** Mốc "bây giờ" lúc tải (chọn Đơn hiện tại) — render không gọi Date.now(). */
   now: number;

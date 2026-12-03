@@ -13,11 +13,12 @@ import { DataTable } from "@/components/common/data-table";
 import { SearchInput } from "@/components/common/filter-controls";
 import { FormDrawer } from "@/components/common/form-drawer";
 import { MoneyInput } from "@/components/common/money-input";
-import { NamePhone } from "@/components/common/name-phone";
+import { NameButton, NamePhone } from "@/components/common/name-phone";
 import { useCan } from "@/components/common/permissions";
 import { Section } from "@/components/common/section";
 import { StatCard } from "@/components/common/stat-card";
 import { staffName, type StaffRef } from "@/components/common/user-avatar";
+import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { formatRupiah } from "@/lib/currency";
 import { CUSTOMER_OPTIONS } from "@/lib/customer-options";
@@ -49,6 +50,8 @@ export function ReferralsView({ referrers, customers, payouts, staff, isAdmin }:
   const rows = referralRows(referrers, customers, payouts);
   const shown = rows.filter((r) => matchesNameOrPhone(r.full_name, r.phone, search));
   const sum = (k: "commission" | "paid" | "owed") => shown.reduce((s, r) => s + r[k], 0);
+  // Khách được giới thiệu (trong drawer) → hồ sơ 360°; Trước/Tiếp theo danh sách của người đang mở.
+  const c360 = useCustomer360({ ids: customers.filter((c) => c.referrer_id === openId).map((c) => c.customer_id), staff });
 
   const columns: TableProps<ReferralRow>["columns"] = [
     { title: t("referrer"), width: 260, render: (_, r) => <div className="flex items-center gap-1">
@@ -78,21 +81,24 @@ export function ReferralsView({ referrers, customers, payouts, staff, isAdmin }:
     <DataTable<ReferralRow> columns={columns} dataSource={shown} empty={t("empty")} rowClassName="group" />
     {openId !== undefined && <ReferrerDrawer row={openId ? rows.find((r) => r.id === openId) ?? null : null}
       customers={customers.filter((c) => c.referrer_id === openId)} payouts={payouts.filter((p) => p.referrer_id === openId)}
-      staff={staff} canEdit={canEdit} isAdmin={isAdmin} onClose={() => setOpenId(undefined)} />}
+      staff={staff} canEdit={canEdit} isAdmin={isAdmin} onProfile={c360.open} onClose={() => setOpenId(undefined)} />}
+    {c360.modal}
   </Page>;
 }
 
 /** Drawer người giới thiệu: sửa thông tin (referrals.edit), khách được giới thiệu, sổ chi hoa hồng. `row` null = thêm mới. */
-function ReferrerDrawer({ row, customers, payouts, staff, canEdit, isAdmin, onClose }: {
+function ReferrerDrawer({ row, customers, payouts, staff, canEdit, isAdmin, onProfile, onClose }: {
   row: ReferralRow | null;
   customers: ReferredCustomer[];
   payouts: ReferralPayout[];
   staff: StaffRef[];
   canEdit: boolean;
   isAdmin: boolean;
+  onProfile: (customerId: string) => void; // mở hồ sơ 360°
   onClose: () => void;
 }) {
   const t = useTranslations("referrals");
+  const tt = useTranslations("tour");
   const locale = useLocale();
   const [form] = Form.useForm<{ full_name: string; phone: string; note: string }>();
   const [pending, start] = useTransition();
@@ -145,7 +151,8 @@ function ReferrerDrawer({ row, customers, payouts, staff, canEdit, isAdmin, onCl
       <Section title={t("customersOf", { count: customers.length })} className="mt-2">
         {customers.length ? <ul className="divide-y divide-border">
           {customers.map((c) => <li key={c.customer_id} className="flex items-center gap-3 py-2">
-            <NamePhone name={c.full_name} phone={c.phone} className="flex-1" />
+            <NamePhone title={c.full_name} phone={c.phone} className="flex-1"
+              name={<NameButton label={tt("openProfile")} onClick={() => onProfile(c.customer_id)}>{c.full_name}</NameButton>} />
             {stage(c.stage)}
             <div className="w-32 text-right leading-tight">
               <div>{money(c.collected)}</div>

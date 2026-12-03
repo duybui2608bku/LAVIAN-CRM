@@ -232,7 +232,8 @@
     "kind": "Loại",
     "commission": "Công",
     "card": "Thẻ",
-    "cardSection": "Thẻ liệu trình"
+    "cardSection": "Thẻ liệu trình",
+    "openProfile": "Mở hồ sơ khách 360°"
   },
   "nav": {
     "usersList": "Người dùng",
@@ -983,7 +984,8 @@
       "cardSold": "Bán thẻ {code}",
       "payment": "Thu tiền {code}",
       "refund": "Hoàn tiền {code}"
-    }
+    },
+    "forbidden": "Bạn không có quyền xem hồ sơ khách này."
   },
   "cards": {
     "title": "Thẻ liệu trình",

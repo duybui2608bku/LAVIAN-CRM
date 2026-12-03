@@ -1,21 +1,22 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canSeeFinance, canSeePhotos, currentAppointment, customerRole, latestPortrait, mergeTimeline, portraitText } from "./customer-360.ts";
+import { c360Access, currentAppointment, customerRole, latestPortrait, mergeTimeline, portraitText } from "./customer-360.ts";
 
 const p = (department: string | null, role = "user") => ({ role, department });
 
-test("vai trò + 2 quy tắc ẩn: tài chính, ảnh B/A", () => {
+test("vai trò + ma trận quyền 360°", () => {
   assert.equal(customerRole(p(null, "admin")), "admin");
   assert.equal(customerRole(p("technician")), "master");
   assert.equal(customerRole(p("sales")), "sales");
   assert.equal(customerRole(p("telesales_leader")), "telesales");
-  for (const d of ["sales", "telesales_leader"]) assert.equal(canSeeFinance(p(d)), true);
-  for (const d of ["telesales", "technician", null]) assert.equal(canSeeFinance(p(d)), false);
-  assert.equal(canSeeFinance(p(null, "admin")), true);
-  for (const d of ["sales", "technician", null]) assert.equal(canSeePhotos(p(d)), true);
-  for (const d of ["telesales", "telesales_leader"]) assert.equal(canSeePhotos(p(d)), false);
-  assert.equal(canSeePhotos(p("telesales", "admin")), true);
-  assert.equal(canSeePhotos(null), false);
+  // Ma trận 360°: Telesales | Sales | Master | Leader / Admin.
+  const pick = (d: string | null, role = "user") => { const a = c360Access(p(d, role)); return [a.finance, a.photos, a.messages, a.ownAppointments, a.edit]; };
+  assert.deepEqual(pick("telesales"), [false, false, true, false, true]);
+  assert.deepEqual(pick("sales"), [true, true, true, false, true]);
+  assert.deepEqual(pick("technician"), [false, true, false, true, false]);
+  assert.deepEqual(pick("telesales_leader"), [true, true, true, false, true]);
+  assert.deepEqual(pick("technician", "admin"), [true, true, true, false, true]);
+  assert.deepEqual(pick(null), [false, false, true, false, true]);
 });
 
 test("đơn hiện tại: lịch sắp tới sớm nhất, không có thì lịch đã qua gần nhất", () => {

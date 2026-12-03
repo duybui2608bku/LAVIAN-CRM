@@ -33,3 +33,14 @@ export function NamePhone({
     </div>
   );
 }
+
+/** Tên khách bấm được (vd. mở hồ sơ 360°): chữ đậm, hover màu chính + gạch chân. Không lan click ra dòng / thẻ cha. */
+export function NameButton({ children, label, onClick }: { children: React.ReactNode; label: string; onClick: () => void }) {
+  return (
+    <button type="button" title={label} aria-label={label}
+      className="max-w-full truncate text-left font-medium hover:text-primary hover:underline"
+      onClick={(e) => { e.stopPropagation(); onClick(); }}>
+      {children}
+    </button>
+  );
+}

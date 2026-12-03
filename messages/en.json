@@ -232,7 +232,8 @@
     "kind": "Type",
     "commission": "Commission",
     "card": "Card",
-    "cardSection": "Treatment card"
+    "cardSection": "Treatment card",
+    "openProfile": "Open customer 360° profile"
   },
   "nav": {
     "usersList": "All users",
@@ -983,7 +984,8 @@
       "cardSold": "Sold card {code}",
       "payment": "Payment {code}",
       "refund": "Refund {code}"
-    }
+    },
+    "forbidden": "You are not allowed to view this customer's profile."
   },
   "cards": {
     "title": "Treatment cards",

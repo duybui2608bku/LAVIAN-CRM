@@ -10,9 +10,10 @@ import { DASH, StatusTag } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { DataTable } from "@/components/common/data-table";
 import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
-import { NamePhone } from "@/components/common/name-phone";
+import { NameButton, NamePhone } from "@/components/common/name-phone";
 import { StatCard } from "@/components/common/stat-card";
 import { staffLabel, staffName, type StaffRef } from "@/components/common/user-avatar";
+import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { kindText, TourStatusTag } from "@/components/tour/tour-drawer";
 import { formatRupiah } from "@/lib/currency";
@@ -29,14 +30,15 @@ export type UpsellRow = {
   shared_sales_id: string | null;
   created_at: string;
   service: { name: string } | null;
-  card: { code: string; cancelled_at: string | null; refunded_at: string | null; customer: { full_name: string; phone: string } | null } | null;
+  card: { code: string; cancelled_at: string | null; refunded_at: string | null; customer: UpsellCustomer | null } | null;
 };
 
 /** 1 tour đã làm (có Master, không dự kiến) — join DV, khách, dòng thẻ (giá → công Master) + mã thẻ. */
 export type HistoryTour = Pick<Tour, "id" | "tour_date" | "service_detail" | "service_session" | "confirmed_at" | "planned">
-  & { technician_id: string; service: { name: string } | null; customer: { full_name: string; phone: string } | null;
+  & { technician_id: string; service: { name: string } | null; customer: UpsellCustomer | null;
     item: { price: number; card: { code: string } | null } | null };
 
+type UpsellCustomer = { id: string; full_name: string; phone: string };
 type Kind = "tour" | "upsale";
 /** Dòng bảng gộp: `at` = khoá sắp xếp (tour theo ngày làm, upsale theo giờ bán). */
 type Row = { key: string; at: string } & ({ kind: "tour"; tour: HistoryTour } | { kind: "upsale"; upsale: UpsellRow });
@@ -80,6 +82,7 @@ export function UpsellsView({ me, month, rows, tours, staff }: {
   // Admin: lọc theo Master / người bán / Sales chia tour — chỉ người có trong danh sách tháng này.
   const ids = new Set(all.flatMap(peopleOf));
   const people = staff.filter((s) => ids.has(s.id)).map((s) => ({ value: s.id, label: staffLabel(s) }));
+  const c360 = useCustomer360({ ids: shown.flatMap((r) => customerOf(r)?.id ?? []), staff });
 
   const columns: TableProps<Row>["columns"] = [
     { title: t("kind"), width: 100, hidden: !hasTours, render: (_, r) => r.kind === "tour"
@@ -87,7 +90,8 @@ export function UpsellsView({ me, month, rows, tours, staff }: {
     { title: t("date"), width: 130, render: (_, r) => <span className="tabular-nums">
       {r.kind === "tour" ? dayjs(r.tour.tour_date).format("DD/MM/YYYY") : dayjs(r.upsale.created_at).format("DD/MM/YYYY HH:mm")}
     </span> },
-    { title: t("customer"), render: (_, r) => <NamePhone name={customerOf(r)?.full_name ?? "—"} phone={customerOf(r)?.phone} /> },
+    { title: t("customer"), render: (_, r) => { const c = customerOf(r); return <NamePhone title={c?.full_name} phone={c?.phone}
+      name={c ? <NameButton label={tt("openProfile")} onClick={() => c360.open(c.id)}>{c.full_name}</NameButton> : "—"} />; } },
     { title: t("card"), width: 120, render: (_, r) => <span className="font-medium">
       {(r.kind === "tour" ? r.tour.item?.card?.code : r.upsale.card?.code) ?? "—"}
     </span> },
@@ -140,5 +144,6 @@ export function UpsellsView({ me, month, rows, tours, staff }: {
       <ClearFilters show={!!(search || person || kind)} onClick={() => { setSearch(""); setPerson(""); setKind(""); }} />
     </PageToolbar>
     <DataTable<Row> rowKey="key" columns={columns} dataSource={shown} empty={t("empty")} />
+    {c360.modal}
   </Page>;
 }
