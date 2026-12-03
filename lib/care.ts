@@ -19,6 +19,7 @@ export type CareTour = {
 };
 export type CareCustomer = {
   id: string; full_name: string; phone: string; staff_id: string | null; thread_link: string | null;
+  sales_id?: string | null; // Sales phụ trách: hồ sơ khách, trống thì lịch hẹn gần nhất (RPC từ 20261203110000)
   next_at: string | null; // lịch hẹn sắp tới gần nhất
   cared_until: string | null; // mốc lượt hỏi thăm gần nhất (YYYY-MM-DD)
 };
@@ -46,8 +47,13 @@ export type CareTask = {
 /** Tour đã làm: tour thật, có Master nhận, ngày ≤ hôm nay. Quá ngày mà chưa có Master = chưa chắc đã làm. */
 export const isDoneTour = (t: CareTour, today: string) => !t.planned && !!t.technician_id && t.tour_date <= today;
 
+/** Trạng thái tour trong lịch trình khách: đã làm / đã có Master nhận / chờ nhận / dự kiến (lộ trình chưa chốt). */
+export type TourState = "done" | "claimed" | "pending" | "planned";
+export const tourState = (t: CareTour, today: string): TourState =>
+  t.planned ? "planned" : isDoneTour(t, today) ? "done" : t.technician_id ? "claimed" : "pending";
+
 /** Tour của thẻ hiệu lực, theo khách. */
-function toursByCustomer(src: Pick<CareSource, "cards" | "tours">) {
+export function toursByCustomer(src: Pick<CareSource, "cards" | "tours">) {
   const owner = new Map<string, string>();
   for (const c of src.cards) if (!c.cancelled_at && !c.refunded_at) for (const i of c.items) owner.set(i.id, c.customer_id);
   const out = new Map<string, CareTour[]>();

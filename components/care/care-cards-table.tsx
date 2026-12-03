@@ -2,25 +2,29 @@
 
 import { useState, useTransition } from "react";
 import { App, Button, Input, Popover, Select, type TableProps } from "antd";
-import { Check, CheckCheck, MessageCircle, Phone, TrendingUp, Undo2 } from "lucide-react";
+import { CalendarDays, Check, CheckCheck, ListTodo, MessageCircle, TrendingUp, Undo2, UserRound, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { checkinCare, undoCareCheckin } from "@/app/(app)/care/cards/actions";
-import { StatusTag } from "@/components/common/cells";
+import { AppDrawer } from "@/components/common/app-drawer";
+import { DASH, StatusTag } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { DataTable } from "@/components/common/data-table";
 import { ClearFilters } from "@/components/common/filter-controls";
 import { NamePhone } from "@/components/common/name-phone";
+import { useCan } from "@/components/common/permissions";
+import { Section } from "@/components/common/section";
 import { staffLabel, staffOptions, type StaffRef } from "@/components/common/user-avatar";
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { kindText } from "@/components/tour/tour-drawer";
-import type { CareCheckin, CareCustomer, CareDeadline, CareTaskKind } from "@/lib/care";
+import type { CareCheckin, CareCustomer, CareDeadline, CareTaskKind, TourState } from "@/lib/care";
 import { toast } from "@/lib/toast";
-import type { ServiceDetail } from "@/lib/tours";
+import { latestMaster, type ServiceDetail } from "@/lib/tours";
 
 /** Tour hiển thị (không có tiền): Loại + DV + Master + dự kiến / đã lên lịch. */
-type TourInfo = {
+export type TourInfo = {
+  id: string; state: TourState;
   tour_date: string; tour_time: string | null; service_detail: ServiceDetail | null; service_session: number | null; technician_id: string | null;
   planned: boolean; service: string;
   upsale: boolean; // DV của tour là DV bán thêm vào thẻ có sẵn
@@ -45,6 +49,7 @@ const RANGES = ["todo", "soon", "booked", "done", "all"] as const;
 const SOON_DAYS = 7;
 const UNASSIGNED = "none";
 const UNDO_SECONDS = 8;
+const STATE_COLOR: Record<TourState, string> = { done: "green", claimed: "blue", pending: "gold", planned: "default" };
 
 /** Số ngày từ `from` tới `to` (YYYY-MM-DD). */
 const days = (from: string, to: string) => dayjs(to).diff(dayjs(from), "day");
@@ -59,10 +64,12 @@ const waLink = (phone: string) => `https://wa.me/${phone.replace(/\D/g, "").repl
  * - Nhắc trước tour: tour đã chốt lịch trong 7 ngày tới — phải nhắn trước tour 3 ngày (SMAX).
  * - Đến hạn liệu trình: kiểm tra Laser / Dặm — đặt lịch hẹn → "Đã hẹn"; tạo tour kế tiếp → tự hết.
  * Cột Trạng thái: hạn nhắn (đã nhắn / chưa nhắn / quá hạn) hoặc hạn liệu trình.
- * Mọi dòng có "Tour tiếp theo" (dự kiến / đã lên lịch). Telesales mặc định thấy khách của mình.
+ * Mọi dòng có "Tour tiếp theo" (dự kiến / đã lên lịch). Cột Nhân viên: Telesales · Sales · Master; Telesales mặc định thấy khách của mình.
+ * Bấm tên khách → drawer CSKH: việc + trạng thái, nhân viên phụ trách, lịch trình tour; từ đó mở Hồ sơ 360° nếu có quyền.
  */
-export function CareCardsTable({ rows, checkins, today, now, staff, me }: {
+export function CareCardsTable({ rows, journeys, checkins, today, now, staff, me }: {
   rows: CareRow[];
+  journeys: Record<string, TourInfo[]>; // lịch trình tour theo khách (cũ → mới)
   checkins: CareCheckin[];
   today: string;
   now: number; // giờ server tính hạn (ms)
@@ -76,13 +83,23 @@ export function CareCardsTable({ rows, checkins, today, now, staff, me }: {
   const [range, setRange] = useState<(typeof RANGES)[number]>("todo");
   const [owner, setOwner] = useState(me.telesales ? me.id : ""); // "" = tất cả
   const [page, setPage] = useState(1);
+  const [drawerId, setDrawerId] = useState<string | null>(null);
+  const can = useCan();
   const staffById = new Map(staff.map((s) => [s.id, s]));
   // Khách chưa gán Telesales / Telesales đã nghỉ → "Chưa phân" để leader chia lại.
   const ownerOf = (c: Pick<CareCustomer, "staff_id">) => {
     const s = c.staff_id ? staffById.get(c.staff_id) : undefined;
     return s && s.status !== "banned" ? s.id : UNASSIGNED;
   };
-  const mine = (c: Pick<CareCustomer, "staff_id">) => !owner || ownerOf(c) === owner;
+  // Người phụ trách: Telesales (khách) · Sales (khách) · Master (tour thật gần nhất).
+  const team = (c: Pick<CareCustomer, "id" | "staff_id" | "sales_id">) =>
+    ({ telesales: ownerOf(c), sales: c.sales_id ?? null, master: latestMaster(journeys[c.id] ?? []) });
+  // Lọc nhân viên: khớp người ở bất kỳ vai trò nào; "Chưa phân" = chưa có Telesales.
+  const mine = (c: Pick<CareCustomer, "id" | "staff_id" | "sales_id">) => {
+    if (!owner) return true;
+    const m = team(c);
+    return owner === UNASSIGNED ? m.telesales === UNASSIGNED : [m.telesales, m.sales, m.master].includes(owner);
+  };
 
   // Nhóm thời hạn của 1 việc: hỏi thăm / nhắc tour chưa nhắn = "Cần làm" (đã nhắn chỉ ở "Tất cả"); liệu trình theo hạn + lịch hẹn.
   const bucket = (r: CareRow): "todo" | "soon" | "booked" | "later" => {
@@ -99,16 +116,26 @@ export function CareCardsTable({ rows, checkins, today, now, staff, me }: {
   const filtered = range === "all" ? typed : typed.filter((r) => bucket(r) === range);
   const done = range === "done";
   const c360 = useCustomer360({ ids: done ? doneRows.map((c) => c.customer_id) : filtered.map((r) => r.customer.id), staff });
+  const can360 = can("customers.view") || can("appointments.view") || can("appointments.edit"); // khớp quyền getCustomer360
 
   const customerCell = (c: Pick<CareCustomer, "id" | "full_name" | "phone">) => <NamePhone phone={c.phone} name={
-    <button type="button" title={t("openProfile")} aria-label={t("openProfile")} className="font-medium hover:text-primary hover:underline"
-      onClick={() => c360.open(c.id)}>{c.full_name}</button>} />;
-  const ownerCell = (c: Pick<CareCustomer, "staff_id">) => {
-    const id = ownerOf(c);
-    return id === UNASSIGNED ? <span className="text-muted-foreground">{t("unassigned")}</span> : staffLabel(staffById.get(id)!);
+    <button type="button" title={t("openDetail")} aria-label={t("openDetail")} className="font-medium hover:text-primary hover:underline"
+      onClick={() => setDrawerId(c.id)}>{c.full_name}</button>} />;
+  const roles = (c: Pick<CareCustomer, "id" | "staff_id" | "sales_id">) => {
+    const m = team(c);
+    return [
+      ["telesales", m.telesales === UNASSIGNED ? <span className="text-muted-foreground">{t("unassigned")}</span> : staffLabel(staffById.get(m.telesales), 16)],
+      ["sales", m.sales ? staffLabel(staffById.get(m.sales), 16) : DASH],
+      ["master", m.master ? staffLabel(staffById.get(m.master), 16) : DASH],
+    ] as const;
   };
+  // Cột Nhân viên: nhãn vai trò nhỏ + người; Sales / Master chưa có thì ẩn dòng (Telesales luôn hiện để thấy "Chưa phân").
+  const staffCell = (c: Pick<CareCustomer, "id" | "staff_id" | "sales_id">) => <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1">
+    {roles(c).filter(([role, node]) => role === "telesales" || node !== DASH).map(([role, node]) => <div key={role} className="contents">
+      <dt className="text-xs text-muted-foreground">{t(`role.${role}`)}</dt><dd className="min-w-0">{node}</dd>
+    </div>)}
+  </dl>;
   const contactCell = (c: Pick<CareCustomer, "phone" | "thread_link">, extra?: React.ReactNode) => <div className="flex gap-1">
-    <Button size="small" type="text" href={`tel:${c.phone}`} aria-label={t("call")} title={t("call")} icon={<Phone className="size-4" />} />
     {/* Ưu tiên chat SMAX (tin vào lịch sử hội thoại); khách không có hội thoại SMAX → WhatsApp. */}
     <Button size="small" type="text" target="_blank" rel="noopener noreferrer" href={c.thread_link || waLink(c.phone)}
       aria-label={c.thread_link ? t("chat") : t("whatsapp")} title={c.thread_link ? t("chat") : t("whatsapp")}
@@ -150,6 +177,14 @@ export function CareCardsTable({ rows, checkins, today, now, staff, me }: {
     · <TrendingUp className="size-3.5" aria-hidden />{tc("upsale")}
   </span> : null;
 
+  const taskTitle = (r: CareRow) => r.task === "aftercare" ? t("taskAftercare")
+    : r.task === "reminder" ? t("taskReminder")
+    : r.task === "laser_check" ? t("taskCheck", { kind: tt(`detail_${r.last.service_detail ?? "laser"}`) })
+    : `${tt("detail_retouch")} ${r.n}`;
+  const taskLine = (r: CareRow) => !isJourney(r.task)
+    ? [tourLine(r.last), masterName(r.last.technician_id)].filter(Boolean).join(" · ")
+    : `${r.service} · ${t("lastTour", { tour: tourLine(r.last) })}`;
+
   const taskColumns: TableProps<CareRow>["columns"] = [
     // Mốc = ngày (hỏi thăm / nhắc tour: kèm giờ tour, giờ nhỏ ở trên như DateTimeCell); hạn nằm ở cột Trạng thái.
     { title: t("when"), width: 120, fixed: "left", render: (_, r) => <div className="leading-tight tabular-nums">
@@ -158,18 +193,8 @@ export function CareCardsTable({ rows, checkins, today, now, staff, me }: {
     </div> },
     { title: t("customer"), width: 200, render: (_, r) => customerCell(r.customer) },
     { title: t("task"), width: 260, render: (_, r) => <div className="leading-tight">
-      <div className="font-medium">
-        {r.task === "aftercare" ? t("taskAftercare")
-          : r.task === "reminder" ? t("taskReminder")
-          : r.task === "laser_check" ? t("taskCheck", { kind: tt(`detail_${r.last.service_detail ?? "laser"}`) })
-          : `${tt("detail_retouch")} ${r.n}`}
-      </div>
-      <div className="mt-1 text-xs text-muted-foreground">
-        {!isJourney(r.task)
-          ? [tourLine(r.last), masterName(r.last.technician_id)].filter(Boolean).join(" · ")
-          : `${r.service} · ${t("lastTour", { tour: tourLine(r.last) })}`}
-        {upsaleMark(r.last)}
-      </div>
+      <div className="font-medium">{taskTitle(r)}</div>
+      <div className="mt-1 text-xs text-muted-foreground">{taskLine(r)}{upsaleMark(r.last)}</div>
       {r.task === "aftercare" && r.n > 1 ? <div className="mt-1 text-xs text-muted-foreground">{t("moreTours", { n: r.n - 1 })}</div> : null}
     </div> },
     { title: t("nextTour"), width: 230, render: (_, r) => r.next ? <div className="leading-tight">
@@ -178,8 +203,8 @@ export function CareCardsTable({ rows, checkins, today, now, staff, me }: {
         {t(r.next.planned ? "planned" : "scheduled")}
       </div>
     </div> : <span className="text-muted-foreground">{t("noNextTour")}</span> },
-    { title: t("telesales"), width: 170, render: (_, r) => ownerCell(r.customer) },
-    { title: t("contact"), width: 120, render: (_, r) => contactCell(r.customer,
+    { title: t("staff"), width: 200, render: (_, r) => staffCell(r.customer) },
+    { title: t("contact"), width: 100, render: (_, r) => contactCell(r.customer,
       me.canEdit && r.task === "aftercare" ? <CheckinButton row={r} /> : null) },
     { title: t("status"), width: 190, render: (_, r) => statusCell(r) },
   ];
@@ -191,8 +216,8 @@ export function CareCardsTable({ rows, checkins, today, now, staff, me }: {
     { title: t("checkedBy"), width: 170, render: (_, c) => staffLabel(staffById.get(c.created_by)) },
     { title: t("note"), width: 280, render: (_, c) => c.note
       ? <span className="line-clamp-3 whitespace-pre-line">{c.note}</span> : <span className="text-muted-foreground">—</span> },
-    { title: t("telesales"), width: 170, render: (_, c) => ownerCell(c.customer) },
-    { title: t("contact"), width: 90, render: (_, c) => contactCell(c.customer) },
+    { title: t("staff"), width: 200, render: (_, c) => staffCell(c.customer) },
+    { title: t("contact"), width: 80, render: (_, c) => contactCell(c.customer) },
     ...(me.canEdit ? [{ title: "", width: 120, render: (_: unknown, c: CareCheckin) =>
       c.created_by === me.id || me.admin ? <UndoButton id={c.id} /> : null }] : []),
   ];
@@ -204,7 +229,7 @@ export function CareCardsTable({ rows, checkins, today, now, staff, me }: {
         options={TYPES.map((v) => ({ value: v, label: t(`types.${v}`) }))} />}
       <Select value={range} aria-label={t("range")} className="min-w-44" onChange={(v) => { setRange(v); setPage(1); }}
         options={RANGES.map((v) => ({ value: v, label: `${t(`ranges.${v}`)} (${count(v)})` }))} />
-      <ClearableSelect value={owner} ariaLabel={t("telesales")} className="min-w-48" placeholder={t("allTelesales")}
+      <ClearableSelect value={owner} ariaLabel={t("staff")} className="min-w-48" placeholder={t("allStaff")}
         onChange={(v) => { setOwner(v); setPage(1); }}
         options={[...staffOptions(staff, owner), { value: UNASSIGNED, label: t("unassigned") }]} />
       <ClearFilters show={!!owner || type !== "all"} onClick={() => { setOwner(""); setType("all"); setPage(1); }} />
@@ -214,15 +239,69 @@ export function CareCardsTable({ rows, checkins, today, now, staff, me }: {
         page={page} onPageChange={setPage} />
       : <DataTable key="tasks" columns={taskColumns} dataSource={filtered} rowKey="key" scroll={{ x: 1290 }} empty={t("empty")}
         page={page} onPageChange={setPage} />}
+    {drawerId ? careDrawer(drawerId) : null}
     {c360.modal}
   </Page>;
+
+  /** Drawer CSKH 1 khách — hàm (không phải component) để dùng chung ô / trạng thái với bảng. */
+  function careDrawer(id: string) {
+    const tasks = rows.filter((r) => r.customer.id === id);
+    const customer: CareCustomer | Omit<CareCustomer, "next_at" | "cared_until"> | undefined =
+      tasks[0]?.customer ?? checkins.find((c) => c.customer_id === id)?.customer;
+    const journey = journeys[id] ?? [];
+    if (!customer) return null;
+    return <AppDrawer open onClose={() => setDrawerId(null)} size={560} destroyOnHidden title={customer.full_name}
+      footer={can360 ? <div className="flex justify-end">
+        <Button icon={<UserRound className="size-4" />} onClick={() => c360.open(id)}>{t("profile360")}</Button>
+      </div> : null}>
+      <div className="flex flex-col gap-6">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-muted-foreground tabular-nums">{customer.phone}</span>
+          {contactCell(customer)}
+        </div>
+        {tasks.length ? <Section title={t("tasksNow")} icon={ListTodo}>
+          <ul className="flex flex-col gap-3">
+            {tasks.map((r) => <li key={r.key} className="flex items-start justify-between gap-3 rounded-lg border border-border p-3">
+              <div className="min-w-0 leading-tight">
+                <div className="font-medium">{taskTitle(r)}</div>
+                <div className="mt-1 text-xs text-muted-foreground">{taskLine(r)}{upsaleMark(r.last)}</div>
+                {me.canEdit && r.task === "aftercare" ? <div className="mt-2"><CheckinButton row={r} withLabel /></div> : null}
+              </div>
+              <div className="shrink-0 text-right">{statusCell(r)}</div>
+            </li>)}
+          </ul>
+        </Section> : null}
+        <Section title={t("staff")} icon={Users}>
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2">
+            {roles(customer).map(([role, node]) => <div key={role} className="contents">
+              <dt className="text-muted-foreground">{t(`role.${role}`)}</dt><dd className="min-w-0">{node}</dd>
+            </div>)}
+          </dl>
+        </Section>
+        <Section title={t("journey")} icon={CalendarDays}
+          extra={<span className="text-xs text-muted-foreground tabular-nums">{t("journeyDone", { done: journey.filter((x) => x.state === "done").length, total: journey.length })}</span>}>
+          {journey.length ? <ol className="flex flex-col">
+            {journey.map((x) => <li key={x.id} className="flex items-start justify-between gap-3 border-b border-border py-2 last:border-b-0">
+              <div className="min-w-0 leading-tight">
+                <div className="font-medium tabular-nums">{[when(x), kindText(tt, x) || null].filter(Boolean).join(" · ")}</div>
+                <div className="mt-1 text-xs text-muted-foreground">
+                  {[x.service, masterName(x.technician_id)].filter(Boolean).join(" · ")}{upsaleMark(x)}
+                </div>
+              </div>
+              <StatusTag color={STATE_COLOR[x.state]} label={t(`tourState.${x.state}`)} />
+            </li>)}
+          </ol> : <p className="text-muted-foreground">{t("noJourney")}</p>}
+        </Section>
+      </div>
+    </AppDrawer>;
+  }
 }
 
 /**
  * "Đã hỏi thăm": Popover ghi chú tuỳ chọn → lưu ngay (không hỏi "chắc chưa?"), thông báo có nút Hoàn tác trong vài giây;
  * hoàn tác muộn hơn ở bộ lọc "Đã hỏi thăm".
  */
-function CheckinButton({ row }: { row: CareRow }) {
+function CheckinButton({ row, withLabel }: { row: CareRow; withLabel?: boolean }) {
   const t = useTranslations("care");
   const { message } = App.useApp();
   const [open, setOpen] = useState(false);
@@ -254,7 +333,8 @@ function CheckinButton({ row }: { row: CareRow }) {
         <Button type="primary" loading={pending} onClick={save} icon={<Check className="size-4" />}>{t("save")}</Button>
       </div>
     </div>}>
-    <Button size="small" type="text" aria-label={t("checkin")} title={t("checkin")} icon={<CheckCheck className="size-4" />} />
+    {withLabel ? <Button size="small" icon={<CheckCheck className="size-4" />}>{t("checkin")}</Button>
+      : <Button size="small" type="text" aria-label={t("checkin")} title={t("checkin")} icon={<CheckCheck className="size-4" />} />}
   </Popover>;
 }
 
