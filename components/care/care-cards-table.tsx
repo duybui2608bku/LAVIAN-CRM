@@ -164,11 +164,11 @@ export function CareCardsTable({ rows, journeys, chats, checkins, today, now, st
       ["master", m.master ? staffLabel(staffById.get(m.master), 16) : DASH],
     ] as const;
   };
-  // Cột Nhân viên 1 hàng: Telesales · Sales · Master (avatar + tên, vai trò ở tooltip); chưa có Sales / Master thì bỏ,
-  // Telesales luôn hiện để thấy "Chưa phân".
-  const staffCell = (c: Pick<CareCustomer, "id" | "staff_id" | "sales_id">) => <div className="flex min-w-0 items-center gap-3">
-    {roles(c).filter(([role, node]) => role === "telesales" || node !== DASH).map(([role, node]) =>
-      <Tooltip key={role} title={t(`role.${role}`)}><span className="min-w-0 max-w-28">{node}</span></Tooltip>)}
+  // Cột Nhân viên xếp hàng dọc, mỗi người 1 hàng: Telesales / Sales / Master (avatar + tên, vai trò ở tooltip);
+  // chưa có Sales / Master thì bỏ, Telesales luôn hiện để thấy "Chưa phân". `hideMaster`: Chi tiết đã hiện Master → không lặp.
+  const staffCell = (c: Pick<CareCustomer, "id" | "staff_id" | "sales_id">, hideMaster = false) => <div className="flex min-w-0 flex-col items-start gap-1">
+    {roles(c).filter(([role, node]) => role === "telesales" || (node !== DASH && !(hideMaster && role === "master"))).map(([role, node]) =>
+      <Tooltip key={role} title={t(`role.${role}`)}><span className="min-w-0 max-w-full">{node}</span></Tooltip>)}
   </div>;
   const chatButton = (c: Pick<CareCustomer, "phone" | "thread_link">) =>
     // Ưu tiên chat SMAX (tin vào lịch sử hội thoại); khách không có hội thoại SMAX → WhatsApp.
@@ -210,7 +210,7 @@ export function CareCardsTable({ rows, journeys, chats, checkins, today, now, st
   const tourLine = (x: TourInfo) => [when(x), kindText(tt, x) || null, x.service].filter(Boolean).join(" · ");
   const hm = (ms: number) => dayjs(ms).format("HH:mm DD/MM");
   // Trạng thái trả lời "đã làm chưa?": tag (màu + icon + chữ) + dòng hạn. Hỏi thăm / nhắc tour theo tin SMAX; liệu trình theo lịch hẹn.
-  // Trạng thái trả lời "đã làm chưa?": tag (màu + icon + chữ) + hạn tách riêng (bảng: 2 cột; drawer: xếp chồng).
+  // Trạng thái trả lời "đã làm chưa?": tag (màu + icon + chữ) + hạn (bảng: hạn dưới tag Loại việc; drawer: xếp chồng).
   // Hỏi thăm / nhắc tour theo tin SMAX; liệu trình theo lịch hẹn.
   const status = (r: CareRow): { tag: React.ReactNode; due: React.ReactNode } => {
     const tag = (color: string | undefined, Icon: LucideIcon, label: string) => <StatusTag color={color} className={TAG_ICON} label={<>{tagIcon(Icon)}{label}</>} />;
@@ -281,11 +281,13 @@ export function CareCardsTable({ rows, journeys, chats, checkins, today, now, st
   const taskColumns: TableProps<CareRow>["columns"] = [
     { title: t("when"), width: 130, fixed: "left", render: (_, r) => whenCell(r) },
     { title: t("customer"), width: 190, fixed: "left", render: (_, r) => customerCell(r.customer) },
-    // Mỗi ý 1 cột (người dùng chê xếp chồng): Loại việc · Chi tiết · Trạng thái · Hạn · Thao tác.
-    { title: t("type"), width: 180, render: (_, r) => groupTag(r.task) },
+    // Liên hệ (tin SMAX cuối) ngay cạnh Khách hàng.
+    { title: t("contact"), width: 300, render: (_, r) => lastChat(r.customer) },
+    // Loại việc (hạn ở dòng dưới tag) · Chi tiết · Trạng thái · Thao tác.
+    { title: t("type"), width: 200, render: (_, r) => <div className="flex flex-col items-start gap-1">
+      {groupTag(r.task)}{status(r).due}</div> },
     { title: t("detail"), width: 250, render: (_, r) => taskDetail(r) },
     { title: t("status"), width: 160, render: (_, r) => status(r).tag },
-    { title: t("deadline"), width: 180, render: (_, r) => status(r).due },
     ...(me.canEdit ? [{ title: t("action"), width: 120, render: (_: unknown, r: CareRow) =>
       r.task === "aftercare" ? <CheckinButton row={r} /> : null }] : []),
     { title: t("nextTour"), width: 220, render: (_, r) => r.next ? <div className="leading-tight">
@@ -294,21 +296,21 @@ export function CareCardsTable({ rows, journeys, chats, checkins, today, now, st
         {t(r.next.planned ? "planned" : "scheduled")}
       </div>
     </div> : <span className="text-muted-foreground">{t("noNextTour")}</span> },
-    { title: t("staff"), width: 260, render: (_, r) => staffCell(r.customer) },
-    { title: t("contact"), width: 300, render: (_, r) => lastChat(r.customer) },
+    // Hỏi thăm / nhắc tour có Master ở Chi tiết → bỏ Master khỏi cột này.
+    { title: t("staff"), width: 180, render: (_, r) => staffCell(r.customer, !isJourney(r.task) && !!r.last.technician_id) },
   ];
 
   const doneColumns: TableProps<CareCheckin>["columns"] = [
     { title: t("checkedAt"), width: 150, fixed: "left", render: (_, c) => <span className="tabular-nums">
       {dayjs(c.created_at).format("DD/MM/YYYY HH:mm")}</span> },
     { title: t("customer"), width: 190, render: (_, c) => customerCell(c.customer) },
+    { title: t("contact"), width: 300, render: (_, c) => lastChat({ ...c.customer, id: c.customer_id }) },
     { title: t("checkedBy"), width: 160, render: (_, c) => staffLabel(staffById.get(c.created_by)) },
     { title: t("note"), width: 260, render: (_, c) => c.note
       ? <span className="line-clamp-3 whitespace-pre-line">{c.note}</span> : <span className="text-muted-foreground">—</span> },
-    { title: t("staff"), width: 260, render: (_, c) => staffCell(c.customer) },
+    { title: t("staff"), width: 180, render: (_, c) => staffCell(c.customer) },
     ...(me.canEdit ? [{ title: "", width: 120, render: (_: unknown, c: CareCheckin) =>
       c.created_by === me.id || me.admin ? <UndoButton id={c.id} /> : null }] : []),
-    { title: t("contact"), width: 300, render: (_, c) => lastChat({ ...c.customer, id: c.customer_id }) },
   ];
 
   return <Page>
@@ -336,9 +338,9 @@ export function CareCardsTable({ rows, journeys, chats, checkins, today, now, st
         onClick={() => { setOwner(""); setType("all"); setDates({ from: "", to: "" }); setPage(1); }} />
     </PageToolbar>
     {done
-      ? <DataTable key="done" columns={doneColumns} dataSource={doneRows} rowKey="id" scroll={{ x: 1440 }} empty={t("doneEmpty")}
+      ? <DataTable key="done" columns={doneColumns} dataSource={doneRows} rowKey="id" scroll={{ x: 1360 }} empty={t("doneEmpty")}
         page={page} onPageChange={setPage} />
-      : <DataTable key="tasks" columns={taskColumns} dataSource={filtered} rowKey="key" scroll={{ x: 1990 }} empty={t("empty")}
+      : <DataTable key="tasks" columns={taskColumns} dataSource={filtered} rowKey="key" scroll={{ x: 1750 }} empty={t("empty")}
         page={page} onPageChange={setPage} />}
     {drawerId ? careDrawer(drawerId) : null}
     {c360.modal}

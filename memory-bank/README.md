@@ -62,6 +62,36 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-03 — Thêm lịch hẹn: người giới thiệu khi tạo nhanh khách + ghi chú có nhãn
+- **Thay đổi:** Drawer Thêm lịch hẹn (`CreateAppointmentDrawer`, dùng ở Quản lý bán hàng / Đặt lịch / Khách hàng): khi tạo nhanh khách có thêm ô **Người giới thiệu** 1 hàng (`ReferrerSelect` — chọn có sẵn hoặc "+ Thêm người giới thiệu"), lưu vào `customers.referrer_id`. Ô Ghi chú đồng bộ kiểu ô soạn ghi chú ở drawer lịch: chip nhãn (`NoteTitleChips`, tách từ `NoteComposer`) + nội dung có placeholder; nhãn lưu vào `title` của ghi chú đầu tiên (`initialNotes(text, author, title)`).
+- **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`, `components/common/notes.tsx`, `app/(app)/appointments/actions.ts`, `lib/notes.ts`
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt. Thêm người giới thiệu mới cần quyền `customers.edit` hoặc `referrals.edit` (RLS `referrers_insert`); đọc danh sách cần `customers.view/edit` hoặc `referrals.view`. Không cần migration. Chưa commit.
+
+### 2026-12-03 — CSKH thẻ liệu trình: đổi tên loại việc + cột Liên hệ lên cạnh Khách hàng
+- **Thay đổi:** "Hỏi thăm sau tour" → **Hỏi thăm sau bán hàng**, "Nhắc trước tour" → **Nhắc lịch liệu trình** (`care.types.*`, `care.task*`; en: Post-sale follow-up / Treatment schedule reminder). Cột Liên hệ (tin SMAX cuối) chuyển lên ngay sau Khách hàng ở cả bảng việc và bảng Đã hỏi thăm.
+- **File ảnh hưởng:** `components/care/care-cards-table.tsx`, `messages/{vi,en}.json`
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt. Chưa commit.
+
+### 2026-12-03 — CSKH thẻ liệu trình: Hạn dưới tag Loại việc, cột Nhân viên xếp dọc
+- **Thay đổi:** Bỏ cột Hạn — dòng hạn nằm dưới tag ở cột Loại việc. Cột Nhân viên mỗi người 1 hàng (Telesales / Sales / Master); việc hỏi thăm / nhắc tour đã có Master ở Chi tiết → không lặp Master ở cột Nhân viên. Bảng việc rộng 1750, bảng Đã hỏi thăm 1360. Xoá key `care.deadline`.
+- **File ảnh hưởng:** `components/care/care-cards-table.tsx`, `messages/{vi,en}.json`
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt. Chưa commit.
+
+### 2026-12-03 — Quản lý đặt lịch (`/customers/bookings`): thêm lại cột Ghi chú
+- **Thay đổi:** Bảng có cột Ghi chú (ghi chú lịch hẹn `clinic_appointments.notes`) dùng `NoteCell`, đặt trước cột Ngày tạo; bấm mở `AppointmentNotesDrawer` (thêm khi có `appointments.edit`, xoá note của mình). Drawer sửa lịch vẫn giữ khối ghi chú. Bảng rộng 1580.
+- **File ảnh hưởng:** `components/appointments/bookings-manager.tsx`
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt. Chưa commit.
+
+### 2026-12-03 — Quản lý khách hàng (`/customers/potential`): thêm lại cột Ghi chú
+- **Thay đổi:** Bảng có cột Ghi chú dùng `NoteCell` như trang Khách hàng / Booking (ghi chú cuối · người ghi · ngày giờ · +N); bấm mở `CustomerNotesDrawer` (thêm ghi chú nếu có `customers.edit`). Drawer sửa khách vẫn giữ khối ghi chú (`withNotes`).
+- **File ảnh hưởng:** `components/customers/potential-manager.tsx`
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt. Chưa commit (cùng thay đổi menu Tour).
+
+### 2026-12-03 — Menu: Tour thành menu cha, Lịch sử tour là menu con
+- **Thay đổi:** Tách "Tour" khỏi nhóm "Quản lý bán hàng" thành mục cha riêng (ngay sau nhóm đó), con duy nhất là "Lịch sử" (`/upsells`). Quyền giữ nguyên: thiếu `tour.view` nhưng xem được `/upsells` → "Tour" chỉ là nhãn nhóm, bấm mở `/upsells`. Tab dưới điện thoại không đổi.
+- **File ảnh hưởng:** `components/layout/app-shell.tsx`
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt. Chưa commit.
+
 ### 2026-12-03 — Master: tiền chỉ VND + nhãn "Ảnh thêm"
 - **Thay đổi:** Master (technician, không admin) xem tiền 1 giá trị VND quy đổi (`toVnd` ở `lib/currency.ts`), bỏ dạng "Rp … ≈ … ₫": drawer tour (giá trọn gói, công), trang Tour (thẻ Công, cột/ô Công), trang Lịch sử (`me.vnd`). Người khác vẫn Rupiah. Giá DV trong thẻ (bán cho khách) vẫn Rupiah. Nhãn "Ảnh thêm / hoá đơn" → "Ảnh thêm".
 - **File ảnh hưởng:** `lib/currency.ts`, `components/tour/tour-drawer.tsx`, `components/tour/tour-view.tsx`, `components/upsells/upsells-view.tsx`, `app/(app)/upsells/page.tsx`, `messages/{vi,en}.json`
