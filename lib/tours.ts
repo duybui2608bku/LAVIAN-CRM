@@ -79,8 +79,6 @@ export const tourPatchSchema = z.object({
   customer_id: z.uuid(),
   service_id: z.uuid(),
   technician_id: z.uuid().nullable(),
-  // Loại tour — server tự tính số lần (tourKindDetail). Khớp TOUR_KINDS (lib/cards.ts).
-  kind: z.enum(["laser", "plasma", "new", "retouch"]), // bắt buộc: tour không Loại thì mất khỏi Đến hạn + không tính công
   before_images: images,
   after_images: images,
   extra_images: images,

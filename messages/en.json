@@ -142,6 +142,7 @@
   },
   "tour": {
     "openCard": "Open treatment card {code}",
+    "prevMaster": "Previous technician",
     "tourDetail": "Tour details",
     "cardUpsell": "Card · Add service",
     "cardView": "View card",
@@ -190,7 +191,6 @@
     "tabPending": "Waiting",
     "tabMine": "My tours",
     "noPending": "No tours waiting",
-    "needDetail": "No type",
     "claim": "Take tour",
     "claimed": "Tour taken",
     "release": "Return tour",
@@ -227,7 +227,7 @@
     "forbidden": "You can't change this tour (or it has changed)",
     "alreadyClaimed": "This tour was already taken",
     "onlyTechnician": "Only technicians can take tours",
-    "confirmMissing": "Technician and session are required before confirming",
+    "confirmMissing": "A technician is required before confirming",
     "kind": "Type",
     "commission": "Commission",
     "card": "Card",
@@ -255,7 +255,7 @@
     "reminders": "Reminders",
     "potential": "Customers Management",
     "care": "Customer care",
-    "upsells": "Tour & upsale history",
+    "upsells": "History",
     "referrals": "Referrers"
   },
   "errors": {
@@ -648,7 +648,7 @@
       "showUpSameDay": "Same-day show-up: {n}"
     },
     "rate": {
-      "bookingTotal": "Total Booking / New customers",
+      "bookingTotal": "Total Booking / (New + Re-engaged customers)",
       "bookingNew": "New Booking / New customers",
       "bookingOld": "Old booking / Returning customers",
       "showUp": "Showed up / New customers"
@@ -1066,6 +1066,7 @@
     "saved": "Saved",
     "saveError": "Could not save",
     "error": {
+      "notClaimed": "You can only upsell on a card with a tour you have claimed.",
       "card_needs_items": "A card must have at least 1 service.",
       "customer_not_found": "Customer not found.",
       "appointment_not_arrived": "Sell a card only after the customer has arrived.",
@@ -1359,7 +1360,6 @@
     "cancelled": "Card cancelled",
     "empty": "No tours or upsales this month",
     "kind": "Type",
-    "allKinds": "All types",
     "kindTour": "Tour",
     "kindUpsale": "Upsale",
     "tourCount": "Tours done",

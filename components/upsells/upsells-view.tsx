@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { TableProps } from "antd";
+import { Empty, type TableProps } from "antd";
 import { ClipboardList, HandCoins, ReceiptText, TrendingUp, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
@@ -10,14 +10,16 @@ import { DASH, StatusTag } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { DateRangePicker } from "@/components/common/date-picker";
 import { DataTable } from "@/components/common/data-table";
+import { FormDrawer } from "@/components/common/form-drawer";
 import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
 import { NameButton, NamePhone } from "@/components/common/name-phone";
 import { StatCard } from "@/components/common/stat-card";
 import { staffLabel, staffName, type StaffRef } from "@/components/common/user-avatar";
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
-import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
+import { Page, PageToolbar } from "@/components/layout/page";
 import { kindText, TourStatusTag } from "@/components/tour/tour-drawer";
-import { formatRupiah } from "@/lib/currency";
+import { formatIdr, formatRupiah } from "@/lib/currency";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { DateRange } from "@/lib/date-presets";
 import { matchesNameOrPhone } from "@/lib/customers";
 import { tourCommission } from "@/lib/tours";
@@ -41,7 +43,6 @@ export type HistoryTour = Pick<Tour, "id" | "tour_date" | "service_detail" | "se
     item: { price: number; card: { code: string } | null } | null };
 
 type UpsellCustomer = { id: string; full_name: string; phone: string };
-type Kind = "tour" | "upsale";
 /** Dòng bảng gộp: `at` = khoá sắp xếp (tour theo ngày làm, upsale theo giờ bán). */
 type Row = { key: string; at: string } & ({ kind: "tour"; tour: HistoryTour } | { kind: "upsale"; upsale: UpsellRow });
 
@@ -67,7 +68,8 @@ export function UpsellsView({ me, range, rows, tours, staff }: {
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [person, setPerson] = useState("");
-  const [kind, setKind] = useState("");
+  const [detail, setDetail] = useState<Row | null>(null);
+  const mobile = useIsMobile();
   // Sales không làm tour → không có tour nào: ẩn cột / lọc / thẻ số của tour.
   const hasTours = tours.length > 0;
 
@@ -75,7 +77,7 @@ export function UpsellsView({ me, range, rows, tours, staff }: {
     ...tours.map((x): Row => ({ key: `t:${x.id}`, at: x.tour_date, kind: "tour", tour: x })),
     ...rows.map((x): Row => ({ key: `u:${x.id}`, at: dayjs(x.created_at).format("YYYY-MM-DD HH:mm"), kind: "upsale", upsale: x })),
   ].sort((a, b) => b.at.localeCompare(a.at));
-  const shown = all.filter((r) => (!kind || r.kind === kind) && (!person || peopleOf(r).includes(person))
+  const shown = all.filter((r) => (!person || peopleOf(r).includes(person))
     && matchesNameOrPhone(customerOf(r)?.full_name ?? "", customerOf(r)?.phone ?? "", search));
   const shownTours = shown.flatMap((r) => (r.kind === "tour" ? [r.tour] : []));
   const valid = shown.flatMap((r) => (r.kind === "upsale" && !voided(r.upsale) ? [r.upsale] : []));
@@ -123,7 +125,6 @@ export function UpsellsView({ me, range, rows, tours, staff }: {
   ];
 
   return <Page>
-    <PageHeader title={t("title")} />
     <div className={`grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 ${hasTours ? "lg:grid-cols-5" : ""}`}>
       {hasTours ? <>
         <StatCard label={t("tourCount")} value={shownTours.length} icon={ClipboardList} />
@@ -139,15 +140,62 @@ export function UpsellsView({ me, range, rows, tours, staff }: {
       <DateRangePicker from={range.from} to={range.to} allowClear={false}
         onChange={(r) => r.from && router.push(`/upsells?from=${r.from}&to=${r.to || r.from}`)} />
       <SearchInput value={search} placeholder={t("search")} onChange={setSearch} />
-      {hasTours ? <ClearableSelect className="min-w-36" value={kind} ariaLabel={t("kind")} placeholder={t("allKinds")}
-        onChange={setKind} options={(["tour", "upsale"] as const satisfies readonly Kind[]).map((k) => ({
-          value: k, label: t(k === "tour" ? "kindTour" : "kindUpsale"),
-        }))} /> : null}
       {me.isAdmin ? <ClearableSelect className="min-w-48" value={person} ariaLabel={t("staff")} placeholder={t("allStaff")}
         onChange={setPerson} options={people} /> : null}
-      <ClearFilters show={!!(search || person || kind)} onClick={() => { setSearch(""); setPerson(""); setKind(""); }} />
+      <ClearFilters show={!!(search || person)} onClick={() => { setSearch(""); setPerson(""); }} />
     </PageToolbar>
-    <DataTable<Row> rowKey="key" columns={columns} dataSource={shown} empty={t("empty")} />
+    {/* Điện thoại: bảng gọn 1 dòng / mục để lướt nhanh, bấm dòng mới xem đủ cột. PC: bảng đầy đủ. */}
+    {mobile ? <CompactTable rows={shown} hasTours={hasTours} onOpen={setDetail} />
+      : <DataTable<Row> rowKey="key" columns={columns} dataSource={shown} empty={t("empty")} />}
+    {detail ? <FormDrawer open onClose={() => setDetail(null)}
+      title={detail.kind === "tour" ? t("kindTour") : t("kindUpsale")}>
+      <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-sm">
+        {columns.filter((c) => !c.hidden && c !== columns[0]).map((c, i) => <Fragment key={i}>
+          <dt className="text-muted-foreground">{c.title as React.ReactNode}</dt>
+          <dd className="min-w-0">{c.render?.(null, detail, 0) as React.ReactNode}</dd>
+        </Fragment>)}
+      </dl>
+    </FormDrawer> : null}
     {c360.modal}
   </Page>;
+}
+
+/** Bảng gọn điện thoại: Ngày · Loại · Khách · Giá · Công (Rp, không ký hiệu). Sales không có tour → ẩn Loại + Công. */
+function CompactTable({ rows, hasTours, onOpen }: { rows: Row[]; hasTours: boolean; onOpen: (row: Row) => void }) {
+  const t = useTranslations("upsells");
+  if (!rows.length) return <div className="surface py-10"><Empty description={t("empty")} /></div>;
+  const th = "px-2 py-2 font-medium";
+  return <div className="surface overflow-hidden">
+    <table className="w-full text-xs">
+      <thead className="sticky top-0 bg-card text-muted-foreground">
+        <tr className="border-b border-border text-left">
+          <th className={th}>{t("date")}</th>
+          {hasTours ? <th className={th}>{t("kind")}</th> : null}
+          <th className={th}>{t("customer")}</th>
+          <th className={`${th} text-right`}>{t("price")}</th>
+          {hasTours ? <th className={`${th} text-right`}>{t("commission")}</th> : null}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => {
+          const tour = r.kind === "tour" ? r.tour : null;
+          const price = tour ? tour.item?.price : r.kind === "upsale" ? r.upsale.price : null;
+          const off = r.kind === "upsale" && voided(r.upsale);
+          return <tr key={r.key} tabIndex={0} role="button" onClick={() => onOpen(r)}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(r); } }}
+            className="cursor-pointer border-b border-border last:border-0 active:bg-muted/60">
+            <td className="px-2 py-2.5 whitespace-nowrap tabular-nums text-muted-foreground">{dayjs(r.at).format("DD/MM")}</td>
+            {hasTours ? <td className={`px-2 py-2.5 font-medium whitespace-nowrap ${tour ? "text-info" : "text-primary"}`}>
+              {tour ? t("kindTour") : t("kindUpsale")}</td> : null}
+            {/* max-w-0 + w-full: cột Khách chiếm phần còn lại, tên dài thì cắt "…". */}
+            <td className="w-full max-w-0 truncate px-2 py-2.5 text-sm">{customerOf(r)?.full_name ?? "—"}</td>
+            <td className={`px-2 py-2.5 text-right whitespace-nowrap tabular-nums ${off ? "line-through opacity-60" : ""}`}>
+              {price == null ? DASH : formatIdr(price)}</td>
+            {hasTours ? <td className="px-2 py-2.5 text-right font-medium whitespace-nowrap tabular-nums">
+              {tour ? formatIdr(commission(tour)) : DASH}</td> : null}
+          </tr>;
+        })}
+      </tbody>
+    </table>
+  </div>;
 }

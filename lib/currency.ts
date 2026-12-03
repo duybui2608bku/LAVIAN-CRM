@@ -19,3 +19,13 @@ export function formatIdr(value: number | null | undefined) {
   if (value == null || !Number.isFinite(value)) return "";
   return new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(value);
 }
+
+/** Tỷ giá quy đổi tham khảo: 1 IDR ≈ 1,6 VND (12/2026). Đổi số này khi tỷ giá lệch nhiều. */
+export const IDR_TO_VND = 1.6;
+export const idrToVnd = (idr: number) => Math.round((idr * IDR_TO_VND) / 1000) * 1000;
+
+/** Tiền Việt: 1008000 → "1.008.000 ₫". */
+export function formatVnd(value: number | null | undefined) {
+  if (value == null || !Number.isFinite(value)) return "";
+  return new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 }).format(value);
+}

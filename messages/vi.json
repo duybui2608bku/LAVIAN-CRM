@@ -142,6 +142,7 @@
   },
   "tour": {
     "openCard": "Mở thẻ liệu trình {code}",
+    "prevMaster": "Master lần trước",
     "tourDetail": "Chi tiết tour",
     "cardUpsell": "Thẻ · Bán thêm",
     "cardView": "Xem thẻ",
@@ -190,7 +191,6 @@
     "tabPending": "Chờ nhận",
     "tabMine": "Tour của tôi",
     "noPending": "Không có tour chờ nhận",
-    "needDetail": "Chưa chọn loại",
     "claim": "Nhận tour",
     "claimed": "Đã nhận tour",
     "release": "Trả tour",
@@ -227,7 +227,7 @@
     "forbidden": "Bạn không có quyền với tour này (hoặc tour đã thay đổi)",
     "alreadyClaimed": "Tour đã có người nhận",
     "onlyTechnician": "Chỉ Master được nhận tour",
-    "confirmMissing": "Cần có Master và lần trước khi xác nhận",
+    "confirmMissing": "Cần có Master trước khi xác nhận",
     "kind": "Loại",
     "commission": "Công",
     "card": "Thẻ",
@@ -255,7 +255,7 @@
     "reminders": "Lịch nhắc hẹn",
     "potential": "Quản lý khách hàng",
     "care": "Chăm sóc khách hàng",
-    "upsells": "Lịch sử tour & upsale",
+    "upsells": "Lịch sử",
     "referrals": "Người giới thiệu"
   },
   "errors": {
@@ -648,7 +648,7 @@
       "showUpSameDay": "Đến cơ sở trong ngày: {n}"
     },
     "rate": {
-      "bookingTotal": "Tổng lượt đặt lịch / Khách mới",
+      "bookingTotal": "Tổng lượt đặt lịch / (Khách mới + Khách cũ quay lại)",
       "bookingNew": "Lượt đặt lịch mới / Khách mới",
       "bookingOld": "Lượt đặt lịch cũ / Khách cũ quay lại",
       "showUp": "Khách đến / Khách mới"
@@ -1066,6 +1066,7 @@
     "saved": "Đã lưu",
     "saveError": "Lưu không thành công",
     "error": {
+      "notClaimed": "Chỉ bán thêm được ở thẻ có tour bạn đã nhận.",
       "card_needs_items": "Thẻ phải có ít nhất 1 dịch vụ.",
       "customer_not_found": "Không tìm thấy khách hàng.",
       "appointment_not_arrived": "Chỉ bán thẻ khi khách đã đến (Đã đến / Đang thực hiện / Đã thực hiện).",
@@ -1359,7 +1360,6 @@
     "cancelled": "Thẻ huỷ",
     "empty": "Chưa có tour hay upsale nào trong tháng",
     "kind": "Loại",
-    "allKinds": "Tất cả loại",
     "kindTour": "Tour",
     "kindUpsale": "Upsale",
     "tourCount": "Tour đã làm",
