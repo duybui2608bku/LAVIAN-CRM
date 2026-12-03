@@ -188,7 +188,7 @@ export function AppShell({
     label: <Link href={href} prefetch={false}>{t(`nav.${key}`)}</Link>,
   });
   // Mở rộng: cha rồi các con thụt lề (`.nav-child` ở globals.css).
-  // Thu gọn: icon phẳng (không đọc được cây).
+  // Thu gọn: chỉ icon cha; cha có con → submenu, rê chuột hiện popup gồm trang cha + các con.
   const toMenu = (items: readonly NavItem[], tree: boolean): NonNullable<MenuProps["items"]> =>
     tree
       ? items.flatMap((i) => [
@@ -196,7 +196,16 @@ export function AppShell({
           { ...link(i), key: i.group ? `group:${i.key}` : i.href },
           ...(i.children ?? []).map((c) => ({ ...link(c), className: "nav-child" })),
         ])
-      : flatten(items).map((i) => link(i));
+      : items.map((i) => {
+          if (!i.children?.length) return link(i);
+          const Icon = i.icon;
+          return {
+            key: `sub:${i.key}`,
+            icon: <Icon className="size-4" />,
+            label: t(`nav.${i.key}`),
+            children: [...(i.group ? [] : [link(i)]), ...i.children.map((c) => link(c))],
+          };
+        });
 
   const menuItems = (compact: boolean): MenuProps["items"] => {
     if (!main.length || !admin.length) return toMenu(all, !compact);

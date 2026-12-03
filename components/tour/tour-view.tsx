@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button, DatePicker, Empty, Segmented, Select, type TableProps } from "antd";
+import { Button, Empty, Segmented, Select, type TableProps } from "antd";
 import {
   CalendarClock, CheckCircle2, CircleDashed, ClipboardList, CreditCard, FileSpreadsheet, HandCoins, Hourglass, PencilLine, Printer, ReceiptText, Trash2,
 } from "lucide-react";
@@ -12,6 +12,7 @@ import { claimTour, confirmTour, deleteTour } from "@/app/(app)/tour/actions";
 import { CardDrawer, CardPanel, toursOfCard, type CardMe } from "@/components/cards/card-drawer";
 import { DASH, OpenIcon } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
+import { DateRangePicker } from "@/components/common/date-picker";
 import { useConfirm } from "@/components/common/confirm-action";
 import { DataTable } from "@/components/common/data-table";
 import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
@@ -26,6 +27,7 @@ import { groupByTechnician } from "@/components/tour/tour-data";
 import { PhotoCountButton, TourPhotosModal } from "@/components/tour/tour-photos";
 import { TourSlips } from "@/components/tour/tour-slips";
 import { formatRupiah } from "@/lib/currency";
+import type { DateRange } from "@/lib/date-presets";
 import { matchesNameOrPhone } from "@/lib/customers";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { toast } from "@/lib/toast";
@@ -37,7 +39,7 @@ import type { Tour } from "@/types/tour";
 
 type Props = {
   me: TourMe;
-  month: string;
+  range: DateRange;
   tours: Tour[];
   pending: Tour[];
   services: Service[];
@@ -59,10 +61,10 @@ export function TourView(props: Props) {
   const openTourCard = open ? props.cards.find((c) => c.items.some((i) => i.id === open.card_item_id)) : undefined;
   const openCard = props.cards.find((c) => c.id === cardId);
   const cardOf = (tour: Tour) => props.cards.find((c) => c.items.some((i) => i.id === tour.card_item_id));
-  const goMonth = (month: string) => router.push(`/tour?month=${month}`);
+  const goRange = ({ from, to }: DateRange) => router.push(`/tour?from=${from}&to=${to}`);
   // Tên khách → hồ sơ 360° (Master xem bản rút gọn theo ma trận quyền 360°).
   const c360 = useCustomer360({ ids: [...props.pending, ...props.tours].map((t) => t.customer_id), staff: props.staff });
-  const shared = { ...props, onOpen: setOpenId, onPhotos: setPhotosId, goMonth, cardOf, onOpenCard: setCardId, onProfile: c360.open };
+  const shared = { ...props, onOpen: setOpenId, onPhotos: setPhotosId, goRange, cardOf, onOpenCard: setCardId, onProfile: c360.open };
 
   return <Page>
     {props.me.isTechnician ? <TechnicianTours {...shared} /> : <TourTable {...shared} />}
@@ -79,7 +81,7 @@ export function TourView(props: Props) {
 }
 
 type ViewProps = Props & {
-  onOpen: (id: string) => void; onPhotos: (id: string) => void; goMonth: (month: string) => void;
+  onOpen: (id: string) => void; onPhotos: (id: string) => void; goRange: (range: DateRange) => void;
   cardOf: (tour: Tour) => TreatmentCard | undefined; onOpenCard: (cardId: string) => void;
   onProfile: (customerId: string) => void; // mở hồ sơ 360°
 };
@@ -105,10 +107,9 @@ function CardCode({ card }: { card?: TreatmentCard }) {
   return card ? <span className="font-medium">{card.code}</span> : DASH;
 }
 
-function MonthPicker({ month, goMonth }: { month: string; goMonth: (m: string) => void }) {
-  const t = useTranslations("tour");
-  return <DatePicker picker="month" value={dayjs(`${month}-01`)} allowClear={false} format="MM/YYYY"
-    aria-label={t("month")} inputReadOnly onChange={(d) => d && goMonth(d.format("YYYY-MM"))} />;
+function RangePicker({ range, goRange }: { range: DateRange; goRange: (r: DateRange) => void }) {
+  return <DateRangePicker from={range.from} to={range.to} allowClear={false}
+    onChange={(r) => r.from && goRange({ from: r.from, to: r.to || r.from })} />;
 }
 
 function useServiceLabel(services: Service[]) {
@@ -121,7 +122,7 @@ function useServiceLabel(services: Service[]) {
 // ───────────────────────── KTV ─────────────────────────
 
 /** KTV: điện thoại → danh sách thẻ, PC (≥ sm) → bảng. Lọc khách / dịch vụ (+ trạng thái ở Tour của tôi) dùng chung 2 tab. */
-function TechnicianTours({ me, month, tours, pending, services, onOpen, onPhotos, goMonth, cardOf, onOpenCard, cardMe, onProfile }: ViewProps) {
+function TechnicianTours({ me, range, tours, pending, services, onOpen, onPhotos, goRange, cardOf, onOpenCard, cardMe, onProfile }: ViewProps) {
   const t = useTranslations("tour");
   const mobile = useIsMobile();
   const serviceLabel = useServiceLabel(services);
@@ -194,7 +195,7 @@ function TechnicianTours({ me, month, tours, pending, services, onOpen, onPhotos
       </div>
     </> : null}
     <PageToolbar>
-      {tab === "mine" ? <MonthPicker month={month} goMonth={goMonth} /> : null}
+      {tab === "mine" ? <RangePicker range={range} goRange={goRange} /> : null}
       <SearchInput value={search} placeholder={t("search")} onChange={setSearch} />
       <ClearableSelect className="min-w-44" value={service} ariaLabel={t("service")} placeholder={t("allServices")}
         onChange={setService} options={serviceOptions} />
@@ -274,7 +275,7 @@ function CardActionsRow({ children }: { children: React.ReactNode }) {
 
 // ───────────────────────── CSKH / admin ─────────────────────────
 
-function TourTable({ me, month, tours, services, staff, onOpen, onPhotos, goMonth, cardOf, onProfile }: ViewProps) {
+function TourTable({ me, range, tours, services, staff, onOpen, onPhotos, goRange, cardOf, onProfile }: ViewProps) {
   const t = useTranslations("tour");
   const confirm = useConfirm();
   const serviceLabel = useServiceLabel(services);
@@ -300,7 +301,7 @@ function TourTable({ me, month, tours, services, staff, onOpen, onPhotos, goMont
     setExporting(true);
     try {
       const { downloadTourExcel } = await import("@/components/tour/tour-export");
-      await downloadTourExcel(groups, month, {
+      await downloadTourExcel(groups, range, {
         technician: t("technician"), date: t("date"), customer: t("customer"), service: t("kind"),
         bill: t("bill"), commission: t("commission"), subtotal: t("subtotal"), total: t("grandTotal"),
         detail: (row) => kindText(t, row),
@@ -361,7 +362,7 @@ function TourTable({ me, month, tours, services, staff, onOpen, onPhotos, goMont
       <StatCard label={t("commission")} value={formatRupiah(commission)} icon={HandCoins} iconTone="success" />
     </div>
     <PageToolbar>
-      <MonthPicker month={month} goMonth={goMonth} />
+      <RangePicker range={range} goRange={goRange} />
       <SearchInput value={search} placeholder={t("search")} onChange={setSearch} />
       <ClearableSelect className="min-w-40" value={status} ariaLabel={t("status")} placeholder={t("allStatuses")} onChange={setStatus}
         options={(["planned", "pending", "claimed", "confirmed"] as const).map((s) => ({ value: s, label: t(`status_${s}`) }))} />
@@ -372,6 +373,6 @@ function TourTable({ me, month, tours, services, staff, onOpen, onPhotos, goMont
       <ClearFilters show={!!(search || status || technician)} onClick={() => { setSearch(""); setStatus(""); setTechnician(""); }} />
     </PageToolbar>
     <DataTable<Tour> columns={columns} dataSource={items} pageSize={50} empty={t("empty")} rowClassName="group" />
-    {me.isAdmin ? <TourSlips groups={groups} month={month} /> : null}
+    {me.isAdmin ? <TourSlips groups={groups} range={range} /> : null}
   </>;
 }

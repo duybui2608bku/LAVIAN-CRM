@@ -5,6 +5,7 @@ import dayjs from "dayjs";
 import { useMounted } from "@/hooks/use-mounted";
 import { detailLabelEn, type TourGroup } from "@/components/tour/tour-data";
 import { formatRupiah } from "@/lib/currency";
+import type { DateRange } from "@/lib/date-presets";
 import { tourBill, tourCommission } from "@/lib/tours";
 
 
@@ -12,10 +13,13 @@ import { tourBill, tourCommission } from "@/lib/tours";
  * Phiếu tour tiếng Anh — mỗi KTV một trang. Ẩn trên màn hình, chỉ hiện khi in
  * (CSS `.tour-print` trong globals.css). Nút "Phiếu tour (PDF)" gọi window.print().
  */
-export function TourSlips({ groups, month }: { groups: TourGroup[]; month: string }) {
+export function TourSlips({ groups, range }: { groups: TourGroup[]; range: DateRange }) {
   const mounted = useMounted();
   if (!mounted) return null;
-  const period = dayjs(`${month}-01`).locale("en").format("MMMM YYYY");
+  // Trọn 1 tháng → "December 2026", còn lại → "01/12/2026 – 15/12/2026".
+  const from = dayjs(range.from), to = dayjs(range.to);
+  const period = from.date() === 1 && to.isSame(from.endOf("month"), "day") ? from.locale("en").format("MMMM YYYY")
+    : from.isSame(to, "day") ? from.format("DD/MM/YYYY") : `${from.format("DD/MM/YYYY")} – ${to.format("DD/MM/YYYY")}`;
   const printed = dayjs().format("DD/MM/YYYY HH:mm");
 
   return createPortal(

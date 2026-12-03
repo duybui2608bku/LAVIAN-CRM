@@ -146,7 +146,6 @@
     "cardUpsell": "Card · Add service",
     "cardView": "View card",
     "title": "Tours",
-    "month": "Month",
     "technician": "Technician",
     "date": "Date",
     "time": "Time",
@@ -1340,7 +1339,6 @@
   },
   "upsells": {
     "title": "Tour & upsale history",
-    "month": "Month",
     "search": "Search customer name, phone",
     "staff": "Staff",
     "allStaff": "All staff",
