@@ -77,11 +77,16 @@ const ITEMS = [
     icon: CalendarDays,
     children: [
       { key: "cards", href: "/cards", icon: CreditCard },
-      { key: "tour", href: "/tour", icon: Wallet },
-      // Lịch sử upsale: ai bán thêm được (Sales cards.edit / Master tour.upsell) — không thuộc module nào (proxy không chặn).
-      { key: "upsells", href: "/upsells", icon: TrendingUp },
       { key: "referrals", href: "/referrals", icon: Handshake },
     ],
+  },
+  {
+    key: "tour",
+    href: "/tour",
+    icon: Wallet,
+    // Lịch sử tour & upsale: ai bán thêm được (Sales cards.edit / Master tour.upsell) — không thuộc module nào (proxy không chặn).
+    // Không có tour.view → "Tour" thành nhãn nhóm, bấm mở /upsells.
+    children: [{ key: "upsells", href: "/upsells", icon: TrendingUp }],
   },
   { key: "documents", href: "/documents", icon: BookOpen },
 ] as const;

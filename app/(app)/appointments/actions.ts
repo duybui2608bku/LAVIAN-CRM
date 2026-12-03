@@ -108,15 +108,16 @@ async function validateReferences(db: Awaited<ReturnType<typeof client>>, patch:
   await Promise.all(checks);
 }
 
-/** Khách tạo nhanh từ drawer Thêm lịch hẹn — chỉ tên + SĐT, stage mặc định Booking. */
+/** Khách tạo nhanh từ drawer Thêm lịch hẹn — tên + SĐT (+ người giới thiệu), stage mặc định Booking. */
 const newCustomerSchema = z.object({
   full_name: z.string().trim().min(1).max(200),
   phone: z.string().refine(isValidPhone).transform(formatPhone),
+  referrer_id: z.uuid().nullish(),
 }).strict();
 
 export async function createAppointment(
-  customerRef: string | { full_name: string; phone: string },
-  { note, ...input }: AppointmentPatch & { scheduled_at: string; note?: string },
+  customerRef: string | { full_name: string; phone: string; referrer_id?: string | null },
+  { note, note_title, ...input }: AppointmentPatch & { scheduled_at: string; note?: string; note_title?: string },
 ): Promise<{ error?: string }> {
   try {
     const profile = await requirePermission("appointments.edit");
@@ -159,7 +160,7 @@ export async function createAppointment(
       customer_id: customerId, ...patch, service_ids: patch.service_ids ?? [],
       staff_id: patch.staff_id || customerStaff || null,
       created_by: profile.id,
-      notes: initialNotes(note, profile), // ô Ghi chú ở form tạo → ghi chú đầu tiên của timeline
+      notes: initialNotes(note, profile, note_title), // ô Ghi chú ở form tạo → ghi chú đầu tiên của timeline
     }).select("id").single();
     if (error) {
       // Không để khách Booking mồ côi (không lịch) — gỡ khách vừa tạo nhanh.

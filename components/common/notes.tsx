@@ -77,6 +77,20 @@ export function NoteTimeline({ notes, staff, canDelete, onDelete }: {
   }))} />;
 }
 
+/** Hàng chip chọn nhanh 1 nhãn ghi chú (bấm lại để bỏ). value/onChange chuẩn antd → dùng được trong Form.Item. */
+export function NoteTitleChips({ value = "", onChange, suggestions }: {
+  value?: string;
+  onChange?: (v: string) => void;
+  /** Tiêu đề gợi ý, ngăn cách "|" — mặc định `notes.suggestions`. */
+  suggestions?: string;
+}) {
+  const t = useTranslations("notes");
+  return <div role="group" aria-label={t("titleLabel")} className="flex flex-wrap gap-1.5">
+    {(suggestions ?? t("suggestions")).split("|").map((s) => <Tag.CheckableTag key={s} checked={value === s}
+      className="me-0 border border-border" onChange={(on) => onChange?.(on ? s : "")}>{s}</Tag.CheckableTag>)}
+  </div>;
+}
+
 /** Ô soạn ghi chú gọn: chọn nhanh 1 nhãn (không bắt buộc, bấm lại để bỏ) → nội dung → Lưu; Ctrl/⌘ + Enter lưu. */
 export function NoteComposer({ onAdd, suggestions, autoFocus = true }: {
   onAdd: (input: { title: string; text: string }) => Promise<{ error?: string }>;
@@ -101,10 +115,7 @@ export function NoteComposer({ onAdd, suggestions, autoFocus = true }: {
 
   // Không nhãn field: hàng chip nhãn → ô nội dung → hàng nút. Nhãn lưu vào `title` (note cũ có tiêu đề tự gõ vẫn hiện).
   return <div className="flex flex-col gap-2">
-    <div role="group" aria-label={t("titleLabel")} className="flex flex-wrap gap-1.5">
-      {(suggestions ?? t("suggestions")).split("|").map((s) => <Tag.CheckableTag key={s} checked={title === s}
-        className="me-0 border border-border" onChange={(on) => setTitle(on ? s : "")}>{s}</Tag.CheckableTag>)}
-    </div>
+    <NoteTitleChips value={title} onChange={setTitle} suggestions={suggestions} />
     <Input.TextArea value={text} autoFocus={autoFocus} maxLength={10000} autoSize={{ minRows: 3, maxRows: 10 }}
       placeholder={t("textPlaceholder")} aria-label={t("textLabel")} aria-required onChange={(e) => setText(e.target.value)}
       onPressEnter={(e) => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); save(); } }} />

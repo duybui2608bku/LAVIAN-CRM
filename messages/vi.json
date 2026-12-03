@@ -1189,8 +1189,8 @@
     "type": "Loại việc",
     "types": {
       "all": "Tất cả việc",
-      "aftercare": "Hỏi thăm sau tour",
-      "reminder": "Nhắc trước tour",
+      "aftercare": "Hỏi thăm sau bán hàng",
+      "reminder": "Nhắc lịch liệu trình",
       "journey": "Đến hạn liệu trình"
     },
     "range": "Thời hạn",
@@ -1212,8 +1212,8 @@
     "overdueDays": "Quá hạn {n} ngày",
     "customer": "Khách hàng",
     "task": "Việc",
-    "taskAftercare": "Hỏi thăm sau tour",
-    "taskReminder": "Nhắc trước tour",
+    "taskAftercare": "Hỏi thăm sau bán hàng",
+    "taskReminder": "Nhắc lịch liệu trình",
     "taskCheck": "Kiểm tra {kind}",
     "lastTour": "tour gần nhất {tour}",
     "moreTours": "+{n} tour trước chưa hỏi thăm",
@@ -1299,7 +1299,6 @@
       "day": "{n} ngày trước"
     },
     "detail": "Chi tiết",
-    "deadline": "Hạn",
     "action": "Thao tác",
     "when": "Thời gian",
     "whenLabel": {

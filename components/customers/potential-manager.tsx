@@ -17,7 +17,8 @@ import { useCan } from "@/components/common/permissions";
 import { NamePhone } from "@/components/common/name-phone";
 import { StatCard } from "@/components/common/stat-card";
 import { staffName, staffOptions } from "@/components/common/user-avatar";
-import { CustomerDialog, SourceCell } from "@/components/customers/customers-manager";
+import { NoteCell } from "@/components/common/notes";
+import { CustomerDialog, CustomerNotesDrawer, SourceCell } from "@/components/customers/customers-manager";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { CONVERTED_STATUS } from "@/lib/customer-options";
 import { matchesNameOrPhone, optionLabel } from "@/lib/customers";
@@ -67,6 +68,7 @@ export function PotentialManager({
   const [editFor, setEditFor] = useState<string | null>(null); // drawer sửa khách
   const [chatFor, setChatFor] = useState<MessagesCustomer | null>(null); // modal tin SMAX
   const [convertFor, setConvertFor] = useState<string | null>(null);
+  const [notesFor, setNotesFor] = useState<string | null>(null); // drawer ghi chú (id → nhận note mới sau revalidate)
   const [now] = useState(() => Date.now());
 
   const rows = customers;
@@ -218,7 +220,17 @@ export function PotentialManager({
       width: 120,
       render: (v: string) => <DateTimeCell value={v} />,
     },
-    // Ghi chú: không còn cột riêng — xem/thêm trong drawer sửa khách (`withNotes`).
+    // Ghi chú: ô chung với Khách hàng / Booking (ghi chú cuối · người ghi · ngày giờ · +N) — bấm mở drawer ghi chú.
+    // Drawer sửa khách vẫn có khối ghi chú (`withNotes`).
+    {
+      title: tc("colNotes"),
+      key: "notes",
+      width: 280,
+      render: (_, c) => (
+        <NoteCell notes={c.notes ?? []} staff={staff} label={tc("colNotes")}
+          emptyText={canEdit ? `+ ${tc("addNote")}` : "—"} onOpen={() => setNotesFor(c.id)} />
+      ),
+    },
   ];
 
   const activeFilters = [search, staffId, status].filter(Boolean).length;
@@ -278,6 +290,11 @@ export function PotentialManager({
         rowClassName="group" onChange={c360.onTableChange} />
       {c360.modal}
       <MessagesModal customer={chatFor} onClose={() => setChatFor(null)} />
+      <CustomerNotesDrawer
+        customer={rows.find((c) => c.id === notesFor) ?? null}
+        staff={staff}
+        onClose={() => setNotesFor(null)}
+      />
 
       {/* Sửa khách (Trạng thái, Telesales, Liên hệ lại lúc…): trang lọc theo stage → khoá stage như Booking Management. */}
       <CustomerDialog

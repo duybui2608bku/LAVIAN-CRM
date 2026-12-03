@@ -11,6 +11,7 @@ import { addAppointmentNote, deleteAppointmentNote, getAppointmentLogs, patchApp
 import { AppointmentLogTimeline } from "@/components/customers/appointment-history-drawer";
 import { AppointmentDate } from "@/components/appointments/appointment-date";
 import {
+  AppointmentNotesDrawer,
   BookingStatusTag,
   CreateAppointmentDrawer,
   type AppointmentStaff,
@@ -23,7 +24,7 @@ import { useCustomer360 } from "@/components/customers/customer-360/customer-360
 import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
 import { FormDrawer } from "@/components/common/form-drawer";
 import { NamePhone } from "@/components/common/name-phone";
-import { NotesPanel } from "@/components/common/notes";
+import { NoteCell, NotesPanel } from "@/components/common/notes";
 import { useCan, useCurrentUserId } from "@/components/common/permissions";
 import { Section } from "@/components/common/section";
 import { SourceIcon } from "@/components/common/source-icon";
@@ -89,6 +90,7 @@ export function BookingsManager({
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
   const [editId, setEditId] = useState<string | null>(null); // drawer sửa lịch
+  const [notesId, setNotesId] = useState<string | null>(null); // drawer ghi chú (id → nhận note mới sau revalidate)
   const [today] = useState(() => dayjs().format("YYYY-MM-DD"));
   const tomorrow = dayjs(today).add(1, "day").format("YYYY-MM-DD");
 
@@ -283,7 +285,16 @@ export function BookingsManager({
       // Chỉ xem — đổi trong drawer; Đã đến do Sales xác nhận ở trang Lịch hẹn.
       render: (_, a) => statusTag(statusOf(a)),
     },
-    // Ghi chú: không còn cột riêng — xem/thêm trong drawer sửa lịch.
+    // Ghi chú lịch hẹn: ô chung (ghi chú cuối · người ghi · ngày giờ · +N), bấm mở drawer ghi chú. Drawer sửa lịch vẫn có khối ghi chú.
+    {
+      title: t("colNote"),
+      key: "notes",
+      width: 280,
+      render: (_, a) => (
+        <NoteCell notes={a.notes} staff={staff} label={t("colNote")}
+          emptyText={canEdit ? `+ ${ta("addNote")}` : "—"} onOpen={() => setNotesId(a.id)} />
+      ),
+    },
     {
       title: tc("colCreated"),
       key: "customerCreated",
@@ -355,7 +366,7 @@ export function BookingsManager({
         columns={columns}
         dataSource={filtered}
         onChange={c360.onTableChange}
-        scroll={{ x: 1300 }}
+        scroll={{ x: 1580 }}
         page={page}
         onPageChange={setPage}
         pageSize={30}
@@ -387,6 +398,8 @@ export function BookingsManager({
       />
       {c360.modal}
       <MessagesModal customer={chatFor} onClose={() => setChatFor(null)} />
+      <AppointmentNotesDrawer appointment={rows.find((a) => a.id === notesId) ?? null} field="notes" staff={staff}
+        canEdit={canEdit} onClose={() => setNotesId(null)} />
     </Page>
   );
 }

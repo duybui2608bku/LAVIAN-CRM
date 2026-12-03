@@ -1189,8 +1189,8 @@
     "type": "Task type",
     "types": {
       "all": "All tasks",
-      "aftercare": "Post-tour follow-up",
-      "reminder": "Pre-tour reminder",
+      "aftercare": "Post-sale follow-up",
+      "reminder": "Treatment schedule reminder",
       "journey": "Treatment due"
     },
     "range": "Timing",
@@ -1212,8 +1212,8 @@
     "overdueDays": "{n} days overdue",
     "customer": "Customer",
     "task": "Task",
-    "taskAftercare": "Post-tour follow-up",
-    "taskReminder": "Pre-tour reminder",
+    "taskAftercare": "Post-sale follow-up",
+    "taskReminder": "Treatment schedule reminder",
     "taskCheck": "{kind} check",
     "lastTour": "last tour {tour}",
     "moreTours": "+{n} earlier tours not followed up",
@@ -1299,7 +1299,6 @@
       "day": "{n}d ago"
     },
     "detail": "Details",
-    "deadline": "Deadline",
     "action": "Action",
     "when": "Date",
     "whenLabel": {

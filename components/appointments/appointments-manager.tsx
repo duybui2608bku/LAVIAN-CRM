@@ -19,7 +19,8 @@ import { DataTable } from "@/components/common/data-table";
 import { NamePhone } from "@/components/common/name-phone";
 import { DateRangePicker } from "@/components/common/date-picker";
 import { FormDrawer } from "@/components/common/form-drawer";
-import { NoteCell, NotesDrawer } from "@/components/common/notes";
+import { NoteCell, NoteTitleChips, NotesDrawer } from "@/components/common/notes";
+import { ReferrerSelect } from "@/components/referrals/referrer-select";
 import { useCan, useCurrentUserId } from "@/components/common/permissions";
 import { CustomerNotesDrawer, SourceCell } from "@/components/customers/customers-manager";
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
@@ -337,7 +338,10 @@ type CreateValues = Required<Pick<AppointmentPatch, "scheduled_at">> & Omit<Appo
   /** Tạo nhanh khách mới (stage Booking) — thay cho customer_id. */
   new_name?: string;
   new_phone?: string;
-  /** Ghi chú lúc tạo → ghi chú đầu tiên trên timeline của lịch. */
+  /** Người giới thiệu của khách tạo nhanh (chọn có sẵn hoặc "+ Thêm" ngay trong ô). */
+  new_referrer?: string | null;
+  /** Ghi chú lúc tạo (nhãn chọn nhanh + nội dung) → ghi chú đầu tiên trên timeline của lịch. */
+  note_title?: string;
   note?: string;
 };
 
@@ -351,6 +355,8 @@ export function CreateAppointmentDrawer({ open, onClose, onCreated, initialCusto
   staff: AppointmentStaff[];
 }) {
   const t = useTranslations("appointments");
+  const tr = useTranslations("referrals");
+  const tn = useTranslations("notes");
   const groups = useServiceGroups();
   const [form] = Form.useForm<CreateValues>();
   const [pending, start] = useTransition();
@@ -367,10 +373,12 @@ export function CreateAppointmentDrawer({ open, onClose, onCreated, initialCusto
   };
   const close = () => { setQuick(false); onClose(); };
 
-  const onFinish = ({ customer_id, new_name, new_phone, ...values }: CreateValues) => start(async () => {
+  const onFinish = ({ customer_id, new_name, new_phone, new_referrer, ...values }: CreateValues) => start(async () => {
     try {
-      const customer = quick ? { full_name: new_name ?? "", phone: new_phone ?? "" } : customer_id ?? "";
-      const result = await createAppointment(customer, { ...values, note: values.note ?? "" });
+      const customer = quick
+        ? { full_name: new_name ?? "", phone: new_phone ?? "", referrer_id: new_referrer || null }
+        : customer_id ?? "";
+      const result = await createAppointment(customer, { ...values, note: values.note ?? "", note_title: values.note_title ?? "" });
       if (result.error) toast.error(result.error);
       else { toast.success(t("saved")); setQuick(false); onCreated(); }
     } catch { toast.error(t("saveError")); }
@@ -401,6 +409,10 @@ export function CreateAppointmentDrawer({ open, onClose, onCreated, initialCusto
           </Form.Item>
         </div>
         <div className="-mt-3 mb-4">{toggle(t("pickExisting"), () => setQuick(false))}</div>
+        {/* Người giới thiệu (1 hàng): chọn có sẵn hoặc "+ Thêm người giới thiệu" ngay trong ô. */}
+        <Form.Item name="new_referrer" label={tr("referrer")}>
+          <ReferrerSelect />
+        </Form.Item>
       </> : <Form.Item name="customer_id" label={t("name")} rules={[{ required: true, message: t("chooseCustomer") }]}
         extra={toggle(t("quickCustomer"), startQuick)}>
         <Select showSearch={{ optionFilterProp: "label", onSearch: setSearch }} placeholder={t("chooseCustomer")}
@@ -421,8 +433,15 @@ export function CreateAppointmentDrawer({ open, onClose, onCreated, initialCusto
       <Form.Item name="service_categories" label={t("serviceCategories")}>
         <Select mode="multiple" allowClear placeholder={t("choose")} options={groups.options} />
       </Form.Item>
-      <Form.Item name="note" label={t("note")} className="mb-0">
-        <Input.TextArea autoSize={{ minRows: 3, maxRows: 8 }} maxLength={10000} />
+      {/* Ghi chú: cùng kiểu ô soạn ghi chú ở drawer lịch (chip nhãn → nội dung). */}
+      <Form.Item label={t("note")} className="mb-0">
+        <div className="flex flex-col gap-2">
+          <Form.Item name="note_title" noStyle><NoteTitleChips /></Form.Item>
+          <Form.Item name="note" noStyle>
+            <Input.TextArea autoSize={{ minRows: 3, maxRows: 8 }} maxLength={10000} placeholder={tn("textPlaceholder")}
+              aria-label={tn("textLabel")} />
+          </Form.Item>
+        </div>
       </Form.Item>
     </Form>
   </FormDrawer>;
