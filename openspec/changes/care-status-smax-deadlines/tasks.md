@@ -1,0 +1,8 @@
+- [x] Migration `tour_time` + RPC trả `tour_time`
+- [x] Ô giờ tour (drawer tour, chốt lịch, lên tour từ thẻ) + hiển thị giờ
+- [x] `lib/care.ts`: việc Nhắc trước tour + `careStatus` (48h / T−3) + test
+- [x] Server lấy giờ tin Lavian gửi gần nhất từ SMAX
+- [x] Bảng CSKH: cột Trạng thái, nút ✓ vào Liên hệ, lọc Nhắc trước tour
+- [x] tsc + eslint + test
+- [x] Chạy migration trên Supabase
+- [ ] Xem trên trình duyệt

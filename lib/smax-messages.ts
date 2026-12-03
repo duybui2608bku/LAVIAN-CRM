@@ -79,3 +79,19 @@ export async function fetchMessagesByRef(ref: { page: string; tid: string }, lim
     throw new Error(res.status === 401 ? "SMAX_TOKEN hết hạn hoặc sai — cập nhật biến môi trường." : (json?.message ?? `SMAX API ${res.status}`));
   return toChatMessages(json.data);
 }
+
+/**
+ * Giờ tin Lavian gửi gần nhất (ms) của từng hội thoại, trong `limit` tin gần nhất; không có tin gửi → null.
+ * Lỗi đọc hội thoại → không có khoá trong Map. Tải song song tối đa 8 luồng (SMAX hay 502 khi cao hơn).
+ */
+export async function lastOutboundAt(links: string[], limit = MESSAGE_LIMIT): Promise<Map<string, number | null>> {
+  const out = new Map<string, number | null>();
+  const queue = [...new Set(links)];
+  await Promise.all(Array.from({ length: Math.min(8, queue.length) }, async () => {
+    for (let link = queue.shift(); link; link = queue.shift()) {
+      const sent = await fetchThreadMessages(link, limit).then((m) => m.filter((x) => x.out).at(-1)?.at ?? null, () => undefined);
+      if (sent !== undefined) out.set(link, sent ? Date.parse(sent) : null);
+    }
+  }));
+  return out;
+}

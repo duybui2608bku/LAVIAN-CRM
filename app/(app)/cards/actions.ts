@@ -292,7 +292,7 @@ export async function createCardTours(cardId: string, input: z.input<typeof card
     const rows = values.items.map(({ card_item_id, kind }) => {
       const item = items.find((i) => i.id === card_item_id)!;
       return {
-        tour_date: values.tour_date, customer_id: card.customer_id, service_id: item.service_id, card_item_id,
+        tour_date: values.tour_date, tour_time: values.tour_time, customer_id: card.customer_id, service_id: item.service_id, card_item_id,
         notes, created_by: profile.id,
         ...tourKindDetail(kind, values.tour_date, (existing ?? []).filter((x) => x.card_item_id === card_item_id)),
       };

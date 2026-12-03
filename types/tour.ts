@@ -6,6 +6,7 @@ import type { TimelineNote } from "./note";
 export interface Tour {
   id: string;
   tour_date: string; // YYYY-MM-DD
+  tour_time: string | null; // HH:mm[:ss] (UTC+7) — null = chưa đặt giờ
   customer_id: string;
   service_id: string;
   card_item_id: string | null; // dòng dịch vụ của thẻ liệu trình (tour cũ = null)
@@ -24,13 +25,13 @@ export interface Tour {
   customer: { full_name: string; phone: string } | null;
 }
 
-export const TOUR_FIELDS = "id,tour_date,customer_id,service_id,card_item_id,service_detail,service_session,notes,technician_id,"
+export const TOUR_FIELDS = "id,tour_date,tour_time,customer_id,service_id,card_item_id,service_detail,service_session,notes,technician_id,"
   + "before_images,after_images,extra_images,confirmed_at,planned,created_by,"
   + "...treatment_card_items(bill_amount:price),customer:customers(full_name,phone)";
 
 /** Sửa tour: Loại (`kind`) gửi lên, server tự tính service_detail + số lần. */
 export type TourPatch = Partial<Pick<Tour,
-  "tour_date" | "customer_id" | "service_id" | "technician_id" | "before_images" | "after_images" | "extra_images"
+  "tour_date" | "tour_time" | "customer_id" | "service_id" | "technician_id" | "before_images" | "after_images" | "extra_images"
 > & { kind: TourKind }>;
 
 export type TourImageField = "before_images" | "after_images" | "extra_images";
