@@ -62,6 +62,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-03 — Master: tiền chỉ VND + nhãn "Ảnh thêm"
+- **Thay đổi:** Master (technician, không admin) xem tiền 1 giá trị VND quy đổi (`toVnd` ở `lib/currency.ts`), bỏ dạng "Rp … ≈ … ₫": drawer tour (giá trọn gói, công), trang Tour (thẻ Công, cột/ô Công), trang Lịch sử (`me.vnd`). Người khác vẫn Rupiah. Giá DV trong thẻ (bán cho khách) vẫn Rupiah. Nhãn "Ảnh thêm / hoá đơn" → "Ảnh thêm".
+- **File ảnh hưởng:** `lib/currency.ts`, `components/tour/tour-drawer.tsx`, `components/tour/tour-view.tsx`, `components/upsells/upsells-view.tsx`, `app/(app)/upsells/page.tsx`, `messages/{vi,en}.json`
+- **Còn dở / ghi chú:** Chưa xem trên điện thoại; chưa commit (PR #200 đã merge trước thay đổi này).
+
 ### 2026-12-03 — Tối ưu điện thoại cho Master (openspec `master-mobile-clean`)
 - **Thay đổi:** Drawer tour của Master: bỏ nút Lưu (không có trường sửa được), bỏ dòng Master khi là chính mình, Công kèm VND, thứ tự ảnh → ghi chú → thẻ → lịch sử. Drawer thẻ của Master: "Thêm dịch vụ" thành nút lớn ở footer. Bảng DV trong thẻ trên điện thoại bỏ cột Upsale (người bán hiện dưới tên DV); `MoneyStats` nhận `labelCols`.
 - **File ảnh hưởng:** `components/tour/tour-drawer.tsx`, `components/cards/card-drawer.tsx`, `openspec/changes/master-mobile-clean/`

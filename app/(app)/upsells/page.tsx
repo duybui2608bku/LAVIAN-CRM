@@ -47,7 +47,7 @@ export default async function UpsellsPage({ searchParams }: { searchParams: Prom
   if (tourRows.error) throw new Error(tourRows.error.message);
   if (staff.error) throw new Error(staff.error.message);
 
-  return <UpsellsView me={{ id: profile.id, isAdmin }} range={range}
+  return <UpsellsView me={{ id: profile.id, isAdmin, vnd: !isAdmin && profile.department === "technician" }} range={range}
     rows={(items.data ?? []) as unknown as UpsellRow[]} tours={(tourRows.data ?? []) as unknown as HistoryTour[]}
     staff={(staff.data ?? []) as StaffRef[]} />;
 }

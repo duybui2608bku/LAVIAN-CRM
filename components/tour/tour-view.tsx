@@ -26,7 +26,7 @@ import { runAction, kindText, TourDrawer, TourStatusTag, type TourMe } from "@/c
 import { groupByTechnician } from "@/components/tour/tour-data";
 import { PhotoCountButton, TourPhotosModal } from "@/components/tour/tour-photos";
 import { TourSlips } from "@/components/tour/tour-slips";
-import { formatRupiah, formatVnd, idrToVnd } from "@/lib/currency";
+import { formatRupiah, toVnd } from "@/lib/currency";
 import type { DateRange } from "@/lib/date-presets";
 import { matchesNameOrPhone } from "@/lib/customers";
 import { useIsMobile } from "@/hooks/use-is-mobile";
@@ -183,13 +183,13 @@ function TechnicianTours({ me, range, tours, pending, services, staff, cardTours
       { value: "mine", label: t("tabMine") },
     ]} />
     {tab === "mine" ? <>
-      {/* 3 thẻ 1 hàng; điện thoại bỏ icon + chữ số tiền nhỏ lại cho vừa ô. Tiền kèm quy đổi VND. */}
+      {/* 3 thẻ 1 hàng; điện thoại bỏ icon + chữ số tiền nhỏ lại cho vừa ô. Master xem tiền VND (quy đổi). */}
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <StatCard label={t("count")} value={items.length} icon={mobile ? undefined : ClipboardList} />
         <StatCard label={t("status_claimed")} value={unconfirmed} icon={mobile ? undefined : CircleDashed} iconTone="info" />
-        <StatCard label={t("commission")} value={<span className="text-sm sm:text-2xl">{formatRupiah(total)}</span>}
+        <StatCard label={t("commission")} value={<span className="text-sm sm:text-2xl">{toVnd(total)}</span>}
           icon={mobile ? undefined : HandCoins} iconTone="success"
-          hint={<>≈ {formatVnd(idrToVnd(total))}<br />{t("confirmedAmount", { amount: formatRupiah(confirmedTotal) })}</>} />
+          hint={t("confirmedAmount", { amount: toVnd(confirmedTotal) })} />
       </div>
     </> : null}
     <PageToolbar>
@@ -241,12 +241,9 @@ function TechnicianTours({ me, range, tours, pending, services, staff, cardTours
   </>;
 }
 
-/** Tiền Rupiah + dòng quy đổi VND nhỏ bên dưới (Master người Việt). */
+/** Tiền của Master: chỉ VND (quy đổi từ Rupiah). */
 function Money({ idr, strong }: { idr: number; strong?: boolean }) {
-  return <span className="inline-flex flex-col items-end leading-tight tabular-nums">
-    <span className={strong ? "font-semibold" : undefined}>{formatRupiah(idr)}</span>
-    <span className="text-xs text-muted-foreground">≈ {formatVnd(idrToVnd(idr))}</span>
-  </span>;
+  return <span className={`tabular-nums ${strong ? "font-semibold" : ""}`}>{toVnd(idr)}</span>;
 }
 
 /** Ô ngày tour: giờ nhỏ màu phụ trên (nếu có), ngày dưới — cùng kiểu DateTimeCell. */
