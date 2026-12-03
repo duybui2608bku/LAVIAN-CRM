@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -55,7 +55,7 @@ import { cn } from "@/lib/utils";
 const COLLAPSE_COOKIE = "sidebar_state";
 
 // Chỉ giữ mục có trang thật. Thêm dần khi dựng tính năng.
-// Menu dạng cây (sếp chốt 2026-12-03): cha + con luôn sổ, con nối bằng nét chữ L. Mỗi mục xét quyền riêng
+// Menu cha + con luôn sổ, con chỉ thụt lề (sếp chốt 2026-12-03, bỏ nét cây). Mỗi mục xét quyền riêng
 // (`perm`, mặc định `<key>.view`) — xem `allowed()` trong AppShell.
 const ITEMS = [
   {
@@ -66,10 +66,10 @@ const ITEMS = [
       { key: "potential", href: "/customers/potential", icon: Sparkles, perm: "customers.view" },
       { key: "bookings", href: "/customers/bookings", icon: CalendarCheck, perm: "customers.view" },
       { key: "reminders", href: "/customers/reminders", icon: BellRing, perm: "customers.view" },
-      { key: "care", href: "/care/cards", icon: HeartHandshake },
       { key: "smaxReport", href: "/customers/smax-report", icon: Inbox, perm: "customers.view" },
     ],
   },
+  { key: "care", href: "/care/cards", icon: HeartHandshake },
   {
     // Quản lý bán hàng.
     key: "appointments",
@@ -182,27 +182,19 @@ export function AppShell({
     pages
       .filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))
       .sort((a, b) => b.href.length - a.href.length)[0]?.href ?? pathname;
-  const link = ({ key, href, icon: Icon }: NavLink, branch?: ReactNode) => ({
+  const link = ({ key, href, icon: Icon }: NavLink) => ({
     key: href,
     icon: <Icon className="size-4" />,
-    label: (
-      <>
-        {branch}
-        <Link href={href} prefetch={false}>{t(`nav.${key}`)}</Link>
-      </>
-    ),
+    label: <Link href={href} prefetch={false}>{t(`nav.${key}`)}</Link>,
   });
-  // Mở rộng: cây — cha rồi các con thụt vào, nét nối chữ L (├ / └, CSS `.nav-branch` ở globals.css).
+  // Mở rộng: cha rồi các con thụt lề (`.nav-child` ở globals.css).
   // Thu gọn: icon phẳng (không đọc được cây).
   const toMenu = (items: readonly NavItem[], tree: boolean): NonNullable<MenuProps["items"]> =>
     tree
       ? items.flatMap((i) => [
           // Cha-nhóm trùng href với con đầu → key riêng (Menu cần key duy nhất).
           { ...link(i), key: i.group ? `group:${i.key}` : i.href },
-          ...(i.children ?? []).map((c, n, kids) => ({
-            ...link(c, <span aria-hidden className={cn("nav-branch", n === kids.length - 1 && "nav-last")} />),
-            className: "nav-child",
-          })),
+          ...(i.children ?? []).map((c) => ({ ...link(c), className: "nav-child" })),
         ])
       : flatten(items).map((i) => link(i));
 

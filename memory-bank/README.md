@@ -60,6 +60,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-03 — Sidebar bỏ nét cây + CSKH thành menu cha + căn icon tag CSKH
+- **Thay đổi:** Sếp bỏ nét nối `├/└` của sidebar → mục con chỉ thụt lề (`.ant-menu-item.nav-child { padding-inline-start: 48px }`, xoá `.nav-branch`). **Chăm sóc khách hàng** tách khỏi nhóm Khách hàng thành menu cha (cùng cấp, ngay sau Khách hàng). Bảng CSKH: tag có icon (Hỏi thăm sau tour, Chưa hỏi thăm…) dùng `inline-flex items-center gap-1` thay `align-[-2px]` để icon căn giữa chữ; ô Liên hệ căn giữa nút chat theo chiều dọc (`items-center`).
+- **File ảnh hưởng:** `components/layout/app-shell.tsx`, `app/globals.css`, `components/care/care-cards-table.tsx`
+- **Còn dở / ghi chú:** chưa xem trực tiếp trên trình duyệt (máy ít RAM, chưa bật dev server).
+
 ### 2026-12-03 — Font toàn hệ thống nhỏ thêm 1 bậc + avatar Master ở CSKH
 - **Thay đổi:** Sếp muốn chữ nhỏ hơn nữa → máy có chuột 11/12/14/17/20/26 (trước 12/13/15/18/22/28): `--text-*` (`globals.css`), antd `fontSize 12 / SM 11 / LG 14`, `Button.contentFontSizeSM 11`, `Menu.groupTitleFontSize 11`, header bảng `var(--text-xs)`. Cảm ứng giữ 14/16. Drawer không nhỏ hơn trang nữa (tránh < 11px): bỏ ghi đè `.app-drawer` và `fontSize` trong `COMPACT`. `/care/cards` cột Chi tiết: "Master:" + avatar (`staffLabel`).
 - **File ảnh hưởng:** `app/globals.css`, `components/common/{antd-provider,app-drawer}.tsx`, `components/care/care-cards-table.tsx`.
