@@ -19,6 +19,7 @@ import { useCustomer360 } from "@/components/customers/customer-360/customer-360
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { kindText } from "@/components/tour/tour-drawer";
 import type { CareCheckin, CareCustomer, CareDeadline, CareTaskKind, TourState } from "@/lib/care";
+import { C360_OPEN } from "@/lib/customer-360";
 import { toast } from "@/lib/toast";
 import { latestMaster, type ServiceDetail } from "@/lib/tours";
 
@@ -116,7 +117,7 @@ export function CareCardsTable({ rows, journeys, checkins, today, now, staff, me
   const filtered = range === "all" ? typed : typed.filter((r) => bucket(r) === range);
   const done = range === "done";
   const c360 = useCustomer360({ ids: done ? doneRows.map((c) => c.customer_id) : filtered.map((r) => r.customer.id), staff });
-  const can360 = can("customers.view") || can("appointments.view") || can("appointments.edit"); // khớp quyền getCustomer360
+  const can360 = C360_OPEN.some((p) => can(p)); // khớp quyền getCustomer360 (ma trận 360°)
 
   const customerCell = (c: Pick<CareCustomer, "id" | "full_name" | "phone">) => <NamePhone phone={c.phone} name={
     <button type="button" title={t("openDetail")} aria-label={t("openDetail")} className="font-medium hover:text-primary hover:underline"

@@ -1,0 +1,6 @@
+- [x] `c360Access` + test
+- [x] `getCustomer360` theo ma trận (client quyền server, select theo quyền, Master chỉ lịch của mình)
+- [x] Popup: ẩn Tin nhắn, Master chỉ xem
+- [x] Mở 360° ở Tour, Lịch sử tour & upsale, Người giới thiệu
+- [x] tsc + eslint + test
+- [ ] Xem trên trình duyệt

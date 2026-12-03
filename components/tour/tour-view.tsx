@@ -15,10 +15,11 @@ import { ClearableSelect } from "@/components/common/clearable-select";
 import { useConfirm } from "@/components/common/confirm-action";
 import { DataTable } from "@/components/common/data-table";
 import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
-import { NamePhone } from "@/components/common/name-phone";
+import { NameButton, NamePhone } from "@/components/common/name-phone";
 import { RowActions } from "@/components/common/row-actions";
 import { StatCard } from "@/components/common/stat-card";
 import { staffLabel, staffName, type StaffRef } from "@/components/common/user-avatar";
+import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { runAction, kindText, TourDrawer, TourStatusTag, type TourMe } from "@/components/tour/tour-drawer";
 import { groupByTechnician } from "@/components/tour/tour-data";
@@ -59,7 +60,9 @@ export function TourView(props: Props) {
   const openCard = props.cards.find((c) => c.id === cardId);
   const cardOf = (tour: Tour) => props.cards.find((c) => c.items.some((i) => i.id === tour.card_item_id));
   const goMonth = (month: string) => router.push(`/tour?month=${month}`);
-  const shared = { ...props, onOpen: setOpenId, onPhotos: setPhotosId, goMonth, cardOf, onOpenCard: setCardId };
+  // Tên khách → hồ sơ 360° (Master xem bản rút gọn theo ma trận quyền 360°).
+  const c360 = useCustomer360({ ids: [...props.pending, ...props.tours].map((t) => t.customer_id), staff: props.staff });
+  const shared = { ...props, onOpen: setOpenId, onPhotos: setPhotosId, goMonth, cardOf, onOpenCard: setCardId, onProfile: c360.open };
 
   return <Page>
     {props.me.isTechnician ? <TechnicianTours {...shared} /> : <TourTable {...shared} />}
@@ -71,19 +74,28 @@ export function TourView(props: Props) {
     <TourPhotosModal tour={find(photosId)} onClose={() => setPhotosId(null)} />
     {openCard ? <CardDrawer key={openCard.id} card={openCard} tours={toursOfCard(openCard, props.cardTours)} services={props.services}
       staff={props.staff} me={props.cardMe} journeyOpen onClose={() => setCardId(null)} /> : null}
+    {c360.modal}
   </Page>;
 }
 
 type ViewProps = Props & {
   onOpen: (id: string) => void; onPhotos: (id: string) => void; goMonth: (month: string) => void;
   cardOf: (tour: Tour) => TreatmentCard | undefined; onOpenCard: (cardId: string) => void;
+  onProfile: (customerId: string) => void; // mở hồ sơ 360°
 };
 
+/** Tên khách bấm được → hồ sơ 360°. */
+function ProfileName({ tour, onProfile }: { tour: Tour; onProfile: (customerId: string) => void }) {
+  const t = useTranslations("tour");
+  return <NameButton label={t("openProfile")} onClick={() => onProfile(tour.customer_id)}>{tour.customer?.full_name ?? "—"}</NameButton>;
+}
+
 /** Ô Khách hàng: tên + SĐT, icon mở drawer tour canh phải (không có `onOpen` → không icon, vd tab Chờ nhận). */
-function CustomerCell({ tour, onOpen }: { tour: Tour; onOpen?: (id: string) => void }) {
+function CustomerCell({ tour, onOpen, onProfile }: { tour: Tour; onOpen?: (id: string) => void; onProfile: (customerId: string) => void }) {
   const t = useTranslations("tour");
   return <div className="flex items-center justify-between gap-1">
-    <div className="min-w-0 flex-1"><NamePhone name={tour.customer?.full_name ?? "—"} phone={tour.customer?.phone} /></div>
+    <div className="min-w-0 flex-1"><NamePhone name={<ProfileName tour={tour} onProfile={onProfile} />} title={tour.customer?.full_name}
+      phone={tour.customer?.phone} /></div>
     {onOpen ? <OpenIcon label={t("open")} onClick={() => onOpen(tour.id)} /> : null}
   </div>;
 }
@@ -109,7 +121,7 @@ function useServiceLabel(services: Service[]) {
 // ───────────────────────── KTV ─────────────────────────
 
 /** KTV: điện thoại → danh sách thẻ, PC (≥ sm) → bảng. Lọc khách / dịch vụ (+ trạng thái ở Tour của tôi) dùng chung 2 tab. */
-function TechnicianTours({ me, month, tours, pending, services, onOpen, onPhotos, goMonth, cardOf, onOpenCard, cardMe }: ViewProps) {
+function TechnicianTours({ me, month, tours, pending, services, onOpen, onPhotos, goMonth, cardOf, onOpenCard, cardMe, onProfile }: ViewProps) {
   const t = useTranslations("tour");
   const mobile = useIsMobile();
   const serviceLabel = useServiceLabel(services);
@@ -145,7 +157,7 @@ function TechnicianTours({ me, month, tours, pending, services, onOpen, onPhotos
 
   const baseColumns: TableProps<Tour>["columns"] = [
     { title: t("date"), width: 110, render: (_, r) => <TourWhen tour={r} /> },
-    { title: t("customer"), width: 220, render: (_, r) => <CustomerCell tour={r} onOpen={tab === "mine" ? onOpen : undefined} /> },
+    { title: t("customer"), width: 220, render: (_, r) => <CustomerCell tour={r} onOpen={tab === "mine" ? onOpen : undefined} onProfile={onProfile} /> },
     { title: t("card"), width: 130, render: (_, r) => <CardCode card={cardOf(r)} /> },
     { title: t("service"), width: 180, render: (_, r) => serviceLabel(r.service_id) },
     { title: t("kind"), width: 110, render: (_, r) => kindCell(r) },
@@ -196,7 +208,7 @@ function TechnicianTours({ me, month, tours, pending, services, onOpen, onPhotos
       {shown.length ? shown.map((tour) => {
         const card = cardOf(tour);
         return <div key={tour.id} className="surface flex flex-col gap-3 p-3">
-          <TourCardBody tour={tour} service={serviceLabel(tour.service_id)} card={card} />
+          <TourCardBody tour={tour} service={serviceLabel(tour.service_id)} card={card} onProfile={onProfile} />
           {tour.notes.length ? <p className="line-clamp-3 text-sm whitespace-pre-wrap text-muted-foreground">{tour.notes.at(-1)!.text}</p> : null}
           {card || me.canEdit ? <CardActionsRow>
             {card ? <Button size="large" icon={<CreditCard className="size-4" />} onClick={() => onOpenCard(card.id)}
@@ -210,7 +222,7 @@ function TechnicianTours({ me, month, tours, pending, services, onOpen, onPhotos
       {shown.length ? shown.map((tour) => {
         const card = cardOf(tour);
         return <div key={tour.id} className="surface flex flex-col gap-3 p-3">
-          <TourCardBody tour={tour} service={serviceLabel(tour.service_id)} card={card} />
+          <TourCardBody tour={tour} service={serviceLabel(tour.service_id)} card={card} onProfile={onProfile} />
           <div className="flex items-center justify-between gap-2 text-sm">
             <span className="flex items-center gap-3">
               {kindCell(tour)}
@@ -243,10 +255,10 @@ function TourWhen({ tour }: { tour: Pick<Tour, "tour_date" | "tour_time"> }) {
 }
 
 /** Thẻ tour điện thoại: tên + trạng thái, ngày · dịch vụ · mã thẻ (chữ thường — mở thẻ bằng nút ở cuối thẻ). */
-function TourCardBody({ tour, service, card }: { tour: Tour; service: string; card?: TreatmentCard }) {
+function TourCardBody({ tour, service, card, onProfile }: { tour: Tour; service: string; card?: TreatmentCard; onProfile: (customerId: string) => void }) {
   return <div className="flex items-start justify-between gap-2">
     <div className="min-w-0">
-      <p className="truncate font-medium">{tour.customer?.full_name ?? "—"}</p>
+      <p className="truncate"><ProfileName tour={tour} onProfile={onProfile} /></p>
       <p className="text-sm text-muted-foreground">
         {[dayjs(tour.tour_date).format("DD/MM/YYYY"), hhmm(tour.tour_time)].filter(Boolean).join(" ")} · {service}{card ? <> · <span className="font-medium text-foreground">{card.code}</span></> : null}
       </p>
@@ -262,7 +274,7 @@ function CardActionsRow({ children }: { children: React.ReactNode }) {
 
 // ───────────────────────── CSKH / admin ─────────────────────────
 
-function TourTable({ me, month, tours, services, staff, onOpen, onPhotos, goMonth, cardOf }: ViewProps) {
+function TourTable({ me, month, tours, services, staff, onOpen, onPhotos, goMonth, cardOf, onProfile }: ViewProps) {
   const t = useTranslations("tour");
   const confirm = useConfirm();
   const serviceLabel = useServiceLabel(services);
@@ -302,7 +314,7 @@ function TourTable({ me, month, tours, services, staff, onOpen, onPhotos, goMont
 
   const columns: TableProps<Tour>["columns"] = [
     { title: t("date"), width: 110, render: (_, r) => <TourWhen tour={r} /> },
-    { title: t("customer"), width: 220, render: (_, r) => <CustomerCell tour={r} onOpen={onOpen} /> },
+    { title: t("customer"), width: 220, render: (_, r) => <CustomerCell tour={r} onOpen={onOpen} onProfile={onProfile} /> },
     { title: t("card"), width: 130, render: (_, r) => <CardCode card={cardOf(r)} /> },
     { title: t("service"), width: 140, render: (_, r) => serviceLabel(r.service_id) },
     { title: t("kind"), width: 100, render: (_, r) => r.service_detail ? kindText(t, r) : DASH },

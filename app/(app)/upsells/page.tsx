@@ -20,7 +20,7 @@ export default async function UpsellsPage({ searchParams }: { searchParams: Prom
 
   let query = db.from("treatment_card_items")
     .select("id,price,refunded_at,created_by,shared_sales_id,created_at,service:services(name),"
-      + "card:treatment_cards(code,cancelled_at,refunded_at,customer:customers(full_name,phone))")
+      + "card:treatment_cards(code,cancelled_at,refunded_at,customer:customers(id,full_name,phone))")
     .eq("is_upsale", true)
     // Ranh giới tháng theo giờ +07 (server chạy UTC).
     .gte("created_at", `${month.format("YYYY-MM-DD")}T00:00:00+07:00`)
@@ -32,7 +32,7 @@ export default async function UpsellsPage({ searchParams }: { searchParams: Prom
   // Sales không làm tour → trống. Người không có quyền xem tour → RLS trả rỗng.
   let tours = db.from("tours")
     .select("id,tour_date,technician_id,service_detail,service_session,confirmed_at,planned,"
-      + "service:services(name),customer:customers(full_name,phone),item:treatment_card_items(price,card:treatment_cards(code))")
+      + "service:services(name),customer:customers(id,full_name,phone),item:treatment_card_items(price,card:treatment_cards(code))")
     .is("deleted_at", null).eq("planned", false).not("technician_id", "is", null)
     .gte("tour_date", month.format("YYYY-MM-DD")).lt("tour_date", month.add(1, "month").format("YYYY-MM-DD"))
     .order("tour_date", { ascending: false });

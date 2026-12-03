@@ -127,7 +127,8 @@ export function PortraitTab({ data, staff, onSaved }: { data: Customer360; staff
   });
 
   return <div className="flex flex-col gap-5">
-    <Form form={form} layout="vertical" requiredMark={false} disabled={pending} onFinish={save}
+    {/* Chỉ xem (Master): không có ô ghi chân dung. */}
+    {data.can.edit && <Form form={form} layout="vertical" requiredMark={false} disabled={pending} onFinish={save}
       initialValues={{ source: "customer" }} className="rounded-lg border border-border bg-muted/40 p-4">
       <Form.Item name="source" label={t("sourceLabel")}>
         <Radio.Group optionType="button" options={PORTRAIT_SOURCES.map((s) => ({ value: s, label: t(`source.${s}`) }))} />
@@ -139,7 +140,7 @@ export function PortraitTab({ data, staff, onSaved }: { data: Customer360; staff
       <div className="flex justify-end">
         <Button type="primary" htmlType="submit" loading={pending}>{pending ? t("analyzing") : t("add")}</Button>
       </div>
-    </Form>
+    </Form>}
 
     <div className="grid gap-3 sm:grid-cols-2">
       {PORTRAIT_FIELDS.map((f) => {
@@ -193,7 +194,7 @@ export function ServicesTab({ data, staff, onSaved }: { data: Customer360; staff
   return <div className="flex flex-col gap-5">
     <PurchasedServices data={data} />
     <Section title={t("title")} icon={Lightbulb}
-      extra={!adding && <Button size="small" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("add")}</Button>}>
+      extra={data.can.edit && !adding && <Button size="small" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("add")}</Button>}>
       {adding && <Form form={form} layout="vertical" requiredMark={false} disabled={pending} onFinish={add}
         initialValues={{ origin: "customer_asked" }} className="rounded-lg border border-border bg-muted/40 p-4">
         <div className="grid gap-x-4 sm:grid-cols-2">
@@ -218,11 +219,12 @@ export function ServicesTab({ data, staff, onSaved }: { data: Customer360; staff
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-medium">{n.title}</span>
             <span className="text-xs text-muted-foreground">{t(`origin.${n.origin}`)}</span>
-            <Select size="small" value={n.status} className="ms-auto min-w-32" aria-label={t("history")} disabled={pending}
+            {data.can.edit ? <Select size="small" value={n.status} className="ms-auto min-w-32" aria-label={t("history")} disabled={pending}
               onChange={(s) => changeStatus(n.id, s)}
               options={NEED_STATUSES.map((s) => ({ value: s, label: t(`status.${s}`) }))}
               // Option chữ trần; giá trị đang chọn hiện tag màu trạng thái.
               labelRender={({ value }) => <StatusTag color={NEED_STATUS_COLORS[value as NeedStatus]} label={t(`status.${value}`)} />} />
+              : <StatusTag className="ms-auto" color={NEED_STATUS_COLORS[n.status]} label={t(`status.${n.status}`)} />}
           </div>
           {/* Lịch sử đổi trạng thái: mốc → mốc. */}
           <p className="mt-1 text-xs text-muted-foreground tabular-nums">

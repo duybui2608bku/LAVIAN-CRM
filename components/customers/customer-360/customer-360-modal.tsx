@@ -76,7 +76,7 @@ export function Customer360Modal({ customerId, ids, staff, onNavigate, onEdit, o
     styles={{ body: { height: "min(720px, calc(100vh - 220px))", overflowY: "auto" } }}
     title={<Header data={data} staff={staff} index={index} total={ids.length} onPrev={() => go(-1)} onNext={() => go(1)} />}
     footer={<div className="flex flex-wrap justify-end gap-2">
-      <Button icon={<NotebookPen className="size-4" />} onClick={() => { setTab("timeline"); setComposing(true); }}>{t("quickNote")}</Button>
+      {data?.can.edit && <Button icon={<NotebookPen className="size-4" />} onClick={() => { setTab("timeline"); setComposing(true); }}>{t("quickNote")}</Button>}
       {editButton}
     </div>}>
     {isPending ? <Skeleton active paragraph={{ rows: 10 }} />
@@ -91,7 +91,7 @@ export function Customer360Modal({ customerId, ids, staff, onNavigate, onEdit, o
             { key: "portrait", label: t("tabs.portrait"), children: <PortraitTab data={data} staff={staff} onSaved={refresh} /> },
             { key: "services", label: t("tabs.services"), children: <ServicesTab data={data} staff={staff} onSaved={refresh} /> },
             ...(data.can.photos ? [{ key: "photos", label: t("tabs.photos"), children: <PhotosTab data={data} /> }] : []),
-            { key: "messages", label: t("tabs.messages"), children: <MessagesTab data={data} staff={staff} onSaved={refresh} /> },
+            ...(data.can.messages ? [{ key: "messages", label: t("tabs.messages"), children: <MessagesTab data={data} staff={staff} onSaved={refresh} /> }] : []),
             { key: "timeline", label: t("tabs.timeline"), children: <TimelineTab data={data} staff={staff} composing={composing} onSaved={refresh} /> },
           ]} />
         </div>
