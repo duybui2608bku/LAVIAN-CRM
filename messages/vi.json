@@ -1283,9 +1283,6 @@
       "pending": "Chờ nhận",
       "planned": "Dự kiến"
     },
-    "doneTourOn": "Đã làm tour {when}",
-    "tourOn": "Tour {when}",
-    "dueOn": "{task} · đến hạn {date}",
     "checkinHint": "Ghi nhận đã hỏi thăm — việc rời khỏi danh sách",
     "fromCustomer": "Khách",
     "fromLavian": "Lavian",
@@ -1300,6 +1297,15 @@
       "min": "{n} phút trước",
       "hour": "{n} giờ trước",
       "day": "{n} ngày trước"
+    },
+    "detail": "Chi tiết",
+    "deadline": "Hạn",
+    "action": "Thao tác",
+    "when": "Thời gian",
+    "whenLabel": {
+      "aftercare": "Ngày làm tour",
+      "reminder": "Ngày tour",
+      "journey": "Ngày đến hạn"
     }
   },
   "notify": {
