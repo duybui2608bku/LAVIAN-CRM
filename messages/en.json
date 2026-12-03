@@ -1205,7 +1205,6 @@
     "dueToday": "Today",
     "daysLeft": "{n} days left",
     "customer": "Customer",
-    "openProfile": "Open customer profile",
     "task": "Task",
     "taskAftercare": "Post-tour follow-up",
     "taskReminder": "Pre-tour reminder",
@@ -1217,8 +1216,6 @@
     "planned": "Planned",
     "scheduled": "Scheduled",
     "noNextTour": "None",
-    "telesales": "Telesales",
-    "allTelesales": "All Telesales",
     "unassigned": "Unassigned",
     "contact": "Contact",
     "status": "Status",
@@ -1237,7 +1234,6 @@
     },
     "chat": "Open SMAX chat",
     "whatsapp": "Message on WhatsApp",
-    "call": "Call",
     "empty": "Nothing to do.",
     "doneEmpty": "No follow-ups in the last 7 days.",
     "checkin": "Followed up",
@@ -1256,6 +1252,25 @@
       "invalid": "Invalid data.",
       "customerNotFound": "Customer not found.",
       "undoDenied": "Only the person who recorded it or an admin can undo (or it was already undone)."
+    },
+    "openDetail": "View care details",
+    "staff": "Staff",
+    "allStaff": "All staff",
+    "role": {
+      "telesales": "Telesales",
+      "sales": "Sales",
+      "master": "Master"
+    },
+    "tasksNow": "Care tasks",
+    "journey": "Tour schedule",
+    "journeyDone": "Done {done}/{total}",
+    "noJourney": "No tours yet.",
+    "profile360": "360° profile",
+    "tourState": {
+      "done": "Done",
+      "claimed": "Master assigned",
+      "pending": "Unclaimed",
+      "planned": "Planned"
     }
   },
   "notify": {

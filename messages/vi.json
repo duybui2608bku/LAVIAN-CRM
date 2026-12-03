@@ -1205,7 +1205,6 @@
     "dueToday": "Hôm nay",
     "daysLeft": "Còn {n} ngày",
     "customer": "Khách hàng",
-    "openProfile": "Mở hồ sơ khách hàng",
     "task": "Việc",
     "taskAftercare": "Hỏi thăm sau tour",
     "taskReminder": "Nhắc trước tour",
@@ -1217,8 +1216,6 @@
     "planned": "Dự kiến",
     "scheduled": "Đã lên lịch",
     "noNextTour": "Chưa có",
-    "telesales": "Telesales",
-    "allTelesales": "Tất cả Telesales",
     "unassigned": "Chưa phân",
     "contact": "Liên hệ",
     "status": "Trạng thái",
@@ -1237,7 +1234,6 @@
     },
     "chat": "Mở chat SMAX",
     "whatsapp": "Nhắn WhatsApp",
-    "call": "Gọi",
     "empty": "Không có việc cần làm.",
     "doneEmpty": "Chưa có lượt hỏi thăm nào trong 7 ngày.",
     "checkin": "Đã hỏi thăm",
@@ -1256,6 +1252,25 @@
       "invalid": "Dữ liệu không hợp lệ.",
       "customerNotFound": "Không tìm thấy khách.",
       "undoDenied": "Chỉ người ghi hoặc quản trị viên được hoàn tác (hoặc lượt này đã được hoàn tác)."
+    },
+    "openDetail": "Xem chi tiết chăm sóc",
+    "staff": "Nhân viên",
+    "allStaff": "Tất cả nhân viên",
+    "role": {
+      "telesales": "Telesales",
+      "sales": "Sales",
+      "master": "Master"
+    },
+    "tasksNow": "Việc cần chăm sóc",
+    "journey": "Lịch trình tour",
+    "journeyDone": "Đã làm {done}/{total}",
+    "noJourney": "Khách chưa có tour.",
+    "profile360": "Hồ sơ 360°",
+    "tourState": {
+      "done": "Đã làm",
+      "claimed": "Đã có Master",
+      "pending": "Chờ nhận",
+      "planned": "Dự kiến"
     }
   },
   "notify": {
