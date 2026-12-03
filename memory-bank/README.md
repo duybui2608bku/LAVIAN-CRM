@@ -62,6 +62,56 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-03 — Tối ưu điện thoại cho Master (openspec `master-mobile-clean`)
+- **Thay đổi:** Drawer tour của Master: bỏ nút Lưu (không có trường sửa được), bỏ dòng Master khi là chính mình, Công kèm VND, thứ tự ảnh → ghi chú → thẻ → lịch sử. Drawer thẻ của Master: "Thêm dịch vụ" thành nút lớn ở footer. Bảng DV trong thẻ trên điện thoại bỏ cột Upsale (người bán hiện dưới tên DV); `MoneyStats` nhận `labelCols`.
+- **File ảnh hưởng:** `components/tour/tour-drawer.tsx`, `components/cards/card-drawer.tsx`, `openspec/changes/master-mobile-clean/`
+- **Còn dở / ghi chú:** Chưa xem trên điện thoại thật / trình duyệt. Chưa commit cả loạt thay đổi hôm nay.
+
+### 2026-12-03 — Tour Chờ nhận: không bán thêm, hiện Master lần trước, bỏ mã thẻ
+- **Thay đổi:** Master chỉ bán thêm ở thẻ có tour mình đã nhận: UI (`meFor` trong TourView tắt `canUpsell` khi mở thẻ từ tour Chờ nhận) + server (`addCardItems` trả `error.notClaimed` nếu người không có cards.edit chưa có tour nào của thẻ). Thẻ tour Chờ nhận (điện thoại) hiện avatar + tên "Master lần trước" (`latestMaster` trên các tour khác của thẻ). Bỏ mã thẻ khỏi thẻ tour điện thoại (cả 2 tab).
+- **File ảnh hưởng:** `components/tour/tour-view.tsx`, `app/(app)/cards/actions.ts`, `messages/{vi,en}.json`
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt; query kiểm tra phía server (join `treatment_card_items!inner`) chưa chạy thử thật.
+
+### 2026-12-03 — Lịch sử tour & upsale: bảng gọn trên điện thoại
+- **Thay đổi:** Điện thoại không dùng thẻ (CardList) nữa mà bảng gọn 1 dòng/mục: Ngày (DD/MM) · Loại · Khách · Giá · Công (số không ký hiệu Rp; Sales không có tour → ẩn Loại + Công). Bấm dòng → drawer chỉ-xem hiện đủ cột (dùng lại `columns` của bảng PC). PC giữ nguyên bảng đầy đủ.
+- **File ảnh hưởng:** `components/upsells/upsells-view.tsx`
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt.
+
+### 2026-12-03 — Lịch sử tour & upsale: bỏ tiêu đề + bỏ lọc Loại
+- **Thay đổi:** Trang `/upsells` bỏ `PageHeader` và bộ lọc "Tất cả loại" (tour / upsale); còn lọc ngày, tìm khách, nhân viên (admin). Xoá key `allKinds`.
+- **File ảnh hưởng:** `components/upsells/upsells-view.tsx`, `messages/{vi,en}.json`
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt.
+
+### 2026-12-03 — Ảnh tour: 3 loại 1 hàng, mỗi loại 1 ô + badge +N
+- **Thay đổi:** `PhotoField` thành 1 ô vuông: chưa có ảnh → ô Chụp / Thêm ảnh; có ảnh → ảnh đầu + badge "+N", bấm xem cả nhóm (PreviewGroup), xoá ảnh đang xem bằng nút thùng rác trong trình xem (hỏi lại bằng modal), nút tròn góc dưới để thêm ảnh. Drawer tour: 3 loại ảnh `grid-cols-3`. Ảnh thanh toán ở thẻ cũng dùng kiểu mới.
+- **File ảnh hưởng:** `components/tour/photo-field.tsx`, `components/tour/tour-drawer.tsx`
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt.
+
+### 2026-12-03 — Tour (Master): gọn trên điện thoại + quy đổi VND + sửa lịch khoảng ngày tràn
+- **Thay đổi:** Trang Tour của Master bỏ tiêu đề, bỏ lọc Dịch vụ / Trạng thái (còn lọc ngày + tìm khách); 3 thẻ số liệu 1 hàng (điện thoại bỏ icon, số tiền chữ nhỏ). Công hiện kèm quy đổi VND (`IDR_TO_VND = 1.6`, `idrToVnd`, `formatVnd` ở `lib/currency.ts`) ở thẻ số liệu, thẻ tour điện thoại, cột Công. CSS toàn cục: RangePicker trên điện thoại chỉ 1 tháng + mốc nhanh thành hàng chip (hết tràn màn hình).
+- **File ảnh hưởng:** `components/tour/tour-view.tsx`, `lib/currency.ts`, `app/globals.css`
+- **Còn dở / ghi chú:** Tỷ giá 1,6 là tạm tính, cần sếp chốt. Chưa xem trên trình duyệt (chưa bật dev server).
+
+### 2026-12-03 — Bỏ ô sửa "Loại" ở drawer tour (openspec `tour-kind-fixed`)
+- **Thay đổi:** Loại tour chỉ chọn 1 lần khi Tạo tour từ thẻ / lộ trình tự sinh. Drawer tour bỏ Select Loại, Loại hiện chỉ-xem cạnh tên dịch vụ. `tourPatchSchema` bỏ `kind`, `updateTour` bỏ nhánh đổi Loại, `confirmTour` chỉ cần có Master. Trang Tour bỏ nhãn "Chưa chọn loại". DB: `tours.service_detail` NOT NULL.
+- **File ảnh hưởng:** `supabase/migrations/20261203120000_tour_kind_not_null.sql`, `lib/tours.ts`, `lib/tours.test.ts`, `app/(app)/tour/actions.ts`, `components/tour/tour-drawer.tsx`, `components/tour/tour-view.tsx`, `messages/{vi,en}.json`, `openspec/changes/tour-kind-fixed/`
+- **Còn dở / ghi chú:** Cần chạy migration tay ở SQL Editor (dữ liệu 03/12: 0 tour thiếu Loại). Loại chọn sai → xoá tour, tạo lại từ thẻ. Chưa xem trên trình duyệt.
+
+### 2026-12-03 — Tài liệu hướng dẫn sử dụng tiếng Anh cho role Telesales (PDF)
+- **Thay đổi:** Soạn hướng dẫn Telesales (13 trang A4, tiếng Anh) theo quyền thật trong `department_permissions` (customers view/edit, appointments.edit, care view/edit, services.view) + Documents; phụ lục Telesales Leader. Xuất PDF bằng Python Playwright (`page.pdf`).
+- **File ảnh hưởng:** `docs/user-guide/telesales-guide.html`, `docs/user-guide/LAVIAN-CRM-Telesales-Guide.pdf`
+- **Còn dở / ghi chú:** Chưa có ảnh chụp màn hình trong PDF. Còn role Sales, Master, Admin, Telesales Leader.
+
+### 2026-12-03 — Video hướng dẫn Telesales (EN, lồng tiếng + phụ đề)
+- **Thay đổi:** Quay bằng Claude in Chrome trên tài khoản Telesales (TEST), ffmpeg gdigrab quay màn hình; con trỏ ảo + kịch bản JS (`engine.js`) chạy từng đoạn theo thời lượng giọng đọc edge-tts (`en-US-AvaNeural`); mỗi đoạn có khung nháy tím/xanh để cắt tự động; khử viền cam "Claude is working" bằng bản đồ alpha (`calib.py`, `glow.py`), che pill ở header; dựng 1920×1080 có tiêu đề chương + phụ đề ASS (`render.py`).
+- **File ảnh hưởng:** `docs/user-guide/LAVIAN-CRM-Telesales-Guide.mp4` (4:58), `docs/user-guide/LAVIAN-CRM-Telesales-Guide.en.srt`, `docs/user-guide/tools/*`
+- **Còn dở / ghi chú:** Chưa commit (video 19 MB — cân nhắc không đưa vào git). Thấy lỗi: drawer chi tiết lịch hẹn (Booking management) với Telesales hiện chữ tiếng Việt đỏ "Bạn không có quyền thực hiện thao tác này." ở mục Change history dù đang bật EN. Chrome phải nằm trên cùng, không đụng máy khi quay. Còn video Sales, Master, Admin, Telesales Leader.
+
+### 2026-12-03 — Smax report: tỉ lệ Total Booking chia cho Khách mới + Re-engaged
+- **Thay đổi:** Tổng Booking gồm cả booking của khách cũ (follow up) nên tỉ lệ đổi từ ÷ Khách mới sang ÷ (**Khách mới + Re-engaged**) (ví dụ 7/52 = 13% → 7/158 = 4%). Tooltip `smaxReport.rate.bookingTotal` cập nhật. New Booking (÷ Khách mới) và Old booking (÷ Re-engaged) giữ nguyên.
+- **File ảnh hưởng:** `components/customers/smax-report-view.tsx`, `messages/{vi,en}.json`.
+- **Còn dở / ghi chú:** Showed up (÷ Khách mới) và cột Booking / Booking rate ở bảng Theo kênh, Theo Telesales vẫn đếm booking cả khách cũ nhưng chia Khách mới (Telesales có thể ra 150%) — chưa sửa, chờ người dùng chốt. Chưa xem trên trình duyệt. Không đổi DB.
+
 ### 2026-12-03 — Tour + Lịch sử upsale lọc theo khoảng ngày
 - **Thay đổi:** Sếp chốt "có ngày thì có lọc ngày" → `/tour` và `/upsells` bỏ chọn tháng (`?month=`), dùng `DateRangePicker` (không xoá được, có mốc nhanh) đẩy `?from=&to=`; server đọc qua helper mới `rangeParam()` (mặc định trọn tháng này — vẫn thấy tour sắp tới trong tháng; ngày sai/thiếu → mặc định). Upsale lọc `created_at` theo ranh giới +07 (`addDays(to, 1)`). Excel tour: tên sheet/file theo khoảng (`tour-<from>_<to>.xlsx`); phiếu tour in: trọn tháng → "December 2026", còn lại "dd/mm/yyyy – dd/mm/yyyy". Xoá key i18n `tour.month`, `upsells.month`. Lịch sử upsale: cột **Giá** của dòng Tour hiện giá dòng thẻ (cơ sở tính Công, không cộng vào tổng upsale).
 - **File ảnh hưởng:** `lib/date-presets.ts`, `app/(app)/tour/page.tsx`, `components/tour/{tour-view.tsx,tour-export.ts,tour-slips.tsx}`, `app/(app)/upsells/page.tsx`, `components/upsells/upsells-view.tsx`, `messages/{vi,en}.json`

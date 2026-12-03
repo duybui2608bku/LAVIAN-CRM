@@ -118,6 +118,13 @@ export async function addCardItems(cardId: string, input: z.input<typeof cardIte
     const profile = await requireAnyPermission("cards.edit", "tour.upsell");
     const card = await openCard(db, cardId);
     if (!card) return t("error.cancelled");
+    // Master (không có cards.edit) chỉ bán thêm ở thẻ có tour mình đã nhận — tour Chờ nhận thì chưa được bán.
+    if (!profile.permissions.includes("cards.edit")) {
+      const { data: mine, error: mineErr } = await db.from("tours").select("id, item:treatment_card_items!inner(card_id)")
+        .eq("item.card_id", cardId).eq("technician_id", profile.id).is("deleted_at", null).limit(1);
+      if (mineErr) throw mineErr;
+      if (!mine.length) return t("error.notClaimed");
+    }
     if (sharedSalesId) {
       const { data: sales, error: salesErr } = await db.from("profiles").select("id")
         .eq("id", sharedSalesId).eq("department", "sales").neq("status", "banned").maybeSingle();

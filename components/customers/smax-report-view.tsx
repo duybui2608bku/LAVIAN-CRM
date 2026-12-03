@@ -42,7 +42,7 @@ const CARD_ICON: Record<string, [React.ElementType, IconTone]> = {
 type Card = {
   key: string;
   value: (c: InboxCounts) => number;
-  /** Tỉ lệ = value / mẫu số (chia cho Khách mới, riêng lịch cũ chia Khách cũ quay lại; tooltip ở `smaxReport.rate.<key>`). */
+  /** Tỉ lệ = value / mẫu số (chia cho Khách mới; Tổng Booking chia Khách mới + Re-engaged; lịch cũ chia Khách cũ quay lại; tooltip ở `smaxReport.rate.<key>`). */
   of?: (c: InboxCounts) => number;
   hint?: (c: InboxCounts) => string;
 };
@@ -83,7 +83,8 @@ export function SmaxReportView() {
     {
       key: "bookingTotal",
       value: (c) => c.booking,
-      of: (c) => c.conversations,
+      // Tổng Booking gồm cả khách cũ (follow up) → chia cho Khách mới + Re-engaged, không chỉ Khách mới.
+      of: (c) => c.conversations + c.reEngaged,
       hint: (c) => t("hint.deposit", { n: num(c.deposit) }),
     },
     { key: "bookingNew", value: bookingNew, of: (c) => c.conversations },

@@ -2,10 +2,9 @@
 
 import { useRef, useState } from "react";
 import { Image, Spin } from "antd";
-import { Camera, ImagePlus, X } from "lucide-react";
+import { Camera, ImagePlus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { ConfirmAction } from "@/components/common/confirm-action";
-import { Section } from "@/components/common/section";
+import { useConfirm } from "@/components/common/confirm-action";
 import { uploadImage } from "@/components/common/image-upload";
 import { normalizeError } from "@/lib/errors";
 import { toast } from "@/lib/toast";
@@ -30,8 +29,9 @@ async function shrink(file: File, max = 1600): Promise<File> {
 }
 
 /**
- * Danh sách ảnh của tour + ô "Chụp". `capture` → bấm là mở camera sau của điện thoại;
- * không capture → cho chọn nhiều ảnh từ thư viện (ảnh bill…). Ảnh tải lên xong gọi `onChange` ngay.
+ * 1 ô ảnh gọn: chưa có ảnh → ô "Chụp" / "Thêm ảnh"; có ảnh → ảnh đầu + badge "+N" (số ảnh còn lại), bấm xem cả nhóm
+ * (xoá ảnh đang xem bằng nút thùng rác trong trình xem), nút nhỏ góc dưới để thêm. `capture` → mở camera sau của điện thoại;
+ * không capture → chọn nhiều ảnh từ thư viện (ảnh bill…). Ảnh tải lên xong gọi `onChange` ngay.
  */
 export function PhotoField({ label, value, onChange, capture, disabled }: {
   label: string;
@@ -41,8 +41,10 @@ export function PhotoField({ label, value, onChange, capture, disabled }: {
   disabled?: boolean;
 }) {
   const t = useTranslations("tour");
+  const confirm = useConfirm();
   const input = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(0);
+  const [preview, setPreview] = useState(false);
 
   const onFiles = async (files: File[]) => {
     const images = files.filter((f) => f.type.startsWith("image/"));
@@ -58,31 +60,43 @@ export function PhotoField({ label, value, onChange, capture, disabled }: {
     }
   };
 
-  const tile = "relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border";
+  const pick = () => input.current?.click();
+  const remove = (url: string) => {
+    setPreview(false); // đóng trình xem để hộp xác nhận không bị che
+    confirm({ title: t("removePhoto"), okText: t("remove"), cancelText: t("cancel"), onOk: () => onChange(value.filter((u) => u !== url)) });
+  };
+  const Icon = capture ? Camera : ImagePlus;
+  const tile = "relative flex size-24 items-center justify-center overflow-hidden rounded-lg border border-border";
 
-  return <Section title={<>{label} <span className="font-normal text-muted-foreground">({value.length})</span></>}>
-    <div className="flex flex-wrap gap-2">
-      <Image.PreviewGroup>
-        {value.map((url) => <div key={url} className={tile}>
-          <Image src={url} alt="" width={80} height={80} className="object-cover" />
-          {disabled ? null : <ConfirmAction title={t("removePhoto")} okText={t("remove")} cancelText={t("cancel")}
-            onConfirm={() => onChange(value.filter((u) => u !== url))}>
-            <button type="button" aria-label={t("removePhoto")}
-              className="absolute top-1 right-1 flex size-7 items-center justify-center rounded-full bg-black/60 text-white">
-              <X className="size-4" />
-            </button>
-          </ConfirmAction>}
-        </div>)}
-      </Image.PreviewGroup>
-      {Array.from({ length: uploading }, (_, i) => <div key={`u${i}`} className={`${tile} bg-muted/40`}><Spin /></div>)}
-      {disabled ? null : <button type="button" disabled={uploading > 0} onClick={() => input.current?.click()}
-        className={`${tile} flex-col gap-1 border-dashed bg-muted/40 text-xs text-muted-foreground hover:border-primary hover:text-primary disabled:opacity-60`}>
-        {capture ? <Camera className="size-6" /> : <ImagePlus className="size-6" />}
-        {capture ? t("takePhoto") : t("addPhoto")}
+  return <div className="flex min-w-0 flex-col gap-1.5">
+    <p className="text-sm font-medium">{label}</p>
+    {value.length ? <div className={tile}>
+      <button type="button" aria-label={label} className="size-full" onClick={() => setPreview(true)}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- ảnh Storage, xem lớn bằng PreviewGroup */}
+        <img src={value[0]} alt="" className="size-full object-cover" />
+      </button>
+      {value.length > 1 ? <span className="pointer-events-none absolute top-1 left-1 rounded-full bg-black/65 px-1.5 text-xs font-medium text-white tabular-nums">
+        +{value.length - 1}</span> : null}
+      {uploading ? <div className="absolute inset-0 flex items-center justify-center bg-background/60"><Spin /></div> : null}
+      {disabled ? null : <button type="button" aria-label={capture ? t("takePhoto") : t("addPhoto")} disabled={uploading > 0} onClick={pick}
+        className="absolute right-1 bottom-1 flex size-8 items-center justify-center rounded-full bg-black/65 text-white disabled:opacity-60">
+        <Icon className="size-4" />
       </button>}
-    </div>
+    </div> : uploading ? <div className={`${tile} bg-muted/40`}><Spin /></div>
+      : <button type="button" disabled={disabled} onClick={pick}
+        className={`${tile} flex-col gap-1 border-dashed bg-muted/40 text-xs text-muted-foreground enabled:hover:border-primary enabled:hover:text-primary disabled:opacity-60`}>
+        <Icon className="size-6" />
+        {disabled ? "—" : capture ? t("takePhoto") : t("addPhoto")}
+      </button>}
+    <Image.PreviewGroup items={value} preview={{
+      open: preview, onOpenChange: setPreview,
+      actionsRender: disabled ? undefined : (node, { current }) => <span className="flex items-center gap-3">{node}
+        <button type="button" aria-label={t("removePhoto")} onClick={() => remove(value[current])}
+          className="flex size-8 items-center justify-center rounded-full bg-black/40 text-white"><Trash2 className="size-4" /></button>
+      </span>,
+    }} />
     <input ref={input} type="file" accept="image/*" hidden multiple={!capture}
       capture={capture ? "environment" : undefined}
       onChange={(e) => { void onFiles([...(e.target.files ?? [])]); e.target.value = ""; }} />
-  </Section>;
+  </div>;
 }
