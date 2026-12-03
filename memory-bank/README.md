@@ -100,7 +100,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 ### 2026-12-03 — Bỏ ô sửa "Loại" ở drawer tour (openspec `tour-kind-fixed`)
 - **Thay đổi:** Loại tour chỉ chọn 1 lần khi Tạo tour từ thẻ / lộ trình tự sinh. Drawer tour bỏ Select Loại, Loại hiện chỉ-xem cạnh tên dịch vụ. `tourPatchSchema` bỏ `kind`, `updateTour` bỏ nhánh đổi Loại, `confirmTour` chỉ cần có Master. Trang Tour bỏ nhãn "Chưa chọn loại". DB: `tours.service_detail` NOT NULL.
 - **File ảnh hưởng:** `supabase/migrations/20261203120000_tour_kind_not_null.sql`, `lib/tours.ts`, `lib/tours.test.ts`, `app/(app)/tour/actions.ts`, `components/tour/tour-drawer.tsx`, `components/tour/tour-view.tsx`, `messages/{vi,en}.json`, `openspec/changes/tour-kind-fixed/`
-- **Còn dở / ghi chú:** Cần chạy migration tay ở SQL Editor (dữ liệu 03/12: 0 tour thiếu Loại). Loại chọn sai → xoá tour, tạo lại từ thẻ. Chưa xem trên trình duyệt.
+- **Còn dở / ghi chú:** Migration đã chạy trên DB Lavian 03/12 (service_detail NOT NULL, đã kiểm tra). Loại chọn sai → xoá tour, tạo lại từ thẻ. Chưa xem trên trình duyệt.
 
 ### 2026-12-03 — Tài liệu hướng dẫn sử dụng tiếng Anh cho role Telesales (PDF)
 - **Thay đổi:** Soạn hướng dẫn Telesales (13 trang A4, tiếng Anh) theo quyền thật trong `department_permissions` (customers view/edit, appointments.edit, care view/edit, services.view) + Documents; phụ lục Telesales Leader. Xuất PDF bằng Python Playwright (`page.pdf`).
