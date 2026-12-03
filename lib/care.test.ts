@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { careDigestCounts, careTasks, careWaiting, isTodo, nextTours, type CareCustomer, type CareSource, type CareTour } from "./care.ts";
+import { careDeadline, careDigestCounts, careReminders, careTasks, careWaiting, isTodo, nextTours, tourAt, type CareCustomer, type CareSource, type CareTour } from "./care.ts";
 
 const ME = "me";
 const laserItem = { id: "i-laser", service_id: "s-laser", sessions: 3, refunded_at: null, service: { group_id: "laser", tourable: true } };
@@ -86,4 +86,35 @@ test("thông báo sáng: chỉ khách của mình; đếm quá hạn liệu trì
   assert.deepEqual(careDigestCounts(s, ME, "2026-12-02"), { today: 0, overdue: 1, care: 1 });
   assert.deepEqual(careDigestCounts(s, ME, "2026-11-21"), { today: 1, overdue: 0, care: 1 });
   assert.deepEqual(careDigestCounts(s, "other", "2026-12-02"), { today: 0, overdue: 0, care: 0 });
+});
+
+test("nhắc trước tour: tour thật chưa làm sớm nhất trong 7 ngày tới, bỏ tour dự kiến / quá 7 ngày", () => {
+  const tours = [tour({ tour_date: "2026-12-09", technician_id: null }), tour({ tour_date: "2026-12-06", technician_id: null, tour_time: "14:00" }),
+    tour({ tour_date: "2026-12-04", planned: true, technician_id: null }), tour({ tour_date: "2026-12-12", technician_id: null })];
+  const [r, ...rest] = careReminders(src(tours), "2026-12-03");
+  assert.equal(rest.length, 0);
+  assert.equal(r.task, "reminder");
+  assert.equal(r.date, "2026-12-06");
+  assert.deepEqual(careReminders(src([tour({ tour_date: "2026-12-11", technician_id: null })]), "2026-12-03"), []);
+});
+
+test("hạn hỏi thăm: giờ tour + 48h; tin Lavian sau giờ tour = đã nhắn", () => {
+  const task = { task: "aftercare" as const, last: tour({ tour_date: "2026-12-01", tour_time: "10:00" }) };
+  const at = tourAt(task.last);
+  assert.equal(at, Date.parse("2026-12-01T03:00:00Z"));
+  assert.equal(careDeadline(task, null, at + 47 * 3_600_000)?.state, "open");
+  assert.equal(careDeadline(task, null, at + 49 * 3_600_000)?.state, "overdue");
+  assert.equal(careDeadline(task, at - 1, at + 49 * 3_600_000)?.state, "overdue"); // tin trước tour không tính
+  assert.equal(careDeadline(task, at + 50 * 3_600_000, at + 60 * 3_600_000)?.state, "sent"); // nhắn trễ vẫn là đã nhắn
+  assert.equal(careDeadline({ task: "retouch", last: task.last }, null, at), null);
+});
+
+test("hạn nhắc tour: T−3 ngày, tin từ T−7 ngày mới tính", () => {
+  const task = { task: "reminder" as const, last: tour({ tour_date: "2026-12-10" }) }; // chưa giờ → 00:00
+  const at = tourAt(task.last);
+  const day = 86_400_000;
+  assert.equal(careDeadline(task, null, at - 4 * day)?.state, "open");
+  assert.equal(careDeadline(task, null, at - 2 * day)?.state, "overdue");
+  assert.equal(careDeadline(task, at - 8 * day, at - 2 * day)?.state, "overdue");
+  assert.equal(careDeadline(task, at - 6 * day, at - 2 * day)?.state, "sent");
 });

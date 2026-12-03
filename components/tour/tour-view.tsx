@@ -28,7 +28,7 @@ import { formatRupiah } from "@/lib/currency";
 import { matchesNameOrPhone } from "@/lib/customers";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { toast } from "@/lib/toast";
-import { tourBill, tourCommission, tourStatus, type TourStatus } from "@/lib/tours";
+import { hhmm, tourBill, tourCommission, tourStatus, type TourStatus } from "@/lib/tours";
 import type { AppointmentCustomer } from "@/types/appointment";
 import type { Service } from "@/types/service";
 import type { TreatmentCard } from "@/types/card";
@@ -144,7 +144,7 @@ function TechnicianTours({ me, month, tours, pending, services, onOpen, onPhotos
       onClick={(e) => { e.stopPropagation(); claim(tour.id); }}>{t("claim")}</Button> : null;
 
   const baseColumns: TableProps<Tour>["columns"] = [
-    { title: t("date"), width: 110, render: (_, r) => dayjs(r.tour_date).format("DD/MM/YYYY") },
+    { title: t("date"), width: 110, render: (_, r) => <TourWhen tour={r} /> },
     { title: t("customer"), width: 220, render: (_, r) => <CustomerCell tour={r} onOpen={tab === "mine" ? onOpen : undefined} /> },
     { title: t("card"), width: 130, render: (_, r) => <CardCode card={cardOf(r)} /> },
     { title: t("service"), width: 180, render: (_, r) => serviceLabel(r.service_id) },
@@ -233,13 +233,22 @@ function TechnicianTours({ me, month, tours, pending, services, onOpen, onPhotos
   </>;
 }
 
+/** Ô ngày tour: giờ nhỏ màu phụ trên (nếu có), ngày dưới — cùng kiểu DateTimeCell. */
+function TourWhen({ tour }: { tour: Pick<Tour, "tour_date" | "tour_time"> }) {
+  const time = hhmm(tour.tour_time);
+  return <div className="leading-tight tabular-nums">
+    {time ? <div className="text-xs text-muted-foreground">{time}</div> : null}
+    <div>{dayjs(tour.tour_date).format("DD/MM/YYYY")}</div>
+  </div>;
+}
+
 /** Thẻ tour điện thoại: tên + trạng thái, ngày · dịch vụ · mã thẻ (chữ thường — mở thẻ bằng nút ở cuối thẻ). */
 function TourCardBody({ tour, service, card }: { tour: Tour; service: string; card?: TreatmentCard }) {
   return <div className="flex items-start justify-between gap-2">
     <div className="min-w-0">
       <p className="truncate font-medium">{tour.customer?.full_name ?? "—"}</p>
       <p className="text-sm text-muted-foreground">
-        {dayjs(tour.tour_date).format("DD/MM/YYYY")} · {service}{card ? <> · <span className="font-medium text-foreground">{card.code}</span></> : null}
+        {[dayjs(tour.tour_date).format("DD/MM/YYYY"), hhmm(tour.tour_time)].filter(Boolean).join(" ")} · {service}{card ? <> · <span className="font-medium text-foreground">{card.code}</span></> : null}
       </p>
     </div>
     <TourStatusTag tour={tour} />
@@ -292,7 +301,7 @@ function TourTable({ me, month, tours, services, staff, onOpen, onPhotos, goMont
   };
 
   const columns: TableProps<Tour>["columns"] = [
-    { title: t("date"), width: 110, render: (_, r) => dayjs(r.tour_date).format("DD/MM/YYYY") },
+    { title: t("date"), width: 110, render: (_, r) => <TourWhen tour={r} /> },
     { title: t("customer"), width: 220, render: (_, r) => <CustomerCell tour={r} onOpen={onOpen} /> },
     { title: t("card"), width: 130, render: (_, r) => <CardCode card={cardOf(r)} /> },
     { title: t("service"), width: 140, render: (_, r) => serviceLabel(r.service_id) },

@@ -2,10 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { App, Button, Input, Popover, Select, type TableProps } from "antd";
-import { Check, MessageCircle, Phone, TrendingUp, Undo2 } from "lucide-react";
+import { Check, CheckCheck, MessageCircle, Phone, TrendingUp, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { checkinCare, undoCareCheckin } from "@/app/(app)/care/cards/actions";
+import { StatusTag } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { DataTable } from "@/components/common/data-table";
 import { ClearFilters } from "@/components/common/filter-controls";
@@ -14,13 +15,13 @@ import { staffLabel, staffOptions, type StaffRef } from "@/components/common/use
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { kindText } from "@/components/tour/tour-drawer";
-import type { CareCheckin, CareCustomer, CareTaskKind } from "@/lib/care";
+import type { CareCheckin, CareCustomer, CareDeadline, CareTaskKind } from "@/lib/care";
 import { toast } from "@/lib/toast";
 import type { ServiceDetail } from "@/lib/tours";
 
 /** Tour hiển thị (không có tiền): Loại + DV + Master + dự kiến / đã lên lịch. */
 type TourInfo = {
-  tour_date: string; service_detail: ServiceDetail | null; service_session: number | null; technician_id: string | null;
+  tour_date: string; tour_time: string | null; service_detail: ServiceDetail | null; service_session: number | null; technician_id: string | null;
   planned: boolean; service: string;
   upsale: boolean; // DV của tour là DV bán thêm vào thẻ có sẵn
 };
@@ -32,12 +33,14 @@ export type CareRow = {
   date: string; // hỏi thăm: ngày tour đã làm gần nhất; liệu trình: hạn
   customer: CareCustomer;
   service: string;
-  last: TourInfo;
+  last: TourInfo; // hỏi thăm: tour đã làm gần nhất; nhắc tour: tour sắp tới; liệu trình: tour mốc
   next: TourInfo | null;
+  deadline: CareDeadline | null; // hỏi thăm / nhắc tour: hạn nhắn SMAX; liệu trình: null
+  smax: "ok" | "none" | "error"; // none = khách không có hội thoại SMAX; error = không đọc được
 };
 type Me = { id: string; admin: boolean; telesales: boolean; canEdit: boolean };
 
-const TYPES = ["all", "aftercare", "journey"] as const;
+const TYPES = ["all", "aftercare", "reminder", "journey"] as const;
 const RANGES = ["todo", "soon", "booked", "done", "all"] as const;
 const SOON_DAYS = 7;
 const UNASSIGNED = "none";
@@ -46,19 +49,23 @@ const UNDO_SECONDS = 8;
 /** Số ngày từ `from` tới `to` (YYYY-MM-DD). */
 const days = (from: string, to: string) => dayjs(to).diff(dayjs(from), "day");
 const ddmm = (d: string) => dayjs(d).format("DD/MM/YYYY");
+const isJourney = (k: CareTaskKind) => k === "laser_check" || k === "retouch";
 /** SĐT Indonesia 08… → wa.me/628… */
 const waLink = (phone: string) => `https://wa.me/${phone.replace(/\D/g, "").replace(/^0/, "62")}`;
 
 /**
  * Chăm sóc khách hàng → Thẻ liệu trình (openspec customer-care-cards).
- * - Cần hỏi thăm: khách vừa làm tour (có Master) chưa được hỏi thăm → "Đã hỏi thăm" (+ ghi chú CSKH) → hết; có Hoàn tác.
+ * - Cần hỏi thăm: khách vừa làm tour (có Master) — phải nhắn trong 48h sau giờ tour (SMAX); ✓ "Đã hỏi thăm" (+ ghi chú CSKH) → hết; có Hoàn tác.
+ * - Nhắc trước tour: tour đã chốt lịch trong 7 ngày tới — phải nhắn trước tour 3 ngày (SMAX).
  * - Đến hạn liệu trình: kiểm tra Laser / Dặm — đặt lịch hẹn → "Đã hẹn"; tạo tour kế tiếp → tự hết.
+ * Cột Trạng thái: hạn nhắn (đã nhắn / chưa nhắn / quá hạn) hoặc hạn liệu trình.
  * Mọi dòng có "Tour tiếp theo" (dự kiến / đã lên lịch). Telesales mặc định thấy khách của mình.
  */
-export function CareCardsTable({ rows, checkins, today, staff, me }: {
+export function CareCardsTable({ rows, checkins, today, now, staff, me }: {
   rows: CareRow[];
   checkins: CareCheckin[];
   today: string;
+  now: number; // giờ server tính hạn (ms)
   staff: StaffRef[];
   me: Me;
 }) {
@@ -77,15 +84,15 @@ export function CareCardsTable({ rows, checkins, today, staff, me }: {
   };
   const mine = (c: Pick<CareCustomer, "staff_id">) => !owner || ownerOf(c) === owner;
 
-  // Nhóm thời hạn của 1 việc: hỏi thăm luôn "Cần làm"; liệu trình theo hạn + lịch hẹn.
+  // Nhóm thời hạn của 1 việc: hỏi thăm / nhắc tour chưa nhắn = "Cần làm" (đã nhắn chỉ ở "Tất cả"); liệu trình theo hạn + lịch hẹn.
   const bucket = (r: CareRow): "todo" | "soon" | "booked" | "later" => {
-    if (r.task === "aftercare") return "todo";
+    if (r.deadline) return r.deadline.state === "sent" ? "later" : "todo";
     if (r.customer.next_at) return "booked";
     const d = days(today, r.date);
     return d <= 0 ? "todo" : d <= SOON_DAYS ? "soon" : "later";
   };
   const typed = rows.filter((r) => mine(r.customer)
-    && (type === "all" || (type === "aftercare") === (r.task === "aftercare")));
+    && (type === "all" || (type === "journey" ? isJourney(r.task) : r.task === type)));
   const doneRows = checkins.filter((c) => mine(c.customer));
   const count = (v: (typeof RANGES)[number]) =>
     v === "done" ? doneRows.length : v === "all" ? typed.length : typed.filter((r) => bucket(r) === v).length;
@@ -100,14 +107,43 @@ export function CareCardsTable({ rows, checkins, today, staff, me }: {
     const id = ownerOf(c);
     return id === UNASSIGNED ? <span className="text-muted-foreground">{t("unassigned")}</span> : staffLabel(staffById.get(id)!);
   };
-  const contactCell = (c: Pick<CareCustomer, "phone" | "thread_link">) => <div className="flex gap-1">
+  const contactCell = (c: Pick<CareCustomer, "phone" | "thread_link">, extra?: React.ReactNode) => <div className="flex gap-1">
     <Button size="small" type="text" href={`tel:${c.phone}`} aria-label={t("call")} title={t("call")} icon={<Phone className="size-4" />} />
     {/* Ưu tiên chat SMAX (tin vào lịch sử hội thoại); khách không có hội thoại SMAX → WhatsApp. */}
     <Button size="small" type="text" target="_blank" rel="noopener noreferrer" href={c.thread_link || waLink(c.phone)}
       aria-label={c.thread_link ? t("chat") : t("whatsapp")} title={c.thread_link ? t("chat") : t("whatsapp")}
       icon={<MessageCircle className="size-4" />} />
+    {extra}
   </div>;
-  const tourLine = (x: TourInfo) => [ddmm(x.tour_date), kindText(tt, x) || null, x.service].filter(Boolean).join(" · ");
+  const when = (x: Pick<TourInfo, "tour_date" | "tour_time">) => [ddmm(x.tour_date), x.tour_time].filter(Boolean).join(" ");
+  const tourLine = (x: TourInfo) => [when(x), kindText(tt, x) || null, x.service].filter(Boolean).join(" · ");
+  const hm = (ms: number) => dayjs(ms).format("HH:mm DD/MM");
+  // Trạng thái: tag + dòng phụ. Hỏi thăm / nhắc tour theo hạn nhắn SMAX; liệu trình theo hạn + lịch hẹn.
+  const statusCell = (r: CareRow) => {
+    const line = (text: React.ReactNode, tone = "text-muted-foreground") => <div className={`mt-1 text-xs tabular-nums ${tone}`}>{text}</div>;
+    const d = r.deadline;
+    if (d) {
+      const [color, label] = d.state === "sent" ? ["green", t("st.sent")]
+        : d.state === "overdue" ? ["red", t(r.task === "aftercare" ? "st.careOverdue" : "st.remindOverdue")]
+        : ["orange", t("st.notSent")];
+      const hours = Math.ceil((d.due - now) / 3_600_000);
+      return <div className="leading-tight">
+        <StatusTag color={color} label={label} />
+        {d.sent != null
+          ? line(<>{t("st.sentAt", { time: hm(d.sent) })}{d.sent > d.due ? <span className="text-warning"> · {t("st.late")}</span> : null}</>)
+          : line(<>{t("st.due", { time: hm(d.due) })}{d.state === "open"
+            ? ` · ${hours < 24 ? t("st.hoursLeft", { n: hours }) : t("st.daysLeft", { n: Math.floor(hours / 24) })}` : null}</>,
+          d.state === "overdue" ? "text-destructive" : "text-muted-foreground")}
+        {r.smax !== "ok" ? line(t(r.smax === "none" ? "st.noSmax" : "st.smaxError")) : null}
+      </div>;
+    }
+    if (r.customer.next_at) return <div className="leading-tight"><StatusTag color="green" label={t("booked")} />
+      {line(dayjs(r.customer.next_at).format("HH:mm DD/MM"))}</div>;
+    const n = days(today, r.date);
+    return n < 0 ? <StatusTag color="red" label={t("overdueDays", { n: -n })} />
+      : n === 0 ? <StatusTag color="orange" label={t("dueToday")} />
+      : <StatusTag color={n <= SOON_DAYS ? "orange" : undefined} label={t("daysLeft", { n })} />;
+  };
   const masterName = (id: string | null) => (id ? staffById.get(id)?.user_name : null);
   // Nhãn Upsale cạnh dòng tour (cùng kiểu drawer thẻ / Customer 360).
   const upsaleMark = (x: TourInfo) => x.upsale ? <span className="ml-1 inline-flex items-center gap-0.5 font-medium text-success" title={tc("upsaleHint")}>
@@ -115,33 +151,26 @@ export function CareCardsTable({ rows, checkins, today, staff, me }: {
   </span> : null;
 
   const taskColumns: TableProps<CareRow>["columns"] = [
-    // Hạn / thời gian chờ = dòng chữ nhỏ có màu dưới ngày (giống dòng phụ cột Việc), không dùng tag.
-    { title: t("when"), width: 140, fixed: "left", render: (_, r) => {
-      const d = r.task === "aftercare" ? days(r.date, today) : days(today, r.date);
-      const [hint, tone] = r.task === "aftercare" ? [d ? t("waitDays", { n: d }) : t("doneToday"), "text-info"]
-        : d < 0 ? [t("overdueDays", { n: -d }), "text-destructive"]
-        : d === 0 ? [t("dueToday"), "text-warning"]
-        : [t("daysLeft", { n: d }), d <= SOON_DAYS ? "text-warning" : "text-muted-foreground"];
-      return <div className="leading-tight tabular-nums">{ddmm(r.date)}
-        <div className={`mt-1 text-xs ${tone}`}>{hint}</div></div>;
-    } },
+    // Mốc = ngày (hỏi thăm / nhắc tour: kèm giờ tour, giờ nhỏ ở trên như DateTimeCell); hạn nằm ở cột Trạng thái.
+    { title: t("when"), width: 120, fixed: "left", render: (_, r) => <div className="leading-tight tabular-nums">
+      {!isJourney(r.task) && r.last.tour_time ? <div className="text-xs text-muted-foreground">{r.last.tour_time}</div> : null}
+      <div>{ddmm(r.date)}</div>
+    </div> },
     { title: t("customer"), width: 200, render: (_, r) => customerCell(r.customer) },
     { title: t("task"), width: 260, render: (_, r) => <div className="leading-tight">
       <div className="font-medium">
         {r.task === "aftercare" ? t("taskAftercare")
+          : r.task === "reminder" ? t("taskReminder")
           : r.task === "laser_check" ? t("taskCheck", { kind: tt(`detail_${r.last.service_detail ?? "laser"}`) })
           : `${tt("detail_retouch")} ${r.n}`}
       </div>
       <div className="mt-1 text-xs text-muted-foreground">
-        {r.task === "aftercare"
+        {!isJourney(r.task)
           ? [tourLine(r.last), masterName(r.last.technician_id)].filter(Boolean).join(" · ")
           : `${r.service} · ${t("lastTour", { tour: tourLine(r.last) })}`}
         {upsaleMark(r.last)}
       </div>
       {r.task === "aftercare" && r.n > 1 ? <div className="mt-1 text-xs text-muted-foreground">{t("moreTours", { n: r.n - 1 })}</div> : null}
-      {r.task !== "aftercare" && r.customer.next_at ? <div className="mt-1 text-xs tabular-nums text-success">
-        {t("booked", { date: dayjs(r.customer.next_at).format("DD/MM HH:mm") })}
-      </div> : null}
     </div> },
     { title: t("nextTour"), width: 230, render: (_, r) => r.next ? <div className="leading-tight">
       <div className="tabular-nums">{tourLine(r.next)}{upsaleMark(r.next)}</div>
@@ -150,9 +179,9 @@ export function CareCardsTable({ rows, checkins, today, staff, me }: {
       </div>
     </div> : <span className="text-muted-foreground">{t("noNextTour")}</span> },
     { title: t("telesales"), width: 170, render: (_, r) => ownerCell(r.customer) },
-    { title: t("contact"), width: 90, render: (_, r) => contactCell(r.customer) },
-    ...(me.canEdit ? [{ title: "", width: 140, render: (_: unknown, r: CareRow) =>
-      r.task === "aftercare" ? <CheckinButton row={r} /> : null }] : []),
+    { title: t("contact"), width: 120, render: (_, r) => contactCell(r.customer,
+      me.canEdit && r.task === "aftercare" ? <CheckinButton row={r} /> : null) },
+    { title: t("status"), width: 190, render: (_, r) => statusCell(r) },
   ];
 
   const doneColumns: TableProps<CareCheckin>["columns"] = [
@@ -183,7 +212,7 @@ export function CareCardsTable({ rows, checkins, today, staff, me }: {
     {done
       ? <DataTable key="done" columns={doneColumns} dataSource={doneRows} rowKey="id" scroll={{ x: 1180 }} empty={t("doneEmpty")}
         page={page} onPageChange={setPage} />
-      : <DataTable key="tasks" columns={taskColumns} dataSource={filtered} rowKey="key" scroll={{ x: 1240 }} empty={t("empty")}
+      : <DataTable key="tasks" columns={taskColumns} dataSource={filtered} rowKey="key" scroll={{ x: 1290 }} empty={t("empty")}
         page={page} onPageChange={setPage} />}
     {c360.modal}
   </Page>;
@@ -225,7 +254,7 @@ function CheckinButton({ row }: { row: CareRow }) {
         <Button type="primary" loading={pending} onClick={save} icon={<Check className="size-4" />}>{t("save")}</Button>
       </div>
     </div>}>
-    <Button icon={<Check className="size-4" />}>{t("checkin")}</Button>
+    <Button size="small" type="text" aria-label={t("checkin")} title={t("checkin")} icon={<CheckCheck className="size-4" />} />
   </Popover>;
 }
 

@@ -10,7 +10,7 @@ import type { Permission } from "@/lib/permissions";
 import { appendNotes, newNote, removeNote, withoutNote } from "@/lib/notes";
 import { tourKindDetail, type CardAudit } from "@/lib/cards";
 import { cardIdOfTour, syncRoadmap } from "@/lib/roadmap-sync";
-import { plannedDateError, tourPatchSchema } from "@/lib/tours";
+import { plannedDateError, TOUR_TIME, tourPatchSchema } from "@/lib/tours";
 import type { NoteInput, TimelineNote } from "@/types/note";
 
 type Result = { error?: string };
@@ -140,13 +140,14 @@ export async function setPlannedTourDate(id: string, date: string) {
 }
 
 /**
- * Chốt lịch tour dự kiến (CSKH / Sales gọi khách xong): thành tour thật ngày `date`, vào Chờ nhận; tour dự kiến sau dời theo.
+ * Chốt lịch tour dự kiến (CSKH / Sales gọi khách xong): thành tour thật ngày `date` (+ giờ `time` nếu có), vào Chờ nhận; tour dự kiến sau dời theo.
  * Chỉ tour dự kiến sớm nhất của thẻ — không nhảy bước.
  */
-export async function confirmPlannedTour(id: string, date: string) {
+export async function confirmPlannedTour(id: string, date: string, time: string | null = null) {
   return run(async (t) => {
     z.uuid().parse(id);
     const day = z.iso.date().parse(date);
+    const at = TOUR_TIME.nullable().parse(time);
     await requireAnyPermission("tour.edit", "cards.edit");
     const db = await createClient();
     const cardId = await cardIdOfTour(db, id);
@@ -155,7 +156,7 @@ export async function confirmPlannedTour(id: string, date: string) {
       .eq("item.card_id", cardId).eq("planned", true).is("deleted_at", null).order("tour_date").limit(1);
     if (firstErr) throw firstErr;
     if (first[0]?.id !== id) return t("plannedNotFirst");
-    const { data, error } = await db.from("tours").update({ planned: false, tour_date: day })
+    const { data, error } = await db.from("tours").update({ planned: false, tour_date: day, tour_time: at })
       .eq("id", id).eq("planned", true).is("deleted_at", null).select("id");
     if (error) throw error;
     if (!data.length) return t("forbidden");

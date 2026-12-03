@@ -25,7 +25,8 @@ export default async function TourPage({ searchParams }: { searchParams: Promise
 
   let monthQuery = db.from("tours").select(TOUR_FIELDS).is("deleted_at", null)
     .gte("tour_date", month.format("YYYY-MM-DD")).lt("tour_date", month.add(1, "month").format("YYYY-MM-DD"))
-    .order("tour_date", { ascending: false }).order("created_at", { ascending: false });
+    .order("tour_date", { ascending: false }).order("tour_time", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false });
   if (isTechnician) monthQuery = monthQuery.eq("technician_id", profile.id);
 
   const [tours, pending, services, staff, customers] = await Promise.all([
@@ -33,7 +34,7 @@ export default async function TourPage({ searchParams }: { searchParams: Promise
     // Tour chờ nhận mọi ngày — chỉ KTV cần (người khác thấy trong bảng tháng).
     isTechnician
       ? db.from("tours").select(TOUR_FIELDS).is("deleted_at", null).is("technician_id", null).eq("planned", false)
-        .order("tour_date").order("created_at").limit(200)
+        .order("tour_date").order("tour_time", { nullsFirst: false }).order("created_at").limit(200)
       : null,
     db.from("services").select("*").order("sort_order"),
     // Không lọc bộ phận: người đã đổi bộ phận vẫn hiện tên trên tour cũ.

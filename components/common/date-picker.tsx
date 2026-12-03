@@ -1,6 +1,6 @@
 "use client";
 
-import { DatePicker as AntDatePicker } from "antd";
+import { DatePicker as AntDatePicker, TimePicker as AntTimePicker } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { useTranslations } from "next-intl";
 
@@ -41,6 +41,31 @@ export function DatePicker({
       placeholder={placeholder}
       format={DISPLAY}
       allowClear={allowClear}
+      className={className ?? "w-full"}
+    />
+  );
+}
+
+/** Giờ `HH:mm` ("" = trống), bước 15 phút — vd. giờ tour. */
+export function TimePicker({ value, onChange, placeholder, className, id }: {
+  value?: string | null;
+  onChange?: (value: string) => void;
+  placeholder?: string;
+  className?: string;
+  id?: string;
+}) {
+  const touch = useIsTouch();
+  return (
+    <AntTimePicker
+      id={id}
+      inputReadOnly={touch}
+      value={value ? dayjs(value.slice(0, 5), "HH:mm") : null}
+      onChange={(d) => onChange?.(d ? d.format("HH:mm") : "")}
+      format="HH:mm"
+      minuteStep={15}
+      needConfirm={false}
+      showNow={false}
+      placeholder={placeholder}
       className={className ?? "w-full"}
     />
   );

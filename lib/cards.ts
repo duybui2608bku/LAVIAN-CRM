@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { addDays } from "./date-presets.ts";
+import { TOUR_TIME } from "./tours.ts";
 
 // Thẻ liệu trình — tiền + quy tắc dùng chung client/server. Literal (không import "@/…") để node --test chạy được.
 export const CARD_PAYMENT_METHODS = ["cash", "bank", "card"] as const; // khớp check DB treatment_card_payments.method
@@ -303,6 +304,7 @@ export const cardPaymentSchema = z.object({
 
 export const cardTourSchema = z.object({
   tour_date: z.iso.date(),
+  tour_time: TOUR_TIME.nullable().default(null),
   items: z.array(z.object({ card_item_id: z.uuid(), kind: z.enum(TOUR_KINDS) }).strict())
     .min(1).max(30).refine((list) => new Set(list.map((i) => i.card_item_id)).size === list.length),
   note: z.string().trim().max(10000).default(""),

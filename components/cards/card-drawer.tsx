@@ -15,7 +15,7 @@ import { MoneyInput } from "@/components/common/money-input";
 import { CardPrint } from "@/components/cards/card-print";
 import { DASH, StatusTag } from "@/components/common/cells";
 import { ConfirmAction } from "@/components/common/confirm-action";
-import { DatePicker } from "@/components/common/date-picker";
+import { DatePicker, TimePicker } from "@/components/common/date-picker";
 import { FormDrawer } from "@/components/common/form-drawer";
 import { Section } from "@/components/common/section";
 import { useServiceGroups } from "@/components/common/service-groups";
@@ -591,11 +591,12 @@ function CreateCardTourModal({ card, services, tours, isAdmin, onClose }: {
   const [manualDate, setManualDate] = useState<string | null>(null);
   const plannedDate = chosen.map(([id]) => nextPlanned(id)?.tour_date).filter((d): d is string => !!d).sort()[0];
   const date = manualDate ?? (plannedDate && plannedDate > today ? plannedDate : today);
+  const [time, setTime] = useState("");
   const [note, setNote] = useState("");
   const [pending, start] = useTransition();
   const submit = () => start(async () => {
     const ok = await runAction(createCardTours(card.id, {
-      tour_date: date, note, items: chosen.map(([card_item_id, kind]) => ({ card_item_id, kind })),
+      tour_date: date, tour_time: time || null, note, items: chosen.map(([card_item_id, kind]) => ({ card_item_id, kind })),
     }), t("toursCreated", { count: chosen.length }), t("saveError"));
     if (ok) onClose();
   });
@@ -603,9 +604,14 @@ function CreateCardTourModal({ card, services, tours, isAdmin, onClose }: {
   return <Modal open centered title={t("createTourTitle", { code: card.code })} onCancel={onClose} okText={t("createTour")} cancelText={t("back")}
     okButtonProps={{ loading: pending, disabled: !chosen.length || !date }} cancelButtonProps={{ disabled: pending }} onOk={submit}>
     <div className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1 text-sm">{tt("date")}
-        <DatePicker value={date} onChange={(v) => setManualDate(v ?? null)} allowClear={false} />
-      </label>
+      <div className="grid grid-cols-[1fr_8rem] gap-3">
+        <label className="flex flex-col gap-1 text-sm">{tt("date")}
+          <DatePicker value={date} onChange={(v) => setManualDate(v ?? null)} allowClear={false} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">{tt("time")}
+          <TimePicker value={time} onChange={setTime} placeholder={tt("timePlaceholder")} />
+        </label>
+      </div>
       <ul className="flex flex-col gap-2">
         {items.map((item) => {
           const s = services.find((x) => x.id === item.service_id);
