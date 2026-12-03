@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -32,7 +32,6 @@ import {
   TrendingUp,
   UserCog,
   UserPen,
-  UsersRound,
   Users,
   Wallet,
 } from "lucide-react";
@@ -56,63 +55,64 @@ import { cn } from "@/lib/utils";
 const COLLAPSE_COOKIE = "sidebar_state";
 
 // Chỉ giữ mục có trang thật. Thêm dần khi dựng tính năng.
+// Menu dạng cây (sếp chốt 2026-12-03): cha + con luôn sổ, con nối bằng nét chữ L. Mỗi mục xét quyền riêng
+// (`perm`, mặc định `<key>.view`) — xem `allowed()` trong AppShell.
 const ITEMS = [
   {
-    // Mục cha có `perm` = có trang riêng: bấm thẳng vào cha mở /customers (không còn mục con "Danh sách").
     key: "customers",
     href: "/customers",
     icon: Users,
-    perm: "customers.view",
     children: [
       { key: "potential", href: "/customers/potential", icon: Sparkles, perm: "customers.view" },
       { key: "bookings", href: "/customers/bookings", icon: CalendarCheck, perm: "customers.view" },
       { key: "reminders", href: "/customers/reminders", icon: BellRing, perm: "customers.view" },
+      { key: "care", href: "/care/cards", icon: HeartHandshake },
       { key: "smaxReport", href: "/customers/smax-report", icon: Inbox, perm: "customers.view" },
     ],
   },
-  // Chăm sóc khách hàng: 1 mục (hiện chỉ có trang Thẻ liệu trình) — quyền care.view theo key.
-  { key: "care", href: "/care/cards", icon: HeartHandshake },
-  { key: "appointments", href: "/appointments", icon: CalendarDays },
-  { key: "cards", href: "/cards", icon: CreditCard },
-  // Người giới thiệu + hoa hồng (referrals.view).
-  { key: "referrals", href: "/referrals", icon: Handshake },
-  { key: "tour", href: "/tour", icon: Wallet },
-  // Lịch sử upsale: ai bán thêm được (Sales cards.edit / Master tour.upsell) — không thuộc module nào (proxy không chặn).
-  { key: "upsells", href: "/upsells", icon: TrendingUp },
+  {
+    // Quản lý bán hàng.
+    key: "appointments",
+    href: "/appointments",
+    icon: CalendarDays,
+    children: [
+      { key: "cards", href: "/cards", icon: CreditCard },
+      { key: "tour", href: "/tour", icon: Wallet },
+      // Lịch sử upsale: ai bán thêm được (Sales cards.edit / Master tour.upsell) — không thuộc module nào (proxy không chặn).
+      { key: "upsells", href: "/upsells", icon: TrendingUp },
+      { key: "referrals", href: "/referrals", icon: Handshake },
+    ],
+  },
   { key: "documents", href: "/documents", icon: BookOpen },
 ] as const;
 
 const ADMIN_ITEMS = [
   {
-    // Bấm thẳng vào cha mở /reports; con: Leader Telesales.
     key: "reports",
     href: "/reports",
     icon: ChartColumn,
-    perm: "reports.view",
-    children: [{ key: "telesales", href: "/reports/telesales", icon: Headset, perm: "telesales.view" }],
+    children: [{ key: "telesales", href: "/reports/telesales", icon: Headset }],
   },
   { key: "marketing", href: "/marketing", icon: Megaphone },
   {
     key: "users",
     href: "/users",
     icon: UserCog,
-    children: [
-      { key: "usersList", href: "/users", icon: UsersRound },
-      { key: "permissions", href: "/users/permissions", icon: LockKeyhole },
-    ],
+    children: [{ key: "permissions", href: "/users/permissions", icon: LockKeyhole }],
   },
   { key: "services", href: "/services", icon: Briefcase },
 ] as const;
 
-type NavLink = { key: string; href: string; icon: typeof Users; perm?: Permission };
-/** `page`: mục cha có trang riêng (bấm vào cha là mở `href`) — tính trong `visible()` theo `perm` của cha. */
-type NavItem = NavLink | (NavLink & { children: readonly NavLink[]; page?: boolean });
+// Tab dưới điện thoại: 3 trang đầu theo thứ tự này (thiếu quyền thì lấy trang kế tiếp trong menu).
+const TAB_KEYS: readonly string[] = ["customers", "care", "appointments", "cards", "tour"];
 
-// Mục có menu con → trải thành trang của cha (nếu có) + các trang con (menu desktop, sheet điện thoại, tìm mục đang chọn).
+type NavLink = { key: string; href: string; icon: typeof Users; perm?: Permission };
+/** `group`: user không có quyền trang cha → cha chỉ là nhãn nhóm, `href` = con đầu tiên được phép. */
+type NavItem = NavLink & { children?: readonly NavLink[]; group?: boolean };
+
+// Trải cây thành danh sách trang (cha có trang riêng + các con): sidebar thu gọn, sheet điện thoại, tìm mục đang chọn.
 const flatten = (items: readonly NavItem[]): NavLink[] =>
-  items.flatMap<NavLink>((i) =>
-    "children" in i ? [...(i.page ? [{ key: i.key, href: i.href, icon: i.icon }] : []), ...i.children] : [i],
-  );
+  items.flatMap((i) => [...(i.group ? [] : [i]), ...(i.children ?? [])]);
 
 type Account = { userName?: string; avatarUrl?: string | null };
 
@@ -150,28 +150,27 @@ export function AppShell({
   };
 
   // Menu theo quyền "<module>.view" (proxy.ts chặn route tương ứng); /users chỉ admin.
-  // Menu cha: giữ menu con được phép (con có `perm` riêng), hết con thì ẩn; href cha = con đầu tiên
-  // (tab dưới điện thoại bấm vào cha).
+  const allowed = ({ key, perm }: NavLink) => {
+    if (key === "users" || key === "permissions") return isAdmin;
+    // Tài liệu: mọi user — RLS lọc theo bộ phận ở từng tài liệu.
+    if (key === "documents") return true;
+    if (key === "reminders") return REMINDERS_ENABLED && permissions.includes("customers.view");
+    if (key === "upsells") return isAdmin || permissions.includes("cards.edit") || permissions.includes("tour.upsell");
+    return permissions.includes(perm ?? (`${key}.view` as Permission));
+  };
+  // Giữ con được phép; cha không có quyền mà còn con → cha thành nhãn nhóm (bấm mở con đầu tiên), hết con thì ẩn.
   const visible = (items: readonly NavItem[]): NavItem[] =>
-    items.flatMap<NavItem>((i) => {
-      if (i.key === "users") return isAdmin ? [i] : [];
-      // Tài liệu: mọi user — RLS lọc theo bộ phận ở từng tài liệu.
-      if (i.key === "documents") return [i];
-      if (i.key === "upsells") return isAdmin || permissions.includes("cards.edit") || permissions.includes("tour.upsell") ? [i] : [];
-      if (!("children" in i)) return permissions.includes(`${i.key}.view` as Permission) ? [i] : [];
-      const kids = i.children.filter(
-        (c) => (REMINDERS_ENABLED || c.key !== "reminders") && (!c.perm || permissions.includes(c.perm)),
-      );
-      // Cha có trang riêng mà user có quyền → giữ href cha; không thì cha chỉ là nhóm, href = con đầu tiên.
-      const page = "perm" in i && !!i.perm && permissions.includes(i.perm);
-      if (page) return [{ ...i, page, children: kids }];
-      return kids.length ? [{ ...i, page, href: kids[0].href, children: kids }] : [];
+    items.flatMap((i) => {
+      const children = (i.children ?? []).filter(allowed);
+      if (allowed(i)) return [{ ...i, children }];
+      return children.length ? [{ ...i, group: true, href: children[0].href, children }] : [];
     });
   const main = visible(ITEMS);
   const admin = visible(ADMIN_ITEMS);
   const all: readonly NavItem[] = [...main, ...admin];
-  // Điện thoại: tối đa 3 tab dưới; "Menu" chứa MỌI trang được phép (trang con trải phẳng) chưa là tab dưới.
-  const tabs = all.slice(0, 3);
+  const pages = flatten(all);
+  // Điện thoại: tối đa 3 tab dưới; "Menu" chứa MỌI trang được phép (trải phẳng) chưa là tab dưới.
+  const tabs = [...new Set([...pages.filter((i) => TAB_KEYS.includes(i.key)), ...pages])].slice(0, 3);
   const sheetGroups = [
     { label: t("nav.groupMain"), items: flatten(main) },
     { label: t("nav.groupAdmin"), items: flatten(admin) },
@@ -180,24 +179,40 @@ export function AppShell({
     .filter((g) => g.items.length);
   // Khớp dài nhất: /users/permissions chọn "Phân quyền", không phải "Danh sách".
   const selected =
-    flatten(all)
+    pages
       .filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))
       .sort((a, b) => b.href.length - a.href.length)[0]?.href ?? pathname;
-  const link = ({ key, href, icon: Icon }: NavLink) => ({
+  const link = ({ key, href, icon: Icon }: NavLink, branch?: ReactNode) => ({
     key: href,
     icon: <Icon className="size-4" />,
-    label: <Link href={href} prefetch={false}>{t(`nav.${key}`)}</Link>,
+    label: (
+      <>
+        {branch}
+        <Link href={href} prefetch={false}>{t(`nav.${key}`)}</Link>
+      </>
+    ),
   });
-  // Menu phẳng (sếp chốt 2026-12-02): trang con là mục ngang hàng, không thu/mở menu con.
-  const toMenu = (items: readonly NavItem[]): NonNullable<MenuProps["items"]> => flatten(items).map(link);
+  // Mở rộng: cây — cha rồi các con thụt vào, nét nối chữ L (├ / └, CSS `.nav-branch` ở globals.css).
+  // Thu gọn: icon phẳng (không đọc được cây).
+  const toMenu = (items: readonly NavItem[], tree: boolean): NonNullable<MenuProps["items"]> =>
+    tree
+      ? items.flatMap((i) => [
+          // Cha-nhóm trùng href với con đầu → key riêng (Menu cần key duy nhất).
+          { ...link(i), key: i.group ? `group:${i.key}` : i.href },
+          ...(i.children ?? []).map((c, n, kids) => ({
+            ...link(c, <span aria-hidden className={cn("nav-branch", n === kids.length - 1 && "nav-last")} />),
+            className: "nav-child",
+          })),
+        ])
+      : flatten(items).map((i) => link(i));
 
   const menuItems = (compact: boolean): MenuProps["items"] => {
-    if (!main.length || !admin.length) return toMenu(all);
+    if (!main.length || !admin.length) return toMenu(all, !compact);
     // Thu gọn: tiêu đề nhóm không đọc được → thay bằng vạch ngăn.
-    if (compact) return [...toMenu(main), { type: "divider" }, ...toMenu(admin)];
+    if (compact) return [...toMenu(main, false), { type: "divider" }, ...toMenu(admin, false)];
     return [
-      { type: "group", key: "main", label: t("nav.groupMain"), children: toMenu(main) },
-      { type: "group", key: "admin", label: t("nav.groupAdmin"), children: toMenu(admin) },
+      { type: "group", key: "main", label: t("nav.groupMain"), children: toMenu(main, true) },
+      { type: "group", key: "admin", label: t("nav.groupAdmin"), children: toMenu(admin, true) },
     ];
   };
 
@@ -313,7 +328,7 @@ function BottomTabs({
   menuActive,
   onMenu,
 }: {
-  items: readonly NavItem[];
+  items: readonly NavLink[];
   pathname: string;
   menuActive: boolean;
   onMenu: () => void;

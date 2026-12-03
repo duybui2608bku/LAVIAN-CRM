@@ -60,6 +60,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-03 — Sidebar dạng cây cha–con có nét nối chữ L (openspec `menu-tree`)
+- **Thay đổi:** Thay menu phẳng hôm 2026-12-02 bằng **cây luôn sổ** (không thu/mở): con thụt vào, nối với icon cha bằng nét `├`/`└` bo góc (`.nav-branch` ở `globals.css`, item `className: "nav-child"`). Cây (người dùng chốt "gom theo nghiệp vụ"): Vận hành = **Khách hàng** (Quản lý khách hàng · Quản lý đặt lịch · Chăm sóc khách hàng · Báo cáo SMAX), **Quản lý bán hàng** (Thẻ liệu trình · Tour · Lịch sử tour & upsale · Người giới thiệu), Tài liệu; Quản trị = **Báo cáo** (Báo cáo Telesales), Marketing, **Người dùng** (Phân quyền), Dịch vụ. Quyền: 1 hàm `allowed()` xét từng mục (cha/con, `perm` hoặc `<key>.view`); cha không có quyền mà còn con → `group` (nhãn nhóm, bấm mở con đầu, key menu `group:<key>`). Bỏ con "Danh sách" của Người dùng + i18n `nav.usersList`. Sidebar thu gọn vẫn icon phẳng. Tab dưới điện thoại chọn theo `TAB_KEYS` (customers, care, appointments, cards, tour) → admin giữ 3 tab như cũ.
+- **File ảnh hưởng:** `components/layout/app-shell.tsx`, `app/globals.css`, `messages/{vi,en}.json`, `openspec/changes/menu-tree/`.
+- **Còn dở / ghi chú:** tsc + eslint sạch. **Chưa xem trên trình duyệt** (người dùng tự xem) — nếu nét dọc lệch tâm icon cha thì chỉnh `--nav-stem` (31.5px = padding antd 24 + nửa icon 16) trong `.ant-menu-item.nav-child`. Chưa commit.
+
 ### 2026-12-03 — CSKH thẻ: bộ lọc ngày + thẻ thống kê (openspec `care-stats-date-filter`)
 - **Thay đổi:** `/care/cards` thêm `DateRangePicker` (có mốc nhanh): việc lọc theo ngày mốc (`r.date` — ngày tour / ngày đến hạn), tab Đã hỏi thăm lọc theo ngày hỏi thăm; Xoá lọc reset cả ngày. 5 thẻ số (`StatCard`) trên bảng: Chưa nhắn (hạn SMAX `open`), Quá hạn nhắn (`overdue`, số đỏ khi > 0), Đã nhắn (`sent`), Liệu trình đến hạn (Laser/Dặm tới hạn chưa hẹn), Đã hỏi thăm (7 ngày) — tính ở client theo Loại việc + Nhân viên + Ngày, không theo bộ lọc Thời hạn. Không đổi DB.
 - **File ảnh hưởng:** `components/care/care-cards-table.tsx`, `messages/{vi,en}.json` (`care.allDates`, `care.stats.*`), `openspec/changes/care-stats-date-filter/`.
