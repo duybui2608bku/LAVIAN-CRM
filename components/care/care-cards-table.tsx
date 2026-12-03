@@ -264,12 +264,15 @@ export function CareCardsTable({ rows, journeys, chats, checkins, today, now, st
   const taskHead = (r: CareRow) => !isJourney(r.task)
     ? [kindText(tt, r.last) || null, r.last.service].filter(Boolean).join(" · ")
     : `${taskTitle(r)} · ${r.service}`;
-  const taskLine = (r: CareRow) => !isJourney(r.task)
-    ? (masterName(r.last.technician_id) ? `${t("role.master")}: ${masterName(r.last.technician_id)}` : "")
-    : t("lastTour", { tour: tourLine(r.last) });
+  // Hỏi thăm / nhắc tour: Master có avatar (cùng kiểu cột Nhân viên).
+  const taskLine = (r: CareRow) => {
+    const master = r.last.technician_id ? staffById.get(r.last.technician_id) : undefined;
+    return isJourney(r.task) ? t("lastTour", { tour: tourLine(r.last) })
+      : master ? <span className="inline-flex min-w-0 items-center gap-1.5">{t("role.master")}:{staffLabel(master, 16)}</span> : null;
+  };
   const taskDetail = (r: CareRow) => <div className="leading-tight">
     <div className="font-medium tabular-nums">{taskHead(r)}</div>
-    <div className="mt-1 text-xs text-muted-foreground">{taskLine(r)}{upsaleMark(r.last)}</div>
+    <div className="mt-1 flex flex-wrap items-center text-xs text-muted-foreground">{taskLine(r)}{upsaleMark(r.last)}</div>
     {r.task === "aftercare" && r.n > 1 ? <div className="mt-1 text-xs text-muted-foreground">{t("moreTours", { n: r.n - 1 })}</div> : null}
   </div>;
 
