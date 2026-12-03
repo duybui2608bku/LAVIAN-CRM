@@ -1283,9 +1283,6 @@
       "pending": "Unclaimed",
       "planned": "Planned"
     },
-    "doneTourOn": "Tour done {when}",
-    "tourOn": "Tour {when}",
-    "dueOn": "{task} · due {date}",
     "checkinHint": "Record the follow-up — the task leaves the list",
     "fromCustomer": "Customer",
     "fromLavian": "Lavian",
@@ -1300,6 +1297,15 @@
       "min": "{n} min ago",
       "hour": "{n}h ago",
       "day": "{n}d ago"
+    },
+    "detail": "Details",
+    "deadline": "Deadline",
+    "action": "Action",
+    "when": "Date",
+    "whenLabel": {
+      "aftercare": "Tour done",
+      "reminder": "Tour date",
+      "journey": "Due date"
     }
   },
   "notify": {
