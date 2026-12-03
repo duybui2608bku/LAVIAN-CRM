@@ -164,6 +164,22 @@
   .rich-text hr { border: 0; border-top: 1px solid var(--border); margin: 1.5em 0; }
   .rich-text img { max-width: 100%; height: auto; border-radius: var(--radius); }
   .rich-text img.ProseMirror-selectednode { outline: 2px solid var(--primary); }
+
+  /* Sidebar dạng cây (app-shell): con thụt vào, nét chữ L nối từ icon cha — ├ con giữa, └ con cuối.
+     --nav-stem = tâm icon cha tính từ mép trái mục menu (padding antd 24px + nửa icon 16px). */
+  .ant-menu-item.nav-child {
+    --nav-stem: 31.5px;
+    padding-inline-start: calc(var(--nav-stem) + 18px) !important; /* antd đặt padding inline → cần !important */
+    overflow: visible; /* nét nối vươn lên khe giữa 2 mục */
+  }
+  .nav-branch { position: absolute; inset-block: 0; inset-inline-start: var(--nav-stem); width: 11px; pointer-events: none; }
+  .nav-branch::before,
+  .nav-branch::after { content: ""; position: absolute; inset-inline-start: 0; border-color: color-mix(in oklab, var(--muted-foreground) 40%, transparent); }
+  /* └ : từ dưới icon mục trên xuống giữa mục này rồi rẽ phải. */
+  .nav-branch::before { top: -10px; height: calc(50% + 10px); width: 100%; border-inline-start-width: 1px; border-bottom-width: 1px; border-end-start-radius: 6px; }
+  /* │ : con chưa phải cuối → nét dọc chạy tiếp xuống mục dưới. */
+  .nav-branch::after { top: calc(50% - 6px); bottom: 0; border-inline-start-width: 1px; }
+  .nav-branch.nav-last::after { display: none; }
 }
 
 /* React remounts the page on navigation and tags when their value changes. */
