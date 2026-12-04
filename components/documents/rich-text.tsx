@@ -171,7 +171,7 @@ function Toolbar({ editor }: { editor: Editor | null }) {
 
   return (
     // Dính ngay dưới header của AppShell (điện thoại 52px + safe-area, desktop 56px).
-    <div className="sticky top-[calc(3.25rem+1px+env(safe-area-inset-top))] z-10 flex flex-wrap md:top-14 items-center gap-0.5 border-b border-border bg-card px-2 py-1.5">
+    <div className="sticky top-[calc(3.25rem+1px+env(safe-area-inset-top))] z-10 flex flex-wrap lg:top-14 items-center gap-0.5 border-b border-border bg-card px-2 py-1.5">
       {btn(t("undo"), <Undo2 className={i} />, () => chain().undo().run(), false, !state.canUndo)}
       {btn(t("redo"), <Redo2 className={i} />, () => chain().redo().run(), false, !state.canRedo)}
       {sep("s1")}

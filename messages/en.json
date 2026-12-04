@@ -113,7 +113,13 @@
     "openProfile": "Open 360° customer profile",
     "sellCard": "Sell treatment card",
     "sellCardNeedsArrival": "Customer hasn't arrived yet",
-    "cardValue": "Card value"
+    "cardValue": "Card value",
+    "all": "All",
+    "checkIn": "Customer arrived",
+    "checkedIn": "Arrival recorded",
+    "collect": "Take payment",
+    "viewCard": "View card {code}",
+    "details": "Details"
   },
   "common": {
     "language": "Language",
