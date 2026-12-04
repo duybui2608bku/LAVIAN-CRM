@@ -53,8 +53,7 @@ export async function saveDocument(id: string | null, input: DocumentInput): Pro
     if (!id) {
       const { data, error } = await supabase.from("documents").insert(row).select("id").single();
       if (error) throw error;
-      // Cả layout: menu sidebar liệt kê tài liệu (thêm / đổi tên / xoá phải hiện ngay).
-      revalidatePath("/", "layout");
+      revalidatePath("/documents", "layout"); // danh sách + cây tài liệu ở trang xem
       return { id: data.id };
     }
 
@@ -66,7 +65,7 @@ export async function saveDocument(id: string | null, input: DocumentInput): Pro
       old.pdf_path !== row.pdf_path ? old.pdf_path : null,
       old.video_path !== row.video_path ? old.video_path : null,
     ]);
-    revalidatePath("/", "layout"); // menu sidebar + trang danh sách + trang xem
+    revalidatePath("/documents", "layout"); // danh sách + trang xem (cây tài liệu)
     return { id };
   } catch (e) {
     return fail(e);
@@ -80,7 +79,7 @@ export async function deleteDocument(id: string): Promise<Result> {
     const { data, error } = await supabase.from("documents").delete().eq("id", id).select("pdf_path, video_path").single();
     if (error) throw error;
     await removeFiles([data.pdf_path, data.video_path]);
-    revalidatePath("/", "layout");
+    revalidatePath("/documents", "layout");
     return {};
   } catch (e) {
     return fail(e);

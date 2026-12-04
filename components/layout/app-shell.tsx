@@ -18,8 +18,6 @@ import {
   ChevronDown,
   Headset,
   CreditCard,
-  FileText,
-  Folder,
   Inbox,
   Languages,
   LayoutGrid,
@@ -49,11 +47,9 @@ import { CurrentUserProvider, PermissionsProvider } from "@/components/common/pe
 import { useMounted } from "@/hooks/use-mounted";
 import { localeLabels, locales, type Locale } from "@/i18n/config";
 import { signOut } from "@/lib/actions/auth";
-import { DOCUMENT_CATEGORIES } from "@/lib/document-categories";
 import type { Permission } from "@/lib/permissions";
 import { REMINDERS_ENABLED } from "@/lib/reminders";
 import { cn } from "@/lib/utils";
-import type { NavDocument } from "@/types/document";
 
 // Cookie giữ trạng thái thu gọn qua lần tải lại (layout server đọc lại → không nháy).
 const COLLAPSE_COOKIE = "sidebar_state";
@@ -125,21 +121,6 @@ const flatten = (items: readonly NavItem[]): NavLink[] =>
 
 type Account = { userName?: string; avatarUrl?: string | null };
 
-const DOCS_KEY = "sub:documents";
-const docHref = (id: string) => `/documents/${id}`;
-// Tầng bộ phận trong menu Tài liệu: leader gộp vào nhóm gốc (Sales Leader → Sales) để tài liệu không lặp;
-// "all" = tài liệu không giới hạn bộ phận.
-const DOC_TEAMS = ["all", "telesales", "sales", "technician", "customer_care"] as const;
-const docTeams = (d: NavDocument): string[] =>
-  d.departments.length ? [...new Set(d.departments.map((x) => x.replace(/_leader$/, "")))] : ["all"];
-const docKey = (d: NavDocument, team: string) => `doc:${d.category}:${team}:${d.id}`;
-/** Nhánh menu cần mở để thấy trang hiện tại: /documents/<id>(/edit) → Tài liệu › danh mục › bộ phận đầu tiên. */
-const docOpenKeys = (pathname: string, docs: readonly NavDocument[]): string[] => {
-  if (pathname !== "/documents" && !pathname.startsWith("/documents/")) return [];
-  const doc = docs.find((d) => pathname.startsWith(docHref(d.id)));
-  return doc ? [DOCS_KEY, `cat:${doc.category}`, `cat:${doc.category}:${docTeams(doc)[0]}`] : [DOCS_KEY];
-};
-
 /**
  * Khung app. Desktop + tablet ngang (≥ lg): sidebar kiểu Linear/Attio (logo, menu chia nhóm) + header (thu gọn sidebar, chuông, tài khoản).
  * Điện thoại + tablet dọc (< lg, 1024px): như app — thanh trên (logo + chuông + avatar), thanh tab dưới (3 trang chính + Menu),
@@ -152,14 +133,12 @@ export function AppShell({
   userId,
   userName,
   avatarUrl,
-  documents,
   children,
 }: {
   defaultCollapsed: boolean;
   isAdmin: boolean;
   permissions: Permission[];
   userId: string | null;
-  documents: readonly NavDocument[];
   children: React.ReactNode;
 } & Account) {
   const t = useTranslations();
@@ -169,16 +148,6 @@ export function AppShell({
   const [profileOpen, setProfileOpen] = useState(false);
   const openProfile = () => setProfileOpen(true);
   const notifications = useNotifications(userId);
-  // Submenu đang mở: sidebar mở rộng (inline) và thu gọn (popup) giữ riêng — không thì popup tự bật khi thu gọn.
-  const [openKeys, setOpenKeys] = useState(() => docOpenKeys(pathname, documents));
-  const [popupKeys, setPopupKeys] = useState<string[]>([]);
-  // Đổi trang (vd. bấm thẻ ở /documents) → tự mở nhánh chứa tài liệu đang xem. Chỉnh state lúc render, không useEffect.
-  const [lastPath, setLastPath] = useState(pathname);
-  if (pathname !== lastPath) {
-    setLastPath(pathname);
-    const need = docOpenKeys(pathname, documents).filter((k) => !openKeys.includes(k));
-    if (need.length) setOpenKeys([...openKeys, ...need]);
-  }
 
   const toggle = () => {
     setCollapsed(!collapsed);
@@ -214,71 +183,25 @@ export function AppShell({
     .map((g) => ({ ...g, items: g.items.filter((i) => !tabs.some((tab) => tab.href === i.href)) }))
     .filter((g) => g.items.length);
   // Khớp dài nhất: /users/permissions chọn "Phân quyền", không phải "Danh sách".
-  const currentDoc = documents.find((d) => pathname.startsWith(docHref(d.id)));
-  const selected = currentDoc
-    ? docHref(currentDoc.id)
-    : pages
+  const selected =
+    pages
       .filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))
       .sort((a, b) => b.href.length - a.href.length)[0]?.href ?? pathname;
-  // Tài liệu thuộc nhiều bộ phận hiện ở nhiều nhánh → tô sáng mọi chỗ.
-  const selectedKeys = currentDoc ? docTeams(currentDoc).map((team) => docKey(currentDoc, team)) : [selected];
   const link = ({ key, href, icon: Icon }: NavLink) => ({
     key: href,
     icon: <Icon className="size-4" />,
     label: <Link href={href} prefetch={false}>{t(`nav.${key}`)}</Link>,
   });
-  // Tài liệu (menu động): Tổng quan + danh mục › bộ phận › tài liệu (chỉ hiện nhánh có tài liệu).
-  // Thu gọn submenu được (tài liệu nhiều, khác các nhóm khác luôn sổ). Chưa có tài liệu nào → link thường.
-  const docsMenu = (i: NavItem): NonNullable<MenuProps["items"]>[number] => {
-    const Icon = i.icon;
-    return {
-      key: DOCS_KEY,
-      icon: <Icon className="size-4" />,
-      label: t("nav.documents"),
-      children: [
-        link({ ...i, key: "documentsAll", icon: LayoutGrid }),
-        ...DOCUMENT_CATEGORIES.flatMap(({ value }) => {
-          const docs = documents.filter((d) => d.category === value);
-          if (!docs.length) return [];
-          return [
-            {
-              key: `cat:${value}`,
-              icon: <Folder className="size-4" />,
-              label: t(`documents.cat_${value}`),
-              children: DOC_TEAMS.flatMap((team) => {
-                const teamDocs = docs.filter((d) => docTeams(d).includes(team));
-                if (!teamDocs.length) return [];
-                return [
-                  {
-                    key: `cat:${value}:${team}`,
-                    icon: <Users className="size-4" />,
-                    label: team === "all" ? t("documents.allDepartments") : t(`users.dept_${team}`),
-                    children: teamDocs.map((d) => ({
-                      key: docKey(d, team),
-                      icon: <FileText className="size-3.5" />,
-                      title: d.title,
-                      label: <Link href={docHref(d.id)} prefetch={false}>{d.title}</Link>,
-                    })),
-                  },
-                ];
-              }),
-            },
-          ];
-        }),
-      ],
-    };
-  };
   // Mở rộng: cha rồi các con thụt lề (`.nav-child` ở globals.css).
   // Thu gọn: chỉ icon cha; cha có con → submenu, rê chuột hiện popup gồm trang cha + các con.
   const toMenu = (items: readonly NavItem[], tree: boolean): NonNullable<MenuProps["items"]> =>
     tree
-      ? items.flatMap((i) => i.key === "documents" && documents.length ? [docsMenu(i)] : [
+      ? items.flatMap((i) => [
           // Cha-nhóm trùng href với con đầu → key riêng (Menu cần key duy nhất).
           { ...link(i), key: i.group ? `group:${i.key}` : i.href },
           ...(i.children ?? []).map((c) => ({ ...link(c), className: "nav-child" })),
         ])
       : items.map((i) => {
-          if (i.key === "documents" && documents.length) return docsMenu(i);
           if (!i.children?.length) return link(i);
           const Icon = i.icon;
           return {
@@ -327,9 +250,7 @@ export function AppShell({
           <Menu
             mode="inline"
             inlineCollapsed={collapsed}
-            selectedKeys={selectedKeys}
-            openKeys={collapsed ? popupKeys : openKeys}
-            onOpenChange={collapsed ? setPopupKeys : setOpenKeys}
+            selectedKeys={[selected]}
             items={menuItems(collapsed)}
             className="min-h-0 flex-1 overflow-y-auto border-0! py-2"
           />

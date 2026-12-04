@@ -4,7 +4,6 @@ import { AppShell } from "@/components/layout/app-shell";
 import { ServiceGroupsProvider } from "@/components/common/service-groups";
 import { getCurrentProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import type { NavDocument } from "@/types/document";
 import type { ServiceGroup } from "@/types/service";
 
 export default async function AppLayout({
@@ -18,11 +17,9 @@ export default async function AppLayout({
 
   // Proxy đã đảm bảo đã đăng nhập; lấy hồ sơ để hiện tên + link admin.
   const supabase = await createClient();
-  const [profile, groups, docs] = await Promise.all([
+  const [profile, groups] = await Promise.all([
     getCurrentProfile(),
     supabase.from("service_groups").select("id, name, sort_order, is_active").order("sort_order"),
-    // Menu Tài liệu → danh mục → bộ phận → tài liệu. RLS (can_view_document) chỉ trả tài liệu thuộc bộ phận của user.
-    supabase.from("documents").select("id, title, category, departments").order("title"),
   ]);
 
   return (
@@ -33,7 +30,6 @@ export default async function AppLayout({
       userId={profile?.id ?? null}
       userName={profile?.user_name || profile?.email}
       avatarUrl={profile?.avatar_url}
-      documents={(docs.data ?? []) as NavDocument[]}
     >
       <ServiceGroupsProvider groups={(groups.data ?? []) as ServiceGroup[]}>{children}</ServiceGroupsProvider>
     </AppShell>
