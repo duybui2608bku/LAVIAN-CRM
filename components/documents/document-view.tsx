@@ -5,16 +5,30 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button, Empty, Input } from "antd";
 import dayjs from "dayjs";
-import { ArrowLeft, ExternalLink, FileText, Heart, Pencil, SendHorizontal, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ExternalLink,
+  FileText,
+  Heart,
+  PanelRightClose,
+  PanelRightOpen,
+  Pencil,
+  SendHorizontal,
+  Trash2,
+} from "lucide-react";
 
 import { ConfirmAction } from "@/components/common/confirm-action";
 import { UserAvatar } from "@/components/common/user-avatar";
+import { DocumentTree } from "@/components/documents/document-tree";
 import { RichTextView } from "@/components/documents/rich-text";
 import { Page } from "@/components/layout/page";
 import { addComment, deleteComment, setLike } from "@/app/(app)/documents/actions";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import type { DocumentComment, DocumentRecord } from "@/types/document";
+import type { DocumentComment, DocumentRecord, NavDocument } from "@/types/document";
+
+/** Cookie nhớ ẩn/hiện cột bình luận (page server đọc → không nháy, giữ khi chuyển tài liệu). */
+export const COMMENTS_COOKIE = "doc_comments";
 
 const when = (iso: string) => dayjs(iso).format("DD/MM/YYYY HH:mm");
 
@@ -22,6 +36,8 @@ type CurrentUser = { id: string; user_name: string; avatar_url: string | null };
 
 export function DocumentView({
   doc,
+  tree,
+  commentsHidden,
   comments,
   likeCount,
   liked,
@@ -31,6 +47,8 @@ export function DocumentView({
   isAdmin,
 }: {
   doc: DocumentRecord;
+  tree: readonly NavDocument[];
+  commentsHidden: boolean;
   comments: DocumentComment[];
   likeCount: number;
   liked: boolean;
@@ -41,6 +59,11 @@ export function DocumentView({
 }) {
   const t = useTranslations("documents");
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [showComments, setShowComments] = useState(!commentsHidden);
+  const toggleComments = () => {
+    setShowComments(!showComments);
+    document.cookie = `${COMMENTS_COOKIE}=${showComments ? "hidden" : "shown"}; path=/; max-age=31536000`;
+  };
 
   // Mốc thời gian trong nội dung (link "#t=95" hoặc "#t=1:35") → tua video tới đó và phát.
   const seek = (e: React.MouseEvent) => {
@@ -60,8 +83,17 @@ export function DocumentView({
           <ArrowLeft className="size-4" />
           {t("title")}
         </Link>
+        <Button
+          size="small"
+          onClick={toggleComments}
+          aria-pressed={showComments}
+          icon={showComments ? <PanelRightClose className="size-3.5" /> : <PanelRightOpen className="size-3.5" />}
+          className="ms-auto"
+        >
+          {t(showComments ? "hideComments" : "showComments")} ({comments.length})
+        </Button>
         {isAdmin ? (
-          <Link href={`/documents/${doc.id}/edit`} className="ms-auto">
+          <Link href={`/documents/${doc.id}/edit`}>
             <Button size="small" icon={<Pencil className="size-3.5" />}>
               {t("edit")}
             </Button>
@@ -69,8 +101,18 @@ export function DocumentView({
         ) : null}
       </div>
 
-      {/* Màn rộng: tài liệu 8 phần, bình luận 2 phần (cột phải, tối thiểu 300px); màn hẹp xếp chồng. */}
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,4fr)_minmax(300px,1fr)]">
+      {/* 3 cột: cây tài liệu · nội dung · bình luận (ẩn được → 2 cột). Màn vừa (lg): bình luận xuống dưới nội dung;
+          màn hẹp: bỏ cây (đã có nút quay lại danh sách), xếp chồng. */}
+      <div
+        className={cn(
+          "grid items-start gap-4 lg:grid-cols-[240px_minmax(0,1fr)]",
+          showComments && "xl:grid-cols-[240px_minmax(0,1fr)_300px]",
+        )}
+      >
+        <div className="max-lg:hidden lg:row-span-2 lg:self-stretch xl:row-span-1">
+          <DocumentTree documents={tree} currentId={doc.id} />
+        </div>
+
         <article className="surface min-w-0 overflow-clip">
           <header className="border-b border-border px-4 py-4 sm:px-8 sm:py-6">
             <h1 className="text-2xl font-semibold tracking-tight text-balance">{doc.title}</h1>
@@ -109,7 +151,10 @@ export function DocumentView({
           </footer>
         </article>
 
-        <Comments documentId={doc.id} comments={comments} currentUser={currentUser} isAdmin={isAdmin} />
+        {/* Ẩn bằng `hidden` (không gỡ) để không mất bình luận đang gõ dở. */}
+        <div className={cn("min-w-0", !showComments && "hidden")}>
+          <Comments documentId={doc.id} comments={comments} currentUser={currentUser} isAdmin={isAdmin} />
+        </div>
       </div>
     </Page>
   );

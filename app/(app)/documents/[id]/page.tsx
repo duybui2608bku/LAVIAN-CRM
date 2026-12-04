@@ -1,6 +1,7 @@
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
-import { DocumentView } from "@/components/documents/document-view";
+import { COMMENTS_COOKIE, DocumentView } from "@/components/documents/document-view";
 import { getCurrentProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -9,11 +10,12 @@ import {
   DOCUMENTS_BUCKET,
   type DocumentComment,
   type DocumentRecord,
+  type NavDocument,
 } from "@/types/document";
 
 export default async function DocumentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [profile, supabase] = await Promise.all([getCurrentProfile(), createClient()]);
+  const [profile, supabase, cookieStore] = await Promise.all([getCurrentProfile(), createClient(), cookies()]);
   if (!profile) notFound();
 
   // RLS: tài liệu khác bộ phận → không có dòng → 404 (id sai định dạng cũng vậy).
@@ -28,7 +30,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
   const doc = data as unknown as DocumentRecord;
 
   const files = supabase.storage.from(DOCUMENTS_BUCKET);
-  const [comments, likes, mine, pdf, video] = await Promise.all([
+  const [comments, likes, mine, pdf, video, tree] = await Promise.all([
     supabase
       .from("document_comments")
       .select(`id, user_id, parent_id, body, created_at, ${COMMENT_AUTHOR}`)
@@ -40,6 +42,8 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
     doc.pdf_path ? files.createSignedUrl(doc.pdf_path, 3600) : null,
     // Video tải theo từng đoạn (Range) suốt lúc xem → ký 6 giờ để xem dở / tua lại không bị hết hạn.
     doc.video_path ? files.createSignedUrl(doc.video_path, 6 * 3600) : null,
+    // Cây tài liệu cột trái. RLS (can_view_document) chỉ trả tài liệu thuộc bộ phận của user.
+    supabase.from("documents").select("id, title, category, departments").order("title"),
   ]);
 
   if (comments.error) throw comments.error;
@@ -47,6 +51,8 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
   return (
     <DocumentView
       doc={doc}
+      tree={(tree.data ?? []) as NavDocument[]}
+      commentsHidden={cookieStore.get(COMMENTS_COOKIE)?.value === "hidden"}
       comments={(comments.data as unknown as DocumentComment[]) ?? []}
       likeCount={likes.count ?? 0}
       liked={!!mine.data}
