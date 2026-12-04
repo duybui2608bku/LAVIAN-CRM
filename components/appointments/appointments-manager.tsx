@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Button, Form, Input, Select, type TableProps } from "antd";
 import {
   CalendarPlus, CalendarX2, CircleCheck, Clock, HandCoins, MessageCircleMore, ReceiptText, Rows3, ShoppingCart, PanelRightOpen, Users, Wallet,
@@ -15,6 +16,8 @@ import { runAction } from "@/components/tour/tour-drawer";
 import { AppointmentDate, nowMinute } from "@/components/appointments/appointment-date";
 import { APPOINTMENT_DRAWER_WIDTH, AppointmentDrawer } from "@/components/appointments/appointment-drawer";
 import { MessagesModal } from "@/components/appointments/messages-modal";
+import { AppointmentBoard } from "@/components/appointments/appointment-board";
+import { useIsMobile, useIsTouch } from "@/hooks/use-is-mobile";
 import { DataTable } from "@/components/common/data-table";
 import { NamePhone } from "@/components/common/name-phone";
 import { DateRangePicker } from "@/components/common/date-picker";
@@ -81,8 +84,16 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const groups = useServiceGroups();
   const can = useCan();
   const canEdit = can("appointments.edit");
+  // Cảm ứng (Sales dùng tablet) / điện thoại: hàng đợi thẻ thay bảng; mặc định lịch Hôm nay (trừ khi mở theo 1 khách).
+  const touch = useIsTouch();
+  const mobile = useIsMobile();
+  const board = touch || mobile;
+  useRefreshOnReturn(board);
   const [search, setSearch] = useState("");
-  const [dates, setDates] = useState({ from: "", to: "" });
+  const [dates, setDates] = useState(() => {
+    const today = dayjs().format("YYYY-MM-DD");
+    return board && !initialCustomer ? { from: today, to: today } : { from: "", to: "" };
+  });
   const [customerFilter, setCustomerFilter] = useState(initialCustomer);
   const [visit, setVisit] = useState("");
   const [booking, setBooking] = useState("");
@@ -105,14 +116,18 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const customerMap = new Map(customers.map((customer) => [customer.id, customer]));
   // Tính trên mọi lịch (không theo bộ lọc) — lọc ngày không làm khách cũ thành khách mới.
   const newIds = newCustomerAppointmentIds(rows);
-  const filtered = rows.filter((row) => {
+  // Lọc mọi điều kiện trừ Trạng thái → đếm số lịch từng trạng thái cho chip lọc (cảm ứng).
+  const beforeVisit = rows.filter((row) => {
     const customer = customerMap.get(row.customer_id);
     return customer && (!customerFilter || row.customer_id === customerFilter)
       && inRange(dayjs(row.scheduled_at).format("YYYY-MM-DD"))
-      && (!visit || row.visit_status === visit)
       && (!booking || confirmStatus(row) === booking)
       && matchesNameOrPhone(customer.full_name, customer.phone, search);
   });
+  const filtered = beforeVisit.filter((row) => !visit || row.visit_status === visit);
+  // Hàng đợi 1 ngày: theo giờ hẹn tăng dần (khách sắp tới lên đầu).
+  const singleDay = !!dates.from && (!dates.to || dates.to === dates.from);
+  const queue = board && singleDay ? [...filtered].sort((a, b) => Date.parse(a.scheduled_at) - Date.parse(b.scheduled_at)) : filtered;
   // Thẻ đang hiệu lực theo lịch bán; cọc chưa trừ vào thẻ nào của khách (thẻ mới sẽ trừ phần này).
   const activeCards = cards.filter((c) => !c.cancelled_at);
   const cardByAppointment = new Map(activeCards.filter((c) => c.appointment_id).map((c) => [c.appointment_id!, c]));
@@ -125,7 +140,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   });
   // Popup 360°: Trước/Tiếp theo khách của bảng đang lọc; "Chuyển sang nhập liệu" → Drawer lịch gần nhất của khách.
   const c360 = useCustomer360({
-    ids: filtered.map((row) => row.customer_id), staff,
+    ids: queue.map((row) => row.customer_id), staff,
     onEdit: (_, appointmentId) => setEditingId(appointmentId),
   });
   const editing = editingId ? rows.find((row) => row.id === editingId) ?? null : null;
@@ -134,9 +149,15 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const resetPage = () => setPage(1);
   const clearFilters = () => { setDates({ from: "", to: "" }); setCustomerFilter(""); setSearch(""); setVisit(""); setBooking(""); setPage(1); };
   // Lọc nhanh 1 ngày: 0 = hôm nay, 1 = ngày mai.
+  const dayOf = (offset: number) => dayjs().add(offset, "day").format("YYYY-MM-DD");
   const pickDay = (offset: number) => {
-    const d = dayjs().add(offset, "day").format("YYYY-MM-DD");
+    const d = dayOf(offset);
     setDates({ from: d, to: d }); resetPage();
+  };
+  // Nút Hôm nay / Ngày mai sáng lên khi đang lọc đúng ngày đó.
+  const dayButton = (offset: number, label: string) => {
+    const on = singleDay && dates.from === dayOf(offset);
+    return <Button aria-pressed={on} type={on ? "primary" : "default"} ghost={on} onClick={() => pickDay(offset)}>{label}</Button>;
   };
   const columns: TableProps<Appointment>["columns"] = [
     // Giờ to ở trên, ngày nhỏ bên dưới — giống cột lịch ở Booking management.
@@ -252,19 +273,37 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
         onClick={() => setCreating(true)}>{t("create")}</Button>}
       <SearchInput value={search} placeholder={t("search")} onChange={(v) => { setSearch(v); resetPage(); }} />
       <DateRangePicker from={dates.from} to={dates.to} onChange={(r) => { setDates(r); resetPage(); }} placeholder={t("allDates")} />
-      <Button onClick={() => pickDay(0)}>{t("today")}</Button>
-      <Button onClick={() => pickDay(1)}>{t("tomorrow")}</Button>
-      <ClearableSelect value={visit} ariaLabel={t("confirmation")} className="min-w-40" placeholder={t("allArrivals")}
-        options={visitOptions} onChange={(v) => { setVisit(v); resetPage(); }} />
+      {dayButton(0, t("today"))}
+      {dayButton(1, t("tomorrow"))}
+      {board ? null : <ClearableSelect value={visit} ariaLabel={t("confirmation")} className="min-w-40" placeholder={t("allArrivals")}
+        options={visitOptions} onChange={(v) => { setVisit(v); resetPage(); }} />}
       <ClearableSelect value={booking} ariaLabel={t("bookingConfirm")} className="min-w-40" placeholder={t("allBookingConfirms")}
         options={statusOptions} onChange={(v) => { setBooking(v); resetPage(); }} />
-      <Button aria-pressed={grouped} type={grouped ? "primary" : "default"} ghost={grouped}
-        icon={<Rows3 className="size-4" />} onClick={() => setGrouped(!grouped)}>{t("groupByConfirm")}</Button>
+      {board ? null : <Button aria-pressed={grouped} type={grouped ? "primary" : "default"} ghost={grouped}
+        icon={<Rows3 className="size-4" />} onClick={() => setGrouped(!grouped)}>{t("groupByConfirm")}</Button>}
       {customerFilter ? <Button onClick={() => { setCustomerFilter(""); resetPage(); }}>{t("allCustomers")}</Button> : null}
       <ClearFilters show={!!(search || dates.from || visit || booking || customerFilter)} onClick={clearFilters} />
     </PageToolbar>
-    {/* Nhóm theo Xác nhận lịch: mỗi nhóm 1 bảng (phân trang riêng), nhóm trống ẩn; Confirmed lên đầu. */}
-    {grouped && filtered.length ? GROUP_ORDER.map((s) => {
+    {/* Cảm ứng: chip Trạng thái có số đếm (chạm 1 lần, tự xuống dòng) thay ô chọn. */}
+    {board ? <div role="group" aria-label={t("confirmation")} className="flex flex-wrap gap-2">
+      {[{ value: "", label: t("all"), count: beforeVisit.length },
+        ...VISIT_STATUSES.map((s) => ({ value: s, label: t(`visitStatus.${s}`), count: beforeVisit.filter((r) => r.visit_status === s).length }))]
+        .filter((c) => !c.value || c.count || c.value === visit)
+        .map((c) => {
+          const on = visit === c.value;
+          return <Button key={c.value || "all"} shape="round" aria-pressed={on} type={on ? "primary" : "default"}
+            onClick={() => { setVisit(c.value); resetPage(); }}>
+            {c.label}<span className={on ? "opacity-80" : "text-muted-foreground"}>{c.count}</span>
+          </Button>;
+        })}
+    </div> : null}
+    {board ? <AppointmentBoard rows={queue} customerMap={customerMap} staff={staff} newIds={newIds}
+      cardByAppointment={cardByAppointment} depositLeft={depositLeft} canEdit={canEdit} canSell={cardMe.canEdit}
+      empty={t("empty")} page={page} onPageChange={setPage} onProfile={c360.open} onEdit={setEditingId}
+      onSell={setSellFor} onCard={setCardId} onSalesNotes={(id) => setNotesOpen({ id, field: "sales_notes" })}
+      onTeleNotes={setTeleNotesFor} onChat={setChatFor} />
+    /* Nhóm theo Xác nhận lịch: mỗi nhóm 1 bảng (phân trang riêng), nhóm trống ẩn; Confirmed lên đầu. */
+    : grouped && filtered.length ? GROUP_ORDER.map((s) => {
       const items = filtered.filter((row) => confirmStatus(row) === s);
       return items.length ? <section key={s} className="flex flex-col gap-2">
         <h3 className="flex items-center gap-2 text-sm font-semibold">
@@ -445,4 +484,24 @@ export function CreateAppointmentDrawer({ open, onClose, onCreated, initialCusto
       </Form.Item>
     </Form>
   </FormDrawer>;
+}
+
+/**
+ * Tablet để mở cả ngày (PWA): quay lại app sau ≥ 60s thì tải lại dữ liệu server — lịch mới Telesales vừa thêm, khách đã đổi trạng thái.
+ * Ngoại lệ có chủ đích của quy tắc "chỉ refresh ở nút Tải lại": không gắn với action nào.
+ */
+function useRefreshOnReturn(enabled: boolean) {
+  const router = useRouter();
+  const last = useRef(0);
+  useEffect(() => {
+    if (!enabled) return;
+    last.current = Date.now();
+    const onShow = () => {
+      if (document.visibilityState !== "visible" || Date.now() - last.current < 60_000) return;
+      last.current = Date.now();
+      router.refresh();
+    };
+    document.addEventListener("visibilitychange", onShow);
+    return () => document.removeEventListener("visibilitychange", onShow);
+  }, [enabled, router]);
 }

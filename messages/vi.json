@@ -113,7 +113,13 @@
     "openProfile": "Mở hồ sơ khách 360°",
     "sellCard": "Bán thẻ liệu trình",
     "sellCardNeedsArrival": "Khách chưa đến — chưa bán thẻ được",
-    "cardValue": "Giá trị thẻ"
+    "cardValue": "Giá trị thẻ",
+    "all": "Tất cả",
+    "checkIn": "Khách đã đến",
+    "checkedIn": "Đã ghi nhận khách đến",
+    "collect": "Thu tiền",
+    "viewCard": "Xem thẻ {code}",
+    "details": "Chi tiết"
   },
   "common": {
     "language": "Ngôn ngữ",

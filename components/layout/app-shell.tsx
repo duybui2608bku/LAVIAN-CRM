@@ -141,8 +141,8 @@ const docOpenKeys = (pathname: string, docs: readonly NavDocument[]): string[] =
 };
 
 /**
- * Khung app. Desktop (≥ md): sidebar kiểu Linear/Attio (logo, menu chia nhóm) + header (thu gọn sidebar, chuông, tài khoản).
- * Điện thoại: như app — thanh trên (logo + chuông + avatar), thanh tab dưới (3 trang chính + Menu),
+ * Khung app. Desktop + tablet ngang (≥ lg): sidebar kiểu Linear/Attio (logo, menu chia nhóm) + header (thu gọn sidebar, chuông, tài khoản).
+ * Điện thoại + tablet dọc (< lg, 1024px): như app — thanh trên (logo + chuông + avatar), thanh tab dưới (3 trang chính + Menu),
  * "Menu" mở bottom sheet chứa mọi trang còn lại (kể cả trang con, chia nhóm như desktop) + tài khoản.
  */
 export function AppShell({
@@ -317,7 +317,7 @@ export function AppShell({
         trigger={null}
         width={240}
         collapsedWidth={64}
-        className="sticky! top-0 h-svh border-r border-border max-md:hidden!"
+        className="sticky! top-0 h-svh border-r border-border max-lg:hidden!"
       >
         <div className="flex h-full flex-col">
           <Link href="/" prefetch={false} className="flex h-14 shrink-0 items-center gap-2.5 px-4">
@@ -338,7 +338,7 @@ export function AppShell({
 
       <Layout className="min-w-0">
         {/* Desktop: header — trái nút thu gọn sidebar, phải chuông thông báo + tài khoản. */}
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-border bg-card/90 px-3 backdrop-blur max-md:hidden">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-border bg-card/90 px-3 backdrop-blur max-lg:hidden">
           <Button
             type="text"
             aria-label={t("nav.toggleSidebar")}
@@ -353,7 +353,7 @@ export function AppShell({
         </header>
 
         {/* Điện thoại: thanh trên kiểu app — logo + tên, chuông, avatar mở Menu. */}
-        <header className="sticky top-0 z-30 border-b border-border bg-card/90 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden">
+        <header className="sticky top-0 z-30 border-b border-border bg-card/90 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
           <div className="flex h-13 items-center gap-2.5 px-4">
             <Link href="/" prefetch={false} className="flex min-w-0 items-center gap-2.5">
               {logo}
@@ -374,7 +374,7 @@ export function AppShell({
         </header>
 
         {/* Chừa chỗ cho thanh tab dưới trên điện thoại. */}
-        <Layout.Content className="flex flex-col max-md:pb-[calc(4rem+env(safe-area-inset-bottom))]">
+        <Layout.Content className="flex flex-col max-lg:pb-[calc(4rem+env(safe-area-inset-bottom))]">
           <PermissionsProvider value={permissions}>
             <CurrentUserProvider value={userId}>{children}</CurrentUserProvider>
           </PermissionsProvider>
@@ -406,7 +406,7 @@ export function AppShell({
   );
 }
 
-/** Thanh tab dưới (chỉ điện thoại): các trang chính + Menu. Chạm bằng ngón cái. */
+/** Thanh tab dưới (điện thoại + tablet dọc): các trang chính + Menu. Chạm bằng ngón cái. */
 function BottomTabs({
   items,
   pathname,
@@ -441,7 +441,7 @@ function BottomTabs({
   return (
     <nav
       aria-label="Menu"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
       <div className="flex h-16 items-stretch">
         {items.map(({ key, href, icon }) => {
@@ -489,7 +489,7 @@ function MenuSheet({
       placement="bottom"
       size="auto"
       closable={false}
-      rootClassName="md:hidden"
+      rootClassName="lg:hidden"
       classNames={{ section: "rounded-t-2xl", body: "p-0!" }}
     >
       <div className="flex flex-col gap-4 px-4 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))]">
