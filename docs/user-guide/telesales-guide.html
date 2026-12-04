@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LAVIAN CRM — Telesales User Guide</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root {
+    --primary: #684fd4; --primary-soft: #f0edfc; --ink: #1f1d2b; --muted: #6b6880;
+    --line: #e4e2ee; --ok: #1f9d55; --warn: #d97706; --bad: #dc2626; --info: #2563eb;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Inter, Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.55; margin: 0; }
+  h1, h2, h3 { line-height: 1.25; margin: 0; }
+  h2 { font-size: 17pt; color: var(--primary); margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 2px solid var(--primary-soft); }
+  h3 { font-size: 12pt; margin: 5mm 0 2mm; }
+  p { margin: 0 0 2.5mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1mm; }
+  section { page-break-before: always; }
+  .avoid { break-inside: avoid; }
+  .ui { display: inline-block; padding: 0 1.6mm; border: 1px solid var(--line); border-radius: 3px; background: #faf9fe; font-weight: 600; font-size: 9.5pt; white-space: nowrap; }
+  .path { font-family: Consolas, monospace; font-size: 9pt; color: var(--muted); }
+  .tag { display: inline-block; padding: 0 2mm; border-radius: 3px; font-size: 9pt; font-weight: 600; color: #fff; white-space: nowrap; }
+  .cyan{background:#0891b2}.purple{background:#7c3aed}.orange{background:#ea580c}.gold{background:#ca8a04}.geek{background:#3b5bdb}.green{background:#16a34a}.volcano{background:#c2410c}.grey{background:#64748b}.blue{background:#2563eb}.red{background:#dc2626}
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.5pt; }
+  th, td { border: 1px solid var(--line); padding: 1.6mm 2.2mm; text-align: left; vertical-align: top; }
+  th { background: var(--primary-soft); font-weight: 600; }
+  .note { border-left: 3px solid var(--info); background: #eff5ff; padding: 2.5mm 3.5mm; margin: 3mm 0; border-radius: 0 4px 4px 0; }
+  .tip { border-left: 3px solid var(--ok); background: #ecfdf3; padding: 2.5mm 3.5mm; margin: 3mm 0; border-radius: 0 4px 4px 0; }
+  .warn { border-left: 3px solid var(--warn); background: #fff7ea; padding: 2.5mm 3.5mm; margin: 3mm 0; border-radius: 0 4px 4px 0; }
+  .note b:first-child, .tip b:first-child, .warn b:first-child { display: block; margin-bottom: 0.5mm; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 9mm; margin-bottom: 2mm; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 0.3mm; width: 6mm; height: 6mm; border-radius: 50%; background: var(--primary); color: #fff; font-size: 8.5pt; font-weight: 700; text-align: center; line-height: 6mm; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .card { border: 1px solid var(--line); border-radius: 6px; padding: 3mm 3.5mm; }
+  .card h4 { margin: 0 0 1mm; font-size: 10.5pt; color: var(--primary); }
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 1.5mm; margin: 3mm 0; }
+  .flow .arrow { color: var(--muted); font-weight: 700; }
+
+  /* cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover .band { background: linear-gradient(135deg, #684fd4, #8f7be6); color: #fff; border-radius: 10px; padding: 18mm 14mm; margin-top: 30mm; }
+  .cover .brand { letter-spacing: 3px; font-size: 11pt; opacity: .85; font-weight: 600; }
+  .cover h1 { font-size: 32pt; margin: 4mm 0 3mm; }
+  .cover .sub { font-size: 13pt; opacity: .95; }
+  .cover .meta { color: var(--muted); font-size: 9.5pt; }
+  .toc { columns: 2; column-gap: 8mm; padding-left: 5mm; }
+  .toc li { margin-bottom: 1.5mm; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="cover">
+  <div class="band">
+    <div class="brand">LAVIAN CRM</div>
+    <h1>Telesales User Guide</h1>
+    <div class="sub">How to manage leads, follow-ups, bookings and customer care — step by step.</div>
+  </div>
+  <div>
+    <h3>Contents</h3>
+    <ol class="toc">
+      <li>Your role at a glance</li>
+      <li>Getting started</li>
+      <li>The customer status journey</li>
+      <li>Customers</li>
+      <li>Customers Management (follow-ups)</li>
+      <li>Booking management</li>
+      <li>The 360° customer profile</li>
+      <li>Smax report</li>
+      <li>Customer care</li>
+      <li>Documents &amp; Services</li>
+      <li>Your daily routine</li>
+      <li>Troubleshooting &amp; FAQ</li>
+      <li>Appendix: Telesales Leader</li>
+    </ol>
+    <p class="meta">Version: December 2026 · Applies to accounts in the <b>Telesales</b> department. Screen names in this guide match the English interface (switch language from the account menu).</p>
+  </div>
+</div>
+
+<!-- ============ 1 ============ -->
+<section>
+  <h2>1. Your role at a glance</h2>
+  <p>As a <b>Telesales</b> agent you turn incoming conversations (Instagram and WhatsApp via SMAX) into booked appointments, keep potential customers warm with scheduled follow-ups, and take care of treatment-card customers between their sessions.</p>
+
+  <h3>What you see in the menu</h3>
+  <table class="avoid">
+    <tr><th style="width:32%">Menu item</th><th>What it is for</th></tr>
+    <tr><td><span class="ui">Customers</span><br><span class="path">/customers</span></td><td>The full customer list with pipeline numbers. Create, edit, add notes and appointments.</td></tr>
+    <tr><td>&nbsp;&nbsp;↳ <span class="ui">Customers Management</span><br><span class="path">/customers/potential</span></td><td>Your follow-up list: customers in <i>Potential</i> or <i>Consider</i> status and when to contact them again.</td></tr>
+    <tr><td>&nbsp;&nbsp;↳ <span class="ui">Booking management</span><br><span class="path">/customers/bookings</span></td><td>All appointments: today, tomorrow, and the ones that still need confirming.</td></tr>
+    <tr><td>&nbsp;&nbsp;↳ <span class="ui">Smax report</span><br><span class="path">/customers/smax-report</span></td><td>Conversion numbers from SMAX conversations: new vs re-engaged customers, bookings, show-ups.</td></tr>
+    <tr><td><span class="ui">Customer care</span><br><span class="path">/care/cards</span></td><td>Care tasks for treatment-card customers: after-tour follow-ups, pre-tour reminders, treatments due.</td></tr>
+    <tr><td><span class="ui">Documents</span></td><td>Internal scripts, policies and training material shared with your department.</td></tr>
+    <tr><td><span class="ui">Services</span></td><td>Read-only price list of service groups and services.</td></tr>
+  </table>
+
+  <h3>What you can and cannot do</h3>
+  <div class="grid2 avoid">
+    <div class="card">
+      <h4>✔ You can</h4>
+      <ul>
+        <li>View, create and edit customers</li>
+        <li>Add notes to customers and appointments</li>
+        <li>Create appointments and update booking confirmation</li>
+        <li>Record customer-care follow-ups (and undo your own)</li>
+        <li>Open the 360° profile, SMAX chat and AI summary</li>
+        <li>View services, documents and the Smax report</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>✘ Reserved for other roles</h4>
+      <ul>
+        <li>Delete customers or appointments (Leader / Admin)</li>
+        <li>Mark a customer as <i>Arrived</i> (Sales confirms on site)</li>
+        <li>Sell treatment cards, record payments (Sales)</li>
+        <li>Tours and upsell (Master), Sales Management, Reports</li>
+        <li>Edit services, users and permissions (Admin)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note"><b>Permissions are managed by the Admin.</b> If a menu item in this guide is missing for you, or you see “No access yet”, ask your administrator to check the permissions of the Telesales department.</div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section>
+  <h2>2. Getting started</h2>
+  <h3>Sign in</h3>
+  <ol class="steps">
+    <li>Open the CRM link provided by your manager and enter your work email and password on the <span class="ui">Sign in</span> page.</li>
+    <li>After signing in you land on the first page you are allowed to see (usually <span class="ui">Customers</span>).</li>
+    <li>Never share your password. Sign out from the account menu when you use a shared computer.</li>
+  </ol>
+
+  <h3>The screen layout</h3>
+  <div class="grid2 avoid">
+    <div class="card"><h4>Sidebar (left)</h4>Your menu. Parent items (e.g. <span class="ui">Customers</span>) open their sub-pages underneath. Use the toggle button in the header to collapse it and get more room for tables. On a phone, the menu becomes a bottom tab bar.</div>
+    <div class="card"><h4>Header (top right)</h4><b>🔔 Notifications</b> – reminders and updates for you.<br><b>Account menu</b> (your avatar) – <span class="ui">My profile</span>, dark mode, language (EN / VI), sign out.</div>
+  </div>
+
+  <h3>Common controls on every page</h3>
+  <table class="avoid">
+    <tr><th style="width:30%">Control</th><th>How it works</th></tr>
+    <tr><td>Search box</td><td>Type a name or phone number; the table filters as you type.</td></tr>
+    <tr><td>Date range filter</td><td>Quick presets: <span class="ui">Today</span> <span class="ui">Yesterday</span> <span class="ui">This week</span> <span class="ui">Last week</span> <span class="ui">7 days</span> <span class="ui">30 days</span> <span class="ui">This month</span> <span class="ui">Last month</span>, or <span class="ui">Custom</span> to pick start and end dates.</td></tr>
+    <tr><td>Dropdown filters</td><td>Status, source, staff… Pick a value to narrow the list. <span class="ui">Clear filters</span> resets everything.</td></tr>
+    <tr><td>KPI cards</td><td>The number cards above a table. Many of them are clickable shortcuts to the matching tab.</td></tr>
+    <tr><td>Tables</td><td>20 rows per page; use the pager at the bottom. Hover a row to reveal its action icons.</td></tr>
+    <tr><td>Drawers &amp; pop-ups</td><td>Short forms open in a pop-up, long forms slide in from the right. Press <b>Esc</b> or <span class="ui">Cancel</span> to close without saving.</td></tr>
+  </table>
+  <div class="tip"><b>Tip — language</b>The interface can be used in English or Vietnamese. Changing language takes a few seconds while the page reloads (a thin progress bar appears at the top).</div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section>
+  <h2>3. The customer status journey</h2>
+  <p>Every customer has one <b>Status</b>. It tells the whole team where the customer is in the journey, and several rules depend on it.</p>
+  <div class="flow avoid">
+    <span class="tag cyan">Consulting</span><span class="arrow">→</span>
+    <span class="tag purple">Potential</span><span class="arrow">/</span><span class="tag orange">Consider</span><span class="arrow">→</span>
+    <span class="tag gold">Deposited</span><span class="arrow">→</span>
+    <span class="tag geek">Booking</span><span class="arrow">→</span>
+    <span class="tag green">Showed up</span><span class="arrow">→</span>
+    <span class="tag volcano">Purchase</span>
+  </div>
+  <table class="avoid">
+    <tr><th style="width:20%">Status</th><th style="width:40%">Meaning</th><th>Rule when you choose it</th></tr>
+    <tr><td><span class="tag cyan">Consulting</span></td><td>You are chatting with the customer and answering questions.</td><td>—</td></tr>
+    <tr><td><span class="tag purple">Potential</span></td><td>Interested, likely to book later.</td><td rowspan="2"><b>Follow-up reminder</b> and <b>Service group</b> are required. The customer then appears in <span class="ui">Customers Management</span>.</td></tr>
+    <tr><td><span class="tag orange">Consider</span></td><td>Still thinking it over (price, timing…).</td></tr>
+    <tr><td><span class="tag gold">Deposited</span></td><td>Has paid a deposit.</td><td>Enter the deposit amount and attach the payment-confirmation image.</td></tr>
+    <tr><td><span class="tag geek">Booking</span></td><td>Has an appointment at the clinic.</td><td>Choosing Booking for the first time <b>requires creating an appointment</b> (date, time, service group).</td></tr>
+    <tr><td><span class="tag green">Showed up</span></td><td>Came to the clinic.</td><td><b>Set automatically</b> when Sales marks the appointment as <i>Arrived</i>. You cannot pick it by hand.</td></tr>
+    <tr><td><span class="tag volcano">Purchase</span></td><td>Bought a service.</td><td>Service group required.</td></tr>
+  </table>
+
+  <h3>Source and channel</h3>
+  <p>The <b>Source</b> is detected from the SMAX conversation link: <span class="tag green">WhatsApp</span> or <span class="tag" style="background:#c026d3">Instagram</span>. The table shows the WhatsApp number or the Instagram username. If a customer messaged on a second channel (e.g. Instagram first, then WhatsApp) both are shown, first channel on top.</p>
+  <div class="note"><b>Phone number</b>Phone is required for WhatsApp customers. For Instagram customers it is optional, but please add it as soon as the customer shares it — it prevents duplicates.</div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section>
+  <h2>4. Customers</h2>
+  <p class="path">Menu: Customers</p>
+  <h3>Pipeline cards</h3>
+  <p>The cards at the top summarise the period selected in the date filter (today when nothing is selected):</p>
+  <div class="grid2 avoid">
+    <div class="card"><h4>Data group</h4><b>Data</b> – customers created in the period · <b>Appointments</b> – appointments created in the period · <b>Deposited</b> – new customers with a deposit · <b>Showed up</b> – appointments in the period where the customer arrived.</div>
+    <div class="card"><h4>Appointments group</h4><b>Total appointments</b> in the period, plus fixed counters for <b>Today</b> and <b>Tomorrow</b>.</div>
+  </div>
+
+  <h3>Finding customers</h3>
+  <p>Use <span class="ui">Search by name or phone…</span>, then narrow with <span class="ui">All statuses</span>, <span class="ui">All sources</span>, <span class="ui">All staff</span> (pick yourself to see only your customers), the province filter and the date range.</p>
+
+  <h3>Table columns</h3>
+  <p><b>Full name</b> · <b>Phone</b> · <b>Status</b> · <b>Sales Status</b> · <b>Deposit</b> · <b>Appointment</b> · <b>Reminder</b> · <b>Notes</b> · <b>Messages</b> · <b>Source</b> · <b>Staff</b> · <b>First contact</b> · <b>Created</b>. Reminder dates in <span style="color:var(--bad);font-weight:600">red</span> are overdue, <span style="color:var(--warn);font-weight:600">orange</span> means today.</p>
+
+  <h3>Create a new customer</h3>
+  <ol class="steps avoid">
+    <li>Click <span class="ui">New customer</span>.</li>
+    <li>Fill in <b>Full name</b>, <b>Phone</b>, social name, province / city and address detail.</li>
+    <li>Choose the <b>Status</b>. Depending on the status the form asks for the follow-up reminder, service group or a first appointment (see section 3).</li>
+    <li>For deposits: enter the amount and add the <b>Payment confirm</b> image — double-click to choose a file, or click the box and press <b>Ctrl + V</b> to paste a screenshot.</li>
+    <li>Click <span class="ui">Create</span>. A green message “Customer added” confirms it.</li>
+  </ol>
+  <div class="note"><b>Customers from SMAX</b>Most customers are created automatically by the SMAX form; their change history shows the actor “SMAX form”. Check the list before creating a customer by hand.</div>
+
+  <h3>Actions on a row</h3>
+  <table class="avoid">
+    <tr><th style="width:32%">Action</th><th>What it does</th></tr>
+    <tr><td>Click the name</td><td>Opens the <b>360° customer profile</b> (section 7).</td></tr>
+    <tr><td><span class="ui">Edit</span></td><td>Opens the <b>Edit customer</b> drawer: change status, reminder, service group, deposit…</td></tr>
+    <tr><td><span class="ui">Add note</span> / <span class="ui">View note history</span></td><td>Adds a Telesales note. Notes can be added but not deleted, so the history stays complete. <b>Ctrl + Enter</b> saves.</td></tr>
+    <tr><td><span class="ui">Open thread</span></td><td>Opens the customer’s conversation in SMAX.</td></tr>
+    <tr><td>Messages icon</td><td>Shows the latest 30 SMAX messages without leaving the CRM.</td></tr>
+    <tr><td><span class="ui">Add appointment</span></td><td>Books an appointment for this customer.</td></tr>
+    <tr><td><span class="ui">View appointments &amp; change history</span></td><td>All appointments of the customer plus every change: who changed what, when (date &amp; time, booking confirmation, service, staff…).</td></tr>
+  </table>
+</section>
+
+<!-- ============ 5 ============ -->
+<section>
+  <h2>5. Customers Management (follow-ups)</h2>
+  <p class="path">Menu: Customers → Customers Management</p>
+  <p>This is your follow-up desk. It lists every customer in <span class="tag purple">Potential</span> or <span class="tag orange">Consider</span> status, sorted by when you promised to contact them again.</p>
+
+  <h3>KPI cards</h3>
+  <table class="avoid">
+    <tr><th style="width:38%">Card</th><th>Meaning</th></tr>
+    <tr><td>Total potential</td><td>All customers waiting for a follow-up.</td></tr>
+    <tr><td>Overdue follow-ups</td><td>The follow-up time has passed — contact them first.</td></tr>
+    <tr><td>Follow up today</td><td>Due later today.</td></tr>
+    <tr><td>Converted to booking today</td><td>Customers you moved to Booking today.</td></tr>
+  </table>
+
+  <h3>Tabs and filters</h3>
+  <p>Tabs: <span class="ui">All</span> <span class="ui">Overdue</span> <span class="ui">Today</span> <span class="ui">Upcoming</span>. Filters: search (name, phone, note), <span class="ui">All Telesales</span>, <span class="ui">All statuses</span>. The <b>Follow-up at</b> cell is red when overdue and orange when due today.</p>
+
+  <h3>Working a follow-up</h3>
+  <ol class="steps avoid">
+    <li>Open the <span class="ui">Overdue</span> tab, then <span class="ui">Today</span>.</li>
+    <li>Read the context: click the messages icon or <span class="ui">Open thread</span>, or open the 360° profile for notes and the AI summary.</li>
+    <li>Contact the customer and set the follow-up <b>Status</b>:
+      <ul>
+        <li><span class="tag blue">Interested</span> – still keen; set a new follow-up time in <span class="ui">Edit</span>.</li>
+        <li><span class="tag grey">No response</span> – no answer yet; set the next follow-up time.</li>
+        <li><span class="tag green">Converted to booking</span> – the appointment form opens. Save the appointment and the customer moves to <b>Booking</b> automatically (“Customer moved to Booking”).</li>
+      </ul>
+    </li>
+    <li>Add a short note about the call so colleagues know what was said.</li>
+  </ol>
+  <div class="tip"><b>Goal of the day</b>End the day with <b>0 overdue follow-ups</b>. Every customer in this list should always have a future follow-up time.</div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section>
+  <h2>6. Booking management</h2>
+  <p class="path">Menu: Customers → Booking management</p>
+  <p>All appointments of the clinic, with the information Telesales needs to confirm them.</p>
+
+  <h3>KPI cards and tabs</h3>
+  <table class="avoid">
+    <tr><th style="width:30%">Card / tab</th><th>Meaning</th></tr>
+    <tr><td>Today’s appointments</td><td>Appointments scheduled today.</td></tr>
+    <tr><td>Unconfirmed</td><td>Booking confirmation still <i>Wait confirm</i>.</td></tr>
+    <tr><td><b style="color:var(--bad)">Needs action</b></td><td>From today onwards, customer not arrived yet, and confirmation is <i>Wait confirm</i> or <i>Rescheduled</i>. Clear this list every day.</td></tr>
+    <tr><td>Arrived</td><td>Customers marked as arrived by Sales.</td></tr>
+  </table>
+  <p>Tabs: <span class="ui">Today</span> <span class="ui">Tomorrow</span> <span class="ui">Needs action</span> <span class="ui">All</span>. The <i>All</i> tab shows the newest appointments first; the other tabs are sorted by appointment time.</p>
+
+  <h3>Create an appointment</h3>
+  <ol class="steps avoid">
+    <li>Click <span class="ui">Create appointment</span> (or <span class="ui">Add appointment</span> on the Customers page).</li>
+    <li><b>Customer</b>: choose a name or search by phone. Not in the CRM yet? Use <span class="ui">+ New customer? Quick add</span> and enter name and phone. If the phone already exists, the form tells you which customer it belongs to — pick that one.</li>
+    <li><b>Appointment date &amp; time</b>, <b>Service group</b> (add more with <span class="ui">+ Service group</span>) and, if known, the detailed <b>Services</b>.</li>
+    <li><b>Telesales</b>: yourself. <b>Booking confirmation</b>: usually <i>Wait confirm</i> until the customer confirms.</li>
+    <li>Add a <b>Telesales note</b> (what the customer wants, preferred Master, budget…) and click <span class="ui">Save</span>.</li>
+  </ol>
+
+  <h3>Booking confirmation vs. visit status</h3>
+  <div class="grid2 avoid">
+    <div class="card"><h4>Booking confirmation — you update it</h4>
+      <span class="tag gold">Wait confirm</span> <span class="tag green">Confirmed</span> <span class="tag blue">Rescheduled</span> <span class="tag red">Cancelled</span>
+      <p style="margin-top:2mm">Call or message the customer the day before and update it in the appointment drawer (hover the row → edit icon).</p></div>
+    <div class="card"><h4>Visit status — Sales updates it</h4>
+      <span class="tag grey">Not arrived</span> <span class="tag green">Arrived</span> <span class="tag blue">In progress</span> <span class="tag volcano">Done</span>
+      <p style="margin-top:2mm">Read-only for you. When Sales marks <i>Arrived</i>, the customer status becomes <b>Showed up</b>.</p></div>
+  </div>
+  <div class="warn"><b>Duplicate protection</b>The CRM blocks an appointment if the customer already has one at the same date and time, if the phone belongs to another customer, or if the SMAX conversation is linked to another customer. Read the message and pick the existing record instead.</div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section>
+  <h2>7. The 360° customer profile</h2>
+  <p>Click a customer’s name anywhere (Customers, Customers Management, Booking management, Customer care) to open the profile. Use <span class="ui">Previous customer</span> / <span class="ui">Next customer</span> to move through the list you filtered without closing it.</p>
+
+  <table class="avoid">
+    <tr><th style="width:24%">Tab</th><th>What you find</th></tr>
+    <tr><td><b>Overview</b></td><td>Status, source, upcoming appointments, tours, purchased services, <b>Next tasks</b> (open reminders) and <b>Finance</b> (lifetime total, cards, deposit). Add a <b>Quick note</b> here.</td></tr>
+    <tr><td><b>Portrait</b></td><td>What we know about the person: Wishes, Concerns, Preferences, Decision behaviour, Communication style, Personality.</td></tr>
+    <tr><td><b>Services &amp; Upsell</b></td><td>Needs and their progress: Need → Consulting → Upsell → Won / Lost. Record a need when the customer asks about another service.</td></tr>
+    <tr><td><b>B/A photos</b></td><td>Before / After photos from treatments.</td></tr>
+    <tr><td><b>Conversation</b></td><td>The SMAX conversation with search, and the <b>AI summary</b>.</td></tr>
+    <tr><td><b>History &amp; notes</b></td><td>Timeline of everything: Telesales notes, appointment notes and changes, Sales notes, cards, tours, payments. Filter by type.</td></tr>
+  </table>
+
+  <h3>Use AI to save time</h3>
+  <div class="grid2 avoid">
+    <div class="card"><h4>Summarize with AI</h4>In <b>Conversation</b>, click <span class="ui">Summarize with AI</span>. AI reads the latest 30 messages and writes a short summary (Vietnamese + English) and fills in the Quick portrait. When new messages arrive the summary is marked <i>New messages</i> — click <span class="ui">Summarize again</span>.</div>
+    <div class="card"><h4>Update portrait</h4>In <b>Portrait</b>, click <span class="ui">Update portrait</span> and write what the customer said or what you noticed, e.g. <i>“Wants natural lips, afraid of pain, always asks the price first.”</i> Choose the source (Customer said / Staff observed). AI sorts it into the right fields.</div>
+  </div>
+  <div class="tip"><b>Before every call</b>Spend 20 seconds on the 360° profile: AI summary + portrait + last note. Customers notice when you remember them.</div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section>
+  <h2>8. Smax report</h2>
+  <p class="path">Menu: Customers → Smax report</p>
+  <p>Measures how well SMAX conversations convert. Choose a date range, then filter by <span class="ui">All telesales</span> and <span class="ui">All sources</span>. Click <span class="ui">Refresh</span> to load the latest data.</p>
+
+  <table class="avoid">
+    <tr><th style="width:28%">Card</th><th style="width:36%">Meaning</th><th>Rate shown</th></tr>
+    <tr><td>New customers</td><td>First-time conversations in the period.</td><td>—</td></tr>
+    <tr><td>Re-engaged customers</td><td>Returning customers who messaged again.</td><td>—</td></tr>
+    <tr><td>Total Booking</td><td>All bookings from these conversations.</td><td>Total Booking ÷ (New + Re-engaged)</td></tr>
+    <tr><td>New Booking</td><td>Bookings from new customers.</td><td>New Booking ÷ New customers</td></tr>
+    <tr><td>Old booking</td><td>Bookings from returning customers.</td><td>Old booking ÷ Returning customers</td></tr>
+    <tr><td>Showed up</td><td>Customers who came (incl. same-day show-ups).</td><td>Showed up ÷ New customers</td></tr>
+  </table>
+  <p>Below the cards: tables <b>By channel</b>, <b>Booking by source</b> and <b>By telesales</b> (total, new bookings, booking rate, distribution). Conversation states in SMAX: Booking, Potential, Follow Up, Pending 24H, Spam.</p>
+  <div class="tip"><b>Use it weekly</b>Compare your booking rate with the team’s and with last week. A low rate with many conversations usually means follow-ups are being missed.</div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section>
+  <h2>9. Customer care (treatment cards)</h2>
+  <p class="path">Menu: Customer care</p>
+  <p>Customers who bought a treatment card come back for several tours (sessions). This page lists the care tasks between those tours.</p>
+
+  <h3>Task types</h3>
+  <table class="avoid">
+    <tr><th style="width:30%">Type</th><th>When it appears</th></tr>
+    <tr><td>Post-tour follow-up</td><td>After a tour is done — ask how the customer is doing (healing, satisfaction).</td></tr>
+    <tr><td>Pre-tour reminder</td><td>Before a scheduled tour — remind the customer of date and time.</td></tr>
+    <tr><td>Treatment due</td><td>The next session of the card is due — invite the customer to book it.</td></tr>
+  </table>
+
+  <h3>Filters and statuses</h3>
+  <p><b>Timing</b>: <span class="ui">To do</span> <span class="ui">Next 7 days</span> <span class="ui">Booked</span> <span class="ui">Followed up (7 days)</span> <span class="ui">All</span>. Also filter by task type, date and staff. The status column shows things like <i>Follow-up overdue</i>, <i>Due today</i>, <i>3 days left</i>, <i>Sent 10:30</i>, and whether the next tour is booked. The header counts <b>Not messaged</b>, <b>Message overdue</b>, <b>Messaged</b>, <b>Treatment due</b>.</p>
+
+  <h3>Doing a care task</h3>
+  <ol class="steps avoid">
+    <li>Start with <span class="ui">To do</span>, oldest overdue first.</li>
+    <li>Contact the customer with <span class="ui">Open SMAX chat</span> or <span class="ui">Message on WhatsApp</span>. Open <span class="ui">View care details</span> to see the tour schedule (Done / Master assigned / Unclaimed / Planned) and the latest messages — <i>Awaiting reply</i> means the customer wrote last.</li>
+    <li>Click <span class="ui">Done</span>, optionally write how the customer is doing, then <span class="ui">Save</span> (<b>Ctrl + Enter</b>). The note is saved to the customer profile with the CSKH label and the task leaves the list.</li>
+    <li>Clicked by mistake? Use <span class="ui">Undo</span>. Only the person who recorded it, or an admin, can undo.</li>
+  </ol>
+  <div class="note"><b>Treatment due → booking</b>When the customer agrees to the next session, create the appointment from Booking management so the task moves to <i>Booked</i>.</div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section>
+  <h2>10. Documents &amp; Services</h2>
+  <h3>Documents</h3>
+  <p class="path">Menu: Documents</p>
+  <p>Scripts, price policies and training material published for your department. Search by title, open a document to read it, open attached PDFs, and use <b>Like</b> and <b>Comments</b> to ask questions or give feedback. New documents are created by the admin.</p>
+
+  <h3>Services</h3>
+  <p class="path">Menu: Services</p>
+  <p>The official list of <b>Service groups</b>, <b>Services</b> and <b>Prices (IDR)</b>. Only active services can be chosen in appointments. Use it to quote prices consistently — read-only for Telesales.</p>
+
+  <h2 style="margin-top:8mm">11. Your daily routine</h2>
+  <table class="avoid">
+    <tr><th style="width:20%">When</th><th>What to do</th><th style="width:28%">Where</th></tr>
+    <tr><td>Start of shift</td><td>Clear <b>Overdue follow-ups</b>, then <b>Follow up today</b>.</td><td>Customers Management</td></tr>
+    <tr><td>Start of shift</td><td>Work the <b>Needs action</b> list; confirm today’s appointments.</td><td>Booking management</td></tr>
+    <tr><td>All day</td><td>Answer new SMAX conversations; set the right status, follow-up time and service group; add a note after every contact.</td><td>Customers · 360° profile</td></tr>
+    <tr><td>Afternoon</td><td>Confirm <b>tomorrow’s</b> appointments (Tomorrow tab).</td><td>Booking management</td></tr>
+    <tr><td>Afternoon</td><td>Do care tasks in <b>To do</b>.</td><td>Customer care</td></tr>
+    <tr><td>End of shift</td><td>Check: no overdue follow-ups, no unconfirmed appointment for tomorrow, every Potential/Consider customer has a future follow-up time.</td><td>KPI cards</td></tr>
+    <tr><td>Weekly</td><td>Review your booking and show-up rates.</td><td>Smax report</td></tr>
+  </table>
+</section>
+
+<!-- ============ 12 ============ -->
+<section>
+  <h2>12. Troubleshooting &amp; FAQ</h2>
+  <table>
+    <tr><th style="width:40%">Message or problem</th><th>What to do</th></tr>
+    <tr><td>“This phone number already belongs to another customer in the CRM.”</td><td>Search the phone number and use the existing customer. Do not create a second record.</td></tr>
+    <tr><td>“This SMAX conversation is already linked to another customer.”</td><td>The conversation belongs to an existing customer — open that one.</td></tr>
+    <tr><td>“This customer already has an appointment at the selected date and time.”</td><td>Edit the existing appointment instead of creating a new one.</td></tr>
+    <tr><td>“Please choose a follow-up time” / “Please choose a service group”</td><td>Required for Potential and Consider (service group also for Booking and Purchase).</td></tr>
+    <tr><td>I can’t select <i>Showed up</i>.</td><td>Correct — it is set automatically when Sales marks the customer as arrived.</td></tr>
+    <tr><td>I can’t delete a customer or an appointment.</td><td>Deleting is reserved for the Telesales Leader and Admin. Ask them, or change the booking confirmation to <i>Cancelled</i>.</td></tr>
+    <tr><td>“Could not load from SMAX — showing snapshot…”</td><td>SMAX did not answer; you see the last saved copy of the conversation. Try again later or open the thread in SMAX.</td></tr>
+    <tr><td>“No access yet”</td><td>Your account has no department permissions. Contact the admin.</td></tr>
+    <tr><td>A page is slow or shows an error</td><td>Reload the page. If it persists, send the admin a screenshot with the time it happened.</td></tr>
+  </table>
+
+  <h2 style="margin-top:8mm">13. Appendix: Telesales Leader</h2>
+  <p>Accounts in the <b>Telesales Leader</b> department have everything in this guide, plus:</p>
+  <ul>
+    <li><b>Leader Telesales report</b> (<span class="path">Reports → Leader Telesales</span>) — team performance: bookings by source and by agent.</li>
+    <li><b>Sales Management</b> view of appointments, and the right to <b>delete</b> customers and appointments.</li>
+    <li>Use <span class="ui">All staff</span> / <span class="ui">All Telesales</span> filters to review each agent’s overdue follow-ups and unconfirmed bookings every morning.</li>
+  </ul>
+  <p class="path" style="margin-top:10mm">LAVIAN CRM · Telesales User Guide · December 2026</p>
+</section>
+
+</body>
+</html>

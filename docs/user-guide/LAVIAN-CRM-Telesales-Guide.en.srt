@@ -1,0 +1,283 @@
+1
+00:00:04,300 --> 00:00:07,070
+Welcome to LAVIAN CRM. In this video,
+
+2
+00:00:07,090 --> 00:00:12,570
+you'll learn how to use the CRM as a Telesales agent: handling new leads,
+
+3
+00:00:12,590 --> 00:00:15,580
+follow-ups, bookings, and customer care.
+
+4
+00:00:16,180 --> 00:00:18,920
+On the left is your menu. Under Customers,
+
+5
+00:00:18,940 --> 00:00:22,080
+you'll find Customers Management for follow-ups,
+
+6
+00:00:22,100 --> 00:00:25,830
+Booking management for appointments, and the Smax report.
+
+7
+00:00:25,850 --> 00:00:29,380
+Below that are Customer care, Documents, and Services.
+
+8
+00:00:29,980 --> 00:00:33,420
+At the top right, the bell shows your notifications.
+
+9
+00:00:33,440 --> 00:00:37,210
+Your account menu opens your profile, switches dark mode,
+
+10
+00:00:37,230 --> 00:00:41,940
+changes the language between English and Vietnamese, and signs you out.
+
+11
+00:00:45,300 --> 00:00:50,280
+The Customers page starts with the pipeline. The Data group counts messages,
+
+12
+00:00:50,300 --> 00:00:55,280
+new customers, appointments, deposits, and show-ups for the selected period.
+
+13
+00:00:55,300 --> 00:00:59,490
+The Appointments group shows the total, plus today and tomorrow.
+
+14
+00:01:00,060 --> 00:01:04,790
+To find a customer, type a name or phone number in the search box.
+
+15
+00:01:04,810 --> 00:01:09,900
+You can also filter by status, source, staff, province, and date range.
+
+16
+00:01:10,500 --> 00:01:16,190
+Each row shows when the customer was created, their name and phone, messages,
+
+17
+00:01:16,210 --> 00:01:20,560
+status, sales status, deposit, appointment, source channel,
+
+18
+00:01:20,580 --> 00:01:23,080
+the assigned Telesales, and notes.
+
+19
+00:01:23,700 --> 00:01:29,090
+To add a customer, click New customer. Fill in the name, phone, and location,
+
+20
+00:01:29,110 --> 00:01:30,570
+then choose a status.
+
+21
+00:01:30,590 --> 00:01:35,340
+Potential and Consider require a follow-up time and a service group,
+
+22
+00:01:35,360 --> 00:01:38,860
+and Booking requires an appointment. For deposits,
+
+23
+00:01:38,880 --> 00:01:42,930
+paste the payment screenshot here. Most customers, though,
+
+24
+00:01:42,950 --> 00:01:45,110
+arrive automatically from SMAX.
+
+25
+00:01:46,100 --> 00:01:51,290
+Hover a row to reveal quick actions: edit the customer, open the SMAX thread,
+
+26
+00:01:51,310 --> 00:01:55,550
+or view all appointments together with the full change history:
+
+27
+00:01:55,570 --> 00:01:57,380
+who changed what, and when.
+
+28
+00:01:58,340 --> 00:02:03,520
+Click the message icon to read the latest SMAX messages without leaving the
+
+29
+00:02:03,540 --> 00:02:03,800
+CRM.
+
+30
+00:02:03,820 --> 00:02:08,720
+Use Add note after every contact. Notes can be added but never deleted,
+
+31
+00:02:08,740 --> 00:02:10,800
+so the history stays complete.
+
+32
+00:02:11,860 --> 00:02:15,730
+Click a customer's name to open the three-sixty profile.
+
+33
+00:02:15,750 --> 00:02:20,250
+Overview shows the status, appointments, next tasks, and finance.
+
+34
+00:02:20,270 --> 00:02:24,840
+The other tabs cover the customer's portrait, services and upsell,
+
+35
+00:02:24,860 --> 00:02:28,660
+the SMAX conversation, and the full history with notes.
+
+36
+00:02:29,220 --> 00:02:30,780
+In the Conversation tab,
+
+37
+00:02:30,800 --> 00:02:35,850
+Summarize with AI reads the latest thirty messages and writes a short summary
+
+38
+00:02:35,870 --> 00:02:36,380
+for you.
+
+39
+00:02:36,400 --> 00:02:41,520
+In Portrait, Update portrait lets you describe the customer in your own words,
+
+40
+00:02:41,540 --> 00:02:45,140
+and AI sorts it into wishes, concerns, and preferences.
+
+41
+00:02:46,100 --> 00:02:48,860
+Customers Management is your follow-up desk.
+
+42
+00:02:48,880 --> 00:02:52,410
+It lists every customer in Potential or Consider status.
+
+43
+00:02:52,430 --> 00:02:56,330
+The cards show the total, overdue follow-ups, those due today,
+
+44
+00:02:56,350 --> 00:02:59,110
+and how many you converted to booking today.
+
+45
+00:02:59,660 --> 00:03:02,880
+Start each day with the Overdue tab, then Today.
+
+46
+00:03:02,900 --> 00:03:07,880
+After contacting the customer, update the status: Interested, No response,
+
+47
+00:03:07,900 --> 00:03:09,500
+or Converted to booking,
+
+48
+00:03:09,520 --> 00:03:14,020
+which opens the appointment form and moves the customer to Booking.
+
+49
+00:03:15,860 --> 00:03:20,350
+Booking management lists all appointments. Keep an eye on Needs action:
+
+50
+00:03:20,370 --> 00:03:24,860
+appointments from today onward that are still waiting for confirmation,
+
+51
+00:03:24,880 --> 00:03:29,690
+or need rescheduling. Switch between Today, Tomorrow, Needs action, and All.
+
+52
+00:03:30,220 --> 00:03:34,980
+To book, click Create appointment. Pick the customer by name or phone,
+
+53
+00:03:35,000 --> 00:03:39,350
+or quick-add a new one. Choose the Telesales, the date and time,
+
+54
+00:03:39,370 --> 00:03:43,590
+and the service group, add a note, then click Add appointment.
+
+55
+00:03:45,500 --> 00:03:48,030
+Confirm each appointment the day before.
+
+56
+00:03:48,050 --> 00:03:52,930
+Open the appointment details and update its status to Confirmed, Rescheduled,
+
+57
+00:03:52,950 --> 00:03:56,430
+or Cancelled. Arrival is marked by Sales at the clinic,
+
+58
+00:03:56,450 --> 00:03:59,740
+which automatically moves the customer to Showed up.
+
+59
+00:04:01,100 --> 00:04:06,780
+The Smax report shows how conversations convert: new and re-engaged customers,
+
+60
+00:04:06,800 --> 00:04:12,470
+total, new, and old bookings, and show-ups, with rates broken down by channel,
+
+61
+00:04:12,490 --> 00:04:14,520
+by source, and by Telesales.
+
+62
+00:04:16,860 --> 00:04:22,040
+Customer care lists tasks for treatment card customers: post-tour follow-ups,
+
+63
+00:04:22,060 --> 00:04:24,670
+pre-tour reminders, and treatments due.
+
+64
+00:04:24,690 --> 00:04:28,930
+Contact the customer through SMAX or WhatsApp, then click Done,
+
+65
+00:04:28,950 --> 00:04:32,500
+add a short note, and save. The task leaves the list,
+
+66
+00:04:32,520 --> 00:04:34,530
+and you can undo it if needed.
+
+67
+00:04:35,100 --> 00:04:39,640
+Documents holds the scripts and training material shared with your team.
+
+68
+00:04:39,660 --> 00:04:43,380
+Services is the official list of service groups and prices.
+
+69
+00:04:45,580 --> 00:04:48,410
+A good day ends with zero overdue follow-ups,
+
+70
+00:04:48,430 --> 00:04:52,600
+and every appointment for tomorrow confirmed. Thanks for watching,
+
+71
+00:04:52,620 --> 00:04:53,740
+and happy selling!
