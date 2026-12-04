@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button, Form, Input, Modal, Select } from "antd";
-import { FileText, FileUp, Trash2 } from "lucide-react";
+import { Clapperboard, FileText, FileUp, Trash2 } from "lucide-react";
 
 import { Page, PageHeader } from "@/components/layout/page";
 import { RichTextEditor, useRichEditor } from "@/components/documents/rich-text";
@@ -17,9 +17,13 @@ import { toast } from "@/lib/toast";
 import { DOCUMENTS_BUCKET, type DocumentRecord } from "@/types/document";
 import { DEPARTMENTS, type UserDepartment } from "@/types/user";
 
-type Values = { title: string; category: DocumentCategory; departments: UserDepartment[]; pdf_path: string | null };
-
-const MAX_PDF_MB = 30; // khớp file_size_limit của bucket
+type Values = {
+  title: string;
+  category: DocumentCategory;
+  departments: UserDepartment[];
+  pdf_path: string | null;
+  video_path: string | null;
+};
 
 /** Trang tạo / sửa tài liệu (chỉ admin — page đã chặn). */
 export function DocumentEditor({ doc }: { doc: DocumentRecord | null }) {
@@ -39,6 +43,7 @@ export function DocumentEditor({ doc }: { doc: DocumentRecord | null }) {
         ...values,
         departments: values.departments ?? [],
         pdf_path: values.pdf_path ?? null,
+        video_path: values.video_path ?? null,
         content: editor.isEmpty ? null : editor.getJSON(),
       });
       if (res.error !== undefined) {
@@ -73,7 +78,7 @@ export function DocumentEditor({ doc }: { doc: DocumentRecord | null }) {
         form={form}
         layout="vertical"
         requiredMark={false}
-        initialValues={{ title: doc?.title ?? "", category: doc?.category, departments: doc?.departments ?? [], pdf_path: doc?.pdf_path ?? null }}
+        initialValues={{ title: doc?.title ?? "", category: doc?.category, departments: doc?.departments ?? [], pdf_path: doc?.pdf_path ?? null, video_path: doc?.video_path ?? null }}
         className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]"
       >
         <div className="flex min-w-0 flex-col gap-3">
@@ -102,9 +107,11 @@ export function DocumentEditor({ doc }: { doc: DocumentRecord | null }) {
               options={DEPARTMENTS.map((d) => ({ value: d, label: tu(`dept_${d}`) }))}
             />
           </Form.Item>
+          <Form.Item name="video_path" label={t("video")}>
+            <FileField kind="video" />
+          </Form.Item>
           <Form.Item name="pdf_path" label={t("pdf")} className="mb-0!">
-
-            <PdfField />
+            <FileField kind="pdf" />
           </Form.Item>
         </aside>
       </Form>
@@ -123,22 +130,37 @@ export function DocumentEditor({ doc }: { doc: DocumentRecord | null }) {
   );
 }
 
-/** File PDF trong bucket private `documents` — upload thẳng từ trình duyệt (policy chỉ admin ghi). */
-function PdfField({ value, onChange }: { value?: string | null; onChange?: (path: string | null) => void }) {
+/** Loại file đính kèm — cùng bucket private `documents` (file_size_limit 50MB). */
+const FILE_KINDS = {
+  pdf: { mime: "application/pdf", maxMb: 30, icon: <FileText className="size-4 shrink-0 text-destructive" />,
+    keys: { upload: "uploadPdf", replace: "replacePdf", remove: "removePdf", only: "pdfOnly", tooLarge: "pdfTooLarge" } },
+  video: { mime: "video/mp4", maxMb: 50, icon: <Clapperboard className="size-4 shrink-0 text-primary" />,
+    keys: { upload: "uploadVideo", replace: "replaceVideo", remove: "removeVideo", only: "videoOnly", tooLarge: "videoTooLarge" } },
+} as const;
+
+/** File PDF / video trong bucket private `documents` — upload thẳng từ trình duyệt (policy chỉ admin ghi). */
+function FileField({
+  kind,
+  value,
+  onChange,
+}: {
+  kind: keyof typeof FILE_KINDS;
+  value?: string | null;
+  onChange?: (path: string | null) => void;
+}) {
   const t = useTranslations("documents");
+  const { mime, maxMb, icon, keys } = FILE_KINDS[kind];
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
   const upload = async (file: File) => {
-    if (file.type !== "application/pdf") return toast.error(t("pdfOnly"));
-    if (file.size > MAX_PDF_MB * 1024 * 1024) return toast.error(t("pdfTooLarge", { mb: MAX_PDF_MB }));
+    if (file.type !== mime) return toast.error(t(keys.only));
+    if (file.size > maxMb * 1024 * 1024) return toast.error(t(keys.tooLarge, { mb: maxMb }));
     setBusy(true);
     try {
       // ponytail: file đã tải nhưng không lưu tài liệu (huỷ / đổi file khác trước khi lưu) thành file mồ côi trong bucket — chấp nhận.
       const path = `${crypto.randomUUID()}/${file.name.replace(/[^\w.-]+/g, "_")}`;
-      const { error } = await createClient()
-        .storage.from(DOCUMENTS_BUCKET)
-        .upload(path, file, { contentType: "application/pdf" });
+      const { error } = await createClient().storage.from(DOCUMENTS_BUCKET).upload(path, file, { contentType: mime });
       if (error) throw error;
       onChange?.(path);
     } catch (e) {
@@ -152,7 +174,7 @@ function PdfField({ value, onChange }: { value?: string | null; onChange?: (path
     <div className="flex flex-col gap-2">
       {value ? (
         <div className="flex items-center gap-2 rounded-md border border-border px-2.5 py-2">
-          <FileText className="size-4 shrink-0 text-destructive" />
+          {icon}
           <span className="min-w-0 flex-1 truncate text-sm" title={value.split("/").pop()}>
             {value.split("/").pop()}
           </span>
@@ -160,19 +182,19 @@ function PdfField({ value, onChange }: { value?: string | null; onChange?: (path
             type="text"
             size="small"
             danger
-            aria-label={t("removePdf")}
+            aria-label={t(keys.remove)}
             icon={<Trash2 className="size-4" />}
             onClick={() => onChange?.(null)}
           />
         </div>
       ) : null}
       <Button icon={<FileUp className="size-4" />} loading={busy} onClick={() => inputRef.current?.click()}>
-        {value ? t("replacePdf") : t("uploadPdf")}
+        {value ? t(keys.replace) : t(keys.upload)}
       </Button>
       <input
         ref={inputRef}
         type="file"
-        accept="application/pdf"
+        accept={mime}
         hidden
         onChange={(e) => {
           const file = e.target.files?.[0];

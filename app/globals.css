@@ -153,7 +153,27 @@
   .rich-text li > p { margin: 0; }
   .rich-text li + li { margin-top: 0.25em; }
   .rich-text a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
-  .rich-text blockquote { border-left: 3px solid var(--border); padding-left: 1em; color: var(--muted-foreground); }
+  /* Trích dẫn = khung ghi chú / mẹo: nền nhạt + vạch màu chính. */
+  .rich-text blockquote {
+    border-left: 3px solid var(--primary);
+    background: color-mix(in oklab, var(--primary) 6%, transparent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 0.6em 1em;
+  }
+  .rich-text blockquote > * + * { margin-top: 0.4em; }
+  .rich-text ol > li::marker { font-weight: 600; color: var(--primary); }
+  /* Mốc thời gian video ("#t=95") — chip bấm để tua (components/documents/document-view.tsx). */
+  .rich-text a[href^="#t="] {
+    display: inline-block;
+    min-width: 3.2em;
+    padding: 0 0.45em;
+    border-radius: 6px;
+    background: color-mix(in oklab, var(--primary) 12%, transparent);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    text-decoration: none;
+  }
   .rich-text code { background: var(--muted); border-radius: 4px; padding: 0.1em 0.35em; font-size: 0.9em; }
   .rich-text pre { background: var(--muted); border-radius: var(--radius); padding: 0.75em 1em; overflow-x: auto; }
   .rich-text pre code { background: none; padding: 0; }

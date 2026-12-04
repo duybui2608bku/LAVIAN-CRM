@@ -24,11 +24,12 @@ async function requireActive() {
   return profile;
 }
 
-/** Xoá file PDF cũ — best-effort (file mồ côi không ảnh hưởng tài liệu). */
-async function removePdf(path: string | null | undefined) {
-  if (!path) return;
+/** Xoá file PDF / video cũ — best-effort (file mồ côi không ảnh hưởng tài liệu). */
+async function removeFiles(paths: (string | null | undefined)[]) {
+  const list = paths.filter((p): p is string => !!p);
+  if (!list.length) return;
   const supabase = await createClient();
-  await supabase.storage.from(DOCUMENTS_BUCKET).remove([path]);
+  await supabase.storage.from(DOCUMENTS_BUCKET).remove(list);
 }
 
 export async function saveDocument(id: string | null, input: DocumentInput): Promise<Result<{ id: string }>> {
@@ -38,12 +39,13 @@ export async function saveDocument(id: string | null, input: DocumentInput): Pro
     if (!title) return { error: "Vui lòng nhập tiêu đề." };
     if (!isDocumentCategory(input.category)) return { error: "Vui lòng chọn danh mục." };
     const content = input.content?.type === "doc" ? input.content : null;
-    if (!content && !input.pdf_path) return { error: "Tài liệu cần có nội dung hoặc file PDF." };
+    if (!content && !input.pdf_path && !input.video_path) return { error: "Tài liệu cần có nội dung, file PDF hoặc video." };
     const row = {
       title,
       category: input.category,
       content,
       pdf_path: input.pdf_path || null,
+      video_path: input.video_path || null,
       departments: input.departments.filter((d) => DEPARTMENTS.includes(d)),
     };
 
@@ -55,11 +57,14 @@ export async function saveDocument(id: string | null, input: DocumentInput): Pro
       return { id: data.id };
     }
 
-    const { data: old, error: readError } = await supabase.from("documents").select("pdf_path").eq("id", id).single();
+    const { data: old, error: readError } = await supabase.from("documents").select("pdf_path, video_path").eq("id", id).single();
     if (readError) throw readError;
     const { error } = await supabase.from("documents").update(row).eq("id", id);
     if (error) throw error;
-    if (old.pdf_path !== row.pdf_path) await removePdf(old.pdf_path);
+    await removeFiles([
+      old.pdf_path !== row.pdf_path ? old.pdf_path : null,
+      old.video_path !== row.video_path ? old.video_path : null,
+    ]);
     revalidatePath(LIST);
     revalidatePath(VIEW, "page");
     return { id };
@@ -72,9 +77,9 @@ export async function deleteDocument(id: string): Promise<Result> {
   try {
     await requireAdmin();
     const supabase = await createClient();
-    const { data, error } = await supabase.from("documents").delete().eq("id", id).select("pdf_path").single();
+    const { data, error } = await supabase.from("documents").delete().eq("id", id).select("pdf_path, video_path").single();
     if (error) throw error;
-    await removePdf(data.pdf_path);
+    await removeFiles([data.pdf_path, data.video_path]);
     revalidatePath(LIST);
     return {};
   } catch (e) {

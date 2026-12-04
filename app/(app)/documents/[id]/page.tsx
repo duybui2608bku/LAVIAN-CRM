@@ -19,7 +19,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
   // RLS: tài liệu khác bộ phận → không có dòng → 404 (id sai định dạng cũng vậy).
   const { data, error } = await supabase
     .from("documents")
-    .select(`id, title, category, content, pdf_path, departments, created_at, updated_at, ${DOCUMENT_AUTHOR}`)
+    .select(`id, title, category, content, pdf_path, video_path, departments, created_at, updated_at, ${DOCUMENT_AUTHOR}`)
     .eq("id", id)
     .maybeSingle();
   // Lỗi truy vấn thật (trừ id sai định dạng 22P02) → trang lỗi.
@@ -27,7 +27,8 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
   if (!data) notFound();
   const doc = data as unknown as DocumentRecord;
 
-  const [comments, likes, mine, pdf] = await Promise.all([
+  const files = supabase.storage.from(DOCUMENTS_BUCKET);
+  const [comments, likes, mine, pdf, video] = await Promise.all([
     supabase
       .from("document_comments")
       .select(`id, user_id, parent_id, body, created_at, ${COMMENT_AUTHOR}`)
@@ -36,7 +37,9 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
     supabase.from("document_likes").select("user_id", { count: "exact", head: true }).eq("document_id", id),
     supabase.from("document_likes").select("user_id").eq("document_id", id).eq("user_id", profile.id).maybeSingle(),
     // Link ký 1 giờ — bucket private, policy storage chỉ cho người xem được tài liệu.
-    doc.pdf_path ? supabase.storage.from(DOCUMENTS_BUCKET).createSignedUrl(doc.pdf_path, 3600) : null,
+    doc.pdf_path ? files.createSignedUrl(doc.pdf_path, 3600) : null,
+    // Video tải theo từng đoạn (Range) suốt lúc xem → ký 6 giờ để xem dở / tua lại không bị hết hạn.
+    doc.video_path ? files.createSignedUrl(doc.video_path, 6 * 3600) : null,
   ]);
 
   if (comments.error) throw comments.error;
@@ -48,6 +51,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
       likeCount={likes.count ?? 0}
       liked={!!mine.data}
       pdfUrl={pdf?.data?.signedUrl ?? null}
+      videoUrl={video?.data?.signedUrl ?? null}
       currentUser={{ id: profile.id, user_name: profile.user_name || profile.email, avatar_url: profile.avatar_url }}
       isAdmin={profile.role === "admin"}
     />
