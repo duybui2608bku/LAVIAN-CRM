@@ -62,10 +62,15 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-04 — Sidebar: menu động Tài liệu → Danh mục → Tài liệu
+- **Thay đổi:** Mục "Tài liệu" ở sidebar thành submenu thu gọn được: "Tổng quan" (`/documents`) + mỗi danh mục có tài liệu là 1 submenu (icon Folder, thứ tự `DOCUMENT_CATEGORIES`), con là từng tài liệu (sắp theo tên, bấm mở `/documents/<id>`). Dữ liệu lấy ở `app/(app)/layout.tsx` (`documents: id,title,category`, RLS lọc theo bộ phận). Vào trang tài liệu → tự mở nhánh + chọn đúng mục (chỉnh state lúc render). `openKeys` tách riêng cho sidebar mở rộng / thu gọn (popup). Chưa có tài liệu nào → link thường như cũ. Điện thoại giữ nguyên (1 ô Tài liệu). Lưu/xoá tài liệu đổi sang `revalidatePath("/", "layout")` để menu cập nhật ngay. i18n `nav.documentsAll`.
+- **File ảnh hưởng:** `components/layout/app-shell.tsx`, `app/(app)/layout.tsx`, `app/(app)/documents/actions.ts`, `types/document.ts` (`NavDocument`), `messages/{vi,en}.json`.
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt, chưa commit. **Đã chốt (2026-12-04): giữ 7 danh mục cố định trong code** — KHÔNG làm cây danh mục nhiều cấp như ảnh sếp gửi (Văn bản điều hành / Tài liệu vận hành › SOP…).
+
 ### 2026-12-04 — Tài liệu kèm video + 2 hướng dẫn Telesales / Sales trong mục Tài liệu (openspec `document-video`)
 - **Thay đổi:** `documents.video_path` (MP4 trong bucket `documents`, 50MB). Trang sửa có ô tải video (component `FileField` dùng chung PDF/video); trang xem phát video đầu bài, link `#t=95` trong nội dung hiện thành chip mốc thời gian bấm để tua; blockquote thành khung ghi chú. Thẻ danh sách có icon video. Soạn lại 2 hướng dẫn tiếng Indonesia (khớp video ID) dạng Markdown gọn (bảng → danh sách, mục "Bab video" + mốc ở từng phần) → `tools/md2tiptap.py` → seed SQL (đã kiểm bằng schema Tiptap thật).
 - **File ảnh hưởng:** `supabase/migrations/20261204150000_document_video.sql`, `supabase/migrations/20261204150100_seed_user_guides.sql`, `types/document.ts`, `app/(app)/documents/*`, `components/documents/*`, `app/globals.css`, `messages/{vi,en}.json`, `docs/user-guide/{telesales,sales}-guide.id.md`, `docs/user-guide/tools/{md2tiptap.py,make_seed.py}`.
-- **Còn dở / ghi chú:** Claude không được phép chạy migration lên production → người dùng chạy tay: (1) migration video, (2) upload `LAVIAN-CRM-Telesales-Guide.id.mp4` + `LAVIAN-CRM-Sales-Guide.id.mp4` vào Storage `documents/guides/`, (3) seed. Chưa deploy, chưa commit, chưa xem trên trình duyệt. Mốc chương lấy từ SRT (`chap.py` trong scratchpad) — dựng lại video thì cập nhật mốc trong .md rồi chạy `make_seed.py`.
+- **Đã lên production (2026-12-04):** migration video chạy qua MCP; PR #208 merge (`836b57b`, Vercel deploy xong); 2 MP4 đã upload vào `documents/guides/`; 2 tài liệu tạo qua REST (Telesales `483ed815-…`, Sales `f64ab8d0-…`, danh mục training, bộ phận + leader) — nội dung giống hệt file seed. **Chưa xem giao diện thật** (trình duyệt tích hợp chưa đăng nhập). Mốc chương lấy từ SRT (`chap.py` trong scratchpad) — dựng lại video thì cập nhật mốc trong .md rồi chạy `make_seed.py`.
 
 ### 2026-12-04 — Trang xem tài liệu: full width + bình luận cột phải
 - **Thay đổi:** Bỏ `max-w-4xl` ở trang chi tiết tài liệu; màn `lg+` chia 2 cột `4fr/1fr` (~8/2), bình luận sang phải (tối thiểu 300px), màn hẹp vẫn xếp chồng. Khung bình luận thu padding còn `p-4 sm:p-5`.

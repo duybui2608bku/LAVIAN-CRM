@@ -5,6 +5,9 @@ import type { UserDepartment } from "@/types/user";
 
 type Author = { user_name: string; avatar_url: string | null } | null;
 
+/** Mục tài liệu trong menu sidebar (Tài liệu → danh mục → tài liệu). */
+export type NavDocument = Pick<DocumentListItem, "id" | "title" | "category">;
+
 /** Dòng danh sách `/documents` (kèm số like/bình luận). */
 export interface DocumentListItem {
   id: string;
