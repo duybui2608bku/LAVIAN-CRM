@@ -127,11 +127,17 @@ type Account = { userName?: string; avatarUrl?: string | null };
 
 const DOCS_KEY = "sub:documents";
 const docHref = (id: string) => `/documents/${id}`;
-/** Nhánh menu cần mở để thấy trang hiện tại: /documents/<id>(/edit) → Tài liệu + danh mục của nó. */
+// Tầng bộ phận trong menu Tài liệu: leader gộp vào nhóm gốc (Sales Leader → Sales) để tài liệu không lặp;
+// "all" = tài liệu không giới hạn bộ phận.
+const DOC_TEAMS = ["all", "telesales", "sales", "technician", "customer_care"] as const;
+const docTeams = (d: NavDocument): string[] =>
+  d.departments.length ? [...new Set(d.departments.map((x) => x.replace(/_leader$/, "")))] : ["all"];
+const docKey = (d: NavDocument, team: string) => `doc:${d.category}:${team}:${d.id}`;
+/** Nhánh menu cần mở để thấy trang hiện tại: /documents/<id>(/edit) → Tài liệu › danh mục › bộ phận đầu tiên. */
 const docOpenKeys = (pathname: string, docs: readonly NavDocument[]): string[] => {
   if (pathname !== "/documents" && !pathname.startsWith("/documents/")) return [];
   const doc = docs.find((d) => pathname.startsWith(docHref(d.id)));
-  return doc ? [DOCS_KEY, `cat:${doc.category}`] : [DOCS_KEY];
+  return doc ? [DOCS_KEY, `cat:${doc.category}`, `cat:${doc.category}:${docTeams(doc)[0]}`] : [DOCS_KEY];
 };
 
 /**
@@ -214,12 +220,14 @@ export function AppShell({
     : pages
       .filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))
       .sort((a, b) => b.href.length - a.href.length)[0]?.href ?? pathname;
+  // Tài liệu thuộc nhiều bộ phận hiện ở nhiều nhánh → tô sáng mọi chỗ.
+  const selectedKeys = currentDoc ? docTeams(currentDoc).map((team) => docKey(currentDoc, team)) : [selected];
   const link = ({ key, href, icon: Icon }: NavLink) => ({
     key: href,
     icon: <Icon className="size-4" />,
     label: <Link href={href} prefetch={false}>{t(`nav.${key}`)}</Link>,
   });
-  // Tài liệu (menu động): Tổng quan + mỗi danh mục có tài liệu là 1 submenu, con là từng tài liệu.
+  // Tài liệu (menu động): Tổng quan + danh mục › bộ phận › tài liệu (chỉ hiện nhánh có tài liệu).
   // Thu gọn submenu được (tài liệu nhiều, khác các nhóm khác luôn sổ). Chưa có tài liệu nào → link thường.
   const docsMenu = (i: NavItem): NonNullable<MenuProps["items"]>[number] => {
     const Icon = i.icon;
@@ -237,12 +245,23 @@ export function AppShell({
               key: `cat:${value}`,
               icon: <Folder className="size-4" />,
               label: t(`documents.cat_${value}`),
-              children: docs.map((d) => ({
-                key: docHref(d.id),
-                icon: <FileText className="size-3.5" />,
-                title: d.title,
-                label: <Link href={docHref(d.id)} prefetch={false}>{d.title}</Link>,
-              })),
+              children: DOC_TEAMS.flatMap((team) => {
+                const teamDocs = docs.filter((d) => docTeams(d).includes(team));
+                if (!teamDocs.length) return [];
+                return [
+                  {
+                    key: `cat:${value}:${team}`,
+                    icon: <Users className="size-4" />,
+                    label: team === "all" ? t("documents.allDepartments") : t(`users.dept_${team}`),
+                    children: teamDocs.map((d) => ({
+                      key: docKey(d, team),
+                      icon: <FileText className="size-3.5" />,
+                      title: d.title,
+                      label: <Link href={docHref(d.id)} prefetch={false}>{d.title}</Link>,
+                    })),
+                  },
+                ];
+              }),
             },
           ];
         }),
@@ -308,7 +327,7 @@ export function AppShell({
           <Menu
             mode="inline"
             inlineCollapsed={collapsed}
-            selectedKeys={[selected]}
+            selectedKeys={selectedKeys}
             openKeys={collapsed ? popupKeys : openKeys}
             onOpenChange={collapsed ? setPopupKeys : setOpenKeys}
             items={menuItems(collapsed)}

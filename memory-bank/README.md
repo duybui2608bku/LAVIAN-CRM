@@ -62,6 +62,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-04 — Menu Tài liệu thêm tầng Bộ phận
+- **Thay đổi:** Sidebar Tài liệu giờ 4 tầng: Tài liệu › danh mục › **bộ phận** › tài liệu (theo ảnh sếp: Học tập › Sales › …). Bộ phận lấy từ `documents.departments`, leader gộp vào nhóm gốc (`*_leader` → gốc), thứ tự Mọi bộ phận · Telesales · Sales · Master · CSKH; tài liệu không giới hạn bộ phận vào "Mọi bộ phận"; tài liệu nhiều bộ phận hiện ở nhiều nhánh (key `doc:<cat>:<team>:<id>`, tô sáng mọi chỗ). Chỉ hiện nhánh có tài liệu.
+- **File ảnh hưởng:** `components/layout/app-shell.tsx`, `app/(app)/layout.tsx`, `types/document.ts`.
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt, chưa commit (PR #209 trước đó đã merge; commit mới cần nhánh mới từ `main`). Tầng 4 thụt 96px nên tên tài liệu dài bị cắt "…" (có tooltip).
+
 ### 2026-12-04 — Sidebar: menu động Tài liệu → Danh mục → Tài liệu
 - **Thay đổi:** Mục "Tài liệu" ở sidebar thành submenu thu gọn được: "Tổng quan" (`/documents`) + mỗi danh mục có tài liệu là 1 submenu (icon Folder, thứ tự `DOCUMENT_CATEGORIES`), con là từng tài liệu (sắp theo tên, bấm mở `/documents/<id>`). Dữ liệu lấy ở `app/(app)/layout.tsx` (`documents: id,title,category`, RLS lọc theo bộ phận). Vào trang tài liệu → tự mở nhánh + chọn đúng mục (chỉnh state lúc render). `openKeys` tách riêng cho sidebar mở rộng / thu gọn (popup). Chưa có tài liệu nào → link thường như cũ. Điện thoại giữ nguyên (1 ô Tài liệu). Lưu/xoá tài liệu đổi sang `revalidatePath("/", "layout")` để menu cập nhật ngay. i18n `nav.documentsAll`.
 - **File ảnh hưởng:** `components/layout/app-shell.tsx`, `app/(app)/layout.tsx`, `app/(app)/documents/actions.ts`, `types/document.ts` (`NavDocument`), `messages/{vi,en}.json`.
