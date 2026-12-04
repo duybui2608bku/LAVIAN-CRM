@@ -2,6 +2,7 @@
 
 import { startTransition, useOptimistic, useRef, useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button, Empty, Input } from "antd";
 import dayjs from "dayjs";
@@ -12,6 +13,7 @@ import {
   PanelRightClose,
   PanelRightOpen,
   Pencil,
+  Plus,
   SendHorizontal,
   Trash2,
 } from "lucide-react";
@@ -20,7 +22,7 @@ import { ConfirmAction } from "@/components/common/confirm-action";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { DocumentTree } from "@/components/documents/document-tree";
 import { RichTextView } from "@/components/documents/rich-text";
-import { addComment, deleteComment, setLike } from "@/app/(app)/documents/actions";
+import { addComment, deleteComment, deleteDocument, setLike } from "@/app/(app)/documents/actions";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { DocumentComment, DocumentRecord, NavDocument } from "@/types/document";
@@ -56,7 +58,14 @@ export function DocumentView({
   isAdmin: boolean;
 }) {
   const t = useTranslations("documents");
+  const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const removeDoc = async () => {
+    const res = await deleteDocument(doc.id);
+    if (res.error !== undefined) return toast.error(res.error);
+    toast.success(t("deleted"));
+    router.replace("/documents"); // máy tính → tài liệu đầu cây; điện thoại → danh sách
+  };
   const [showComments, setShowComments] = useState(!commentsHidden);
   const toggleComments = () => {
     setShowComments(!showComments);
@@ -87,6 +96,15 @@ export function DocumentView({
       )}
     >
       <div className="overflow-y-auto border-e border-border max-lg:hidden">
+        {isAdmin ? (
+          <div className="px-3 pt-3">
+            <Link href="/documents/new">
+              <Button type="primary" block icon={<Plus className="size-4" />}>
+                {t("new")}
+              </Button>
+            </Link>
+          </div>
+        ) : null}
         <DocumentTree documents={tree} currentId={doc.id} />
       </div>
 
@@ -107,11 +125,28 @@ export function DocumentView({
             </div>
             <div className="flex shrink-0 items-center gap-2">
               {isAdmin ? (
-                <Link href={`/documents/${doc.id}/edit`}>
-                  <Button size="small" icon={<Pencil className="size-3.5" />}>
-                    {t("edit")}
-                  </Button>
-                </Link>
+                <>
+                  <Link href={`/documents/${doc.id}/edit`}>
+                    <Button size="small" icon={<Pencil className="size-3.5" />}>
+                      {t("edit")}
+                    </Button>
+                  </Link>
+                  <ConfirmAction
+                    title={t("deleteConfirm")}
+                    description={doc.title}
+                    okText={t("delete")}
+                    cancelText={t("cancel")}
+                    onConfirm={removeDoc}
+                  >
+                    <Button
+                      size="small"
+                      danger
+                      aria-label={t("delete")}
+                      title={t("delete")}
+                      icon={<Trash2 className="size-3.5" />}
+                    />
+                  </ConfirmAction>
+                </>
               ) : null}
               <Button
                 size="small"

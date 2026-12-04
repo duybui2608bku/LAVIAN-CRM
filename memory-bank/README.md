@@ -62,6 +62,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-04 — Tài liệu: vào mục Tài liệu trên máy tính mở thẳng cây + tài liệu đầu
+- **Thay đổi:** `/documents` trên máy tính (UA không phải mobile/tablet) `redirect` sang tài liệu đầu cây (`firstInTree`: thứ tự danh mục › bộ phận › tên) → thấy ngay cây bên trái kiểu Lark thay vì lưới thẻ. Điện thoại/tablet (không có cây, ẩn < lg) và lúc chưa có tài liệu nào vẫn hiện lưới thẻ. Trang xem bù cho admin: nút **Thêm tài liệu** đầu pane cây + nút **Xoá** (Popconfirm) cạnh Sửa, xoá xong `router.replace("/documents")`. `DOCUMENT_TEAMS`/`teamsOf` chuyển sang `lib/document-categories.ts` dùng chung.
+- **File ảnh hưởng:** `app/(app)/documents/page.tsx`, `components/documents/{document-view,document-tree}.tsx`, `lib/document-categories.ts`.
+- **Còn dở / ghi chú:** tsc + eslint qua; chưa xem trên trình duyệt, chưa commit. Máy tính không còn đường vào lưới thẻ (mất ô tìm/lọc ngày ở `/documents`) — chấp nhận theo yêu cầu.
+
 ### 2026-12-04 — Quản lý bán hàng: tablet dùng bảng thay thẻ
 - **Thay đổi:** `/appointments` chỉ hiện hàng đợi thẻ (`AppointmentBoard`) trên điện thoại (`useIsMobile`, <640px); tablet/cảm ứng quay về bảng như máy tính. Cảm ứng vẫn giữ mặc định lọc Hôm nay + tự tải lại khi quay về.
 - **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`.

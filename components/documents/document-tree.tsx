@@ -5,13 +5,9 @@ import { useTranslations } from "next-intl";
 import { ConfigProvider, Menu, type MenuProps } from "antd";
 import { FileText, Folder, Users } from "lucide-react";
 
-import { DOCUMENT_CATEGORIES } from "@/lib/document-categories";
+import { DOCUMENT_CATEGORIES, DOCUMENT_TEAMS, teamsOf } from "@/lib/document-categories";
 import type { NavDocument } from "@/types/document";
 
-// Tầng bộ phận: leader gộp vào nhóm gốc (Sales Leader → Sales) để tài liệu không lặp; "all" = không giới hạn bộ phận.
-const TEAMS = ["all", "telesales", "sales", "technician", "customer_care"] as const;
-const teamsOf = (d: NavDocument): string[] =>
-  d.departments.length ? [...new Set(d.departments.map((x) => x.replace(/_leader$/, "")))] : ["all"];
 const docKey = (d: NavDocument, team: string) => `doc:${d.category}:${team}:${d.id}`;
 // Cây phẳng như Lark: không nền xám cho nhánh con, không nền tím cho mục đang xem (chỉ đổi màu chữ).
 const FLAT = { components: { Menu: { subMenuItemBg: "transparent", itemSelectedBg: "transparent" } } };
@@ -29,7 +25,7 @@ export function DocumentTree({ documents, currentId }: { documents: readonly Nav
         key: `cat:${value}`,
         icon: <Folder className="size-4" />,
         label: t(`documents.cat_${value}`),
-        children: TEAMS.flatMap((team) => {
+        children: DOCUMENT_TEAMS.flatMap((team) => {
           const teamDocs = docs.filter((d) => teamsOf(d).includes(team));
           if (!teamDocs.length) return [];
           return [
