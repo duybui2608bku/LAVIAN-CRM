@@ -62,6 +62,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-04 — Quản lý bán hàng: tablet dùng bảng thay thẻ
+- **Thay đổi:** `/appointments` chỉ hiện hàng đợi thẻ (`AppointmentBoard`) trên điện thoại (`useIsMobile`, <640px); tablet/cảm ứng quay về bảng như máy tính. Cảm ứng vẫn giữ mặc định lọc Hôm nay + tự tải lại khi quay về.
+- **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`.
+- **Còn dở / ghi chú:** chưa xem thực tế trên tablet (không bật dev server).
+
+### 2026-12-04 — Thiết kế bảng giá A4 (SVG sinh bằng code)
+- **Thay đổi:** Bảng giá in A4 cho Lavian (3 collection, 8 gói, giá IDR) dựng lại từ bản ChatGPT theo hướng tối giản: nền trắng, dải tiêu đề gradient tím/vàng theo màu thương hiệu, bảng kẻ mảnh, Playfair Display + Be Vietnam Pro. Chừa ô logo vô hình `id="logo-slot"` đầu trang. Dữ liệu nằm trong mảng `COLLECTIONS` của `build.py`; chạy lại để sinh SVG/HTML, render PNG/PDF bằng Edge headless.
+- **File ảnh hưởng:** `docs/design/bang-gia-a4/` (`build.py`, `bang-gia-a4.svg|html|pdf|png`).
+- **Còn dở / ghi chú:** Basic thêm hàng Laser = ✕ cho đồng bộ (bản gốc không có hàng này). Chưa có logo, chưa commit. Không phải tính năng CRM nên không làm openspec.
+
 ### 2026-12-04 — Trang xem tài liệu: cây bỏ nền màu, ô bình luận cố định đáy
 - **Thay đổi:** Cây tài liệu bọc `ConfigProvider` riêng (`subMenuItemBg`/`itemSelectedBg` = transparent) → không nền xám nhánh con, không nền tím mục đang xem (chỉ chữ tím). Fix pane không cố định chiều cao: grid thiếu `grid-rows-[minmax(0,1fr)]` nên hàng giãn theo nội dung dài → cả trang cuộn, ô viết bình luận trôi xuống. Thêm `lg:grid-rows-[minmax(0,1fr)]` → mỗi pane tự cuộn, ô viết dính đáy pane bình luận.
 - **File ảnh hưởng:** `components/documents/document-tree.tsx`, `components/documents/document-view.tsx`.
