@@ -92,7 +92,7 @@ export type LeadCustomer = {
   address_detail: string;
   follow_up_at: string | null;
   service_categories: string[];
-  /** Mã voucher còn dùng được hôm nay (tạo khách hôm nay ở lead-form) — null khi không có / hết hạn. */
+  /** Mã voucher còn dùng được hôm nay (bấm Generate voucher hôm nay) — null khi không có / hết hạn. */
   voucher: string | null;
 };
 
@@ -175,10 +175,48 @@ export async function checkLeadCustomer(
   };
 }
 
+/**
+ * Nút "Generate voucher" ở lead-form: khách đã có trong CRM → mã voucher dùng trong hôm nay.
+ * Còn mã hôm nay → trả mã cũ (không đổi mã đã gửi khách). Khách đã dùng voucher cho thẻ chưa huỷ → lỗi.
+ */
+export async function generateLeadVoucher(customerId: string, phone = ""): Promise<{ voucher?: string; error?: string }> {
+  const id = z.string().trim().max(200).safeParse(customerId);
+  const tel = z.string().max(50).safeParse(phone);
+  const t = await getTranslations("leadForm");
+  if (!id.success || !tel.success) return { error: t("voucherNoCustomer") };
+  try {
+    const row = await findLeadRow(id.data, tel.data);
+    if (!row) return { error: t("voucherNoCustomer") };
+    const day = today();
+    if (row.voucher_code && row.voucher_date === day) return { voucher: row.voucher_code };
+
+    const db = createAdminClient();
+    const { data: used, error: usedError } = await db.from("treatment_cards").select("id")
+      .eq("customer_id", row.id).not("voucher_code", "is", null).is("cancelled_at", null).limit(1);
+    if (usedError) throw usedError;
+    if (used.length) return { error: t("voucherAlreadyUsed") };
+
+    // Chỉ ghi khi chưa có mã hôm nay: 2 lần bấm song song không tạo 2 mã (lần sau đọc lại mã đã ghi).
+    for (let i = 0; i < 3; i++) {
+      const code = newVoucherCode();
+      const { data, error } = await db.from("customers").update({ voucher_code: code, voucher_date: day })
+        .eq("id", row.id).or(`voucher_date.is.null,voucher_date.neq.${day}`).select("id");
+      if (error?.code === "23505") continue; // trùng mã (rất hiếm) → sinh lại
+      if (error) throw error;
+      if (data.length) return { voucher: code };
+      const again = await findLeadRow(id.data, tel.data);
+      return again?.voucher_code ? { voucher: again.voucher_code } : { error: t("voucherNoCustomer") };
+    }
+    return { error: t("voucherNoCustomer") };
+  } catch (e) {
+    return { error: normalizeError(e).message };
+  }
+}
+
 export async function submitLead(
   input: LeadInput,
   mode: LeadMode,
-): Promise<{ error?: string; voucher?: string }> {
+): Promise<{ error?: string }> {
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { error: "Dữ liệu không hợp lệ" };
   const d = parsed.data;
@@ -247,7 +285,6 @@ export async function submitLead(
       ? { other_channel: { source, link: d.thread?.link ?? null, username: instagramUsername(smaxCustomer?.instagram?.username) } }
       : {};
     const snap = await snapshot;
-    let voucher: string | undefined;
     // Thông tin khách gửi Meta để khớp (ngoài SĐT + id).
     const meta = { full_name: d.full_name, ...regionNames(d.region_code) };
     const customer = {
@@ -280,9 +317,6 @@ export async function submitLead(
           notes,
           // Chỉ đặt lúc tạo — cập nhật giữ ngày liên hệ đầu tiên.
           first_contact: today(),
-          // Voucher gửi khách: chỉ dùng được trong hôm nay (check_card_voucher khi bán thẻ).
-          voucher_code: (voucher = newVoucherCode()),
-          voucher_date: today(),
         })
         .select("id")
         .single();
@@ -331,7 +365,7 @@ export async function submitLead(
     }
     if (appointment) revalidatePath("/appointments");
     if (followUp) revalidatePath("/customers/potential");
-    return { voucher };
+    return {};
   } catch (e) {
     const dup = duplicateKey(e);
     if (dup) return { error: (await getTranslations("appointments"))(dup) };
