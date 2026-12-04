@@ -21,8 +21,8 @@ export default async function AppLayout({
   const [profile, groups, docs] = await Promise.all([
     getCurrentProfile(),
     supabase.from("service_groups").select("id, name, sort_order, is_active").order("sort_order"),
-    // Menu Tài liệu → danh mục → tài liệu. RLS (can_view_document) chỉ trả tài liệu thuộc bộ phận của user.
-    supabase.from("documents").select("id, title, category").order("title"),
+    // Menu Tài liệu → danh mục → bộ phận → tài liệu. RLS (can_view_document) chỉ trả tài liệu thuộc bộ phận của user.
+    supabase.from("documents").select("id, title, category, departments").order("title"),
   ]);
 
   return (
