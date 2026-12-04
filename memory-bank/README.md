@@ -62,6 +62,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-04 — Fix: ô nhập trong drawer mở cạnh (beside) không gõ được (vd. ô voucher khi bán thẻ)
+- **Thay đổi:** Nguyên nhân: antd 6 chỉ bật focus trap khi drawer có mask → drawer cha (lịch hẹn / thẻ, có mask) khoá focus, drawer `beside` (`mask=false`) không có trap → mỗi lần click ô bên trái focus bị giật về drawer cha. Sửa: `FormDrawer` khi `beside` (màn ≥ xl) truyền `focusable={{ trap: true }}` — khoá mở sau thắng, focus ở trong drawer cạnh tới khi đóng (lúc đó không gõ được ở drawer cha, chấp nhận). Ảnh hưởng mọi drawer beside: Bán thẻ cạnh lịch hẹn, Thêm dịch vụ / Tour cạnh thẻ. Không đổi DB. Fix 1 dòng nên không lập openspec.
+- **File ảnh hưởng:** `components/common/form-drawer.tsx`.
+- **Còn dở / ghi chú:** tsc (ngoài `.next` cũ) + eslint sạch; **chưa thử trên trình duyệt** (không bật dev server).
+
 ### 2026-12-04 — Thêm bộ phận Master Leader, Sales Leader, Chăm sóc khách hàng
 - **Thay đổi:** enum `user_department` + `technician_leader`, `sales_leader`, `customer_care` (ĐÃ chạy trên Supabase). Quyền mặc định: Master Leader = `tour.view/edit/delete/upsell`; Sales Leader = `customers.view`, `appointments.view/edit/delete`, `cards.view/edit`, `services.view`; CSKH = `customers.view/edit`, `appointments.edit`, `services.view`, `care.view/edit`. **Họ bộ phận** ở `types/user.ts`: `SALES_DEPARTMENTS`/`TECHNICIAN_DEPARTMENTS` — Leader được chọn làm Sales/Master, xác nhận Show-up (Sales Leader), chọn "Đã thực hiện" (Master Leader), nhận báo "khách đến chưa có Sales". Kiểm tra "chỉ của mình" (tour của mình, giao diện điện thoại/VND, nhận tour, 360° chỉ lịch mình) vẫn so `technician` đúng nghĩa → Master Leader thấy cả đội ở bảng tour, không bấm nhận tour. 360°: Sales Leader như Sales, Master Leader như Master nhưng thấy mọi lịch, CSKH như Telesales (DB `can_access_ba_photos` chặn thêm `customer_care`).
 - **File ảnh hưởng:** `types/user.ts`, `lib/appointments.ts`, `lib/customer-360.ts`, `app/(app)/{appointments,cards,tour}/actions.ts`, `app/(app)/customers/customer-360-actions.ts`, `components/{appointments/appointment-drawer,cards/card-drawer,tour/tour-drawer,tour/tour-view,users/permissions-editor}.tsx`, `messages/{vi,en}.json`, `supabase/migrations/20261204100000_department_leaders_care_enum.sql`, `20261204100100_department_leaders_care_permissions.sql`, `openspec/changes/add-leader-care-departments/`.
@@ -141,6 +146,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **Thay đổi:** Soạn hướng dẫn Telesales (13 trang A4, tiếng Anh) theo quyền thật trong `department_permissions` (customers view/edit, appointments.edit, care view/edit, services.view) + Documents; phụ lục Telesales Leader. Xuất PDF bằng Python Playwright (`page.pdf`).
 - **File ảnh hưởng:** `docs/user-guide/telesales-guide.html`, `docs/user-guide/LAVIAN-CRM-Telesales-Guide.pdf`
 - **Còn dở / ghi chú:** Chưa có ảnh chụp màn hình trong PDF. Còn role Sales, Master, Admin, Telesales Leader.
+
+### 2026-12-03 — Video hướng dẫn Telesales bản tiếng Indonesia
+- **Thay đổi:** Dùng lại phần hình bản EN (giao diện app vẫn EN vì app chỉ có EN/VI), thay giọng đọc `id-ID-GadisNeural` (+8%), phụ đề + tiêu đề chương + thẻ mở/kết tiếng Indonesia; đoạn nào lời đọc dài hơn thì làm chậm hình đoạn đó (`render_id.py`).
+- **File ảnh hưởng:** `docs/user-guide/LAVIAN-CRM-Telesales-Guide.id.mp4` (5:48), `docs/user-guide/LAVIAN-CRM-Telesales-Guide.id.srt`, `docs/user-guide/tools/{narration_id.json,render_id.py}`
+- **Còn dở / ghi chú:** PDF chưa có bản tiếng Indonesia.
 
 ### 2026-12-03 — Video hướng dẫn Telesales (EN, lồng tiếng + phụ đề)
 - **Thay đổi:** Quay bằng Claude in Chrome trên tài khoản Telesales (TEST), ffmpeg gdigrab quay màn hình; con trỏ ảo + kịch bản JS (`engine.js`) chạy từng đoạn theo thời lượng giọng đọc edge-tts (`en-US-AvaNeural`); mỗi đoạn có khung nháy tím/xanh để cắt tự động; khử viền cam "Claude is working" bằng bản đồ alpha (`calib.py`, `glow.py`), che pill ở header; dựng 1920×1080 có tiêu đề chương + phụ đề ASS (`render.py`).
