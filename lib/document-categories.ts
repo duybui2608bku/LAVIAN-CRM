@@ -19,3 +19,18 @@ export const isDocumentCategory = (v: unknown): v is DocumentCategory =>
   DOCUMENT_CATEGORIES.some((c) => c.value === v);
 
 export const categoryColor = (v: string) => DOCUMENT_CATEGORIES.find((c) => c.value === v)?.color ?? "default";
+
+/** Tầng bộ phận của cây tài liệu: leader gộp vào nhóm gốc (Sales Leader → Sales); "all" = không giới hạn bộ phận. */
+export const DOCUMENT_TEAMS = ["all", "telesales", "sales", "technician", "customer_care"] as const;
+export const teamsOf = (d: { departments: readonly string[] }): string[] =>
+  d.departments.length ? [...new Set(d.departments.map((x) => x.replace(/_leader$/, "")))] : ["all"];
+
+/** Tài liệu đứng đầu cây (danh mục › bộ phận › tên) — `docs` đã sắp theo tên. */
+export function firstInTree<T extends { category: string; departments: readonly string[] }>(docs: readonly T[]) {
+  for (const { value } of DOCUMENT_CATEGORIES)
+    for (const team of DOCUMENT_TEAMS) {
+      const d = docs.find((x) => x.category === value && teamsOf(x).includes(team));
+      if (d) return d;
+    }
+  return undefined;
+}
