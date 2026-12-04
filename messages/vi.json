@@ -523,8 +523,17 @@
     "followUpAt": "Lịch nhắc liên hệ lại",
     "followUpRequired": "Vui lòng chọn lịch nhắc",
     "serviceGroupRequired": "Vui lòng chọn nhóm dịch vụ",
-    "voucherTitle": "Mã voucher gửi khách",
-    "voucherHint": "Giảm {amount} khi mua thẻ · chỉ dùng trong hôm nay ({date})"
+    "voucher": "Voucher",
+    "voucherGenerate": "Tạo voucher",
+    "voucherTitle": "E-voucher gửi khách",
+    "voucherCopyImage": "Copy ảnh",
+    "voucherDownload": "Tải ảnh",
+    "voucherCode": "Mã",
+    "voucherAlt": "E-voucher Lavian {code}",
+    "voucherCopied": "Đã copy ảnh voucher — dán vào tin nhắn (Ctrl+V)",
+    "voucherDownloaded": "Khung này chặn copy — đã tải ảnh về. Hoặc chuột phải vào ảnh → Sao chép hình ảnh",
+    "voucherNoCustomer": "Lưu khách trước rồi mới tạo voucher.",
+    "voucherAlreadyUsed": "Khách đã dùng voucher cho một thẻ rồi."
   },
   "marketing": {
     "title": "Marketing",

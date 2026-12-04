@@ -523,8 +523,17 @@
     "followUpAt": "Follow-up reminder",
     "followUpRequired": "Please choose a follow-up time",
     "serviceGroupRequired": "Please choose a service group",
-    "voucherTitle": "Voucher code for the customer",
-    "voucherHint": "{amount} off a card · valid today only ({date})"
+    "voucher": "Voucher",
+    "voucherGenerate": "Generate voucher",
+    "voucherTitle": "E-voucher for the customer",
+    "voucherCopyImage": "Copy image",
+    "voucherDownload": "Download image",
+    "voucherCode": "Code",
+    "voucherAlt": "Lavian e-voucher {code}",
+    "voucherCopied": "Voucher image copied — paste it into the chat (Ctrl+V)",
+    "voucherDownloaded": "This frame blocks copying — the image was downloaded. Or right-click the image → Copy image",
+    "voucherNoCustomer": "Save the customer first, then generate a voucher.",
+    "voucherAlreadyUsed": "This customer has already used a voucher on a card."
   },
   "marketing": {
     "title": "Marketing",
