@@ -12,6 +12,7 @@ import type { CardAudit } from "@/lib/cards";
 import { cardIdOfTour, syncRoadmap } from "@/lib/roadmap-sync";
 import { plannedDateError, TOUR_TIME, tourPatchSchema } from "@/lib/tours";
 import type { NoteInput, TimelineNote } from "@/types/note";
+import { TECHNICIAN_DEPARTMENTS } from "@/types/user";
 
 type Result = { error?: string };
 
@@ -81,7 +82,7 @@ export async function updateTour(id: string, input: z.input<typeof tourPatchSche
       if (!isAdmin) return t("forbidden");
       if (patch.technician_id) {
         const { error } = await db.from("profiles").select("id").eq("id", patch.technician_id)
-          .eq("status", "active").eq("department", "technician").single();
+          .eq("status", "active").in("department", TECHNICIAN_DEPARTMENTS).single();
         if (error) throw error;
       }
     }

@@ -31,6 +31,7 @@ import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { CardItem, TreatmentCard } from "@/types/card";
 import type { Service } from "@/types/service";
 import type { Tour } from "@/types/tour";
+import { SALES_DEPARTMENTS } from "@/types/user";
 
 /**
  * canEdit = cards.edit; canCancel = cards.delete + admin; tour = quyền mở drawer tour (menu Tour).
@@ -396,7 +397,7 @@ function AddServiceDrawer({ open, card, tours, services, staff, me, beside, onCl
 }) {
   const t = useTranslations("cards");
   // Master bán thêm (không có cards.edit) → chọn Sales chia tour.
-  const salesOptions = me.canEdit ? undefined : staffOptions(staff, null, ["sales"]);
+  const salesOptions = me.canEdit ? undefined : staffOptions(staff, null, SALES_DEPARTMENTS);
   return <CardItemsDrawer open={open} submitText={t("addService")}
     services={services} existing={card.items.filter((i) => !i.refunded_at)} currentValue={cardMoney(card).value} beside={beside}
     planned={tours.filter((x) => x.planned)} salesOptions={salesOptions}

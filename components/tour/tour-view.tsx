@@ -36,6 +36,7 @@ import type { AppointmentCustomer } from "@/types/appointment";
 import type { Service } from "@/types/service";
 import type { TreatmentCard } from "@/types/card";
 import type { Tour } from "@/types/tour";
+import { TECHNICIAN_DEPARTMENTS } from "@/types/user";
 
 type Props = {
   me: TourMe;
@@ -283,7 +284,7 @@ function TourTable({ me, range, tours, services, staff, onOpen, onPhotos, goRang
   const [technician, setTechnician] = useState("");
   const [search, setSearch] = useState("");
   const [exporting, setExporting] = useState(false);
-  const technicians = staff.filter((s) => s.department === "technician");
+  const technicians = staff.filter((s) => TECHNICIAN_DEPARTMENTS.includes(s.department ?? ""));
 
   const all = tours;
   const items = all.filter((r) => (!status || tourStatus(r) === status)
