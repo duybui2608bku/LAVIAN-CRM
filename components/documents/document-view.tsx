@@ -80,7 +80,9 @@ export function DocumentView({
     // < lg: bỏ cây, xếp chồng, cuộn theo trang.
     <div
       className={cn(
-        "flex-1 bg-card lg:grid lg:h-[calc(100svh-3.5rem)] lg:grid-cols-[240px_minmax(0,1fr)]",
+        // grid-rows minmax(0,1fr): 1 hàng đúng bằng chiều cao khung — không thì hàng giãn theo nội dung dài,
+        // cả trang cuộn và ô viết bình luận trôi xuống đáy nội dung.
+        "flex-1 bg-card lg:grid lg:h-[calc(100svh-3.5rem)] lg:grid-cols-[240px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]",
         showComments && "xl:grid-cols-[240px_minmax(0,1fr)_300px]",
       )}
     >
