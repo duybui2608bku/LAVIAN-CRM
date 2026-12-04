@@ -49,7 +49,7 @@ export function DocumentTree({ documents, currentId }: { documents: readonly Nav
   });
 
   return (
-    <nav aria-label={t("documents.title")} className="surface overflow-y-auto py-1 lg:sticky lg:top-18 lg:max-h-[calc(100svh-5.5rem)]">
+    <nav aria-label={t("documents.title")} className="py-2">
       <Menu
         mode="inline"
         items={items}

@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 import { Button, Empty, Input } from "antd";
 import dayjs from "dayjs";
 import {
-  ArrowLeft,
   ExternalLink,
   FileText,
   Heart,
@@ -21,7 +20,6 @@ import { ConfirmAction } from "@/components/common/confirm-action";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { DocumentTree } from "@/components/documents/document-tree";
 import { RichTextView } from "@/components/documents/rich-text";
-import { Page } from "@/components/layout/page";
 import { addComment, deleteComment, setLike } from "@/app/(app)/documents/actions";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -77,53 +75,53 @@ export function DocumentView({
   };
 
   return (
-    <Page>
-      <div className="flex items-center gap-2">
-        <Link href="/documents" className="flex items-center gap-1 text-sm text-muted-foreground! hover:text-foreground!">
-          <ArrowLeft className="size-4" />
-          {t("title")}
-        </Link>
-        <Button
-          size="small"
-          onClick={toggleComments}
-          aria-pressed={showComments}
-          icon={showComments ? <PanelRightClose className="size-3.5" /> : <PanelRightOpen className="size-3.5" />}
-          className="ms-auto"
-        >
-          {t(showComments ? "hideComments" : "showComments")} ({comments.length})
-        </Button>
-        {isAdmin ? (
-          <Link href={`/documents/${doc.id}/edit`}>
-            <Button size="small" icon={<Pencil className="size-3.5" />}>
-              {t("edit")}
-            </Button>
-          </Link>
-        ) : null}
+    // Kiểu Lark: các pane liền nhau full chiều cao màn (trừ header 56px), ngăn bằng viền, mỗi pane tự cuộn.
+    // ≥ xl: cây · nội dung · bình luận (ẩn được → 2 cột). lg: bình luận nằm dưới nội dung trong cùng pane giữa.
+    // < lg: bỏ cây, xếp chồng, cuộn theo trang.
+    <div
+      className={cn(
+        "flex-1 bg-card lg:grid lg:h-[calc(100svh-3.5rem)] lg:grid-cols-[240px_minmax(0,1fr)]",
+        showComments && "xl:grid-cols-[240px_minmax(0,1fr)_300px]",
+      )}
+    >
+      <div className="overflow-y-auto border-e border-border max-lg:hidden">
+        <DocumentTree documents={tree} currentId={doc.id} />
       </div>
 
-      {/* 3 cột: cây tài liệu · nội dung · bình luận (ẩn được → 2 cột). Màn vừa (lg): bình luận xuống dưới nội dung;
-          màn hẹp: bỏ cây (đã có nút quay lại danh sách), xếp chồng. */}
-      <div
-        className={cn(
-          "grid items-start gap-4 lg:grid-cols-[240px_minmax(0,1fr)]",
-          showComments && "xl:grid-cols-[240px_minmax(0,1fr)_300px]",
-        )}
-      >
-        <div className="max-lg:hidden lg:row-span-2 lg:self-stretch xl:row-span-1">
-          <DocumentTree documents={tree} currentId={doc.id} />
-        </div>
-
-        <article className="surface min-w-0 overflow-clip">
-          <header className="border-b border-border px-4 py-4 sm:px-8 sm:py-6">
-            <h1 className="text-2xl font-semibold tracking-tight text-balance">{doc.title}</h1>
-            <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-              <UserAvatar src={doc.author?.avatar_url} size={20} />
-              <span>{doc.author?.user_name ?? "—"}</span>
-              <span aria-hidden>·</span>
-              <span>{t("updatedAt", { date: when(doc.updated_at) })}</span>
-              <span aria-hidden>·</span>
-              <span>{t(`cat_${doc.category}`)}</span>
-            </p>
+      {/* Pane giữa: lg là 1 vùng cuộn chứa nội dung + bình luận; xl "tan" ra (contents) để 2 phần thành 2 cột. */}
+      <div className="min-w-0 lg:overflow-y-auto xl:contents">
+        <article className="min-w-0 xl:overflow-y-auto">
+          <header className="flex items-start gap-3 border-b border-border px-4 py-4 sm:px-8 sm:py-6">
+            <div className="min-w-0 flex-1">
+              <h1 className="text-2xl font-semibold tracking-tight text-balance">{doc.title}</h1>
+              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                <UserAvatar src={doc.author?.avatar_url} size={20} />
+                <span>{doc.author?.user_name ?? "—"}</span>
+                <span aria-hidden>·</span>
+                <span>{t("updatedAt", { date: when(doc.updated_at) })}</span>
+                <span aria-hidden>·</span>
+                <span>{t(`cat_${doc.category}`)}</span>
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              {isAdmin ? (
+                <Link href={`/documents/${doc.id}/edit`}>
+                  <Button size="small" icon={<Pencil className="size-3.5" />}>
+                    {t("edit")}
+                  </Button>
+                </Link>
+              ) : null}
+              <Button
+                size="small"
+                onClick={toggleComments}
+                aria-pressed={showComments}
+                aria-label={t(showComments ? "hideComments" : "showComments")}
+                title={t(showComments ? "hideComments" : "showComments")}
+                icon={showComments ? <PanelRightClose className="size-3.5" /> : <PanelRightOpen className="size-3.5" />}
+              >
+                <span className="tabular-nums">{comments.length}</span>
+              </Button>
+            </div>
           </header>
 
           {videoUrl ? (
@@ -152,11 +150,11 @@ export function DocumentView({
         </article>
 
         {/* Ẩn bằng `hidden` (không gỡ) để không mất bình luận đang gõ dở. */}
-        <div className={cn("min-w-0", !showComments && "hidden")}>
+        <div className={cn("min-w-0 border-t border-border xl:border-t-0 xl:border-s xl:overflow-hidden", !showComments && "hidden")}>
           <Comments documentId={doc.id} comments={comments} currentUser={currentUser} isAdmin={isAdmin} />
         </div>
       </div>
-    </Page>
+    </div>
   );
 }
 
@@ -240,47 +238,52 @@ function Comments({
   );
 
   return (
-    <section className="surface flex flex-col gap-4 p-4 sm:p-5" aria-labelledby="comments-title">
-      <h2 id="comments-title" className="font-semibold">
+    // xl (cột phải): tiêu đề trên, danh sách cuộn giữa, ô viết bình luận dính đáy.
+    <section className="flex flex-col xl:h-full" aria-labelledby="comments-title">
+      <h2 id="comments-title" className="border-b border-border px-4 py-3 font-semibold">
         {t("commentsTitle", { count: comments.length })}
       </h2>
 
-      {roots.length ? (
-        <ul className="flex flex-col gap-4">
-          {roots.map((root) => (
-            <li key={root.id} className="flex flex-col gap-3">
-              {item(root, root.id)}
-              {replies(root.id).length || replyTo?.rootId === root.id ? (
-                // Trả lời thụt vào thẳng hàng với nội dung bình luận gốc (avatar 32px + gap 12px).
-                <div className="ms-11 flex flex-col gap-3">
-                  {replies(root.id).map((r) => item(r, root.id, true))}
-                  {replyTo?.rootId === root.id ? (
-                    <Composer
-                      key={replyTo.name}
-                      user={currentUser}
-                      small
-                      autoFocus
-                      placeholder={t("replyPlaceholder", { name: replyTo.name })}
-                      onSend={(body) => addComment(documentId, body, root.id)}
-                      onSent={() => setReplyTo(null)}
-                      onCancel={() => setReplyTo(null)}
-                    />
-                  ) : null}
-                </div>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("noComments")} />
+      <div className="min-h-0 flex-1 p-4 xl:overflow-y-auto">
+        {roots.length ? (
+          <ul className="flex flex-col gap-4">
+            {roots.map((root) => (
+              <li key={root.id} className="flex flex-col gap-3">
+                {item(root, root.id)}
+                {replies(root.id).length || replyTo?.rootId === root.id ? (
+                  // Trả lời thụt vào thẳng hàng với nội dung bình luận gốc (avatar 32px + gap 12px).
+                  <div className="ms-11 flex flex-col gap-3">
+                    {replies(root.id).map((r) => item(r, root.id, true))}
+                    {replyTo?.rootId === root.id ? (
+                      <Composer
+                        key={replyTo.name}
+                        user={currentUser}
+                        small
+                        autoFocus
+                        placeholder={t("replyPlaceholder", { name: replyTo.name })}
+                        onSend={(body) => addComment(documentId, body, root.id)}
+                        onSent={() => setReplyTo(null)}
+                        onCancel={() => setReplyTo(null)}
+                      />
+                    ) : null}
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("noComments")} />
+        )}
+      </div>
 
-      )}
-
-      <Composer
-        user={currentUser}
-        placeholder={t("commentPlaceholder")}
-        onSend={(body) => addComment(documentId, body)}
-      />
+      <div className="border-t border-border p-3">
+        <Composer
+          user={currentUser}
+          small
+          placeholder={t("commentPlaceholder")}
+          onSend={(body) => addComment(documentId, body)}
+        />
+      </div>
     </section>
   );
 }
@@ -370,10 +373,12 @@ function Composer({
   };
 
   return (
-    <div className="flex items-start gap-3">
+    // Avatar · ô nhập · nút gửi căn giữa theo chiều dọc; bản nhỏ (pane bình luận, trả lời) cho màn hẹp.
+    <div className="flex items-center gap-2">
       <UserAvatar src={user.avatar_url} size={small ? 24 : 32} />
-      <div className="flex min-w-0 flex-1 items-end gap-2">
+      <div className="flex min-w-0 flex-1 items-center gap-1.5">
         <Input.TextArea
+          size={small ? "small" : "middle"}
           value={body}
           autoFocus={autoFocus}
           onChange={(e) => setBody(e.target.value)}
@@ -391,8 +396,10 @@ function Composer({
           loading={sending}
           disabled={!body.trim()}
           onClick={send}
+          size={small ? "small" : "middle"}
           aria-label={t("send")}
-          icon={<SendHorizontal className="size-4" />}
+          title={`${t("send")} (Ctrl+Enter)`}
+          icon={<SendHorizontal className={small ? "size-3.5" : "size-4"} />}
         />
       </div>
     </div>
