@@ -84,15 +84,16 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const groups = useServiceGroups();
   const can = useCan();
   const canEdit = can("appointments.edit");
-  // Cảm ứng (Sales dùng tablet) / điện thoại: hàng đợi thẻ thay bảng; mặc định lịch Hôm nay (trừ khi mở theo 1 khách).
+  // Điện thoại: hàng đợi thẻ thay bảng; tablet vẫn dùng bảng.
+  // Cảm ứng (Sales dùng tablet) / điện thoại: mặc định lịch Hôm nay (trừ khi mở theo 1 khách), tự tải lại khi quay về.
   const touch = useIsTouch();
   const mobile = useIsMobile();
-  const board = touch || mobile;
-  useRefreshOnReturn(board);
+  const board = mobile;
+  useRefreshOnReturn(touch || mobile);
   const [search, setSearch] = useState("");
   const [dates, setDates] = useState(() => {
     const today = dayjs().format("YYYY-MM-DD");
-    return board && !initialCustomer ? { from: today, to: today } : { from: "", to: "" };
+    return (touch || mobile) && !initialCustomer ? { from: today, to: today } : { from: "", to: "" };
   });
   const [customerFilter, setCustomerFilter] = useState(initialCustomer);
   const [visit, setVisit] = useState("");
