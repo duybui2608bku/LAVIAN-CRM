@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Menu, type MenuProps } from "antd";
+import { ConfigProvider, Menu, type MenuProps } from "antd";
 import { FileText, Folder, Users } from "lucide-react";
 
 import { DOCUMENT_CATEGORIES } from "@/lib/document-categories";
@@ -13,6 +13,8 @@ const TEAMS = ["all", "telesales", "sales", "technician", "customer_care"] as co
 const teamsOf = (d: NavDocument): string[] =>
   d.departments.length ? [...new Set(d.departments.map((x) => x.replace(/_leader$/, "")))] : ["all"];
 const docKey = (d: NavDocument, team: string) => `doc:${d.category}:${team}:${d.id}`;
+// Cây phẳng như Lark: không nền xám cho nhánh con, không nền tím cho mục đang xem (chỉ đổi màu chữ).
+const FLAT = { components: { Menu: { subMenuItemBg: "transparent", itemSelectedBg: "transparent" } } };
 
 /** Cây tài liệu cột trái trang xem: danh mục › bộ phận › tài liệu (chỉ nhánh có tài liệu). Mở sẵn nhánh đang xem. */
 export function DocumentTree({ documents, currentId }: { documents: readonly NavDocument[]; currentId: string }) {
@@ -50,14 +52,16 @@ export function DocumentTree({ documents, currentId }: { documents: readonly Nav
 
   return (
     <nav aria-label={t("documents.title")} className="py-2">
-      <Menu
-        mode="inline"
-        items={items}
-        // Tài liệu thuộc nhiều bộ phận hiện ở nhiều nhánh → tô sáng mọi chỗ.
-        selectedKeys={current ? teamsOf(current).map((team) => docKey(current, team)) : []}
-        defaultOpenKeys={current ? [`cat:${current.category}`, `cat:${current.category}:${teamsOf(current)[0]}`] : []}
-        className="border-e-0! bg-transparent!"
-      />
+      <ConfigProvider theme={FLAT}>
+        <Menu
+          mode="inline"
+          items={items}
+          // Tài liệu thuộc nhiều bộ phận hiện ở nhiều nhánh → tô sáng mọi chỗ.
+          selectedKeys={current ? teamsOf(current).map((team) => docKey(current, team)) : []}
+          defaultOpenKeys={current ? [`cat:${current.category}`, `cat:${current.category}:${teamsOf(current)[0]}`] : []}
+          className="border-e-0! bg-transparent!"
+        />
+      </ConfigProvider>
     </nav>
   );
 }

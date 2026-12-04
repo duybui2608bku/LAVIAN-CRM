@@ -62,6 +62,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-04 — Trang xem tài liệu: cây bỏ nền màu, ô bình luận cố định đáy
+- **Thay đổi:** Cây tài liệu bọc `ConfigProvider` riêng (`subMenuItemBg`/`itemSelectedBg` = transparent) → không nền xám nhánh con, không nền tím mục đang xem (chỉ chữ tím). Fix pane không cố định chiều cao: grid thiếu `grid-rows-[minmax(0,1fr)]` nên hàng giãn theo nội dung dài → cả trang cuộn, ô viết bình luận trôi xuống. Thêm `lg:grid-rows-[minmax(0,1fr)]` → mỗi pane tự cuộn, ô viết dính đáy pane bình luận.
+- **File ảnh hưởng:** `components/documents/document-tree.tsx`, `components/documents/document-view.tsx`.
+- **Còn dở / ghi chú:** tsc + eslint qua; chưa xem trên trình duyệt, chưa commit.
+
 ### 2026-12-04 — Trang xem tài liệu kiểu Lark: pane liền kề, bỏ nút quay lại, ô bình luận gọn
 - **Thay đổi:** `/documents/[id]` bỏ `<Page>` (không padding/khoảng hở): các pane liền nhau full chiều cao (`lg:h-[calc(100svh-3.5rem)]`, nền `bg-card`, ngăn bằng viền), mỗi pane tự cuộn. Pane giữa dùng `xl:contents` để lg = nội dung + bình luận chung 1 vùng cuộn, xl = 2 cột riêng. Bỏ link "← Tài liệu"; nút Sửa + nút ẩn/hiện bình luận (icon + số) lên góc phải tiêu đề. Pane bình luận: tiêu đề trên, danh sách cuộn, ô viết dính đáy; `Composer` căn giữa dọc, bản nhỏ (`size="small"`); placeholder bỏ "(Ctrl+Enter…)" → chuyển vào `title` nút gửi. Cây tài liệu bỏ khung `surface`/sticky.
 - **File ảnh hưởng:** `components/documents/document-view.tsx`, `components/documents/document-tree.tsx`, `messages/{vi,en}.json`.
