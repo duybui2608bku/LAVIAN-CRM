@@ -11,6 +11,7 @@ export interface DocumentListItem {
   title: string;
   category: DocumentCategory;
   pdf_path: string | null;
+  video_path: string | null;
   departments: UserDepartment[]; // rỗng = mọi bộ phận
   created_at: string;
   author: Author;
@@ -25,6 +26,7 @@ export interface DocumentRecord {
   category: DocumentCategory;
   content: JSONContent | null; // JSON Tiptap
   pdf_path: string | null; // object name trong bucket private `documents`
+  video_path: string | null; // MP4 trong cùng bucket
   departments: UserDepartment[];
   created_at: string;
   updated_at: string;
@@ -45,6 +47,7 @@ export interface DocumentInput {
   category: DocumentCategory;
   content: JSONContent | null;
   pdf_path: string | null;
+  video_path: string | null;
   departments: UserDepartment[];
 }
 

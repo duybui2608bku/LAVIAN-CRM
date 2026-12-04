@@ -62,6 +62,28 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-04 — Tài liệu kèm video + 2 hướng dẫn Telesales / Sales trong mục Tài liệu (openspec `document-video`)
+- **Thay đổi:** `documents.video_path` (MP4 trong bucket `documents`, 50MB). Trang sửa có ô tải video (component `FileField` dùng chung PDF/video); trang xem phát video đầu bài, link `#t=95` trong nội dung hiện thành chip mốc thời gian bấm để tua; blockquote thành khung ghi chú. Thẻ danh sách có icon video. Soạn lại 2 hướng dẫn tiếng Indonesia (khớp video ID) dạng Markdown gọn (bảng → danh sách, mục "Bab video" + mốc ở từng phần) → `tools/md2tiptap.py` → seed SQL (đã kiểm bằng schema Tiptap thật).
+- **File ảnh hưởng:** `supabase/migrations/20261204150000_document_video.sql`, `supabase/migrations/20261204150100_seed_user_guides.sql`, `types/document.ts`, `app/(app)/documents/*`, `components/documents/*`, `app/globals.css`, `messages/{vi,en}.json`, `docs/user-guide/{telesales,sales}-guide.id.md`, `docs/user-guide/tools/{md2tiptap.py,make_seed.py}`.
+- **Còn dở / ghi chú:** Claude không được phép chạy migration lên production → người dùng chạy tay: (1) migration video, (2) upload `LAVIAN-CRM-Telesales-Guide.id.mp4` + `LAVIAN-CRM-Sales-Guide.id.mp4` vào Storage `documents/guides/`, (3) seed. Chưa deploy, chưa commit, chưa xem trên trình duyệt. Mốc chương lấy từ SRT (`chap.py` trong scratchpad) — dựng lại video thì cập nhật mốc trong .md rồi chạy `make_seed.py`.
+
+### 2026-12-04 — Trang xem tài liệu: full width + bình luận cột phải
+- **Thay đổi:** Bỏ `max-w-4xl` ở trang chi tiết tài liệu; màn `lg+` chia 2 cột `4fr/1fr` (~8/2), bình luận sang phải (tối thiểu 300px), màn hẹp vẫn xếp chồng. Khung bình luận thu padding còn `p-4 sm:p-5`.
+- **File ảnh hưởng:** `components/documents/document-view.tsx`.
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt, chưa commit.
+
+### 2026-12-04 — Danh sách tài liệu: gom nhóm theo danh mục, dạng lưới thẻ
+- **Thay đổi:** `/documents` bỏ bảng `DataTable`; tài liệu nhóm theo danh mục (thứ tự `DOCUMENT_CATEGORIES`, ẩn nhóm trống), tiêu đề nhóm = tag màu + số lượng, mỗi nhóm lưới thẻ 1/2/3/4 cột (sm/lg/2xl). Thẻ: tiêu đề (link phủ cả thẻ), icon PDF, bộ phận xem (admin), người tạo · ngày tạo, lượt thích/bình luận, menu Sửa/Xoá (admin). Thêm lọc khoảng ngày tạo + "Xoá lọc" (quy tắc có ngày thì có lọc ngày); i18n `documents.allDates`. Bỏ phân trang (nhóm hiển thị hết).
+- **File ảnh hưởng:** `components/documents/documents-list.tsx`, `messages/{vi,en}.json`.
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt, chưa commit.
+
+### 2026-12-04 — Quay video hướng dẫn Sales (Indonesia) trên production
+- **Thay đổi:** Quay 28 cảnh theo `narration_sales_id.json` bằng Claude in Chrome trên crm.lavianbeauty.com. Không tạo user mới: tạm đổi profile Admin → `role=user, department=sales, user_name='Demo Sales'` bằng SQL rồi khôi phục nguyên trạng. Khách test (Putri Demo, Sari Demo) để `phone=''` nên `sendMetaEvent` thoát sớm → **không gửi sự kiện Meta nào**; form bán thẻ bỏ tick "Send Purchase event to Meta". Quay xong **xoá cứng** toàn bộ dữ liệu test (2 khách, 2 lịch hẹn, thẻ ALIS0018/ALIS0020, dòng thẻ, thanh toán, tour, log, 1 thông báo, audit trước đó); còn 6 dòng `card_audit` op=DELETE ghi lại chính lệnh xoá (giữ lại, không xoá nhật ký kiểm toán). Khôi phục cookie `NEXT_LOCALE=vi`, `localStorage lavian-send-meta=1`.
+- **Công cụ mới:** `engine_app.js` (helper antd), `segments_sales.js` (kịch bản 28 cảnh, `window.S`/`MS`), `match_pairs.py` (ghép cặp flash ↔ `D.log`, tự bỏ lần quay lỗi), `render_sales_id.py` (dựng: khử viền cam, che nhãn Claude, thẻ mở/kết, phụ đề, chương, TTS `id-ID-GadisNeural`); `calib2.py` (hiệu chỉnh viền theo từng điểm ảnh từ flash magenta + cyan → `glowmap2.npz`; thay `calib.py`+`glow.py` vốn giả định nền viền trắng → ra vệt xanh khi drawer/mask mở lâu); `calib.py` nhận thời lượng video qua tham số.
+- **Bài học:** cửa sổ Chrome bị cửa sổ khác che → Chrome ngừng vẽ, bản quay đầu hỏng (chỉ thấy Facebook). Khi quay phải chạy vòng lặp `AppActivate("LAVIAN CRM - Google Chrome")` mỗi 1s và kiểm tra flash sau 1–2 cảnh đầu.
+- **File ảnh hưởng:** `docs/user-guide/LAVIAN-CRM-Sales-Guide.id.mp4` + `.srt`, `docs/user-guide/tools/{engine_app.js,segments_sales.js,match_pairs.py,render_sales_id.py,calib.py,calib2.py}`, `memory-bank/README.md`.
+- **Còn dở / ghi chú:** Video có tên khách thật trong bảng (dùng nội bộ). Chưa commit.
+
 ### 2026-12-04 — Tài liệu hướng dẫn Sales tiếng Indonesia (chuẩn bị quay video)
 - **Thay đổi:** Soạn hướng dẫn role Sales bằng tiếng Indonesia (19 trang A4) theo quyền thật trên DB (`sales` = `appointments.view/edit/delete`, `cards.view/edit`; menu: Sales Management, Treatment cards, Tours › History, Documents): alur kerja (Arrived + chọn Sales → bán thẻ → thu tiền → tour → In progress/Done → ghi chú Sales), bán thẻ (voucher, trừ cọc, Send Purchase to Meta, lộ trình dự kiến, luật 1 vùng Mày/Môi), thu tiền + in thẻ, tour, upsale/sửa buổi/yêu cầu hoàn, trang Treatment cards, History, 360°, thông báo, FAQ, phụ lục Sales Leader + **kịch bản quay 28 cảnh** (hành động trên màn hình + lời đọc). Lời đọc tách riêng JSON cùng định dạng `narration_id.json` (thêm trường `action`) để chạy TTS/phụ đề. Nhãn UI giữ tiếng Anh (app chỉ EN/VI).
 - **File ảnh hưởng:** `docs/user-guide/sales-guide.id.html`, `docs/user-guide/LAVIAN-CRM-Sales-Guide.id.pdf`, `docs/user-guide/tools/narration_sales_id.json`

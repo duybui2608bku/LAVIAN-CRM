@@ -9,7 +9,7 @@ export default async function DocumentsPage() {
   const { data, error } = await supabase
     .from("documents")
     .select(
-      `id, title, category, pdf_path, departments, created_at, ${DOCUMENT_AUTHOR}, likes:document_likes(count), comments:document_comments(count)`,
+      `id, title, category, pdf_path, video_path, departments, created_at, ${DOCUMENT_AUTHOR}, likes:document_likes(count), comments:document_comments(count)`,
     )
     .order("created_at", { ascending: false });
   if (error) throw error; // hiện trang lỗi thay vì danh sách trống giả

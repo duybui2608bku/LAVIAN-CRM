@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useOptimistic, useState, useTransition } from "react";
+import { startTransition, useOptimistic, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button, Empty, Input } from "antd";
@@ -26,6 +26,7 @@ export function DocumentView({
   likeCount,
   liked,
   pdfUrl,
+  videoUrl,
   currentUser,
   isAdmin,
 }: {
@@ -34,13 +35,26 @@ export function DocumentView({
   likeCount: number;
   liked: boolean;
   pdfUrl: string | null;
+  videoUrl: string | null;
   currentUser: CurrentUser;
   isAdmin: boolean;
 }) {
   const t = useTranslations("documents");
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Mốc thời gian trong nội dung (link "#t=95" hoặc "#t=1:35") → tua video tới đó và phát.
+  const seek = (e: React.MouseEvent) => {
+    const m = (e.target as HTMLElement).closest("a")?.getAttribute("href")?.match(/^#t=(?:(\d+):)?(\d+)$/);
+    const video = videoRef.current;
+    if (!m || !video) return;
+    e.preventDefault();
+    video.currentTime = Number(m[1] ?? 0) * 60 + Number(m[2]);
+    void video.play();
+    video.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
 
   return (
-    <Page className="mx-auto max-w-4xl">
+    <Page>
       <div className="flex items-center gap-2">
         <Link href="/documents" className="flex items-center gap-1 text-sm text-muted-foreground! hover:text-foreground!">
           <ArrowLeft className="size-4" />
@@ -55,33 +69,48 @@ export function DocumentView({
         ) : null}
       </div>
 
-      <article className="surface overflow-clip">
-        <header className="border-b border-border px-4 py-4 sm:px-8 sm:py-6">
-          <h1 className="text-2xl font-semibold tracking-tight text-balance">{doc.title}</h1>
-          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-            <UserAvatar src={doc.author?.avatar_url} size={20} />
-            <span>{doc.author?.user_name ?? "—"}</span>
-            <span aria-hidden>·</span>
-            <span>{t("updatedAt", { date: when(doc.updated_at) })}</span>
-            <span aria-hidden>·</span>
-            <span>{t(`cat_${doc.category}`)}</span>
-          </p>
-        </header>
+      {/* Màn rộng: tài liệu 8 phần, bình luận 2 phần (cột phải, tối thiểu 300px); màn hẹp xếp chồng. */}
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,4fr)_minmax(300px,1fr)]">
+        <article className="surface min-w-0 overflow-clip">
+          <header className="border-b border-border px-4 py-4 sm:px-8 sm:py-6">
+            <h1 className="text-2xl font-semibold tracking-tight text-balance">{doc.title}</h1>
+            <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+              <UserAvatar src={doc.author?.avatar_url} size={20} />
+              <span>{doc.author?.user_name ?? "—"}</span>
+              <span aria-hidden>·</span>
+              <span>{t("updatedAt", { date: when(doc.updated_at) })}</span>
+              <span aria-hidden>·</span>
+              <span>{t(`cat_${doc.category}`)}</span>
+            </p>
+          </header>
 
-        {pdfUrl ? <PdfBlock url={pdfUrl} name={doc.pdf_path?.split("/").pop() ?? "PDF"} /> : null}
+          {videoUrl ? (
+            // Phụ đề + tiêu đề chương đã in sẵn trong video nên không cần <track>.
+            <video
+              ref={videoRef}
+              src={videoUrl}
+              controls
+              playsInline
+              preload="metadata"
+              className="block aspect-video w-full border-b border-border bg-black"
+            />
+          ) : null}
 
-        {doc.content ? (
-          <div className="px-4 py-5 sm:px-8 sm:py-6">
-            <RichTextView content={doc.content} />
-          </div>
-        ) : null}
+          {pdfUrl ? <PdfBlock url={pdfUrl} name={doc.pdf_path?.split("/").pop() ?? "PDF"} /> : null}
 
-        <footer className="border-t border-border px-4 py-3 sm:px-8">
-          <LikeButton documentId={doc.id} liked={liked} count={likeCount} />
-        </footer>
-      </article>
+          {doc.content ? (
+            <div className="px-4 py-5 sm:px-8 sm:py-6" onClick={seek}>
+              <RichTextView content={doc.content} />
+            </div>
+          ) : null}
 
-      <Comments documentId={doc.id} comments={comments} currentUser={currentUser} isAdmin={isAdmin} />
+          <footer className="border-t border-border px-4 py-3 sm:px-8">
+            <LikeButton documentId={doc.id} liked={liked} count={likeCount} />
+          </footer>
+        </article>
+
+        <Comments documentId={doc.id} comments={comments} currentUser={currentUser} isAdmin={isAdmin} />
+      </div>
     </Page>
   );
 }
@@ -166,7 +195,7 @@ function Comments({
   );
 
   return (
-    <section className="surface flex flex-col gap-4 p-4 sm:px-8 sm:py-6" aria-labelledby="comments-title">
+    <section className="surface flex flex-col gap-4 p-4 sm:p-5" aria-labelledby="comments-title">
       <h2 id="comments-title" className="font-semibold">
         {t("commentsTitle", { count: comments.length })}
       </h2>
