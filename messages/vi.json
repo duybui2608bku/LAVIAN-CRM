@@ -763,7 +763,7 @@
     "showComments": "Hiện bình luận",
     "commentsTitle": "Bình luận ({count})",
     "noComments": "Chưa có bình luận nào",
-    "commentPlaceholder": "Viết bình luận… (Ctrl+Enter để gửi)",
+    "commentPlaceholder": "Viết bình luận…",
     "send": "Gửi",
     "deleteComment": "Xoá bình luận",
     "deleteCommentConfirm": "Xoá bình luận này?",

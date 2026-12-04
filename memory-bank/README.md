@@ -62,6 +62,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-04 — Trang xem tài liệu kiểu Lark: pane liền kề, bỏ nút quay lại, ô bình luận gọn
+- **Thay đổi:** `/documents/[id]` bỏ `<Page>` (không padding/khoảng hở): các pane liền nhau full chiều cao (`lg:h-[calc(100svh-3.5rem)]`, nền `bg-card`, ngăn bằng viền), mỗi pane tự cuộn. Pane giữa dùng `xl:contents` để lg = nội dung + bình luận chung 1 vùng cuộn, xl = 2 cột riêng. Bỏ link "← Tài liệu"; nút Sửa + nút ẩn/hiện bình luận (icon + số) lên góc phải tiêu đề. Pane bình luận: tiêu đề trên, danh sách cuộn, ô viết dính đáy; `Composer` căn giữa dọc, bản nhỏ (`size="small"`); placeholder bỏ "(Ctrl+Enter…)" → chuyển vào `title` nút gửi. Cây tài liệu bỏ khung `surface`/sticky.
+- **File ảnh hưởng:** `components/documents/document-view.tsx`, `components/documents/document-tree.tsx`, `messages/{vi,en}.json`.
+- **Còn dở / ghi chú:** tsc + eslint qua; chưa xem trên trình duyệt, chưa commit.
+
 ### 2026-12-04 — Trang xem tài liệu 3 cột: cây tài liệu bên trái, bình luận ẩn được
 - **Thay đổi:** Sếp không muốn cây Tài liệu nằm trong menu sidebar → chuyển cây (danh mục › bộ phận › tài liệu) sang **cột trái trang xem** `/documents/[id]` (`DocumentTree`, antd Menu inline, sticky, mở sẵn nhánh đang xem). Bố cục: ≥ xl 3 cột `240px · nội dung · 300px`; lg: bình luận xuống dưới nội dung; < lg bỏ cây, xếp chồng. Nút **Ẩn/Hiện bình luận (n)** trên thanh đầu trang → còn 2 cột; nhớ bằng cookie `doc_comments` (page server đọc, không nháy, giữ khi chuyển tài liệu); ẩn bằng `hidden` để không mất bình luận đang gõ. Sidebar "Tài liệu" trở lại **link thường** (gỡ menu động, bỏ query documents ở `app/(app)/layout.tsx`, bỏ `nav.documentsAll`); actions tài liệu revalidate `/documents` layout thay vì cả `/`.
 - **File ảnh hưởng:** `components/documents/document-tree.tsx` (mới), `components/documents/document-view.tsx`, `app/(app)/documents/[id]/page.tsx`, `app/(app)/documents/actions.ts`, `app/(app)/layout.tsx`, `components/layout/app-shell.tsx`, `types/document.ts`, `messages/{vi,en}.json`.
