@@ -51,7 +51,7 @@ export function VoucherCard({ code }: { code: string }) {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <div className="aspect-[360/500] w-full max-w-[320px] overflow-hidden rounded-xl bg-[#f3eefa]">
+      <div className="aspect-[328/468] w-full max-w-[320px]">
         {src && (
           // eslint-disable-next-line @next/next/no-img-element -- ảnh data URL vẽ từ canvas
           <img src={src} alt={t("voucherAlt", { code })} className="block size-full" draggable />

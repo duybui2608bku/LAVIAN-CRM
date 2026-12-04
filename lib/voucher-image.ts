@@ -6,7 +6,8 @@ import { VOUCHER_AMOUNT } from "@/lib/cards";
 // Ảnh e-voucher gửi khách — chữ tiếng Anh cố định (gửi khách, không theo ngôn ngữ giao diện).
 const W = 360;
 const H = 500;
-const SCALE = 3; // PNG 1080×1500: nét khi khách phóng to trong chat
+const M = 16; // lề quanh vé trong hệ toạ độ vẽ — bị cắt khỏi ảnh
+const SCALE = 3; // PNG 984×1404: nét khi khách phóng to trong chat
 const SANS = `"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif`;
 const SERIF = `Georgia, "Times New Roman", serif`;
 const MONO = `Consolas, "SF Mono", Menlo, monospace`;
@@ -63,16 +64,13 @@ const loadImage = (src: string) =>
 /** Vẽ e-voucher: vé 2 phần (đầu tím gradient như logo, thân trắng), răng cưa ở đường xé, mã vạch Code 128. */
 export async function drawVoucher(canvas: HTMLCanvasElement, code: string, date: dayjs.Dayjs, logoSrc: string) {
   const ctx = canvas.getContext("2d")!;
-  canvas.width = W * SCALE;
-  canvas.height = H * SCALE;
-  ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+  // Ảnh chỉ gồm tấm vé (không nền/viền ngoài): cắt bỏ lề M quanh vé, góc bo + khấc răng cưa trong suốt.
+  canvas.width = (W - 2 * M) * SCALE;
+  canvas.height = (H - 2 * M) * SCALE;
+  ctx.setTransform(SCALE, 0, 0, SCALE, -M * SCALE, -M * SCALE);
   const img = await loadImage(logoSrc);
 
-  // Nền ngoài (không để trong suốt: một số app chat đổi nền trong suốt thành đen).
-  ctx.fillStyle = "#f3eefa";
-  ctx.fillRect(0, 0, W, H);
-
-  const x0 = 16, y0 = 16, x1 = W - 16, y1 = H - 16, r = 18, cut = 214, notch = 12;
+  const x0 = M, y0 = M, x1 = W - M, y1 = H - M, r = 18, cut = 214, notch = 12;
   const ticket = new Path2D();
   ticket.moveTo(x0 + r, y0);
   ticket.arcTo(x1, y0, x1, y0 + r, r);
@@ -85,13 +83,8 @@ export async function drawVoucher(canvas: HTMLCanvasElement, code: string, date:
   ticket.arcTo(x0, y0, x0 + r, y0, r);
   ticket.closePath();
 
-  ctx.save();
-  ctx.shadowColor = "rgba(60, 20, 90, 0.22)";
-  ctx.shadowBlur = 22;
-  ctx.shadowOffsetY = 8;
   ctx.fillStyle = "#ffffff";
   ctx.fill(ticket);
-  ctx.restore();
 
   // ── Phần đầu: gradient tím chéo như logo ─────────────────────────────
   ctx.save();
@@ -194,7 +187,7 @@ export async function drawVoucher(canvas: HTMLCanvasElement, code: string, date:
   ctx.textAlign = "left";
   ctx.fillStyle = GOLD;
   ctx.font = `600 11px ${SANS}`;
-  ctx.fillText("Today only", 36, 285);
+  ctx.fillText("Today only · One voucher per customer", 36, 285);
 
   ctx.fillStyle = MUTED;
   ctx.font = `400 12px ${SANS}`;
