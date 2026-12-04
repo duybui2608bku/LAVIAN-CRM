@@ -18,6 +18,7 @@ import {
   type AppointmentPhoto, type ChatSummary, type Customer360, type CustomerNeed, type NeedStatus, type PortraitField,
 } from "@/types/customer-360";
 import type { NoteInput } from "@/types/note";
+import { SALES_DEPARTMENTS, TECHNICIAN_DEPARTMENTS } from "@/types/user";
 
 type Result = { error?: string };
 const BUCKET = "ba-photos";
@@ -248,7 +249,7 @@ export async function setAppointmentPerformers(appointmentId: string, input: z.i
         .in("id", items.map((i) => i.profile_id)).eq("status", "active");
       if (error) throw error;
       const dept = new Map((data ?? []).map((p) => [p.id, p.department as string | null]));
-      if (items.some((i) => dept.get(i.profile_id) !== (i.role === "sales" ? "sales" : "technician")))
+      if (items.some((i) => !(i.role === "sales" ? SALES_DEPARTMENTS : TECHNICIAN_DEPARTMENTS).includes(dept.get(i.profile_id) ?? "")))
         throw new Error("Người thực hiện không đúng bộ phận với vai trò.");
     }
     const { error } = await db.rpc("set_appointment_performers", { p_appointment: appointmentId, p_items: items });

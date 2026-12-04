@@ -21,6 +21,7 @@ import { hhmm, tourCommission, tourStatus, type TourStatus } from "@/lib/tours";
 import type { AppointmentCustomer } from "@/types/appointment";
 import type { Service } from "@/types/service";
 import type { Tour, TourImageField, TourPatch } from "@/types/tour";
+import { TECHNICIAN_DEPARTMENTS } from "@/types/user";
 
 // canEdit/canDelete = quyền bộ phận tour.edit/tour.delete; quản lý (xác nhận, gán KTV) = isAdmin.
 // canPlan = chốt lịch tour dự kiến (tour.edit | cards.edit).
@@ -207,7 +208,7 @@ function WorkTourDrawer({ tour, me, services, staff, customers, beside, card, on
 
       {me.isAdmin ? <Form.Item name="technician_id" label={t("technician")}>
         <Select allowClear showSearch={{ optionFilterProp: "title" }} placeholder={t("unassigned")}
-          options={staffOptions(staff, tour.technician_id, ["technician"])} />
+          options={staffOptions(staff, tour.technician_id, TECHNICIAN_DEPARTMENTS)} />
       </Form.Item> : null}
 
       {/* Hoá đơn chỉ xem (giá bán lấy từ thẻ khi tạo tour) — thanh toán thu ở thẻ liệu trình. */}

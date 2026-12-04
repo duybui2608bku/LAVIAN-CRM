@@ -6,8 +6,8 @@ type Viewer = { role: string; department: string | null } | null | undefined;
 /** Vai trò hiển thị theo bộ phận của tài khoản đang đăng nhập. */
 export function customerRole(profile: Viewer): ViewerRole {
   if (profile?.role === "admin") return "admin";
-  if (profile?.department === "technician") return "master";
-  if (profile?.department === "sales") return "sales";
+  if (profile?.department === "technician" || profile?.department === "technician_leader") return "master";
+  if (profile?.department === "sales" || profile?.department === "sales_leader") return "sales";
   return "telesales";
 }
 
@@ -27,9 +27,11 @@ export function c360Access(profile: Viewer): C360Access {
   switch (dept) {
     case "admin":
     case "telesales_leader":
-    case "sales": return { finance: true, photos: true, messages: true, ownAppointments: false, edit: true };
+    case "sales":
+    case "sales_leader": return { finance: true, photos: true, messages: true, ownAppointments: false, edit: true };
     case "technician": return { finance: false, photos: true, messages: false, ownAppointments: true, edit: false };
-    default: return { finance: false, photos: false, messages: true, ownAppointments: false, edit: true }; // Telesales / chưa gán bộ phận
+    case "technician_leader": return { finance: false, photos: true, messages: false, ownAppointments: false, edit: false };
+    default: return { finance: false, photos: false, messages: true, ownAppointments: false, edit: true }; // Telesales / CSKH / chưa gán bộ phận
   }
 }
 

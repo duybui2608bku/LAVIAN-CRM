@@ -24,7 +24,7 @@ import { appendNotes, newNote, initialNotes, removeNote, withoutNote } from "@/l
 import type { AppointmentLog, AppointmentPatch } from "@/types/appointment";
 import type { NoteInput, TimelineNote } from "@/types/note";
 import type { Customer } from "@/types/customer";
-import { TELESALES_DEPARTMENTS } from "@/types/user";
+import { SALES_DEPARTMENTS, TECHNICIAN_DEPARTMENTS, TELESALES_DEPARTMENTS } from "@/types/user";
 
 async function client() {
   const profile = await getCurrentProfile();
@@ -92,11 +92,11 @@ async function validateReferences(db: Awaited<ReturnType<typeof client>>, patch:
   }
   if (patch.sales_id) {
     checks.push(db.from("profiles").select("id").eq("id", patch.sales_id).eq("status", "active")
-      .eq("department", "sales").single().then(({ error }) => { if (error) throw error; }));
+      .in("department", SALES_DEPARTMENTS).single().then(({ error }) => { if (error) throw error; }));
   }
   if (patch.technician_id) {
     checks.push(db.from("profiles").select("id").eq("id", patch.technician_id).eq("status", "active")
-      .eq("department", "technician").single().then(({ error }) => { if (error) throw error; }));
+      .in("department", TECHNICIAN_DEPARTMENTS).single().then(({ error }) => { if (error) throw error; }));
   }
   const serviceIds = patch.service_ids;
   if (serviceIds?.length) {

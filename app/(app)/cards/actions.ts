@@ -15,6 +15,7 @@ import { initialNotes } from "@/lib/notes";
 import { syncRoadmap } from "@/lib/roadmap-sync";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { SALES_DEPARTMENTS } from "@/types/user";
 
 type Result = { error?: string };
 type T = Awaited<ReturnType<typeof getTranslations<"cards">>>;
@@ -127,7 +128,7 @@ export async function addCardItems(cardId: string, input: z.input<typeof cardIte
     }
     if (sharedSalesId) {
       const { data: sales, error: salesErr } = await db.from("profiles").select("id")
-        .eq("id", sharedSalesId).eq("department", "sales").neq("status", "banned").maybeSingle();
+        .eq("id", sharedSalesId).in("department", SALES_DEPARTMENTS).neq("status", "banned").maybeSingle();
       if (salesErr) throw salesErr;
       if (!sales) return t("error.sharedSalesInvalid");
     }
