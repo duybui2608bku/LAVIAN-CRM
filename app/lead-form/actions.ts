@@ -17,6 +17,8 @@ import { phoneOwner } from "@/lib/customers";
 import { formatPhone, isValidPhone } from "@/lib/phone";
 import { regionNames } from "@/lib/id-regions";
 import { sendMetaEvent } from "@/lib/meta-capi";
+import { vnToday as today, type LeadVoucher } from "@/lib/cards";
+import { TELESALES_DEPARTMENTS } from "@/types/user";
 import type { CustomerNote } from "@/types/customer";
 
 const schema = z.object({
@@ -92,12 +94,9 @@ export type LeadCustomer = {
   address_detail: string;
   follow_up_at: string | null;
   service_categories: string[];
-  /** Mã voucher còn dùng được hôm nay (bấm Generate voucher hôm nay) — null khi không có / hết hạn. */
-  voucher: string | null;
+  /** Voucher của khách (1 mã / khách): trong ngày phát 500k, quá ngày 300k — null khi chưa có. */
+  voucher: LeadVoucher | null;
 };
-
-/** Ngày hôm nay theo giờ VN (= WIB, UTC+7) — dạng YYYY-MM-DD, khớp `customers.voucher_date` / `first_contact`. */
-const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
 
 // Mã voucher: LV + 6 ký tự dễ đọc (bỏ 0/O, 1/I/L) — khách đọc/gõ lại không nhầm.
 const VOUCHER_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -171,49 +170,50 @@ export async function checkLeadCustomer(
     address_detail: data.address_detail ?? "",
     follow_up_at: data.follow_up_at ?? null,
     service_categories: data.service_categories ?? [],
-    voucher: data.voucher_code && data.voucher_date === today() ? data.voucher_code : null,
+    voucher: data.voucher_code && data.voucher_date ? { code: data.voucher_code, date: data.voucher_date } : null,
   };
 }
 
 /**
- * Nút "Generate voucher" ở lead-form: khách đã có trong CRM → mã voucher dùng trong hôm nay.
- * Còn mã hôm nay → trả mã cũ (không đổi mã đã gửi khách). Khách đã dùng voucher cho thẻ chưa huỷ → lỗi.
- * Chỉ Telesales Leader (Telesales đang chọn ở form, đang làm việc) được tạo mã mới.
+ * Nút "Generate voucher" ở lead-form: khách đã có trong CRM → 1 mã voucher / khách.
+ * Đã có mã (bất kỳ ngày) → trả mã cũ: quá ngày phát tự thành tiền xe 300k. Khách đã dùng voucher cho thẻ chưa huỷ → lỗi.
+ * Mọi Telesales (Telesales đang chọn ở form, đang làm việc) được tạo mã.
  */
-export async function generateLeadVoucher(customerId: string, phone = "", staffId = ""): Promise<{ voucher?: string; error?: string }> {
+export async function generateLeadVoucher(customerId: string, phone = "", staffId = ""): Promise<{ voucher?: LeadVoucher; error?: string }> {
   const id = z.string().trim().max(200).safeParse(customerId);
   const tel = z.string().max(50).safeParse(phone);
   const staff = z.uuid().safeParse(staffId);
   const t = await getTranslations("leadForm");
   if (!id.success || !tel.success) return { error: t("voucherNoCustomer") };
-  if (!staff.success) return { error: t("voucherLeaderOnly") };
+  if (!staff.success) return { error: t("voucherTelesalesOnly") };
   try {
     const db = createAdminClient();
-    const { data: leader, error: leaderError } = await db.from("profiles").select("id")
-      .eq("id", staff.data).eq("department", "telesales_leader").eq("status", "active").maybeSingle();
-    if (leaderError) throw leaderError;
-    if (!leader) return { error: t("voucherLeaderOnly") };
+    const { data: seller, error: sellerError } = await db.from("profiles").select("id")
+      .eq("id", staff.data).in("department", TELESALES_DEPARTMENTS).eq("status", "active").maybeSingle();
+    if (sellerError) throw sellerError;
+    if (!seller) return { error: t("voucherTelesalesOnly") };
 
     const row = await findLeadRow(id.data, tel.data);
     if (!row) return { error: t("voucherNoCustomer") };
+    if (row.voucher_code && row.voucher_date) return { voucher: { code: row.voucher_code, date: row.voucher_date } };
     const day = today();
-    if (row.voucher_code && row.voucher_date === day) return { voucher: row.voucher_code };
 
     const { data: used, error: usedError } = await db.from("treatment_cards").select("id")
       .eq("customer_id", row.id).not("voucher_code", "is", null).is("cancelled_at", null).limit(1);
     if (usedError) throw usedError;
     if (used.length) return { error: t("voucherAlreadyUsed") };
 
-    // Chỉ ghi khi chưa có mã hôm nay: 2 lần bấm song song không tạo 2 mã (lần sau đọc lại mã đã ghi).
+    // Chỉ ghi khi khách chưa có mã: 2 lần bấm song song không tạo 2 mã (lần sau đọc lại mã đã ghi).
     for (let i = 0; i < 3; i++) {
       const code = newVoucherCode();
       const { data, error } = await db.from("customers").update({ voucher_code: code, voucher_date: day })
-        .eq("id", row.id).or(`voucher_date.is.null,voucher_date.neq.${day}`).select("id");
+        .eq("id", row.id).is("voucher_code", null).select("id");
       if (error?.code === "23505") continue; // trùng mã (rất hiếm) → sinh lại
       if (error) throw error;
-      if (data.length) return { voucher: code };
+      if (data.length) return { voucher: { code, date: day } };
       const again = await findLeadRow(id.data, tel.data);
-      return again?.voucher_code ? { voucher: again.voucher_code } : { error: t("voucherNoCustomer") };
+      return again?.voucher_code && again.voucher_date
+        ? { voucher: { code: again.voucher_code, date: again.voucher_date } } : { error: t("voucherNoCustomer") };
     }
     return { error: t("voucherNoCustomer") };
   } catch (e) {

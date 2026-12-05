@@ -7,8 +7,15 @@ import { TOUR_TIME } from "./tours.ts";
 export const CARD_PAYMENT_METHODS = ["cash", "bank", "card"] as const; // khớp check DB treatment_card_payments.method
 export type CardPaymentMethod = (typeof CARD_PAYMENT_METHODS)[number];
 export const MAX_TOUR_SESSION = 20; // khớp check tours.service_session
-/** Voucher lead-form: giảm cố định khi mua thẻ trong ngày tạo khách — khớp RPC check_card_voucher. */
+/** Voucher lead-form: dùng trong ngày phát mã giảm 500k; quá ngày → tiền xe 300k, không hết hạn — khớp RPC check_card_voucher. */
 export const VOUCHER_AMOUNT = 500_000;
+export const VOUCHER_LATE_AMOUNT = 300_000;
+/** Voucher lead-form của khách: mã + ngày phát (YYYY-MM-DD, UTC+7). */
+export type LeadVoucher = { code: string; date: string };
+/** Hôm nay giờ VN (= WIB, UTC+7) dạng YYYY-MM-DD — khớp `customers.voucher_date`. */
+export const vnToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
+/** Số tiền giảm của voucher phát ngày `issued` (YYYY-MM-DD) nếu dùng vào `today`. */
+export const voucherAmount = (issued: string, today = vnToday()) => (issued >= today ? VOUCHER_AMOUNT : VOUCHER_LATE_AMOUNT);
 
 type MoneyItem = { price: number; refund_amount: number | null };
 /** `refund_amount` của thẻ: hoàn cả thẻ (null = chưa hoàn). */

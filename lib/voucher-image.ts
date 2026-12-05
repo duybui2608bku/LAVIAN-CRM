@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 
 import { code128 } from "@/lib/barcode";
-import { VOUCHER_AMOUNT } from "@/lib/cards";
+import { VOUCHER_AMOUNT, VOUCHER_LATE_AMOUNT } from "@/lib/cards";
 
 // Ảnh e-voucher gửi khách — chữ tiếng Anh cố định (gửi khách, không theo ngôn ngữ giao diện).
 const W = 360;
@@ -61,8 +61,11 @@ const loadImage = (src: string) =>
     img.src = src;
   });
 
-/** Vẽ e-voucher: vé 2 phần (đầu tím gradient như logo, thân trắng), răng cưa ở đường xé, mã vạch Code 128. */
-export async function drawVoucher(canvas: HTMLCanvasElement, code: string, date: dayjs.Dayjs, logoSrc: string) {
+/**
+ * Vẽ e-voucher: vé 2 phần (đầu tím gradient như logo, thân trắng), răng cưa ở đường xé, mã vạch Code 128.
+ * `validOn` = ngày phát (dùng trong ngày, 500k); null = quá ngày → tiền xe 300k, dùng lúc nào cũng được.
+ */
+export async function drawVoucher(canvas: HTMLCanvasElement, code: string, validOn: dayjs.Dayjs | null, logoSrc: string) {
   const ctx = canvas.getContext("2d")!;
   // Ảnh chỉ gồm tấm vé (không nền/viền ngoài): cắt bỏ lề M quanh vé, góc bo + khấc răng cưa trong suốt.
   canvas.width = (W - 2 * M) * SCALE;
@@ -149,7 +152,7 @@ export async function drawVoucher(canvas: HTMLCanvasElement, code: string, date:
   spaced(ctx, pillText, px + pillW / 2, py + 13.5, 1.5, "center");
 
   // Số tiền: "Rp" nhỏ + "500.000" serif lớn vàng.
-  const amount = VOUCHER_AMOUNT.toLocaleString("id-ID");
+  const amount = (validOn ? VOUCHER_AMOUNT : VOUCHER_LATE_AMOUNT).toLocaleString("id-ID");
   ctx.fillStyle = gold;
   ctx.font = `600 22px ${SERIF}`;
   ctx.fillText("Rp", 36, 160);
@@ -161,7 +164,7 @@ export async function drawVoucher(canvas: HTMLCanvasElement, code: string, date:
 
   ctx.fillStyle = "rgba(255,255,255,0.82)";
   ctx.font = `600 10.5px ${SANS}`;
-  spaced(ctx, "OFF YOUR TREATMENT CARD", 37, 188, 2.2);
+  spaced(ctx, validOn ? "OFF YOUR TREATMENT CARD" : "TRANSPORT ALLOWANCE", 37, 188, 2.2);
 
   // ── Đường xé ─────────────────────────────────────────────────────────
   ctx.strokeStyle = "#d9cce8";
@@ -176,22 +179,25 @@ export async function drawVoucher(canvas: HTMLCanvasElement, code: string, date:
   // ── Phần thân ────────────────────────────────────────────────────────
   ctx.fillStyle = MUTED;
   ctx.font = `600 9.5px ${SANS}`;
-  spaced(ctx, "VALID ON", 36, 246, 1.6);
+  spaced(ctx, validOn ? "VALID ON" : "VALID", 36, 246, 1.6);
   spaced(ctx, "VOUCHER CODE", x1 - 20, 246, 1.6, "right");
   ctx.fillStyle = INK;
   ctx.font = `700 16px ${SANS}`;
-  ctx.fillText(date.locale("en").format("DD MMM YYYY"), 36, 268);
+  ctx.fillText(validOn ? validOn.locale("en").format("DD MMM YYYY") : "Any time", 36, 268);
   ctx.font = `700 16px ${MONO}`;
   ctx.textAlign = "right";
   ctx.fillText(code, x1 - 20, 268);
   ctx.textAlign = "left";
   ctx.fillStyle = GOLD;
   ctx.font = `600 11px ${SANS}`;
-  ctx.fillText("Today only · One voucher per customer", 36, 285);
+  ctx.fillText(validOn ? "Today only · One voucher per customer" : "No expiry · One voucher per customer", 36, 285);
 
   ctx.fillStyle = MUTED;
   ctx.font = `400 12px ${SANS}`;
-  wrap(ctx, `Show this voucher when you buy a treatment card at Lavian Beauty Center today to get Rp ${amount} off.`, 36, 312, x1 - x0 - 40, 17);
+  wrap(ctx, validOn
+    ? `Show this voucher when you buy a treatment card at Lavian Beauty Center today to get Rp ${amount} off.`
+    : `Transport allowance: show this voucher when you buy a treatment card at Lavian Beauty Center to get Rp ${amount} off.`,
+  36, 312, x1 - x0 - 40, 17);
 
   // Mã vạch Code 128 — module 2px, căn giữa.
   const bars = code128(code);
