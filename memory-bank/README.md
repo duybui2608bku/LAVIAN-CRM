@@ -61,6 +61,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-05 — CSKH không vào menu Khách hàng
+- **Thay đổi:** Bỏ `customers.view` + `customers.edit` khỏi quyền bộ phận `customer_care` (menu Khách hàng / Quản lý khách / booking / Báo cáo SMAX ẩn, proxy chặn `/customers/**`). Trang Chăm sóc KH vẫn chạy: dữ liệu qua RPC `journey_due_source` (care.view), ghi chú + Customer 360 nhờ `appointments.edit` (RLS customers). Đưa module `care` lên trước `services` trong `PERMISSION_MODULES` → `homePath` của CSKH = `/care` (trước đó sẽ rơi vào Dịch vụ); cây Phân quyền cũng hiện Chăm sóc KH ngay sau Tour.
+- **File ảnh hưởng:** `supabase/migrations/20261205090000_customer_care_no_customers_menu.sql`, `lib/permissions.ts`, `lib/permissions.test.ts`.
+- **Còn dở / ghi chú:** Phải chạy migration trên Supabase SQL Editor. Chưa kiểm tra trên trình duyệt bằng tài khoản CSKH.
+
 ### 2026-12-05 — Tài liệu hướng dẫn Chăm sóc khách hàng tiếng Indonesia (chuẩn bị quay video)
 - **Thay đổi:** Soạn hướng dẫn bộ phận `customer_care` bằng tiếng Indonesia (17 trang A4) theo quyền thật trên DB (`customers.view/edit`, `appointments.edit`, `services.view`, `care.view/edit` — giống Telesales) và code `/care/cards`: 3 loại việc (Follow-up 48h sau giờ tour · Nhắc tour H-3, hiện từ H-7 · Đến hạn liệu trình: Cek Laser ~20 ngày / Retouch ~45 ngày mày, môi 60), "đã nhắn" = tự đọc tin Lavian trên SMAX (nhắn WhatsApp riêng không tính), nút Selesai + ghi chú nhãn CSKH + Urungkan, đặt lịch ở Manajemen booking → Sudah booking, drawer khách + 360° (không tiền, không ảnh B/A), mẫu tin nhắn, thói quen hằng ngày, FAQ, **kịch bản quay 23 cảnh (~5 phút)** + chuẩn bị dữ liệu test. **Nhãn UI dùng tiếng Indonesia** (app đã có locale `id` từ hôm nay — khác bản Sales dùng nhãn EN). HTML ghép CSS bản Sales; PDF in bằng Chrome headless.
 - **File ảnh hưởng:** `docs/user-guide/customer-care-guide.id.html`, `docs/user-guide/LAVIAN-CRM-Customer-Care-Guide.id.pdf`, `docs/user-guide/tools/narration_care_id.json`.
