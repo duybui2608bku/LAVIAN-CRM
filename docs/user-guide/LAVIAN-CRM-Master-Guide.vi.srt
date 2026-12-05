@@ -1,0 +1,359 @@
+1
+00:00:03,800 --> 00:00:07,660
+Chào mừng bạn đến với LAVIAN CRM. Trong video này,
+
+2
+00:00:07,680 --> 00:00:12,310
+bạn sẽ học cách dùng CRM trên điện thoại với vai trò Master:
+
+3
+00:00:12,330 --> 00:00:16,190
+nhận tour, chụp ảnh trước và sau khi làm, ghi chú,
+
+4
+00:00:16,210 --> 00:00:19,520
+bán thêm dịch vụ và theo dõi công của mình.
+
+5
+00:00:20,200 --> 00:00:24,580
+Mở CRM trên điện thoại và đăng nhập. Bạn vào thẳng trang Tour.
+
+6
+00:00:24,600 --> 00:00:28,490
+Thanh dưới cùng có bốn mục: Tour để làm việc hằng ngày,
+
+7
+00:00:28,510 --> 00:00:32,040
+Lịch sử để xem tour đã làm và dịch vụ đã bán thêm,
+
+8
+00:00:32,060 --> 00:00:35,520
+Tài liệu để học quy trình, và Menu cho tài khoản.
+
+9
+00:00:36,160 --> 00:00:39,420
+Chuông ở góc trên báo cho bạn khi có tour chờ nhận,
+
+10
+00:00:39,440 --> 00:00:42,900
+khi bạn được giao tour, khi tour đổi ngày hoặc bị huỷ.
+
+11
+00:00:42,920 --> 00:00:45,350
+Chạm vào ảnh đại diện để đổi ngôn ngữ,
+
+12
+00:00:45,370 --> 00:00:47,470
+bật giao diện tối hoặc đăng xuất.
+
+13
+00:00:48,160 --> 00:00:52,090
+Tab Chờ nhận là những tour Sales đã tạo nhưng chưa có Master
+
+14
+00:00:52,110 --> 00:00:52,680
+nào nhận,
+
+15
+00:00:52,700 --> 00:00:53,400
+ở mọi ngày.
+
+16
+00:00:53,420 --> 00:00:57,090
+Con số trong ngoặc cho biết còn bao nhiêu tour đang chờ.
+
+17
+00:00:57,800 --> 00:01:01,310
+Mỗi thẻ cho biết tên khách, ngày giờ hẹn và dịch vụ.
+
+18
+00:01:01,330 --> 00:01:03,210
+Nếu khách đã làm buổi trước,
+
+19
+00:01:03,230 --> 00:01:05,990
+dòng Master lần trước cho biết ai đã làm,
+
+20
+00:01:06,010 --> 00:01:08,030
+để người quen khách nhận tiếp.
+
+21
+00:01:08,050 --> 00:01:11,080
+Ghi chú mới nhất của Sales nằm ngay bên dưới.
+
+22
+00:01:11,760 --> 00:01:15,630
+Muốn biết khách mua gói gì trước khi nhận, chạm Xem thẻ.
+
+23
+00:01:15,650 --> 00:01:17,080
+Bạn thấy các dịch vụ,
+
+24
+00:01:17,100 --> 00:01:20,620
+số buổi đã dùng và toàn bộ lộ trình tour của khách.
+
+25
+00:01:21,280 --> 00:01:24,050
+Chạm Nhận tour. CRM báo Đã nhận tour,
+
+26
+00:01:24,070 --> 00:01:28,500
+tự chuyển sang tab Tour của tôi và mở luôn chi tiết tour để
+
+27
+00:01:28,520 --> 00:01:29,700
+bạn bắt đầu làm.
+
+28
+00:01:29,720 --> 00:01:32,040
+Ai nhận trước thì được tour đó.
+
+29
+00:01:32,760 --> 00:01:34,540
+Tab Tour của tôi có ba ô số:
+
+30
+00:01:34,560 --> 00:01:37,050
+tổng số tour bạn làm trong khoảng ngày,
+
+31
+00:01:37,070 --> 00:01:40,400
+số tour chưa được quản lý xác nhận, và công của bạn,
+
+32
+00:01:40,420 --> 00:01:41,940
+hiển thị bằng tiền Việt.
+
+33
+00:01:41,960 --> 00:01:45,030
+Dòng nhỏ bên dưới là phần công đã được xác nhận.
+
+34
+00:01:45,720 --> 00:01:47,720
+Mặc định bạn xem cả tháng này.
+
+35
+00:01:47,740 --> 00:01:49,880
+Chạm ô ngày để chọn khoảng khác,
+
+36
+00:01:49,900 --> 00:01:53,450
+hoặc gõ tên hay số điện thoại để tìm nhanh một khách.
+
+37
+00:01:54,120 --> 00:01:57,290
+Mỗi thẻ tour hiện loại tour như Làm mới hay Dặm,
+
+38
+00:01:57,310 --> 00:02:00,810
+số ảnh đã chụp và công của tour đó. Hai nút cuối thẻ:
+
+39
+00:02:00,830 --> 00:02:03,260
+Chi tiết tour để chụp ảnh và ghi chú,
+
+40
+00:02:03,280 --> 00:02:06,120
+Thẻ Bán thêm để bán thêm dịch vụ cho khách.
+
+41
+00:02:06,800 --> 00:02:11,110
+Trong chi tiết tour, bạn thấy ngày giờ, khách hàng và dịch vụ.
+
+42
+00:02:11,130 --> 00:02:13,340
+Chạm số điện thoại để gọi khách.
+
+43
+00:02:13,360 --> 00:02:16,620
+Dòng Giá trọn gói là giá của dịch vụ trong thẻ,
+
+44
+00:02:16,640 --> 00:02:19,690
+bên dưới là công bạn nhận được cho tour này.
+
+45
+00:02:20,400 --> 00:02:23,120
+Chạm vào tên khách để mở hồ sơ 360 độ.
+
+46
+00:02:23,140 --> 00:02:27,290
+Đọc phần Chân dung để biết khách mong muốn gì, lo lắng gì,
+
+47
+00:02:27,310 --> 00:02:30,320
+và xem ảnh trước sau của những buổi trước.
+
+48
+00:02:34,000 --> 00:02:38,460
+Trước khi làm, chạm ô Ảnh trước khi làm. Camera sau mở ra,
+
+49
+00:02:38,480 --> 00:02:41,710
+bạn chụp xong là ảnh tự tải lên và tự lưu,
+
+50
+00:02:41,730 --> 00:02:43,410
+không cần bấm nút Lưu.
+
+51
+00:02:48,520 --> 00:02:52,470
+Làm xong, chụp Ảnh sau khi làm theo cùng góc với ảnh trước.
+
+52
+00:02:52,490 --> 00:02:55,900
+Ô Ảnh thêm dùng để chọn nhiều ảnh có sẵn trong máy,
+
+53
+00:02:55,920 --> 00:02:57,720
+ví dụ ảnh mực hoặc ảnh cận.
+
+54
+00:03:01,320 --> 00:03:04,840
+Ô ảnh hiện ảnh đầu tiên và số ảnh còn lại.
+
+55
+00:03:04,860 --> 00:03:07,880
+Chạm vào để xem lớn và vuốt qua lại.
+
+56
+00:03:07,900 --> 00:03:10,830
+Chụp nhầm thì bấm thùng rác để xoá.
+
+57
+00:03:10,850 --> 00:03:13,950
+Nút máy ảnh nhỏ ở góc ô để chụp thêm.
+
+58
+00:03:14,600 --> 00:03:18,970
+Ở mục Ghi chú, chọn nhãn Kỹ thuật rồi ghi lại tình trạng da,
+
+59
+00:03:18,990 --> 00:03:23,140
+màu mực, phản ứng của khách và lời dặn. Bấm Thêm ghi chú.
+
+60
+00:03:23,160 --> 00:03:25,690
+Ghi chú lưu kèm tên bạn và giờ ghi,
+
+61
+00:03:25,710 --> 00:03:28,400
+để Sales và Master buổi sau đọc được.
+
+62
+00:03:29,080 --> 00:03:32,480
+Nếu nhận nhầm hoặc không làm được, bấm Trả tour.
+
+63
+00:03:32,500 --> 00:03:35,980
+Tour quay lại danh sách Chờ nhận cho Master khác.
+
+64
+00:03:36,000 --> 00:03:39,190
+Tour đã được xác nhận thì không trả được nữa.
+
+65
+00:03:39,880 --> 00:03:43,120
+Khi khách muốn làm thêm, chạm Thẻ Bán thêm.
+
+66
+00:03:43,140 --> 00:03:45,310
+Bạn thấy dịch vụ khách đã có,
+
+67
+00:03:45,330 --> 00:03:48,040
+số buổi đã dùng và toàn bộ lộ trình.
+
+68
+00:03:48,060 --> 00:03:51,140
+Nút Thêm dịch vụ lớn nằm ở cuối màn hình.
+
+69
+00:03:51,800 --> 00:03:55,430
+Tích chọn dịch vụ khách muốn thêm. Ở mục Đã chọn,
+
+70
+00:03:55,450 --> 00:03:58,480
+chỉnh số buổi và giá bán nếu có giảm giá.
+
+71
+00:03:58,500 --> 00:04:02,650
+Dịch vụ khách đang có hiện mờ bên trên để bạn đối chiếu.
+
+72
+00:04:03,320 --> 00:04:07,650
+Nếu có Sales hỗ trợ tư vấn, chọn tên ở ô Sales chia tour.
+
+73
+00:04:07,670 --> 00:04:11,770
+Với khách thật, giữ dấu tích Gửi sự kiện mua lên Meta.
+
+74
+00:04:11,790 --> 00:04:13,670
+Bấm Thêm dịch vụ là xong,
+
+75
+00:04:13,690 --> 00:04:16,570
+Sales sẽ thu tiền phần bán thêm ở thẻ.
+
+76
+00:04:17,800 --> 00:04:21,770
+Tab Lịch sử gom tất cả tour bạn đã làm và dịch vụ bạn đã bán
+
+77
+00:04:21,790 --> 00:04:23,300
+thêm trong khoảng ngày,
+
+78
+00:04:23,320 --> 00:04:27,090
+kèm tổng công. Đây là chỗ để bạn tự đối chiếu cuối tháng.
+
+79
+00:04:28,400 --> 00:04:31,750
+Công tính theo loại tour: Làm mới bảy phần trăm,
+
+80
+00:04:31,770 --> 00:04:35,900
+Dặm ba phần trăm, Laser và Plasma không tính công. Cuối kỳ,
+
+81
+00:04:35,920 --> 00:04:38,990
+quản trị viên kiểm tra ảnh và xác nhận tour.
+
+82
+00:04:39,010 --> 00:04:42,080
+Tour đã xác nhận được tính lương và bị khoá,
+
+83
+00:04:42,100 --> 00:04:43,980
+chỉ quản trị viên sửa được.
+
+84
+00:04:44,680 --> 00:04:47,870
+Mỗi ngày: mở tab Chờ nhận và nhận tour của bạn,
+
+85
+00:04:47,890 --> 00:04:50,950
+chụp ảnh trước khi làm, chụp ảnh sau khi làm,
+
+86
+00:04:50,970 --> 00:04:54,980
+ghi chú ngắn gọn, và bán thêm nếu khách muốn. Trước khi về,
+
+87
+00:04:55,000 --> 00:04:57,720
+kiểm tra mọi tour hôm nay đều đã đủ ảnh.
+
+88
+00:04:58,400 --> 00:05:02,590
+Vậy là xong. Nếu không thấy menu hoặc gặp thông báo lạ,
+
+89
+00:05:02,610 --> 00:05:06,420
+hãy xem tài liệu hướng dẫn hoặc hỏi Quản trị viên.
+
+90
+00:05:06,440 --> 00:05:08,340
+Chúc bạn làm việc vui vẻ!

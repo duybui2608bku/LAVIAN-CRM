@@ -1,0 +1,355 @@
+1
+00:00:04,300 --> 00:00:07,800
+Selamat datang di LAVIAN CRM. Di video ini,
+
+2
+00:00:07,820 --> 00:00:13,520
+kamu akan belajar cara memakai CRM sebagai Sales: menyambut pelanggan,
+
+3
+00:00:13,540 --> 00:00:19,900
+menjual kartu perawatan, menerima pembayaran, dan menyiapkan tur untuk Master.
+
+4
+00:00:20,620 --> 00:00:25,210
+Setelah masuk, kamu langsung berada di Sales Management.
+
+5
+00:00:25,230 --> 00:00:31,050
+Di bawahnya ada Treatment cards. Lalu ada History untuk riwayat upsale,
+
+6
+00:00:31,070 --> 00:00:35,000
+dan Documents untuk skrip serta kebijakan harga.
+
+7
+00:00:35,940 --> 00:00:42,020
+Di kanan atas, ikon lonceng menampilkan notifikasi: pelanggan datang,
+
+8
+00:00:42,040 --> 00:00:48,920
+janji yang ditugaskan ke kamu, pembayaran, dan refund. Menu akun untuk profil,
+
+9
+00:00:48,940 --> 00:00:51,660
+mode gelap, bahasa, dan keluar.
+
+10
+00:00:52,340 --> 00:00:58,280
+Kartu di atas tabel merangkum janji temu: total pelanggan, yang sudah datang,
+
+11
+00:00:58,300 --> 00:01:02,000
+batal atau pindah jadwal, dan yang belum datang.
+
+12
+00:01:02,020 --> 00:01:07,180
+Tiga kartu terakhir adalah nilai layanan, uang yang sudah diterima,
+
+13
+00:01:07,200 --> 00:01:08,500
+dan sisa tagihan.
+
+14
+00:01:09,180 --> 00:01:13,150
+Klik Today untuk melihat pelanggan yang datang hari ini.
+
+15
+00:01:13,170 --> 00:01:18,060
+Kamu juga bisa mencari nama atau telepon, menyaring status kunjungan,
+
+16
+00:01:18,080 --> 00:01:21,760
+dan mengelompokkan tabel menurut konfirmasi booking.
+
+17
+00:01:22,420 --> 00:01:28,580
+Konfirmasi booking diisi oleh Telesales. Status kunjungan diisi oleh kamu.
+
+18
+00:01:28,600 --> 00:01:32,260
+Kolom Treatment card menunjukkan kode kartu,
+
+19
+00:01:32,280 --> 00:01:35,680
+atau ikon keranjang jika belum ada kartu.
+
+20
+00:01:35,700 --> 00:01:42,030
+Kolom Finance menampilkan nilai kartu, yang sudah dibayar, dan sisa tagihan.
+
+21
+00:01:42,700 --> 00:01:46,260
+Saat pelanggan tiba, arahkan kursor ke barisnya,
+
+22
+00:01:46,280 --> 00:01:51,250
+lalu klik ikon di ujung kanan nama untuk membuka detail janji temu.
+
+23
+00:01:51,860 --> 00:01:57,400
+Ubah status menjadi Arrived, lalu pilih nama kamu di kolom Sales.
+
+24
+00:01:57,420 --> 00:02:00,400
+Sales wajib diisi. Begitu disimpan,
+
+25
+00:02:00,420 --> 00:02:04,170
+status pelanggan otomatis menjadi Showed up,
+
+26
+00:02:04,190 --> 00:02:07,850
+dan Telesales langsung mendapat notifikasi.
+
+27
+00:02:08,540 --> 00:02:12,780
+Jika pelanggan ditandai datang tetapi belum ada Sales,
+
+28
+00:02:12,800 --> 00:02:17,760
+semua akun Sales menerima notifikasi. Siapa pun yang menyambut,
+
+29
+00:02:17,780 --> 00:02:19,970
+pilih namanya sebagai Sales.
+
+30
+00:02:20,620 --> 00:02:22,140
+Sebelum konsultasi,
+
+31
+00:02:22,160 --> 00:02:27,900
+klik nama pelanggan untuk membuka profil tiga ratus enam puluh derajat.
+
+32
+00:02:27,920 --> 00:02:32,680
+Baca ringkasan AI, potret pelanggan, dan catatan Telesales.
+
+33
+00:02:32,700 --> 00:02:36,820
+Dua puluh detik saja, dan pelanggan merasa diingat.
+
+34
+00:02:37,940 --> 00:02:42,090
+Setelah pelanggan setuju, klik Sell treatment card.
+
+35
+00:02:42,110 --> 00:02:46,260
+Tombol ini hanya aktif jika pelanggan sudah datang.
+
+36
+00:02:46,280 --> 00:02:49,370
+Formulir penjualan terbuka di samping.
+
+37
+00:02:50,060 --> 00:02:54,870
+Pilih layanan dari daftar harga. Untuk setiap layanan,
+
+38
+00:02:54,890 --> 00:03:01,120
+atur jumlah sesi dan harga jual jika berbeda dari harga daftar. Ingat:
+
+39
+00:03:01,140 --> 00:03:05,590
+satu kartu hanya untuk satu area, alis atau bibir.
+
+40
+00:03:06,300 --> 00:03:11,060
+Jika pelanggan punya voucher, ketik kodenya dan klik Apply.
+
+41
+00:03:11,080 --> 00:03:15,920
+Voucher hanya berlaku di hari dibuat dan hanya sekali pakai.
+
+42
+00:03:15,940 --> 00:03:20,050
+Ringkasan di bawah menunjukkan diskon, nilai kartu,
+
+43
+00:03:20,070 --> 00:03:24,020
+deposit yang dipotong otomatis, dan sisa tagihan.
+
+44
+00:03:24,700 --> 00:03:30,510
+Untuk penjualan nyata, biarkan Send Purchase event to Meta tetap tercentang.
+
+45
+00:03:30,530 --> 00:03:33,890
+Hapus centangnya hanya untuk kartu uji coba.
+
+46
+00:03:33,910 --> 00:03:39,650
+Di bawahnya ada perjalanan tur yang direncanakan; ubah tanggal tur pertama,
+
+47
+00:03:39,670 --> 00:03:42,180
+dan tur berikutnya ikut bergeser.
+
+48
+00:03:42,820 --> 00:03:47,950
+Klik Create card. Kartu langsung muncul di detail janji temu,
+
+49
+00:03:47,970 --> 00:03:52,180
+lengkap dengan layanan, nilai, dan perjalanan tur.
+
+50
+00:03:52,860 --> 00:03:59,240
+Untuk menerima pembayaran, isi jumlahnya, pilih metode tunai, transfer bank,
+
+51
+00:03:59,260 --> 00:04:02,100
+atau kartu, tulis catatan singkat,
+
+52
+00:04:02,120 --> 00:04:05,970
+lalu tempel foto bukti transfer dengan Ctrl V.
+
+53
+00:04:06,620 --> 00:04:13,250
+Klik Take payment. Pembayaran tercatat dengan tanggal, metode, nama kamu,
+
+54
+00:04:13,270 --> 00:04:17,080
+dan foto. Sisa tagihan langsung berkurang.
+
+55
+00:04:17,100 --> 00:04:21,820
+Pembayaran yang salah hanya bisa dihapus oleh Admin.
+
+56
+00:04:22,500 --> 00:04:27,300
+Klik Print card untuk mencetak kartu atau menyimpannya sebagai PDF,
+
+57
+00:04:27,320 --> 00:04:29,460
+lalu berikan kepada pelanggan.
+
+58
+00:04:30,140 --> 00:04:35,440
+Di bagian Tour journey, titik putus-putus adalah tur yang direncanakan.
+
+59
+00:04:35,460 --> 00:04:37,620
+Titik penuh adalah tur nyata,
+
+60
+00:04:37,640 --> 00:04:42,790
+dengan nama Master atau status Waiting jika belum ada yang mengambil.
+
+61
+00:04:43,460 --> 00:04:48,840
+Jika pelanggan dirawat hari ini, klik New tour, pilih tanggal dan jam,
+
+62
+00:04:48,860 --> 00:04:51,310
+centang layanannya, lalu simpan.
+
+63
+00:04:51,330 --> 00:04:56,400
+Master langsung mendapat notifikasi ada tur yang menunggu diambil.
+
+64
+00:04:57,060 --> 00:05:03,790
+Saat perawatan dimulai, pilih Master dan ubah status menjadi In progress.
+
+65
+00:05:03,810 --> 00:05:09,980
+Setelah selesai, ubah menjadi Done. Status Done membutuhkan Master.
+
+66
+00:05:11,260 --> 00:05:17,260
+Terakhir, tulis catatan Sales: apa yang dibeli, keberatan pelanggan,
+
+67
+00:05:17,280 --> 00:05:22,300
+dan rencana berikutnya. Tekan Ctrl Enter untuk menyimpan.
+
+68
+00:05:22,320 --> 00:05:25,660
+Catatan ini terlihat oleh seluruh tim.
+
+69
+00:05:26,380 --> 00:05:32,540
+Untuk upsale, buka kartu yang sudah ada dan klik Add service. Pilih layanan,
+
+70
+00:05:32,560 --> 00:05:37,260
+dan ringkasan menunjukkan nilai kartu sebelum dan sesudah.
+
+71
+00:05:37,280 --> 00:05:41,820
+Layanan diberi tanda Upsale dan tercatat atas nama kamu.
+
+72
+00:05:45,380 --> 00:05:48,870
+Klik dua kali angka sesi untuk mengubahnya.
+
+73
+00:05:48,890 --> 00:05:51,810
+Jika pelanggan meminta uang kembali,
+
+74
+00:05:51,830 --> 00:05:55,740
+klik Request refund dan isi jumlah serta alasan.
+
+75
+00:05:55,760 --> 00:05:59,330
+Permintaan dikirim ke Admin untuk disetujui.
+
+76
+00:06:00,020 --> 00:06:03,590
+Di halaman Treatment cards kamu melihat semua kartu.
+
+77
+00:06:03,610 --> 00:06:08,500
+Pilih filter Balance due dan nama kamu sendiri untuk mendapatkan daftar
+
+78
+00:06:08,520 --> 00:06:10,920
+pelanggan yang masih perlu ditagih.
+
+79
+00:06:11,620 --> 00:06:12,410
+Di History,
+
+80
+00:06:12,430 --> 00:06:17,720
+kamu melihat semua layanan upsale yang kamu jual atau yang dibagi Master
+
+81
+00:06:17,740 --> 00:06:18,610
+dengan kamu,
+
+82
+00:06:18,630 --> 00:06:20,600
+beserta totalnya bulan ini.
+
+83
+00:06:21,260 --> 00:06:24,900
+Rutinitas harian kamu: buka Today di awal shift,
+
+84
+00:06:24,920 --> 00:06:28,940
+tandai pelanggan datang dalam satu menit, jual kartu,
+
+85
+00:06:28,960 --> 00:06:34,190
+catat setiap pembayaran dengan bukti, siapkan tur, selesaikan status,
+
+86
+00:06:34,210 --> 00:06:36,780
+dan tulis catatan. Sebelum pulang,
+
+87
+00:06:36,800 --> 00:06:40,440
+pastikan tidak ada pelanggan datang tanpa Sales.
+
+88
+00:06:41,140 --> 00:06:47,320
+Itu saja. Jika menu tidak muncul atau ada pesan yang tidak kamu pahami,
+
+89
+00:06:47,340 --> 00:06:52,470
+lihat panduan tertulis atau hubungi Admin. Selamat bekerja!

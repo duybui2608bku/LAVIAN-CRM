@@ -5,7 +5,8 @@ mag_frames=set(); cya_frames=set()
 for e in ev:
     mid=int(round((e["t"]+0.16)*FPS))
     (mag_frames if e["k"]=="M" else cya_frames).add(mid)
-total=int(409*FPS)
+import sys
+total=int(float(sys.argv[1])*FPS)
 flash=set()
 for e in ev:
     for n in range(int(e["t"]*FPS)-2,int(e["end"]*FPS)+3): flash.add(n)
