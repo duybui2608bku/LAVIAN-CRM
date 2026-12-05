@@ -95,7 +95,7 @@ export function DocumentView({
         showComments && "xl:grid-cols-[240px_minmax(0,1fr)_300px]",
       )}
     >
-      <div className="overflow-y-auto border-e border-border max-lg:hidden">
+      <div className="overflow-y-auto border-e border-border bg-muted/40 max-lg:hidden">
         {isAdmin ? (
           <div className="px-3 pt-3">
             <Link href="/documents/new">
