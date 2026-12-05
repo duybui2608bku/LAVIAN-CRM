@@ -12,7 +12,7 @@ const docKey = (d: NavDocument, team: string) => `doc:${d.category}:${team}:${d.
 // Cây phẳng như Lark: không nền xám cho nhánh con, không nền tím cho mục đang xem (chỉ đổi màu chữ).
 const FLAT = { components: { Menu: { subMenuItemBg: "transparent", itemSelectedBg: "transparent" } } };
 
-/** Cây tài liệu cột trái trang xem: danh mục › bộ phận › tài liệu (chỉ nhánh có tài liệu). Mở sẵn nhánh đang xem. */
+/** Cây tài liệu cột trái trang xem: danh mục › bộ phận › tài liệu (chỉ nhánh có tài liệu). Mặc định mở hết mọi nhánh. */
 export function DocumentTree({ documents, currentId }: { documents: readonly NavDocument[]; currentId: string }) {
   const t = useTranslations();
   const current = documents.find((d) => d.id === currentId);
@@ -54,7 +54,10 @@ export function DocumentTree({ documents, currentId }: { documents: readonly Nav
           items={items}
           // Tài liệu thuộc nhiều bộ phận hiện ở nhiều nhánh → tô sáng mọi chỗ.
           selectedKeys={current ? teamsOf(current).map((team) => docKey(current, team)) : []}
-          defaultOpenKeys={current ? [`cat:${current.category}`, `cat:${current.category}:${teamsOf(current)[0]}`] : []}
+          defaultOpenKeys={items.flatMap((cat) => {
+            if (!cat || !("children" in cat)) return [];
+            return [String(cat.key), ...(cat.children ?? []).map((team) => String(team?.key))];
+          })}
           className="border-e-0! bg-transparent!"
         />
       </ConfigProvider>

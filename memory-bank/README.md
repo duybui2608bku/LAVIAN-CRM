@@ -62,6 +62,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-05 — Tài liệu: cây mặc định mở hết + nền nhẹ cho pane cây
+- **Thay đổi:** Cây tài liệu trang xem mở sẵn mọi nhánh (danh mục + bộ phận) thay vì chỉ nhánh đang xem; pane cây có nền `bg-muted/40` để tách khỏi nội dung.
+- **File ảnh hưởng:** `components/documents/document-tree.tsx`, `components/documents/document-view.tsx`
+- **Còn dở / ghi chú:** Chưa xem trực tiếp trên trình duyệt (tsc sạch).
+
 ### 2026-12-04 — Tài liệu: vào mục Tài liệu trên máy tính mở thẳng cây + tài liệu đầu
 - **Thay đổi:** `/documents` trên máy tính (UA không phải mobile/tablet) `redirect` sang tài liệu đầu cây (`firstInTree`: thứ tự danh mục › bộ phận › tên) → thấy ngay cây bên trái kiểu Lark thay vì lưới thẻ. Điện thoại/tablet (không có cây, ẩn < lg) và lúc chưa có tài liệu nào vẫn hiện lưới thẻ. Trang xem bù cho admin: nút **Thêm tài liệu** đầu pane cây + nút **Xoá** (Popconfirm) cạnh Sửa, xoá xong `router.replace("/documents")`. `DOCUMENT_TEAMS`/`teamsOf` chuyển sang `lib/document-categories.ts` dùng chung.
 - **File ảnh hưởng:** `app/(app)/documents/page.tsx`, `components/documents/{document-view,document-tree}.tsx`, `lib/document-categories.ts`.
