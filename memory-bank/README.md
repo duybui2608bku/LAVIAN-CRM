@@ -62,6 +62,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-05 — Bỏ hàng nút lọc ngày nhanh
+- **Thay đổi:** `DateRangeFilter` không còn hàng Segmented (Hôm nay / Hôm qua / … / Tùy chỉnh) — chỉ còn ô chọn khoảng ngày; mốc nhanh vẫn có trong popup lịch của `DateRangePicker`. Xoá `matchPreset` (hết người dùng) + test của nó + key dịch `common.datePreset.custom`.
+- **File ảnh hưởng:** `components/common/date-range-filter.tsx`, `lib/date-presets.ts`, `lib/date-presets.test.ts`, `messages/{vi,en,id}.json`.
+- **Còn dở / ghi chú:** áp cho Báo cáo, Báo cáo Telesales, Feedback. Chưa xem trên trình duyệt.
+
+### 2026-12-05 — Góp ý: non-admin chỉ thấy của mình
+- **Thay đổi:** đã kiểm DB thật — RLS `feedbacks_read` (người gửi hoặc `is_admin()`) đang bật, bình luận theo góp ý. Thêm lọc `created_by = mình` tường minh ở `/feedback` cho non-admin (cả truy vấn `?id=`). Không cần migration.
+- **File ảnh hưởng:** `app/(app)/feedback/page.tsx`.
+- **Còn dở / ghi chú:** chưa thử đăng nhập bằng tài khoản thường trên trình duyệt.
+
 ### 2026-12-05 — Video hướng dẫn Master (mobile, tiếng Việt)
 - **Thay đổi:** Quay 24 cảnh Master trên production bằng Chrome của người dùng (Claude in Chrome): trang `/tour` nạp trong **iframe 390×844** ngay trong tab MCP (cùng origin, không bị chặn khung), ffmpeg gdigrab cắt đúng vùng iframe, con trỏ thật ẩn, chấm chạm giả lập bằng script. Dựng dọc 1080×1920 (khung điện thoại, chương trên, phụ đề dưới, giọng edge-tts `vi-VN-HoaiMyNeural`, thẻ mở/kết).
 - **File ảnh hưởng:** `docs/user-guide/LAVIAN-CRM-Master-Guide.vi.{mp4,srt}`, `docs/user-guide/tools/{segments_master.js,build_seg_master.py,tts_master_vi.py,render_master_vi.py,detect_portrait.py,serve_scripts.py,keepfront.ps1,engine_app.js}`.
