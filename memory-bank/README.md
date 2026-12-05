@@ -61,6 +61,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-05 — CSKH không thấy menu Dịch vụ
+- **Thay đổi:** Bỏ `services.view` khỏi quyền bộ phận `customer_care` → menu Dịch vụ ẩn, proxy chặn `/services`. Bảng `services`/`service_groups` vẫn đọc được với mọi user đăng nhập (RLS `services_read`/`service_groups_read` = `true`), nên tên dịch vụ trong Chăm sóc KH / Customer 360 không ảnh hưởng.
+- **File ảnh hưởng:** `supabase/migrations/20261205130000_customer_care_no_services_menu.sql`.
+- **Còn dở / ghi chú:** Không đổi code. Migration đã chạy trên Supabase (CSKH còn `appointments.edit`, `care.edit`, `care.view`); user CSKH đang đăng nhập có thể phải tải lại trang để menu cập nhật. Chưa kiểm tra trên trình duyệt bằng tài khoản CSKH.
+
 ### 2026-12-05 — Voucher: mọi Telesales được tạo; quá ngày → tiền xe 300.000 (openspec `lead-voucher-late-300k`)
 - **Thay đổi:** Bỏ giới hạn Leader: mọi Telesales đang làm việc (`telesales`, `telesales_leader`) bấm Generate voucher được. Mỗi khách giữ **1 mã duy nhất** (không sinh mã mới khi qua ngày): dùng trong ngày phát giảm 500.000, quá ngày **tự thành tiền xe 300.000, không hết hạn**, vẫn 1 lần/khách. Lead-form luôn hiện mã đã có; ảnh e-voucher quá ngày vẽ "Rp 300.000 · Transport allowance · Any time". RPC `check_card_voucher` hết lỗi `voucher_expired`, trả 500k/300k theo `voucher_date`. Hàm dùng chung `voucherAmount()` / `vnToday()` ở `lib/cards.ts` (+test).
 - **File ảnh hưởng:** `supabase/migrations/20261205100000_voucher_late_300k.sql`, `app/lead-form/actions.ts`, `components/lead-form/{lead-form,voucher-card}.tsx`, `lib/voucher-image.ts`, `lib/cards.ts`, `lib/cards.test.ts`, `messages/{vi,en,id}.json` (`voucherLeaderOnly` → `voucherTelesalesOnly`), `openspec/changes/lead-voucher-late-300k/`.
