@@ -6,11 +6,12 @@ export const PERMISSION_MODULES = {
   appointments: ["view", "edit", "delete"],
   cards: ["view", "edit", "delete"], // thẻ liệu trình — delete = huỷ thẻ (chỉ admin)
   tour: ["view", "edit", "delete", "upsell"], // upsell = Master mở thẻ của tour + bán thêm DV (không đụng tiền thu)
+  // Trước services: thứ tự module = thứ tự chọn trang chủ (homePath) — CSKH vào /care, không rơi vào Dịch vụ.
+  care: ["view", "edit"], // Chăm sóc khách hàng (/care/**) — edit = ghi / hoàn tác lượt hỏi thăm
   services: ["view", "edit", "delete"],
   reports: ["view"],
   telesales: ["view"],
   marketing: ["view", "edit"],
-  care: ["view", "edit"], // Chăm sóc khách hàng (/care/**) — edit = ghi / hoàn tác lượt hỏi thăm
   referrals: ["view", "edit"], // Người giới thiệu (/referrals) — view = xem hoa hồng, edit = sửa người + ghi chi
 } as const;
 
