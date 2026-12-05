@@ -61,6 +61,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-05 — Voucher: mọi Telesales được tạo; quá ngày → tiền xe 300.000 (openspec `lead-voucher-late-300k`)
+- **Thay đổi:** Bỏ giới hạn Leader: mọi Telesales đang làm việc (`telesales`, `telesales_leader`) bấm Generate voucher được. Mỗi khách giữ **1 mã duy nhất** (không sinh mã mới khi qua ngày): dùng trong ngày phát giảm 500.000, quá ngày **tự thành tiền xe 300.000, không hết hạn**, vẫn 1 lần/khách. Lead-form luôn hiện mã đã có; ảnh e-voucher quá ngày vẽ "Rp 300.000 · Transport allowance · Any time". RPC `check_card_voucher` hết lỗi `voucher_expired`, trả 500k/300k theo `voucher_date`. Hàm dùng chung `voucherAmount()` / `vnToday()` ở `lib/cards.ts` (+test).
+- **File ảnh hưởng:** `supabase/migrations/20261205100000_voucher_late_300k.sql`, `app/lead-form/actions.ts`, `components/lead-form/{lead-form,voucher-card}.tsx`, `lib/voucher-image.ts`, `lib/cards.ts`, `lib/cards.test.ts`, `messages/{vi,en,id}.json` (`voucherLeaderOnly` → `voucherTelesalesOnly`), `openspec/changes/lead-voucher-late-300k/`.
+- **Còn dở / ghi chú:** Phải chạy migration trên Supabase SQL Editor (chưa chạy thì mã quá ngày vẫn bị báo hết hạn khi bán thẻ). Chưa xem ảnh voucher 300k trên trình duyệt. Thay thế mục "chỉ Telesales Leader được tạo mã" bên dưới.
+
 ### 2026-12-05 — Menu: Chăm sóc khách hàng xuống sau Tour
 - **Thay đổi:** sidebar đổi thứ tự: Khách hàng → Quản lý bán hàng → Tour → **Chăm sóc khách hàng** → Tài liệu → Góp ý. Tab dưới điện thoại (`TAB_KEYS`) giữ nguyên.
 - **File ảnh hưởng:** `components/layout/app-shell.tsx`.

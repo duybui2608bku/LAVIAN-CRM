@@ -9,9 +9,10 @@ import { Copy, Download, TicketPercent } from "lucide-react";
 import logo from "@/app/assets/logo.png";
 import { toast } from "@/lib/toast";
 import { drawVoucher } from "@/lib/voucher-image";
+import { vnToday, type LeadVoucher } from "@/lib/cards";
 
 /** Thẻ e-voucher (ảnh PNG) + Copy image / Copy code. Ảnh là `<img>` nên chuột phải "Copy image" cũng được. */
-export function VoucherCard({ code }: { code: string }) {
+export function VoucherCard({ voucher: { code, date } }: { voucher: LeadVoucher }) {
   const t = useTranslations("leadForm");
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const [src, setSrc] = useState("");
@@ -19,13 +20,14 @@ export function VoucherCard({ code }: { code: string }) {
   useEffect(() => {
     let alive = true;
     const c = document.createElement("canvas");
-    void drawVoucher(c, code, dayjs(), logo.src).then(() => {
+    // Trong ngày phát: 500k "Today only"; quá ngày (null): tiền xe 300k, dùng lúc nào cũng được.
+    void drawVoucher(c, code, date >= vnToday() ? dayjs(date) : null, logo.src).then(() => {
       if (!alive) return;
       canvas.current = c;
       setSrc(c.toDataURL("image/png"));
     });
     return () => { alive = false; };
-  }, [code]);
+  }, [code, date]);
 
   const download = () => {
     const a = document.createElement("a");
@@ -72,12 +74,12 @@ export function VoucherCard({ code }: { code: string }) {
 
 /**
  * Nút voucher ở lead-form: chưa có mã → "Generate voucher" (gọi `generate`, mở thẻ);
- * có mã hôm nay → "Voucher LVxxxxxx" mở lại thẻ.
+ * đã có mã → "Voucher LVxxxxxx" mở lại thẻ.
  */
-export function VoucherButton({ code, generate, className }: {
-  code: string | null;
-  /** Sinh mã (server) — trả mã hoặc null khi lỗi (đã toast). */
-  generate: () => Promise<string | null>;
+export function VoucherButton({ voucher, generate, className }: {
+  voucher: LeadVoucher | null;
+  /** Sinh mã (server) — trả voucher hoặc null khi lỗi (đã toast). */
+  generate: () => Promise<LeadVoucher | null>;
   className?: string;
 }) {
   const t = useTranslations("leadForm");
@@ -85,7 +87,7 @@ export function VoucherButton({ code, generate, className }: {
   const [loading, setLoading] = useState(false);
 
   const onClick = async () => {
-    if (code) return setOpen(true);
+    if (voucher) return setOpen(true);
     setLoading(true);
     const next = await generate().finally(() => setLoading(false));
     if (next) setOpen(true);
@@ -94,10 +96,10 @@ export function VoucherButton({ code, generate, className }: {
   return (
     <>
       <Button block type="dashed" className={className} loading={loading} icon={<TicketPercent className="size-4" />} onClick={() => void onClick()}>
-        {code ? <>{t("voucher")} <span className="font-mono font-semibold">{code}</span></> : t("voucherGenerate")}
+        {voucher ? <>{t("voucher")} <span className="font-mono font-semibold">{voucher.code}</span></> : t("voucherGenerate")}
       </Button>
-      <Modal open={open && !!code} onCancel={() => setOpen(false)} footer={null} width={380} centered title={t("voucherTitle")} destroyOnHidden>
-        {code && <VoucherCard code={code} />}
+      <Modal open={open && !!voucher} onCancel={() => setOpen(false)} footer={null} width={380} centered title={t("voucherTitle")} destroyOnHidden>
+        {voucher && <VoucherCard voucher={voucher} />}
       </Modal>
     </>
   );

@@ -540,7 +540,7 @@
     "voucherDownloaded": "Bingkai ini memblokir penyalinan — gambar sudah diunduh. Atau klik kanan gambar → Salin gambar",
     "voucherNoCustomer": "Simpan pelanggan terlebih dahulu, lalu buat voucher.",
     "voucherAlreadyUsed": "Pelanggan ini sudah memakai voucher pada sebuah kartu.",
-    "voucherLeaderOnly": "Hanya Telesales Leader yang bisa membuat voucher."
+    "voucherTelesalesOnly": "Hanya Telesales yang bisa membuat voucher."
   },
   "marketing": {
     "title": "Marketing",
