@@ -62,6 +62,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-05 — Góp ý & Đề xuất của nhân viên (openspec `staff-feedback`)
+- **Thay đổi:** Trang mới `/feedback` (menu Vận hành, mọi user thấy — như Tài liệu, không thuộc cây phân quyền; RLS lọc dòng). Nhân viên gửi Góp ý/Đề xuất (tiêu đề, nội dung, ≤ 6 ảnh qua `/api/upload`, dán Ctrl+V được); bộ phận chụp từ hồ sơ lúc gửi (trigger). Chỉ thấy góp ý của mình; admin thấy tất cả, lọc ngày gửi (`?from=&to=`) / trạng thái (Segmented có đếm) / loại / bộ phận. Drawer chi tiết: nội dung, ảnh (phóng to), dòng trao đổi; admin chọn trạng thái Mới → Đang xử lý → Đã giải quyết / Không áp dụng + phản hồi; người gửi bình luận bổ sung. Xoá: admin, hoặc người gửi khi còn Mới. Thông báo chuông (`notify_users`, ref `feedback:<id>`, link `/feedback?id=` mở sẵn drawer): góp ý mới → admin; admin đổi trạng thái/bình luận → người gửi; người gửi bình luận → admin.
+- **File ảnh hưởng:** `supabase/migrations/20261205100000_staff_feedback.sql` (bảng `feedbacks`, `feedback_comments` — dòng có `status` = đổi trạng thái, trigger đồng bộ `feedbacks.status`), `types/feedback.ts`, `app/(app)/feedback/{page,actions}.ts(x)`, `components/feedback/feedback-view.tsx`, `lib/notifications{,.test}.ts`, `components/layout/{app-shell,notification-bell}.tsx`, `messages/{vi,en}.json`, `openspec/changes/staff-feedback/`.
+- **Còn dở / ghi chú:** Migration đã chạy trên Supabase (2026-12-05, qua MCP). tsc + eslint + test thông báo qua; **chưa xem trên trình duyệt**, chưa commit. Không làm: ẩn danh, Leader xem góp ý cả bộ phận, ảnh trong bình luận.
+
 ### 2026-12-05 — Tài liệu: cây mặc định mở hết + nền nhẹ cho pane cây
 - **Thay đổi:** Cây tài liệu trang xem mở sẵn mọi nhánh (danh mục + bộ phận) thay vì chỉ nhánh đang xem; pane cây có nền `bg-muted/40` để tách khỏi nội dung.
 - **File ảnh hưởng:** `components/documents/document-tree.tsx`, `components/documents/document-view.tsx`

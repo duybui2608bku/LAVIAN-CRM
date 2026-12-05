@@ -23,6 +23,8 @@ test("chữ thông báo theo kind", () => {
     "card_refunded_service");
   assert.equal(notificationParts({ kind: "tour_pending", data: { customer: "B", tour_date: "2026-12-01" } })[0][1]?.date, "01-12");
   assert.deepEqual(notificationParts({ kind: "unknown", data: {} }), []);
+  assert.equal(notificationParts({ kind: "feedback_new", data: { kind: "suggestion", by: "A", title: "T" } })[0][0], "feedback_new_suggestion");
+  assert.equal(notificationParts({ kind: "feedback_status", data: { status: "resolved", title: "T" } })[0][0], "feedback_status_resolved");
 });
 
 test("icon theo nhóm", () => {
