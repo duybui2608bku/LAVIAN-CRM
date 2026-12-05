@@ -7,7 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { requireAnyPermission, requirePermission } from "@/lib/auth";
 import {
   areaTaken, cardCreateSchema, cardItemSessionsSchema, cardItemsAddSchema, cardPaymentSchema, cardRefundSchema, cardTourSchema, isTourable, tourKindDetail,
-  type CardAudit,
+  voucherAmount, type CardAudit,
 } from "@/lib/cards";
 import { normalizeError } from "@/lib/errors";
 import { sendCustomerMetaEvent } from "@/lib/meta-customer";
@@ -90,7 +90,7 @@ export async function createCard(input: z.input<typeof cardCreateSchema>) {
   });
 }
 
-/** Nút "Áp dụng" voucher ở drawer bán thẻ: kiểm tra mã của khách (đúng khách, tạo hôm nay, chưa dùng) → số tiền giảm. */
+/** Nút "Áp dụng" voucher ở drawer bán thẻ: kiểm tra mã của khách (đúng khách, khách chưa dùng voucher) → số tiền giảm. */
 export async function checkCardVoucher(customerId: string, code: string): Promise<{ amount?: number; error?: string }> {
   const t = await getTranslations("cards");
   try {
@@ -100,6 +100,22 @@ export async function checkCardVoucher(customerId: string, code: string): Promis
     const { data, error } = await (await createClient()).rpc("check_card_voucher", { p_customer_id: customerId, p_code: value });
     if (error) throw error;
     return { amount: Number(data) };
+  } catch (error) {
+    const message = normalizeError(error).message;
+    return { error: knownError(t, message) ?? message };
+  }
+}
+
+/** Sales tạo voucher 500.000 ngay lúc bán thẻ (RPC: khách đã có mã phát hôm nay → trả lại mã đó) → drawer tự áp dụng. */
+export async function issueSalesVoucher(customerId: string): Promise<{ code?: string; amount?: number; error?: string }> {
+  const t = await getTranslations("cards");
+  try {
+    z.uuid().parse(customerId);
+    await requirePermission("cards.edit");
+    const { data, error } = await (await createClient()).rpc("issue_sales_voucher", { p_customer_id: customerId });
+    if (error) throw error;
+    const v = data as { code: string; issued_on: string };
+    return { code: v.code, amount: voucherAmount(v.issued_on) };
   } catch (error) {
     const message = normalizeError(error).message;
     return { error: knownError(t, message) ?? message };

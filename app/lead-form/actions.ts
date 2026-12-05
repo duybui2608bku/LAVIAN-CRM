@@ -18,7 +18,8 @@ import { formatPhone, isValidPhone } from "@/lib/phone";
 import { regionNames } from "@/lib/id-regions";
 import { sendMetaEvent } from "@/lib/meta-capi";
 import { vnToday as today, type LeadVoucher } from "@/lib/cards";
-import { TELESALES_DEPARTMENTS } from "@/types/user";
+import { leadUser, type LeadUser } from "@/lib/lead-auth";
+import { createUploadToken } from "@/lib/upload-token";
 import type { CustomerNote } from "@/types/customer";
 
 const schema = z.object({
@@ -27,7 +28,6 @@ const schema = z.object({
   // "" = chưa có SĐT — chỉ hợp lệ với nguồn Instagram (kiểm tra trong submitLead).
   phone: z.string().refine((v) => !v.trim() || isValidPhone(v)).transform((v) => (v.trim() ? formatPhone(v) : "")),
   note: z.string().trim().max(1000),
-  staff_id: z.uuid().or(z.literal("")),
   stage: z.string(),
   // Tiền cọc (IDR, số nguyên) — chỉ lưu khi giai đoạn là "deposited".
   deposit_amount: z.number().int().min(0).max(1e12).nullable().catch(null),
@@ -103,7 +103,7 @@ const VOUCHER_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newVoucherCode = () => "LV" + Array.from({ length: 6 }, () => VOUCHER_CHARS[randomInt(VOUCHER_CHARS.length)]).join("");
 
 const LEAD_FIELDS =
-  "id, smax_customer_id, phone, source, stage, staff_id, deposit_amount, payment_confirm_url, region_code, address_detail, follow_up_at, service_categories, voucher_code, voucher_date, staff:profiles!staff_id(user_name, avatar_url)";
+  "id, smax_customer_id, phone, source, stage, staff_id, deposit_amount, payment_confirm_url, region_code, address_detail, follow_up_at, service_categories, staff:profiles!staff_id(user_name, avatar_url)";
 
 type LeadRow = {
   id: string;
@@ -118,8 +118,6 @@ type LeadRow = {
   address_detail: string | null;
   follow_up_at: string | null;
   service_categories: string[] | null;
-  voucher_code: string | null;
-  voucher_date: string | null;
   staff: unknown;
   /** Tìm theo SĐT (không khớp SMAX id) — vd khách IG chuyển sang WA có SMAX id mới. */
   viaPhone: boolean;
@@ -142,15 +140,34 @@ async function findLeadRow(smaxId: string, phone: string): Promise<LeadRow | nul
   return data ? { ...(data as Omit<LeadRow, "viaPhone">), viaPhone: true } : null;
 }
 
+/** Voucher Telesales của khách (1 mã / khách, bảng `vouchers`) — null khi chưa có. */
+async function telesalesVoucher(customerId: string): Promise<LeadVoucher | null> {
+  const { data, error } = await createAdminClient().from("vouchers").select("code, issued_on")
+    .eq("customer_id", customerId).eq("kind", "telesales").maybeSingle();
+  if (error) throw error;
+  return data ? { code: data.code, date: data.issued_on } : null;
+}
+
+/**
+ * Lead-form vừa đăng nhập / mở lại: kiểm tra phiên (Telesales / Leader / admin đang làm việc) → người dùng
+ * + token upload ảnh bill (hạn 24h, chỉ cấp cho người đã đăng nhập).
+ */
+export async function leadSession(token: string): Promise<{ user?: LeadUser; uploadToken?: string; error?: string }> {
+  const user = await leadUser(token);
+  if (!user) return { error: (await getTranslations("leadForm"))("loginForbidden") };
+  return { user, uploadToken: createUploadToken(process.env.SUPABASE_SECRET_KEY!) };
+}
+
 // Khách đã có trong CRM (theo SMAX id hoặc SĐT) → trả giai đoạn + CSKH hiện tại để form fill sẵn,
 // tránh bấm Cập nhật đè giá trị mặc định lên dữ liệu đã đổi ở CRM.
 export async function checkLeadCustomer(
+  token: string,
   customerId: string,
   phone = "",
 ): Promise<LeadCustomer | null> {
   const id = z.string().trim().max(200).safeParse(customerId);
   const tel = z.string().max(50).safeParse(phone);
-  if (!id.success || !tel.success) return null;
+  if (!id.success || !tel.success || !(await leadUser(token))) return null;
 
   const data = await findLeadRow(id.data, tel.data);
   if (!data) return null;
@@ -170,50 +187,44 @@ export async function checkLeadCustomer(
     address_detail: data.address_detail ?? "",
     follow_up_at: data.follow_up_at ?? null,
     service_categories: data.service_categories ?? [],
-    voucher: data.voucher_code && data.voucher_date ? { code: data.voucher_code, date: data.voucher_date } : null,
+    voucher: await telesalesVoucher(data.id),
   };
 }
 
 /**
- * Nút "Generate voucher" ở lead-form: khách đã có trong CRM → 1 mã voucher / khách.
+ * Nút "Generate voucher" ở lead-form: khách đã có trong CRM → 1 mã Telesales / khách (bảng `vouchers`, người tạo = tài khoản đăng nhập).
  * Đã có mã (bất kỳ ngày) → trả mã cũ: quá ngày phát tự thành tiền xe 300k. Khách đã dùng voucher cho thẻ chưa huỷ → lỗi.
- * Mọi Telesales (Telesales đang chọn ở form, đang làm việc) được tạo mã.
  */
-export async function generateLeadVoucher(customerId: string, phone = "", staffId = ""): Promise<{ voucher?: LeadVoucher; error?: string }> {
+export async function generateLeadVoucher(token: string, customerId: string, phone = ""): Promise<{ voucher?: LeadVoucher; error?: string }> {
   const id = z.string().trim().max(200).safeParse(customerId);
   const tel = z.string().max(50).safeParse(phone);
-  const staff = z.uuid().safeParse(staffId);
   const t = await getTranslations("leadForm");
   if (!id.success || !tel.success) return { error: t("voucherNoCustomer") };
-  if (!staff.success) return { error: t("voucherTelesalesOnly") };
   try {
+    const user = await leadUser(token);
+    if (!user) return { error: t("loginForbidden") };
     const db = createAdminClient();
-    const { data: seller, error: sellerError } = await db.from("profiles").select("id")
-      .eq("id", staff.data).in("department", TELESALES_DEPARTMENTS).eq("status", "active").maybeSingle();
-    if (sellerError) throw sellerError;
-    if (!seller) return { error: t("voucherTelesalesOnly") };
-
     const row = await findLeadRow(id.data, tel.data);
     if (!row) return { error: t("voucherNoCustomer") };
-    if (row.voucher_code && row.voucher_date) return { voucher: { code: row.voucher_code, date: row.voucher_date } };
-    const day = today();
+    const existing = await telesalesVoucher(row.id);
+    if (existing) return { voucher: existing };
 
     const { data: used, error: usedError } = await db.from("treatment_cards").select("id")
       .eq("customer_id", row.id).not("voucher_code", "is", null).is("cancelled_at", null).limit(1);
     if (usedError) throw usedError;
     if (used.length) return { error: t("voucherAlreadyUsed") };
 
-    // Chỉ ghi khi khách chưa có mã: 2 lần bấm song song không tạo 2 mã (lần sau đọc lại mã đã ghi).
+    // Unique (customer_id) where kind = telesales: 2 lần bấm song song không ra 2 mã — trùng thì đọc lại mã đã ghi.
+    const day = today();
     for (let i = 0; i < 3; i++) {
       const code = newVoucherCode();
-      const { data, error } = await db.from("customers").update({ voucher_code: code, voucher_date: day })
-        .eq("id", row.id).is("voucher_code", null).select("id");
-      if (error?.code === "23505") continue; // trùng mã (rất hiếm) → sinh lại
-      if (error) throw error;
-      if (data.length) return { voucher: { code, date: day } };
-      const again = await findLeadRow(id.data, tel.data);
-      return again?.voucher_code && again.voucher_date
-        ? { voucher: { code: again.voucher_code, date: again.voucher_date } } : { error: t("voucherNoCustomer") };
+      const { error } = await db.from("vouchers")
+        .insert({ code, customer_id: row.id, kind: "telesales", issued_on: day, created_by: user.id });
+      if (!error) return { voucher: { code, date: day } };
+      if (error.code !== "23505") throw error;
+      const again = await telesalesVoucher(row.id);
+      if (again) return { voucher: again };
+      // trùng mã (rất hiếm) → sinh lại
     }
     return { error: t("voucherNoCustomer") };
   } catch (e) {
@@ -222,9 +233,12 @@ export async function generateLeadVoucher(customerId: string, phone = "", staffI
 }
 
 export async function submitLead(
+  token: string,
   input: LeadInput,
   mode: LeadMode,
 ): Promise<{ error?: string }> {
+  const user = await leadUser(token);
+  if (!user) return { error: (await getTranslations("leadForm"))("loginForbidden") };
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { error: "Dữ liệu không hợp lệ" };
   const d = parsed.data;
@@ -232,7 +246,7 @@ export async function submitLead(
   const source = leadSource(d.thread?.link); // tự tính: hội thoại WA → WA, còn lại IG
   if (!d.phone && !phoneOptional(source)) return { error: "Vui lòng nhập số điện thoại." };
   const notes: CustomerNote[] = d.note
-    ? [{ text: d.note, at: new Date().toISOString(), by: "Form SMAX" }]
+    ? [{ text: d.note, at: new Date().toISOString(), by: user.user_name || "Form SMAX" }]
     : [];
 
   try {
@@ -254,7 +268,8 @@ export async function submitLead(
 
     // Stage bắt buộc chọn (không còn mặc định "Khách mới").
     if (!isStage(d.stage)) return { error: "Vui lòng chọn trạng thái." };
-    if (!d.staff_id) return { error: "Vui lòng chọn Telesales." };
+    // Telesales = tài khoản đăng nhập. Cập nhật khách đã có người phụ trách → giữ người cũ (không giành khách).
+    const staffId = current?.staff_id ?? user.id;
     // Tiềm năng / Cân nhắc: bắt buộc lịch nhắc follow-up, không tạo lịch hẹn tới chi nhánh.
     // Stage khác: có thể kèm lịch hẹn; vừa chọn Booking thì bắt buộc.
     const followUp = isFollowUpStage(d.stage);
@@ -270,8 +285,8 @@ export async function submitLead(
         scheduled_at: appointment!.scheduled_at,
         checked_in: false,
         service_categories: d.service_categories,
-        staff_id: d.staff_id,
-        created_by: d.staff_id, // lead-form không có user đăng nhập → người tạo = Telesales đã chọn
+        staff_id: staffId,
+        created_by: user.id,
       }).select("id").single();
     const stage = d.stage;
     // Trường theo kênh SMAX (hội thoại đang mở).
@@ -300,7 +315,7 @@ export async function submitLead(
       // Cập nhật mà để trống SĐT → giữ SĐT đang có (form không điền sẵn SĐT từ CRM).
       ...(d.phone || mode === "create" ? { phone: d.phone } : {}),
       stage,
-      staff_id: d.staff_id || null,
+      staff_id: staffId,
       region_code: d.region_code || null,
       ...(d.address_detail !== undefined ? { address_detail: d.address_detail || null } : {}),
       // Chỉ ghi khi đang ở "deposited" và có nhập — còn lại giữ tiền cọc cũ trong CRM.
@@ -343,7 +358,7 @@ export async function submitLead(
       if (isMetaLead(source, stage)) after(() => sendMetaEvent("Lead", created.id, { id: created.id, phone: d.phone, ...meta }));
       // Khách mới có tin SMAX → tự tóm tắt AI sau khi đã trả kết quả cho form (không bắt Telesales chờ).
       if ("smax_messages" in snap && snap.smax_messages.length && process.env.ANTHROPIC_API_KEY) {
-        after(() => autoSummarize(created.id, snap.smax_messages, d.staff_id));
+        after(() => autoSummarize(created.id, snap.smax_messages, user.id));
       }
     } else {
       const row = current!;

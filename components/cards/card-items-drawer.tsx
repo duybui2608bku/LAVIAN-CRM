@@ -2,10 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { Button, Checkbox, Empty, Input, InputNumber, Select, Tooltip } from "antd";
-import { CircleAlert, TicketPercent, X } from "lucide-react";
+import { CircleAlert, TicketPercent, TicketPlus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
-import { checkCardVoucher } from "@/app/(app)/cards/actions";
+import { checkCardVoucher, issueSalesVoucher } from "@/app/(app)/cards/actions";
 import { setPlannedTourDate } from "@/app/(app)/tour/actions";
 import { DatePicker } from "@/components/common/date-picker";
 import { FormDrawer } from "@/components/common/form-drawer";
@@ -115,6 +115,17 @@ export function CardItemsDrawer({ open, submitText, services, deposit, voucherFo
       setVoucherText("");
     });
   };
+  // Sales tặng voucher 500.000 cho khách → server sinh (hoặc trả mã phát hôm nay) → áp dụng luôn. Thẻ chỉ 1 voucher.
+  const issueVoucher = () => {
+    if (!voucherFor) return;
+    startCheck(async () => {
+      const res = await issueSalesVoucher(voucherFor);
+      if (res.error || !res.code) return void toast.error(res.error ?? "");
+      setVoucher({ code: res.code, amount: res.amount ?? 0 });
+      setVoucherText("");
+      toast.success(t("voucherIssued", { code: res.code }));
+    });
+  };
   const close = () => { setLines([]); setNote(""); setSharedSales(undefined); setVoucher(null); setVoucherText(""); setPins({}); setPlanStart(dayjs().format("YYYY-MM-DD")); onClose(); };
   const toggle = (s: Service, on: boolean) =>
     setLines((ls) => on
@@ -200,12 +211,14 @@ export function CardItemsDrawer({ open, submitText, services, deposit, voucherFo
           })}
         </ul> : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("emptyItems")} />}
 
-        {/* Voucher lead-form: nhập mã → Áp dụng (server kiểm tra) → dòng giảm giá như Tiền cọc. */}
+        {/* Voucher: nhập mã (lead-form) → Áp dụng, hoặc Sales tạo mã 500.000 → dòng giảm giá như Tiền cọc. Thẻ chỉ 1 voucher. */}
         {voucherFor && !voucher ? <Input.Search value={voucherText} onChange={(e) => setVoucherText(e.target.value)}
           placeholder={t("voucherPlaceholder")} aria-label={t("voucher")} maxLength={20} allowClear
           prefix={<TicketPercent className="size-4 text-muted-foreground" aria-hidden />}
           enterButton={t("voucherApply")} loading={checking} disabled={pending} onSearch={applyVoucher}
           classNames={{ input: "uppercase" }} /> : null}
+        {voucherFor && !voucher ? <Button type="dashed" block icon={<TicketPlus className="size-4" />} loading={checking} disabled={pending}
+          onClick={issueVoucher}>{t("voucherIssue")}</Button> : null}
 
         <dl className="grid grid-cols-[1fr_auto] gap-y-1.5 rounded-lg border border-border p-3 text-sm tabular-nums">
           {listTotal !== total ? <>

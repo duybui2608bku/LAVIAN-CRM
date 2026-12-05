@@ -35,6 +35,7 @@ import {
   UserPen,
   Users,
   Wallet,
+  TicketPercent,
 } from "lucide-react";
 
 import { useConfirm } from "@/components/common/confirm-action";
@@ -108,6 +109,7 @@ const ADMIN_ITEMS = [
     children: [{ key: "permissions", href: "/users/permissions", icon: LockKeyhole }],
   },
   { key: "services", href: "/services", icon: Briefcase },
+  { key: "vouchers", href: "/vouchers", icon: TicketPercent },
 ] as const;
 
 // Tab dưới điện thoại: 3 trang đầu theo thứ tự này (thiếu quyền thì lấy trang kế tiếp trong menu).
@@ -158,7 +160,7 @@ export function AppShell({
 
   // Menu theo quyền "<module>.view" (proxy.ts chặn route tương ứng); /users chỉ admin.
   const allowed = ({ key, perm }: NavLink) => {
-    if (key === "users" || key === "permissions") return isAdmin;
+    if (key === "users" || key === "permissions" || key === "vouchers") return isAdmin;
     // Tài liệu, Góp ý: mọi user — RLS lọc dòng.
     if (key === "documents" || key === "feedback") return true;
     if (key === "reminders") return REMINDERS_ENABLED && permissions.includes("customers.view");

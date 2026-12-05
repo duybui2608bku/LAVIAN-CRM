@@ -262,7 +262,8 @@
     "care": "Chăm sóc khách hàng",
     "upsells": "Lịch sử",
     "referrals": "Người giới thiệu",
-    "feedback": "Góp ý & Đề xuất"
+    "feedback": "Góp ý & Đề xuất",
+    "vouchers": "Log voucher"
   },
   "errors": {
     "notFoundTitle": "Không tìm thấy trang",
@@ -509,7 +510,6 @@
     "phoneInvalid": "Số điện thoại không hợp lệ",
     "phoneOptionalIg": "Không bắt buộc với Instagram",
     "staff": "Telesales",
-    "staffRequired": "Vui lòng chọn Telesales",
     "source": "Nguồn",
     "stage": "Trạng thái",
     "note": "Ghi chú",
@@ -540,7 +540,11 @@
     "voucherDownloaded": "Khung này chặn copy — đã tải ảnh về. Hoặc chuột phải vào ảnh → Sao chép hình ảnh",
     "voucherNoCustomer": "Lưu khách trước rồi mới tạo voucher.",
     "voucherAlreadyUsed": "Khách đã dùng voucher cho một thẻ rồi.",
-    "voucherTelesalesOnly": "Chỉ Telesales được tạo voucher."
+    "loginTitle": "Đăng nhập để dùng form",
+    "loginHint": "Dùng tài khoản CRM của bạn. Khách bạn nhập sẽ ghi theo tài khoản này.",
+    "loginFailed": "Sai email hoặc mật khẩu.",
+    "loginForbidden": "Tài khoản không dùng được form này (chỉ Telesales đang làm việc). Vui lòng đăng nhập lại.",
+    "signOut": "Đăng xuất ({name})"
   },
   "marketing": {
     "title": "Marketing",
@@ -1116,7 +1120,7 @@
       "refundPending": "Thẻ đang có yêu cầu hoàn chờ admin duyệt.",
       "voucherInvalid": "Mã voucher không đúng hoặc không phải của khách này.",
       "voucherExpired": "Mã voucher đã hết hạn — chỉ dùng được trong ngày tạo.",
-      "voucherUsed": "Mã voucher đã được dùng cho thẻ khác.",
+      "voucherUsed": "Khách đã dùng voucher cho một thẻ rồi — mỗi thẻ / mỗi khách chỉ 1 voucher.",
       "sharedSalesInvalid": "Người chia tour phải là nhân viên Sales đang hoạt động."
     },
     "selected": "Đã chọn ({count})",
@@ -1210,7 +1214,9 @@
     "sharedSalesHint": "Sales hỗ trợ tư vấn lần bán thêm này",
     "colService": "Dịch vụ",
     "colPrice": "Giá",
-    "usedHeader": "Đã dùng"
+    "usedHeader": "Đã dùng",
+    "voucherIssue": "Tặng voucher 500.000",
+    "voucherIssued": "Đã tạo voucher {code} và áp dụng vào thẻ"
   },
   "care": {
     "title": "CSKH thẻ liệu trình",
@@ -1485,5 +1491,29 @@
     "delete": "Xoá góp ý",
     "deleteConfirm": "Xoá góp ý này cùng toàn bộ trao đổi?",
     "deleted": "Đã xoá góp ý"
+  },
+  "vouchers": {
+    "createdAt": "Lúc tạo",
+    "code": "Mã",
+    "customer": "Khách hàng",
+    "kind": "Loại",
+    "kind_telesales": "Telesales",
+    "kind_sales": "Sales",
+    "createdBy": "Người tạo",
+    "amount": "Giá trị",
+    "card": "Thẻ",
+    "usedBy": "Người bán thẻ",
+    "usedAt": "Lúc dùng",
+    "status": "Trạng thái",
+    "status_unused": "Chưa dùng",
+    "status_used": "Đã dùng",
+    "status_cancelled": "Thẻ đã huỷ",
+    "countCreated": "Voucher",
+    "countUsed": "Đã dùng",
+    "totalDiscount": "Tổng giảm",
+    "search": "Tìm mã, tên, SĐT",
+    "allKinds": "Mọi loại",
+    "allStatus": "Mọi trạng thái",
+    "empty": "Không có voucher nào trong khoảng ngày này"
   }
 }
