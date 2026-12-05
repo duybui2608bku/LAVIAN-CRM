@@ -540,7 +540,8 @@
     "voucherCopied": "Đã copy ảnh voucher — dán vào tin nhắn (Ctrl+V)",
     "voucherDownloaded": "Khung này chặn copy — đã tải ảnh về. Hoặc chuột phải vào ảnh → Sao chép hình ảnh",
     "voucherNoCustomer": "Lưu khách trước rồi mới tạo voucher.",
-    "voucherAlreadyUsed": "Khách đã dùng voucher cho một thẻ rồi."
+    "voucherAlreadyUsed": "Khách đã dùng voucher cho một thẻ rồi.",
+    "voucherLeaderOnly": "Chỉ Telesales Leader được tạo voucher."
   },
   "marketing": {
     "title": "Marketing",

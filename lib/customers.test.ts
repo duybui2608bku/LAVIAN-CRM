@@ -88,11 +88,12 @@ test("optionLabel theo locale, fallback vi", () => {
   };
   assert.equal(optionLabel(opt, "vi"), "Khách mới");
   assert.equal(optionLabel(opt, "en"), "New lead");
-  assert.equal(optionLabel(opt, "id"), "Khách mới");
+  assert.equal(optionLabel(opt, "id"), "Prospek baru");
   assert.equal(optionLabel(opt, "fr"), "Khách mới");
-  // Nhãn en/id không bắt buộc — thiếu thì fallback tiếng Việt.
+  // Nhãn en/id không bắt buộc — thiếu thì fallback (id → en → vi).
   assert.equal(optionLabel({ ...opt, label_en: null }, "en"), "Khách mới");
-  assert.equal(optionLabel({ ...opt, label_id: null }, "id"), "Khách mới");
+  assert.equal(optionLabel({ ...opt, label_id: null }, "id"), "New lead");
+  assert.equal(optionLabel({ ...opt, label_id: null, label_en: null }, "id"), "Khách mới");
 });
 
 test("tìm SĐT không phụ thuộc dấu '-' và đầu 62", () => {

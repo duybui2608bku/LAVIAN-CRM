@@ -540,7 +540,8 @@
     "voucherCopied": "Voucher image copied — paste it into the chat (Ctrl+V)",
     "voucherDownloaded": "This frame blocks copying — the image was downloaded. Or right-click the image → Copy image",
     "voucherNoCustomer": "Save the customer first, then generate a voucher.",
-    "voucherAlreadyUsed": "This customer has already used a voucher on a card."
+    "voucherAlreadyUsed": "This customer has already used a voucher on a card.",
+    "voucherLeaderOnly": "Only a Telesales Leader can generate vouchers."
   },
   "marketing": {
     "title": "Marketing",

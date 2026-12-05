@@ -11,6 +11,12 @@ const flags: Record<Locale, React.ReactElement> = {
       />
     </svg>
   ),
+  id: (
+    <svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" className="size-full">
+      <rect width="30" height="20" fill="#fff" />
+      <rect width="30" height="10" fill="#ce1126" />
+    </svg>
+  ),
   en: (
     <svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" className="size-full">
       <clipPath id="uk-t">

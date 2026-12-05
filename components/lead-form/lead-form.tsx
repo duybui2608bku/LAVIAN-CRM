@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 import type { EnumOption } from "@/types/customer";
 import { useServiceGroups } from "@/components/common/service-groups";
 import { VoucherButton } from "@/components/lead-form/voucher-card";
+import { LanguageSelect } from "@/components/lead-form/language-select";
 
 const requestCustomer = (integrationId: string) =>
   window.parent.postMessage(
@@ -145,7 +146,7 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
   const [pending, start] = useTransition();
   const [done, setDone] = useState(false);
   // Màn hình thành công: khách vừa lưu (để bấm Generate voucher) + mã voucher còn hạn hôm nay.
-  const [saved, setSaved] = useState<{ id: string; phone: string; voucher: string | null } | null>(null);
+  const [saved, setSaved] = useState<{ id: string; phone: string; staffId: string; voucher: string | null } | null>(null);
   const [eventLog, setEventLog] = useState("");
   const [showLog, setShowLog] = useState(false);
   const [customerId, setCustomerId] = useState("");
@@ -158,6 +159,9 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
 
   const [form] = Form.useForm<Values>();
   const stage = Form.useWatch("stage", form);
+  // Chỉ Telesales Leader được tạo voucher (Telesales đang chọn, nhớ ở localStorage) — server kiểm tra lại.
+  const isLeader = (id?: string) => !!id && staff.some((s) => s.id === id && s.department === "telesales_leader");
+  const staffId = Form.useWatch("staff_id", form);
   const isDeposited = stage === "deposited";
   // Tiềm năng / Cân nhắc → ô Lịch nhắc (bắt buộc); stage khác → ô Lịch hẹn + dịch vụ (bắt buộc khi vừa chọn Booking).
   const followUp = isFollowUpStage(stage);
@@ -259,8 +263,8 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
   }, [embedded, form, integrationId, staff]);
 
   // Sinh voucher cho khách (SMAX id / SĐT) → cập nhật state hiển thị; lỗi thì toast, trả null.
-  const newVoucher = async (smaxId: string, phone: string, onDone: (code: string) => void) => {
-    const res = await generateLeadVoucher(smaxId, phone ? formatPhone(phone) : "");
+  const newVoucher = async (smaxId: string, phone: string, staffId: string, onDone: (code: string) => void) => {
+    const res = await generateLeadVoucher(smaxId, phone ? formatPhone(phone) : "", staffId);
     if (!res.voucher) {
       toast.error(res.error ?? "");
       return null;
@@ -288,7 +292,7 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
         toast.error(res.error);
         return;
       }
-      setSaved({ id: customerId, phone: values.phone, voucher: existing?.voucher ?? null });
+      setSaved({ id: customerId, phone: values.phone, staffId: values.staff_id, voucher: existing?.voucher ?? null });
       setDone(true);
     }), () => {}); // thiếu dữ liệu: antd đã hiện lỗi dưới từng ô
 
@@ -313,9 +317,10 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
         subTitle={t("successBody")}
         extra={
           <div className="flex flex-col items-center gap-4">
-            {saved && (
+            {/* Mã còn hạn hôm nay: ai cũng mở lại được; chưa có mã: chỉ Leader thấy nút tạo. */}
+            {saved && (saved.voucher || isLeader(saved.staffId)) && (
               <VoucherButton code={saved.voucher}
-                generate={() => newVoucher(saved.id, saved.phone, (v) => setSaved({ ...saved, voucher: v }))} />
+                generate={() => newVoucher(saved.id, saved.phone, saved.staffId, (v) => setSaved({ ...saved, voucher: v }))} />
             )}
             <Button
               type="primary"
@@ -490,6 +495,7 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
               onClick={() => setShowLog((v) => !v)}
             />
           )}
+          <LanguageSelect />
           <Button
             type="primary"
             className="flex-1"
@@ -512,9 +518,9 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
           )}
         </div>
         {/* Khách đã có trong CRM → bấm sinh voucher (hoặc mở lại mã còn hạn hôm nay) gửi khách. */}
-        {existing && (
+        {existing && (existing.voucher || isLeader(staffId)) && (
           <VoucherButton code={existing.voucher} className="mt-3"
-            generate={() => newVoucher(customerId, form.getFieldValue("phone") ?? "", (v) => setExisting({ ...existing, voucher: v }))} />
+            generate={() => newVoucher(customerId, form.getFieldValue("phone") ?? "", staffId ?? "", (v) => setExisting({ ...existing, voucher: v }))} />
         )}
       </Form>
       </FitToHeight>

@@ -22,6 +22,7 @@ export function optionLabel(
   locale: string,
 ): string {
   if (locale === "en") return opt.label_en || opt.label_vi;
+  if (locale === "id") return opt.label_id || opt.label_en || opt.label_vi;
   return opt.label_vi;
 }
 

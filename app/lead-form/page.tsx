@@ -9,7 +9,7 @@ import { CUSTOMER_OPTIONS } from "@/lib/customer-options";
 import { TELESALES_DEPARTMENTS } from "@/types/user";
 
 // Trang public (không cần đăng nhập) — nhúng iframe vào SMAX hoặc mở trực tiếp.
-// Luôn tiếng Anh (proxy.ts) + giao diện sáng (forcedTheme ở app/providers.tsx).
+// Ngôn ngữ theo ?lang=en|vi|id, mặc định tiếng Anh (proxy.ts) + giao diện sáng (forcedTheme ở app/providers.tsx).
 
 export async function generateMetadata() {
   const t = await getTranslations("leadForm");
@@ -23,7 +23,7 @@ export default async function LeadFormPage() {
   const [{ data: staff }, { data: groups }] = await Promise.all([
     admin
       .from("profiles")
-      .select("id, user_name, avatar_url")
+      .select("id, user_name, avatar_url, department")
       .eq("status", "active")
       .in("department", TELESALES_DEPARTMENTS)
       .neq("user_name", "")

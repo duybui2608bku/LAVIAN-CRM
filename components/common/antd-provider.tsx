@@ -4,9 +4,11 @@ import { useEffect, useMemo } from "react";
 import { App, ConfigProvider, theme, type ThemeConfig } from "antd";
 import enUS from "antd/locale/en_US";
 import viVN from "antd/locale/vi_VN";
+import idID from "antd/locale/id_ID";
 import dayjs from "dayjs";
 import "dayjs/locale/en";
 import "dayjs/locale/vi";
+import "dayjs/locale/id";
 import { useTheme } from "next-themes";
 
 import { useIsTouch } from "@/hooks/use-is-mobile";
@@ -15,7 +17,7 @@ import type { Locale } from "@/i18n/config";
 import { bindToast } from "@/lib/toast";
 import { THEME_BG, THEME_COOKIE, type UiHints } from "@/lib/ui-hints";
 
-const ANTD_LOCALES = { vi: viVN, en: enUS } as const;
+const ANTD_LOCALES = { vi: viVN, en: enUS, id: idID } as const;
 
 // Bảng màu dự án — cùng giá trị với biến CSS trong globals.css (Tailwind dùng
 // biến CSS cho bố cục, antd dùng token này cho component).
