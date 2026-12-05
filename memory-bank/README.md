@@ -79,6 +79,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **File ảnh hưởng:** `components/documents/document-tree.tsx`, `components/documents/document-view.tsx`
 - **Còn dở / ghi chú:** Chưa xem trực tiếp trên trình duyệt (tsc sạch).
 
+### 2026-12-05 — Toàn bộ web 3 ngôn ngữ EN / VI / ID (thêm tiếng Indonesia)
+- **Thay đổi:** `locales = ["en","vi","id"]` → switcher CRM (menu tài khoản desktop + Segmented mobile) có thêm Bahasa Indonesia; `messages/id.json` dịch đủ 1491 dòng (kiểm tra đủ khoá + placeholder khớp en). `i18n/request.ts` vẫn trộn id lên en để khoá mới chưa dịch hiện tiếng Anh. Antd `id_ID` + dayjs `id`, cờ Indonesia ở `LocaleFlag`. Nhãn stage/rating/source có `label_id`; `optionLabel` với `id` → label_id › en › vi. Tóm tắt AI / chân dung khách chỉ có vi/en → giao diện id hiện bản en. Lead-form có ô chọn EN/VI/ID ở hàng nút dưới, theo `?lang=` (proxy.ts override cookie trên request, mặc định `en`; iframe SMAX khác site nên không dùng cookie), đổi → tải lại trang giữ query SMAX, nhớ ở localStorage `lavian-lead-lang`.
+- **File ảnh hưởng:** `i18n/{config,request}.ts`, `proxy.ts`, `messages/id.json`, `components/lead-form/{lead-form,language-select}.tsx`, `components/common/{antd-provider,locale-flag}.tsx`, `lib/{customer-options,customers}.ts` + test.
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt (tsc/eslint/150 test sạch). Thêm khoá dịch mới phải thêm cả `id.json`. Vài lỗi server còn hard-code tiếng Việt (vd `app/lead-form/actions.ts` submitLead "Vui lòng chọn…"). Muốn lead-form trong SMAX mặc định Indonesia: URL nhúng `.../lead-form?lang=id`.
+
 ### 2026-12-05 — Voucher lead-form: chỉ Telesales Leader được tạo mã
 - **Thay đổi:** Lead-form (không đăng nhập) xác định người bấm theo ô Telesales đang chọn (nhớ ở localStorage `lavian-lead-staff`). Nút "Generate voucher" chỉ hiện khi Telesales đó là `telesales_leader`; mã còn hạn hôm nay thì ai cũng mở lại được. Server `generateLeadVoucher(customerId, phone, staffId)` kiểm tra `profiles.department = telesales_leader` + `status = active`, sai → "Chỉ Telesales Leader được tạo voucher." Trang lead-form select thêm `department`.
 - **File ảnh hưởng:** `app/lead-form/{page,actions}.ts(x)`, `components/lead-form/lead-form.tsx`, `messages/{vi,en}.json` (`leadForm.voucherLeaderOnly`).

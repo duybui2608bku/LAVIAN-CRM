@@ -1,23 +1,24 @@
 import type { EnumKind, EnumOption } from "@/types/customer";
 
-const definitions: [EnumKind, string, string, string, string][] = [
-  ["stage", "consulting", "Đang tư vấn", "Consulting", "cyan"],
-  ["stage", "potential", "Tiềm năng", "Potential", "purple"],
-  ["stage", "consider", "Cân nhắc", "Consider", "orange"],
-  ["stage", "deposited", "Đã đặt cọc", "Deposited", "gold"],
-  ["stage", "booked", "Đã đặt lịch", "Booking", "geekblue"], // tạo mới ở lead form bắt buộc kèm lịch hẹn
-  ["stage", "show_up", "Đã đến", "Showed up", "green"], // tự động theo Clinic confirmation — không cho chọn tay
-  ["stage", "purchase", "Đã mua", "Purchase", "volcano"], // chọn tay; trigger Show-up không hạ Purchase về Show-up
-  ["rating", "potential", "Tiềm năng", "Potential", "green"],
-  ["rating", "price_only", "Chỉ hỏi giá", "Price only", "gold"],
-  ["rating", "far", "Ở xa", "Far away", "orange"],
-  ["rating", "spam", "Spam", "Spam", "red"],
-  ["source", "instagrams", "Instagram", "Instagram", "magenta"],
-  ["source", "whatsapp", "WhatsApp", "WhatsApp", "green"],
+// [kind, value, label_vi, label_en, label_id, color] — label_id dùng khi giao diện tiếng Indonesia.
+const definitions: [EnumKind, string, string, string, string, string][] = [
+  ["stage", "consulting", "Đang tư vấn", "Consulting", "Konsultasi", "cyan"],
+  ["stage", "potential", "Tiềm năng", "Potential", "Potensial", "purple"],
+  ["stage", "consider", "Cân nhắc", "Consider", "Mempertimbangkan", "orange"],
+  ["stage", "deposited", "Đã đặt cọc", "Deposited", "Sudah DP", "gold"],
+  ["stage", "booked", "Đã đặt lịch", "Booking", "Booking", "geekblue"], // tạo mới ở lead form bắt buộc kèm lịch hẹn
+  ["stage", "show_up", "Đã đến", "Showed up", "Sudah datang", "green"], // tự động theo Clinic confirmation — không cho chọn tay
+  ["stage", "purchase", "Đã mua", "Purchase", "Sudah beli", "volcano"], // chọn tay; trigger Show-up không hạ Purchase về Show-up
+  ["rating", "potential", "Tiềm năng", "Potential", "Potensial", "green"],
+  ["rating", "price_only", "Chỉ hỏi giá", "Price only", "Hanya tanya harga", "gold"],
+  ["rating", "far", "Ở xa", "Far away", "Jauh", "orange"],
+  ["rating", "spam", "Spam", "Spam", "Spam", "red"],
+  ["source", "instagrams", "Instagram", "Instagram", "Instagram", "magenta"],
+  ["source", "whatsapp", "WhatsApp", "WhatsApp", "WhatsApp", "green"],
   // Tình trạng ở trang Khách tiềm năng; "converted" = mở form tạo lịch hẹn rồi chuyển Booking.
-  ["potential_status", "interested", "Quan tâm", "Interested", "blue"],
-  ["potential_status", "no_response", "Chưa phản hồi", "No response", "default"],
-  ["potential_status", "converted", "Chuyển đổi đặt lịch", "Converted to booking", "green"],
+  ["potential_status", "interested", "Quan tâm", "Interested", "Tertarik", "blue"],
+  ["potential_status", "no_response", "Chưa phản hồi", "No response", "Belum merespons", "default"],
+  ["potential_status", "converted", "Chuyển đổi đặt lịch", "Converted to booking", "Dikonversi ke booking", "green"],
 ];
 
 /** Stage tự chuyển khi lịch hẹn được đánh dấu Show-up (trigger DB) — ẩn khỏi ô chọn stage. */
@@ -88,9 +89,9 @@ export function instagramUsername(u: unknown): string | null {
 }
 
 export const CUSTOMER_OPTIONS: EnumOption[] = definitions.map(
-  ([kind, value, label_vi, label_en, color], sort_order) => ({
+  ([kind, value, label_vi, label_en, label_id, color], sort_order) => ({
     id: `${kind}-${value}`, kind, value, label_vi, label_en,
-    label_id: null, icon: null, color, sort_order,
+    label_id, icon: null, color, sort_order,
     is_active: true, created_at: "", updated_at: "",
   }),
 );

@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 import type { EnumOption } from "@/types/customer";
 import { useServiceGroups } from "@/components/common/service-groups";
 import { VoucherButton } from "@/components/lead-form/voucher-card";
+import { LanguageSelect } from "@/components/lead-form/language-select";
 
 const requestCustomer = (integrationId: string) =>
   window.parent.postMessage(
@@ -494,6 +495,7 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
               onClick={() => setShowLog((v) => !v)}
             />
           )}
+          <LanguageSelect />
           <Button
             type="primary"
             className="flex-1"

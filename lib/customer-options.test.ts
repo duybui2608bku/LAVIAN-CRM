@@ -29,9 +29,10 @@ test("instagram username: only valid IG characters", () => {
   assert.equal(instagramUsername(null), null);
 });
 
-test("only Vietnamese and English are selectable", () => {
-  assert.deepEqual(locales, ["en", "vi"]);
-  assert.equal(isLocale("id"), false);
+test("chọn được en / vi / id", () => {
+  assert.deepEqual(locales, ["en", "vi", "id"]);
+  assert.equal(isLocale("id"), true);
+  assert.equal(isLocale("fr"), false);
 });
 
 test("Tiềm năng / Cân nhắc là lịch nhắc, chỉ Booking bắt lịch hẹn", () => {
