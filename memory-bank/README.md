@@ -61,6 +61,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-05 — Tài liệu hướng dẫn Chăm sóc khách hàng tiếng Indonesia (chuẩn bị quay video)
+- **Thay đổi:** Soạn hướng dẫn bộ phận `customer_care` bằng tiếng Indonesia (17 trang A4) theo quyền thật trên DB (`customers.view/edit`, `appointments.edit`, `services.view`, `care.view/edit` — giống Telesales) và code `/care/cards`: 3 loại việc (Follow-up 48h sau giờ tour · Nhắc tour H-3, hiện từ H-7 · Đến hạn liệu trình: Cek Laser ~20 ngày / Retouch ~45 ngày mày, môi 60), "đã nhắn" = tự đọc tin Lavian trên SMAX (nhắn WhatsApp riêng không tính), nút Selesai + ghi chú nhãn CSKH + Urungkan, đặt lịch ở Manajemen booking → Sudah booking, drawer khách + 360° (không tiền, không ảnh B/A), mẫu tin nhắn, thói quen hằng ngày, FAQ, **kịch bản quay 23 cảnh (~5 phút)** + chuẩn bị dữ liệu test. **Nhãn UI dùng tiếng Indonesia** (app đã có locale `id` từ hôm nay — khác bản Sales dùng nhãn EN). HTML ghép CSS bản Sales; PDF in bằng Chrome headless.
+- **File ảnh hưởng:** `docs/user-guide/customer-care-guide.id.html`, `docs/user-guide/LAVIAN-CRM-Customer-Care-Guide.id.pdf`, `docs/user-guide/tools/narration_care_id.json`.
+- **Còn dở / ghi chú:** Chưa quay video, chưa có ảnh chụp màn hình, chưa làm bản `.md` cho mục Tài liệu. Trên DB hiện **chưa có user nào** thuộc bộ phận `customer_care` — quay cần tài khoản test (hoặc tạm đổi profile như lần quay Sales). CSKH không nhận thông báo sáng `journey_digest` (đếm theo `staff_id` = Telesales) nên tài liệu không nhắc. Mẫu tin nhắn ở mục 10 là gợi ý, nên để sếp duyệt. Đã commit trên nhánh `claude/feedback-toolbar`.
+
 ### 2026-12-05 — Menu: Chăm sóc khách hàng xuống sau Tour
 - **Thay đổi:** sidebar đổi thứ tự: Khách hàng → Quản lý bán hàng → Tour → **Chăm sóc khách hàng** → Tài liệu → Góp ý. Tab dưới điện thoại (`TAB_KEYS`) giữ nguyên.
 - **File ảnh hưởng:** `components/layout/app-shell.tsx`.
