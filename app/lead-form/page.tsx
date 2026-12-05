@@ -23,7 +23,7 @@ export default async function LeadFormPage() {
   const [{ data: staff }, { data: groups }] = await Promise.all([
     admin
       .from("profiles")
-      .select("id, user_name, avatar_url")
+      .select("id, user_name, avatar_url, department")
       .eq("status", "active")
       .in("department", TELESALES_DEPARTMENTS)
       .neq("user_name", "")

@@ -79,6 +79,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **File ảnh hưởng:** `components/documents/document-tree.tsx`, `components/documents/document-view.tsx`
 - **Còn dở / ghi chú:** Chưa xem trực tiếp trên trình duyệt (tsc sạch).
 
+### 2026-12-05 — Voucher lead-form: chỉ Telesales Leader được tạo mã
+- **Thay đổi:** Lead-form (không đăng nhập) xác định người bấm theo ô Telesales đang chọn (nhớ ở localStorage `lavian-lead-staff`). Nút "Generate voucher" chỉ hiện khi Telesales đó là `telesales_leader`; mã còn hạn hôm nay thì ai cũng mở lại được. Server `generateLeadVoucher(customerId, phone, staffId)` kiểm tra `profiles.department = telesales_leader` + `status = active`, sai → "Chỉ Telesales Leader được tạo voucher." Trang lead-form select thêm `department`.
+- **File ảnh hưởng:** `app/lead-form/{page,actions}.ts(x)`, `components/lead-form/lead-form.tsx`, `messages/{vi,en}.json` (`leadForm.voucherLeaderOnly`).
+- **Còn dở / ghi chú:** Chặn mềm — ai chọn tên Leader ở ô Telesales vẫn tạo được (form không có đăng nhập). Muốn chặn cứng thì cần PIN hoặc chuyển sang CRM. Không đổi DB.
+
 ### 2026-12-04 — Tài liệu: vào mục Tài liệu trên máy tính mở thẳng cây + tài liệu đầu
 - **Thay đổi:** `/documents` trên máy tính (UA không phải mobile/tablet) `redirect` sang tài liệu đầu cây (`firstInTree`: thứ tự danh mục › bộ phận › tên) → thấy ngay cây bên trái kiểu Lark thay vì lưới thẻ. Điện thoại/tablet (không có cây, ẩn < lg) và lúc chưa có tài liệu nào vẫn hiện lưới thẻ. Trang xem bù cho admin: nút **Thêm tài liệu** đầu pane cây + nút **Xoá** (Popconfirm) cạnh Sửa, xoá xong `router.replace("/documents")`. `DOCUMENT_TEAMS`/`teamsOf` chuyển sang `lib/document-categories.ts` dùng chung.
 - **File ảnh hưởng:** `app/(app)/documents/page.tsx`, `components/documents/{document-view,document-tree}.tsx`, `lib/document-categories.ts`.

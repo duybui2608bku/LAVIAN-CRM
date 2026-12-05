@@ -178,19 +178,27 @@ export async function checkLeadCustomer(
 /**
  * Nút "Generate voucher" ở lead-form: khách đã có trong CRM → mã voucher dùng trong hôm nay.
  * Còn mã hôm nay → trả mã cũ (không đổi mã đã gửi khách). Khách đã dùng voucher cho thẻ chưa huỷ → lỗi.
+ * Chỉ Telesales Leader (Telesales đang chọn ở form, đang làm việc) được tạo mã mới.
  */
-export async function generateLeadVoucher(customerId: string, phone = ""): Promise<{ voucher?: string; error?: string }> {
+export async function generateLeadVoucher(customerId: string, phone = "", staffId = ""): Promise<{ voucher?: string; error?: string }> {
   const id = z.string().trim().max(200).safeParse(customerId);
   const tel = z.string().max(50).safeParse(phone);
+  const staff = z.uuid().safeParse(staffId);
   const t = await getTranslations("leadForm");
   if (!id.success || !tel.success) return { error: t("voucherNoCustomer") };
+  if (!staff.success) return { error: t("voucherLeaderOnly") };
   try {
+    const db = createAdminClient();
+    const { data: leader, error: leaderError } = await db.from("profiles").select("id")
+      .eq("id", staff.data).eq("department", "telesales_leader").eq("status", "active").maybeSingle();
+    if (leaderError) throw leaderError;
+    if (!leader) return { error: t("voucherLeaderOnly") };
+
     const row = await findLeadRow(id.data, tel.data);
     if (!row) return { error: t("voucherNoCustomer") };
     const day = today();
     if (row.voucher_code && row.voucher_date === day) return { voucher: row.voucher_code };
 
-    const db = createAdminClient();
     const { data: used, error: usedError } = await db.from("treatment_cards").select("id")
       .eq("customer_id", row.id).not("voucher_code", "is", null).is("cancelled_at", null).limit(1);
     if (usedError) throw usedError;
