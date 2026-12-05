@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>LAVIAN CRM — Hướng dẫn sử dụng cho Master</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root {
+    --primary: #684fd4; --primary-soft: #f0edfc; --ink: #1f1d2b; --muted: #6b6880;
+    --line: #e4e2ee; --ok: #1f9d55; --warn: #d97706; --bad: #dc2626; --info: #2563eb;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Inter, Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.55; margin: 0; }
+  h1, h2, h3 { line-height: 1.25; margin: 0; }
+  h2 { font-size: 17pt; color: var(--primary); margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 2px solid var(--primary-soft); }
+  h3 { font-size: 12pt; margin: 5mm 0 2mm; }
+  p { margin: 0 0 2.5mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1mm; }
+  section { page-break-before: always; }
+  .avoid { break-inside: avoid; }
+  .ui { display: inline-block; padding: 0 1.6mm; border: 1px solid var(--line); border-radius: 3px; background: #faf9fe; font-weight: 600; font-size: 9.5pt; white-space: nowrap; }
+  .path { font-family: Consolas, monospace; font-size: 9pt; color: var(--muted); }
+  .tag { display: inline-block; padding: 0 2mm; border-radius: 3px; font-size: 9pt; font-weight: 600; color: #fff; white-space: nowrap; }
+  .cyan{background:#0891b2}.purple{background:#7c3aed}.orange{background:#ea580c}.gold{background:#ca8a04}.geek{background:#3b5bdb}.green{background:#16a34a}.volcano{background:#c2410c}.grey{background:#64748b}.blue{background:#2563eb}.red{background:#dc2626}
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.5pt; }
+  th, td { border: 1px solid var(--line); padding: 1.6mm 2.2mm; text-align: left; vertical-align: top; }
+  th { background: var(--primary-soft); font-weight: 600; }
+  .note { border-left: 3px solid var(--info); background: #eff5ff; padding: 2.5mm 3.5mm; margin: 3mm 0; border-radius: 0 4px 4px 0; }
+  .tip { border-left: 3px solid var(--ok); background: #ecfdf3; padding: 2.5mm 3.5mm; margin: 3mm 0; border-radius: 0 4px 4px 0; }
+  .warn { border-left: 3px solid var(--warn); background: #fff7ea; padding: 2.5mm 3.5mm; margin: 3mm 0; border-radius: 0 4px 4px 0; }
+  .note b:first-child, .tip b:first-child, .warn b:first-child { display: block; margin-bottom: 0.5mm; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 9mm; margin-bottom: 2mm; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 0.3mm; width: 6mm; height: 6mm; border-radius: 50%; background: var(--primary); color: #fff; font-size: 8.5pt; font-weight: 700; text-align: center; line-height: 6mm; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .card { border: 1px solid var(--line); border-radius: 6px; padding: 3mm 3.5mm; }
+  .card h4 { margin: 0 0 1mm; font-size: 10.5pt; color: var(--primary); }
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 1.5mm; margin: 3mm 0; }
+  .flow .arrow { color: var(--muted); font-weight: 700; }
+
+  /* cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover .band { background: linear-gradient(135deg, #684fd4, #8f7be6); color: #fff; border-radius: 10px; padding: 18mm 14mm; margin-top: 30mm; }
+  .cover .brand { letter-spacing: 3px; font-size: 11pt; opacity: .85; font-weight: 600; }
+  .cover h1 { font-size: 32pt; margin: 4mm 0 3mm; }
+  .cover .sub { font-size: 13pt; opacity: .95; }
+  .cover .meta { color: var(--muted); font-size: 9.5pt; }
+  .toc { columns: 2; column-gap: 8mm; padding-left: 5mm; }
+  .toc li { margin-bottom: 1.5mm; }
+  table.script td:first-child { font-family: Consolas, monospace; color: var(--muted); }
+  table.script tr { break-inside: avoid; }
+</style>
+
+</head>
+<body>
+<div class="cover">
+  <div class="band">
+    <div class="brand">LAVIAN CRM</div>
+    <h1>Hướng dẫn sử dụng cho Master</h1>
+    <div class="sub">Nhận tour, chụp ảnh trước / sau, ghi chú, bán thêm dịch vụ và theo dõi công — ngay trên điện thoại.</div>
+  </div>
+  <div>
+    <h3>Mục lục</h3>
+    <ol class="toc">
+      <li>Vai trò của bạn</li>
+      <li>Bắt đầu trên điện thoại</li>
+      <li>Quy trình làm việc của Master</li>
+      <li>Nhận tour (tab Chờ nhận)</li>
+      <li>Tour của tôi &amp; công</li>
+      <li>Chi tiết tour: ảnh &amp; ghi chú</li>
+      <li>Bán thêm dịch vụ</li>
+      <li>Lịch sử tour &amp; upsale</li>
+      <li>Hồ sơ khách 360° &amp; thông báo</li>
+      <li>Công Master &amp; xác nhận tour</li>
+      <li>Thói quen mỗi ngày</li>
+      <li>Lỗi thường gặp &amp; hỏi đáp</li>
+      <li>Phụ lục A: Chuẩn bị quay video</li>
+      <li>Phụ lục B: Kịch bản video</li>
+    </ol>
+    <p class="meta">Phiên bản: 12/2026 · Dành cho tài khoản thuộc bộ phận <b>Master</b>. Tên nút và menu trong tài liệu ghi đúng như trên màn hình tiếng Việt, dạng <span class="ui">như thế này</span>. Màn hình Master được thiết kế cho <b>điện thoại</b> — mọi hướng dẫn bên dưới đều làm trên điện thoại.</p>
+  </div>
+</div>
+
+<section>
+  <h2>1. Vai trò của bạn</h2>
+  <p>Sales bán thẻ liệu trình cho khách và tạo <b>tour</b> — mỗi tour là một buổi làm dịch vụ. Bạn là <b>Master</b>: <b>nhận tour</b>, làm dịch vụ cho khách, <b>chụp ảnh trước và sau</b>, <b>ghi chú</b> kỹ thuật, và <b>bán thêm dịch vụ</b> khi khách muốn. Công của bạn được tính theo từng tour.</p>
+
+  <h3>Menu bạn thấy</h3>
+  <table>
+    <tr><th style="width:32%">Menu</th><th>Dùng để</th></tr>
+    <tr><td><span class="ui">Tour</span> <span class="path">/tour</span></td><td>Trang làm việc chính: tab <span class="ui">Chờ nhận</span> (tour chưa ai nhận) và <span class="ui">Tour của tôi</span> (tour bạn đã nhận, kèm công).</td></tr>
+    <tr><td><span class="ui">Lịch sử</span> <span class="path">/upsells</span></td><td>Tour bạn đã làm và dịch vụ bạn đã bán thêm trong khoảng ngày, kèm tổng công.</td></tr>
+    <tr><td><span class="ui">Tài liệu</span></td><td>Quy trình kỹ thuật, bảng giá, tài liệu đào tạo cho bộ phận Master.</td></tr>
+  </table>
+
+  <h3>Bạn được làm gì</h3>
+  <div class="grid2 avoid">
+    <div class="card">
+      <h4>✔ Bạn làm được</h4>
+      <ul>
+        <li>Xem và nhận tour đang chờ</li>
+        <li>Trả lại tour đã nhận (khi chưa được xác nhận)</li>
+        <li>Chụp / tải ảnh trước, sau, ảnh thêm; xoá ảnh chụp nhầm</li>
+        <li>Ghi chú cho tour, xoá ghi chú của chính mình</li>
+        <li>Xem thẻ liệu trình và lộ trình tour của khách</li>
+        <li>Bán thêm dịch vụ vào thẻ của khách bạn đang làm</li>
+        <li>Xem hồ sơ khách 360° (bản rút gọn)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>✘ Việc của người khác</h4>
+      <ul>
+        <li>Tạo tour, đổi ngày giờ tour — <b>Sales</b></li>
+        <li>Thu tiền, in thẻ, hoàn tiền — <b>Sales</b></li>
+        <li>Giao tour cho Master, xác nhận tour, sửa tour đã xác nhận — <b>Quản trị viên</b></li>
+        <li>Xem tiền thu / công nợ của thẻ, tin nhắn SMAX của khách — không hiển thị cho Master</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note"><b>Không thấy menu, hoặc báo “chưa có quyền”?</b> Nhờ Quản trị viên kiểm tra tài khoản đã được gán bộ phận <b>Master</b> chưa.</div>
+</section>
+
+<section>
+  <h2>2. Bắt đầu trên điện thoại</h2>
+  <ol class="steps">
+    <li>Mở trình duyệt trên điện thoại, vào địa chỉ CRM, đăng nhập bằng email + mật khẩu Quản trị viên cấp. Tick <span class="ui">Ghi nhớ đăng nhập</span> để lần sau không phải gõ lại.</li>
+    <li>Sau khi đăng nhập bạn vào thẳng trang <span class="ui">Tour</span>.</li>
+    <li><b>Mẹo:</b> chọn <i>Thêm vào màn hình chính</i> (Safari: nút Chia sẻ; Chrome: menu ⋮) để mở CRM như một app.</li>
+  </ol>
+
+  <h3>Màn hình gồm</h3>
+  <table>
+    <tr><th style="width:32%">Vị trí</th><th>Nội dung</th></tr>
+    <tr><td>Thanh trên</td><td>Logo · <b>chuông thông báo</b> · ảnh đại diện (menu tài khoản).</td></tr>
+    <tr><td>Thanh tab dưới</td><td><span class="ui">Tour</span> · <span class="ui">Lịch sử</span> · <span class="ui">Tài liệu</span> · <span class="ui">Menu</span>.</td></tr>
+    <tr><td>Menu tài khoản</td><td>Hồ sơ cá nhân (tên, ảnh đại diện), giao diện tối, ngôn ngữ, đăng xuất.</td></tr>
+  </table>
+  <div class="tip"><b>Tiền hiển thị bằng VND</b> Công và giá tour của Master hiển thị bằng tiền Việt (quy đổi). Riêng giá dịch vụ trong thẻ (giá bán cho khách) vẫn là Rupiah.</div>
+</section>
+
+<section>
+  <h2>3. Quy trình làm việc của Master</h2>
+  <p>Mỗi buổi làm đi theo đúng một vòng — cả tài liệu đi theo thứ tự này:</p>
+  <div class="flow">
+    <span class="tag gold">Chờ nhận</span><span class="arrow">→</span>
+    <span class="tag blue">Nhận tour</span><span class="arrow">→</span>
+    <span class="tag purple">Ảnh trước</span><span class="arrow">→</span>
+    <span class="tag cyan">Làm dịch vụ</span><span class="arrow">→</span>
+    <span class="tag purple">Ảnh sau</span><span class="arrow">→</span>
+    <span class="tag geek">Ghi chú</span><span class="arrow">→</span>
+    <span class="tag orange">Bán thêm (nếu có)</span><span class="arrow">→</span>
+    <span class="tag green">Được xác nhận</span>
+  </div>
+  <ol class="steps">
+    <li><b>Nhận tour</b> — ở tab <span class="ui">Chờ nhận</span>, bấm <span class="ui">Nhận tour</span>. Ai nhận trước được tour.</li>
+    <li><b>Chuẩn bị</b> — đọc ghi chú của Sales, chân dung khách và ảnh các buổi trước (hồ sơ 360°).</li>
+    <li><b>Ảnh trước</b> — chụp trước khi bắt đầu làm.</li>
+    <li><b>Làm dịch vụ</b>.</li>
+    <li><b>Ảnh sau</b> — chụp cùng góc với ảnh trước.</li>
+    <li><b>Ghi chú</b> — tình trạng da, màu mực, phản ứng của khách, lời dặn, hẹn buổi sau.</li>
+    <li><b>Bán thêm</b> — khách muốn thêm dịch vụ thì thêm vào thẻ; Sales thu tiền.</li>
+    <li><b>Xác nhận</b> — Quản trị viên kiểm tra và xác nhận tour; tour đã xác nhận được tính công.</li>
+  </ol>
+
+  <h3>Trạng thái tour</h3>
+  <table>
+    <tr><th style="width:28%">Trạng thái</th><th>Ý nghĩa</th></tr>
+    <tr><td><span class="tag gold">Chờ nhận</span></td><td>Sales đã tạo tour, chưa Master nào nhận.</td></tr>
+    <tr><td><span class="tag blue">Chưa xác nhận</span></td><td>Đã có Master nhận, đang làm / chờ quản trị viên xác nhận. Bạn vẫn chụp ảnh, ghi chú, trả tour được.</td></tr>
+    <tr><td><span class="tag green">Đã xác nhận</span></td><td>Quản trị viên đã duyệt — được tính công, tour bị khoá (chỉ quản trị viên sửa).</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>4. Nhận tour (tab Chờ nhận)</h2>
+  <p>Tab <span class="ui">Chờ nhận (n)</span> liệt kê mọi tour chưa có Master, ở <b>mọi ngày</b> (không lọc theo tháng). Số trong ngoặc = số tour đang chờ. Có tour chờ thì CRM mở sẵn tab này.</p>
+
+  <h3>Mỗi thẻ tour cho biết</h3>
+  <ul>
+    <li><b>Tên khách</b> (chạm → hồ sơ 360°) và tag <span class="tag gold">Chờ nhận</span>.</li>
+    <li><b>Ngày giờ · dịch vụ</b>.</li>
+    <li><b>Master lần trước</b> — khách làm buổi 2 trở đi sẽ hiện tên Master đã làm buổi gần nhất, để người quen khách ưu tiên nhận.</li>
+    <li><b>Ghi chú</b> mới nhất (thường là ghi chú của Sales).</li>
+  </ul>
+
+  <h3>Các bước</h3>
+  <ol class="steps">
+    <li>Muốn biết khách mua gì trước khi nhận: bấm <span class="ui">Xem thẻ</span> — thấy dịch vụ, số buổi, lộ trình tour (<b>chỉ xem</b>, chưa bán thêm được).</li>
+    <li>Bấm <span class="ui">Nhận tour</span> → thông báo <i>“Đã nhận tour”</i>.</li>
+    <li>CRM tự chuyển sang tab <span class="ui">Tour của tôi</span> và mở luôn <b>Chi tiết tour</b>.</li>
+  </ol>
+  <div class="warn"><b>“Tour đã có người nhận”</b> Master khác đã nhận trước bạn vài giây. Tải lại trang rồi chọn tour khác.</div>
+  <div class="note"><b>Muốn được giao thẳng?</b> Quản trị viên có thể gán tour cho bạn — bạn nhận thông báo <i>“Bạn được giao tour khách …”</i> và tour nằm sẵn trong Tour của tôi.</div>
+</section>
+
+<section>
+  <h2>5. Tour của tôi &amp; công</h2>
+  <p>Tab <span class="ui">Tour của tôi</span> chỉ có tour <b>bạn</b> đã nhận, mặc định trong <b>tháng này</b>.</p>
+
+  <h3>3 ô số ở đầu trang</h3>
+  <table>
+    <tr><th style="width:28%">Ô</th><th>Ý nghĩa</th></tr>
+    <tr><td><span class="ui">Số tour</span></td><td>Số tour bạn làm trong khoảng ngày.</td></tr>
+    <tr><td><span class="ui">Chưa xác nhận</span></td><td>Số tour chưa được quản trị viên duyệt.</td></tr>
+    <tr><td><span class="ui">Công</span></td><td>Tổng công (VND). Dòng nhỏ <i>“Đã xác nhận: …”</i> = phần đã được duyệt, sẽ tính lương.</td></tr>
+  </table>
+
+  <h3>Lọc &amp; tìm</h3>
+  <ul>
+    <li>Chạm ô <b>khoảng ngày</b> để xem tháng trước hoặc một khoảng bất kỳ.</li>
+    <li>Ô <span class="ui">Tìm khách / SĐT</span> lọc ngay theo tên hoặc số điện thoại.</li>
+  </ul>
+
+  <h3>Mỗi thẻ tour</h3>
+  <ul>
+    <li>Tên khách · ngày giờ · dịch vụ · tag trạng thái.</li>
+    <li><b>Loại</b> tour: <i>Làm mới</i>, <i>Dặm 1, 2…</i>, <i>Laser 1, 2…</i>, <i>Plasma 1, 2…</i>.</li>
+    <li><b>Nút ảnh</b> — số ảnh đã chụp; chạm để xem nhanh.</li>
+    <li><b>Công</b> của tour đó.</li>
+    <li>Hai nút: <span class="ui">Chi tiết tour</span> (ảnh, ghi chú) và <span class="ui">Thẻ · Bán thêm</span> (xem thẻ + bán thêm dịch vụ).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>6. Chi tiết tour: ảnh &amp; ghi chú</h2>
+  <p>Bấm <span class="ui">Chi tiết tour</span>. Màn hình mở từ bên phải, gồm:</p>
+  <ul>
+    <li><b>Ngày giờ, khách hàng, dịch vụ · loại</b>. Chạm <b>số điện thoại</b> để gọi khách.</li>
+    <li><span class="ui">Giá trọn gói (dòng thẻ)</span> — giá của dịch vụ này trong thẻ (VND), bên dưới là <b>Công</b> của bạn cho tour.</li>
+    <li>3 ô ảnh · mục Ghi chú · Thẻ liệu trình · Lịch sử thao tác.</li>
+  </ul>
+
+  <h3>Chụp ảnh</h3>
+  <table>
+    <tr><th style="width:28%">Ô ảnh</th><th>Cách dùng</th></tr>
+    <tr><td><span class="ui">Ảnh trước khi làm</span></td><td>Chạm → mở <b>camera sau</b> → chụp. Chụp trước khi bắt đầu.</td></tr>
+    <tr><td><span class="ui">Ảnh sau khi làm</span></td><td>Chạm → camera → chụp, cùng góc và ánh sáng với ảnh trước.</td></tr>
+    <tr><td><span class="ui">Ảnh thêm</span></td><td>Chọn <b>nhiều ảnh</b> có sẵn trong máy (ảnh cận, ảnh mực…).</td></tr>
+  </table>
+  <ul>
+    <li>Ảnh <b>tự tải lên và tự lưu</b> (<i>“Đã lưu ảnh”</i>) — không có nút Lưu. Ảnh tự thu nhỏ nên tải nhanh cả khi mạng yếu.</li>
+    <li>Ô ảnh hiện ảnh đầu + số <b>+N</b> ảnh còn lại. Chạm để xem lớn, vuốt qua lại.</li>
+    <li>Chụp nhầm: trong màn xem ảnh bấm <b>thùng rác</b> → <span class="ui">Xoá</span>.</li>
+    <li>Chụp thêm: nút <b>máy ảnh nhỏ</b> ở góc dưới ô ảnh.</li>
+  </ul>
+  <div class="tip"><b>Ảnh là bằng chứng để được xác nhận</b> Quản trị viên duyệt tour dựa trên ảnh trước / sau. Thiếu ảnh có thể bị chậm xác nhận công.</div>
+
+  <h3>Ghi chú</h3>
+  <ol class="steps">
+    <li>Chọn nhãn (vd. <span class="ui">Kỹ thuật</span>) — không bắt buộc.</li>
+    <li>Gõ nội dung: tình trạng da, màu / mã mực, phản ứng của khách, lời dặn chăm sóc, hẹn buổi sau.</li>
+    <li>Bấm <span class="ui">Thêm ghi chú</span> → <i>“Đã thêm ghi chú”</i>. Ghi chú lưu kèm tên bạn + giờ ghi; bạn xoá được ghi chú của chính mình.</li>
+  </ol>
+
+  <h3>Trả tour</h3>
+  <p>Nhận nhầm hoặc không làm được: bấm <span class="ui">Trả tour</span> (nút đỏ cuối màn hình) → xác nhận. Tour quay lại <b>Chờ nhận</b> cho Master khác. Chỉ trả được khi tour còn <span class="tag blue">Chưa xác nhận</span>.</p>
+</section>
+
+<section>
+  <h2>7. Bán thêm dịch vụ</h2>
+  <p>Khi khách muốn làm thêm (vd. thêm dặm, thêm vùng khác), bạn thêm dịch vụ thẳng vào thẻ liệu trình của khách. <b>Sales thu tiền</b> phần bán thêm ở thẻ — Master không thu tiền.</p>
+  <ol class="steps">
+    <li>Ở thẻ tour trong <b>Tour của tôi</b>, bấm <span class="ui">Thẻ · Bán thêm</span> (hoặc kéo xuống mục <i>Thẻ liệu trình</i> trong Chi tiết tour).</li>
+    <li>Xem dịch vụ khách đang có, số buổi đã dùng, lộ trình tour.</li>
+    <li>Bấm nút lớn <span class="ui">Thêm dịch vụ</span> ở cuối màn hình.</li>
+    <li>Tích chọn dịch vụ khách muốn thêm. Dịch vụ không hợp lệ (trùng vùng / trùng nhóm) bị mờ, chạm biểu tượng ! đỏ cạnh tên nhóm để xem lý do.</li>
+    <li>Ở mục <span class="ui">Đã chọn (n)</span>: chỉnh <span class="ui">Số buổi</span> và giá bán nếu có giảm giá. Dịch vụ khách đang có hiện mờ bên trên để đối chiếu.</li>
+    <li><span class="ui">Sales chia tour</span> (không bắt buộc): chọn Sales đã hỗ trợ tư vấn lần bán thêm này.</li>
+    <li><span class="ui">Gửi sự kiện mua (Purchase) lên Meta</span>: <b>giữ tích</b> với khách thật; <b>bỏ tích</b> khi làm thử / dữ liệu test.</li>
+    <li>Bấm <span class="ui">Thêm dịch vụ</span> → <i>“Đã lưu”</i>. Nếu thêm dịch vụ mày / laser, lộ trình tour dự kiến tự tính lại.</li>
+  </ol>
+  <div class="warn"><b>Không thấy nút bán thêm?</b> Master chỉ bán thêm được ở thẻ có tour <b>bạn đã nhận</b>. Ở tab Chờ nhận, nút chỉ là <span class="ui">Xem thẻ</span>. Thẻ đã huỷ / đã hoàn cũng không thêm được.</div>
+  <div class="note"><b>Giá trong thẻ là Rupiah</b> Bảng giá dịch vụ khi bán thêm hiển thị Rupiah — đúng giá bán cho khách.</div>
+</section>
+
+<section>
+  <h2>8. Lịch sử tour &amp; upsale</h2>
+  <p>Tab <span class="ui">Lịch sử</span> gom mọi việc bạn đã làm trong khoảng ngày (mặc định tháng này):</p>
+  <ul>
+    <li><span class="ui">Tour đã làm</span> và <span class="ui">Công tour</span> — mọi tour bạn là Master.</li>
+    <li><span class="ui">DV bán thêm</span> và <span class="ui">Tổng tiền upsale</span> — dịch vụ bạn đã bán thêm.</li>
+    <li>Mỗi dòng có <b>Loại</b>: <span class="tag blue">Tour</span> hoặc <span class="tag orange">Upsale</span>; trạng thái upsale: <i>Hiệu lực</i>, <i>Đã hoàn DV</i>, <i>Thẻ đã hoàn</i>, <i>Thẻ huỷ</i>.</li>
+  </ul>
+  <p>Dùng trang này để <b>tự đối chiếu công cuối tháng</b> trước khi chốt lương.</p>
+</section>
+
+<section>
+  <h2>9. Hồ sơ khách 360° &amp; thông báo</h2>
+  <p>Chạm <b>tên khách</b> ở bất kỳ đâu để mở hồ sơ 360°. Bản của Master rút gọn, chỉ xem:</p>
+  <ul>
+    <li><span class="ui">Tổng quan</span> — lịch hẹn, tour, dịch vụ đã mua.</li>
+    <li><span class="ui">Chân dung</span> — mong muốn, nỗi lo, sở thích của khách. <b>Đọc trước khi làm</b>.</li>
+    <li><span class="ui">Ảnh B/A</span> — ảnh trước / sau các buổi trước: so màu, so dáng.</li>
+    <li><span class="ui">Lịch sử &amp; Ghi chú</span> — dòng thời gian ghi chú, thẻ, tour.</li>
+  </ul>
+  <p class="meta">Master không xem được tiền thu / công nợ và hội thoại SMAX của khách.</p>
+
+  <h3>Thông báo (chuông)</h3>
+  <table>
+    <tr><th style="width:42%">Thông báo</th><th>Việc cần làm</th></tr>
+    <tr><td><i>Tour chờ nhận: khách … · ngày …</i></td><td>Vào tab Chờ nhận, nhận nếu bạn làm được.</td></tr>
+    <tr><td><i>Bạn được giao tour khách … · ngày …</i></td><td>Tour đã có trong Tour của tôi — chuẩn bị.</td></tr>
+    <tr><td><i>Tour khách … đổi sang ngày …</i></td><td>Kiểm tra lại lịch của bạn.</td></tr>
+    <tr><td><i>Đã huỷ tour khách … ngày …</i></td><td>Không cần làm tour này nữa.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>10. Công Master &amp; xác nhận tour</h2>
+  <p>Công = <b>giá trọn gói của dịch vụ trong thẻ</b> × tỷ lệ theo <b>Loại</b> tour:</p>
+  <table>
+    <tr><th style="width:40%">Loại tour</th><th>Tỷ lệ công</th></tr>
+    <tr><td>Làm mới</td><td><b>7%</b></td></tr>
+    <tr><td>Dặm (mọi lần)</td><td><b>3%</b></td></tr>
+    <tr><td>Laser / Plasma</td><td>0%</td></tr>
+  </table>
+  <p>Ví dụ: dịch vụ trong thẻ giá 5.000.000 Rp, tour <i>Làm mới</i> → công 350.000 Rp, hiển thị đã quy đổi ra VND.</p>
+  <ul>
+    <li>Công hiện ngay khi bạn nhận tour, nhưng chỉ phần <b>Đã xác nhận</b> mới được tính lương.</li>
+    <li>Quản trị viên kiểm tra ảnh + ghi chú rồi bấm xác nhận. Tour đã xác nhận bị <b>khoá</b>: không trả tour, không thêm ảnh / ghi chú được nữa.</li>
+    <li>Thấy sai (sai loại, sai người, thiếu tour) → báo quản trị viên để bỏ xác nhận và sửa.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>11. Thói quen mỗi ngày</h2>
+  <div class="grid2 avoid">
+    <div class="card">
+      <h4>☀ Đầu ca</h4>
+      <ul>
+        <li>Mở chuông thông báo.</li>
+        <li>Tab <b>Chờ nhận</b>: nhận tour của bạn hôm nay (ưu tiên khách bạn đã làm — “Master lần trước”).</li>
+        <li>Đọc ghi chú Sales + chân dung khách.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>✂ Mỗi khách</h4>
+      <ul>
+        <li>Ảnh trước → làm → ảnh sau.</li>
+        <li>Ghi chú kỹ thuật + lời dặn.</li>
+        <li>Khách muốn thêm → <b>Thẻ · Bán thêm</b>, báo Sales thu tiền.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>☾ Cuối ca</h4>
+      <ul>
+        <li>Mọi tour hôm nay đã đủ <b>ảnh trước + sau</b>.</li>
+        <li>Không còn tour nhận nhầm (nếu có → Trả tour).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>📅 Cuối tháng</h4>
+      <ul>
+        <li>Tab <b>Lịch sử</b>: đối chiếu số tour, công, upsale.</li>
+        <li>Báo quản trị viên tour còn “Chưa xác nhận”.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>12. Lỗi thường gặp &amp; hỏi đáp</h2>
+  <table>
+    <tr><th style="width:40%">Thông báo / tình huống</th><th>Nguyên nhân &amp; cách xử lý</th></tr>
+    <tr><td><i>Tour đã có người nhận</i></td><td>Master khác nhận trước. Tải lại trang, chọn tour khác.</td></tr>
+    <tr><td><i>Chỉ Master được nhận tour</i></td><td>Tài khoản chưa thuộc bộ phận Master — nhờ quản trị viên gán.</td></tr>
+    <tr><td><i>Tour đã xác nhận — chỉ quản trị viên được sửa</i></td><td>Tour đã duyệt và khoá. Cần sửa → báo quản trị viên.</td></tr>
+    <tr><td><i>Thẻ đã huỷ / hoàn — không nhận tour này được nữa</i></td><td>Khách đã huỷ / hoàn thẻ. Báo Sales.</td></tr>
+    <tr><td><i>Bạn không có quyền với tour này (hoặc tour đã thay đổi)</i></td><td>Tour vừa bị trả, giao lại hoặc xoá. Tải lại trang.</td></tr>
+    <tr><td>Không thấy nút <span class="ui">Thẻ · Bán thêm</span></td><td>Tour không gắn thẻ, hoặc bạn chưa nhận tour nào của thẻ đó.</td></tr>
+    <tr><td>Công tour hiện 0</td><td>Tour Laser / Plasma không tính công.</td></tr>
+    <tr><td>Bấm chụp mà không mở camera</td><td>Cho phép trình duyệt dùng camera (Cài đặt điện thoại → trình duyệt → Camera).</td></tr>
+    <tr><td>Ảnh tải mãi không xong</td><td>Mạng yếu. Chờ vòng xoay chạy xong rồi hãy đóng màn hình; nếu báo lỗi, chụp lại.</td></tr>
+    <tr><td>Không thấy tour tháng trước</td><td>Tab Tour của tôi mặc định tháng này — đổi khoảng ngày.</td></tr>
+  </table>
+  <div class="note"><b>Master Leader</b> Tài khoản Master Leader thấy bảng toàn bộ tour (không chia 2 tab Chờ nhận / Tour của tôi). Tài liệu này dành cho Master.</div>
+</section>
+
+<section>
+  <h2>Phụ lục A: Chuẩn bị quay video</h2>
+  <h3>Khung hình</h3>
+  <ul>
+    <li>Quay ở <b>khung điện thoại dọc 390 × 844</b> (Master chỉ dùng điện thoại) — trình duyệt chế độ thiết bị di động hoặc điện thoại thật quay màn hình.</li>
+    <li>Ngôn ngữ CRM: <b>Tiếng Việt</b>, giao diện sáng.</li>
+  </ul>
+  <h3>Dữ liệu TEST cần có trước khi quay</h3>
+  <ol class="steps">
+    <li>1 tài khoản bộ phận <b>Master</b> (hoặc tạm đổi bộ phận một tài khoản test, quay xong trả lại).</li>
+    <li>1 khách <b>TEST</b> (vd. “Khách Demo”) <b>để trống số điện thoại</b> → không gửi sự kiện Meta nào.</li>
+    <li>1 thẻ liệu trình test cho khách đó, có <b>1 tour Chờ nhận hôm nay</b> và ghi chú Sales mẫu. Nên có thêm 1 buổi trước đã có Master để hiện dòng “Master lần trước”.</li>
+    <li>Trong Tour của tôi có sẵn ít nhất 1 tour <span class="tag green">Đã xác nhận</span> và 1 tour <span class="tag blue">Chưa xác nhận</span> (cảnh s21).</li>
+    <li>2–3 ảnh mẫu trong thư viện máy cho ô <i>Ảnh thêm</i>.</li>
+    <li>1 thông báo mẫu “Tour chờ nhận” trong chuông.</li>
+  </ol>
+  <div class="warn"><b>Khi bán thêm trong video</b> phải <b>bỏ tích</b> <span class="ui">Gửi sự kiện mua (Purchase) lên Meta</span>. Quay xong xoá toàn bộ dữ liệu test (khách, thẻ, tour, ảnh, thông báo) và trả tài khoản về nguyên trạng.</div>
+  <p class="meta">Lời đọc + hành động từng cảnh có sẵn ở <span class="path">docs/user-guide/tools/narration_master_vi.json</span> (cùng định dạng file Sales) để tạo giọng đọc (TTS) và phụ đề.</p>
+</section>
+
+<section>
+  <h2>Phụ lục B: Kịch bản video</h2>
+  <p class="meta">24 cảnh · ước tính 5–6 phút với giọng đọc tiếng Việt.</p>
+  <table class="script">
+    <tr><th style="width:8%">Cảnh</th><th style="width:14%">Chương</th><th style="width:36%">Thao tác trên màn hình</th><th>Lời đọc</th></tr>
+    <tr><td>s00</td><td>Chào mừng</td><td>Thẻ tiêu đề: LAVIAN CRM · Hướng dẫn Master.</td><td>Chào mừng bạn đến với LAVIAN CRM. Trong video này, bạn sẽ học cách dùng CRM trên điện thoại với vai trò Master: nhận tour, chụp ảnh trước và sau khi làm, ghi chú, bán thêm dịch vụ và theo dõi công của mình.</td></tr>
+    <tr><td>s01</td><td>Bắt đầu</td><td>Khung điện thoại 390×844. Đăng nhập tài khoản Master TEST → vào thẳng trang Tour. Chỉ lần lượt thanh tab dưới: Tour · Lịch sử · Tài liệu · Menu.</td><td>Mở CRM trên điện thoại và đăng nhập. Bạn vào thẳng trang Tour. Thanh dưới cùng có bốn mục: Tour để làm việc hằng ngày, Lịch sử để xem tour đã làm và dịch vụ đã bán thêm, Tài liệu để học quy trình, và Menu cho tài khoản.</td></tr>
+    <tr><td>s02</td><td>Bắt đầu</td><td>Chạm chuông thông báo trên thanh trên, chỉ 1 thông báo mẫu &#x27;Tour chờ nhận&#x27;. Chạm avatar → menu tài khoản.</td><td>Chuông ở góc trên báo cho bạn khi có tour chờ nhận, khi bạn được giao tour, khi tour đổi ngày hoặc bị huỷ. Chạm vào ảnh đại diện để đổi ngôn ngữ, bật giao diện tối hoặc đăng xuất.</td></tr>
+    <tr><td>s03</td><td>Nhận tour</td><td>Chọn tab &#x27;Chờ nhận (n)&#x27;, cuộn chậm danh sách thẻ tour.</td><td>Tab Chờ nhận là những tour Sales đã tạo nhưng chưa có Master nào nhận, ở mọi ngày. Con số trong ngoặc cho biết còn bao nhiêu tour đang chờ.</td></tr>
+    <tr><td>s04</td><td>Nhận tour</td><td>Khoanh thẻ tour của khách TEST: tên, ngày giờ · dịch vụ, tag &#x27;Chờ nhận&#x27;, dòng &#x27;Master lần trước&#x27;, ghi chú.</td><td>Mỗi thẻ cho biết tên khách, ngày giờ hẹn và dịch vụ. Nếu khách đã làm buổi trước, dòng Master lần trước cho biết ai đã làm, để người quen khách nhận tiếp. Ghi chú mới nhất của Sales nằm ngay bên dưới.</td></tr>
+    <tr><td>s05</td><td>Nhận tour</td><td>Chạm &#x27;Xem thẻ&#x27; → drawer thẻ liệu trình (chỉ xem): dịch vụ, số buổi, lộ trình tour. Đóng lại.</td><td>Muốn biết khách mua gói gì trước khi nhận, chạm Xem thẻ. Bạn thấy các dịch vụ, số buổi đã dùng và lộ trình tour. Lúc này chỉ xem được, chưa bán thêm được.</td></tr>
+    <tr><td>s06</td><td>Nhận tour</td><td>Chạm &#x27;Nhận tour&#x27; → toast &#x27;Đã nhận tour&#x27;; app tự chuyển sang tab Tour của tôi và mở Chi tiết tour.</td><td>Chạm Nhận tour. CRM báo Đã nhận tour, tự chuyển sang tab Tour của tôi và mở luôn chi tiết tour để bạn bắt đầu làm. Ai nhận trước thì được tour đó.</td></tr>
+    <tr><td>s07</td><td>Tour của tôi</td><td>Đóng drawer. Sorot 3 ô số: Số tour · Chưa xác nhận · Công (dòng &#x27;Đã xác nhận: …&#x27;).</td><td>Tab Tour của tôi có ba ô số: tổng số tour bạn làm trong khoảng ngày, số tour chưa được quản lý xác nhận, và công của bạn, hiển thị bằng tiền Việt. Dòng nhỏ bên dưới là phần công đã được xác nhận.</td></tr>
+    <tr><td>s08</td><td>Tour của tôi</td><td>Chạm ô khoảng ngày → chọn đầu tháng đến hôm nay. Gõ vài chữ tên khách vào ô tìm.</td><td>Mặc định bạn xem cả tháng này. Chạm ô ngày để chọn khoảng khác, hoặc gõ tên hay số điện thoại để tìm nhanh một khách.</td></tr>
+    <tr><td>s09</td><td>Tour của tôi</td><td>Khoanh 1 thẻ tour: tên + tag &#x27;Chưa xác nhận&#x27;, Loại (Làm mới / Dặm 1…), nút ảnh, Công; 2 nút &#x27;Chi tiết tour&#x27; và &#x27;Thẻ · Bán thêm&#x27;.</td><td>Mỗi thẻ tour hiện loại tour như Làm mới hay Dặm, số ảnh đã chụp và công của tour đó. Hai nút cuối thẻ: Chi tiết tour để chụp ảnh và ghi chú, Thẻ Bán thêm để bán thêm dịch vụ cho khách.</td></tr>
+    <tr><td>s10</td><td>Chi tiết tour</td><td>Chạm &#x27;Chi tiết tour&#x27;. Chỉ ngày giờ, tên + SĐT (chạm SĐT mở cuộc gọi), dịch vụ · loại, Giá trọn gói + Công.</td><td>Trong chi tiết tour, bạn thấy ngày giờ, khách hàng và dịch vụ. Chạm số điện thoại để gọi khách. Dòng Giá trọn gói là giá của dịch vụ trong thẻ, bên dưới là công bạn nhận được cho tour này.</td></tr>
+    <tr><td>s11</td><td>Chi tiết tour</td><td>Chạm tên khách ở thẻ tour → hồ sơ 360°: Tổng quan, Chân dung, Ảnh B/A. Đóng.</td><td>Chạm vào tên khách để mở hồ sơ 360 độ. Đọc phần Chân dung để biết khách mong muốn gì, lo lắng gì, và xem ảnh trước sau của những buổi trước.</td></tr>
+    <tr><td>s12</td><td>Ảnh &amp; ghi chú</td><td>Chạm ô &#x27;Ảnh trước khi làm&#x27; → camera sau mở → chụp → ảnh hiện trong ô, toast &#x27;Đã lưu ảnh&#x27;.</td><td>Trước khi làm, chạm ô Ảnh trước khi làm. Camera sau mở ra, bạn chụp xong là ảnh tự tải lên và tự lưu, không cần bấm nút Lưu.</td></tr>
+    <tr><td>s13</td><td>Ảnh &amp; ghi chú</td><td>Chạm ô &#x27;Ảnh sau khi làm&#x27; → chụp. Chạm &#x27;Ảnh thêm&#x27; → chọn 2 ảnh từ thư viện.</td><td>Làm xong, chụp Ảnh sau khi làm theo cùng góc với ảnh trước. Ô Ảnh thêm dùng để chọn nhiều ảnh có sẵn trong máy, ví dụ ảnh mực hoặc ảnh cận.</td></tr>
+    <tr><td>s14</td><td>Ảnh &amp; ghi chú</td><td>Chạm ảnh đầu (badge +1) → trình xem; vuốt; chỉ nút thùng rác → hộp &#x27;Xoá ảnh này?&#x27; → Huỷ. Chỉ nút camera nhỏ góc ô.</td><td>Ô ảnh hiện ảnh đầu tiên và số ảnh còn lại. Chạm vào để xem lớn và vuốt qua lại. Chụp nhầm thì bấm thùng rác để xoá. Nút máy ảnh nhỏ ở góc ô để chụp thêm.</td></tr>
+    <tr><td>s15</td><td>Ảnh &amp; ghi chú</td><td>Cuộn xuống mục Ghi chú, chọn nhãn &#x27;Kỹ thuật&#x27;, gõ &#x27;Da dầu, giữ mực tốt. Hẹn dặm sau 30 ngày.&#x27; → bấm &#x27;Thêm ghi chú&#x27; → &#x27;Đã thêm ghi chú&#x27;; ghi chú hiện kèm tên + giờ.</td><td>Ở mục Ghi chú, chọn nhãn Kỹ thuật rồi ghi lại tình trạng da, màu mực, phản ứng của khách và lời dặn. Bấm Thêm ghi chú. Ghi chú lưu kèm tên bạn và giờ ghi, để Sales và Master buổi sau đọc được.</td></tr>
+    <tr><td>s16</td><td>Ảnh &amp; ghi chú</td><td>Chỉ nút đỏ &#x27;Trả tour&#x27; ở chân drawer → hộp xác nhận → bấm Huỷ.</td><td>Nếu nhận nhầm hoặc không làm được, bấm Trả tour. Tour quay lại danh sách Chờ nhận cho Master khác. Tour đã được xác nhận thì không trả được nữa.</td></tr>
+    <tr><td>s17</td><td>Bán thêm</td><td>Đóng drawer tour. Chạm &#x27;Thẻ · Bán thêm&#x27; → drawer thẻ: dịch vụ, số buổi, lộ trình tour. Chỉ nút lớn &#x27;Thêm dịch vụ&#x27; ở chân.</td><td>Khi khách muốn làm thêm, chạm Thẻ Bán thêm. Bạn thấy dịch vụ khách đã có, số buổi đã dùng và toàn bộ lộ trình. Nút Thêm dịch vụ lớn nằm ở cuối màn hình.</td></tr>
+    <tr><td>s18</td><td>Bán thêm</td><td>Chạm &#x27;Thêm dịch vụ&#x27; → tích 1 dịch vụ (VD mực / dặm môi) → mục &#x27;Đã chọn (1)&#x27;: chỉnh Số buổi, giá bán.</td><td>Tích chọn dịch vụ khách muốn thêm. Ở mục Đã chọn, chỉnh số buổi và giá bán nếu có giảm giá. Dịch vụ khách đang có hiện mờ bên trên để bạn đối chiếu.</td></tr>
+    <tr><td>s19</td><td>Bán thêm</td><td>Chọn &#x27;Sales chia tour&#x27; (không bắt buộc). BỎ TÍCH &#x27;Gửi sự kiện mua (Purchase) lên Meta&#x27; (dữ liệu test). Bấm &#x27;Thêm dịch vụ&#x27; → &#x27;Đã lưu&#x27;.</td><td>Nếu có Sales hỗ trợ tư vấn, chọn tên ở ô Sales chia tour. Với khách thật, giữ dấu tích Gửi sự kiện mua lên Meta. Bấm Thêm dịch vụ là xong, Sales sẽ thu tiền phần bán thêm ở thẻ.</td></tr>
+    <tr><td>s20</td><td>Lịch sử</td><td>Chạm tab &#x27;Lịch sử&#x27; → sorot ô Tour đã làm, Công tour, DV bán thêm; cuộn danh sách (Loại: Tour / Upsale).</td><td>Tab Lịch sử gom tất cả tour bạn đã làm và dịch vụ bạn đã bán thêm trong khoảng ngày, kèm tổng công. Đây là chỗ để bạn tự đối chiếu cuối tháng.</td></tr>
+    <tr><td>s21</td><td>Công &amp; xác nhận</td><td>Quay lại Tour của tôi, chỉ 1 tour tag &#x27;Đã xác nhận&#x27; (xanh lá) cạnh tour &#x27;Chưa xác nhận&#x27; (xanh dương).</td><td>Công tính theo loại tour: Làm mới bảy phần trăm, Dặm ba phần trăm, Laser và Plasma không tính công. Cuối kỳ, quản trị viên kiểm tra ảnh và xác nhận tour. Tour đã xác nhận được tính lương và bị khoá, chỉ quản trị viên sửa được.</td></tr>
+    <tr><td>s22</td><td>Mỗi ngày</td><td>Thẻ tóm tắt: Chờ nhận → Nhận tour → Ảnh trước → Làm → Ảnh sau → Ghi chú → Bán thêm (nếu có).</td><td>Mỗi ngày: mở tab Chờ nhận và nhận tour của bạn, chụp ảnh trước khi làm, chụp ảnh sau khi làm, ghi chú ngắn gọn, và bán thêm nếu khách muốn. Trước khi về, kiểm tra mọi tour hôm nay đều đã đủ ảnh.</td></tr>
+    <tr><td>s23</td><td>Kết</td><td>Thẻ kết: logo + &#x27;Cần hỗ trợ? Liên hệ Quản trị viên&#x27;.</td><td>Vậy là xong. Nếu không thấy menu hoặc gặp thông báo lạ, hãy xem tài liệu hướng dẫn hoặc hỏi Quản trị viên. Chúc bạn làm việc vui vẻ!</td></tr>
+  </table>
+</section>
+
+<p class="meta" style="text-align:center;margin-top:8mm">LAVIAN CRM · Hướng dẫn sử dụng cho Master · Tháng 12/2026</p>
+
+</body>
+</html>
