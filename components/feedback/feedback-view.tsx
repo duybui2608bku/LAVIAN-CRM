@@ -16,7 +16,7 @@ import { DateRangeFilter } from "@/components/common/date-range-filter";
 import { ImageUpload } from "@/components/common/image-upload";
 import { Section } from "@/components/common/section";
 import { staffLabel, staffName, type StaffRef } from "@/components/common/user-avatar";
-import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
+import { Page, PageToolbar } from "@/components/layout/page";
 import type { DateRange } from "@/lib/date-presets";
 import { toast } from "@/lib/toast";
 import {
@@ -86,10 +86,8 @@ export function FeedbackView({ rows, staff, range, openId, me }: {
   ];
 
   return <Page>
-    <PageHeader title={tf("title")} actions={
-      <Button type="primary" icon={<Plus className="size-4" />} onClick={() => setCreating(true)}>{tf("create")}</Button>
-    } />
     <PageToolbar>
+      <Button type="primary" icon={<Plus className="size-4" />} onClick={() => setCreating(true)}>{tf("create")}</Button>
       <DateRangeFilter value={range} onChange={(r) => router.push(`/feedback?from=${r.from}&to=${r.to}`)} />
       <Select allowClear placeholder={tf("allKinds")} value={kind} onChange={setKind} className="w-36"
         options={FEEDBACK_KINDS.map((k) => ({ value: k, label: tf(`kind_${k}`) }))} />
