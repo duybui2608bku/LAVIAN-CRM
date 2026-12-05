@@ -262,7 +262,8 @@
     "care": "Customer care",
     "upsells": "History",
     "referrals": "Referrers",
-    "feedback": "Feedback"
+    "feedback": "Feedback",
+    "vouchers": "Voucher log"
   },
   "errors": {
     "notFoundTitle": "Page not found",
@@ -509,7 +510,6 @@
     "phoneInvalid": "Invalid phone number",
     "phoneOptionalIg": "Optional for Instagram",
     "staff": "Telesales",
-    "staffRequired": "Please choose a Telesales",
     "source": "Source",
     "stage": "Status",
     "note": "Note",
@@ -540,7 +540,11 @@
     "voucherDownloaded": "This frame blocks copying — the image was downloaded. Or right-click the image → Copy image",
     "voucherNoCustomer": "Save the customer first, then generate a voucher.",
     "voucherAlreadyUsed": "This customer has already used a voucher on a card.",
-    "voucherTelesalesOnly": "Only Telesales can generate vouchers."
+    "loginTitle": "Sign in to use the form",
+    "loginHint": "Use your CRM account. Customers you enter are recorded under this account.",
+    "loginFailed": "Wrong email or password.",
+    "loginForbidden": "This account can't use this form (active Telesales only). Please sign in again.",
+    "signOut": "Sign out ({name})"
   },
   "marketing": {
     "title": "Marketing",
@@ -1116,7 +1120,7 @@
       "refundPending": "This card already has a refund request waiting for admin approval.",
       "voucherInvalid": "Invalid voucher code or it belongs to another customer.",
       "voucherExpired": "Voucher expired — it is only valid on the day it was created.",
-      "voucherUsed": "This voucher has already been used on another card.",
+      "voucherUsed": "This customer already used a voucher on a card — one voucher per card / per customer.",
       "sharedSalesInvalid": "The shared person must be an active Sales staff."
     },
     "selected": "Selected ({count})",
@@ -1210,7 +1214,9 @@
     "sharedSalesHint": "Sales who helped with this upsale",
     "colService": "Service",
     "colPrice": "Price",
-    "usedHeader": "Used"
+    "usedHeader": "Used",
+    "voucherIssue": "Give 500,000 voucher",
+    "voucherIssued": "Voucher {code} created and applied to the card"
   },
   "care": {
     "title": "Treatment card customer care",
@@ -1485,5 +1491,29 @@
     "delete": "Delete feedback",
     "deleteConfirm": "Delete this feedback and its whole conversation?",
     "deleted": "Feedback deleted"
+  },
+  "vouchers": {
+    "createdAt": "Created",
+    "code": "Code",
+    "customer": "Customer",
+    "kind": "Type",
+    "kind_telesales": "Telesales",
+    "kind_sales": "Sales",
+    "createdBy": "Created by",
+    "amount": "Value",
+    "card": "Card",
+    "usedBy": "Sold by",
+    "usedAt": "Used at",
+    "status": "Status",
+    "status_unused": "Unused",
+    "status_used": "Used",
+    "status_cancelled": "Card cancelled",
+    "countCreated": "Vouchers",
+    "countUsed": "Used",
+    "totalDiscount": "Total discount",
+    "search": "Search code, name, phone",
+    "allKinds": "All types",
+    "allStatus": "All statuses",
+    "empty": "No vouchers in this date range"
   }
 }

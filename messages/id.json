@@ -262,7 +262,8 @@
     "care": "Layanan pelanggan",
     "upsells": "Riwayat",
     "referrals": "Pemberi referensi",
-    "feedback": "Masukan"
+    "feedback": "Masukan",
+    "vouchers": "Log voucher"
   },
   "errors": {
     "notFoundTitle": "Halaman tidak ditemukan",
@@ -509,7 +510,6 @@
     "phoneInvalid": "Nomor telepon tidak valid",
     "phoneOptionalIg": "Opsional untuk Instagram",
     "staff": "Telesales",
-    "staffRequired": "Silakan pilih Telesales",
     "source": "Sumber",
     "stage": "Status",
     "note": "Catatan",
@@ -540,7 +540,11 @@
     "voucherDownloaded": "Bingkai ini memblokir penyalinan — gambar sudah diunduh. Atau klik kanan gambar → Salin gambar",
     "voucherNoCustomer": "Simpan pelanggan terlebih dahulu, lalu buat voucher.",
     "voucherAlreadyUsed": "Pelanggan ini sudah memakai voucher pada sebuah kartu.",
-    "voucherTelesalesOnly": "Hanya Telesales yang bisa membuat voucher."
+    "loginTitle": "Masuk untuk memakai formulir",
+    "loginHint": "Gunakan akun CRM Anda. Pelanggan yang Anda input dicatat atas akun ini.",
+    "loginFailed": "Email atau kata sandi salah.",
+    "loginForbidden": "Akun ini tidak bisa memakai formulir ini (hanya Telesales aktif). Silakan masuk lagi.",
+    "signOut": "Keluar ({name})"
   },
   "marketing": {
     "title": "Marketing",
@@ -1116,7 +1120,7 @@
       "refundPending": "Kartu ini sudah punya permintaan refund yang menunggu persetujuan admin.",
       "voucherInvalid": "Kode voucher tidak valid atau milik pelanggan lain.",
       "voucherExpired": "Voucher kedaluwarsa — hanya berlaku pada hari dibuat.",
-      "voucherUsed": "Voucher ini sudah dipakai di kartu lain.",
+      "voucherUsed": "Pelanggan ini sudah memakai voucher di sebuah kartu — satu voucher per kartu / per pelanggan.",
       "sharedSalesInvalid": "Orang yang dibagi harus staf Sales yang aktif."
     },
     "selected": "Dipilih ({count})",
@@ -1210,7 +1214,9 @@
     "sharedSalesHint": "Sales yang membantu upsale ini",
     "colService": "Layanan",
     "colPrice": "Harga",
-    "usedHeader": "Terpakai"
+    "usedHeader": "Terpakai",
+    "voucherIssue": "Beri voucher 500.000",
+    "voucherIssued": "Voucher {code} dibuat dan diterapkan ke kartu"
   },
   "care": {
     "title": "Layanan pelanggan kartu perawatan",
@@ -1485,5 +1491,29 @@
     "delete": "Hapus masukan",
     "deleteConfirm": "Hapus masukan ini beserta seluruh percakapannya?",
     "deleted": "Masukan dihapus"
+  },
+  "vouchers": {
+    "createdAt": "Dibuat",
+    "code": "Kode",
+    "customer": "Pelanggan",
+    "kind": "Jenis",
+    "kind_telesales": "Telesales",
+    "kind_sales": "Sales",
+    "createdBy": "Dibuat oleh",
+    "amount": "Nilai",
+    "card": "Kartu",
+    "usedBy": "Dijual oleh",
+    "usedAt": "Dipakai",
+    "status": "Status",
+    "status_unused": "Belum dipakai",
+    "status_used": "Dipakai",
+    "status_cancelled": "Kartu dibatalkan",
+    "countCreated": "Voucher",
+    "countUsed": "Dipakai",
+    "totalDiscount": "Total potongan",
+    "search": "Cari kode, nama, telepon",
+    "allKinds": "Semua jenis",
+    "allStatus": "Semua status",
+    "empty": "Tidak ada voucher pada rentang tanggal ini"
   }
 }

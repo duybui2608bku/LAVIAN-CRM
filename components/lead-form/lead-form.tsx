@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import { Button, ConfigProvider, Form, Input, InputNumber, Result, Select, Tooltip, type FormInstance, type ThemeConfig } from "antd";
+import { Button, ConfigProvider, Form, Input, InputNumber, Result, Select, Spin, Tooltip, type ThemeConfig } from "antd";
 import { useLocale, useTranslations } from "next-intl";
-import { Bug, CircleAlert } from "lucide-react";
+import { Bug, CircleAlert, LogOut } from "lucide-react";
 
 import {
   checkLeadCustomer,
+  leadSession,
   submitLead,
   generateLeadVoucher,
   type LeadCustomer,
@@ -18,7 +19,7 @@ import { AppointmentDate, nowMinute } from "@/components/appointments/appointmen
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { ImageUpload } from "@/components/common/image-upload";
 import { RegionSelect } from "@/components/common/region-select";
-import { staffLabel, type StaffRef } from "@/components/common/user-avatar";
+import { UserAvatar } from "@/components/common/user-avatar";
 import { IDR_CURRENCY, sanitizeCurrencyInput } from "@/lib/currency";
 import { optionLabel } from "@/lib/customers";
 import { isFollowUpStage, leadSource, needsAppointment, needsServiceGroup, phoneOptional, SHOW_UP_STAGE } from "@/lib/customer-options";
@@ -30,6 +31,9 @@ import { useServiceGroups } from "@/components/common/service-groups";
 import { VoucherButton } from "@/components/lead-form/voucher-card";
 import type { LeadVoucher } from "@/lib/cards";
 import { LanguageSelect } from "@/components/lead-form/language-select";
+import { LeadLogin } from "@/components/lead-form/lead-login";
+import type { LeadUser } from "@/lib/lead-auth";
+import { leadAuthClient, leadToken } from "@/lib/supabase/lead-client";
 
 const requestCustomer = (integrationId: string) =>
   window.parent.postMessage(
@@ -53,7 +57,6 @@ const EMPTY_META: SmaxMeta = {
 type Values = {
   full_name: string;
   phone: string;
-  staff_id: string;
   stage: string;
   deposit_amount: number | null;
   payment_confirm_url: string | null;
@@ -69,14 +72,13 @@ type Values = {
 };
 
 // Trường lấy theo khách đang có trong CRM — fill khi tìm thấy, reset khi đổi khách.
-const CRM_FIELDS = ["stage", "staff_id", "deposit_amount", "payment_confirm_url", "region_code", "address_detail", "follow_up_at", "service_categories"] as const;
+const CRM_FIELDS = ["stage", "deposit_amount", "payment_confirm_url", "region_code", "address_detail", "follow_up_at", "service_categories"] as const;
 
 const DEFAULTS: Values = {
   full_name: "",
   phone: "",
   region_code: "",
   address_detail: "",
-  staff_id: "",
   stage: "", // bắt buộc chọn — không còn mặc định
   deposit_amount: null,
   payment_confirm_url: null,
@@ -87,38 +89,13 @@ const DEFAULTS: Values = {
   website: "",
 };
 
-// Form không đăng nhập → nhớ Telesales đã chọn trên máy này (trong iframe Smax là kho riêng theo smax.ai).
-// try/catch: trình duyệt chặn storage trong iframe sẽ throw — khi đó chỉ là không nhớ.
-const STAFF_KEY = "lavian-lead-staff";
-const readSavedStaff = () => {
-  try {
-    return localStorage.getItem(STAFF_KEY) ?? "";
-  } catch {
-    return "";
-  }
-};
-const saveStaff = (id: string) => {
-  try {
-    if (id) localStorage.setItem(STAFF_KEY, id);
-  } catch {}
-};
-/** Ô Telesales đang trống → điền người đã lưu (nếu còn trong danh sách Telesales). */
-const fillSavedStaff = (form: FormInstance<Values>, staff: StaffRef[]) => {
-  if (form.getFieldValue("staff_id")) return;
-  const id = readSavedStaff();
-  if (staff.some((s) => s.id === id)) form.setFieldValue("staff_id", id);
-};
-
 const formatIdr = (v: number | string | undefined) =>
   v === undefined || v === "" ? "" : Number(v).toLocaleString("id-ID");
 const parseIdr = (v: string | undefined) =>
   sanitizeCurrencyInput(v ?? "") as unknown as number;
 
 type LeadFormProps = {
-  staff: StaffRef[];
   stages: EnumOption[];
-  /** Token upload ảnh bill (trang chưa đăng nhập) — page cấp, hạn 24h. */
-  uploadToken: string;
 };
 
 // Form nhúng trong khung SMAX hẹp → control/nhãn/khoảng cách gọn hơn phần còn lại của app.
@@ -132,12 +109,44 @@ const COMPACT: ThemeConfig = {
 export function LeadForm(props: LeadFormProps) {
   return (
     <ConfigProvider theme={COMPACT}>
-      <LeadFormInner {...props} />
+      <LeadAuthGate {...props} />
     </ConfigProvider>
   );
 }
 
-function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
+/**
+ * Bắt buộc đăng nhập (Telesales / Leader / admin). Phiên ở localStorage (iframe SMAX không có cookie CRM);
+ * server kiểm tra lại token ở mọi action. undefined = đang kiểm tra, null = chưa đăng nhập.
+ */
+function LeadAuthGate(props: LeadFormProps) {
+  const [session, setSession] = useState<{ user: LeadUser; uploadToken: string } | null>();
+  const signOut = useCallback(async () => {
+    await leadAuthClient().auth.signOut({ scope: "local" });
+    setSession(null);
+  }, []);
+  const verify = useCallback(async (token: string) => {
+    if (!token) return setSession(null);
+    const res = await leadSession(token);
+    if (res.user && res.uploadToken) return setSession({ user: res.user, uploadToken: res.uploadToken });
+    toast.error(res.error ?? "");
+    await signOut();
+  }, [signOut]);
+  const check = useCallback(() => leadToken().then(verify), [verify]);
+  useEffect(() => {
+    void check();
+  }, [check]);
+
+  if (session === undefined) return <div className="flex flex-1 items-center justify-center"><Spin /></div>;
+  if (!session) return <LeadLogin onSignedIn={check} />;
+  return <LeadFormInner {...props} user={session.user} uploadToken={session.uploadToken} onSignOut={signOut} />;
+}
+
+function LeadFormInner({ stages, user, uploadToken, onSignOut }: LeadFormProps & {
+  user: LeadUser;
+  /** Token upload ảnh bill — server cấp sau khi xác thực phiên, hạn 24h. */
+  uploadToken: string;
+  onSignOut: () => void;
+}) {
   const groups = useServiceGroups();
   const t = useTranslations("leadForm");
   const ta = useTranslations("appointments");
@@ -147,7 +156,7 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
   const [pending, start] = useTransition();
   const [done, setDone] = useState(false);
   // Màn hình thành công: khách vừa lưu (để bấm Generate voucher) + voucher đã có của khách.
-  const [saved, setSaved] = useState<{ id: string; phone: string; staffId: string; voucher: LeadVoucher | null } | null>(null);
+  const [saved, setSaved] = useState<{ id: string; phone: string; voucher: LeadVoucher | null } | null>(null);
   const [eventLog, setEventLog] = useState("");
   const [showLog, setShowLog] = useState(false);
   const [customerId, setCustomerId] = useState("");
@@ -160,7 +169,6 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
 
   const [form] = Form.useForm<Values>();
   const stage = Form.useWatch("stage", form);
-  const staffId = Form.useWatch("staff_id", form);
   const isDeposited = stage === "deposited";
   // Tiềm năng / Cân nhắc → ô Lịch nhắc (bắt buộc); stage khác → ô Lịch hẹn + dịch vụ (bắt buộc khi vừa chọn Booking).
   const followUp = isFollowUpStage(stage);
@@ -171,11 +179,6 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
   const [smaxMeta, setSmaxMeta] = useState<SmaxMeta>(EMPTY_META);
   // Hội thoại Instagram: khách có thể chưa cho SĐT mà vẫn quan tâm → không bắt buộc.
   const phoneRequired = !phoneOptional(leadSource(smaxMeta.thread?.link));
-
-  // localStorage chỉ có ở client → điền sau khi Form mount (lần đầu + sau "Gửi tiếp").
-  useEffect(() => {
-    if (!done) fillSavedStaff(form, staff);
-  }, [done, form, staff]);
 
   useEffect(() => {
     if (!embedded) return;
@@ -213,7 +216,8 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
       } else {
         setCheckingCustomer(true);
         // Kèm SĐT: khách đổi kênh (IG → WA) có SMAX id mới vẫn nhận ra khách cũ.
-        void checkLeadCustomer(id, phone ? formatPhone(String(phone)) : "")
+        void leadToken()
+          .then((token) => checkLeadCustomer(token, id, phone ? formatPhone(String(phone)) : ""))
           .then((found) => {
             if (smaxIdRef.current !== id) return;
             setExisting(found);
@@ -222,7 +226,6 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
               for (const f of CRM_FIELDS) {
                 if (!form.isFieldTouched(f)) form.setFieldValue(f, found[f]);
               }
-              fillSavedStaff(form, staff); // khách chưa có CSKH → dùng Telesales đã lưu
             }
           })
           .catch(() => {
@@ -247,7 +250,6 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
           full_name: c.name ? String(c.name) : "",
           phone: phone ? formatPhone(String(phone)) : "",
         });
-        fillSavedStaff(form, staff);
       }
     };
 
@@ -259,11 +261,11 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
       clearInterval(timer);
       window.removeEventListener("message", onMessage);
     };
-  }, [embedded, form, integrationId, staff]);
+  }, [embedded, form, integrationId]);
 
   // Sinh voucher cho khách (SMAX id / SĐT) → cập nhật state hiển thị; lỗi thì toast, trả null.
-  const newVoucher = async (smaxId: string, phone: string, staffId: string, onDone: (v: LeadVoucher) => void) => {
-    const res = await generateLeadVoucher(smaxId, phone ? formatPhone(phone) : "", staffId);
+  const newVoucher = async (smaxId: string, phone: string, onDone: (v: LeadVoucher) => void) => {
+    const res = await generateLeadVoucher(await leadToken(), smaxId, phone ? formatPhone(phone) : "");
     if (!res.voucher) {
       toast.error(res.error ?? "");
       return null;
@@ -277,6 +279,7 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
       const { scheduled_at, follow_up_at, ...values } = { ...raw, full_name: raw.full_name.trim(), phone: formatPhone(raw.phone) };
       const followUpStage = isFollowUpStage(values.stage);
       const res = await submitLead(
+        await leadToken(),
         {
           ...values,
           // Tiềm năng / Cân nhắc → lịch nhắc; còn lại có chọn ngày giờ → server tạo lịch hẹn kèm.
@@ -291,22 +294,14 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
         toast.error(res.error);
         return;
       }
-      setSaved({ id: customerId, phone: values.phone, staffId: values.staff_id, voucher: existing?.voucher ?? null });
+      setSaved({ id: customerId, phone: values.phone, voucher: existing?.voucher ?? null });
       setDone(true);
     }), () => {}); // thiếu dữ liệu: antd đã hiện lỗi dưới từng ô
 
-  // CSKH hiện tại có thể đã nghỉ/khác bộ phận → vẫn hiện tên thay vì uuid.
-  const staffOptions = staff.map((s) => ({ value: s.id, label: staffLabel(s) }));
-  if (existing?.staff_id && !staff.some((s) => s.id === existing.staff_id)) {
-    staffOptions.push({
-      value: existing.staff_id,
-      label: staffLabel({
-        id: existing.staff_id,
-        user_name: existing.staff_name,
-        avatar_url: existing.staff_avatar,
-      }),
-    });
-  }
+  // Telesales của khách: cập nhật khách đã có người phụ trách → giữ người cũ (server), còn lại = tài khoản đang đăng nhập.
+  const owner = existing?.staff_id
+    ? { id: existing.staff_id, user_name: existing.staff_name, avatar_url: existing.staff_avatar }
+    : user;
 
   if (done) {
     return (
@@ -319,7 +314,7 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
             {/* Đã có mã → mở lại (quá ngày phát = tiền xe 300k); chưa có → Telesales bấm tạo (server kiểm tra). */}
             {saved && (
               <VoucherButton voucher={saved.voucher}
-                generate={() => newVoucher(saved.id, saved.phone, saved.staffId, (v) => setSaved({ ...saved, voucher: v }))} />
+                generate={() => newVoucher(saved.id, saved.phone, (v) => setSaved({ ...saved, voucher: v }))} />
             )}
             <Button
               type="primary"
@@ -353,9 +348,8 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
           </>
         )}
         initialValues={DEFAULTS}
-        // Chỉ chạy khi người dùng tự chọn (setFieldValue không kích hoạt) → không lưu nhầm CSKH của khách.
+        // Chỉ chạy khi người dùng tự chọn (setFieldValue không kích hoạt).
         onValuesChange={(changed: Partial<Values>) => {
-          if (changed.staff_id) saveStaff(changed.staff_id);
           // Chọn stage → ô ngày giờ bắt buộc vừa hiện (Lịch nhắc / Lịch hẹn) điền sẵn giờ hiện tại nếu còn trống.
           // Lịch hẹn không bắt buộc thì để trống — có giá trị là server tạo lịch hẹn kèm.
           if (changed.stage) {
@@ -411,14 +405,12 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
         </Form.Item>
         {/* Thứ tự hàng: Telesales | Status → Ngày hẹn | Nhóm dịch vụ → Tiền cọc | Ảnh xác nhận thanh toán. */}
         <div className="grid grid-cols-2 gap-x-3">
-          <Form.Item name="staff_id" label={t("staff")} rules={[{ required: true, message: t("staffRequired") }]}>
-            <ClearableSelect
-              className="w-full"
-              clearable={false}
-              options={staffOptions}
-              placeholder={t("staffRequired")}
-              ariaLabel={t("staff")}
-            />
+          {/* Không còn ô chọn: Telesales = tài khoản đăng nhập (khách cũ giữ người phụ trách). */}
+          <Form.Item label={t("staff")}>
+            <div className="flex h-9 items-center gap-2 truncate rounded-md border border-border bg-muted/40 px-2.5 text-sm">
+              <UserAvatar src={owner.avatar_url} size={20} />
+              <span className="truncate">{owner.user_name}</span>
+            </div>
           </Form.Item>
           <Form.Item name="stage" label={t("stage")} rules={[{ required: true, message: t("stageRequired") }]}>
             <ClearableSelect
@@ -495,6 +487,9 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
             />
           )}
           <LanguageSelect />
+          <Tooltip title={t("signOut", { name: user.user_name })}>
+            <Button aria-label={t("signOut", { name: user.user_name })} icon={<LogOut className="size-4" />} onClick={onSignOut} />
+          </Tooltip>
           <Button
             type="primary"
             className="flex-1"
@@ -519,7 +514,7 @@ function LeadFormInner({ staff, stages, uploadToken }: LeadFormProps) {
         {/* Khách đã có trong CRM → bấm sinh voucher (hoặc mở lại mã đã có) gửi khách. */}
         {existing && (
           <VoucherButton voucher={existing.voucher} className="mt-3"
-            generate={() => newVoucher(customerId, form.getFieldValue("phone") ?? "", staffId ?? "", (v) => setExisting({ ...existing, voucher: v }))} />
+            generate={() => newVoucher(customerId, form.getFieldValue("phone") ?? "", (v) => setExisting({ ...existing, voucher: v }))} />
         )}
       </Form>
       </FitToHeight>
