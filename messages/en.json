@@ -1444,7 +1444,6 @@
     "deletePayoutConfirm": "Delete this payout?"
   },
   "feedback": {
-    "title": "Feedback & Suggestions",
     "create": "Send feedback",
     "send": "Send",
     "sent": "Feedback sent — a manager will reply soon",

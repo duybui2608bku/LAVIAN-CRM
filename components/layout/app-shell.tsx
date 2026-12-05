@@ -70,7 +70,6 @@ const ITEMS = [
       { key: "smaxReport", href: "/customers/smax-report", icon: Inbox, perm: "customers.view" },
     ],
   },
-  { key: "care", href: "/care/cards", icon: HeartHandshake },
   {
     // Quản lý bán hàng.
     key: "appointments",
@@ -89,6 +88,7 @@ const ITEMS = [
     // Không có tour.view → "Tour" thành nhãn nhóm, bấm mở /upsells.
     children: [{ key: "upsells", href: "/upsells", icon: TrendingUp }],
   },
+  { key: "care", href: "/care/cards", icon: HeartHandshake },
   { key: "documents", href: "/documents", icon: BookOpen },
   { key: "feedback", href: "/feedback", icon: MessageSquareText },
 ] as const;
