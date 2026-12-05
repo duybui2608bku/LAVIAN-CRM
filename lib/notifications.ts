@@ -13,7 +13,7 @@ export type AppNotification = {
   created_at: string;
 };
 
-export type NotificationIcon = "calendar" | "phone" | "digest" | "tour" | "card" | "document";
+export type NotificationIcon = "calendar" | "phone" | "digest" | "tour" | "card" | "document" | "feedback";
 
 export const notificationIcon = (kind: string): NotificationIcon =>
   kind.endsWith("_digest") ? "digest"
@@ -21,7 +21,8 @@ export const notificationIcon = (kind: string): NotificationIcon =>
       : kind.startsWith("tour_") ? "tour"
         : kind.startsWith("card_") ? "card"
           : kind.startsWith("document_") ? "document"
-            : "calendar";
+            : kind.startsWith("feedback_") ? "feedback"
+              : "calendar";
 
 type Part = [key: string, values?: Record<string, string | number>];
 
@@ -71,6 +72,13 @@ export function notificationParts(n: Pick<AppNotification, "kind" | "data">): Pa
     case "document_new":
     case "document_comment":
     case "document_reply":
+      return [[n.kind, { by: str(d.by), title: str(d.title) }]];
+    // Góp ý & Đề xuất (migration 20261205100000): chữ theo loại / trạng thái mới.
+    case "feedback_new":
+      return [[`feedback_new_${d.kind === "suggestion" ? "suggestion" : "feedback"}`, { by: str(d.by), title: str(d.title) }]];
+    case "feedback_status":
+      return [[`feedback_status_${str(d.status)}`, { title: str(d.title) }]];
+    case "feedback_comment":
       return [[n.kind, { by: str(d.by), title: str(d.title) }]];
     default: return [];
   }

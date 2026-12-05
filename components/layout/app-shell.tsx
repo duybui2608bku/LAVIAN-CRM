@@ -24,6 +24,7 @@ import {
   LockKeyhole,
   LogOut,
   Megaphone,
+  MessageSquareText,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
@@ -89,6 +90,7 @@ const ITEMS = [
     children: [{ key: "upsells", href: "/upsells", icon: TrendingUp }],
   },
   { key: "documents", href: "/documents", icon: BookOpen },
+  { key: "feedback", href: "/feedback", icon: MessageSquareText },
 ] as const;
 
 const ADMIN_ITEMS = [
@@ -157,8 +159,8 @@ export function AppShell({
   // Menu theo quyền "<module>.view" (proxy.ts chặn route tương ứng); /users chỉ admin.
   const allowed = ({ key, perm }: NavLink) => {
     if (key === "users" || key === "permissions") return isAdmin;
-    // Tài liệu: mọi user — RLS lọc theo bộ phận ở từng tài liệu.
-    if (key === "documents") return true;
+    // Tài liệu, Góp ý: mọi user — RLS lọc dòng.
+    if (key === "documents" || key === "feedback") return true;
     if (key === "reminders") return REMINDERS_ENABLED && permissions.includes("customers.view");
     if (key === "upsells") return isAdmin || permissions.includes("cards.edit") || permissions.includes("tour.upsell");
     return permissions.includes(perm ?? (`${key}.view` as Permission));
