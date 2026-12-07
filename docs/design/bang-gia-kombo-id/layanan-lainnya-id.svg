@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="2972" viewBox="0 0 1080 2972">
+<rect id="Latar" width="1080" height="2972" fill="#FBF7FE"/>
+<g id="Header">
+<text x="64.0" y="90.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="18" font-weight="700" fill="#8B5DB5" text-anchor="start" letter-spacing="5.76">DAFTAR HARGA LAYANAN</text>
+<g id="logo"><text x="60.0" y="188.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="104" font-weight="800" fill="#5A2C8C" text-anchor="start" letter-spacing="-2.08">LAVIAN</text></g>
+<text x="64.0" y="233.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="400" fill="#6B5680" text-anchor="start">Perawatan, sulam bibir, eyeliner, tinta &amp; master</text>
+<rect x="64" y="267" width="952" height="2" fill="#E3CFF5"/>
+</g>
+<g id="Judul-Layanan">
+<text x="64.0" y="340.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="18" font-weight="700" fill="#8B5DB5" text-anchor="start" letter-spacing="5">OTHER SERVICES</text>
+<text x="64.0" y="392.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="44" font-weight="800" fill="#5A2C8C" text-anchor="start">Layanan Lainnya</text>
+</g>
+<g id="Layanan-Perawatan-Alis">
+<rect id="Layanan-Perawatan-Alis-kartu" x="64" y="456" width="952" height="352" rx="28" fill="#E8D5F8"/>
+<text x="94.0" y="506.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#6A3A9C" text-anchor="start" letter-spacing="0.56">PERAWATAN ALIS</text>
+<clipPath id="clip-Layanan-Perawatan-Alis"><rect x="64" y="530" width="952" height="278" rx="24"/></clipPath>
+<g id="Layanan-Perawatan-Alis-tabel" clip-path="url(#clip-Layanan-Perawatan-Alis)">
+<rect x="64" y="530" width="952" height="278" fill="#8B5DB5"/>
+<rect x="806" y="530" width="210" height="278" fill="#F5ECFD"/>
+</g>
+<g id="Layanan-Perawatan-Alis-garis" fill="#fff">
+<rect x="64" y="587" width="952" height="2"/>
+<rect x="64" y="665" width="952" height="2"/>
+<rect x="64" y="743" width="952" height="2"/>
+<rect x="595" y="530" width="2" height="278"/>
+<rect x="805" y="530" width="2" height="278"/>
+</g>
+<g id="Layanan-Perawatan-Alis-teks">
+<text x="82.0" y="566.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="19" font-weight="800" fill="#fff" text-anchor="start" letter-spacing="0.6">LAYANAN</text>
+<text x="701.0" y="566.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">Harga Normal</text>
+<text x="911.0" y="566.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#5A2C8C" text-anchor="middle">Harga Promo</text>
+<text x="82.0" y="623.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Laser Removal</text>
+<text x="82.0" y="649.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="17" font-weight="500" fill="#EBDDF7" text-anchor="start">1 kali</text>
+<text x="701.0" y="635.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">—</text>
+<text x="911.0" y="636.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">990.000</text>
+<text x="82.0" y="701.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Laser Removal</text>
+<text x="82.0" y="727.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="17" font-weight="500" fill="#EBDDF7" text-anchor="start">Paket lengkap</text>
+<text x="701.0" y="713.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">—</text>
+<text x="911.0" y="714.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">3.990.000</text>
+<text x="82.0" y="784.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Serum Stem Cell</text>
+<text x="701.0" y="784.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">490.000</text>
+<rect x="659.2" y="776.1" width="83.5" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="911.0" y="785.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">240.000</text>
+</g></g>
+<g id="Layanan-Sulam-Bibir">
+<rect id="Layanan-Sulam-Bibir-kartu" x="64" y="844" width="952" height="480" rx="28" fill="#E8D5F8"/>
+<text x="94.0" y="894.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#6A3A9C" text-anchor="start" letter-spacing="0.56">SULAM BIBIR</text>
+<clipPath id="clip-Layanan-Sulam-Bibir"><rect x="64" y="918" width="952" height="406" rx="24"/></clipPath>
+<g id="Layanan-Sulam-Bibir-tabel" clip-path="url(#clip-Layanan-Sulam-Bibir)">
+<rect x="64" y="918" width="952" height="406" fill="#8B5DB5"/>
+<rect x="806" y="918" width="210" height="406" fill="#F5ECFD"/>
+</g>
+<g id="Layanan-Sulam-Bibir-garis" fill="#fff">
+<rect x="64" y="975" width="952" height="2"/>
+<rect x="64" y="1039" width="952" height="2"/>
+<rect x="64" y="1103" width="952" height="2"/>
+<rect x="64" y="1167" width="952" height="2"/>
+<rect x="64" y="1245" width="952" height="2"/>
+<rect x="595" y="918" width="2" height="406"/>
+<rect x="805" y="918" width="2" height="406"/>
+</g>
+<g id="Layanan-Sulam-Bibir-teks">
+<text x="82.0" y="954.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="19" font-weight="800" fill="#fff" text-anchor="start" letter-spacing="0.6">LAYANAN</text>
+<text x="701.0" y="954.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">Harga Normal</text>
+<text x="911.0" y="954.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#5A2C8C" text-anchor="middle">Harga Promo</text>
+<text x="82.0" y="1016.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Collagen Lip</text>
+<text x="701.0" y="1016.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">4.990.000</text>
+<rect x="650.1" y="1008.1" width="101.9" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="911.0" y="1017.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">2.490.000</text>
+<text x="82.0" y="1080.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Nano Lip</text>
+<text x="701.0" y="1080.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">8.990.000</text>
+<rect x="650.1" y="1072.1" width="101.9" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="911.0" y="1081.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">4.490.000</text>
+<text x="82.0" y="1144.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Ombre Effect</text>
+<text x="701.0" y="1144.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">10.990.000</text>
+<rect x="644.0" y="1136.1" width="114.1" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="911.0" y="1145.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">5.490.000</text>
+<text x="82.0" y="1203.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Lipstick Effect</text>
+<text x="82.0" y="1229.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="17" font-weight="500" fill="#EBDDF7" text-anchor="start">Salmon DNA + SPF</text>
+<text x="701.0" y="1215.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">12.990.000</text>
+<rect x="644.0" y="1207.1" width="114.1" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="911.0" y="1216.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">6.490.000</text>
+<text x="82.0" y="1281.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Sexy Lip</text>
+<text x="82.0" y="1307.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="17" font-weight="500" fill="#EBDDF7" text-anchor="start">Hyaluronic + Stem Cell</text>
+<text x="701.0" y="1293.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">19.990.000</text>
+<rect x="644.0" y="1285.1" width="114.1" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="911.0" y="1294.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">9.990.000</text>
+</g></g>
+<g id="Layanan-Perawatan-Bibir">
+<rect id="Layanan-Perawatan-Bibir-kartu" x="64" y="1360" width="952" height="352" rx="28" fill="#E8D5F8"/>
+<text x="94.0" y="1410.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#6A3A9C" text-anchor="start" letter-spacing="0.56">PERAWATAN BIBIR</text>
+<clipPath id="clip-Layanan-Perawatan-Bibir"><rect x="64" y="1434" width="952" height="278" rx="24"/></clipPath>
+<g id="Layanan-Perawatan-Bibir-tabel" clip-path="url(#clip-Layanan-Perawatan-Bibir)">
+<rect x="64" y="1434" width="952" height="278" fill="#8B5DB5"/>
+<rect x="806" y="1434" width="210" height="278" fill="#F5ECFD"/>
+</g>
+<g id="Layanan-Perawatan-Bibir-garis" fill="#fff">
+<rect x="64" y="1491" width="952" height="2"/>
+<rect x="64" y="1555" width="952" height="2"/>
+<rect x="64" y="1633" width="952" height="2"/>
+<rect x="595" y="1434" width="2" height="278"/>
+<rect x="805" y="1434" width="2" height="278"/>
+</g>
+<g id="Layanan-Perawatan-Bibir-teks">
+<text x="82.0" y="1470.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="19" font-weight="800" fill="#fff" text-anchor="start" letter-spacing="0.6">LAYANAN</text>
+<text x="701.0" y="1470.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">Harga Normal</text>
+<text x="911.0" y="1470.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#5A2C8C" text-anchor="middle">Harga Promo</text>
+<text x="82.0" y="1532.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Dark Lip Treatment</text>
+<text x="701.0" y="1532.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">990.000</text>
+<rect x="659.2" y="1524.1" width="83.5" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="911.0" y="1533.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">490.000</text>
+<text x="82.0" y="1591.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Lip Spray Removal</text>
+<text x="82.0" y="1617.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="17" font-weight="500" fill="#EBDDF7" text-anchor="start">Plasma</text>
+<text x="701.0" y="1603.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">1.990.000</text>
+<rect x="650.1" y="1595.1" width="101.9" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="911.0" y="1604.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">990.000</text>
+<text x="82.0" y="1669.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Collagen Stem Cell</text>
+<text x="82.0" y="1695.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="17" font-weight="500" fill="#EBDDF7" text-anchor="start">Siang / Malam</text>
+<text x="701.0" y="1681.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">490.000</text>
+<rect x="659.2" y="1673.1" width="83.5" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="911.0" y="1682.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">240.000</text>
+</g></g>
+<g id="Layanan-Eyeliner">
+<rect id="Layanan-Eyeliner-kartu" x="64" y="1748" width="952" height="416" rx="28" fill="#E8D5F8"/>
+<text x="94.0" y="1798.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#6A3A9C" text-anchor="start" letter-spacing="0.56">EYELINER</text>
+<clipPath id="clip-Layanan-Eyeliner"><rect x="64" y="1822" width="952" height="342" rx="24"/></clipPath>
+<g id="Layanan-Eyeliner-tabel" clip-path="url(#clip-Layanan-Eyeliner)">
+<rect x="64" y="1822" width="952" height="342" fill="#8B5DB5"/>
+<rect x="806" y="1822" width="210" height="342" fill="#F5ECFD"/>
+</g>
+<g id="Layanan-Eyeliner-garis" fill="#fff">
+<rect x="64" y="1879" width="952" height="2"/>
+<rect x="64" y="1943" width="952" height="2"/>
+<rect x="64" y="2007" width="952" height="2"/>
+<rect x="64" y="2085" width="952" height="2"/>
+<rect x="595" y="1822" width="2" height="342"/>
+<rect x="805" y="1822" width="2" height="342"/>
+</g>
+<g id="Layanan-Eyeliner-teks">
+<text x="82.0" y="1858.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="19" font-weight="800" fill="#fff" text-anchor="start" letter-spacing="0.6">LAYANAN</text>
+<text x="701.0" y="1858.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">Harga Normal</text>
+<text x="911.0" y="1858.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#5A2C8C" text-anchor="middle">Harga Promo</text>
+<text x="82.0" y="1920.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Open Eyelids</text>
+<text x="701.0" y="1920.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">1.490.000</text>
+<rect x="650.1" y="1912.1" width="101.9" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="911.0" y="1921.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">740.000</text>
+<text x="82.0" y="1984.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Wing Eyeliner</text>
+<text x="701.0" y="1984.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">2.990.000</text>
+<rect x="650.1" y="1976.1" width="101.9" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="911.0" y="1985.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">1.490.000</text>
+<text x="82.0" y="2043.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Laser Removal</text>
+<text x="82.0" y="2069.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="17" font-weight="500" fill="#EBDDF7" text-anchor="start">1 kali</text>
+<text x="701.0" y="2055.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">—</text>
+<text x="911.0" y="2056.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">990.000</text>
+<text x="82.0" y="2121.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Laser Removal</text>
+<text x="82.0" y="2147.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="17" font-weight="500" fill="#EBDDF7" text-anchor="start">Paket lengkap</text>
+<text x="701.0" y="2133.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">—</text>
+<text x="911.0" y="2134.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">3.990.000</text>
+</g></g>
+<g id="Layanan-Pilihan-Tinta">
+<rect id="Layanan-Pilihan-Tinta-kartu" x="64" y="2200" width="952" height="324" rx="28" fill="#E8D5F8"/>
+<text x="94.0" y="2250.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#6A3A9C" text-anchor="start" letter-spacing="0.56">PILIHAN TINTA</text>
+<clipPath id="clip-Layanan-Pilihan-Tinta"><rect x="64" y="2274" width="952" height="250" rx="24"/></clipPath>
+<g id="Layanan-Pilihan-Tinta-tabel" clip-path="url(#clip-Layanan-Pilihan-Tinta)">
+<rect x="64" y="2274" width="952" height="250" fill="#8B5DB5"/>
+<rect x="806" y="2274" width="210" height="250" fill="#F5ECFD"/>
+</g>
+<g id="Layanan-Pilihan-Tinta-garis" fill="#fff">
+<rect x="64" y="2331" width="952" height="2"/>
+<rect x="64" y="2395" width="952" height="2"/>
+<rect x="64" y="2459" width="952" height="2"/>
+<rect x="595" y="2274" width="2" height="250"/>
+<rect x="805" y="2274" width="2" height="250"/>
+</g>
+<g id="Layanan-Pilihan-Tinta-teks">
+<text x="82.0" y="2310.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="19" font-weight="800" fill="#fff" text-anchor="start" letter-spacing="0.6">TINTA</text>
+<text x="701.0" y="2310.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">Harga Normal</text>
+<text x="911.0" y="2310.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#5A2C8C" text-anchor="middle">Harga Promo</text>
+<text x="82.0" y="2372.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Tinta Vietnam</text>
+<text x="701.0" y="2372.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">—</text>
+<text x="911.0" y="2373.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="800" fill="#5A2C8C" text-anchor="middle" letter-spacing="1">GRATIS</text>
+<text x="82.0" y="2436.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Tinta USA</text>
+<text x="701.0" y="2436.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">—</text>
+<text x="911.0" y="2437.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">1.490.000</text>
+<text x="82.0" y="2500.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Tinta Korea</text>
+<text x="701.0" y="2500.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">—</text>
+<text x="911.0" y="2501.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">2.490.000</text>
+</g></g>
+<g id="Layanan-Pilihan-Master">
+<rect id="Layanan-Pilihan-Master-kartu" x="64" y="2560" width="952" height="260" rx="28" fill="#E8D5F8"/>
+<text x="94.0" y="2610.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#6A3A9C" text-anchor="start" letter-spacing="0.56">PILIHAN MASTER</text>
+<clipPath id="clip-Layanan-Pilihan-Master"><rect x="64" y="2634" width="952" height="186" rx="24"/></clipPath>
+<g id="Layanan-Pilihan-Master-tabel" clip-path="url(#clip-Layanan-Pilihan-Master)">
+<rect x="64" y="2634" width="952" height="186" fill="#8B5DB5"/>
+<rect x="806" y="2634" width="210" height="186" fill="#F5ECFD"/>
+</g>
+<g id="Layanan-Pilihan-Master-garis" fill="#fff">
+<rect x="64" y="2691" width="952" height="2"/>
+<rect x="64" y="2755" width="952" height="2"/>
+<rect x="595" y="2634" width="2" height="186"/>
+<rect x="805" y="2634" width="2" height="186"/>
+</g>
+<g id="Layanan-Pilihan-Master-teks">
+<text x="82.0" y="2670.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="19" font-weight="800" fill="#fff" text-anchor="start" letter-spacing="0.6">MASTER</text>
+<text x="701.0" y="2670.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">Harga Normal</text>
+<text x="911.0" y="2670.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#5A2C8C" text-anchor="middle">Harga Promo</text>
+<text x="82.0" y="2732.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Grand Master</text>
+<text x="701.0" y="2732.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">1.990.000</text>
+<rect x="650.1" y="2724.1" width="101.9" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="911.0" y="2733.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">990.000</text>
+<text x="82.0" y="2796.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Master</text>
+<text x="701.0" y="2796.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">—</text>
+<text x="911.0" y="2797.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="800" fill="#5A2C8C" text-anchor="middle" letter-spacing="1">GRATIS</text>
+</g></g>
+<g id="Footer">
+<rect x="64" y="2876" width="952" height="2" fill="#E3CFF5"/>
+<text x="64.0" y="2922.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="16" font-weight="800" fill="#5A2C8C" text-anchor="start" letter-spacing="3.2">LAVIAN</text>
+<text x="1016.0" y="2922.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="16" font-weight="400" fill="#6B5680" text-anchor="end">Semua harga dalam Rupiah (IDR)</text>
+</g>
+</svg>

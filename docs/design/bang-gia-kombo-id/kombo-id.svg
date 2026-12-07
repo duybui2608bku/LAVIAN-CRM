@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1696" viewBox="0 0 1080 1696">
+<rect id="Latar" width="1080" height="1696" fill="#FBF7FE"/>
+<g id="Header">
+<text x="64.0" y="90.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="18" font-weight="700" fill="#8B5DB5" text-anchor="start" letter-spacing="5.76">DAFTAR HARGA LAYANAN</text>
+<g id="logo"><text x="60.0" y="188.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="104" font-weight="800" fill="#5A2C8C" text-anchor="start" letter-spacing="-2.08">LAVIAN</text></g>
+<text x="64.0" y="233.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="400" fill="#6B5680" text-anchor="start">Paket kombo alis &amp; bibir</text>
+<rect x="64" y="267" width="952" height="2" fill="#E3CFF5"/>
+</g>
+<g id="Judul-Kombo">
+<text x="64.0" y="340.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="18" font-weight="700" fill="#8B5DB5" text-anchor="start" letter-spacing="5">COMBO</text>
+<text x="64.0" y="392.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="44" font-weight="800" fill="#5A2C8C" text-anchor="start">Paket Kombo</text>
+</g>
+<g id="Kombo-Alis">
+<rect id="Kombo-Alis-kartu" x="64" y="456" width="952" height="452" rx="28" fill="#E8D5F8"/>
+<text x="94.0" y="506.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#6A3A9C" text-anchor="start" letter-spacing="0.56">KOMBO ALIS</text>
+<clipPath id="clip-Kombo-Alis"><rect x="64" y="530" width="952" height="378" rx="24"/></clipPath>
+<g id="Kombo-Alis-tabel" clip-path="url(#clip-Kombo-Alis)">
+<rect x="64" y="530" width="952" height="378" fill="#8B5DB5"/>
+<rect x="806" y="530" width="210" height="378" fill="#F5ECFD"/>
+</g>
+<g id="Kombo-Alis-garis" fill="#fff">
+<rect x="64" y="587" width="952" height="2"/>
+<rect x="64" y="651" width="952" height="2"/>
+<rect x="64" y="715" width="952" height="2"/>
+<rect x="64" y="779" width="952" height="2"/>
+<rect x="64" y="843" width="952" height="2"/>
+<rect x="385" y="530" width="2" height="378"/>
+<rect x="595" y="530" width="2" height="378"/>
+<rect x="805" y="530" width="2" height="378"/>
+</g>
+<g id="Kombo-Alis-teks">
+<text x="82.0" y="566.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="19" font-weight="800" fill="#fff" text-anchor="start" letter-spacing="0.6">PAKET</text>
+<text x="491.0" y="566.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">Harga Normal</text>
+<text x="701.0" y="566.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">Harga Promo</text>
+<text x="911.0" y="566.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#5A2C8C" text-anchor="middle">Harga Final</text>
+<text x="82.0" y="628.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Kombo 9D</text>
+<text x="491.0" y="628.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">17.998.000</text>
+<rect x="434.0" y="620.1" width="114.1" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="701.0" y="628.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">8.999.000</text>
+<text x="911.0" y="629.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">7.499.000</text>
+<text x="82.0" y="692.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Micro Hairstroke</text>
+<text x="491.0" y="692.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">21.998.000</text>
+<rect x="434.0" y="684.1" width="114.1" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="701.0" y="692.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">10.999.000</text>
+<text x="911.0" y="693.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">9.499.000</text>
+<text x="82.0" y="756.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Hairstroke 9D + Shading</text>
+<text x="491.0" y="756.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">25.998.000</text>
+<rect x="434.0" y="748.1" width="114.1" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="701.0" y="756.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">12.999.000</text>
+<text x="911.0" y="757.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">10.499.000</text>
+<text x="82.0" y="820.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Kombo Natural</text>
+<text x="491.0" y="820.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">33.998.000</text>
+<rect x="434.0" y="812.1" width="114.1" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="701.0" y="820.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">16.999.000</text>
+<text x="911.0" y="821.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">13.499.000</text>
+<text x="82.0" y="884.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Kombo VIP</text>
+<text x="491.0" y="884.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">43.980.000</text>
+<rect x="434.0" y="876.1" width="114.1" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="701.0" y="884.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">21.999.000</text>
+<text x="911.0" y="885.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">16.999.000</text>
+</g></g>
+<g id="Kombo-Alis-Bibir">
+<rect id="Kombo-Alis-Bibir-kartu" x="64" y="944" width="952" height="600" rx="28" fill="#E8D5F8"/>
+<text x="94.0" y="994.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#6A3A9C" text-anchor="start" letter-spacing="0.56">KOMBO ALIS + BIBIR</text>
+<clipPath id="clip-Kombo-Alis-Bibir"><rect x="64" y="1018" width="952" height="526" rx="24"/></clipPath>
+<g id="Kombo-Alis-Bibir-tabel" clip-path="url(#clip-Kombo-Alis-Bibir)">
+<rect x="64" y="1018" width="952" height="526" fill="#8B5DB5"/>
+<rect x="806" y="1018" width="210" height="526" fill="#F5ECFD"/>
+</g>
+<g id="Kombo-Alis-Bibir-garis" fill="#fff">
+<rect x="64" y="1075" width="952" height="2"/>
+<rect x="64" y="1153" width="952" height="2"/>
+<rect x="64" y="1231" width="952" height="2"/>
+<rect x="64" y="1309" width="952" height="2"/>
+<rect x="64" y="1387" width="952" height="2"/>
+<rect x="64" y="1465" width="952" height="2"/>
+<rect x="385" y="1018" width="2" height="526"/>
+<rect x="595" y="1018" width="2" height="526"/>
+<rect x="805" y="1018" width="2" height="526"/>
+</g>
+<g id="Kombo-Alis-Bibir-teks">
+<text x="82.0" y="1054.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="19" font-weight="800" fill="#fff" text-anchor="start" letter-spacing="0.6">PAKET</text>
+<text x="491.0" y="1054.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">Harga Normal</text>
+<text x="701.0" y="1054.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">Harga Promo</text>
+<text x="911.0" y="1054.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#5A2C8C" text-anchor="middle">Harga Final</text>
+<text x="82.0" y="1111.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Alis 9D</text>
+<text x="82.0" y="1137.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="17" font-weight="500" fill="#EBDDF7" text-anchor="start">+ Collagen Lip</text>
+<text x="491.0" y="1123.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">14.998.000</text>
+<rect x="434.0" y="1115.1" width="114.1" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="701.0" y="1123.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">7.499.000</text>
+<text x="911.0" y="1124.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">5.999.000</text>
+<text x="82.0" y="1189.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Alis 9D</text>
+<text x="82.0" y="1215.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="17" font-weight="500" fill="#EBDDF7" text-anchor="start">+ Nano Lip</text>
+<text x="491.0" y="1201.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">17.998.000</text>
+<rect x="434.0" y="1193.1" width="114.1" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="701.0" y="1201.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">8.999.000</text>
+<text x="911.0" y="1202.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">6.999.000</text>
+<text x="82.0" y="1267.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Alis 9D + Shading</text>
+<text x="82.0" y="1293.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="17" font-weight="500" fill="#EBDDF7" text-anchor="start">+ Collagen Lip</text>
+<text x="491.0" y="1279.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">18.998.000</text>
+<rect x="434.0" y="1271.1" width="114.1" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="701.0" y="1279.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">9.499.000</text>
+<text x="911.0" y="1280.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">7.999.000</text>
+<text x="82.0" y="1345.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Alis 9D + Shading</text>
+<text x="82.0" y="1371.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="17" font-weight="500" fill="#EBDDF7" text-anchor="start">+ Nano Lip</text>
+<text x="491.0" y="1357.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">21.998.000</text>
+<rect x="434.0" y="1349.1" width="114.1" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="701.0" y="1357.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">10.999.000</text>
+<text x="911.0" y="1358.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">8.499.000</text>
+<text x="82.0" y="1423.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Alis Natural</text>
+<text x="82.0" y="1449.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="17" font-weight="500" fill="#EBDDF7" text-anchor="start">+ Collagen Lip</text>
+<text x="491.0" y="1435.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">22.998.000</text>
+<rect x="434.0" y="1427.1" width="114.1" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="701.0" y="1435.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">11.499.000</text>
+<text x="911.0" y="1436.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">8.999.000</text>
+<text x="82.0" y="1501.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="start">Alis Natural</text>
+<text x="82.0" y="1527.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="17" font-weight="500" fill="#EBDDF7" text-anchor="start">+ Nano Lip</text>
+<text x="491.0" y="1513.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">25.998.000</text>
+<rect x="434.0" y="1505.1" width="114.1" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="701.0" y="1513.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="500" fill="#fff" text-anchor="middle">12.999.000</text>
+<text x="911.0" y="1514.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="26" font-weight="800" fill="#5A2C8C" text-anchor="middle">9.999.000</text>
+</g></g>
+<g id="Footer">
+<rect x="64" y="1600" width="952" height="2" fill="#E3CFF5"/>
+<text x="64.0" y="1646.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="16" font-weight="800" fill="#5A2C8C" text-anchor="start" letter-spacing="3.2">LAVIAN</text>
+<text x="1016.0" y="1646.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="16" font-weight="400" fill="#6B5680" text-anchor="end">Semua harga dalam Rupiah (IDR)</text>
+</g>
+</svg>
