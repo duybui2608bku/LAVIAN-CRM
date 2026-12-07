@@ -39,3 +39,15 @@ Tujuan: memastikan cara mencatat layanan lama saat dipindahkan ke CRM. Jawaban s
 
 - VI: Shiwe, Ida, Egi, Reva, Ilma, Huy, Fityu đã nghỉ chưa? Có cần tạo tài khoản (không cho đăng nhập) để gán tên họ cho khách cũ không? Nếu không, tên họ chỉ được ghi trong phần ghi chú.
 - ID: Apakah Shiwe, Ida, Egi, Reva, Ilma, Huy, Fityu sudah tidak bekerja? Perlu dibuatkan akun (tanpa akses login) agar nama mereka tercatat di pelanggan lama? Kalau tidak, nama mereka hanya ditulis di catatan.
+
+---
+
+## Trả lời của nhân viên (07/12/2026)
+
+1. All lips treatment = Nano + Dark Lip Treatment + Plasma.
+2. "Lips treatment" 3 tr cũng là All lips treatment như câu 1.
+3. Hairstroke giá 2–3 tr là 6D, cao hơn là 9D.
+4. Retouch miễn phí đi kèm Vietnam Ink. Ghi USA / Korea là trả tiền: USA Ink 1–1,5 tr (thêm 1 lần retouch bảo hành trong 6 tháng), Korea Ink 2–3 tr (thêm 2 lần trong 1 năm); khách rất cũ có người được Korea Ink giá 1 tr.
+5. Collagen Stem Cell Gold (night) và Silver (day), 500k mỗi loại.
+6. Dp và Paid tách riêng: Dp là cọc đặt lịch online, Paid là trả đủ hoặc phần còn lại sau khi trừ cọc. Voucher chỉ là mồi (giá gốc đã nâng lên), thực tế không có giảm 500k.
+7. Không cần tài khoản, chỉ ghi vào ghi chú vì đã nghỉ.

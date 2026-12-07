@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { getReport, type Report, type ReportSource } from "@/app/(app)/reports/actions";
+import { useSheetData } from "@/components/common/sheet-data";
 import { DataTable } from "@/components/common/data-table";
 import { MetricList } from "@/components/common/metric-list";
 import { Section } from "@/components/common/section";
@@ -62,7 +63,8 @@ export function ReportsView() {
   const locale = useLocale();
   const mobile = useIsMobile();
   const [range, setRange] = React.useState(() => initialRange("last7"));
-  const [source, setSource] = React.useState<ReportSource>("crm");
+  // Mặc định theo switch "Hiện dữ liệu sheet cũ": bật → Tất cả, tắt → chỉ CRM.
+  const [source, setSource] = React.useState<ReportSource>(useSheetData().show ? "all" : "crm");
   const [report, setReport] = React.useState<Report | null>(null);
   const [pending, startTransition] = React.useTransition();
   const [chartMetric, setChartMetric] = React.useState<Metric>("data");

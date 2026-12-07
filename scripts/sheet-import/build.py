@@ -83,11 +83,19 @@ def dp_date(raw, r):
 def make_txn(r, i, b):
     t = dict(r=r, i=i, b=b, ref=f"{r['tab']}!{r['row']}#{i}", reasons=[], pending=[], dups=[])
     t['paid'] = [(a, money_date(d, r) or r['date']) for a, d in b['paid']]
+    p = b['price']
+    t['voucher'] = b['voucher']
+    if p is not None and t['paid']:
+        over = b['dp'] + sum(a for a, _ in t['paid']) - (p - b['voucher'])
+        # NV trả lời câu 6: voucher chỉ là mồi (giá đã nâng sẵn) → thu đủ giá gốc nghĩa là không trừ voucher.
+        if over > 0 and over == b['voucher']: t['voucher'] = 0
+        # Paid = trả đủ (đã gồm cọc) hoặc phần còn lại sau cọc → thu dư đúng bằng Dp: Paid cuối đã gồm Dp.
+        elif over > 0 and over == b['dp'] and t['paid'][-1][0] > b['dp']:
+            t['paid'][-1] = (t['paid'][-1][0] - b['dp'], t['paid'][-1][1])
     # Dp → 1 lần thanh toán ghi chú 'Dp' (CRM: cọc chỉ nằm ở customers.deposit_amount, thẻ sheet không trừ cọc)
     t['pays'] = ([(b['dp'], dp_date(b['dp_date'], r), 'Sheet: Dp')] if b['dp'] else []) + [(a, d, 'Sheet') for a, d in t['paid']]
     t['first'] = min((d for _, d in t['paid']), default=None) or money_date(b['dp_date'], r) or r['date']
-    p = b['price']
-    t['due'] = None if p is None else p - b['voucher'] - b['dp'] - sum(a for a, _ in t['paid'])
+    t['due'] = None if p is None else p - t['voucher'] - b['dp'] - sum(a for a, _ in t['paid'])
     # tiền
     if p is None or p <= 0: t['reasons'].append('Không có Price')
     elif min([p] + [a for a, _ in t['paid']]) < 50_000: t['reasons'].append('Số tiền < 50.000 — nghi đọc sai')
@@ -104,11 +112,19 @@ def make_txn(r, i, b):
     toks = M.split_services(b['service'])
     if not toks: t['pending'].append('(thiếu dòng Service)')
     t['toks'] = []
+    paid_toks = [x for x, f in toks if not f]
+    def tok_price(tok):  # giá riêng của DV: giá con cùng tên, hoặc cả Price khi khối chỉ có 1 DV tính tiền
+        sub = next((a for n, a in b['subprices'] if M.map_service(n)[0] == M.map_service(tok)[0]), None)
+        return sub if sub is not None else p if paid_toks == [tok] else None
     for tok, free in toks:
         name, _ = M.map_service(tok)
-        svc = service_of(name)
-        if not svc: t['pending'].append(tok + (' [CRM chưa có]' if name is None else ' [sản phẩm]' if name == 'PRODUCT' else ' [không nhận ra]'))
-        t['toks'].append((tok, free, svc))
+        if name in M.BY_PRICE:
+            if free and name == 'RETOUCH': continue  # retouch miễn phí = buổi đi kèm mực, không phải DV riêng
+            name = M.BY_PRICE[name](None if free else tok_price(tok)) or ('?' if name == 'HAIRSTROKE' else None)
+        for nm in name if isinstance(name, tuple) else (name,):
+            svc = service_of(nm)
+            if not svc: t['pending'].append(tok + (' [CRM chưa có]' if nm is None else ' [sản phẩm]' if nm == 'PRODUCT' else ' [không nhận ra]'))
+            t['toks'].append((tok, free, svc))
     return t
 
 def items_of(t):
@@ -126,6 +142,10 @@ def items_of(t):
         else: out.append((s, 0))
     if not given: out[0] = (out[0][0], b['price'])
     return out
+
+# Thẻ đã đẩy lên CRM ở đợt trước: {sheet_ref: mã SH} (lấy từ DB) — giữ mã cũ, thẻ mới đánh số tiếp
+IMPORTED_PATH = os.path.join(HERE, 'data', 'imported_cards.json')
+IMPORTED = json.load(open(IMPORTED_PATH, encoding='utf-8')) if os.path.exists(IMPORTED_PATH) else {}
 
 txns = []
 for r in recs:
@@ -149,7 +169,7 @@ for items in groups.values():
     for cl in clusters:
         if len(cl) < 2: continue
         # bản tốt nhất: không lỗi > ghi thu nhiều nhất (bản cập nhật trả góp) > tab lịch hẹn > CS DATA 2 > …
-        cl.sort(key=lambda t: (bool(t['reasons'] or t['pending']), -sum(a for a, _, _ in t['pays']), TAB_RANK(t['r']['tab'], t['r']['group']), t['r']['tab'], t['r']['row']))
+        cl.sort(key=lambda t: (t['ref'] not in IMPORTED, bool(t['reasons'] or t['pending']), -sum(a for a, _, _ in t['pays']), TAB_RANK(t['r']['tab'], t['r']['group']), t['r']['tab'], t['r']['row']))
         for t in cl[1:]: t['dup_of'] = cl[0]['ref']
         cl[0]['dups'] = [t['ref'] for t in cl[1:]]
 
@@ -181,7 +201,7 @@ for t in txns:
 
 def money_row(t):
     r, b = t['r'], t['b']
-    return [r['tab'], r['row'], r['name'], N.format_phone(r['phone_key']), r['date'], b['service'], b['price'], b['voucher'], b['dp'],
+    return [r['tab'], r['row'], r['name'], N.format_phone(r['phone_key']), r['date'], b['service'], b['price'], t['voucher'], b['dp'],
             ' + '.join(f"{a:,} ({d})" for a, d in t['paid']), b['sisa'], t['due'], '; '.join(t['reasons']), '; '.join(t['pending']),
             ', '.join(t['dups']), r['ket'][:1500]]
 MONEY_HDR = ['tab', 'dong', 'ten', 'sdt', 'ngay', 'dich_vu', 'price', 'voucher', 'dp', 'paid', 'sisa', 'con_no_tinh', 'ly_do_tien', 'dv_cho', 'ban_chep_khac', 'o_goc']
@@ -275,7 +295,10 @@ for (k, d), rs in by_day.items():
                       created=r.get('booked_on') or d, notes=[note(x, d) for x in texts]))
 
 # ───────────── Thẻ đợt 1 ─────────────
-wave1.sort(key=lambda t: (t['first'], t['ref']))
+wave1.sort(key=lambda t: (t['ref'] not in IMPORTED, t['first'], t['ref']))
+missing = sorted(set(IMPORTED) - {t['ref'] for t in wave1})
+assert not missing, f'thẻ đã nhập không còn trong đợt này: {missing[:5]}'
+next_no = max((int(c[2:]) for c in IMPORTED.values()), default=0)
 cards = []
 for n, t in enumerate(wave1, 1):
     r, b = t['r'], t['b']
@@ -284,7 +307,7 @@ for n, t in enumerate(wave1, 1):
     head = f"[Sheet {r['tab']}!{r['row']}]" + (f" (cũng chép ở {', '.join(t['dups'])})" if t['dups'] else '')
     for e in t.get('upgraded_from', []):
         head += f"\nNâng cấp từ {e['ref']}: {e['b']['service']} — {e['b']['price'] or 0:,}"
-    cards.append(dict(id=uid(t['ref']), ref=t['ref'], code=f'SH{n:05d}', customer_id=cust_id[r['phone_key']], voucher=b['voucher'],
+    cards.append(dict(id=uid(t['ref']), ref=t['ref'], code=IMPORTED.get(t['ref']) or f'SH{next_no + n - len(IMPORTED):05d}', new=t['ref'] not in IMPORTED, customer_id=cust_id[r['phone_key']], voucher=t['voucher'],
                       created=t['first'], note=(head + '\n' + r['ket'].strip())[:10000], items=items, method=b['method'] or 'cash', pays=t['pays'], t=t))
 write('wave1_cards.csv', ['code', 'tab', 'dong', 'ten', 'sdt', 'ngay', 'items', 'voucher', 'dp', 'paid', 'con_no'],
       [(c['code'], c['t']['r']['tab'], c['t']['r']['row'], c['t']['r']['name'], N.format_phone(c['t']['r']['phone_key']), c['created'],

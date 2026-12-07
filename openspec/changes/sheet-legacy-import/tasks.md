@@ -22,4 +22,7 @@
 - [ ] 4.2 Chạy migration + lô thử 1 tháng (08/2026), đối chiếu tổng với tab REPORT / sheet
 - [ ] 4.3 Chạy toàn bộ lô; kiểm tra lại số khách / thẻ / doanh thu theo tháng; chạy lại 1 lô để xác nhận idempotent
 - [ ] 4.4 tsc + eslint + test (đã qua); xem 360° và `/cards` trên trình duyệt (chưa); ghi memory-bank
+- [x] 4.5 Đợt 1 đã đẩy lên DB thật (1.783 thẻ, đã thu 6.150.415.000)
+- [x] 4.6 Áp câu trả lời nhân viên vào mapping → thêm 184 thẻ (SH01784–SH01967, đã thu 1.480.900.000); kiểm không trùng thẻ CRM ±7 ngày
+- [x] 4.7 Đẩy đợt 2 (07/12: 184 thẻ, khớp số); còn 337 khối tiền chờ kế toán + 88 khối DV chờ duyệt tay
 - [x] 4.0 Chạy thử lô mẫu (migration + 6 khách + 4 thẻ) trong `begin … rollback` trên DB thật — khớp số, không sinh thông báo
