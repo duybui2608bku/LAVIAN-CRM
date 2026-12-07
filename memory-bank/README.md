@@ -61,6 +61,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-07 — Dọn dữ liệu demo quay video CSKH (DB thật)
+- **Thay đổi:** Người dùng hỏi sao thẻ DEMO-CS1→CS5 không có người tạo → do seed bằng SQL (`created_by` null), không phải lỗi. Theo yêu cầu đã **xoá vĩnh viễn** trên DB Lavian toàn bộ dữ liệu id `ddddcc01…` (theo `docs/user-guide/tools/cleanup_care_test.sql`): 5 khách Putri/Sari/Dewi/Rina/Maya Demo, 5 thẻ + 6 dòng dịch vụ, 9 tour, 1 lịch hẹn (+log), 3 check-in CSKH, thông báo + 20 dòng `card_audit` liên quan; và 2 tài khoản test `demo.cskh@example.com`, `demo.master@example.com` (xoá `auth.users`, `profiles` cascade). Đã kiểm: không còn bản ghi demo nào; dữ liệu `dddd0001` (video Master) đã dọn từ trước.
+- **File ảnh hưởng:** không (chỉ dữ liệu DB + memory-bank).
+- **Còn dở / ghi chú:** Không còn.
+
 ### 2026-12-07 — Bộ chọn khoảng ngày riêng cho điện thoại (openspec `mobile-date-range`)
 - **Thay đổi:** `DateRangePicker` (`components/common/date-picker.tsx`) trên màn < 640px (`useIsMobile`) không dùng popup antd `RangePicker` nữa (tràn ngang dù đã vá CSS) mà là nút (icon lịch + "01/12 – 07/12/2026" / placeholder) mở **bottom sheet** antd `Drawer` (placement bottom, size auto, bo góc trên — giống menu tài khoản mobile): lưới 3 cột chip 8 mốc nhanh (cao 44px, bấm là áp dụng + đóng, mốc đang chọn tô viền primary), 2 ô `Input type="date"` native có nhãn Từ ngày / Đến ngày (ô Đến có `min` = Từ), nút Xoá (khi `allowClear`) + Áp dụng (thiếu Đến → 1 ngày; ngược → đổi chỗ). Desktop giữ nguyên. Bỏ CSS vá popup range mobile ở `globals.css`. Bản dịch mới `common.dateRange` (vi/en/id). API component không đổi → mọi trang (kể cả `DateRangeFilter`) tự dùng.
 - **File ảnh hưởng:** `components/common/date-picker.tsx`, `app/globals.css`, `messages/{vi,en,id}.json`, `openspec/changes/mobile-date-range/`.
