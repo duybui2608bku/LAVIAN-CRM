@@ -43,6 +43,7 @@ export async function getTelesalesReport(from: string, to: string): Promise<Tele
         .from("clinic_appointments")
         .select(APPT_COLUMNS)
         .is("deleted_at", null)
+        .is("sheet_ref", null) // bỏ lịch hẹn nhập từ sheet cũ
         .is("customer.deleted_at", null)
         .gte(column, range.start)
         .lt(column, range.end)

@@ -41,3 +41,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .gstack/
+
+# sheet-import: dữ liệu khách (PII) — không commit
+/scripts/sheet-import/data/
+/scripts/sheet-import/out/
+/scripts/sheet-import/__pycache__/

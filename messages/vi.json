@@ -609,6 +609,8 @@
     },
     "vsPrevious": "Kỳ trước: {value}",
     "sourceError": "Một số nguồn dữ liệu bị lỗi — các ô liên quan hiện “—”.",
+    "dataSource": "Nguồn dữ liệu",
+    "dataSources": { "all": "Tất cả", "crm": "CRM", "sheet": "Sheet cũ" },
     "funnel": "Phễu chuyển đổi",
     "conversion": "{pct} từ bước trước",
     "trend": "Theo ngày",
@@ -925,6 +927,7 @@
     "appointments": "Lịch hẹn ({count})",
     "noAppointments": "Chưa có lịch hẹn",
     "tours": "Tour ({count})",
+    "sheetSessions": "Buổi làm trên sheet cũ ({count})",
     "performers": "Người thực hiện",
     "purchased": "Dịch vụ đã mua",
     "portrait": {
@@ -1043,7 +1046,8 @@
       "done": "Hoàn thành",
       "cancelled": "Đã huỷ",
       "refunded": "Đã hoàn",
-      "refundPending": "Chờ duyệt hoàn"
+      "refundPending": "Chờ duyệt hoàn",
+      "sheet": "Từ sheet"
     },
     "filter": {
       "active": "Đang dùng",
@@ -1051,7 +1055,8 @@
       "done": "Hoàn thành",
       "refunded": "Đã hoàn",
       "cancelled": "Đã huỷ",
-      "refundPending": "Chờ duyệt hoàn"
+      "refundPending": "Chờ duyệt hoàn",
+      "sheet": "Từ sheet"
     },
     "allStatuses": "Tất cả trạng thái",
     "allDates": "Mọi ngày bán",

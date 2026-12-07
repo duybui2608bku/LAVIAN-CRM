@@ -609,6 +609,8 @@
     },
     "vsPrevious": "Periode sebelumnya: {value}",
     "sourceError": "Beberapa sumber data gagal — angka terkait ditampilkan “—”.",
+    "dataSource": "Sumber data",
+    "dataSources": { "all": "Semua", "crm": "CRM", "sheet": "Sheet lama" },
     "funnel": "Funnel konversi",
     "conversion": "{pct} dari langkah sebelumnya",
     "trend": "Per hari",
@@ -925,6 +927,7 @@
     "appointments": "Janji temu ({count})",
     "noAppointments": "Tidak ada janji temu",
     "tours": "Tour ({count})",
+    "sheetSessions": "Sesi di sheet lama ({count})",
     "performers": "Pelaksana",
     "purchased": "Layanan yang dibeli",
     "portrait": {
@@ -1043,7 +1046,8 @@
       "done": "Selesai",
       "cancelled": "Dibatalkan",
       "refunded": "Di-refund",
-      "refundPending": "Refund menunggu"
+      "refundPending": "Refund menunggu",
+      "sheet": "Dari sheet"
     },
     "filter": {
       "active": "Aktif",
@@ -1051,7 +1055,8 @@
       "done": "Selesai",
       "refunded": "Di-refund",
       "cancelled": "Dibatalkan",
-      "refundPending": "Refund menunggu"
+      "refundPending": "Refund menunggu",
+      "sheet": "Dari sheet"
     },
     "allStatuses": "Semua status",
     "allDates": "Semua tanggal jual",

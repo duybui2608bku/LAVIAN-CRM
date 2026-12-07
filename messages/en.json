@@ -609,6 +609,8 @@
     },
     "vsPrevious": "Previous period: {value}",
     "sourceError": "Some data sources failed — affected figures show “—”.",
+    "dataSource": "Data source",
+    "dataSources": { "all": "All", "crm": "CRM", "sheet": "Old sheet" },
     "funnel": "Conversion funnel",
     "conversion": "{pct} from previous step",
     "trend": "By day",
@@ -925,6 +927,7 @@
     "appointments": "Appointments ({count})",
     "noAppointments": "No appointments",
     "tours": "Tours ({count})",
+    "sheetSessions": "Sessions in old sheet ({count})",
     "performers": "Performers",
     "purchased": "Purchased services",
     "portrait": {
@@ -1043,7 +1046,8 @@
       "done": "Completed",
       "cancelled": "Cancelled",
       "refunded": "Refunded",
-      "refundPending": "Refund pending"
+      "refundPending": "Refund pending",
+      "sheet": "From sheet"
     },
     "filter": {
       "active": "In use",
@@ -1051,7 +1055,8 @@
       "done": "Completed",
       "refunded": "Refunded",
       "cancelled": "Cancelled",
-      "refundPending": "Refund pending"
+      "refundPending": "Refund pending",
+      "sheet": "From sheet"
     },
     "allStatuses": "All statuses",
     "allDates": "Any sale date",

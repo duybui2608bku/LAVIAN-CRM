@@ -9,6 +9,9 @@ import { createClient } from "@/lib/supabase/server";
 
 const MAX_DAYS = 366;
 type Seller = { user_name: string } | null;
+/** Nguồn dữ liệu: tất cả / chỉ CRM / chỉ import từ Google Sheet cũ (`sheet_ref`). */
+export type ReportSource = "all" | "crm" | "sheet";
+const REPORT_SOURCES: readonly ReportSource[] = ["all", "crm", "sheet"];
 
 export interface Report {
   /** Currency tài khoản ads (vd. "IDR"); null khi FB lỗi. */
@@ -22,9 +25,18 @@ export interface Report {
   error?: string;
 }
 
+/** Lọc theo nguồn: CRM = `sheet_ref` null, Sheet = có `sheet_ref` (builder supabase-js không có kiểu chung → ép kiểu tại chỗ). */
+function bySource<Q>(q: Q, source: ReportSource, col: string): Q {
+  if (source === "all") return q;
+  const f = q as unknown as { is(c: string, v: null): Q; not(c: string, op: string, v: null): Q };
+  return source === "crm" ? f.is(col, null) : f.not(col, "is", null);
+}
+
 /** Báo cáo theo khoảng ngày VN `YYYY-MM-DD` (kèm kỳ trước để so sánh). */
-export async function getReport(from: string, to: string): Promise<Report> {
+export async function getReport(from: string, to: string, source: ReportSource = "all"): Promise<Report> {
   await requirePermission("reports.view");
+  if (!REPORT_SOURCES.includes(source)) source = "all";
+  const by = <Q,>(q: Q, col: string) => bySource(q, source, col);
   const error = rangeError(from, to, MAX_DAYS);
   const previous = error ? { from, to } : previousRange(from, to);
   const report: Report = { currency: null, rows: [], sales: null, previous, errors: {} };
@@ -37,57 +49,57 @@ export async function getReport(from: string, to: string): Promise<Report> {
   const [fb, customers, booked, cards, payments, refunds] = await Promise.allSettled([
     fetchFbAdsDaily(start, to),
     fetchAll<{ id: string; created_at: string; deposit_amount: number | null }>((a, b) =>
-      supabase
+      by(supabase
         .from("customers")
         .select("id, created_at, deposit_amount")
         .is("deleted_at", null)
         .gte("created_at", range.start)
-        .lt("created_at", range.end)
+        .lt("created_at", range.end), "sheet_ref")
         .order("created_at")
         .range(a, b),
     ),
     // Đặt lịch = lịch hẹn tạo trong kỳ (lib/kpi.ts).
     fetchAll<{ created_at: string }>((a, b) =>
-      supabase
+      by(supabase
         .from("clinic_appointments")
         .select("created_at")
         .is("deleted_at", null)
         .gte("created_at", range.start)
-        .lt("created_at", range.end)
+        .lt("created_at", range.end), "sheet_ref")
         .order("id")
         .range(a, b),
     ),
     // Doanh thu = tiền thu ở thẻ liệu trình (Đã thu = cọc trừ vào thẻ + các lần thu), bỏ thẻ đã huỷ. Kèm người tạo thẻ (hoa hồng Sales).
     fetchAll((a, b) =>
-      supabase
+      by(supabase
         .from("treatment_cards")
         .select("created_at, deposit_used, seller:profiles!created_by(user_name)")
         .is("cancelled_at", null)
         .gt("deposit_used", 0)
         .gte("created_at", range.start)
-        .lt("created_at", range.end)
+        .lt("created_at", range.end), "sheet_ref")
         .order("id")
         .range(a, b),
     ),
     fetchAll((a, b) =>
-      supabase
+      by(supabase
         .from("treatment_card_payments")
-        .select("paid_at, amount, card:treatment_cards!inner(cancelled_at, seller:profiles!created_by(user_name))")
+        .select("paid_at, amount, card:treatment_cards!inner(cancelled_at, sheet_ref, seller:profiles!created_by(user_name))")
         .is("card.cancelled_at", null)
         .gte("paid_at", range.start)
-        .lt("paid_at", range.end)
+        .lt("paid_at", range.end), "card.sheet_ref")
         .order("id")
         .range(a, b),
     ),
     // Hoàn cả thẻ: trừ doanh thu vào ngày hoàn.
     fetchAll((a, b) =>
-      supabase
+      by(supabase
         .from("treatment_cards")
         .select("refunded_at, refund_amount, seller:profiles!created_by(user_name)")
         .is("cancelled_at", null)
         .gt("refund_amount", 0)
         .gte("refunded_at", range.start)
-        .lt("refunded_at", range.end)
+        .lt("refunded_at", range.end), "sheet_ref")
         .order("id")
         .range(a, b),
     ),
@@ -102,8 +114,8 @@ export async function getReport(from: string, to: string): Promise<Report> {
   const money = cards.status === "fulfilled" && payments.status === "fulfilled" && refunds.status === "fulfilled" ? [
     ...(cards.value as unknown as { created_at: string; deposit_used: number; seller: Seller }[])
       .map((c) => ({ at: c.created_at, amount: c.deposit_used, seller: c.seller?.user_name ?? "—" })),
-    ...(payments.value as unknown as { paid_at: string; amount: number; card: { seller: Seller } }[])
-      .map((p) => ({ at: p.paid_at, amount: p.amount, seller: p.card.seller?.user_name ?? "—" })),
+    ...(payments.value as unknown as { paid_at: string; amount: number; card: { sheet_ref: string | null; seller: Seller } }[])
+      .map((p) => ({ at: p.paid_at, amount: p.amount, seller: p.card.seller?.user_name ?? "—", sheet: !!p.card.sheet_ref })),
     ...(refunds.value as unknown as { refunded_at: string; refund_amount: number; seller: Seller }[])
       .map((c) => ({ at: c.refunded_at, amount: -c.refund_amount, seller: c.seller?.user_name ?? "—" })),
   ] : null;
@@ -113,6 +125,7 @@ export async function getReport(from: string, to: string): Promise<Report> {
     appointments: booked.status === "fulfilled" ? booked.value : null,
     money,
   });
-  report.sales = money && salesCommission(money, from, to);
+  // Tiền thẻ sheet cũ không có người bán trên CRM → không tính hoa hồng.
+  report.sales = money && salesCommission(money.filter((m) => !("sheet" in m && m.sheet)), from, to);
   return report;
 }

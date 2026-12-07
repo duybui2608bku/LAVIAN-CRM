@@ -164,7 +164,8 @@ export function CustomersManager({
   };
 
   const filtered = useMemo(
-    () => customers.filter((c) => matchesCustomerFilters(c, filters)),
+    // Khách từ sheet cũ chỉ hiện khi tìm theo tên/SĐT (tránh tạo trùng khi khách cũ quay lại).
+    () => customers.filter((c) => (!c.sheet_ref || filters.search.trim()) && matchesCustomerFilters(c, filters)),
     [customers, filters],
   );
 
