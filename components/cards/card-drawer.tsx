@@ -51,7 +51,7 @@ export function CardStatusTag({ card, tours }: {
 }) {
   const t = useTranslations("cards");
   const status = cardStatus(card, usageOf(tours));
-  return <StatusTag color={{ cancelled: "red", refunded: "orange", refundPending: "gold", done: "green", active: "blue" }[status]} label={t(`status.${status}`)} />;
+  return <StatusTag color={{ cancelled: "red", refunded: "orange", refundPending: "gold", done: "green", active: "blue", sheet: "purple" }[status]} label={t(`status.${status}`)} />;
 }
 
 /** Công nợ: dương = còn phải thu (cam), âm = phải hoàn khách (đỏ), 0 = "—". */
@@ -83,7 +83,7 @@ function MoneyStats({ card, labelCols }: { card: TreatmentCard; labelCols: 2 | 3
   </dl>;
 }
 
-const isActive = (card: TreatmentCard) => !card.cancelled_at && !card.refunded_at; // thẻ huỷ / đã hoàn: chỉ xem
+const isActive = (card: TreatmentCard) => !card.cancelled_at && !card.refunded_at && !card.sheet_ref; // thẻ huỷ / đã hoàn / từ sheet: chỉ xem
 /** Có yêu cầu hoàn đang chờ admin duyệt (thẻ chưa khoá). */
 const refundPending = (card: TreatmentCard) => isActive(card) && !!card.refund_requested_at;
 const consultantOf = (card: TreatmentCard, staff: StaffRef[]) => staff.find((s) => s.id === card.created_by)?.user_name ?? "";

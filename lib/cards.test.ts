@@ -284,6 +284,7 @@ test("trạng thái thẻ: huỷ > đã hoàn > hoàn thành > đang dùng; th�
   assert.equal(cardStatus({ cancelled_at: "x", refunded_at: "x", items }, () => 0), "cancelled");
   assert.equal(cardStatus({ cancelled_at: null, items }, () => 1), "done");
   assert.equal(cardStatus({ cancelled_at: null, refunded_at: null, items }, () => 0), "active");
+  assert.equal(cardStatus({ cancelled_at: null, sheet_ref: "JANJI TEMU 826!12#0", items }, () => 0), "sheet");
   // Yêu cầu hoàn chờ admin duyệt: trên hoàn thành; duyệt rồi (refunded_at) hoặc huỷ thì theo trạng thái đó.
   assert.equal(cardStatus({ cancelled_at: null, refunded_at: null, refund_requested_at: "x", items }, () => 1), "refundPending");
   assert.equal(cardStatus({ cancelled_at: null, refunded_at: "x", refund_requested_at: "x", items }, () => 0), "refunded");

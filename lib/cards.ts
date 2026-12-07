@@ -86,9 +86,10 @@ export const groupTaken = (service: GroupService, taken: GroupService[]) =>
 
 /** Trạng thái thẻ: huỷ / đã hoàn (khoá) / chờ admin duyệt hoàn / hoàn thành (đủ buổi) / đang dùng. */
 export function cardStatus(card: {
-  cancelled_at: string | null; refunded_at?: string | null; refund_requested_at?: string | null; items: Parameters<typeof cardDone>[0];
+  cancelled_at: string | null; refunded_at?: string | null; refund_requested_at?: string | null; sheet_ref?: string | null;
+  items: Parameters<typeof cardDone>[0];
 }, used: (itemId: string) => number) {
-  return card.cancelled_at ? "cancelled" : card.refunded_at ? "refunded" : card.refund_requested_at ? "refundPending"
+  return card.cancelled_at ? "cancelled" : card.sheet_ref ? "sheet" : card.refunded_at ? "refunded" : card.refund_requested_at ? "refundPending"
     : cardDone(card.items, used) ? "done" : "active";
 }
 

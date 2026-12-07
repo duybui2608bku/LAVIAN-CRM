@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Button, Collapse, Empty, Form, Image, Input, Radio, Select } from "antd";
-import { CalendarDays, CreditCard, Lightbulb, Plus, ReceiptText, Route, ShoppingBag, TrendingUp, Wallet } from "lucide-react";
+import { CalendarDays, CreditCard, History, Lightbulb, Plus, ReceiptText, Route, ShoppingBag, TrendingUp, Wallet } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { addCustomerNeed, addPortraitNote, setNeedStatus } from "@/app/(app)/customers/customer-360-actions";
@@ -99,6 +99,19 @@ export function OverviewTab({ data, staff }: { data: Customer360; staff: StaffRe
             <span className="justify-self-end"><TourStatusTag tour={r} /></span>
           </li>;
         })}
+      </ul>
+    </Section>}
+    {/* Buổi làm ghi trên sheet cũ (trước CRM) — chỉ xem, không phải tour. */}
+    {data.customer.sheet_sessions.length > 0 && <Section title={t("sheetSessions", { count: data.customer.sheet_sessions.length })} icon={History}>
+      <ul className="divide-y divide-border rounded-lg border border-border text-sm">
+        {data.customer.sheet_sessions.map((s) => <li key={`${s.tab}!${s.row}`} className="grid grid-cols-[88px_minmax(0,1fr)] gap-x-3 px-3 py-2.5">
+          <span className="text-muted-foreground tabular-nums">{s.date ? fmt(s.date, "DD/MM/YYYY") : DASH}</span>
+          <div className="min-w-0">
+            <div className="font-medium">{s.steps.join(" → ")}</div>
+            {s.service && <div className="text-xs text-muted-foreground">{s.service}</div>}
+            {s.note && <div className="text-xs text-muted-foreground">{s.note}</div>}
+          </div>
+        </li>)}
       </ul>
     </Section>}
   </div>;

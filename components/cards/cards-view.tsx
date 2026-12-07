@@ -23,7 +23,7 @@ import type { CardItem, TreatmentCard } from "@/types/card";
 import type { Service } from "@/types/service";
 import type { Tour } from "@/types/tour";
 
-const STATUSES = ["active", "debt", "refundPending", "done", "refunded", "cancelled"] as const;
+const STATUSES = ["active", "debt", "refundPending", "done", "refunded", "cancelled", "sheet"] as const;
 const MAX_ITEMS = 2;
 
 /** Bảng thẻ liệu trình — lọc theo ngày bán (doanh số theo kỳ), trạng thái, tìm mã / tên / SĐT. */
@@ -52,6 +52,8 @@ export function CardsView({ cards, cardTours, services, staff, me }: {
   const matches = (c: (typeof rows)[number]) => {
     if (status === "cancelled") return !!c.cancelled_at;
     if (c.cancelled_at) return false; // thẻ huỷ chỉ hiện khi lọc "Đã huỷ"
+    if (status === "sheet") return !!c.sheet_ref;
+    if (c.sheet_ref) return false; // thẻ sheet cũ chỉ hiện khi lọc "Từ sheet"
     if (status === "debt") return c.money.due > 0;
     return !status || cardStatus(c, used) === status;
   };

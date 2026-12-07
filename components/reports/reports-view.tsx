@@ -18,7 +18,7 @@ import {
   Wallet,
 } from "lucide-react";
 
-import { getReport, type Report } from "@/app/(app)/reports/actions";
+import { getReport, type Report, type ReportSource } from "@/app/(app)/reports/actions";
 import { DataTable } from "@/components/common/data-table";
 import { MetricList } from "@/components/common/metric-list";
 import { Section } from "@/components/common/section";
@@ -62,6 +62,7 @@ export function ReportsView() {
   const locale = useLocale();
   const mobile = useIsMobile();
   const [range, setRange] = React.useState(() => initialRange("last7"));
+  const [source, setSource] = React.useState<ReportSource>("crm");
   const [report, setReport] = React.useState<Report | null>(null);
   const [pending, startTransition] = React.useTransition();
   const [chartMetric, setChartMetric] = React.useState<Metric>("data");
@@ -70,10 +71,10 @@ export function ReportsView() {
   const load = React.useCallback(() => {
     const current = ++requestId.current;
     startTransition(async () => {
-      const next = await getReport(range.from, range.to || range.from);
+      const next = await getReport(range.from, range.to || range.from, source);
       if (current === requestId.current) setReport(next);
     });
-  }, [range]);
+  }, [range, source]);
   React.useEffect(load, [load]);
 
   // ---- Định dạng ----
@@ -118,6 +119,9 @@ export function ReportsView() {
 
       <PageToolbar>
         <DateRangeFilter value={{ from: range.from, to }} onChange={setRange} />
+        {/* Nguồn: CRM / dữ liệu cũ import từ Google Sheet (khách, lịch hẹn, thẻ có sheet_ref). */}
+        <Segmented<ReportSource> aria-label={t("dataSource")} value={source} onChange={setSource}
+          options={(["all", "crm", "sheet"] as const).map((s) => ({ value: s, label: t(`dataSources.${s}`) }))} />
       </PageToolbar>
 
       {report?.error ? <Alert type="error" showIcon title={report.error} /> : null}
