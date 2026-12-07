@@ -143,6 +143,14 @@
       "last30": "30 ngày",
       "thisMonth": "Tháng này",
       "lastMonth": "Tháng trước"
+    },
+    "dateRange": {
+      "title": "Chọn khoảng ngày",
+      "from": "Từ ngày",
+      "to": "Đến ngày",
+      "apply": "Áp dụng",
+      "clear": "Xoá",
+      "pick": "Chọn ngày"
     }
   },
   "tour": {

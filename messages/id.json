@@ -143,6 +143,14 @@
       "last30": "30 hari",
       "thisMonth": "Bulan ini",
       "lastMonth": "Bulan lalu"
+    },
+    "dateRange": {
+      "title": "Pilih rentang tanggal",
+      "from": "Dari tanggal",
+      "to": "Sampai tanggal",
+      "apply": "Terapkan",
+      "clear": "Hapus",
+      "pick": "Pilih tanggal"
     }
   },
   "tour": {
