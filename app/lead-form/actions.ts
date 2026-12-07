@@ -103,7 +103,7 @@ const VOUCHER_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newVoucherCode = () => "LV" + Array.from({ length: 6 }, () => VOUCHER_CHARS[randomInt(VOUCHER_CHARS.length)]).join("");
 
 const LEAD_FIELDS =
-  "id, smax_customer_id, phone, source, stage, staff_id, deposit_amount, payment_confirm_url, region_code, address_detail, follow_up_at, service_categories, staff:profiles!staff_id(user_name, avatar_url)";
+  "id, smax_customer_id, phone, source, stage, staff_id, deposit_amount, payment_confirm_url, region_code, address_detail, follow_up_at, service_categories, staff:profiles!staff_id(user_name, avatar_url), vouchers(code, issued_on, kind)"; // voucher kèm cùng select, lọc kind ở JS
 
 type LeadRow = {
   id: string;
@@ -119,6 +119,7 @@ type LeadRow = {
   follow_up_at: string | null;
   service_categories: string[] | null;
   staff: unknown;
+  vouchers: { code: string; issued_on: string; kind: string }[] | null;
   /** Tìm theo SĐT (không khớp SMAX id) — vd khách IG chuyển sang WA có SMAX id mới. */
   viaPhone: boolean;
 };
@@ -138,6 +139,12 @@ async function findLeadRow(smaxId: string, phone: string): Promise<LeadRow | nul
     .order("created_at").limit(1).maybeSingle();
   if (error) throw error;
   return data ? { ...(data as Omit<LeadRow, "viaPhone">), viaPhone: true } : null;
+}
+
+/** Voucher Telesales đi kèm dòng khách (embed `vouchers` trong LEAD_FIELDS) — null khi chưa có. */
+function rowVoucher(row: LeadRow): LeadVoucher | null {
+  const v = row.vouchers?.find((x) => x.kind === "telesales");
+  return v ? { code: v.code, date: v.issued_on } : null;
 }
 
 /** Voucher Telesales của khách (1 mã / khách, bảng `vouchers`) — null khi chưa có. */
@@ -167,10 +174,14 @@ export async function checkLeadCustomer(
 ): Promise<LeadCustomer | null> {
   const id = z.string().trim().max(200).safeParse(customerId);
   const tel = z.string().max(50).safeParse(phone);
-  if (!id.success || !tel.success || !(await leadUser(token))) return null;
-
-  const data = await findLeadRow(id.data, tel.data);
+  if (!id.success || !tel.success) return null;
+  // Tìm khách song song với xác thực (chỉ đọc); token sai → bỏ kết quả.
+  const row = findLeadRow(id.data, tel.data);
+  row.catch(() => {});
+  if (!(await leadUser(token))) return null;
+  const data = await row;
   if (!data) return null;
+
   // Quan hệ nhiều-1 nên PostgREST trả object (type suy ra mảng do client không typed).
   const staff = data.staff as unknown as
     | { user_name: string; avatar_url: string | null }
@@ -187,7 +198,7 @@ export async function checkLeadCustomer(
     address_detail: data.address_detail ?? "",
     follow_up_at: data.follow_up_at ?? null,
     service_categories: data.service_categories ?? [],
-    voucher: await telesalesVoucher(data.id),
+    voucher: rowVoucher(data),
   };
 }
 
@@ -201,12 +212,15 @@ export async function generateLeadVoucher(token: string, customerId: string, pho
   const t = await getTranslations("leadForm");
   if (!id.success || !tel.success) return { error: t("voucherNoCustomer") };
   try {
+    // Đọc khách song song xác thực; chỉ ghi sau khi đã xác thực.
+    const rowP = findLeadRow(id.data, tel.data);
+    rowP.catch(() => {});
     const user = await leadUser(token);
     if (!user) return { error: t("loginForbidden") };
     const db = createAdminClient();
-    const row = await findLeadRow(id.data, tel.data);
+    const row = await rowP;
     if (!row) return { error: t("voucherNoCustomer") };
-    const existing = await telesalesVoucher(row.id);
+    const existing = rowVoucher(row);
     if (existing) return { voucher: existing };
 
     const { data: used, error: usedError } = await db.from("treatment_cards").select("id")

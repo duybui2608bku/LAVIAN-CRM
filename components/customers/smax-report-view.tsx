@@ -58,14 +58,15 @@ export function SmaxReportView() {
   const [pending, startTransition] = React.useTransition();
   const requestId = React.useRef(0);
 
-  const load = React.useCallback(() => {
+  // fresh = nút Làm mới: bỏ qua cache 2 phút ở server, tải lại từ SMAX.
+  const load = React.useCallback((fresh = false) => {
     const current = ++requestId.current;
     startTransition(async () => {
-      const next = await getSmaxReport(range.from, range.to);
+      const next = await getSmaxReport(range.from, range.to, fresh);
       if (current === requestId.current) setResult(next);
     });
   }, [range]);
-  React.useEffect(load, [load]);
+  React.useEffect(() => load(), [load]);
 
   const report = result?.data?.inbox ?? null;
   // Lọc Telesales / nguồn chỉ đổi phạm vi số liệu (tính sẵn ở server) — không gọi lại API.
@@ -124,7 +125,7 @@ export function SmaxReportView() {
           ariaLabel={t("source")}
           className="w-40 max-sm:w-full"
         />
-        <Button icon={<RefreshCw className={cn("size-4", pending && "animate-spin")} />} onClick={load}>
+        <Button icon={<RefreshCw className={cn("size-4", pending && "animate-spin")} />} onClick={() => load(true)}>
           {t("refresh")}
         </Button>
       </PageToolbar>

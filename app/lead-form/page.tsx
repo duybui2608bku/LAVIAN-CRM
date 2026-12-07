@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { LeadForm } from "@/components/lead-form/lead-form";
 import { ServiceGroupsProvider } from "@/components/common/service-groups";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getServiceGroups } from "@/lib/service-groups";
 import { CUSTOMER_OPTIONS } from "@/lib/customer-options";
 
 // Trang nhúng iframe SMAX hoặc mở trực tiếp. HTML công khai, nhưng form bắt buộc đăng nhập phía client
@@ -16,9 +16,8 @@ export async function generateMetadata() {
 }
 
 export default async function LeadFormPage() {
-  // Request không có cookie (iframe) → đọc nhóm dịch vụ bằng admin client (RLS chỉ cho authenticated).
-  const { data: groups } = await createAdminClient()
-    .from("service_groups").select("id, name, sort_order, is_active").order("sort_order");
+  // Request không có cookie (iframe) → nhóm dịch vụ đọc bằng admin client, cache 10 phút (lib/service-groups.ts).
+  const groups = await getServiceGroups().catch(() => []);
 
   return (
     // Cao đúng 1 màn hình, không cuộn trang: form tự thu nhỏ vừa chiều cao (FitToHeight trong LeadForm).
@@ -26,7 +25,7 @@ export default async function LeadFormPage() {
       <div className="flex w-full max-w-lg min-h-0 flex-col">
         {/* useSearchParams trong LeadForm cần Suspense boundary */}
         <Suspense>
-          <ServiceGroupsProvider groups={groups ?? []}>
+          <ServiceGroupsProvider groups={groups}>
             <LeadForm stages={CUSTOMER_OPTIONS.filter((o) => o.kind === "stage")} />
           </ServiceGroupsProvider>
         </Suspense>

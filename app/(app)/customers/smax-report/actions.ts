@@ -30,11 +30,14 @@ async function withRange<T>(from: string, to: string, build: () => Promise<T>): 
 
 export type SmaxReport = { inbox: InboxReport };
 
-/** Báo cáo Smax (khách mới + khách cũ quay lại) theo khoảng ngày — 1 lượt tải hội thoại. */
-export async function getSmaxReport(from: string, to: string): Promise<Result<SmaxReport>> {
+/**
+ * Báo cáo Smax (khách mới + khách cũ quay lại) theo khoảng ngày — 1 lượt tải hội thoại.
+ * Hội thoại cache 2 phút (dùng chung Marketing); `fresh` (nút Làm mới) tải lại từ SMAX.
+ */
+export async function getSmaxReport(from: string, to: string, fresh = false): Promise<Result<SmaxReport>> {
   return withRange(from, to, async () => {
     // 1 lượt tải theo tin nhắn; khách mới lọc từ đó theo ngày tạo (`createdIn`).
-    const activeP = fetchInboxThreads(from, untilToday(to));
+    const activeP = fetchInboxThreads(from, untilToday(to), {}, fresh === true);
     // Khách IG chuyển sang WA → gộp theo SĐT (1 người, kênh = bên nhắn trước).
     const [active, igByPhone] = await Promise.all([activeP, fetchIgByPhone(from, [activeP])]);
     return {
