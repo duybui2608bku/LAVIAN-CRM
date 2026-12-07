@@ -3,7 +3,7 @@
 import { Button, Grid } from "antd";
 import { useTranslations } from "next-intl";
 
-import { AppDrawer } from "@/components/common/app-drawer";
+import { AppDrawer, DRAWER_NARROW } from "@/components/common/app-drawer";
 
 /**
  * Khung chung cho mọi form tạo/sửa bản ghi: Drawer bên phải, footer canh phải
@@ -16,7 +16,7 @@ export function FormDrawer({
   title,
   submitText,
   pending,
-  width = 480,
+  width,
   onSubmit,
   onClose,
   footerExtra,
@@ -29,6 +29,7 @@ export function FormDrawer({
   title?: React.ReactNode;
   submitText?: string;
   pending?: boolean;
+  /** Bỏ trống = `DRAWER_NARROW` (form 1 cột). Chỉ truyền px cho drawer có bảng / giỏ hàng cần rộng. */
   width?: number;
   onSubmit?: () => void;
   onClose: () => void;
@@ -47,11 +48,12 @@ export function FormDrawer({
   const t = useTranslations("common");
   const xl = Grid.useBreakpoint().xl;
   const side = beside && xl ? beside : 0;
+  const w = width ? `${width}px` : DRAWER_NARROW;
   return (
     <AppDrawer
       open={open}
       onClose={onClose}
-      size={side ? `min(${width}px, calc(100vw - ${side}px))` : width}
+      size={side ? `min(${w}, calc(100vw - ${side}px))` : w}
       styles={side ? { wrapper: { right: side } } : undefined}
       destroyOnHidden
       push={push}
