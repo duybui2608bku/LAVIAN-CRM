@@ -2,6 +2,7 @@
 import { addDays } from "./date-presets";
 import { fetchMessagesByRef } from "./smax-messages";
 import { igPhoneIndex, igPhones, findPhones, inboxDateRange, POTENTIAL_ALIASES, type IgByPhone, type InboxThread } from "./smax-inbox";
+import { memo, ttlCache } from "./ttl-cache.ts";
 
 const THREADS_API = "https://api.smax.ai/bizs/lavianbeautycenter/threads";
 const IG_PAGE = "ig17841474444790127";
@@ -47,8 +48,16 @@ export type ThreadsQuery = {
   pages?: string[];
 };
 
-/** Hội thoại WA + IG trong khoảng ngày (theo ngày tạo hoặc theo tin nhắn mới nhất), đã bỏ trùng. */
-export async function fetchInboxThreads(from: string, to: string, { byCreated = false, tags = [], pages = PAGE_PIDS }: ThreadsQuery = {}): Promise<InboxThread[]> {
+// Báo cáo SMAX + Marketing cùng khoảng ngày dùng chung 1 lượt tải; số liệu trễ tối đa 2 phút (nút Làm mới → `fresh`).
+const threadsCache = ttlCache<InboxThread[]>(2 * 60_000, 50);
+
+/** Hội thoại WA + IG trong khoảng ngày (theo ngày tạo hoặc theo tin nhắn mới nhất), đã bỏ trùng. Cache 2 phút; `fresh` tải lại. */
+export function fetchInboxThreads(from: string, to: string, query: ThreadsQuery = {}, fresh = false): Promise<InboxThread[]> {
+  const key = JSON.stringify([from, to, query.byCreated ?? false, query.tags ?? [], query.pages ?? PAGE_PIDS]);
+  return memo(threadsCache, key, () => loadInboxThreads(from, to, query), fresh);
+}
+
+async function loadInboxThreads(from: string, to: string, { byCreated = false, tags = [], pages = PAGE_PIDS }: ThreadsQuery): Promise<InboxThread[]> {
   const token = process.env.SMAX_TOKEN ?? "";
   if (!token) throw new Error("Thiếu SMAX_TOKEN.");
   const out = new Map<string, InboxThread>();
@@ -146,32 +155,17 @@ export async function fetchIgByPhone(from: string, loaded: Promise<InboxThread[]
   return igPhoneIndex(ig);
 }
 
-// ponytail: cache trong bộ nhớ tiến trình server (mất khi khởi động lại / khác instance — chỉ để đỡ gọi lặp).
-// Chỉ cache dữ liệu quá khứ ít đổi (IG tạo trước kỳ, SĐT tìm trong tin); số liệu báo cáo luôn lấy mới.
-const CACHE_TTL = 30 * 60_000; // dữ liệu quá khứ (IG cũ, SĐT trong tin) ít đổi
-const CACHE_MAX = 500;
-type Cache<T> = Map<string, { at: number; value: Promise<T> }>;
+// ponytail: cache trong bộ nhớ tiến trình server (lib/ttl-cache.ts). Dữ liệu quá khứ ít đổi (IG tạo trước kỳ, SĐT tìm trong tin) → 30 phút.
+const CACHE_TTL = 30 * 60_000;
 
-/** Cache có hạn; quá `CACHE_MAX` thì bỏ mục cũ nhất. Lưu Promise để 2 request trùng lúc chỉ gọi SMAX 1 lần. */
-function memo<T>(store: Cache<T>, key: string, load: () => Promise<T>): Promise<T> {
-  const hit = store.get(key);
-  if (hit && Date.now() - hit.at < CACHE_TTL) return hit.value;
-  const value = load();
-  store.delete(key);
-  store.set(key, { at: Date.now(), value });
-  value.catch(() => store.get(key)?.value === value && store.delete(key)); // lỗi → lần sau gọi lại
-  if (store.size > CACHE_MAX) store.delete(store.keys().next().value!);
-  return value;
-}
-
-const lookbackCache: Cache<InboxThread[]> = new Map();
+const lookbackCache = ttlCache<InboxThread[]>(CACHE_TTL);
 /** IG tạo trong 30 ngày trước `from` (Smax report + Marketing dùng chung). */
 const igLookback = (from: string) =>
   memo(lookbackCache, from, () =>
-    fetchInboxThreads(addDays(from, -IG_LOOKBACK_DAYS), addDays(from, -1), { byCreated: true, pages: [IG_PAGE] }),
+    loadInboxThreads(addDays(from, -IG_LOOKBACK_DAYS), addDays(from, -1), { byCreated: true, pages: [IG_PAGE] }),
   );
 
-const scanCache: Cache<string[]> = new Map();
+const scanCache = ttlCache<string[]>(CACHE_TTL);
 /** SĐT khách gõ trong 20 tin gần nhất (best-effort: lỗi → không có số). */
 const scanPhones = (page: string, tid: string) =>
   memo(scanCache, `${page}/${tid}`, async () => {
