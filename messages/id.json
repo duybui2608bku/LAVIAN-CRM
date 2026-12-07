@@ -130,6 +130,7 @@
     "clearFilters": "Hapus filter",
     "account": "Akun",
     "darkMode": "Mode gelap",
+    "showSheetData": "Tampilkan data sheet lama",
     "noAccessTitle": "Belum ada akses",
     "noAccessBody": "Akun Anda belum diberi akses ke halaman mana pun. Silakan hubungi administrator.",
     "notifications": "Notifikasi",

@@ -9,6 +9,7 @@ import { CardDrawer, CardStatusTag, DueText, toursOfCard, usageOf, type CardMe }
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { OpenIcon } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
+import { useSheetData } from "@/components/common/sheet-data";
 import { DataTable } from "@/components/common/data-table";
 import { DateRangePicker } from "@/components/common/date-picker";
 import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
@@ -37,7 +38,10 @@ export function CardsView({ cards, cardTours, services, staff, me }: {
   const t = useTranslations("cards");
   const [search, setSearch] = useState("");
   const [dates, setDates] = useState({ from: "", to: "" });
-  const [status, setStatus] = useState("");
+  const [statusPicked, setStatus] = useState("");
+  // Tắt "Hiện dữ liệu sheet cũ" → bỏ hẳn thẻ sheet + lựa chọn "Từ sheet".
+  const { show: showSheet } = useSheetData();
+  const status = !showSheet && statusPicked === "sheet" ? "" : statusPicked;
   const [creator, setCreator] = useState("");
   const [page, setPage] = useState(1);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -52,8 +56,8 @@ export function CardsView({ cards, cardTours, services, staff, me }: {
   const matches = (c: (typeof rows)[number]) => {
     if (status === "cancelled") return !!c.cancelled_at;
     if (c.cancelled_at) return false; // thẻ huỷ chỉ hiện khi lọc "Đã huỷ"
+    if (c.sheet_ref && !showSheet) return false;
     if (status === "sheet") return !!c.sheet_ref;
-    if (c.sheet_ref) return false; // thẻ sheet cũ chỉ hiện khi lọc "Từ sheet"
     if (status === "debt") return c.money.due > 0;
     return !status || cardStatus(c, used) === status;
   };
@@ -120,7 +124,7 @@ export function CardsView({ cards, cardTours, services, staff, me }: {
       <SearchInput value={search} placeholder={t("search")} onChange={(v) => { setSearch(v); reset(); }} />
       <DateRangePicker from={dates.from} to={dates.to} onChange={(r) => { setDates(r); reset(); }} placeholder={t("allDates")} />
       <ClearableSelect value={status} ariaLabel={t("statusLabel")} className="min-w-40" placeholder={t("allStatuses")}
-        options={STATUSES.map((s) => ({ value: s, label: t(`filter.${s}`) }))} onChange={(v) => { setStatus(v); reset(); }} />
+        options={STATUSES.filter((s) => showSheet || s !== "sheet").map((s) => ({ value: s, label: t(`filter.${s}`) }))} onChange={(v) => { setStatus(v); reset(); }} />
       {/* Select thường (không ClearableSelect): cần tìm theo tên (`title`) — label là avatar + tên. */}
       <Select allowClear value={creator || undefined} aria-label={t("createdBy")} placeholder={t("allCreators")} className="min-w-48"
         showSearch={{ optionFilterProp: "title" }} onChange={(v?: string) => { setCreator(v ?? ""); reset(); }}

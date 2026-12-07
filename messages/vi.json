@@ -130,6 +130,7 @@
     "clearFilters": "Xoá lọc",
     "account": "Tài khoản",
     "darkMode": "Giao diện tối",
+    "showSheetData": "Hiện dữ liệu sheet cũ",
     "noAccessTitle": "Chưa được cấp quyền",
     "noAccessBody": "Tài khoản của bạn chưa được cấp quyền vào trang nào. Vui lòng liên hệ quản trị viên.",
     "notifications": "Thông báo",

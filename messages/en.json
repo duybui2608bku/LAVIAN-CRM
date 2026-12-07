@@ -130,6 +130,7 @@
     "clearFilters": "Clear filters",
     "account": "Account",
     "darkMode": "Dark mode",
+    "showSheetData": "Show old sheet data",
     "noAccessTitle": "No access yet",
     "noAccessBody": "Your account has not been granted access to any page. Please contact an administrator.",
     "notifications": "Notifications",

@@ -5,6 +5,7 @@ import { normalizeError } from "@/lib/errors";
 import { fetchFbAdsDaily, fetchSmaxHandledConversations, supaRange } from "@/lib/marketing";
 import { previousRange, rangeError } from "@/lib/reports";
 import { fetchAll } from "@/lib/supabase/fetch-all";
+import { showSheetData } from "@/lib/sheet-data-server";
 import { createClient } from "@/lib/supabase/server";
 import {
   buildTelesalesReport,
@@ -35,22 +36,24 @@ export async function getTelesalesReport(from: string, to: string): Promise<Tele
   if (error) return { ...out, error };
 
   const supabase = await createClient();
+  const showSheet = await showSheetData();
   const range = supaRange(previous.from, to);
   // Lịch tạo trong 2 kỳ (booking) + lịch hẹn trong 2 kỳ (khách đến); khách đã xoá thì bỏ (giống /appointments).
   const appts = (column: "created_at" | "scheduled_at") =>
-    fetchAll<TelesalesAppointment>((a, b) =>
-      supabase
+    fetchAll<TelesalesAppointment>((a, b) => {
+      const q = supabase
         .from("clinic_appointments")
         .select(APPT_COLUMNS)
         .is("deleted_at", null)
-        .is("sheet_ref", null) // bỏ lịch hẹn nhập từ sheet cũ
-        .is("customer.deleted_at", null)
+        .is("customer.deleted_at", null);
+      // Lịch hẹn nhập từ sheet cũ: chỉ tính khi bật "Hiện dữ liệu sheet cũ".
+      return (showSheet ? q : q.is("sheet_ref", null))
         .gte(column, range.start)
         .lt(column, range.end)
         .order("id")
         .range(a, b)
-        .overrideTypes<TelesalesAppointment[], { merge: false }>(),
-    );
+        .overrideTypes<TelesalesAppointment[], { merge: false }>();
+    });
 
   const [byCreated, byScheduled, profiles, fb, smax] = await Promise.allSettled([
     appts("created_at"),

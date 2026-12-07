@@ -6,6 +6,7 @@ import re
 
 # ── Dịch vụ trong ô KETERANGAN → tên dịch vụ CRM (services.name) ──
 # (regex, tên CRM). Tên None = nhận diện được nhưng CHƯA có dịch vụ tương ứng trong CRM → báo cáo.
+ALL_LIPS = ('Nano Lip', 'Dark Lip Treatment', 'Lip Spray Removal (plasma)')  # gói nhiều DV → tuple
 SERVICE_RULES = [
     (r'hair\s*stroke\s*9\s*d\s*(\+|&|and|mix)\s*shading|9d\s*\+\s*shading', 'Hairstroke 9D + Shading'),
     (r'micro\s*hair\s*stroke', 'Micro Hairstroke'),
@@ -33,13 +34,24 @@ SERVICE_RULES = [
     (r'usa\s*ink', 'USA Ink (6 months guarantee, 1x free retouch)'),
     (r'vietnam\s*ink|vn\s*ink', 'Vietnam Ink (2 months guarantee, 1x free retouch)'),
     (r'grand\s*master', 'Special: Sulam by Grandmaster'),
-    (r'cream|balm|silver|gold|silk', 'PRODUCT'),  # mỹ phẩm bán kèm — CRM chưa có
+    (r'cream|balm|silk', 'PRODUCT'),  # mỹ phẩm bán kèm — CRM chưa có
+    # NV trả lời (07/12) câu 5: Gold = Collagen Stem Cell night, Silver = day, 500k / hộp
+    (r'^(gold|silver|night|day)\b|collagen', 'Collagen Stem Cell (night / day)'),
     (r'vip\s*alis', 'VIP Sulam Alis (best seller)'),
-    (r'retouch', None),            # chưa có DV "Retouch" trong CRM
-    (r'all\s*(treatment\s*)?lips?\s*treatment|^all\s*treatment', None),  # gói "All lips treatment" — CRM chưa có
-    (r'^hair\s*stroke$', None),    # không rõ 6D hay 9D
-    (r'lips?\s*treatment', None),  # không rõ loại
+    # câu 4: retouch miễn phí đi kèm mực; retouch tính tiền = mua thêm mực USA (1–1,5 tr) / Korea (2–3 tr)
+    (r'retouch.*(refferal|referral)', None),
+    (r'retouch', 'RETOUCH'),
+    # câu 1–2: "All lips treatment" và "Lips treatment" = Nano Lip + Dark Lip Treatment + Plasma
+    (r'all\s*(treatment\s*)?lips?\s*treatm?e?n?|^all\s*treatment|lips?\s*t?r?eatm?e?n|treatment\s*lips?', ALL_LIPS),
+    (r'^hairstroke$', 'HAIRSTROKE'),  # câu 3: ≤ 3 tr → 6D, cao hơn → 9D
 ]
+
+# Tên phụ thuộc giá của chính DV đó (None = không biết giá → chờ duyệt tay)
+BY_PRICE = {
+    'HAIRSTROKE': lambda p: None if not p else 'Hairstroke 6D' if p <= 3_000_000 else 'Hairstroke 9D',
+    'RETOUCH': lambda p: None if not p else 'USA Ink (6 months guarantee, 1x free retouch)' if p <= 1_500_000
+               else 'Korea Ink (12 months guarantee, 1-2x free retouch)',
+}
 
 def split_services(s):
     """Tách chuỗi 'A + B (Free Laser) & C' → [(token, free?)]. Giữ nguyên combo '9D+Shading'."""
@@ -55,7 +67,8 @@ def split_services(s):
     return out
 
 TYPOS = [  # sửa lỗi gõ trước khi so luật
-    (r'\bha?i?r\s*[a-z]{0,3}?s?t?r?[a-z]?o?k[a-z]{0,2}\b', 'hairstroke'),  # hairtsroke, hairstoke, hairsroke, hairstrokre…
+    (r'\bha?i?r\s*[a-z]{0,3}?s?t?r?[a-z]?o?k[a-z]{0,2}\b|\bhaistroke\b', 'hairstroke'),  # hairtsroke, hairstoke, haistroke…
+    (r'\bbroe\b', 'brow'), (r'\bsell\b', 'cell'),
     (r'shadd?ing|sading', 'shading'),
     (r'korean\s*ink|ink\s*korea', 'korea ink'), (r'ink\s*usa', 'usa ink'),
     (r'^nano$|^nano\s*lips?\b', 'nano lip'),

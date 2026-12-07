@@ -18,6 +18,7 @@ import {
   ChevronDown,
   Headset,
   CreditCard,
+  FileSpreadsheet,
   Inbox,
   Languages,
   LayoutGrid,
@@ -40,6 +41,7 @@ import {
 
 import { useConfirm } from "@/components/common/confirm-action";
 import { useSwitchLocale } from "@/components/common/language-switcher";
+import { SheetDataProvider, useSheetData } from "@/components/common/sheet-data";
 import { LocaleFlag } from "@/components/common/locale-flag";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { Logo } from "@/components/layout/logo";
@@ -132,6 +134,7 @@ type Account = { userName?: string; avatarUrl?: string | null };
  */
 export function AppShell({
   defaultCollapsed,
+  showSheet,
   isAdmin,
   permissions,
   userId,
@@ -140,6 +143,8 @@ export function AppShell({
   children,
 }: {
   defaultCollapsed: boolean;
+  /** Cookie "Hiện dữ liệu sheet cũ" (layout server đọc). */
+  showSheet: boolean;
   isAdmin: boolean;
   permissions: Permission[];
   userId: string | null;
@@ -238,96 +243,98 @@ export function AppShell({
   );
 
   return (
-    <Layout className="min-h-svh">
-      <Layout.Sider
-        collapsed={collapsed}
-        trigger={null}
-        width={240}
-        collapsedWidth={64}
-        className="sticky! top-0 h-svh border-r border-border max-lg:hidden!"
-      >
-        <div className="flex h-full flex-col">
-          <Link href="/" prefetch={false} className="flex h-14 shrink-0 items-center gap-2.5 px-4">
-            {logo}
-            {!collapsed && brand}
-          </Link>
-          <Menu
-            mode="inline"
-            inlineCollapsed={collapsed}
-            selectedKeys={[selected]}
-            items={menuItems(collapsed)}
-            className="min-h-0 flex-1 overflow-y-auto border-0! py-2"
-          />
-        </div>
-      </Layout.Sider>
-
-      <Layout className="min-w-0">
-        {/* Desktop: header — trái nút thu gọn sidebar, phải chuông thông báo + tài khoản. */}
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-border bg-card/90 px-3 backdrop-blur max-lg:hidden">
-          <Button
-            type="text"
-            aria-label={t("nav.toggleSidebar")}
-            title={t("nav.toggleSidebar")}
-            icon={collapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
-            onClick={toggle}
-          />
-          <div className="ms-auto flex items-center gap-1">
-            <NotificationBell state={notifications} />
-            <AccountMenu userName={userName} avatarUrl={avatarUrl} onProfile={openProfile} />
-          </div>
-        </header>
-
-        {/* Điện thoại: thanh trên kiểu app — logo + tên, chuông, avatar mở Menu. */}
-        <header className="sticky top-0 z-30 border-b border-border bg-card/90 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
-          <div className="flex h-13 items-center gap-2.5 px-4">
-            <Link href="/" prefetch={false} className="flex min-w-0 items-center gap-2.5">
+    <SheetDataProvider initial={showSheet}>
+      <Layout className="min-h-svh">
+        <Layout.Sider
+          collapsed={collapsed}
+          trigger={null}
+          width={240}
+          collapsedWidth={64}
+          className="sticky! top-0 h-svh border-r border-border max-lg:hidden!"
+        >
+          <div className="flex h-full flex-col">
+            <Link href="/" prefetch={false} className="flex h-14 shrink-0 items-center gap-2.5 px-4">
               {logo}
-              {brand}
+              {!collapsed && brand}
             </Link>
-            <span className="ms-auto">
-              <NotificationBell state={notifications} />
-            </span>
-            <button
-              type="button"
-              aria-label={t("common.account")}
-              onClick={() => setSheetOpen(true)}
-              className="flex size-10 items-center justify-center rounded-full active:bg-muted"
-            >
-              <UserAvatar src={avatarUrl} size={30} />
-            </button>
+            <Menu
+              mode="inline"
+              inlineCollapsed={collapsed}
+              selectedKeys={[selected]}
+              items={menuItems(collapsed)}
+              className="min-h-0 flex-1 overflow-y-auto border-0! py-2"
+            />
           </div>
-        </header>
+        </Layout.Sider>
 
-        {/* Chừa chỗ cho thanh tab dưới trên điện thoại. */}
-        <Layout.Content className="flex flex-col max-lg:pb-[calc(4rem+env(safe-area-inset-bottom))]">
-          <PermissionsProvider value={permissions}>
-            <CurrentUserProvider value={userId}>{children}</CurrentUserProvider>
-          </PermissionsProvider>
-        </Layout.Content>
+        <Layout className="min-w-0">
+          {/* Desktop: header — trái nút thu gọn sidebar, phải chuông thông báo + tài khoản. */}
+          <header className="sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-border bg-card/90 px-3 backdrop-blur max-lg:hidden">
+            <Button
+              type="text"
+              aria-label={t("nav.toggleSidebar")}
+              title={t("nav.toggleSidebar")}
+              icon={collapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
+              onClick={toggle}
+            />
+            <div className="ms-auto flex items-center gap-1">
+              <NotificationBell state={notifications} />
+              <AccountMenu userName={userName} avatarUrl={avatarUrl} onProfile={openProfile} />
+            </div>
+          </header>
+
+          {/* Điện thoại: thanh trên kiểu app — logo + tên, chuông, avatar mở Menu. */}
+          <header className="sticky top-0 z-30 border-b border-border bg-card/90 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
+            <div className="flex h-13 items-center gap-2.5 px-4">
+              <Link href="/" prefetch={false} className="flex min-w-0 items-center gap-2.5">
+                {logo}
+                {brand}
+              </Link>
+              <span className="ms-auto">
+                <NotificationBell state={notifications} />
+              </span>
+              <button
+                type="button"
+                aria-label={t("common.account")}
+                onClick={() => setSheetOpen(true)}
+                className="flex size-10 items-center justify-center rounded-full active:bg-muted"
+              >
+                <UserAvatar src={avatarUrl} size={30} />
+              </button>
+            </div>
+          </header>
+
+          {/* Chừa chỗ cho thanh tab dưới trên điện thoại. */}
+          <Layout.Content className="flex flex-col max-lg:pb-[calc(4rem+env(safe-area-inset-bottom))]">
+            <PermissionsProvider value={permissions}>
+              <CurrentUserProvider value={userId}>{children}</CurrentUserProvider>
+            </PermissionsProvider>
+          </Layout.Content>
+        </Layout>
+
+        <BottomTabs
+          items={tabs}
+          pathname={pathname}
+          menuActive={sheetOpen || sheetGroups.some((g) => g.items.some((i) => i.href === selected))}
+          onMenu={() => setSheetOpen(true)}
+        />
+        <MenuSheet
+          open={sheetOpen}
+          onClose={() => setSheetOpen(false)}
+          groups={sheetGroups}
+          pathname={pathname}
+          userName={userName}
+          avatarUrl={avatarUrl}
+          onProfile={openProfile}
+        />
+        <ProfileDialog
+          open={profileOpen}
+          onClose={() => setProfileOpen(false)}
+          userName={userName}
+          avatarUrl={avatarUrl}
+        />
       </Layout>
-
-      <BottomTabs
-        items={tabs}
-        pathname={pathname}
-        menuActive={sheetOpen || sheetGroups.some((g) => g.items.some((i) => i.href === selected))}
-        onMenu={() => setSheetOpen(true)}
-      />
-      <MenuSheet
-        open={sheetOpen}
-        onClose={() => setSheetOpen(false)}
-        groups={sheetGroups}
-        pathname={pathname}
-        userName={userName}
-        avatarUrl={avatarUrl}
-        onProfile={openProfile}
-      />
-      <ProfileDialog
-        open={profileOpen}
-        onClose={() => setProfileOpen(false)}
-        userName={userName}
-        avatarUrl={avatarUrl}
-      />
-    </Layout>
+    </SheetDataProvider>
   );
 }
 
@@ -404,6 +411,7 @@ function MenuSheet({
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const { isDark, setDark } = useDarkMode();
+  const sheet = useSheetData();
   const { pending, switchTo } = useSwitchLocale();
   const confirmSignOut = useSignOut();
 
@@ -471,6 +479,11 @@ function MenuSheet({
             <span className="flex-1 text-sm">{t("common.darkMode")}</span>
             <Switch checked={isDark} onChange={setDark} />
           </label>
+          <label className="flex min-h-12 items-center gap-3 px-3">
+            <FileSpreadsheet className="size-4 text-muted-foreground" />
+            <span className="flex-1 text-sm">{t("common.showSheetData")}</span>
+            <Switch checked={sheet.show} loading={sheet.pending} onChange={sheet.setShow} />
+          </label>
           <div className="flex min-h-12 items-center gap-3 px-3 py-2">
             <Languages className="size-4 text-muted-foreground" />
             <span className="flex-1 text-sm">{t("common.language")}</span>
@@ -533,6 +546,7 @@ function AccountMenu({
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const { isDark, setDark } = useDarkMode();
+  const sheet = useSheetData();
   const { pending, switchTo } = useSwitchLocale();
   const confirmSignOut = useSignOut();
 
@@ -549,6 +563,17 @@ function AccountMenu({
         <span className="flex min-w-48 items-center justify-between gap-4">
           {t("common.darkMode")}
           <Switch size="small" checked={isDark} />
+        </span>
+      ),
+    },
+    {
+      // Dữ liệu nhập từ Google Sheet cũ: mặc định ẩn ở mọi danh sách / báo cáo (hồ sơ 360° luôn hiện).
+      key: "sheet",
+      icon: <FileSpreadsheet className="size-4" />,
+      label: (
+        <span className="flex min-w-48 items-center justify-between gap-4">
+          {t("common.showSheetData")}
+          <Switch size="small" checked={sheet.show} loading={sheet.pending} />
         </span>
       ),
     },
@@ -580,6 +605,7 @@ function AccountMenu({
   const onClick: MenuProps["onClick"] = ({ key }) => {
     if (key === "profile") onProfile();
     else if (key === "theme") setDark(!isDark);
+    else if (key === "sheet") sheet.setShow(!sheet.show);
     else if (key.startsWith("lang:")) {
       const next = key.slice(5) as Locale;
       if (next !== locale) switchTo(next);

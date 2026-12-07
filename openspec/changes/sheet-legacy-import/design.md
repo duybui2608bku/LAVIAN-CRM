@@ -7,7 +7,16 @@
 - **Q3 – ~650 khối tiền không cân:** **duyệt tay trước**.
   - Đợt 1 chỉ import các khối tự cân tiền: công nợ 0, hoặc còn nợ đúng bằng Sisa đã ghi.
   - Các khối còn lại xuất `out/review/money_to_fix.csv` để kế toán sửa, rồi import đợt 2.
-- **Q4 – Dịch vụ CRM chưa có** (All lips treatment, Retouch, Hairstroke không rõ loại, Collagen Gold/Silver): chờ nhân viên trả lời `staff-questions.md`. Các khối có dịch vụ này **tạm để sang đợt 2**.
+- **Q4 – Dịch vụ CRM chưa có:** nhân viên đã trả lời (07/12, `staff-questions.md`) → luật trong `mapping.py`:
+  - "All lips treatment" / "Lips treatment" (kể cả lỗi gõ) = 3 DV **Nano Lip + Dark Lip Treatment + Plasma** (DV đầu nhận cả giá).
+  - "Hairstroke" không ghi loại: giá riêng ≤ 3 tr → **6D**, cao hơn → **9D** (không biết giá riêng → duyệt tay).
+  - Retouch miễn phí = buổi đi kèm mực, không thành DV. Retouch tính tiền = mua thêm mực: ≤ 1,5 tr → **USA Ink**, cao hơn → **Korea Ink**.
+  - Gold (night) / Silver (day) = **Collagen Stem Cell**, 500k / hộp. Cream / balm / silk vẫn là sản phẩm chưa có → duyệt tay.
+  - Nhân viên cũ đã nghỉ: không tạo tài khoản, chỉ ghi tên vào ghi chú (đã làm).
+- **Q6 – Dp / voucher:** Dp và Paid tách riêng (Paid = trả đủ hoặc phần còn lại sau cọc). Voucher chỉ là mồi (giá đã nâng sẵn):
+  - thu dư **đúng bằng voucher** → voucher không trừ (`voucher_amount = 0`);
+  - thu dư **đúng bằng Dp** → Paid cuối đã gồm cọc, trừ Dp khỏi Paid cuối.
+- **Đợt 2:** thẻ đã nhập giữ nguyên mã (`data/imported_cards.json` lấy từ DB), được ưu tiên khi gộp trùng; thẻ mới đánh số tiếp. Đẩy bằng `push_stage.py cards` (chỉ thẻ mới) + `stage_apply.sql`.
 
 ## Nguồn dữ liệu (kết quả khảo sát 07/12/2026)
 
