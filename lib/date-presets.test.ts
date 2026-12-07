@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { addDays, DATE_PRESETS, matchPreset, presetRange } from "./date-presets.ts";
+import { addDays, presetRange } from "./date-presets.ts";
 
 // 2026-11-14 là thứ Bảy.
 const SAT = "2026-11-14";
@@ -37,12 +37,4 @@ test("tháng này / tháng trước (cả tháng 2, qua năm)", () => {
   assert.deepEqual(presetRange("lastMonth", "2026-03-31"), { from: "2026-02-01", to: "2026-02-28" });
   assert.deepEqual(presetRange("lastMonth", "2028-03-05"), { from: "2028-02-01", to: "2028-02-29" });
   assert.deepEqual(presetRange("lastMonth", "2027-01-10"), { from: "2026-12-01", to: "2026-12-31" });
-});
-
-test("matchPreset nhận lại mốc, tuỳ chỉnh = null", () => {
-  for (const p of DATE_PRESETS) {
-    const hit = matchPreset(presetRange(p, SAT), SAT);
-    assert.deepEqual(presetRange(hit!, SAT), presetRange(p, SAT));
-  }
-  assert.equal(matchPreset({ from: "2026-11-03", to: "2026-11-05" }, SAT), null);
 });

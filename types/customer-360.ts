@@ -74,8 +74,11 @@ export type Customer360Appointment = Omit<Appointment, "created_by"> & {
   performers: AppointmentPerformer[];
 };
 
+/** 1 dòng buổi làm trên sheet cũ (`customers.sheet_sessions`) — chỉ xem. */
+export type SheetSession = { date: string | null; tab: string; row: number; service: string; steps: string[]; note: string };
+
 /** Thẻ liệu trình của khách. Cột tiền (`?`) chỉ có khi được xem tài chính. */
-export type Customer360Card = Pick<TreatmentCard, "id" | "code" | "cancelled_at" | "refunded_at" | "created_by" | "created_at"> & {
+export type Customer360Card = Pick<TreatmentCard, "id" | "code" | "cancelled_at" | "refunded_at" | "created_by" | "created_at" | "sheet_ref"> & {
   deposit_used?: number;
   voucher_amount?: number;
   refund_amount?: number | null;
@@ -102,6 +105,8 @@ export interface Customer360 {
     created_at: string;
     thread_link: string | null;
     notes: CustomerNote[];
+    /** Lịch sử buổi làm import từ sheet cũ (Sulam baru, Laser 1…, Retouch). */
+    sheet_sessions: SheetSession[];
     smax_messages_at: string | null; // thời điểm chụp smax_messages
     /** Chỉ có khi được xem tài chính: tiền cọc + ảnh xác nhận chuyển khoản. */
     deposit_amount?: number | null;
@@ -121,7 +126,8 @@ export interface Customer360 {
   smax_messages: ChatMessage[] | null;
   /** Bản tóm tắt AI hội thoại SMAX gần nhất (null = chưa tóm tắt). */
   chat_summary: ChatSummary | null;
-  can: { finance: boolean; photos: boolean };
+  /** Ma trận quyền 360° (c360Access): messages = tab Tin nhắn + tóm tắt AI; edit = ghi chân dung / nhu cầu / ghi chú. */
+  can: { finance: boolean; photos: boolean; messages: boolean; edit: boolean };
   role: ViewerRole;
   /** Mốc "bây giờ" lúc tải (chọn Đơn hiện tại) — render không gọi Date.now(). */
   now: number;

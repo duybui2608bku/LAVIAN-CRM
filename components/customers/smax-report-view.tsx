@@ -15,7 +15,7 @@ import {
   bookingNew,
   CHANNEL_LABEL,
   ChannelTable,
-  FollowupTable,
+  ConversionTable,
   pickChannel,
   STATUS_COLOR,
   StaffTable,
@@ -42,14 +42,14 @@ const CARD_ICON: Record<string, [React.ElementType, IconTone]> = {
 type Card = {
   key: string;
   value: (c: InboxCounts) => number;
-  /** Tỉ lệ = value / mẫu số (chia cho Khách mới, riêng lịch cũ chia Khách cũ quay lại; tooltip ở `smaxReport.rate.<key>`). */
+  /** Tỉ lệ = value / mẫu số (chia cho Khách mới; Tổng Booking chia Khách mới + Re-engaged; lịch cũ chia Khách cũ quay lại; tooltip ở `smaxReport.rate.<key>`). */
   of?: (c: InboxCounts) => number;
   hint?: (c: InboxCounts) => string;
 };
 
 export function SmaxReportView() {
   const t = useTranslations("smaxReport");
-  const tf = useTranslations("smaxFollowup");
+  const tc = useTranslations("smaxConversion");
   const { num, pct } = useFormat();
   const [range, setRange] = React.useState(() => initialRange("today"));
   const [staff, setStaff] = React.useState("");
@@ -58,14 +58,15 @@ export function SmaxReportView() {
   const [pending, startTransition] = React.useTransition();
   const requestId = React.useRef(0);
 
-  const load = React.useCallback(() => {
+  // fresh = nút Làm mới: bỏ qua cache 2 phút ở server, tải lại từ SMAX.
+  const load = React.useCallback((fresh = false) => {
     const current = ++requestId.current;
     startTransition(async () => {
-      const next = await getSmaxReport(range.from, range.to);
+      const next = await getSmaxReport(range.from, range.to, fresh);
       if (current === requestId.current) setResult(next);
     });
   }, [range]);
-  React.useEffect(load, [load]);
+  React.useEffect(() => load(), [load]);
 
   const report = result?.data?.inbox ?? null;
   // Lọc Telesales / nguồn chỉ đổi phạm vi số liệu (tính sẵn ở server) — không gọi lại API.
@@ -83,7 +84,8 @@ export function SmaxReportView() {
     {
       key: "bookingTotal",
       value: (c) => c.booking,
-      of: (c) => c.conversations,
+      // Tổng Booking gồm cả khách cũ (follow up) → chia cho Khách mới + Re-engaged, không chỉ Khách mới.
+      of: (c) => c.conversations + c.reEngaged,
       hint: (c) => t("hint.deposit", { n: num(c.deposit) }),
     },
     { key: "bookingNew", value: bookingNew, of: (c) => c.conversations },
@@ -123,7 +125,7 @@ export function SmaxReportView() {
           ariaLabel={t("source")}
           className="w-40 max-sm:w-full"
         />
-        <Button icon={<RefreshCw className={cn("size-4", pending && "animate-spin")} />} onClick={load}>
+        <Button icon={<RefreshCw className={cn("size-4", pending && "animate-spin")} />} onClick={() => load(true)}>
           {t("refresh")}
         </Button>
       </PageToolbar>
@@ -185,8 +187,8 @@ export function SmaxReportView() {
             >
               <StaffTable report={report} channel={channel} avatars={result?.avatars} loading={loading} onPick={setStaff} />
             </Section>
-            <Section title={tf("byStaff")} className="surface p-4">
-              <FollowupTable report={result?.data?.followup ?? null} avatars={result?.avatars} loading={loading} onPick={setStaff} />
+            <Section title={tc("title")} className="surface p-4">
+              <ConversionTable report={report} channel={channel} avatars={result?.avatars} loading={loading} onPick={setStaff} />
             </Section>
           </>
         ) : null}

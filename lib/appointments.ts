@@ -11,14 +11,14 @@ export const VISIT_STATUS_VALUES = ["waiting", "arrived", "in_progress", "done",
 export const serviceCategoriesSchema = z.array(z.string().regex(/^[a-z0-9_]+$/).max(40)).max(10)
   .transform((cats) => [...new Set(cats)]);
 
-/** Clinic confirmation (Show-up) chỉ bộ phận Sales được đổi (admin luôn toàn quyền). */
+/** Clinic confirmation (Show-up) chỉ họ Sales (Sales, Sales Leader) được đổi (admin luôn toàn quyền). */
 export function canConfirmShowUp(profile: { role: string; department: string | null } | null | undefined): boolean {
-  return profile?.role === "admin" || profile?.department === "sales";
+  return profile?.role === "admin" || profile?.department === "sales" || profile?.department === "sales_leader";
 }
 
-/** Đổi Status lịch: Sales/admin mọi trạng thái; Master (technician) chỉ được chọn "Đã thực hiện". */
+/** Đổi Status lịch: Sales/admin mọi trạng thái; Master / Master Leader chỉ được chọn "Đã thực hiện". */
 export function canSetVisitStatus(profile: { role: string; department: string | null } | null | undefined, status: VisitStatus): boolean {
-  return canConfirmShowUp(profile) || (profile?.department === "technician" && status === "done");
+  return canConfirmShowUp(profile) || ((profile?.department === "technician" || profile?.department === "technician_leader") && status === "done");
 }
 
 type RuleFields = { visit_status: string; technician_id: string | null; sales_id: string | null };

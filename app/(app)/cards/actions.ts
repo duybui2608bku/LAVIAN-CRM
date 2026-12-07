@@ -7,7 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { requireAnyPermission, requirePermission } from "@/lib/auth";
 import {
   areaTaken, cardCreateSchema, cardItemSessionsSchema, cardItemsAddSchema, cardPaymentSchema, cardRefundSchema, cardTourSchema, isTourable, tourKindDetail,
-  type CardAudit,
+  voucherAmount, type CardAudit,
 } from "@/lib/cards";
 import { normalizeError } from "@/lib/errors";
 import { sendCustomerMetaEvent } from "@/lib/meta-customer";
@@ -15,6 +15,7 @@ import { initialNotes } from "@/lib/notes";
 import { syncRoadmap } from "@/lib/roadmap-sync";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { SALES_DEPARTMENTS } from "@/types/user";
 
 type Result = { error?: string };
 type T = Awaited<ReturnType<typeof getTranslations<"cards">>>;
@@ -89,7 +90,7 @@ export async function createCard(input: z.input<typeof cardCreateSchema>) {
   });
 }
 
-/** Nút "Áp dụng" voucher ở drawer bán thẻ: kiểm tra mã của khách (đúng khách, tạo hôm nay, chưa dùng) → số tiền giảm. */
+/** Nút "Áp dụng" voucher ở drawer bán thẻ: kiểm tra mã của khách (đúng khách, khách chưa dùng voucher) → số tiền giảm. */
 export async function checkCardVoucher(customerId: string, code: string): Promise<{ amount?: number; error?: string }> {
   const t = await getTranslations("cards");
   try {
@@ -99,6 +100,22 @@ export async function checkCardVoucher(customerId: string, code: string): Promis
     const { data, error } = await (await createClient()).rpc("check_card_voucher", { p_customer_id: customerId, p_code: value });
     if (error) throw error;
     return { amount: Number(data) };
+  } catch (error) {
+    const message = normalizeError(error).message;
+    return { error: knownError(t, message) ?? message };
+  }
+}
+
+/** Sales tạo voucher 500.000 ngay lúc bán thẻ (RPC: khách đã có mã phát hôm nay → trả lại mã đó) → drawer tự áp dụng. */
+export async function issueSalesVoucher(customerId: string): Promise<{ code?: string; amount?: number; error?: string }> {
+  const t = await getTranslations("cards");
+  try {
+    z.uuid().parse(customerId);
+    await requirePermission("cards.edit");
+    const { data, error } = await (await createClient()).rpc("issue_sales_voucher", { p_customer_id: customerId });
+    if (error) throw error;
+    const v = data as { code: string; issued_on: string };
+    return { code: v.code, amount: voucherAmount(v.issued_on) };
   } catch (error) {
     const message = normalizeError(error).message;
     return { error: knownError(t, message) ?? message };
@@ -118,9 +135,16 @@ export async function addCardItems(cardId: string, input: z.input<typeof cardIte
     const profile = await requireAnyPermission("cards.edit", "tour.upsell");
     const card = await openCard(db, cardId);
     if (!card) return t("error.cancelled");
+    // Master (không có cards.edit) chỉ bán thêm ở thẻ có tour mình đã nhận — tour Chờ nhận thì chưa được bán.
+    if (!profile.permissions.includes("cards.edit")) {
+      const { data: mine, error: mineErr } = await db.from("tours").select("id, item:treatment_card_items!inner(card_id)")
+        .eq("item.card_id", cardId).eq("technician_id", profile.id).is("deleted_at", null).limit(1);
+      if (mineErr) throw mineErr;
+      if (!mine.length) return t("error.notClaimed");
+    }
     if (sharedSalesId) {
       const { data: sales, error: salesErr } = await db.from("profiles").select("id")
-        .eq("id", sharedSalesId).eq("department", "sales").neq("status", "banned").maybeSingle();
+        .eq("id", sharedSalesId).in("department", SALES_DEPARTMENTS).neq("status", "banned").maybeSingle();
       if (salesErr) throw salesErr;
       if (!sales) return t("error.sharedSalesInvalid");
     }
@@ -292,7 +316,7 @@ export async function createCardTours(cardId: string, input: z.input<typeof card
     const rows = values.items.map(({ card_item_id, kind }) => {
       const item = items.find((i) => i.id === card_item_id)!;
       return {
-        tour_date: values.tour_date, customer_id: card.customer_id, service_id: item.service_id, card_item_id,
+        tour_date: values.tour_date, tour_time: values.tour_time, customer_id: card.customer_id, service_id: item.service_id, card_item_id,
         notes, created_by: profile.id,
         ...tourKindDetail(kind, values.tour_date, (existing ?? []).filter((x) => x.card_item_id === card_item_id)),
       };

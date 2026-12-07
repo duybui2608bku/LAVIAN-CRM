@@ -16,9 +16,9 @@ export function newNote(input: NoteInput, author: { id: string; user_name?: stri
   };
 }
 
-/** Ô ghi chú ở form tạo (lịch hẹn, tour) → ghi chú đầu tiên của timeline (trống = không có). */
-export const initialNotes = (text: string | undefined, author: Parameters<typeof newNote>[1]) =>
-  text?.trim() ? [newNote({ title: "", text }, author)] : [];
+/** Ô ghi chú ở form tạo (lịch hẹn, tour) → ghi chú đầu tiên của timeline (trống = không có). `title` = nhãn chọn nhanh. */
+export const initialNotes = (text: string | undefined, author: Parameters<typeof newNote>[1], title = "") =>
+  text?.trim() ? [newNote({ title, text }, author)] : [];
 
 /** Bỏ 1 ghi chú — chỉ người ghi hoặc admin. Không thấy ghi chú → null (không cần ghi). */
 export function withoutNote(notes: TimelineNote[], noteId: string, profile: { id: string; role: string }) {

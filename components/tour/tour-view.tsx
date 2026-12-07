@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button, DatePicker, Empty, Segmented, Select, type TableProps } from "antd";
+import { Button, Empty, Segmented, Select, type TableProps } from "antd";
 import {
   CalendarClock, CheckCircle2, CircleDashed, ClipboardList, CreditCard, FileSpreadsheet, HandCoins, Hourglass, PencilLine, Printer, ReceiptText, Trash2,
 } from "lucide-react";
@@ -12,31 +12,35 @@ import { claimTour, confirmTour, deleteTour } from "@/app/(app)/tour/actions";
 import { CardDrawer, CardPanel, toursOfCard, type CardMe } from "@/components/cards/card-drawer";
 import { DASH, OpenIcon } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
+import { DateRangePicker } from "@/components/common/date-picker";
 import { useConfirm } from "@/components/common/confirm-action";
 import { DataTable } from "@/components/common/data-table";
 import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
-import { NamePhone } from "@/components/common/name-phone";
+import { NameButton, NamePhone } from "@/components/common/name-phone";
 import { RowActions } from "@/components/common/row-actions";
 import { StatCard } from "@/components/common/stat-card";
 import { staffLabel, staffName, type StaffRef } from "@/components/common/user-avatar";
+import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { runAction, kindText, TourDrawer, TourStatusTag, type TourMe } from "@/components/tour/tour-drawer";
 import { groupByTechnician } from "@/components/tour/tour-data";
 import { PhotoCountButton, TourPhotosModal } from "@/components/tour/tour-photos";
 import { TourSlips } from "@/components/tour/tour-slips";
-import { formatRupiah } from "@/lib/currency";
+import { formatRupiah, toVnd } from "@/lib/currency";
+import type { DateRange } from "@/lib/date-presets";
 import { matchesNameOrPhone } from "@/lib/customers";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { toast } from "@/lib/toast";
-import { tourBill, tourCommission, tourStatus, type TourStatus } from "@/lib/tours";
+import { hhmm, latestMaster, tourBill, tourCommission, tourStatus, type TourStatus } from "@/lib/tours";
 import type { AppointmentCustomer } from "@/types/appointment";
 import type { Service } from "@/types/service";
 import type { TreatmentCard } from "@/types/card";
 import type { Tour } from "@/types/tour";
+import { TECHNICIAN_DEPARTMENTS } from "@/types/user";
 
 type Props = {
   me: TourMe;
-  month: string;
+  range: DateRange;
   tours: Tour[];
   pending: Tour[];
   services: Service[];
@@ -58,8 +62,13 @@ export function TourView(props: Props) {
   const openTourCard = open ? props.cards.find((c) => c.items.some((i) => i.id === open.card_item_id)) : undefined;
   const openCard = props.cards.find((c) => c.id === cardId);
   const cardOf = (tour: Tour) => props.cards.find((c) => c.items.some((i) => i.id === tour.card_item_id));
-  const goMonth = (month: string) => router.push(`/tour?month=${month}`);
-  const shared = { ...props, onOpen: setOpenId, onPhotos: setPhotosId, goMonth, cardOf, onOpenCard: setCardId };
+  const goRange = ({ from, to }: DateRange) => router.push(`/tour?from=${from}&to=${to}`);
+  // Tên khách → hồ sơ 360° (Master xem bản rút gọn theo ma trận quyền 360°).
+  const c360 = useCustomer360({ ids: [...props.pending, ...props.tours].map((t) => t.customer_id), staff: props.staff });
+  // Master chỉ bán thêm ở thẻ có tour mình đã nhận (tour Chờ nhận → Xem thẻ chỉ xem). Server cũng chặn (addCardItems).
+  const meFor = (card: TreatmentCard): CardMe => props.me.isTechnician && !props.cardTours.some((x) => x.technician_id === props.me.id
+    && card.items.some((i) => i.id === x.card_item_id)) ? { ...props.cardMe, canUpsell: false } : props.cardMe;
+  const shared = { ...props, onOpen: setOpenId, onPhotos: setPhotosId, goRange, cardOf, onOpenCard: setCardId, onProfile: c360.open };
 
   return <Page>
     {props.me.isTechnician ? <TechnicianTours {...shared} /> : <TourTable {...shared} />}
@@ -67,23 +76,32 @@ export function TourView(props: Props) {
     {open ? <TourDrawer key={open.id} tour={open} me={props.me} services={props.services} staff={props.staff}
       customers={props.customers} onClose={() => setOpenId(null)}
       card={openTourCard ? <CardPanel card={openTourCard} tours={toursOfCard(openTourCard, props.cardTours)} services={props.services}
-        staff={props.staff} me={props.cardMe} beside={520} journeyOpen /> : null} /> : null}
+        staff={props.staff} me={meFor(openTourCard)} beside={520} journeyOpen /> : null} /> : null}
     <TourPhotosModal tour={find(photosId)} onClose={() => setPhotosId(null)} />
     {openCard ? <CardDrawer key={openCard.id} card={openCard} tours={toursOfCard(openCard, props.cardTours)} services={props.services}
-      staff={props.staff} me={props.cardMe} journeyOpen onClose={() => setCardId(null)} /> : null}
+      staff={props.staff} me={meFor(openCard)} journeyOpen onClose={() => setCardId(null)} /> : null}
+    {c360.modal}
   </Page>;
 }
 
 type ViewProps = Props & {
-  onOpen: (id: string) => void; onPhotos: (id: string) => void; goMonth: (month: string) => void;
+  onOpen: (id: string) => void; onPhotos: (id: string) => void; goRange: (range: DateRange) => void;
   cardOf: (tour: Tour) => TreatmentCard | undefined; onOpenCard: (cardId: string) => void;
+  onProfile: (customerId: string) => void; // mở hồ sơ 360°
 };
 
+/** Tên khách bấm được → hồ sơ 360°. */
+function ProfileName({ tour, onProfile }: { tour: Tour; onProfile: (customerId: string) => void }) {
+  const t = useTranslations("tour");
+  return <NameButton label={t("openProfile")} onClick={() => onProfile(tour.customer_id)}>{tour.customer?.full_name ?? "—"}</NameButton>;
+}
+
 /** Ô Khách hàng: tên + SĐT, icon mở drawer tour canh phải (không có `onOpen` → không icon, vd tab Chờ nhận). */
-function CustomerCell({ tour, onOpen }: { tour: Tour; onOpen?: (id: string) => void }) {
+function CustomerCell({ tour, onOpen, onProfile }: { tour: Tour; onOpen?: (id: string) => void; onProfile: (customerId: string) => void }) {
   const t = useTranslations("tour");
   return <div className="flex items-center justify-between gap-1">
-    <div className="min-w-0 flex-1"><NamePhone name={tour.customer?.full_name ?? "—"} phone={tour.customer?.phone} /></div>
+    <div className="min-w-0 flex-1"><NamePhone name={<ProfileName tour={tour} onProfile={onProfile} />} title={tour.customer?.full_name}
+      phone={tour.customer?.phone} /></div>
     {onOpen ? <OpenIcon label={t("open")} onClick={() => onOpen(tour.id)} /> : null}
   </div>;
 }
@@ -93,10 +111,9 @@ function CardCode({ card }: { card?: TreatmentCard }) {
   return card ? <span className="font-medium">{card.code}</span> : DASH;
 }
 
-function MonthPicker({ month, goMonth }: { month: string; goMonth: (m: string) => void }) {
-  const t = useTranslations("tour");
-  return <DatePicker picker="month" value={dayjs(`${month}-01`)} allowClear={false} format="MM/YYYY"
-    aria-label={t("month")} inputReadOnly onChange={(d) => d && goMonth(d.format("YYYY-MM"))} />;
+function RangePicker({ range, goRange }: { range: DateRange; goRange: (r: DateRange) => void }) {
+  return <DateRangePicker from={range.from} to={range.to} allowClear={false}
+    onChange={(r) => r.from && goRange({ from: r.from, to: r.to || r.from })} />;
 }
 
 function useServiceLabel(services: Service[]) {
@@ -108,8 +125,8 @@ function useServiceLabel(services: Service[]) {
 
 // ───────────────────────── KTV ─────────────────────────
 
-/** KTV: điện thoại → danh sách thẻ, PC (≥ sm) → bảng. Lọc khách / dịch vụ (+ trạng thái ở Tour của tôi) dùng chung 2 tab. */
-function TechnicianTours({ me, month, tours, pending, services, onOpen, onPhotos, goMonth, cardOf, onOpenCard, cardMe }: ViewProps) {
+/** KTV: điện thoại → danh sách thẻ, PC (≥ sm) → bảng. Lọc ngày (Tour của tôi) + tìm khách dùng chung 2 tab. */
+function TechnicianTours({ me, range, tours, pending, services, staff, cardTours, onOpen, onPhotos, goRange, cardOf, onOpenCard, cardMe, onProfile }: ViewProps) {
   const t = useTranslations("tour");
   const mobile = useIsMobile();
   const serviceLabel = useServiceLabel(services);
@@ -117,19 +134,17 @@ function TechnicianTours({ me, month, tours, pending, services, onOpen, onPhotos
   const [claiming, setClaiming] = useState<string | null>(null);
   const [, start] = useTransition();
   const [search, setSearch] = useState("");
-  const [service, setService] = useState("");
-  const [status, setStatus] = useState("");
   const source = tab === "pending" ? pending : tours;
-  const serviceOptions = [...new Set(source.map((r) => r.service_id))].map((id) => ({ value: id, label: serviceLabel(id) }));
-  const shown = source.filter((r) => (!service || r.service_id === service)
-    && (tab === "pending" || !status || tourStatus(r) === status)
-    && matchesNameOrPhone(r.customer?.full_name ?? "", r.customer?.phone ?? "", search));
+  const shown = source.filter((r) => matchesNameOrPhone(r.customer?.full_name ?? "", r.customer?.phone ?? "", search));
   const items = tours;
   const unconfirmed = items.filter((r) => !r.confirmed_at).length;
   // Công Master (Làm mới 7%, Dặm 3%) — phần đã xác nhận là phần được tính lương.
   const total = items.reduce((n, r) => n + tourCommission(r), 0);
   const confirmedTotal = items.reduce((n, r) => n + (r.confirmed_at ? tourCommission(r) : 0), 0);
-  const kindCell = (r: Tour) => r.service_detail ? kindText(t, r) : <span className="text-warning">{t("needDetail")}</span>;
+  const kindCell = (r: Tour) => kindText(t, r);
+  // Tour lần 2+ của thẻ: Master đã làm buổi gần nhất trước đó (để Master quen khách nhận tiếp).
+  const prevMaster = (tour: Tour, card?: TreatmentCard) => card ? latestMaster(cardTours.filter((x) => x.id !== tour.id
+    && card.items.some((i) => i.id === x.card_item_id))) : null;
 
   const claim = (id: string) => {
     setClaiming(id);
@@ -144,8 +159,8 @@ function TechnicianTours({ me, month, tours, pending, services, onOpen, onPhotos
       onClick={(e) => { e.stopPropagation(); claim(tour.id); }}>{t("claim")}</Button> : null;
 
   const baseColumns: TableProps<Tour>["columns"] = [
-    { title: t("date"), width: 110, render: (_, r) => dayjs(r.tour_date).format("DD/MM/YYYY") },
-    { title: t("customer"), width: 220, render: (_, r) => <CustomerCell tour={r} onOpen={tab === "mine" ? onOpen : undefined} /> },
+    { title: t("date"), width: 110, render: (_, r) => <TourWhen tour={r} /> },
+    { title: t("customer"), width: 220, render: (_, r) => <CustomerCell tour={r} onOpen={tab === "mine" ? onOpen : undefined} onProfile={onProfile} /> },
     { title: t("card"), width: 130, render: (_, r) => <CardCode card={cardOf(r)} /> },
     { title: t("service"), width: 180, render: (_, r) => serviceLabel(r.service_id) },
     { title: t("kind"), width: 110, render: (_, r) => kindCell(r) },
@@ -159,36 +174,28 @@ function TechnicianTours({ me, month, tours, pending, services, onOpen, onPhotos
   const mineColumns: TableProps<Tour>["columns"] = [
     ...baseColumns,
     { title: t("photos"), width: 90, render: (_, r) => <PhotoCountButton tour={r} onOpen={onPhotos} /> },
-    { title: t("commission"), width: 140, align: "right", render: (_, r) => <span className="tabular-nums">{formatRupiah(tourCommission(r))}</span> },
+    { title: t("commission"), width: 140, align: "right", render: (_, r) => <Money idr={tourCommission(r)} /> },
     { title: t("status"), width: 140, render: (_, r) => <TourStatusTag tour={r} /> },
   ];
 
   return <>
-    <PageHeader title={t("title")} />
-    {/* Đổi tab → bỏ lọc dịch vụ / trạng thái (DV của tab kia có thể không có ở tab này). */}
-    <Segmented block={mobile} value={tab} onChange={(v) => { setTab(v as typeof tab); setService(""); setStatus(""); }} options={[
+    <Segmented block={mobile} value={tab} onChange={(v) => setTab(v as typeof tab)} options={[
       { value: "pending", label: `${t("tabPending")} (${pending.length})` },
       { value: "mine", label: t("tabMine") },
     ]} />
     {tab === "mine" ? <>
-      {/* Điện thoại: 2 thẻ đếm 1 hàng, "Đã nhận" cả hàng để không cắt số tiền. */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
-        <StatCard label={t("count")} value={items.length} icon={ClipboardList} />
-        <StatCard label={t("status_claimed")} value={unconfirmed} icon={CircleDashed} iconTone="info" />
-        <div className="col-span-2 sm:col-span-1">
-          <StatCard label={t("commission")} value={formatRupiah(total)} icon={HandCoins} iconTone="success"
-            hint={t("confirmedAmount", { amount: formatRupiah(confirmedTotal) })} />
-        </div>
+      {/* 3 thẻ 1 hàng; điện thoại bỏ icon + chữ số tiền nhỏ lại cho vừa ô. Master xem tiền VND (quy đổi). */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <StatCard label={t("count")} value={items.length} icon={mobile ? undefined : ClipboardList} />
+        <StatCard label={t("status_claimed")} value={unconfirmed} icon={mobile ? undefined : CircleDashed} iconTone="info" />
+        <StatCard label={t("commission")} value={<span className="text-sm sm:text-2xl">{toVnd(total)}</span>}
+          icon={mobile ? undefined : HandCoins} iconTone="success"
+          hint={t("confirmedAmount", { amount: toVnd(confirmedTotal) })} />
       </div>
     </> : null}
     <PageToolbar>
-      {tab === "mine" ? <MonthPicker month={month} goMonth={goMonth} /> : null}
+      {tab === "mine" ? <RangePicker range={range} goRange={goRange} /> : null}
       <SearchInput value={search} placeholder={t("search")} onChange={setSearch} />
-      <ClearableSelect className="min-w-44" value={service} ariaLabel={t("service")} placeholder={t("allServices")}
-        onChange={setService} options={serviceOptions} />
-      {tab === "mine" ? <ClearableSelect className="min-w-40" value={status} ariaLabel={t("status")} placeholder={t("allStatuses")}
-        onChange={setStatus} options={(["claimed", "confirmed"] as const).map((s) => ({ value: s, label: t(`status_${s}`) }))} /> : null}
-      <ClearFilters show={!!(search || service || status)} onClick={() => { setSearch(""); setService(""); setStatus(""); }} />
     </PageToolbar>
     {!mobile ? <DataTable<Tour> columns={tab === "pending" ? pendingColumns : mineColumns} dataSource={shown} pageSize={50}
       empty={t(tab === "pending" ? "noPending" : "empty")} rowClassName="group" />
@@ -196,7 +203,9 @@ function TechnicianTours({ me, month, tours, pending, services, onOpen, onPhotos
       {shown.length ? shown.map((tour) => {
         const card = cardOf(tour);
         return <div key={tour.id} className="surface flex flex-col gap-3 p-3">
-          <TourCardBody tour={tour} service={serviceLabel(tour.service_id)} card={card} />
+          <TourCardBody tour={tour} service={serviceLabel(tour.service_id)} onProfile={onProfile} />
+          {(() => { const id = prevMaster(tour, card); return id ? <div className="flex items-center gap-2 text-sm">
+            <span className="text-muted-foreground">{t("prevMaster")}</span>{staffName(staff, id)}</div> : null; })()}
           {tour.notes.length ? <p className="line-clamp-3 text-sm whitespace-pre-wrap text-muted-foreground">{tour.notes.at(-1)!.text}</p> : null}
           {card || me.canEdit ? <CardActionsRow>
             {card ? <Button size="large" icon={<CreditCard className="size-4" />} onClick={() => onOpenCard(card.id)}
@@ -210,15 +219,15 @@ function TechnicianTours({ me, month, tours, pending, services, onOpen, onPhotos
       {shown.length ? shown.map((tour) => {
         const card = cardOf(tour);
         return <div key={tour.id} className="surface flex flex-col gap-3 p-3">
-          <TourCardBody tour={tour} service={serviceLabel(tour.service_id)} card={card} />
+          <TourCardBody tour={tour} service={serviceLabel(tour.service_id)} onProfile={onProfile} />
           <div className="flex items-center justify-between gap-2 text-sm">
             <span className="flex items-center gap-3">
               {kindCell(tour)}
               <PhotoCountButton tour={tour} onOpen={onPhotos} />
             </span>
-            <span className="tabular-nums">
+            <span className="text-right">
               <span className="text-xs text-muted-foreground">{t("commission")} </span>
-              <span className="font-semibold">{formatRupiah(tourCommission(tour))}</span>
+              <Money idr={tourCommission(tour)} strong />
             </span>
           </div>
           <CardActionsRow>
@@ -233,13 +242,27 @@ function TechnicianTours({ me, month, tours, pending, services, onOpen, onPhotos
   </>;
 }
 
-/** Thẻ tour điện thoại: tên + trạng thái, ngày · dịch vụ · mã thẻ (chữ thường — mở thẻ bằng nút ở cuối thẻ). */
-function TourCardBody({ tour, service, card }: { tour: Tour; service: string; card?: TreatmentCard }) {
+/** Tiền của Master: chỉ VND (quy đổi từ Rupiah). */
+function Money({ idr, strong }: { idr: number; strong?: boolean }) {
+  return <span className={`tabular-nums ${strong ? "font-semibold" : ""}`}>{toVnd(idr)}</span>;
+}
+
+/** Ô ngày tour: giờ nhỏ màu phụ trên (nếu có), ngày dưới — cùng kiểu DateTimeCell. */
+function TourWhen({ tour }: { tour: Pick<Tour, "tour_date" | "tour_time"> }) {
+  const time = hhmm(tour.tour_time);
+  return <div className="leading-tight tabular-nums">
+    {time ? <div className="text-xs text-muted-foreground">{time}</div> : null}
+    <div>{dayjs(tour.tour_date).format("DD/MM/YYYY")}</div>
+  </div>;
+}
+
+/** Thẻ tour điện thoại: tên + trạng thái, ngày · dịch vụ (mở thẻ bằng nút ở cuối thẻ). */
+function TourCardBody({ tour, service, onProfile }: { tour: Tour; service: string; onProfile: (customerId: string) => void }) {
   return <div className="flex items-start justify-between gap-2">
     <div className="min-w-0">
-      <p className="truncate font-medium">{tour.customer?.full_name ?? "—"}</p>
+      <p className="truncate"><ProfileName tour={tour} onProfile={onProfile} /></p>
       <p className="text-sm text-muted-foreground">
-        {dayjs(tour.tour_date).format("DD/MM/YYYY")} · {service}{card ? <> · <span className="font-medium text-foreground">{card.code}</span></> : null}
+        {[dayjs(tour.tour_date).format("DD/MM/YYYY"), hhmm(tour.tour_time)].filter(Boolean).join(" ")} · {service}
       </p>
     </div>
     <TourStatusTag tour={tour} />
@@ -253,7 +276,7 @@ function CardActionsRow({ children }: { children: React.ReactNode }) {
 
 // ───────────────────────── CSKH / admin ─────────────────────────
 
-function TourTable({ me, month, tours, services, staff, onOpen, onPhotos, goMonth, cardOf }: ViewProps) {
+function TourTable({ me, range, tours, services, staff, onOpen, onPhotos, goRange, cardOf, onProfile }: ViewProps) {
   const t = useTranslations("tour");
   const confirm = useConfirm();
   const serviceLabel = useServiceLabel(services);
@@ -261,7 +284,7 @@ function TourTable({ me, month, tours, services, staff, onOpen, onPhotos, goMont
   const [technician, setTechnician] = useState("");
   const [search, setSearch] = useState("");
   const [exporting, setExporting] = useState(false);
-  const technicians = staff.filter((s) => s.department === "technician");
+  const technicians = staff.filter((s) => TECHNICIAN_DEPARTMENTS.includes(s.department ?? ""));
 
   const all = tours;
   const items = all.filter((r) => (!status || tourStatus(r) === status)
@@ -279,7 +302,7 @@ function TourTable({ me, month, tours, services, staff, onOpen, onPhotos, goMont
     setExporting(true);
     try {
       const { downloadTourExcel } = await import("@/components/tour/tour-export");
-      await downloadTourExcel(groups, month, {
+      await downloadTourExcel(groups, range, {
         technician: t("technician"), date: t("date"), customer: t("customer"), service: t("kind"),
         bill: t("bill"), commission: t("commission"), subtotal: t("subtotal"), total: t("grandTotal"),
         detail: (row) => kindText(t, row),
@@ -292,8 +315,8 @@ function TourTable({ me, month, tours, services, staff, onOpen, onPhotos, goMont
   };
 
   const columns: TableProps<Tour>["columns"] = [
-    { title: t("date"), width: 110, render: (_, r) => dayjs(r.tour_date).format("DD/MM/YYYY") },
-    { title: t("customer"), width: 220, render: (_, r) => <CustomerCell tour={r} onOpen={onOpen} /> },
+    { title: t("date"), width: 110, render: (_, r) => <TourWhen tour={r} /> },
+    { title: t("customer"), width: 220, render: (_, r) => <CustomerCell tour={r} onOpen={onOpen} onProfile={onProfile} /> },
     { title: t("card"), width: 130, render: (_, r) => <CardCode card={cardOf(r)} /> },
     { title: t("service"), width: 140, render: (_, r) => serviceLabel(r.service_id) },
     { title: t("kind"), width: 100, render: (_, r) => r.service_detail ? kindText(t, r) : DASH },
@@ -340,7 +363,7 @@ function TourTable({ me, month, tours, services, staff, onOpen, onPhotos, goMont
       <StatCard label={t("commission")} value={formatRupiah(commission)} icon={HandCoins} iconTone="success" />
     </div>
     <PageToolbar>
-      <MonthPicker month={month} goMonth={goMonth} />
+      <RangePicker range={range} goRange={goRange} />
       <SearchInput value={search} placeholder={t("search")} onChange={setSearch} />
       <ClearableSelect className="min-w-40" value={status} ariaLabel={t("status")} placeholder={t("allStatuses")} onChange={setStatus}
         options={(["planned", "pending", "claimed", "confirmed"] as const).map((s) => ({ value: s, label: t(`status_${s}`) }))} />
@@ -351,6 +374,6 @@ function TourTable({ me, month, tours, services, staff, onOpen, onPhotos, goMont
       <ClearFilters show={!!(search || status || technician)} onClick={() => { setSearch(""); setStatus(""); setTechnician(""); }} />
     </PageToolbar>
     <DataTable<Tour> columns={columns} dataSource={items} pageSize={50} empty={t("empty")} rowClassName="group" />
-    {me.isAdmin ? <TourSlips groups={groups} month={month} /> : null}
+    {me.isAdmin ? <TourSlips groups={groups} range={range} /> : null}
   </>;
 }

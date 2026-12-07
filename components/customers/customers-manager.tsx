@@ -32,6 +32,7 @@ import { CreateAppointmentDrawer, VisitStatusTag, type AppointmentStaff } from "
 import { AppointmentDate, nowMinute } from "@/components/appointments/appointment-date";
 import { ClearableSelect, type SelectOption } from "@/components/common/clearable-select";
 import { useCan } from "@/components/common/permissions";
+import { useSheetData } from "@/components/common/sheet-data";
 import { DataTable } from "@/components/common/data-table";
 import { MessagesModal, type MessagesCustomer } from "@/components/appointments/messages-modal";
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
@@ -159,9 +160,11 @@ export function CustomersManager({
     return a && Date.parse(a.scheduled_at) >= now ? a.scheduled_at : undefined;
   };
 
+  const { show: showSheet } = useSheetData();
   const filtered = useMemo(
-    () => customers.filter((c) => matchesCustomerFilters(c, filters)),
-    [customers, filters],
+    // Khách từ sheet cũ: hiện khi bật "Hiện dữ liệu sheet cũ", hoặc khi tìm theo tên/SĐT (tránh tạo trùng khi khách cũ quay lại).
+    () => customers.filter((c) => (!c.sheet_ref || showSheet || filters.search.trim()) && matchesCustomerFilters(c, filters)),
+    [customers, filters, showSheet],
   );
 
   // Popup 360°: Trước/Tiếp theo danh sách đang lọc.

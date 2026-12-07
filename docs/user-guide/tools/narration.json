@@ -1,0 +1,102 @@
+[
+ {
+  "id": "s00",
+  "chapter": "Welcome",
+  "text": "Welcome to LAVIAN CRM. In this video, you'll learn how to use the CRM as a Telesales agent: handling new leads, follow-ups, bookings, and customer care."
+ },
+ {
+  "id": "s01",
+  "chapter": "Your menu",
+  "text": "On the left is your menu. Under Customers, you'll find Customers Management for follow-ups, Booking management for appointments, and the Smax report. Below that are Customer care, Documents, and Services."
+ },
+ {
+  "id": "s02",
+  "chapter": "Your menu",
+  "text": "At the top right, the bell shows your notifications. Your account menu opens your profile, switches dark mode, changes the language between English and Vietnamese, and signs you out."
+ },
+ {
+  "id": "s03",
+  "chapter": "Customers",
+  "text": "The Customers page starts with the pipeline. The Data group counts messages, new customers, appointments, deposits, and show-ups for the selected period. The Appointments group shows the total, plus today and tomorrow."
+ },
+ {
+  "id": "s04",
+  "chapter": "Customers",
+  "text": "To find a customer, type a name or phone number in the search box. You can also filter by status, source, staff, province, and date range."
+ },
+ {
+  "id": "s05",
+  "chapter": "Customers",
+  "text": "Each row shows when the customer was created, their name and phone, messages, status, sales status, deposit, appointment, source channel, the assigned Telesales, and notes."
+ },
+ {
+  "id": "s06",
+  "chapter": "New customer",
+  "text": "To add a customer, click New customer. Fill in the name, phone, and location, then choose a status. Potential and Consider require a follow-up time and a service group, and Booking requires an appointment. For deposits, paste the payment screenshot here. Most customers, though, arrive automatically from SMAX."
+ },
+ {
+  "id": "s07",
+  "chapter": "Customers",
+  "text": "Hover a row to reveal quick actions: edit the customer, open the SMAX thread, or view all appointments together with the full change history: who changed what, and when."
+ },
+ {
+  "id": "s08",
+  "chapter": "Customers",
+  "text": "Click the message icon to read the latest SMAX messages without leaving the CRM. Use Add note after every contact. Notes can be added but never deleted, so the history stays complete."
+ },
+ {
+  "id": "s09",
+  "chapter": "360° profile",
+  "text": "Click a customer's name to open the three-sixty profile. Overview shows the status, appointments, next tasks, and finance. The other tabs cover the customer's portrait, services and upsell, the SMAX conversation, and the full history with notes."
+ },
+ {
+  "id": "s10",
+  "chapter": "360° profile",
+  "text": "In the Conversation tab, Summarize with AI reads the latest thirty messages and writes a short summary for you. In Portrait, Update portrait lets you describe the customer in your own words, and AI sorts it into wishes, concerns, and preferences."
+ },
+ {
+  "id": "s11",
+  "chapter": "Customers Management",
+  "text": "Customers Management is your follow-up desk. It lists every customer in Potential or Consider status. The cards show the total, overdue follow-ups, those due today, and how many you converted to booking today."
+ },
+ {
+  "id": "s12",
+  "chapter": "Customers Management",
+  "text": "Start each day with the Overdue tab, then Today. After contacting the customer, update the status: Interested, No response, or Converted to booking, which opens the appointment form and moves the customer to Booking."
+ },
+ {
+  "id": "s13",
+  "chapter": "Booking management",
+  "text": "Booking management lists all appointments. Keep an eye on Needs action: appointments from today onward that are still waiting for confirmation, or need rescheduling. Switch between Today, Tomorrow, Needs action, and All."
+ },
+ {
+  "id": "s14",
+  "chapter": "Booking management",
+  "text": "To book, click Create appointment. Pick the customer by name or phone, or quick-add a new one. Choose the Telesales, the date and time, and the service group, add a note, then click Add appointment."
+ },
+ {
+  "id": "s15",
+  "chapter": "Booking management",
+  "text": "Confirm each appointment the day before. Open the appointment details and update its status to Confirmed, Rescheduled, or Cancelled. Arrival is marked by Sales at the clinic, which automatically moves the customer to Showed up."
+ },
+ {
+  "id": "s16",
+  "chapter": "Smax report",
+  "text": "The Smax report shows how conversations convert: new and re-engaged customers, total, new, and old bookings, and show-ups, with rates broken down by channel, by source, and by Telesales."
+ },
+ {
+  "id": "s17",
+  "chapter": "Customer care",
+  "text": "Customer care lists tasks for treatment card customers: post-tour follow-ups, pre-tour reminders, and treatments due. Contact the customer through SMAX or WhatsApp, then click Done, add a short note, and save. The task leaves the list, and you can undo it if needed."
+ },
+ {
+  "id": "s18",
+  "chapter": "Documents & Services",
+  "text": "Documents holds the scripts and training material shared with your team. Services is the official list of service groups and prices."
+ },
+ {
+  "id": "s19",
+  "chapter": "Wrap-up",
+  "text": "A good day ends with zero overdue follow-ups, and every appointment for tomorrow confirmed. Thanks for watching, and happy selling!"
+ }
+]

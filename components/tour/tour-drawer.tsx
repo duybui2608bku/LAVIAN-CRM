@@ -9,19 +9,19 @@ import { addTourNote, claimTour, confirmPlannedTour, confirmTour, deleteTourNote
 import { AuditHistory } from "@/components/cards/audit-history";
 import { StatusTag } from "@/components/common/cells";
 import { ConfirmAction } from "@/components/common/confirm-action";
-import { DatePicker } from "@/components/common/date-picker";
+import { DatePicker, TimePicker } from "@/components/common/date-picker";
 import { FormDrawer } from "@/components/common/form-drawer";
 import { NotesPanel } from "@/components/common/notes";
 import { Section } from "@/components/common/section";
 import { staffName, staffOptions, type StaffRef } from "@/components/common/user-avatar";
 import { PhotoField } from "@/components/tour/photo-field";
-import { formatRupiah } from "@/lib/currency";
+import { formatRupiah, toVnd } from "@/lib/currency";
 import { toast } from "@/lib/toast";
-import { TOUR_KINDS } from "@/lib/cards";
-import { tourCommission, tourStatus, type TourStatus } from "@/lib/tours";
+import { hhmm, tourCommission, tourStatus, type TourStatus } from "@/lib/tours";
 import type { AppointmentCustomer } from "@/types/appointment";
 import type { Service } from "@/types/service";
 import type { Tour, TourImageField, TourPatch } from "@/types/tour";
+import { TECHNICIAN_DEPARTMENTS } from "@/types/user";
 
 // canEdit/canDelete = quyền bộ phận tour.edit/tour.delete; quản lý (xác nhận, gán KTV) = isAdmin.
 // canPlan = chốt lịch tour dự kiến (tour.edit | cards.edit).
@@ -67,7 +67,7 @@ function TourHistory({ tour, services, staff }: Pick<DrawerProps, "tour" | "serv
 }
 
 type WorkValues = Pick<TourPatch, "tour_date" | "customer_id" | "service_id" | "technician_id">
-  & { kind?: string | null };
+  & { tour_time?: string };
 
 type DrawerProps = {
   tour: Tour;
@@ -94,9 +94,10 @@ export function TourDrawer(props: DrawerProps) {
 function PlannedTourDrawer({ tour, me, services, staff, beside, card, onClose }: DrawerProps) {
   const t = useTranslations("tour");
   const [date, setDate] = useState(tour.tour_date);
+  const [time, setTime] = useState(hhmm(tour.tour_time) ?? "");
   const [pending, start] = useTransition();
   const schedule = () => start(async () => {
-    if (await runAction(confirmPlannedTour(tour.id, date), t("scheduled"), t("saveError"))) onClose();
+    if (await runAction(confirmPlannedTour(tour.id, date, time || null), t("scheduled"), t("saveError"))) onClose();
   });
   return <FormDrawer open onClose={onClose} pending={pending} width={520} beside={beside}
     title={<span className="flex items-center gap-2">{tour.customer?.full_name ?? t("title")} <TourStatusTag tour={tour} /></span>}
@@ -106,6 +107,8 @@ function PlannedTourDrawer({ tour, me, services, staff, beside, card, onClose }:
       <dt className="text-muted-foreground">{t("date")}</dt>
       <dd>{me.canPlan ? <DatePicker allowClear={false} value={date} onChange={(v) => setDate(v || tour.tour_date)} />
         : dayjs(tour.tour_date).format("DD/MM/YYYY")}</dd>
+      {me.canPlan ? <><dt className="text-muted-foreground">{t("time")}</dt>
+        <dd><TimePicker value={time} onChange={setTime} placeholder={t("timePlaceholder")} /></dd></> : null}
       <dt className="text-muted-foreground">{t("customer")}</dt>
       <dd>{tour.customer?.full_name} {tour.customer?.phone ? <a href={`tel:${tour.customer.phone}`} className="text-muted-foreground">· {tour.customer.phone}</a> : null}</dd>
       <dt className="text-muted-foreground">{t("service")}</dt>
@@ -128,6 +131,10 @@ function WorkTourDrawer({ tour, me, services, staff, customers, beside, card, on
   const canEditBasic = canEdit && !me.isTechnician;
   const fromCard = !!tour.card_item_id; // tour từ thẻ liệu trình: khách + dịch vụ cố định theo thẻ
   const canClaim = me.canEdit && me.isTechnician && status === "pending";
+  // Master không sửa trường nào trong form (ảnh / ghi chú tự lưu) → không có nút Lưu, footer chỉ còn Trả tour.
+  const hasFields = canEditBasic || me.isAdmin;
+  // Master người Việt: tiền chỉ hiện VND (quy đổi); người khác: Rupiah.
+  const money = (v: number) => (me.isTechnician ? toVnd(v) : formatRupiah(v));
   const done = t("saved");
   const failed = t("saveError");
 
@@ -135,10 +142,8 @@ function WorkTourDrawer({ tour, me, services, staff, customers, beside, card, on
     let values: WorkValues;
     try { values = await form.validateFields(); } catch { return; }
     const patch: TourPatch = {};
-    // Đổi Loại → server tính lại số lần (tour cũ Debt giữ nguyên nếu không đụng tới).
-    if (values.kind && values.kind !== tour.service_detail) patch.kind = values.kind as TourPatch["kind"];
-    if (canEditBasic) Object.assign(patch, fromCard ? { tour_date: values.tour_date }
-      : { tour_date: values.tour_date, customer_id: values.customer_id, service_id: values.service_id });
+    if (canEditBasic) Object.assign(patch, { tour_date: values.tour_date, tour_time: values.tour_time || null },
+      fromCard ? {} : { customer_id: values.customer_id, service_id: values.service_id });
     if (me.isAdmin && (values.technician_id ?? null) !== tour.technician_id) patch.technician_id = values.technician_id ?? null;
     // Không đổi gì (vd. Master chỉ mở rồi lưu) → bỏ qua, schema không nhận patch rỗng.
     if (canEdit && Object.keys(patch).length && !(await runAction(updateTour(tour.id, patch), done, failed))) return;
@@ -164,16 +169,21 @@ function WorkTourDrawer({ tour, me, services, staff, customers, beside, card, on
 
   return <FormDrawer open onClose={onClose} pending={pending} width={520} beside={beside} footerExtra={footerExtra}
     title={<span className="flex items-center gap-2">{tour.customer?.full_name ?? t("title")} <TourStatusTag tour={tour} /></span>}
-    submitText={t("save")} onSubmit={canEdit ? () => save() : undefined}>
+    submitText={t("save")} onSubmit={canEdit && hasFields ? () => save() : undefined}>
     <Form form={form} layout="vertical" requiredMark={false} disabled={!canEdit || pending}
       initialValues={{
-        tour_date: tour.tour_date, customer_id: tour.customer_id, service_id: tour.service_id,
-        technician_id: tour.technician_id ?? undefined, kind: tour.service_detail ?? undefined,
+        tour_date: tour.tour_date, tour_time: hhmm(tour.tour_time) ?? "", customer_id: tour.customer_id, service_id: tour.service_id,
+        technician_id: tour.technician_id ?? undefined,
       }}>
       {canEditBasic && !fromCard ? <>
-        <Form.Item name="tour_date" label={t("date")} rules={[{ required: true, message: t("required") }]}>
-          <DatePicker allowClear={false} />
-        </Form.Item>
+        <div className="grid grid-cols-2 gap-3">
+          <Form.Item name="tour_date" label={t("date")} rules={[{ required: true, message: t("required") }]}>
+            <DatePicker allowClear={false} />
+          </Form.Item>
+          <Form.Item name="tour_time" label={t("time")}>
+            <TimePicker placeholder={t("timePlaceholder")} />
+          </Form.Item>
+        </div>
         <Form.Item name="service_id" label={t("service")} rules={[{ required: true, message: t("required") }]}>
           <Select showSearch={{ optionFilterProp: "label" }} options={serviceOptions(services, tour.service_id)} />
         </Form.Item>
@@ -182,49 +192,48 @@ function WorkTourDrawer({ tour, me, services, staff, customers, beside, card, on
         </Form.Item>
       </> : <dl className="mb-4 grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1.5 text-sm">
         <dt className="text-muted-foreground">{t("date")}</dt>
-        <dd>{canEditBasic ? <Form.Item name="tour_date" noStyle><DatePicker allowClear={false} /></Form.Item>
-          : dayjs(tour.tour_date).format("DD/MM/YYYY")}</dd>
+        <dd>{canEditBasic ? <div className="flex gap-2">
+          <Form.Item name="tour_date" noStyle><DatePicker allowClear={false} className="flex-1" /></Form.Item>
+          <Form.Item name="tour_time" noStyle><TimePicker placeholder={t("timePlaceholder")} className="w-28" /></Form.Item>
+        </div> : [dayjs(tour.tour_date).format("DD/MM/YYYY"), hhmm(tour.tour_time)].filter(Boolean).join(" ")}</dd>
         <dt className="text-muted-foreground">{t("customer")}</dt>
         <dd>{tour.customer?.full_name} {tour.customer?.phone ? <a href={`tel:${tour.customer.phone}`} className="text-muted-foreground">· {tour.customer.phone}</a> : null}</dd>
         <dt className="text-muted-foreground">{t("service")}</dt>
-        <dd>{(() => { const s = services.find((x) => x.id === tour.service_id); return s ? s.name : "—"; })()}</dd>
-        {!me.isAdmin ? <><dt className="text-muted-foreground">{t("technician")}</dt><dd>{staffName(staff, tour.technician_id)}</dd></> : null}
+        {/* Loại chọn 1 lần khi Tạo tour từ thẻ — ở đây chỉ xem. */}
+        <dd>{services.find((x) => x.id === tour.service_id)?.name ?? "—"}
+          {tour.service_detail ? <span className="text-muted-foreground"> · {kindText(t, tour)}</span> : null}</dd>
+        {!me.isAdmin && tour.technician_id !== me.id
+          ? <><dt className="text-muted-foreground">{t("technician")}</dt><dd>{staffName(staff, tour.technician_id)}</dd></> : null}
       </dl>}
 
       {me.isAdmin ? <Form.Item name="technician_id" label={t("technician")}>
         <Select allowClear showSearch={{ optionFilterProp: "title" }} placeholder={t("unassigned")}
-          options={staffOptions(staff, tour.technician_id, ["technician"])} />
+          options={staffOptions(staff, tour.technician_id, TECHNICIAN_DEPARTMENTS)} />
       </Form.Item> : null}
 
-      {canClaim ? null : <>
-        <Form.Item name="kind" label={t("kind")}>
-          <Select placeholder="—"
-            options={[...TOUR_KINDS, ...(tour.service_detail === "debt" ? ["debt"] : [])]
-              .map((k) => ({ value: k, label: t(`detail_${k}`), disabled: k === "debt" }))} />
-        </Form.Item>
-        {/* Hoá đơn chỉ xem (giá bán lấy từ thẻ khi tạo tour) — thanh toán thu ở thẻ liệu trình. */}
-        <Form.Item label={t("packagePrice")}>
-          <span className="tabular-nums">{tour.bill_amount == null ? "—" : formatRupiah(tour.bill_amount)}</span>
-          <div className="text-xs text-muted-foreground tabular-nums">{t("commission")}: {formatRupiah(tourCommission(tour))}</div>
-        </Form.Item>
-      </>}
+      {/* Hoá đơn chỉ xem (giá bán lấy từ thẻ khi tạo tour) — thanh toán thu ở thẻ liệu trình. */}
+      {canClaim ? null : <Form.Item label={t("packagePrice")}>
+        <span className="tabular-nums">{tour.bill_amount == null ? "—" : money(tour.bill_amount)}</span>
+        <div className="text-xs text-muted-foreground tabular-nums">{t("commission")}: {money(tourCommission(tour))}</div>
+      </Form.Item>}
     </Form>
 
-    {status !== "pending" ? <div className="flex flex-col gap-4">
+    {/* 3 loại ảnh 1 hàng: mỗi loại 1 ô (ảnh đầu + badge +N). */}
+    {status !== "pending" ? <div className="grid grid-cols-3 items-end gap-3">
       <PhotoField label={t("beforePhotos")} capture value={tour.before_images} disabled={!canEdit} onChange={savePhotos("before_images")} />
       <PhotoField label={t("afterPhotos")} capture value={tour.after_images} disabled={!canEdit} onChange={savePhotos("after_images")} />
       <PhotoField label={t("extraPhotos")} value={tour.extra_images} disabled={!canEdit} onChange={savePhotos("extra_images")} />
     </div> : null}
 
-    {card ? <Section title={t("cardSection")} className="mt-6">{card}</Section> : null}
-
-    {/* Ghi chú tour: soạn + timeline ngay cuối drawer (như drawer lịch hẹn), không mở drawer phụ. */}
+    {/* Ghi chú ngay sau ảnh (việc Master làm tại chỗ), thẻ liệu trình dài để cuối. */}
     <Section title={t("note")} className="mt-6">
       <NotesPanel notes={tour.notes} staff={staff} autoFocus={false}
         onAdd={canEdit ? (input) => addTourNote(tour.id, input) : undefined}
         canDelete={(n) => canEdit && !!n.id && n.by_id === me.id}
         onDelete={(n) => n.id ? deleteTourNote(tour.id, n.id) : Promise.resolve({})} />
     </Section>
+
+    {card ? <Section title={t("cardSection")} className="mt-6">{card}</Section> : null}
     <TourHistory tour={tour} services={services} staff={staff} />
   </FormDrawer>;
 }

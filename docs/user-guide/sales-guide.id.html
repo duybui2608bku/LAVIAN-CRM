@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>LAVIAN CRM — Panduan Pengguna Sales</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root {
+    --primary: #684fd4; --primary-soft: #f0edfc; --ink: #1f1d2b; --muted: #6b6880;
+    --line: #e4e2ee; --ok: #1f9d55; --warn: #d97706; --bad: #dc2626; --info: #2563eb;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Inter, Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.55; margin: 0; }
+  h1, h2, h3 { line-height: 1.25; margin: 0; }
+  h2 { font-size: 17pt; color: var(--primary); margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 2px solid var(--primary-soft); }
+  h3 { font-size: 12pt; margin: 5mm 0 2mm; }
+  p { margin: 0 0 2.5mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1mm; }
+  section { page-break-before: always; }
+  .avoid { break-inside: avoid; }
+  .ui { display: inline-block; padding: 0 1.6mm; border: 1px solid var(--line); border-radius: 3px; background: #faf9fe; font-weight: 600; font-size: 9.5pt; white-space: nowrap; }
+  .path { font-family: Consolas, monospace; font-size: 9pt; color: var(--muted); }
+  .tag { display: inline-block; padding: 0 2mm; border-radius: 3px; font-size: 9pt; font-weight: 600; color: #fff; white-space: nowrap; }
+  .cyan{background:#0891b2}.purple{background:#7c3aed}.orange{background:#ea580c}.gold{background:#ca8a04}.geek{background:#3b5bdb}.green{background:#16a34a}.volcano{background:#c2410c}.grey{background:#64748b}.blue{background:#2563eb}.red{background:#dc2626}
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.5pt; }
+  th, td { border: 1px solid var(--line); padding: 1.6mm 2.2mm; text-align: left; vertical-align: top; }
+  th { background: var(--primary-soft); font-weight: 600; }
+  .note { border-left: 3px solid var(--info); background: #eff5ff; padding: 2.5mm 3.5mm; margin: 3mm 0; border-radius: 0 4px 4px 0; }
+  .tip { border-left: 3px solid var(--ok); background: #ecfdf3; padding: 2.5mm 3.5mm; margin: 3mm 0; border-radius: 0 4px 4px 0; }
+  .warn { border-left: 3px solid var(--warn); background: #fff7ea; padding: 2.5mm 3.5mm; margin: 3mm 0; border-radius: 0 4px 4px 0; }
+  .note b:first-child, .tip b:first-child, .warn b:first-child { display: block; margin-bottom: 0.5mm; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 9mm; margin-bottom: 2mm; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 0.3mm; width: 6mm; height: 6mm; border-radius: 50%; background: var(--primary); color: #fff; font-size: 8.5pt; font-weight: 700; text-align: center; line-height: 6mm; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .card { border: 1px solid var(--line); border-radius: 6px; padding: 3mm 3.5mm; }
+  .card h4 { margin: 0 0 1mm; font-size: 10.5pt; color: var(--primary); }
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 1.5mm; margin: 3mm 0; }
+  .flow .arrow { color: var(--muted); font-weight: 700; }
+
+  /* cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover .band { background: linear-gradient(135deg, #684fd4, #8f7be6); color: #fff; border-radius: 10px; padding: 18mm 14mm; margin-top: 30mm; }
+  .cover .brand { letter-spacing: 3px; font-size: 11pt; opacity: .85; font-weight: 600; }
+  .cover h1 { font-size: 32pt; margin: 4mm 0 3mm; }
+  .cover .sub { font-size: 13pt; opacity: .95; }
+  .cover .meta { color: var(--muted); font-size: 9.5pt; }
+  .toc { columns: 2; column-gap: 8mm; padding-left: 5mm; }
+  .toc li { margin-bottom: 1.5mm; }
+  table.script td:first-child { font-family: Consolas, monospace; color: var(--muted); }
+  table.script tr { break-inside: avoid; }
+</style>
+
+</head>
+<body>
+<div class="cover">
+  <div class="band">
+    <div class="brand">LAVIAN CRM</div>
+    <h1>Panduan Pengguna Sales</h1>
+    <div class="sub">Menyambut pelanggan, menjual kartu perawatan, menerima pembayaran dan mengatur tur — langkah demi langkah.</div>
+  </div>
+  <div>
+    <h3>Daftar isi</h3>
+    <ol class="toc">
+      <li>Peran kamu secara singkat</li>
+      <li>Memulai</li>
+      <li>Alur kerja Sales</li>
+      <li>Sales Management (janji temu)</li>
+      <li>Detail janji temu: kedatangan &amp; staf</li>
+      <li>Menjual kartu perawatan</li>
+      <li>Pembayaran &amp; saldo</li>
+      <li>Tur dan perjalanan perawatan</li>
+      <li>Upsale, ubah layanan, refund</li>
+      <li>Halaman Treatment cards</li>
+      <li>History (riwayat upsale)</li>
+      <li>Profil pelanggan 360° &amp; notifikasi</li>
+      <li>Rutinitas harian</li>
+      <li>Masalah umum &amp; FAQ</li>
+      <li>Lampiran A: Sales Leader</li>
+      <li>Lampiran B: Naskah video</li>
+    </ol>
+    <p class="meta">Versi: Desember 2026 · Untuk akun di departemen <b>Sales</b>. Nama tombol dan menu di panduan ini mengikuti antarmuka bahasa Inggris (CRM hanya tersedia dalam bahasa Inggris &amp; Vietnam), jadi ditulis <span class="ui">seperti ini</span> persis seperti di layar.</p>
+  </div>
+</div>
+
+<section>
+  <h2>1. Peran kamu secara singkat</h2>
+  <p>Sebagai <b>Sales</b>, kamu adalah orang pertama yang bertemu pelanggan di klinik. Telesales sudah membuat janji temu; tugas kamu adalah menyambut pelanggan, mencatat kedatangannya, berkonsultasi, <b>menjual kartu perawatan (treatment card)</b>, menerima pembayaran, lalu menyiapkan jadwal tur (sesi perawatan) untuk Master.</p>
+
+  <h3>Menu yang kamu lihat</h3>
+  <table>
+    <tr><th style="width:32%">Menu</th><th>Fungsinya</th></tr>
+    <tr><td><span class="ui">Sales Management</span> <span class="path">/appointments</span></td><td>Semua janji temu klinik: siapa datang hari ini, status kunjungan, kartu, keuangan, Sales &amp; Master yang bertugas, catatan Sales.</td></tr>
+    <tr><td>&nbsp;&nbsp;↳ <span class="ui">Treatment cards</span> <span class="path">/cards</span></td><td>Daftar semua kartu perawatan: nilai kartu, sudah dibayar, sisa tagihan, status.</td></tr>
+    <tr><td><span class="ui">Tours</span> → <span class="ui">History</span> <span class="path">/upsells</span></td><td>Riwayat layanan upsale yang kamu jual (atau yang dibagi Master dengan kamu).</td></tr>
+    <tr><td><span class="ui">Documents</span></td><td>Skrip, kebijakan harga, dan materi pelatihan untuk departemen kamu.</td></tr>
+  </table>
+
+  <h3>Yang bisa dan tidak bisa kamu lakukan</h3>
+  <div class="grid2 avoid">
+    <div class="card">
+      <h4>✔ Kamu bisa</h4>
+      <ul>
+        <li>Melihat semua janji temu, membuat janji temu baru</li>
+        <li>Mengubah jam janji, status kunjungan (<span class="ui">Arrived</span>, <span class="ui">In progress</span>, <span class="ui">Done</span>…), memilih Sales &amp; Master</li>
+        <li>Menjual kartu perawatan, menambah layanan (upsale), memakai voucher</li>
+        <li>Menerima pembayaran (tunai, transfer, kartu) dengan foto bukti</li>
+        <li>Membuat tur, mengubah jumlah sesi, mencetak kartu (PDF)</li>
+        <li>Mengajukan refund kartu</li>
+        <li>Menulis catatan Sales, membuka profil 360°</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>✘ Khusus peran lain</h4>
+      <ul>
+        <li>Menghapus pembayaran, membatalkan kartu, menyetujui refund (Admin)</li>
+        <li>Menambah tur melebihi jumlah sesi kartu (Admin)</li>
+        <li>Mengubah konfirmasi booking dan grup layanan janji (Telesales)</li>
+        <li>Mengambil tur, mengisi foto tur (Master)</li>
+        <li>Data pelanggan, Reports, Services, Users (Admin / Telesales)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note">Hak akses diatur oleh Admin. Jika menu di panduan ini tidak muncul atau kamu melihat “No access yet”, minta administrator memeriksa hak akses departemen Sales.</div>
+</section>
+
+<section>
+  <h2>2. Memulai</h2>
+  <h3>Masuk</h3>
+  <ol class="steps">
+    <li>Buka tautan CRM dari manajer, masukkan email kerja dan kata sandi di halaman <span class="ui">Sign in</span>.</li>
+    <li>Setelah masuk kamu langsung berada di <span class="ui">Sales Management</span>.</li>
+    <li>Jangan pernah membagikan kata sandi. Keluar (sign out) lewat menu akun saat memakai komputer bersama.</li>
+  </ol>
+
+  <h3>Tata letak layar</h3>
+  <div class="grid2 avoid">
+    <div class="card"><h4>Sidebar (kiri)</h4>Menu kamu. <span class="ui">Treatment cards</span> ada di bawah <span class="ui">Sales Management</span>. Tombol di header melipat sidebar agar tabel lebih lebar. Di ponsel, menu menjadi bilah tab di bawah layar.</div>
+    <div class="card"><h4>Header (kanan atas)</h4><b>🔔 Notifikasi</b> – pelanggan datang, janji yang ditugaskan ke kamu, pembayaran, refund.<br><b>Menu akun</b> (avatar) – profil, mode gelap, bahasa (EN / VI), keluar.</div>
+  </div>
+
+  <h3>Kontrol yang sama di setiap halaman</h3>
+  <table>
+    <tr><th style="width:28%">Kontrol</th><th>Cara kerjanya</th></tr>
+    <tr><td>Kotak pencarian</td><td>Ketik nama atau nomor telepon (di Treatment cards juga kode kartu); tabel langsung tersaring.</td></tr>
+    <tr><td>Filter rentang tanggal</td><td>Pilihan cepat: <span class="ui">Today</span> <span class="ui">Yesterday</span> <span class="ui">This week</span> <span class="ui">7 days</span> <span class="ui">30 days</span> <span class="ui">This month</span> …, atau <span class="ui">Custom</span>.</td></tr>
+    <tr><td>Kartu KPI</td><td>Angka ringkasan di atas tabel, mengikuti filter yang dipilih.</td></tr>
+    <tr><td>Tabel</td><td>20 baris per halaman. Arahkan kursor ke baris untuk memunculkan ikon aksi. Tabel hanya untuk dibaca — perubahan dilakukan di <b>drawer</b> (panel yang muncul dari kanan).</td></tr>
+    <tr><td>Drawer &amp; pop-up</td><td>Tekan <span class="ui">Esc</span> atau tutup untuk keluar tanpa menyimpan. Drawer tambahan (mis. jual kartu) terbuka di samping drawer utama.</td></tr>
+  </table>
+  <div class="tip"><b>Mata uang</b>Semua nilai uang dalam Rupiah (IDR). Ketik angka saja, pemisah ribuan muncul otomatis.</div>
+</section>
+
+<section>
+  <h2>3. Alur kerja Sales</h2>
+  <p>Setiap pelanggan yang datang mengikuti alur yang sama. Ingat urutan ini — seluruh panduan mengikuti urutan tersebut.</p>
+  <div class="flow avoid">
+    <span class="tag grey">Not arrived</span><span class="arrow">→</span>
+    <span class="tag green">Arrived</span><span class="arrow">→</span>
+    <span class="tag purple">Jual kartu</span><span class="arrow">→</span>
+    <span class="tag gold">Terima pembayaran</span><span class="arrow">→</span>
+    <span class="tag blue">Buat tur</span><span class="arrow">→</span>
+    <span class="tag cyan">In progress / Done</span>
+  </div>
+  <table>
+    <tr><th style="width:22%">Langkah</th><th>Apa yang kamu lakukan</th><th style="width:26%">Di mana</th></tr>
+    <tr><td>1. Pelanggan datang</td><td>Ubah status kunjungan menjadi <span class="ui">Arrived</span> dan pilih diri kamu sebagai <span class="ui">Sales</span>. Status pelanggan otomatis menjadi <b>Showed up</b> dan Telesales mendapat notifikasi.</td><td>Drawer janji temu</td></tr>
+    <tr><td>2. Konsultasi</td><td>Baca catatan Telesales, ringkasan AI dan potret pelanggan sebelum berbicara.</td><td>Profil 360°</td></tr>
+    <tr><td>3. Jual kartu</td><td>Pilih layanan dari daftar harga, atur sesi &amp; harga, pakai voucher bila ada. Deposit dipotong otomatis.</td><td><span class="ui">Sell treatment card</span></td></tr>
+    <tr><td>4. Pembayaran</td><td>Catat setiap pembayaran dengan metode dan foto bukti.</td><td><span class="ui">Take payment</span></td></tr>
+    <tr><td>5. Tur</td><td>Periksa perjalanan tur yang direncanakan; buat tur untuk hari ini bila pelanggan langsung dirawat.</td><td><span class="ui">Tour journey</span></td></tr>
+    <tr><td>6. Perawatan</td><td>Pilih Master; ubah status menjadi <span class="ui">In progress</span> lalu <span class="ui">Done</span>.</td><td>Drawer janji temu</td></tr>
+    <tr><td>7. Catatan</td><td>Tulis catatan Sales: apa yang dibeli, keberatan, rencana berikutnya.</td><td><span class="ui">Sales note</span></td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>4. Sales Management (janji temu)</h2>
+  <p class="path">Menu: Sales Management</p>
+  <p>Halaman kerja utama kamu: semua janji temu klinik dalam satu tabel.</p>
+
+  <h3>Kartu KPI</h3>
+  <table>
+    <tr><th style="width:30%">Kartu</th><th>Arti</th></tr>
+    <tr><td><span class="ui">Total customers</span></td><td>Jumlah janji temu dalam filter saat ini.</td></tr>
+    <tr><td><span class="ui">Arrived</span></td><td>Pelanggan yang sudah datang (Arrived, In progress, Done).</td></tr>
+    <tr><td><span class="ui">Cancelled / Rescheduled</span></td><td>Janji yang batal atau dijadwalkan ulang.</td></tr>
+    <tr><td><span class="ui">Not arrived</span></td><td>Belum datang — perhatikan di siang hari.</td></tr>
+    <tr><td><span class="ui">Service value</span></td><td>Total nilai kartu yang dijual dari janji-janji ini.</td></tr>
+    <tr><td><span class="ui">Total collected</span></td><td>Total uang yang sudah diterima (termasuk deposit yang dipakai).</td></tr>
+    <tr><td><span class="ui">Outstanding</span></td><td>Sisa tagihan yang belum dibayar pelanggan.</td></tr>
+  </table>
+
+  <h3>Filter</h3>
+  <p><span class="ui">Search name or phone…</span> · rentang tanggal · tombol <span class="ui">Today</span> dan <span class="ui">Tomorrow</span> · <span class="ui">All statuses</span> (status kunjungan) · <span class="ui">All booking confirmations</span> · <span class="ui">Group by booking confirmation</span> untuk mengelompokkan tabel. Jika tabel sedang menampilkan satu pelanggan saja, tombol <span class="ui">Show all customers</span> mengembalikan semua.</p>
+
+  <h3>Kolom tabel</h3>
+  <table>
+    <tr><th style="width:28%">Kolom</th><th>Isi</th></tr>
+    <tr><td><span class="ui">Appointment date &amp; time</span></td><td>Jadwal janji (bisa diurutkan).</td></tr>
+    <tr><td><span class="ui">Customer name</span></td><td>Nama (klik → profil 360°), telepon, grup layanan. Ikon kecil: pelanggan baru (belum pernah datang), catatan Telesales. Ikon <b>buka detail</b> di ujung kanan sel membuka drawer janji temu.</td></tr>
+    <tr><td><span class="ui">Source</span> · <span class="ui">Messages</span></td><td>WhatsApp / Instagram; ikon pesan menampilkan 30 pesan SMAX terakhir dan ringkasan AI.</td></tr>
+    <tr><td><span class="ui">Booking confirmation</span></td><td>Diisi Telesales: <span class="tag gold">Wait confirm</span> <span class="tag green">Confirmed</span> <span class="tag orange">Rescheduled</span> <span class="tag red">Cancelled</span>.</td></tr>
+    <tr><td><span class="ui">Status</span></td><td>Status kunjungan — diisi Sales (lihat bagian 5).</td></tr>
+    <tr><td><span class="ui">Treatment card</span></td><td>Sudah ada kartu → kode kartu (klik untuk membuka). Belum ada → ikon 🛒 untuk menjual kartu (aktif hanya jika pelanggan sudah datang).</td></tr>
+    <tr><td><span class="ui">Finance (IDR)</span></td><td>Dengan kartu: <span class="ui">Card value</span> / <span class="ui">Collected</span> / <span class="ui">Balance due</span>. Tanpa kartu: deposit pelanggan yang belum dipakai.</td></tr>
+    <tr><td><span class="ui">Staff</span></td><td>Telesales · Sales · Master (arahkan kursor untuk melihat perannya).</td></tr>
+    <tr><td><span class="ui">Sales note</span></td><td>Catatan Sales terbaru. Klik untuk membuka timeline catatan dan menambah catatan.</td></tr>
+  </table>
+
+  <h3>Membuat janji temu</h3>
+  <p>Kadang pelanggan datang tanpa janji (walk-in) atau ingin memesan sesi berikutnya langsung di klinik.</p>
+  <ol class="steps">
+    <li>Klik <span class="ui">Add appointment</span>.</li>
+    <li><span class="ui">Customer name</span>: pilih nama atau cari dengan telepon. Belum ada di CRM? Klik <span class="ui">+ New customer? Quick add</span> lalu isi nama dan telepon (bisa juga Referrer).</li>
+    <li>Isi <span class="ui">Appointment date &amp; time</span>, <span class="ui">Service group</span>, Telesales (bila ada) dan catatan.</li>
+    <li>Klik <span class="ui">Add appointment</span>. Muncul pesan hijau “Appointment saved”.</li>
+  </ol>
+  <div class="warn"><b>Perlindungan duplikat</b>CRM menolak janji jika pelanggan sudah punya janji di tanggal &amp; jam yang sama, atau nomor telepon milik pelanggan lain. Baca pesannya dan pilih data yang sudah ada.</div>
+</section>
+
+<section>
+  <h2>5. Detail janji temu: kedatangan &amp; staf</h2>
+  <p>Arahkan kursor ke baris dan klik ikon <b>buka detail</b> (ujung kanan sel nama). Drawer berisi:</p>
+  <div class="grid2 avoid">
+    <div class="card"><h4>Judul</h4>Nama pelanggan, tag konfirmasi booking, ikon sumber + telepon (atau username Instagram).</div>
+    <div class="card"><h4>Isi</h4><span class="ui">Appointment date &amp; time</span> · <span class="ui">Status</span> · <span class="ui">Telesales</span> (hanya dibaca) · <span class="ui">Sales</span> · <span class="ui">Master</span> · kartu perawatan · <span class="ui">Sales note</span>.</div>
+  </div>
+
+  <h3>Status kunjungan</h3>
+  <table>
+    <tr><th style="width:22%">Status</th><th>Kapan dipakai</th><th style="width:30%">Aturan</th></tr>
+    <tr><td><span class="tag grey">Not arrived</span></td><td>Default — pelanggan belum tiba.</td><td>—</td></tr>
+    <tr><td><span class="tag green">Arrived</span></td><td>Pelanggan sudah tiba di klinik.</td><td>Status pelanggan → <b>Showed up</b>; tombol jual kartu aktif.</td></tr>
+    <tr><td><span class="tag blue">In progress</span></td><td>Perawatan sedang berlangsung.</td><td>Harus ada Master atau Sales.</td></tr>
+    <tr><td><span class="tag purple">Done</span></td><td>Perawatan selesai.</td><td>Harus memilih Master.</td></tr>
+    <tr><td><span class="tag orange">Rescheduled</span></td><td>Pelanggan pindah jadwal (ubah juga tanggal/jam).</td><td>Semua pihak mendapat notifikasi.</td></tr>
+    <tr><td><span class="tag red">Cancelled</span></td><td>Pelanggan batal datang.</td><td>Semua pihak mendapat notifikasi.</td></tr>
+  </table>
+
+  <h3>Mencatat kedatangan</h3>
+  <ol class="steps">
+    <li>Buka drawer janji pelanggan.</li>
+    <li>Ubah <span class="ui">Status</span> menjadi <span class="ui">Arrived</span>.</li>
+    <li>Pilih nama kamu di <span class="ui">Sales</span> — <b>wajib</b>; tanpa Sales drawer tidak bisa disimpan (“Sales is required”).</li>
+    <li>Klik <span class="ui">Save changes</span>. Telesales langsung mendapat notifikasi “… has arrived”.</li>
+  </ol>
+  <div class="note"><b>Pelanggan datang tanpa Sales</b>Jika janji ditandai Arrived tetapi belum ada Sales, <b>semua</b> akun Sales mendapat notifikasi agar seseorang segera menyambut pelanggan. Siapa yang menyambut, pilih namanya di kolom Sales.</div>
+
+  <h3>Catatan Sales</h3>
+  <p>Di bagian <span class="ui">Sales note</span> pilih label (chip), tulis isi, lalu simpan (<span class="ui">Ctrl + Enter</span>). Catatan muncul di tabel dan di timeline profil 360°. Kamu hanya bisa menghapus catatan milikmu sendiri.</p>
+  <div class="tip"><b>Tips</b>Jika kamu memilih <span class="ui">Arrived</span> lalu langsung klik <span class="ui">Sell treatment card</span>, perubahan status disimpan otomatis saat kartu dibuat — tidak perlu menyimpan dua kali.</div>
+</section>
+
+<section>
+  <h2>6. Menjual kartu perawatan</h2>
+  <p>Kartu perawatan (treatment card) adalah paket layanan yang dibeli pelanggan, dengan jumlah sesi, harga dan perjalanan tur. Satu janji temu = maksimal satu kartu (layanan tambahan ditambahkan ke kartu yang sama).</p>
+
+  <h3>Membuka form penjualan</h3>
+  <p>Dua cara, hasilnya sama:</p>
+  <ul>
+    <li>Di tabel Sales Management: ikon 🛒 di kolom <span class="ui">Treatment card</span>.</li>
+    <li>Di drawer janji temu: tombol <span class="ui">Sell treatment card</span> (form terbuka di samping kiri drawer).</li>
+  </ul>
+  <p>Tombol hanya aktif jika status sudah <span class="ui">Arrived</span> / <span class="ui">In progress</span> / <span class="ui">Done</span> (“Customer hasn't arrived yet”).</p>
+
+  <h3>Langkah demi langkah</h3>
+  <ol class="steps">
+    <li><b>Pilih layanan</b> dari daftar harga (dikelompokkan per grup layanan). Layanan yang dipilih muncul di <span class="ui">Selected (n)</span>.</li>
+    <li>Untuk setiap layanan, atur <span class="ui">Sessions</span> dan <span class="ui">Sale price (IDR)</span> bila berbeda dari harga daftar. Ikon tempat sampah menghapus baris.</li>
+    <li><b>Voucher</b> (opsional): ketik kode di <span class="ui">Enter voucher code</span> → <span class="ui">Apply</span>. Nilai voucher masuk ke <span class="ui">Discount / voucher</span>.</li>
+    <li>Periksa ringkasan: <span class="ui">List price total</span>, <span class="ui">Discount / voucher</span>, <span class="ui">Card value</span>, <span class="ui">Deposit applied</span> (deposit pelanggan dipotong otomatis) dan <span class="ui">Balance due</span>.</li>
+    <li>Tulis <span class="ui">Note</span> bila perlu (mis. kesepakatan khusus).</li>
+    <li><span class="ui">Send Purchase event to Meta</span>: biarkan tercentang untuk penjualan nyata. <b>Hapus centang hanya untuk kartu uji coba</b>.</li>
+    <li>Periksa <span class="ui">Planned journey</span>: jadwal tur yang direncanakan otomatis. Ubah tanggal tur pertama — tur berikutnya ikut bergeser.</li>
+    <li>Klik <span class="ui">Create card</span>. Muncul “Treatment card created”; kode kartu tampil di tabel.</li>
+  </ol>
+
+  <h3>Aturan kartu</h3>
+  <table>
+    <tr><th style="width:40%">Pesan</th><th>Artinya</th></tr>
+    <tr><td>“A card covers one main area only: Brows or Lips…”</td><td>Satu kartu hanya untuk satu area utama: alis <b>atau</b> bibir. Area lain dijual di kartu terpisah.</td></tr>
+    <tr><td>“Only one service per group on a card…”</td><td>Satu layanan per grup, kecuali tinta, Master fee, dan produk.</td></tr>
+    <tr><td>“This appointment already has a card…”</td><td>Tambahkan layanan ke kartu yang ada (bagian 9).</td></tr>
+    <tr><td>“Voucher expired — it is only valid on the day it was created.”</td><td>Voucher Rp 500.000 hanya berlaku di hari dibuat.</td></tr>
+    <tr><td>“This voucher has already been used on another card.” / “Invalid voucher code…”</td><td>Voucher sekali pakai dan hanya untuk pelanggan pemiliknya.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>7. Pembayaran &amp; saldo</h2>
+  <p>Detail kartu terbuka langsung di drawer janji temu (atau klik kode kartu). Bagian atas menampilkan layanan dan angka uang: <span class="ui">Card value</span>, <span class="ui">Collected</span>, <span class="ui">Balance due</span>.</p>
+
+  <h3>Mencatat pembayaran</h3>
+  <ol class="steps">
+    <li>Di bagian <span class="ui">Payments</span>, isi <span class="ui">Amount (IDR)</span>.</li>
+    <li>Pilih metode: <span class="ui">Cash</span>, <span class="ui">Bank transfer</span> atau <span class="ui">Card</span>.</li>
+    <li>Tulis catatan singkat (mis. “DP sesi 1”).</li>
+    <li>Tambahkan foto bukti di <span class="ui">Photos (bill / transfer)</span> — klik kotak lalu tempel tangkapan layar dengan <span class="ui">Ctrl + V</span>, atau pilih file.</li>
+    <li>Klik <span class="ui">Take payment</span>. Pembayaran muncul di daftar dengan tanggal, metode, nama kamu dan foto.</li>
+  </ol>
+  <p>Formulir pembayaran hanya muncul selama masih ada sisa tagihan. Jumlah tidak boleh melebihi sisa tagihan (“Amount exceeds the card's remaining balance”).</p>
+  <div class="warn"><b>Salah input?</b>Pembayaran tidak bisa kamu hapus sendiri — hanya Admin. Hubungi Admin dengan kode kartu dan pembayaran yang salah.</div>
+
+  <h3>Mencetak kartu</h3>
+  <p>Klik <span class="ui">Print card (PDF)</span> → di jendela cetak pilih <b>Save as PDF</b> atau printer. Kartu berisi layanan, sesi, nilai, pembayaran dan nama konsultan — bisa diberikan ke pelanggan.</p>
+
+  <h3>Activity log</h3>
+  <p>Di bawah detail kartu, <span class="ui">Activity log</span> → <span class="ui">Show</span> mencatat semua perubahan: kartu dibuat, layanan ditambah/dihapus, sesi diubah, pembayaran, tur, refund — siapa dan kapan.</p>
+</section>
+
+<section>
+  <h2>8. Tur dan perjalanan perawatan</h2>
+  <p>Setiap sesi perawatan disebut <b>tur</b>. Master mengambil (claim) tur di halaman Tour, melakukan perawatan, lalu mengunggah foto.</p>
+
+  <h3>Tour journey</h3>
+  <p>Di detail kartu, bagian <span class="ui">Tour journey</span> → <span class="ui">View details (n)</span> menampilkan semua tur berurutan tanggal:</p>
+  <ul>
+    <li><b>Titik putus-putus</b> = tur yang direncanakan (<i>Planned — not scheduled with the customer yet</i>), dibuat otomatis saat kartu dijual.</li>
+    <li><b>Titik penuh</b> = tur nyata, dengan nama Master atau <span class="ui">Waiting</span> jika belum ada yang mengambil.</li>
+  </ul>
+  <p>Klik tur untuk melihat detailnya di samping.</p>
+
+  <h3>Membuat tur</h3>
+  <ol class="steps">
+    <li>Klik <span class="ui">New tour</span>.</li>
+    <li>Pilih <span class="ui">Date</span> dan <span class="ui">Time</span> (default hari ini).</li>
+    <li>Centang layanan yang dikerjakan. Setiap baris menunjukkan <span class="ui">Used x/y sessions</span> dan tanggal rencana; pilih <span class="ui">Type</span> bila diminta.</li>
+    <li>Tambahkan catatan untuk Master, lalu klik <span class="ui">New tour</span>. Muncul “Created n tour(s)”, dan Master mendapat notifikasi tur menunggu diambil.</li>
+  </ol>
+  <div class="note"><b>Sesi habis</b>Jika semua sesi layanan sudah terpakai, baris itu terkunci (“sessions used up (admin only)”). Tambah sesi (bagian 9) atau minta Admin.</div>
+</section>
+
+<section>
+  <h2>9. Upsale, ubah layanan, refund</h2>
+  <h3>Upsale — menambah layanan ke kartu</h3>
+  <ol class="steps">
+    <li>Di detail kartu klik <span class="ui">Add service</span> (form terbuka di samping).</li>
+    <li>Pilih layanan, atur sesi dan harga. Ringkasan menampilkan <span class="ui">Current card value</span>, <span class="ui">Adding</span>, <span class="ui">Card value after update</span>.</li>
+    <li>Simpan. Layanan diberi tanda <span class="tag volcano">Upsale</span> dan tercatat di halaman History atas nama kamu.</li>
+  </ol>
+  <p>Jika Master yang menjual upsale dan memilih kamu di <span class="ui">Shared with Sales</span>, layanan itu juga muncul di History kamu.</p>
+
+  <h3>Mengubah layanan di kartu</h3>
+  <table>
+    <tr><th style="width:32%">Aksi</th><th>Cara</th></tr>
+    <tr><td>Ubah jumlah sesi</td><td>Klik dua kali angka sesi. Tidak boleh lebih kecil dari sesi yang sudah dilakukan.</td></tr>
+    <tr><td>Hasil laser</td><td><span class="ui">Clean → new brows</span> (sudah bersih, siap sulam baru) atau <span class="ui">Ink left +1 session</span> (tinta masih ada, tambah 1 sesi).</td></tr>
+    <tr><td>Hapus layanan</td><td><span class="ui">Remove service</span> — hanya jika belum ada tur dan bukan layanan terakhir di kartu.</td></tr>
+  </table>
+
+  <h3>Refund kartu</h3>
+  <ol class="steps">
+    <li>Klik <span class="ui">Request refund</span> di bagian bawah detail kartu.</li>
+    <li>Isi jumlah (sistem menyarankan dari sesi yang belum dipakai, maksimal jumlah yang sudah dibayar), metode dan alasan.</li>
+    <li>Kirim. Kartu berstatus <span class="tag gold">Refund pending</span> dan Admin mendapat notifikasi untuk menyetujui atau menolak.</li>
+  </ol>
+  <div class="warn"><b>Setelah refund disetujui</b>Kartu terkunci: tidak bisa menerima pembayaran, mengubah layanan atau membuat tur; tur rencana dan tur yang belum diambil dihapus. Tidak bisa dibatalkan. Jika ditolak, kamu mendapat notifikasi.</div>
+  <p>Membatalkan kartu (<span class="ui">Cancel card</span>) — untuk kartu yang salah dibuat, belum ada pembayaran dan belum ada tur yang diambil Master — hanya bisa dilakukan Admin.</p>
+</section>
+
+<section>
+  <h2>10. Halaman Treatment cards</h2>
+  <p class="path">Menu: Sales Management → Treatment cards</p>
+  <p>Daftar semua kartu, terbaru di atas. Untuk menjual kartu baru, gunakan Sales Management; halaman ini untuk memantau dan menagih.</p>
+  <table>
+    <tr><th style="width:30%">Bagian</th><th>Isi</th></tr>
+    <tr><td>Kartu KPI</td><td><span class="ui">Cards</span> · <span class="ui">Sales</span> (total nilai) · <span class="ui">Collected</span> · <span class="ui">Balance due</span>.</td></tr>
+    <tr><td>Filter</td><td><span class="ui">Search card, name, phone</span> · <span class="ui">Any sale date</span> · status · <span class="ui">All creators</span>.</td></tr>
+    <tr><td>Status</td><td><span class="tag blue">In use</span> <span class="tag green">Completed</span> <span class="tag gold">Refund pending</span> <span class="tag red">Refunded</span> <span class="tag grey">Cancelled</span>; filter <span class="ui">Balance due</span> menampilkan kartu yang masih ada tagihan.</td></tr>
+    <tr><td>Kolom</td><td><span class="ui">Sold on</span>, <span class="ui">Card</span> (ikon buka), <span class="ui">Customer</span>, <span class="ui">Services</span>, <span class="ui">Card value</span>, <span class="ui">Collected</span>, <span class="ui">Balance due</span>, <span class="ui">Created by</span>, <span class="ui">Status</span>.</td></tr>
+  </table>
+  <div class="tip"><b>Penagihan mingguan</b>Pilih filter <span class="ui">Balance due</span> + <span class="ui">Created by</span> = kamu. Itulah daftar pelanggan yang perlu kamu ingatkan pembayarannya.</div>
+
+  <h2 style="margin-top:8mm">11. History (riwayat upsale)</h2>
+  <p class="path">Menu: Tours → History</p>
+  <p>Judul halaman: <span class="ui">Tour &amp; upsale history</span>. Menampilkan layanan upsale yang kamu jual atau dibagi dengan kamu, default bulan ini.</p>
+  <ul>
+    <li>KPI: <span class="ui">Upsold services</span>, <span class="ui">Shared with Sales</span>, <span class="ui">Upsale total</span>.</li>
+    <li>Kolom: tanggal, pelanggan, kartu, layanan, harga, <span class="ui">Seller</span>, <span class="ui">Shared Sales</span>, status (<span class="ui">Active</span>, <span class="ui">Refunded</span>, <span class="ui">Card cancelled</span>).</li>
+    <li>Cari dengan nama / telepon pelanggan; ganti rentang tanggal untuk bulan lain.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>12. Profil pelanggan 360° &amp; notifikasi</h2>
+  <p>Klik nama pelanggan di mana pun untuk membuka profil 360°. Sebagai Sales kamu melihat juga bagian <b>keuangan</b> dan <b>foto Before/After</b>.</p>
+  <table>
+    <tr><th style="width:24%">Tab</th><th>Gunakan untuk</th></tr>
+    <tr><td>Overview</td><td>Status, janji mendatang, tur, layanan yang dibeli, Finance (total belanja, kartu, deposit). Tambah Quick note.</td></tr>
+    <tr><td>Portrait</td><td>Keinginan, kekhawatiran, preferensi, gaya komunikasi — baca sebelum konsultasi.</td></tr>
+    <tr><td>Services &amp; Upsell</td><td>Kebutuhan pelanggan: Need → Consulting → Upsell → Won / Lost. Catat jika pelanggan menanyakan layanan lain.</td></tr>
+    <tr><td>B/A photos</td><td>Foto sebelum / sesudah — bagus untuk meyakinkan pelanggan.</td></tr>
+    <tr><td>Conversation</td><td>Percakapan SMAX dan <span class="ui">Summarize with AI</span>.</td></tr>
+    <tr><td>History &amp; notes</td><td>Timeline: catatan Telesales, catatan Sales, kartu, tur, pembayaran.</td></tr>
+  </table>
+  <div class="tip"><b>20 detik sebelum menyapa</b>Buka ringkasan AI + potret + catatan Telesales terakhir. Pelanggan merasa diingat dan konsultasi lebih cepat.</div>
+
+  <h3>Notifikasi untuk Sales</h3>
+  <table>
+    <tr><th style="width:45%">Notifikasi</th><th>Artinya</th></tr>
+    <tr><td>“You were assigned {pelanggan} · appointment {jam}”</td><td>Kamu dipilih sebagai Sales janji ini.</td></tr>
+    <tr><td>“{pelanggan} has arrived”</td><td>Pelanggan kamu datang — atau pelanggan tanpa Sales datang (dikirim ke semua Sales).</td></tr>
+    <tr><td>“… rescheduled to …” / “Appointment … was cancelled”</td><td>Jadwal janji kamu berubah / batal.</td></tr>
+    <tr><td>“Card … received …”, “… refunded …”</td><td>Pembayaran dan refund pada kartu.</td></tr>
+    <tr><td>“Refund request for card … was rejected”</td><td>Permintaan refund kamu ditolak Admin.</td></tr>
+  </table>
+  <p>Klik notifikasi untuk langsung membuka janji / kartu terkait.</p>
+</section>
+
+<section>
+  <h2>13. Rutinitas harian</h2>
+  <table>
+    <tr><th style="width:18%">Kapan</th><th>Apa yang dilakukan</th><th style="width:26%">Di mana</th></tr>
+    <tr><td>Awal shift</td><td>Klik <span class="ui">Today</span>: lihat siapa yang datang hari ini, baca catatan Telesales dan profil 360° pelanggan penting.</td><td>Sales Management</td></tr>
+    <tr><td>Saat pelanggan tiba</td><td><span class="ui">Arrived</span> + pilih Sales dalam 1 menit, supaya Telesales tahu.</td><td>Drawer janji temu</td></tr>
+    <tr><td>Setelah konsultasi</td><td>Jual kartu, terima pembayaran dengan foto bukti, periksa perjalanan tur, cetak kartu.</td><td>Detail kartu</td></tr>
+    <tr><td>Saat perawatan</td><td>Pilih Master, <span class="ui">In progress</span> → <span class="ui">Done</span>; tulis catatan Sales.</td><td>Drawer janji temu</td></tr>
+    <tr><td>Akhir shift</td><td>Periksa: tidak ada pelanggan Arrived tanpa Sales, semua pelanggan yang selesai berstatus Done, semua pembayaran hari ini tercatat.</td><td>Sales Management (Today)</td></tr>
+    <tr><td>Mingguan</td><td>Tagih kartu dengan sisa tagihan; cek total upsale kamu.</td><td>Treatment cards · History</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>14. Masalah umum &amp; FAQ</h2>
+  <table>
+    <tr><th style="width:42%">Pesan atau masalah</th><th>Yang harus dilakukan</th></tr>
+    <tr><td>Tombol jual kartu abu-abu (“Customer hasn't arrived yet”)</td><td>Ubah status menjadi <span class="ui">Arrived</span> terlebih dahulu.</td></tr>
+    <tr><td>“Sales is required”</td><td>Pilih Sales di drawer janji sebelum menyimpan.</td></tr>
+    <tr><td>“Choose a Master before finishing”</td><td>Status Done membutuhkan Master.</td></tr>
+    <tr><td>“Choose a Master or Sales before starting”</td><td>Status In progress membutuhkan Master atau Sales.</td></tr>
+    <tr><td>“Amount exceeds the card's remaining balance.”</td><td>Jumlah pembayaran lebih besar dari sisa tagihan — periksa kembali.</td></tr>
+    <tr><td>“Sessions can't be fewer than those already done”</td><td>Jumlah sesi minimal sama dengan sesi yang sudah dilakukan.</td></tr>
+    <tr><td>“This service already has tours…”</td><td>Hapus tur layanan itu dulu (atau minta Admin) sebelum menghapus layanan.</td></tr>
+    <tr><td>“This card already has a refund request waiting…”</td><td>Tunggu Admin memproses permintaan sebelumnya.</td></tr>
+    <tr><td>Tidak bisa mengubah konfirmasi booking / grup layanan</td><td>Benar — itu diisi Telesales. Minta Telesales mengubahnya.</td></tr>
+    <tr><td>Salah mencatat pembayaran / perlu membatalkan kartu</td><td>Hubungi Admin dengan kode kartu.</td></tr>
+    <tr><td>Ketik di form samping tidak bisa</td><td>Klik sekali di dalam form samping. Selama form samping terbuka, drawer utama tidak bisa diketik — tutup form samping terlebih dahulu.</td></tr>
+    <tr><td>“No access yet”</td><td>Akun kamu belum punya hak departemen. Hubungi Admin.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Lampiran A: Sales Leader</h2>
+  <p>Akun di departemen <b>Sales Leader</b> memiliki semua yang ada di panduan ini, ditambah:</p>
+  <ul>
+    <li>Melihat menu <span class="ui">Customers</span> (hanya lihat) dan daftar harga <span class="ui">Services</span>.</li>
+    <li>Bisa dipilih sebagai Sales, dan ikut menerima notifikasi “pelanggan datang tanpa Sales”.</li>
+    <li>Setiap pagi gunakan filter <span class="ui">Today</span> dan kolom Staff untuk membagi pelanggan ke tim Sales; setiap minggu periksa <span class="ui">Balance due</span> per pembuat kartu.</li>
+  </ul>
+
+  <h2 style="margin-top:8mm">Lampiran B: Naskah video</h2>
+  <p>Naskah untuk video panduan Sales (±6 menit, 28 adegan). Rekam dengan akun Sales <b>TEST</b>, antarmuka bahasa Inggris, layar 1920×1080. Siapkan data sebelum merekam: 1 pelanggan uji dengan janji hari ini (status <span class="ui">Not arrived</span>, deposit Rp 500.000), 1 kartu uji yang sudah ada tur, dan <b>hapus centang <span class="ui">Send Purchase event to Meta</span></b> saat membuat kartu uji.</p>
+  <table class="script">
+    <tr><th style="width:6%">#</th><th style="width:16%">Bab</th><th style="width:30%">Aksi di layar</th><th>Narasi (bahasa Indonesia)</th></tr>
+        <tr><td>s00</td><td>Selamat datang</td><td>Kartu judul: LAVIAN CRM · Panduan Sales.</td><td>Selamat datang di LAVIAN CRM. Di video ini, kamu akan belajar cara memakai CRM sebagai Sales: menyambut pelanggan, menjual kartu perawatan, menerima pembayaran, dan menyiapkan tur untuk Master.</td></tr>
+    <tr><td>s01</td><td>Menu kamu</td><td>Login akun Sales TEST, sorot sidebar: Sales Management, Treatment cards, Tours › History, Documents.</td><td>Setelah masuk, kamu langsung berada di Sales Management. Di bawahnya ada Treatment cards. Lalu ada History untuk riwayat upsale, dan Documents untuk skrip serta kebijakan harga.</td></tr>
+    <tr><td>s02</td><td>Menu kamu</td><td>Arahkan kursor ke ikon lonceng, lalu ke avatar.</td><td>Di kanan atas, ikon lonceng menampilkan notifikasi: pelanggan datang, janji yang ditugaskan ke kamu, pembayaran, dan refund. Menu akun untuk profil, mode gelap, bahasa, dan keluar.</td></tr>
+    <tr><td>s03</td><td>Sales Management</td><td>Sorot baris kartu KPI dari kiri ke kanan.</td><td>Kartu di atas tabel merangkum janji temu: total pelanggan, yang sudah datang, batal atau pindah jadwal, dan yang belum datang. Tiga kartu terakhir adalah nilai layanan, uang yang sudah diterima, dan sisa tagihan.</td></tr>
+    <tr><td>s04</td><td>Sales Management</td><td>Klik tombol Today; tunjuk filter status dan Group by booking confirmation.</td><td>Klik Today untuk melihat pelanggan yang datang hari ini. Kamu juga bisa mencari nama atau telepon, menyaring status kunjungan, dan mengelompokkan tabel menurut konfirmasi booking.</td></tr>
+    <tr><td>s05</td><td>Sales Management</td><td>Gulir tabel ke kanan perlahan: Booking confirmation, Status, Treatment card, Finance, Staff, Sales note.</td><td>Konfirmasi booking diisi oleh Telesales. Status kunjungan diisi oleh kamu. Kolom Treatment card menunjukkan kode kartu, atau ikon keranjang jika belum ada kartu. Kolom Finance menampilkan nilai kartu, yang sudah dibayar, dan sisa tagihan.</td></tr>
+    <tr><td>s06</td><td>Pelanggan datang</td><td>Arahkan kursor ke baris pelanggan uji, klik ikon buka detail di sel nama.</td><td>Saat pelanggan tiba, arahkan kursor ke barisnya, lalu klik ikon di ujung kanan nama untuk membuka detail janji temu.</td></tr>
+    <tr><td>s07</td><td>Pelanggan datang</td><td>Ubah Status ke Arrived, pilih diri sendiri di Sales.</td><td>Ubah status menjadi Arrived, lalu pilih nama kamu di kolom Sales. Sales wajib diisi. Begitu disimpan, status pelanggan otomatis menjadi Showed up, dan Telesales langsung mendapat notifikasi.</td></tr>
+    <tr><td>s08</td><td>Pelanggan datang</td><td>Tunjuk notifikasi contoh &#x27;has arrived&#x27;.</td><td>Jika pelanggan ditandai datang tetapi belum ada Sales, semua akun Sales menerima notifikasi. Siapa pun yang menyambut, pilih namanya sebagai Sales.</td></tr>
+    <tr><td>s09</td><td>Profil 360°</td><td>Klik nama pelanggan → profil 360°; buka Conversation (ringkasan AI) dan Portrait.</td><td>Sebelum konsultasi, klik nama pelanggan untuk membuka profil tiga ratus enam puluh derajat. Baca ringkasan AI, potret pelanggan, dan catatan Telesales. Dua puluh detik saja, dan pelanggan merasa diingat.</td></tr>
+    <tr><td>s10</td><td>Menjual kartu</td><td>Kembali ke drawer janji, klik Sell treatment card; form terbuka di samping.</td><td>Setelah pelanggan setuju, klik Sell treatment card. Tombol ini hanya aktif jika pelanggan sudah datang. Formulir penjualan terbuka di samping.</td></tr>
+    <tr><td>s11</td><td>Menjual kartu</td><td>Pilih 1 layanan alis dari daftar harga; ubah Sessions dan Sale price.</td><td>Pilih layanan dari daftar harga. Untuk setiap layanan, atur jumlah sesi dan harga jual jika berbeda dari harga daftar. Ingat: satu kartu hanya untuk satu area, alis atau bibir.</td></tr>
+    <tr><td>s12</td><td>Menjual kartu</td><td>Ketik kode voucher uji → Apply; sorot ringkasan uang.</td><td>Jika pelanggan punya voucher, ketik kodenya dan klik Apply. Voucher hanya berlaku di hari dibuat dan hanya sekali pakai. Ringkasan di bawah menunjukkan diskon, nilai kartu, deposit yang dipotong otomatis, dan sisa tagihan.</td></tr>
+    <tr><td>s13</td><td>Menjual kartu</td><td>Hapus centang Send Purchase event to Meta; sorot Planned journey, ubah tanggal tur pertama.</td><td>Untuk penjualan nyata, biarkan Send Purchase event to Meta tetap tercentang. Hapus centangnya hanya untuk kartu uji coba. Di bawahnya ada perjalanan tur yang direncanakan; ubah tanggal tur pertama, dan tur berikutnya ikut bergeser.</td></tr>
+    <tr><td>s14</td><td>Menjual kartu</td><td>Klik Create card; tunjuk pesan sukses dan detail kartu di drawer.</td><td>Klik Create card. Kartu langsung muncul di detail janji temu, lengkap dengan layanan, nilai, dan perjalanan tur.</td></tr>
+    <tr><td>s15</td><td>Pembayaran</td><td>Di Payments: isi Amount, pilih Bank transfer, ketik catatan, tempel foto bukti dengan Ctrl+V.</td><td>Untuk menerima pembayaran, isi jumlahnya, pilih metode tunai, transfer bank, atau kartu, tulis catatan singkat, lalu tempel foto bukti transfer dengan Ctrl V.</td></tr>
+    <tr><td>s16</td><td>Pembayaran</td><td>Klik Take payment; sorot baris pembayaran dan angka Balance due yang berkurang.</td><td>Klik Take payment. Pembayaran tercatat dengan tanggal, metode, nama kamu, dan foto. Sisa tagihan langsung berkurang. Pembayaran yang salah hanya bisa dihapus oleh Admin.</td></tr>
+    <tr><td>s17</td><td>Pembayaran</td><td>Klik Print card (PDF) → tampilkan dialog cetak, lalu batal.</td><td>Klik Print card untuk mencetak kartu atau menyimpannya sebagai PDF, lalu berikan kepada pelanggan.</td></tr>
+    <tr><td>s18</td><td>Tur</td><td>Klik View details di Tour journey; tunjuk tur rencana (putus-putus) dan tur nyata.</td><td>Di bagian Tour journey, titik putus-putus adalah tur yang direncanakan. Titik penuh adalah tur nyata, dengan nama Master atau status Waiting jika belum ada yang mengambil.</td></tr>
+    <tr><td>s19</td><td>Tur</td><td>Klik New tour, pilih tanggal &amp; jam hari ini, centang layanan, klik New tour.</td><td>Jika pelanggan dirawat hari ini, klik New tour, pilih tanggal dan jam, centang layanannya, lalu simpan. Master langsung mendapat notifikasi ada tur yang menunggu diambil.</td></tr>
+    <tr><td>s20</td><td>Perawatan</td><td>Di drawer janji: pilih Master, Status In progress → simpan; lalu Done.</td><td>Saat perawatan dimulai, pilih Master dan ubah status menjadi In progress. Setelah selesai, ubah menjadi Done. Status Done membutuhkan Master.</td></tr>
+    <tr><td>s21</td><td>Catatan Sales</td><td>Di Sales note: pilih label, ketik catatan, Ctrl+Enter.</td><td>Terakhir, tulis catatan Sales: apa yang dibeli, keberatan pelanggan, dan rencana berikutnya. Tekan Ctrl Enter untuk menyimpan. Catatan ini terlihat oleh seluruh tim.</td></tr>
+    <tr><td>s22</td><td>Upsale &amp; refund</td><td>Buka kartu uji yang lain → Add service; tunjuk Current card value / Adding / after update.</td><td>Untuk upsale, buka kartu yang sudah ada dan klik Add service. Pilih layanan, dan ringkasan menunjukkan nilai kartu sebelum dan sesudah. Layanan diberi tanda Upsale dan tercatat atas nama kamu.</td></tr>
+    <tr><td>s23</td><td>Upsale &amp; refund</td><td>Klik dua kali angka sesi; lalu tunjuk tombol Request refund (jangan kirim).</td><td>Klik dua kali angka sesi untuk mengubahnya. Jika pelanggan meminta uang kembali, klik Request refund dan isi jumlah serta alasan. Permintaan dikirim ke Admin untuk disetujui.</td></tr>
+    <tr><td>s24</td><td>Treatment cards</td><td>Buka menu Treatment cards; pilih filter Balance due dan Created by = akun sendiri.</td><td>Di halaman Treatment cards kamu melihat semua kartu. Pilih filter Balance due dan nama kamu sendiri untuk mendapatkan daftar pelanggan yang masih perlu ditagih.</td></tr>
+    <tr><td>s25</td><td>History</td><td>Buka Tours › History; sorot KPI Upsold services, Upsale total.</td><td>Di History, kamu melihat semua layanan upsale yang kamu jual atau yang dibagi Master dengan kamu, beserta totalnya bulan ini.</td></tr>
+    <tr><td>s26</td><td>Rutinitas harian</td><td>Kartu ringkasan: Today → Arrived + Sales → Jual kartu → Bayar → Tur → Done → Catatan.</td><td>Rutinitas harian kamu: buka Today di awal shift, tandai pelanggan datang dalam satu menit, jual kartu, catat setiap pembayaran dengan bukti, siapkan tur, selesaikan status, dan tulis catatan. Sebelum pulang, pastikan tidak ada pelanggan datang tanpa Sales.</td></tr>
+    <tr><td>s27</td><td>Penutup</td><td>Kartu penutup: logo + &#x27;Ada pertanyaan? Hubungi Admin&#x27;.</td><td>Itu saja. Jika menu tidak muncul atau ada pesan yang tidak kamu pahami, lihat panduan tertulis atau hubungi Admin. Selamat bekerja!</td></tr>
+  </table>
+  <p class="meta">Teks narasi yang sama tersedia di <span class="path">docs/user-guide/tools/narration_sales_id.json</span> untuk membuat suara (TTS) dan subtitle.</p>
+</section>
+
+<p class="meta" style="text-align:center;margin-top:8mm">LAVIAN CRM · Panduan Pengguna Sales · Desember 2026</p>
+
+</body>
+</html>

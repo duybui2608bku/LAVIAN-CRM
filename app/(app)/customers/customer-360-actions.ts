@@ -1,14 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { requireAnyPermission, requirePermission } from "@/lib/auth";
-import { canSeeFinance, canSeePhotos, customerRole } from "@/lib/customer-360";
+import { C360_OPEN, c360Access, customerRole } from "@/lib/customer-360";
 import { detectPortrait, SUMMARY_FIELDS, summarizeAndSave } from "@/lib/chat-summary";
 import { normalizeError } from "@/lib/errors";
 import { appendNotes, newNote } from "@/lib/notes";
 import { latestMaster } from "@/lib/tours";
 import { fetchThreadMessages, type ChatMessage } from "@/lib/smax-messages";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { AppointmentLog } from "@/types/appointment";
 import {
@@ -16,6 +18,7 @@ import {
   type AppointmentPhoto, type ChatSummary, type Customer360, type CustomerNeed, type NeedStatus, type PortraitField,
 } from "@/types/customer-360";
 import type { NoteInput } from "@/types/note";
+import { SALES_DEPARTMENTS, TECHNICIAN_DEPARTMENTS } from "@/types/user";
 
 type Result = { error?: string };
 const BUCKET = "ba-photos";
@@ -28,7 +31,7 @@ const APPT_FIELDS = "id,customer_id,scheduled_at,booking_confirm,checked_in,visi
 const MONEY_LOG_FIELDS = ["bill_amount", "paid_amount"];
 // Thẻ + tour nối theo customer_id (RLS lọc theo quyền cards.* / tour.*). Cột tiền chỉ select khi được xem tài chính,
 // ảnh tour chỉ khi được xem ảnh B/A — server không trả dữ liệu bị ẩn.
-const cardFields = (finance: boolean) => `id,code,cancelled_at,refunded_at,created_by,created_at${finance ? ",deposit_used,voucher_amount,refund_amount" : ""},`
+const cardFields = (finance: boolean) => `id,code,cancelled_at,refunded_at,created_by,created_at,sheet_ref${finance ? ",deposit_used,voucher_amount,refund_amount" : ""},`
   + `items:treatment_card_items(id,service_id,sessions,refunded_at,is_upsale${finance ? ",price,refund_amount" : ""},service:services(group_id,tourable))`
   + (finance ? ",payments:treatment_card_payments(id,amount,method,paid_at,note,images,created_by)" : "");
 const tourFields = (photos: boolean) => "id,tour_date,service_id,card_item_id,service_detail,service_session,technician_id,confirmed_at,planned"
@@ -48,16 +51,20 @@ async function signPhotos(db: Awaited<ReturnType<typeof createClient>>, rows: Ph
 }
 
 
-/** Toàn bộ hồ sơ 1 khách (popup 360°). Tài chính / ảnh chỉ trả khi người gọi được xem. */
+/**
+ * Toàn bộ hồ sơ 1 khách (popup 360°) theo ma trận `c360Access` (lib/customer-360.ts).
+ * Đọc bằng client quyền server (bỏ qua RLS) SAU KHI kiểm quyền ở đây — chỉ select / trả phần được xem:
+ * không tiền, không tin nhắn, Master chỉ lịch hẹn mình làm + chỉ khách có tour. RLS bảng giữ nguyên (API trực tiếp vẫn chặn).
+ */
 export async function getCustomer360(customerId: string): Promise<{ data?: Customer360; error?: string }> {
   try {
-    const profile = await viewer();
+    const profile = await requireAnyPermission(...C360_OPEN);
     z.uuid().parse(customerId);
-    const finance = canSeeFinance(profile);
-    const photos = canSeePhotos(profile);
-    const db = await createClient();
+    const access = c360Access(profile);
+    const { finance, photos, messages } = access;
+    const db = createAdminClient();
     const [customer, appts, cards, tours, logs, portrait, needs, reminders, services, photoRows, summary] = await Promise.all([
-      db.from("customers").select(`id,full_name,phone,picture,source,stage,staff_id,sales_id,first_contact,created_at,thread_link:thread->>link,notes,smax_messages,smax_messages_at${finance ? ",deposit_amount,payment_confirm_url" : ""}`)
+      db.from("customers").select(`id,full_name,phone,picture,source,stage,staff_id,sales_id,first_contact,created_at,notes,sheet_sessions${messages ? ",thread_link:thread->>link,smax_messages,smax_messages_at" : ""}${finance ? ",deposit_amount,payment_confirm_url" : ""}`)
         .eq("id", customerId).is("deleted_at", null).single(),
       db.from("clinic_appointments").select(APPT_FIELDS)
         .eq("customer_id", customerId).is("deleted_at", null).order("scheduled_at", { ascending: false }),
@@ -76,22 +83,35 @@ export async function getCustomer360(customerId: string): Promise<{ data?: Custo
       photos
         ? db.from("appointment_photos").select(PHOTO_FIELDS).eq("customer_id", customerId).order("created_at")
         : Promise.resolve({ data: null, error: null }),
-      db.from("customer_chat_summaries").select(SUMMARY_FIELDS).eq("customer_id", customerId).maybeSingle(),
+      messages
+        ? db.from("customer_chat_summaries").select(SUMMARY_FIELDS).eq("customer_id", customerId).maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
     ]);
     const error = customer.error ?? appts.error ?? cards.error ?? tours.error ?? logs.error ?? portrait.error ?? needs.error ?? reminders.error ?? services.error ?? photoRows.error ?? summary.error;
     if (error) throw error;
-    const { smax_messages, ...info } = customer.data as unknown as Customer360["customer"] & { smax_messages: Customer360["smax_messages"] };
+    const allAppts = (appts.data ?? []) as unknown as Customer360["appointments"];
+    // Master: chỉ khách có tour; chỉ lịch hẹn mình làm Master / người thực hiện (+ log của các lịch đó).
+    if (access.ownAppointments && !tours.data?.length) return { error: (await getTranslations("c360"))("forbidden") };
+    const visible = access.ownAppointments
+      ? allAppts.filter((a) => a.technician_id === profile.id || a.performers?.some((x) => x.profile_id === profile.id))
+      : allAppts;
+    const visibleIds = new Set(visible.map((a) => a.id));
+    const { smax_messages = null, ...info } = customer.data as unknown as Customer360["customer"] & { smax_messages?: Customer360["smax_messages"] };
     return {
       data: {
-        // Master = tour thật gần nhất (nguồn duy nhất là tours).
-        customer: { ...info, notes: info.notes ?? [], technician_id: latestMaster((tours.data ?? []) as unknown as Customer360["tours"]) },
-        appointments: (appts.data ?? []) as unknown as Customer360["appointments"],
+        customer: {
+          ...info, notes: info.notes ?? [], sheet_sessions: info.sheet_sessions ?? [], thread_link: info.thread_link ?? null, smax_messages_at: info.smax_messages_at ?? null,
+          // Sales: hồ sơ khách, trống thì Sales lịch hẹn gần nhất (Sales thường chỉ ghi ở lịch hẹn). Master = tour thật gần nhất.
+          sales_id: info.sales_id ?? allAppts.find((a) => a.sales_id)?.sales_id ?? null,
+          technician_id: latestMaster((tours.data ?? []) as unknown as Customer360["tours"]),
+        },
+        appointments: visible,
         cards: (cards.data ?? []) as unknown as Customer360["cards"],
         tours: (tours.data ?? []) as unknown as Customer360["tours"],
         // Log không lộ số tiền khi không được xem tài chính.
         logs: ((logs.data ?? []) as unknown as AppointmentLog[]).map((l) => finance ? l : {
           ...l, changes: Object.fromEntries(Object.entries(l.changes).filter(([k]) => !MONEY_LOG_FIELDS.includes(k))),
-        }).filter((l) => Object.keys(l.changes).length || l.action !== "update"),
+        }).filter((l) => (Object.keys(l.changes).length || l.action !== "update") && (!access.ownAppointments || visibleIds.has(l.appointment_id))),
         portrait: (portrait.data ?? []) as Customer360["portrait"],
         needs: (needs.data ?? []) as CustomerNeed[],
         reminders: reminders.data ?? [],
@@ -99,7 +119,7 @@ export async function getCustomer360(customerId: string): Promise<{ data?: Custo
         photos: photos ? await signPhotos(db, (photoRows.data ?? []) as PhotoRow[]) : null,
         smax_messages,
         chat_summary: (summary.data ?? null) as ChatSummary | null,
-        can: { finance, photos },
+        can: { finance, photos, messages, edit: access.edit },
         role: customerRole(profile),
         now: Date.now(),
       },
@@ -229,7 +249,7 @@ export async function setAppointmentPerformers(appointmentId: string, input: z.i
         .in("id", items.map((i) => i.profile_id)).eq("status", "active");
       if (error) throw error;
       const dept = new Map((data ?? []).map((p) => [p.id, p.department as string | null]));
-      if (items.some((i) => dept.get(i.profile_id) !== (i.role === "sales" ? "sales" : "technician")))
+      if (items.some((i) => !(i.role === "sales" ? SALES_DEPARTMENTS : TECHNICIAN_DEPARTMENTS).includes(dept.get(i.profile_id) ?? "")))
         throw new Error("Người thực hiện không đúng bộ phận với vai trò.");
     }
     const { error } = await db.rpc("set_appointment_performers", { p_appointment: appointmentId, p_items: items });

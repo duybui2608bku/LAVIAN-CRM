@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>LAVIAN CRM — Panduan Layanan Pelanggan</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root {
+    --primary: #684fd4; --primary-soft: #f0edfc; --ink: #1f1d2b; --muted: #6b6880;
+    --line: #e4e2ee; --ok: #1f9d55; --warn: #d97706; --bad: #dc2626; --info: #2563eb;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Inter, Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.55; margin: 0; }
+  h1, h2, h3 { line-height: 1.25; margin: 0; }
+  h2 { font-size: 17pt; color: var(--primary); margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 2px solid var(--primary-soft); }
+  h3 { font-size: 12pt; margin: 5mm 0 2mm; }
+  p { margin: 0 0 2.5mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1mm; }
+  section { page-break-before: always; }
+  .avoid { break-inside: avoid; }
+  .ui { display: inline-block; padding: 0 1.6mm; border: 1px solid var(--line); border-radius: 3px; background: #faf9fe; font-weight: 600; font-size: 9.5pt; white-space: nowrap; }
+  .path { font-family: Consolas, monospace; font-size: 9pt; color: var(--muted); }
+  .tag { display: inline-block; padding: 0 2mm; border-radius: 3px; font-size: 9pt; font-weight: 600; color: #fff; white-space: nowrap; }
+  .cyan{background:#0891b2}.purple{background:#7c3aed}.orange{background:#ea580c}.gold{background:#ca8a04}.geek{background:#3b5bdb}.green{background:#16a34a}.volcano{background:#c2410c}.grey{background:#64748b}.blue{background:#2563eb}.red{background:#dc2626}
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.5pt; }
+  th, td { border: 1px solid var(--line); padding: 1.6mm 2.2mm; text-align: left; vertical-align: top; }
+  th { background: var(--primary-soft); font-weight: 600; }
+  .note { border-left: 3px solid var(--info); background: #eff5ff; padding: 2.5mm 3.5mm; margin: 3mm 0; border-radius: 0 4px 4px 0; }
+  .tip { border-left: 3px solid var(--ok); background: #ecfdf3; padding: 2.5mm 3.5mm; margin: 3mm 0; border-radius: 0 4px 4px 0; }
+  .warn { border-left: 3px solid var(--warn); background: #fff7ea; padding: 2.5mm 3.5mm; margin: 3mm 0; border-radius: 0 4px 4px 0; }
+  .note b:first-child, .tip b:first-child, .warn b:first-child { display: block; margin-bottom: 0.5mm; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 9mm; margin-bottom: 2mm; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 0.3mm; width: 6mm; height: 6mm; border-radius: 50%; background: var(--primary); color: #fff; font-size: 8.5pt; font-weight: 700; text-align: center; line-height: 6mm; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .card { border: 1px solid var(--line); border-radius: 6px; padding: 3mm 3.5mm; }
+  .card h4 { margin: 0 0 1mm; font-size: 10.5pt; color: var(--primary); }
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 1.5mm; margin: 3mm 0; }
+  .flow .arrow { color: var(--muted); font-weight: 700; }
+
+  /* cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover .band { background: linear-gradient(135deg, #684fd4, #8f7be6); color: #fff; border-radius: 10px; padding: 18mm 14mm; margin-top: 30mm; }
+  .cover .brand { letter-spacing: 3px; font-size: 11pt; opacity: .85; font-weight: 600; }
+  .cover h1 { font-size: 32pt; margin: 4mm 0 3mm; }
+  .cover .sub { font-size: 13pt; opacity: .95; }
+  .cover .meta { color: var(--muted); font-size: 9.5pt; }
+  .toc { columns: 2; column-gap: 8mm; padding-left: 5mm; }
+  .toc li { margin-bottom: 1.5mm; }
+  table.script td:first-child { font-family: Consolas, monospace; color: var(--muted); }
+  table.script tr { break-inside: avoid; }
+</style>
+
+</head>
+<body>
+<div class="cover">
+  <div class="band">
+    <div class="brand">LAVIAN CRM</div>
+    <h1>Panduan Layanan Pelanggan</h1>
+    <div class="sub">Follow-up setelah tour, pengingat jadwal, dan perawatan yang jatuh tempo — langkah demi langkah untuk tim Customer Care.</div>
+  </div>
+  <div>
+    <h3>Daftar isi</h3>
+    <ol class="toc">
+      <li>Peran kamu secara singkat</li>
+      <li>Memulai</li>
+      <li>Tiga jenis tugas</li>
+      <li>Halaman Layanan pelanggan</li>
+      <li>Membaca tabel tugas</li>
+      <li>Follow-up setelah penjualan (48 jam)</li>
+      <li>Pengingat jadwal perawatan (H-3)</li>
+      <li>Jatuh tempo perawatan</li>
+      <li>Detail pelanggan &amp; profil 360°</li>
+      <li>Etika chat &amp; contoh pesan</li>
+      <li>Rutinitas harian</li>
+      <li>Masalah umum &amp; FAQ</li>
+      <li>Lampiran: Naskah video</li>
+    </ol>
+    <p class="meta">Versi: Desember 2026 · Untuk akun di departemen <b>Customer Care</b>. CRM sekarang tersedia dalam Bahasa Indonesia; nama tombol dan menu di panduan ini ditulis <span class="ui">seperti ini</span> persis seperti di layar saat bahasa diatur ke <b>Bahasa Indonesia</b> (menu akun → Bahasa).</p>
+  </div>
+</div>
+
+<section>
+  <h2>1. Peran kamu secara singkat</h2>
+  <p>Sebagai <b>Customer Care</b>, kamu menjaga hubungan dengan pelanggan <b>setelah</b> mereka membeli kartu perawatan. Telesales membawa pelanggan datang, Sales menjual kartu, Master mengerjakan tour (sesi perawatan) — lalu kamu memastikan pelanggan merasa diperhatikan, hasilnya bagus, dan mereka kembali tepat waktu untuk sesi berikutnya.</p>
+  <div class="flow avoid">
+    <span class="tag grey">Telesales: booking</span><span class="arrow">→</span>
+    <span class="tag green">Sales: jual kartu</span><span class="arrow">→</span>
+    <span class="tag blue">Master: tour</span><span class="arrow">→</span>
+    <span class="tag purple">Customer Care: follow-up &amp; jadwal berikutnya</span>
+  </div>
+
+  <h3>Menu yang kamu lihat</h3>
+  <table>
+    <tr><th style="width:36%">Menu</th><th>Fungsinya</th></tr>
+    <tr><td><span class="ui">Layanan pelanggan</span> <span class="path">/care/cards</span></td><td><b>Halaman kerja utama.</b> Daftar tugas yang dibuat otomatis dari kartu perawatan dan tour.</td></tr>
+    <tr><td><span class="ui">Pelanggan</span> → <span class="ui">Manajemen Pelanggan</span></td><td>Data pelanggan: telepon, status, catatan. Kamu bisa melihat dan mengubah.</td></tr>
+    <tr><td>&nbsp;&nbsp;↳ <span class="ui">Manajemen booking</span></td><td>Membuat janji temu saat pelanggan setuju datang lagi.</td></tr>
+    <tr><td>&nbsp;&nbsp;↳ <span class="ui">Laporan Smax</span></td><td>Ringkasan percakapan SMAX.</td></tr>
+    <tr><td><span class="ui">Dokumen</span></td><td>Skrip chat, kebijakan dan materi pelatihan.</td></tr>
+    <tr><td><span class="ui">Masukan</span></td><td>Kirim masukan atau laporkan masalah CRM.</td></tr>
+    <tr><td><span class="ui">Layanan</span> (grup Admin)</td><td>Daftar harga layanan — hanya dibaca, berguna saat pelanggan bertanya harga.</td></tr>
+  </table>
+
+  <h3>Yang bisa dan tidak bisa kamu lakukan</h3>
+  <div class="grid2 avoid">
+    <div class="card">
+      <h4>✔ Kamu bisa</h4>
+      <ul>
+        <li>Melihat semua tugas layanan pelanggan</li>
+        <li>Membuka chat SMAX / WhatsApp pelanggan dari tabel</li>
+        <li>Menandai follow-up <span class="ui">Selesai</span> dengan catatan, dan mengurungkannya</li>
+        <li>Membuat janji temu, mengubah data &amp; catatan pelanggan</li>
+        <li>Membuka profil 360° (tanpa data keuangan dan foto B/A)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>✘ Khusus peran lain</h4>
+      <ul>
+        <li>Menjual kartu, menerima pembayaran, refund (Sales)</li>
+        <li>Membuat atau mengambil tour (Sales / Master)</li>
+        <li>Melihat nilai kartu, pembayaran, foto Before/After</li>
+        <li>Menghapus pelanggan, Laporan, Pengguna (Admin)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note"><b>Hak akses</b>Hak akses diatur Admin per departemen. Jika menu di panduan ini tidak muncul atau kamu melihat “Belum ada akses”, minta Admin memeriksa departemen akun kamu (harus <b>Customer Care</b>).</div>
+</section>
+
+<section>
+  <h2>2. Memulai</h2>
+  <h3>Masuk &amp; atur bahasa</h3>
+  <ol class="steps">
+    <li>Buka tautan CRM dari manajer, masukkan email kerja dan kata sandi.</li>
+    <li>Klik avatar di kanan atas → <span class="ui">Bahasa</span> → <b>Bahasa Indonesia</b>. Pilihan ini tersimpan di browser.</li>
+    <li>Klik menu <span class="ui">Layanan pelanggan</span>. Di ponsel, menu ini ada di bilah tab bawah.</li>
+    <li>Jangan pernah membagikan kata sandi. Keluar lewat menu akun saat memakai komputer bersama.</li>
+  </ol>
+
+  <h3>Tata letak layar</h3>
+  <div class="grid2 avoid">
+    <div class="card"><h4>Sidebar (kiri)</h4>Menu kamu. Tombol di header melipat sidebar agar tabel lebih lebar. Di ponsel, menu menjadi bilah tab di bawah layar.</div>
+    <div class="card"><h4>Header (kanan atas)</h4><b>🔔 Notifikasi</b> – kabar terbaru tentang pelanggan.<br><b>Menu akun</b> (avatar) – profil, mode gelap, bahasa, keluar.</div>
+  </div>
+  <div class="tip"><b>Data selalu terbaru saat dibuka</b>Daftar tugas dihitung ulang setiap kali halaman dibuka. Setelah mengirim pesan di SMAX, muat ulang halaman (<span class="ui">F5</span>) untuk melihat status terbaru.</div>
+</section>
+
+<section>
+  <h2>3. Tiga jenis tugas</h2>
+  <p>Semua tugas muncul otomatis — kamu tidak perlu mencari pelanggan sendiri. Setiap jenis punya warna, ikon dan nama sendiri:</p>
+  <table>
+    <tr><th style="width:27%">Jenis tugas</th><th>Kapan muncul</th><th style="width:27%">Tenggat</th><th style="width:20%">Kapan hilang</th></tr>
+    <tr><td><span class="tag purple">Follow-up setelah penjualan</span></td><td>Master sudah mengerjakan tour (tour nyata, ada Master, tanggal ≤ hari ini).</td><td><b>48 jam</b> setelah jam tour (tanpa jam = 00:00).</td><td>Saat kamu klik <span class="ui">Selesai</span>.</td></tr>
+    <tr><td><span class="tag blue">Pengingat jadwal perawatan</span></td><td>Ada tour yang sudah dijadwalkan dalam <b>7 hari</b> ke depan.</td><td><b>3 hari sebelum</b> tour (H-3).</td><td>Otomatis setelah tour dikerjakan.</td></tr>
+    <tr><td><span class="tag cyan">Jatuh tempo perawatan</span></td><td>Pelanggan sudah waktunya <b>Cek Laser/Plasma</b> atau <b>Retouch</b>.</td><td>Tanggal jatuh tempo.</td><td>Otomatis setelah tour berikutnya dibuat.</td></tr>
+  </table>
+  <div class="note"><b>Satu pelanggan = satu tugas follow-up</b>Jika pelanggan punya beberapa tour yang belum di-follow-up, tabel hanya menampilkan tour terakhir dengan tulisan “+n tour sebelumnya belum di-follow-up”. Satu kali <span class="ui">Selesai</span> menutup semuanya.</div>
+
+  <h3>Bagaimana CRM tahu kamu sudah chat?</h3>
+  <p>CRM membaca percakapan pelanggan di <b>SMAX</b>. Jika ada pesan dari pihak Lavian setelah jam tour (follow-up) atau sejak 7 hari sebelum tour (pengingat), status otomatis berubah menjadi hijau. Karena itu:</p>
+  <div class="warn"><b>Selalu chat lewat SMAX</b>Pesan dari WhatsApp pribadi atau telepon <b>tidak terbaca</b> oleh CRM — status tetap “Belum di-follow-up” dan bisa menjadi terlambat. Jika terpaksa menelepon, tetap tutup tugas dengan <span class="ui">Selesai</span> + catatan.</div>
+</section>
+
+<section>
+  <h2>4. Halaman Layanan pelanggan</h2>
+  <p class="path">Menu: Layanan pelanggan · Judul: Layanan pelanggan kartu perawatan</p>
+
+  <h3>Kartu statistik</h3>
+  <table>
+    <tr><th style="width:32%">Kartu</th><th>Arti</th></tr>
+    <tr><td><span class="ui">Belum dichat</span></td><td>Follow-up / pengingat yang belum ada pesannya, tenggat masih berjalan.</td></tr>
+    <tr><td><span class="ui">Chat terlambat</span></td><td>Lewat tenggat tanpa pesan. Angka <b style="color:var(--bad)">merah</b> jika &gt; 0 — kerjakan lebih dulu.</td></tr>
+    <tr><td><span class="ui">Sudah dichat</span></td><td>Sudah ada pesan dari Lavian dalam periode yang dihitung.</td></tr>
+    <tr><td><span class="ui">Jatuh tempo perawatan</span></td><td>Cek laser / retouch yang sudah jatuh tempo dan belum ada janji temu.</td></tr>
+    <tr><td><span class="ui">Sudah di-follow-up (7 hari)</span></td><td>Follow-up yang ditutup dengan <span class="ui">Selesai</span> dalam 7 hari terakhir.</td></tr>
+  </table>
+
+  <h3>Bilah Jenis tugas</h3>
+  <p><span class="ui">Semua tugas</span> · <span class="ui">Follow-up setelah penjualan</span> · <span class="ui">Pengingat jadwal perawatan</span> · <span class="ui">Jatuh tempo perawatan</span> — angka di samping nama adalah jumlah tugas sesuai filter yang sedang dipilih.</p>
+
+  <h3>Filter</h3>
+  <table>
+    <tr><th style="width:30%">Filter</th><th>Pilihan</th></tr>
+    <tr><td><span class="ui">Waktu</span></td><td><span class="ui">Harus dikerjakan</span> (default — daftar kerja hari ini) · <span class="ui">7 hari ke depan</span> · <span class="ui">Sudah booking</span> · <span class="ui">Sudah di-follow-up (7 hari)</span> · <span class="ui">Semua</span>.</td></tr>
+    <tr><td><span class="ui">Semua staf</span></td><td>Pelanggan milik satu staf (Telesales, Sales <b>atau</b> Master). <span class="ui">Belum ditugaskan</span> = pelanggan tanpa Telesales.</td></tr>
+    <tr><td><span class="ui">Semua tanggal</span></td><td>Rentang tanggal tugas (tanggal tour / jatuh tempo); di <span class="ui">Sudah di-follow-up</span> = tanggal follow-up.</td></tr>
+    <tr><td><span class="ui">Hapus filter</span></td><td>Kembali ke tampilan awal.</td></tr>
+  </table>
+  <div class="tip"><b>Apa isi “Harus dikerjakan”?</b>Follow-up dan pengingat yang <b>belum</b> ada pesannya (yang sudah dichat pindah ke <span class="ui">Semua</span>), ditambah perawatan yang sudah jatuh tempo tetapi belum ada janji temu.</div>
+</section>
+
+<section>
+  <h2>5. Membaca tabel tugas</h2>
+  <p>Satu baris = satu tugas, yang paling lama menunggu di atas. 20 baris per halaman.</p>
+  <table>
+    <tr><th style="width:24%">Kolom</th><th>Isi</th></tr>
+    <tr><td><span class="ui">Tanggal</span></td><td>Tanggal (dan jam) yang menjadi acuan, dengan keterangan: <i>Tour selesai</i> / <i>Tanggal tour</i> / <i>Tanggal jatuh tempo</i>.</td></tr>
+    <tr><td><span class="ui">Pelanggan</span></td><td>Nama + telepon. Klik nama → detail pelanggan (bagian 9).</td></tr>
+    <tr><td><span class="ui">Kontak</span></td><td>Pesan terakhir di SMAX: siapa (nama staf / <i>Lavian</i> / <i>Pelanggan</i>), berapa lama lalu, isi pesan. Latar <b style="color:var(--warn)">oranye</b> + <span class="ui">Menunggu balasan</span> = pelanggan yang terakhir mengirim pesan. Ikon 💬 membuka chat SMAX (atau WhatsApp jika pelanggan belum punya percakapan SMAX).</td></tr>
+    <tr><td><span class="ui">Jenis tugas</span></td><td>Tag warna + tenggat di bawahnya: <i>Tenggat 14:00 05/12 · sisa 20 jam</i>, atau <i>Terkirim 10:15 04/12</i>.</td></tr>
+    <tr><td><span class="ui">Detail</span></td><td>Jenis tour · layanan, Master yang mengerjakan; tanda <span class="tag green">Upsale</span> jika layanan tambahan.</td></tr>
+    <tr><td><span class="ui">Status</span></td><td>Sudah dikerjakan atau belum (tabel di bawah).</td></tr>
+    <tr><td><span class="ui">Aksi</span></td><td>Tombol <span class="ui">Selesai</span> — hanya untuk follow-up.</td></tr>
+    <tr><td><span class="ui">Tour berikutnya</span></td><td>Sesi selanjutnya: <i>Direncanakan</i> (belum disepakati pelanggan) atau <i>Dijadwalkan</i> (sudah pasti, hijau). <i>Tidak ada</i> = belum ada.</td></tr>
+    <tr><td><span class="ui">Staf</span></td><td>Telesales · Sales · Master pelanggan (arahkan kursor untuk melihat perannya).</td></tr>
+  </table>
+
+  <h3>Arti status</h3>
+  <table>
+    <tr><th style="width:34%">Status</th><th>Artinya</th></tr>
+    <tr><td><span class="tag orange">Belum di-follow-up</span> / <span class="tag orange">Belum diingatkan</span></td><td>Belum ada pesan; tenggat masih berjalan.</td></tr>
+    <tr><td><span class="tag red">Follow-up terlambat</span> / <span class="tag red">Pengingat terlambat</span></td><td>Tenggat lewat tanpa pesan — prioritas utama.</td></tr>
+    <tr><td><span class="tag green">Sudah di-follow-up</span> / <span class="tag green">Sudah diingatkan</span></td><td>Sudah ada pesan Lavian di SMAX. Ada tulisan <i>terlambat</i> jika dikirim setelah tenggat.</td></tr>
+    <tr><td><span class="tag green">Sudah booking</span></td><td>Perawatan jatuh tempo dan pelanggan sudah punya janji temu (jam ditampilkan).</td></tr>
+    <tr><td><span class="tag orange">Belum booking</span> / <span class="tag red">Terlambat n hari</span></td><td>Jatuh tempo (dalam 7 hari / sudah lewat) tanpa janji temu.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>6. Follow-up setelah penjualan (48 jam)</h2>
+  <p>Aturan dari manajemen: <b>setiap pelanggan wajib disapa dalam 48 jam setelah tour</b>. Tujuannya: memastikan hasil bagus, menjawab pertanyaan perawatan di rumah, dan menangkap keluhan sebelum menjadi masalah.</p>
+  <ol class="steps">
+    <li>Pilih tab <span class="tag purple">Follow-up setelah penjualan</span>, Waktu = <span class="ui">Harus dikerjakan</span>. Kerjakan yang merah dulu, lalu yang sisa jamnya paling sedikit.</li>
+    <li>Baca kolom <span class="ui">Detail</span> (layanan, Master) dan <span class="ui">Kontak</span> (pesan terakhir) supaya pesan kamu nyambung.</li>
+    <li>Klik ikon 💬 → chat SMAX terbuka di tab baru. Kirim pesan follow-up (contoh di bagian 10).</li>
+    <li>Muat ulang halaman CRM: status menjadi <span class="tag green">Sudah di-follow-up</span> + jam terkirim.</li>
+    <li>Setelah pelanggan membalas (atau kamu sudah mendapat jawabannya), klik <span class="ui">Selesai</span>.</li>
+    <li>Di pop-up <span class="ui">Tandai sudah di-follow-up</span>, tulis kondisi pelanggan (opsional tetapi sangat dianjurkan), lalu <span class="ui">Simpan</span> atau <span class="ui">Ctrl + Enter</span>.</li>
+  </ol>
+  <p>Muncul pesan “Follow-up tercatat untuk …” dan tugas keluar dari daftar. Catatan tersimpan di profil pelanggan dengan label <b>CSKH</b> — Telesales, Sales dan Master bisa membacanya.</p>
+  <div class="grid2 avoid">
+    <div class="card"><h4>Contoh catatan yang baik</h4>“Alis sudah kering, warna sedikit gelap — dijelaskan akan memudar 30%. Pelanggan puas, tanya jadwal retouch.”</div>
+    <div class="card"><h4>Contoh catatan yang kurang</h4>“ok” · “sudah chat” — tidak membantu tim lain.</div>
+  </div>
+
+  <h3>Salah klik? Urungkan</h3>
+  <ul>
+    <li>Klik <span class="ui">Urungkan</span> di pesan hijau (muncul ±8 detik).</li>
+    <li>Atau pilih Waktu = <span class="ui">Sudah di-follow-up (7 hari)</span> → tombol <span class="ui">Urungkan</span> di baris tersebut. Tugas kembali ke daftar dan catatan CSKH ikut terhapus.</li>
+    <li>Hanya orang yang mencatat atau Admin yang bisa mengurungkan.</li>
+  </ul>
+  <div class="warn"><b>Ada keluhan?</b>Jangan berjanji soal uang atau sesi gratis. Catat keluhan dengan jelas di catatan <span class="ui">Selesai</span> dan segera beri tahu Sales / Master yang tertulis di kolom <span class="ui">Staf</span>.</div>
+</section>
+
+<section>
+  <h2>7. Pengingat jadwal perawatan (H-3)</h2>
+  <p>Pelanggan yang lupa jadwal = slot Master kosong. Karena itu setiap tour yang sudah dijadwalkan harus diingatkan <b>paling lambat 3 hari sebelumnya</b>.</p>
+  <ol class="steps">
+    <li>Pilih tab <span class="tag blue">Pengingat jadwal perawatan</span>. Tugas muncul 7 hari sebelum tour; kolom <span class="ui">Tanggal</span> = tanggal &amp; jam tour.</li>
+    <li>Kirim pengingat lewat SMAX: tanggal, jam, layanan, dan minta pelanggan mengonfirmasi.</li>
+    <li>Status berubah menjadi <span class="tag green">Sudah diingatkan</span>. Pesan yang dikirim sejak H-7 dihitung.</li>
+  </ol>
+  <div class="note"><b>Tidak ada tombol Selesai</b>Tugas pengingat hilang sendiri setelah tour dikerjakan. Jika pelanggan minta pindah jadwal, beri tahu Telesales / Sales agar tanggal tour dan janji temu diubah, lalu catat di profil pelanggan.</div>
+  <p>Hanya tour <b>nyata</b> (sudah dijadwalkan dengan pelanggan) yang diingatkan. Tour <i>Direncanakan</i> belum pasti — itu urusan tugas Jatuh tempo perawatan.</p>
+</section>
+
+<section>
+  <h2>8. Jatuh tempo perawatan</h2>
+  <p>CRM menghitung kapan pelanggan perlu datang lagi berdasarkan tour terakhir dan sesi yang tersisa di kartu:</p>
+  <table>
+    <tr><th style="width:26%">Tugas</th><th>Kapan</th><th style="width:22%">Alis</th><th style="width:22%">Bibir</th></tr>
+    <tr><td><b>Cek Laser / Cek Plasma</b></td><td>Tour terakhir adalah laser/plasma dan kartu masih punya sesi — cek apakah sudah bersih dan siap disulam baru.</td><td>±20 hari setelah laser</td><td>±60 hari</td></tr>
+    <tr><td><b>Retouch n</b></td><td>Tour terakhir adalah sulam baru / retouch dan layanan masih punya sesi.</td><td>±45 hari setelah tour</td><td>±60 hari</td></tr>
+  </table>
+  <ol class="steps">
+    <li>Pilih tab <span class="tag cyan">Jatuh tempo perawatan</span>. Kolom <span class="ui">Detail</span> menunjukkan “Cek Laser · layanan” atau “Retouch 1 · layanan” dan tour terakhir.</li>
+    <li>Hubungi pelanggan lewat SMAX, tawarkan beberapa pilihan jadwal.</li>
+    <li>Jika setuju: <span class="ui">Pelanggan</span> → <span class="ui">Manajemen booking</span> → <span class="ui">Buat janji temu</span>, isi pelanggan, tanggal &amp; jam, grup layanan dan catatan.</li>
+    <li>Kembali ke Layanan pelanggan: status <span class="tag green">Sudah booking</span> + jam janji. Tugas pindah ke filter <span class="ui">Sudah booking</span>.</li>
+    <li>Saat pelanggan datang, Sales membuat tour berikutnya → tugas hilang otomatis.</li>
+  </ol>
+  <div class="tip"><b>Rencanakan lebih awal</b>Pilih Waktu = <span class="ui">7 hari ke depan</span> untuk menghubungi pelanggan sebelum jatuh tempo — jadwal Master lebih mudah diatur.</div>
+</section>
+
+<section>
+  <h2>9. Detail pelanggan &amp; profil 360°</h2>
+  <p>Klik nama pelanggan di tabel → drawer di kanan:</p>
+  <div class="grid2 avoid">
+    <div class="card"><h4>Kontak</h4>Telepon + pesan SMAX terakhir dan tombol chat.</div>
+    <div class="card"><h4>Tugas layanan pelanggan</h4>Semua tugas pelanggan ini dengan status dan tenggat; tombol <span class="ui">Selesai</span> untuk follow-up.</div>
+    <div class="card"><h4>Staf</h4>Telesales, Sales dan Master yang bertanggung jawab — tahu harus menghubungi siapa.</div>
+    <div class="card"><h4>Jadwal tour</h4>Semua tour kartu (lama → baru), “Selesai x/y”, status: <span class="tag green">Selesai</span> <span class="tag blue">Master ditugaskan</span> <span class="tag gold">Belum diambil</span> <span class="tag grey">Direncanakan</span>.</div>
+  </div>
+  <p>Tombol <span class="ui">Profil 360°</span> di bawah drawer membuka profil lengkap:</p>
+  <table>
+    <tr><th style="width:26%">Tab</th><th>Gunakan untuk</th></tr>
+    <tr><td><span class="ui">Ringkasan</span></td><td>Status, janji temu, tour, layanan yang dibeli; tambah <span class="ui">Catatan cepat</span>.</td></tr>
+    <tr><td><span class="ui">Potret</span></td><td>Keinginan, kekhawatiran, preferensi, gaya komunikasi — sesuaikan nada chat kamu.</td></tr>
+    <tr><td><span class="ui">Layanan &amp; Upsell</span></td><td>Catat jika pelanggan menanyakan layanan lain — Sales akan menindaklanjuti.</td></tr>
+    <tr><td><span class="ui">Percakapan</span></td><td>Percakapan SMAX dan ringkasan AI.</td></tr>
+    <tr><td><span class="ui">Riwayat &amp; catatan</span></td><td>Timeline catatan Telesales, Sales, CSKH, tour dan janji temu.</td></tr>
+  </table>
+  <div class="note">Sebagai Customer Care kamu <b>tidak</b> melihat nilai kartu, pembayaran dan foto Before/After. Pertanyaan soal tagihan → teruskan ke Sales.</div>
+</section>
+
+<section>
+  <h2>10. Etika chat &amp; contoh pesan</h2>
+  <ul>
+    <li>Sapa dengan nama, sebut layanan dan tanggal tour — pelanggan tahu kamu benar-benar ingat.</li>
+    <li>Satu pesan, satu tujuan. Tutup dengan pertanyaan yang mudah dijawab.</li>
+    <li>Balas pesan pelanggan (latar oranye <span class="ui">Menunggu balasan</span>) di hari yang sama.</li>
+    <li>Gunakan skrip resmi di menu <span class="ui">Dokumen</span> bila ada; contoh di bawah hanya panduan.</li>
+  </ul>
+  <table>
+    <tr><th style="width:22%">Situasi</th><th>Contoh pesan</th></tr>
+    <tr><td>Follow-up 48 jam</td><td>“Halo Kak Putri 😊 Ini Lavian. Bagaimana kondisi alisnya setelah perawatan kemarin? Ada rasa gatal atau bengkak? Jangan lupa oles salep 2× sehari dan hindari air 7 hari ya, Kak.”</td></tr>
+    <tr><td>Pengingat H-3</td><td>“Halo Kak Sari, mengingatkan jadwal retouch alis Kakak hari <b>Senin, 8 Desember pukul 14.00</b> di Lavian. Mohon balas <b>YA</b> untuk konfirmasi, atau kabari kami jika perlu pindah jadwal 🙏”</td></tr>
+    <tr><td>Cek laser jatuh tempo</td><td>“Halo Kak, sudah ±3 minggu sejak laser alis. Waktunya cek apakah alis sudah siap disulam baru. Kakak bisa datang hari apa minggu ini?”</td></tr>
+    <tr><td>Retouch jatuh tempo</td><td>“Halo Kak, alis Kakak sudah waktunya retouch supaya warnanya rata dan tahan lama. Ada slot Kamis 10.00 atau Sabtu 13.00 — mana yang cocok?”</td></tr>
+    <tr><td>Pelanggan mengeluh</td><td>“Terima kasih sudah memberi tahu, Kak. Boleh kirim foto alisnya sekarang? Kami teruskan ke Master yang menangani dan segera mengabari Kakak.”</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>11. Rutinitas harian</h2>
+  <table>
+    <tr><th style="width:18%">Kapan</th><th>Apa yang dilakukan</th><th style="width:28%">Di mana</th></tr>
+    <tr><td>Awal shift</td><td>Lihat kartu <span class="ui">Chat terlambat</span>. Kerjakan semua yang merah lebih dulu.</td><td>Layanan pelanggan</td></tr>
+    <tr><td>Pagi</td><td>Follow-up pelanggan tour kemarin &amp; hari ini (48 jam).</td><td>Tab Follow-up</td></tr>
+    <tr><td>Siang</td><td>Kirim pengingat untuk tour H-3 sampai H-7.</td><td>Tab Pengingat</td></tr>
+    <tr><td>Sore</td><td>Hubungi pelanggan jatuh tempo, buat janji temu.</td><td>Tab Jatuh tempo · Manajemen booking</td></tr>
+    <tr><td>Sepanjang hari</td><td>Balas pelanggan <span class="ui">Menunggu balasan</span>; tutup follow-up dengan <span class="ui">Selesai</span> + catatan.</td><td>Kolom Kontak</td></tr>
+    <tr><td>Akhir shift</td><td>Target: <span class="ui">Chat terlambat</span> = 0, tidak ada pelanggan menunggu balasan.</td><td>Kartu statistik</td></tr>
+    <tr><td>Mingguan</td><td>Buka <span class="ui">7 hari ke depan</span> untuk merencanakan jadwal minggu depan.</td><td>Filter Waktu</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>12. Masalah umum &amp; FAQ</h2>
+  <table>
+    <tr><th style="width:42%">Pesan atau masalah</th><th>Yang harus dilakukan</th></tr>
+    <tr><td>Sudah chat tetapi status masih “Belum di-follow-up”</td><td>Muat ulang halaman. Pastikan pesan dikirim lewat <b>SMAX</b> (bukan WhatsApp pribadi) dan setelah jam tour.</td></tr>
+    <tr><td>Kolom Kontak: “Tidak ada percakapan SMAX”</td><td>Pelanggan belum punya percakapan SMAX — ikon chat membuka WhatsApp. Status tidak bisa terbaca otomatis; tutup dengan <span class="ui">Selesai</span> + catatan.</td></tr>
+    <tr><td>“Gagal membaca SMAX”</td><td>SMAX sedang tidak bisa diakses. Coba muat ulang beberapa menit lagi.</td></tr>
+    <tr><td>Pengingat tidak punya tombol Selesai</td><td>Benar — tugas pengingat hilang otomatis setelah tour dikerjakan.</td></tr>
+    <tr><td>Tugas jatuh tempo tidak hilang setelah booking</td><td>Statusnya menjadi <span class="ui">Sudah booking</span> dan pindah ke filter itu. Tugas baru hilang setelah tour berikutnya dibuat.</td></tr>
+    <tr><td>“Hanya pencatat atau admin yang bisa mengurungkan…”</td><td>Follow-up dicatat orang lain atau sudah diurungkan. Hubungi orang tersebut / Admin.</td></tr>
+    <tr><td>Tanggal tour atau Master salah</td><td>Kamu tidak bisa mengubah tour. Beri tahu Sales / Master Leader.</td></tr>
+    <tr><td>Pelanggan tanya harga / tagihan</td><td>Harga: lihat menu <span class="ui">Layanan</span>. Tagihan &amp; pembayaran: teruskan ke Sales.</td></tr>
+    <tr><td>“Belum ada akses”</td><td>Akun belum punya departemen Customer Care. Hubungi Admin.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Lampiran: Naskah video</h2>
+  <p>Naskah video panduan Customer Care (±5 menit, 23 adegan). Rekam dengan akun Customer Care <b>TEST</b>, antarmuka <b>Bahasa Indonesia</b>, layar 1920×1080.</p>
+  <div class="warn"><b>Siapkan data uji sebelum merekam</b>
+    (1) Pelanggan uji A dengan tour <b>selesai kemarin</b> (ada Master, ada jam) → tugas Follow-up;
+    (2) pelanggan uji B dengan tour <b>dijadwalkan 4–6 hari lagi</b> → tugas Pengingat;
+    (3) pelanggan uji C dengan tour <b>laser alis 20+ hari lalu</b> dan sisa sesi → tugas Cek Laser;
+    (4) bila perlu satu contoh status hijau “Sudah di-follow-up” dan satu “Menunggu balasan” — gunakan data nyata hanya jika nama &amp; pesan diburamkan.
+    Pelanggan uji dibuat <b>tanpa nomor telepon</b> dan kartu uji dengan <b>centang “Kirim event Purchase ke Meta” dihapus</b>. Jangan kirim pesan sungguhan ke pelanggan nyata. Hapus semua data uji setelah merekam.</div>
+  <table class="script">
+    <tr><th style="width:6%">#</th><th style="width:16%">Bab</th><th style="width:30%">Aksi di layar</th><th>Narasi (bahasa Indonesia)</th></tr>
+    <tr><td>s00</td><td>Selamat datang</td><td>Kartu judul: LAVIAN CRM · Panduan Layanan Pelanggan.</td><td>Selamat datang di LAVIAN CRM. Di video ini, kamu akan belajar cara bekerja sebagai Customer Care: menyapa pelanggan setelah perawatan, mengingatkan jadwal tour, dan membuat janji temu saat perawatan berikutnya sudah jatuh tempo.</td></tr>
+    <tr><td>s01</td><td>Menu kamu</td><td>Login akun Customer Care TEST (antarmuka Bahasa Indonesia), sorot sidebar: Pelanggan, Layanan pelanggan, Dokumen, Masukan, Layanan.</td><td>Setelah masuk, lihat menu di sebelah kiri. Menu utama kamu adalah Layanan pelanggan. Di menu Pelanggan ada data pelanggan dan Manajemen booking untuk membuat janji temu. Dokumen berisi skrip chat dan materi pelatihan.</td></tr>
+    <tr><td>s02</td><td>Halaman Layanan pelanggan</td><td>Klik menu Layanan pelanggan; tampilkan seluruh halaman.</td><td>Halaman Layanan pelanggan dibuat otomatis dari kartu perawatan dan tour. Kamu tidak perlu mencari pelanggan sendiri: setiap pelanggan yang perlu dihubungi sudah muncul di sini sebagai tugas.</td></tr>
+    <tr><td>s03</td><td>Halaman Layanan pelanggan</td><td>Sorot 3 tag warna di bilah Jenis tugas: ungu, biru, toska.</td><td>Ada tiga jenis tugas. Ungu adalah Follow-up setelah penjualan: menanyakan kabar pelanggan setelah tour. Biru adalah Pengingat jadwal perawatan: mengingatkan tour yang akan datang. Toska adalah Jatuh tempo perawatan: saatnya cek laser atau retouch.</td></tr>
+    <tr><td>s04</td><td>Halaman Layanan pelanggan</td><td>Sorot 5 kartu statistik dari kiri ke kanan; tunjuk angka merah Chat terlambat.</td><td>Kartu di atas tabel menunjukkan berapa pelanggan yang belum dichat, yang chatnya terlambat, yang sudah dichat, perawatan yang jatuh tempo, dan follow-up tujuh hari terakhir. Jika Chat terlambat berwarna merah, kerjakan itu lebih dulu.</td></tr>
+    <tr><td>s05</td><td>Filter</td><td>Buka dropdown Waktu (Harus dikerjakan, 7 hari ke depan, Sudah booking, Sudah di-follow-up, Semua); tunjuk filter Staf dan tanggal.</td><td>Filter Waktu defaultnya Harus dikerjakan, yaitu daftar kerja kamu hari ini. Kamu juga bisa melihat tujuh hari ke depan, yang sudah booking, atau semua. Filter Staf menyaring pelanggan milik Telesales, Sales, atau Master tertentu.</td></tr>
+    <tr><td>s06</td><td>Membaca tabel</td><td>Gulir tabel perlahan: Tanggal, Pelanggan, Kontak.</td><td>Setiap baris adalah satu tugas. Kolom Tanggal menunjukkan tanggal tour atau tanggal jatuh tempo. Kolom Kontak menampilkan pesan terakhir di SMAX: siapa yang terakhir mengirim pesan, kapan, dan isinya.</td></tr>
+    <tr><td>s07</td><td>Membaca tabel</td><td>Tunjuk kolom Jenis tugas (tenggat di bawah tag), Detail, Status.</td><td>Di bawah jenis tugas tertulis tenggatnya, misalnya sisa dua puluh jam. Kolom Detail menunjukkan layanan dan Master yang mengerjakan. Kolom Status menjawab pertanyaan paling penting: sudah dikerjakan atau belum.</td></tr>
+    <tr><td>s08</td><td>Membaca tabel</td><td>Gulir ke kanan: Tour berikutnya (Direncanakan / Dijadwalkan), Staf.</td><td>Kolom Tour berikutnya menunjukkan sesi selanjutnya. Direncanakan berarti belum disepakati dengan pelanggan. Dijadwalkan berarti tanggalnya sudah pasti. Kolom Staf menampilkan Telesales, Sales, dan Master pelanggan ini.</td></tr>
+    <tr><td>s09</td><td>Follow-up setelah penjualan</td><td>Pilih tab ungu Follow-up setelah penjualan; sorot status oranye Belum di-follow-up dan tenggat.</td><td>Setelah Master menyelesaikan tour, kamu wajib menyapa pelanggan dalam empat puluh delapan jam, dihitung dari jam tour. Lewat dari itu, status berubah merah: Follow-up terlambat.</td></tr>
+    <tr><td>s10</td><td>Follow-up setelah penjualan</td><td>Arahkan kursor ke ikon chat di kolom Kontak; tampilkan tab SMAX yang terbuka (jangan kirim ke pelanggan uji).</td><td>Klik ikon chat untuk membuka percakapan pelanggan di SMAX. Selalu kirim pesan lewat SMAX, bukan WhatsApp pribadi, karena CRM membaca SMAX untuk mengetahui bahwa pelanggan sudah kamu sapa.</td></tr>
+    <tr><td>s11</td><td>Follow-up setelah penjualan</td><td>Tunjuk baris contoh berstatus hijau Sudah di-follow-up dengan keterangan Terkirim jam.</td><td>Begitu ada pesan dari Lavian di SMAX setelah tour, status otomatis menjadi hijau: Sudah di-follow-up, lengkap dengan jam pesan terkirim. Jika pesan terkirim setelah tenggat, ada tanda terlambat.</td></tr>
+    <tr><td>s12</td><td>Follow-up setelah penjualan</td><td>Klik tombol Selesai; ketik catatan contoh di pop-up; klik Simpan.</td><td>Setelah pelanggan membalas, klik Selesai. Tulis singkat kondisi pelanggan, misalnya alis sudah kering dan pelanggan puas, lalu klik Simpan atau tekan Ctrl Enter. Catatan ini tersimpan di profil pelanggan dengan label CSKH.</td></tr>
+    <tr><td>s13</td><td>Follow-up setelah penjualan</td><td>Tunjuk pesan sukses dengan tombol Urungkan; lalu pilih Waktu = Sudah di-follow-up (7 hari).</td><td>Tugas langsung keluar dari daftar. Salah klik? Tekan Urungkan dalam beberapa detik, atau buka filter Sudah di-follow-up tujuh hari dan klik Urungkan di sana. Hanya kamu atau Admin yang bisa mengurungkan.</td></tr>
+    <tr><td>s14</td><td>Pengingat jadwal</td><td>Pilih tab biru Pengingat jadwal perawatan; sorot Tanggal tour dan tenggat.</td><td>Tugas biru muncul tujuh hari sebelum tour yang sudah dijadwalkan. Kamu harus mengingatkan pelanggan paling lambat tiga hari sebelum tour. Pesan yang dikirim lewat SMAX sejak tujuh hari sebelum tour dihitung otomatis.</td></tr>
+    <tr><td>s15</td><td>Pengingat jadwal</td><td>Tunjuk status Belum diingatkan → contoh Sudah diingatkan.</td><td>Status berubah menjadi Sudah diingatkan begitu pesan terkirim. Tugas ini tidak perlu tombol Selesai: tugas hilang sendiri setelah tour dikerjakan.</td></tr>
+    <tr><td>s16</td><td>Jatuh tempo perawatan</td><td>Pilih tab toska Jatuh tempo perawatan; tunjuk Cek Laser dan Retouch 1 di kolom Detail.</td><td>Tugas toska muncul saat pelanggan perlu datang lagi. Cek Laser: kira-kira dua puluh hari setelah laser alis, untuk melihat apakah sudah siap disulam baru. Retouch: kira-kira empat puluh lima hari setelah sulam alis. Untuk bibir, jaraknya enam puluh hari.</td></tr>
+    <tr><td>s17</td><td>Jatuh tempo perawatan</td><td>Buka Pelanggan › Manajemen booking → Buat janji temu untuk pelanggan uji; kembali ke Layanan pelanggan, tunjuk status Sudah booking.</td><td>Hubungi pelanggan dan sepakati jadwalnya, lalu buat janji temu di Manajemen booking. Kembali ke halaman ini, statusnya menjadi Sudah booking dengan jam janji temu. Setelah tour berikutnya dibuat, tugas hilang sendiri.</td></tr>
+    <tr><td>s18</td><td>Detail pelanggan</td><td>Klik nama pelanggan → drawer: Tugas, Staf, Jadwal tour (Selesai x/y); klik Profil 360°.</td><td>Klik nama pelanggan untuk membuka detail: semua tugas pelanggan itu, staf yang bertanggung jawab, dan seluruh jadwal tour beserta statusnya. Tombol Profil tiga ratus enam puluh derajat membuka percakapan dan riwayat lengkap.</td></tr>
+    <tr><td>s19</td><td>Detail pelanggan</td><td>Di profil 360°, buka tab Riwayat &amp; catatan; tunjuk catatan berlabel CSKH.</td><td>Di tab Riwayat dan catatan, catatan CSKH kamu terlihat oleh Telesales, Sales, dan Master. Jadi tulis catatan yang jelas: kondisi pelanggan, keluhan, dan apa yang dijanjikan.</td></tr>
+    <tr><td>s20</td><td>Menunggu balasan</td><td>Tunjuk baris dengan latar oranye Pelanggan · Menunggu balasan di kolom Kontak.</td><td>Jika kolom Kontak berwarna oranye dengan tulisan Menunggu balasan, berarti pesan terakhir datang dari pelanggan. Balas secepatnya. Jika ada keluhan, catat dan beri tahu Sales atau Master yang bertugas.</td></tr>
+    <tr><td>s21</td><td>Rutinitas harian</td><td>Kartu ringkasan: Chat terlambat → Follow-up 48 jam → Pengingat H-3 → Jatuh tempo → Booking → Selesai + catatan.</td><td>Rutinitas harian kamu: buka Layanan pelanggan di awal shift, kerjakan dulu yang terlambat, sapa pelanggan dalam empat puluh delapan jam setelah tour, ingatkan tour tiga hari sebelumnya, buat janji untuk perawatan yang jatuh tempo, dan tutup setiap follow-up dengan catatan.</td></tr>
+    <tr><td>s22</td><td>Penutup</td><td>Kartu penutup: logo + &#x27;Ada pertanyaan? Hubungi Admin&#x27;.</td><td>Itu saja. Jika menu tidak muncul atau ada pesan yang tidak kamu pahami, lihat panduan tertulis atau hubungi Admin. Terima kasih sudah menjaga pelanggan Lavian!</td></tr>
+  </table>
+  <p class="meta">Teks narasi yang sama tersedia di <span class="path">docs/user-guide/tools/narration_care_id.json</span> untuk membuat suara (TTS) dan subtitle.</p>
+</section>
+
+<p class="meta" style="text-align:center;margin-top:8mm">LAVIAN CRM · Panduan Layanan Pelanggan · Desember 2026</p>
+
+</body>
+</html>

@@ -1,0 +1,7 @@
+- [x] Migration RPC trả `sales_id`
+- [x] Server: lịch trình tour + trạng thái tour theo khách
+- [x] Bảng: bỏ nút Gọi, cột Nhân viên, lọc theo mọi vai trò
+- [x] Drawer CSKH: việc + trạng thái, nhân viên, lịch trình tour, nút 360°
+- [x] tsc + eslint + test
+- [x] Chạy migration trên Supabase
+- [ ] Xem trên trình duyệt

@@ -66,15 +66,19 @@ export type TourStatus = "planned" | "pending" | "claimed" | "confirmed";
 export const tourStatus = (t: { technician_id: string | null; confirmed_at: string | null; planned?: boolean }): TourStatus =>
   t.planned ? "planned" : t.confirmed_at ? "confirmed" : t.technician_id ? "claimed" : "pending";
 
+/** Giờ tour `HH:mm` (UTC+7). */
+export const TOUR_TIME = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+/** `HH:mm` từ cột time (`14:00:00`) — null giữ null. */
+export const hhmm = (time: string | null | undefined) => (time ? time.slice(0, 5) : null);
+
 const images = z.array(z.url({ protocol: /^https?$/ })).max(30);
 
 export const tourPatchSchema = z.object({
   tour_date: z.iso.date(),
+  tour_time: TOUR_TIME.nullable(),
   customer_id: z.uuid(),
   service_id: z.uuid(),
   technician_id: z.uuid().nullable(),
-  // Loại tour — server tự tính số lần (tourKindDetail). Khớp TOUR_KINDS (lib/cards.ts).
-  kind: z.enum(["laser", "plasma", "new", "retouch"]), // bắt buộc: tour không Loại thì mất khỏi Đến hạn + không tính công
   before_images: images,
   after_images: images,
   extra_images: images,

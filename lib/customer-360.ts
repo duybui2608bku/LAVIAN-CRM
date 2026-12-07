@@ -6,20 +6,33 @@ type Viewer = { role: string; department: string | null } | null | undefined;
 /** Vai trò hiển thị theo bộ phận của tài khoản đang đăng nhập. */
 export function customerRole(profile: Viewer): ViewerRole {
   if (profile?.role === "admin") return "admin";
-  if (profile?.department === "technician") return "master";
-  if (profile?.department === "sales") return "sales";
+  if (profile?.department === "technician" || profile?.department === "technician_leader") return "master";
+  if (profile?.department === "sales" || profile?.department === "sales_leader") return "sales";
   return "telesales";
 }
 
-/** Tài chính: admin, Sales, Leader Telesales. Ẩn với Telesales và Master. Đổi ma trận quyền → sửa ở đây. */
-export function canSeeFinance(profile: Viewer): boolean {
-  return profile?.role === "admin" || profile?.department === "sales" || profile?.department === "telesales_leader";
-}
+/**
+ * Ma trận quyền xem hồ sơ 360° — NƠI DUY NHẤT quyết định bộ phận thấy phần nào (openspec c360-access-matrix, chốt 2026-12-03).
+ * finance = tiền thẻ / cọc / thanh toán; photos = ảnh trước/sau; messages = tin nhắn SMAX + tóm tắt AI;
+ * ownAppointments = chỉ lịch hẹn mình làm Master; edit = ghi chân dung / nhu cầu / ghi chú (false = chỉ xem).
+ * Thẻ, DV, lịch trình tour (không tiền) và thông tin cơ bản: mọi bộ phận mở được 360°.
+ */
+export type C360Access = { finance: boolean; photos: boolean; messages: boolean; ownAppointments: boolean; edit: boolean };
 
-/** Ảnh B/A: mọi bộ phận trừ Telesales (khớp hàm DB `can_access_ba_photos`). */
-export function canSeePhotos(profile: Viewer): boolean {
-  if (!profile) return false;
-  return profile.role === "admin" || !["telesales", "telesales_leader"].includes(profile.department ?? "");
+/** Quyền mở 360° — có 1 trong các quyền này (khớp `getCustomer360`). */
+export const C360_OPEN = ["customers.view", "appointments.view", "appointments.edit", "cards.view", "care.view", "tour.view"] as const;
+
+export function c360Access(profile: Viewer): C360Access {
+  const dept = profile?.role === "admin" ? "admin" : profile?.department ?? null;
+  switch (dept) {
+    case "admin":
+    case "telesales_leader":
+    case "sales":
+    case "sales_leader": return { finance: true, photos: true, messages: true, ownAppointments: false, edit: true };
+    case "technician": return { finance: false, photos: true, messages: false, ownAppointments: true, edit: false };
+    case "technician_leader": return { finance: false, photos: true, messages: false, ownAppointments: false, edit: false };
+    default: return { finance: false, photos: false, messages: true, ownAppointments: false, edit: true }; // Telesales / CSKH / chưa gán bộ phận
+  }
 }
 
 /** Đơn hiện tại (nút "Chuyển sang nhập liệu"): lịch sắp tới sớm nhất, không có thì lịch đã qua gần nhất. */

@@ -4,9 +4,11 @@ import { useEffect, useMemo } from "react";
 import { App, ConfigProvider, theme, type ThemeConfig } from "antd";
 import enUS from "antd/locale/en_US";
 import viVN from "antd/locale/vi_VN";
+import idID from "antd/locale/id_ID";
 import dayjs from "dayjs";
 import "dayjs/locale/en";
 import "dayjs/locale/vi";
+import "dayjs/locale/id";
 import { useTheme } from "next-themes";
 
 import { useIsTouch } from "@/hooks/use-is-mobile";
@@ -15,7 +17,7 @@ import type { Locale } from "@/i18n/config";
 import { bindToast } from "@/lib/toast";
 import { THEME_BG, THEME_COOKIE, type UiHints } from "@/lib/ui-hints";
 
-const ANTD_LOCALES = { vi: viVN, en: enUS } as const;
+const ANTD_LOCALES = { vi: viVN, en: enUS, id: idID } as const;
 
 // Bảng màu dự án — cùng giá trị với biến CSS trong globals.css (Tailwind dùng
 // biến CSS cho bố cục, antd dùng token này cho component).
@@ -63,10 +65,10 @@ function buildTheme(dark: boolean, touch: boolean): ThemeConfig {
       borderRadius: 8,
       borderRadiusSM: 6,
       borderRadiusLG: 12,
-      // Máy có chuột: chữ 13 (nhỏ hơn mặc định 1 bậc, gọn cho CRM); cảm ứng giữ 14 cho dễ đọc.
-      fontSize: touch ? 14 : 13,
-      fontSizeSM: 12,
-      fontSizeLG: touch ? 16 : 15,
+      // Máy có chuột: chữ 12 (nhỏ hơn mặc định 2 bậc, gọn cho CRM — sếp chốt 2026-12-03); cảm ứng giữ 14 cho dễ đọc.
+      fontSize: touch ? 14 : 12,
+      fontSizeSM: touch ? 12 : 11,
+      fontSizeLG: touch ? 16 : 14,
       fontFamily: "var(--font-system)",
       fontFamilyCode: "var(--font-geist-mono), monospace",
       // Cảm ứng: control 40px cho dễ chạm (antd tự suy ra padding/size).
@@ -95,10 +97,10 @@ function buildTheme(dark: boolean, touch: boolean): ThemeConfig {
         itemSelectedBg: dark ? "#2a2540" : "#f0edfc",
         itemSelectedColor: c.colorPrimary,
         groupTitleColor: c.colorTextSecondary,
-        groupTitleFontSize: 12,
+        groupTitleFontSize: 11,
       },
-      // Nút nhỏ (nút phụ cạnh tiêu đề mục, nút trong dòng) chữ 12 = cỡ meta, nhỏ hơn tiêu đề / nội dung 14.
-      Button: { primaryShadow: "none", defaultShadow: "none", dangerShadow: "none", contentFontSizeSM: 12 },
+      // Nút nhỏ (nút phụ cạnh tiêu đề mục, nút trong dòng) chữ = cỡ meta.
+      Button: { primaryShadow: "none", defaultShadow: "none", dangerShadow: "none", contentFontSizeSM: touch ? 12 : 11 },
       Form: { itemMarginBottom: 16, verticalLabelPadding: "0 0 6px" },
       Table: {
         headerBg: c.colorBgContainer,

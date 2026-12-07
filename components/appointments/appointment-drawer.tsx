@@ -24,6 +24,7 @@ import {
 import type { TreatmentCard } from "@/types/card";
 import type { Service } from "@/types/service";
 import type { Tour } from "@/types/tour";
+import { SALES_DEPARTMENTS, TECHNICIAN_DEPARTMENTS } from "@/types/user";
 
 // Trường drawer sửa được (bảng chỉ xem) — gửi lên server chỉ những trường đã đổi. Dịch vụ / tiền nằm ở thẻ liệu trình.
 // Nhóm dịch vụ + Xác nhận lịch do Telesales nhập → không sửa ở đây (theo sếp).
@@ -122,7 +123,7 @@ function AppointmentDrawerBody({
       {/* Sales bắt buộc — chưa chọn thì không lưu được. */}
       <Form.Item name="sales_id" label={t("sales")} rules={[{ required: true, message: t("rule.salesRequired") }]}>
         <Select showSearch={{ optionFilterProp: "title" }} placeholder={t("choose")}
-          options={staffOptions(staff, a.sales_id, ["sales"])} />
+          options={staffOptions(staff, a.sales_id, SALES_DEPARTMENTS)} />
       </Form.Item>
       {/* E3: Đã thực hiện cần Master; Đang thực hiện cần Master hoặc Sales. */}
       <Form.Item name="technician_id" label={t("master")} dependencies={["visit_status", "sales_id"]} rules={[{
@@ -134,7 +135,7 @@ function AppointmentDrawerBody({
         },
       }]}>
         <Select allowClear showSearch={{ optionFilterProp: "title" }} placeholder={t("unassigned")}
-          options={staffOptions(staff, a.technician_id, ["technician"])} />
+          options={staffOptions(staff, a.technician_id, TECHNICIAN_DEPARTMENTS)} />
       </Form.Item>
 
       {/* Thẻ liệu trình: "Chi tiết thẻ" sổ xuống ngay dưới (thu tiền / tour / hoàn / in). Quyền theo cards.edit,

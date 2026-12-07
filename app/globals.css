@@ -28,19 +28,19 @@
   --radius-md: var(--radius);
   --radius-lg: var(--radius);
   --radius-xl: 12px;
-  /* Thang chữ = token antd (fontSizeSM 12 · fontSize 13 · fontSizeLG 15 · heading 18/22/28).
+  /* Thang chữ = token antd (fontSizeSM 11 · fontSize 12 · fontSizeLG 14 · heading 17/20/26).
      Gốc html 14px làm rem lệch (text-sm 12.25px cạnh nút antd 14px) → cố định px để 1 chuẩn:
-     meta 12 · nội dung 13 · tiêu đề 15+ (từ 2026-12-02 nhỏ hơn 1 bậc; cảm ứng giữ 14/16 — xem @media dưới).
+     meta 11 · nội dung 12 · tiêu đề 14+ (2026-12-02 nhỏ 1 bậc, 2026-12-03 nhỏ thêm 1 bậc; cảm ứng giữ 14/16 — xem @media dưới).
      Khai ở @theme thường (không inline) → utility đọc qua biến, ghi đè được theo @media. */
 }
 
 @theme {
-  --text-xs: 12px;
-  --text-sm: 13px;
-  --text-lg: 15px;
-  --text-xl: 18px;
-  --text-2xl: 22px;
-  --text-3xl: 28px;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-lg: 14px;
+  --text-xl: 17px;
+  --text-2xl: 20px;
+  --text-3xl: 26px;
 }
 
 /* Cảm ứng: chữ cỡ chuẩn cho dễ đọc, khớp token antd khi touch (fontSize 14). */
@@ -48,11 +48,7 @@
   :root { --text-sm: 14px; --text-lg: 16px; }
 }
 
-/* Drawer (máy có chuột): nhỏ hơn trang 1 bậc — meta 11 · nội dung 12 · tiêu đề 14 (khớp antd fontSize 12 ở AppDrawer).
-   Cảm ứng giữ cỡ chuẩn. Drawer render qua portal → gắn ở rootClassName `.app-drawer`. */
-@media not all and (pointer: coarse) {
-  .app-drawer { --text-xs: 11px; --text-sm: 12px; --text-lg: 14px; font-size: var(--text-sm); }
-}
+/* Drawer: cùng cỡ chữ trang (11/12/14) từ 2026-12-03 — nhỏ hơn nữa là dưới 11px, khó đọc. */
 
 :root {
   /* Font hệ thống: không tải webfont, mỗi OS dùng font gốc (Segoe UI / San Francisco / Roboto). */
@@ -157,13 +153,36 @@
   .rich-text li > p { margin: 0; }
   .rich-text li + li { margin-top: 0.25em; }
   .rich-text a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
-  .rich-text blockquote { border-left: 3px solid var(--border); padding-left: 1em; color: var(--muted-foreground); }
+  /* Trích dẫn = khung ghi chú / mẹo: nền nhạt + vạch màu chính. */
+  .rich-text blockquote {
+    border-left: 3px solid var(--primary);
+    background: color-mix(in oklab, var(--primary) 6%, transparent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 0.6em 1em;
+  }
+  .rich-text blockquote > * + * { margin-top: 0.4em; }
+  .rich-text ol > li::marker { font-weight: 600; color: var(--primary); }
+  /* Mốc thời gian video ("#t=95") — chip bấm để tua (components/documents/document-view.tsx). */
+  .rich-text a[href^="#t="] {
+    display: inline-block;
+    min-width: 3.2em;
+    padding: 0 0.45em;
+    border-radius: 6px;
+    background: color-mix(in oklab, var(--primary) 12%, transparent);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    text-decoration: none;
+  }
   .rich-text code { background: var(--muted); border-radius: 4px; padding: 0.1em 0.35em; font-size: 0.9em; }
   .rich-text pre { background: var(--muted); border-radius: var(--radius); padding: 0.75em 1em; overflow-x: auto; }
   .rich-text pre code { background: none; padding: 0; }
   .rich-text hr { border: 0; border-top: 1px solid var(--border); margin: 1.5em 0; }
   .rich-text img { max-width: 100%; height: auto; border-radius: var(--radius); }
   .rich-text img.ProseMirror-selectednode { outline: 2px solid var(--primary); }
+
+  /* Sidebar: mục con thụt lề so với cha (không nét cây — sếp chốt 2026-12-03). antd đặt padding inline → cần !important. */
+  .ant-menu-item.nav-child { padding-inline-start: 48px !important; }
 }
 
 /* React remounts the page on navigation and tags when their value changes. */
@@ -223,7 +242,7 @@
 
 /* Header bảng: chữ nhỏ, màu phụ, không nền — đọc dữ liệu là chính. */
 .ant-table-wrapper .ant-table-thead > tr > th {
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 500;
 }
 .ant-table-wrapper .ant-table-pagination.ant-pagination {

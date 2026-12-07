@@ -1,13 +1,21 @@
 import { z } from "zod";
 
 import { addDays } from "./date-presets.ts";
+import { TOUR_TIME } from "./tours.ts";
 
 // Thẻ liệu trình — tiền + quy tắc dùng chung client/server. Literal (không import "@/…") để node --test chạy được.
 export const CARD_PAYMENT_METHODS = ["cash", "bank", "card"] as const; // khớp check DB treatment_card_payments.method
 export type CardPaymentMethod = (typeof CARD_PAYMENT_METHODS)[number];
 export const MAX_TOUR_SESSION = 20; // khớp check tours.service_session
-/** Voucher lead-form: giảm cố định khi mua thẻ trong ngày tạo khách — khớp RPC check_card_voucher. */
+/** Voucher lead-form: dùng trong ngày phát mã giảm 500k; quá ngày → tiền xe 300k, không hết hạn — khớp RPC check_card_voucher. */
 export const VOUCHER_AMOUNT = 500_000;
+export const VOUCHER_LATE_AMOUNT = 300_000;
+/** Voucher lead-form của khách: mã + ngày phát (YYYY-MM-DD, UTC+7). */
+export type LeadVoucher = { code: string; date: string };
+/** Hôm nay giờ VN (= WIB, UTC+7) dạng YYYY-MM-DD — khớp `customers.voucher_date`. */
+export const vnToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
+/** Số tiền giảm của voucher phát ngày `issued` (YYYY-MM-DD) nếu dùng vào `today`. */
+export const voucherAmount = (issued: string, today = vnToday()) => (issued >= today ? VOUCHER_AMOUNT : VOUCHER_LATE_AMOUNT);
 
 type MoneyItem = { price: number; refund_amount: number | null };
 /** `refund_amount` của thẻ: hoàn cả thẻ (null = chưa hoàn). */
@@ -78,9 +86,10 @@ export const groupTaken = (service: GroupService, taken: GroupService[]) =>
 
 /** Trạng thái thẻ: huỷ / đã hoàn (khoá) / chờ admin duyệt hoàn / hoàn thành (đủ buổi) / đang dùng. */
 export function cardStatus(card: {
-  cancelled_at: string | null; refunded_at?: string | null; refund_requested_at?: string | null; items: Parameters<typeof cardDone>[0];
+  cancelled_at: string | null; refunded_at?: string | null; refund_requested_at?: string | null; sheet_ref?: string | null;
+  items: Parameters<typeof cardDone>[0];
 }, used: (itemId: string) => number) {
-  return card.cancelled_at ? "cancelled" : card.refunded_at ? "refunded" : card.refund_requested_at ? "refundPending"
+  return card.cancelled_at ? "cancelled" : card.sheet_ref ? "sheet" : card.refunded_at ? "refunded" : card.refund_requested_at ? "refundPending"
     : cardDone(card.items, used) ? "done" : "active";
 }
 
@@ -303,6 +312,7 @@ export const cardPaymentSchema = z.object({
 
 export const cardTourSchema = z.object({
   tour_date: z.iso.date(),
+  tour_time: TOUR_TIME.nullable().default(null),
   items: z.array(z.object({ card_item_id: z.uuid(), kind: z.enum(TOUR_KINDS) }).strict())
     .min(1).max(30).refine((list) => new Set(list.map((i) => i.card_item_id)).size === list.length),
   note: z.string().trim().max(10000).default(""),

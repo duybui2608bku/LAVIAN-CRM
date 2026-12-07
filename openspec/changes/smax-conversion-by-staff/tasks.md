@@ -1,0 +1,3 @@
+- [x] Bảng "Chuyển đổi theo Telesales" (desktop + mobile) từ báo cáo inbox
+- [x] Bỏ `buildFollowupReport` / `FollowupTable` / i18n `smaxFollowup` (+ sửa test)
+- [ ] Xem trên trình duyệt

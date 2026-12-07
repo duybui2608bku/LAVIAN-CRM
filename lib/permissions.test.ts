@@ -25,6 +25,8 @@ test("trang chủ = menu đầu tiên được xem", () => {
   assert.equal(homePath(["services.view", "appointments.view"]), "/appointments");
   assert.equal(homePath(["customers.edit"]), null);
   assert.equal(homePath(["telesales.view"]), "/reports/telesales");
+  // CSKH (không customers.view): Chăm sóc KH trước Dịch vụ.
+  assert.equal(homePath(["services.view", "care.view"]), "/care");
 });
 
 test("chọn Sửa/Xoá tự thêm Xem, bỏ Xem thì bỏ cả module", () => {

@@ -1,4 +1,5 @@
 /** Tin nhắn gần nhất của 1 hội thoại SMAX (WhatsApp/Instagram). `fetchThreadMessages` CHỈ chạy server (env `SMAX_TOKEN`). */
+import { memo, ttlCache } from "./ttl-cache.ts";
 
 const BIZ_API = "https://api.smax.ai/bizs/lavianbeautycenter";
 export const MESSAGE_LIMIT = 30;
@@ -12,6 +13,8 @@ export type ChatMessage = {
   images: { src: string; thumb: string }[];
   /** Số tệp đính kèm không phải ảnh (template, video, file…) — chỉ hiện nhãn. */
   files: number;
+  /** Tin gửi từ SMAX: id tài khoản SMAX của nhân viên (khớp `profiles.smax_user_id`); gửi từ điện thoại / tự động → không có. */
+  author?: string;
 };
 
 type RawAttachment = { url?: string; thumbnail?: string; url_preview?: string; type?: string; mime_type?: string };
@@ -22,6 +25,7 @@ type RawMessage = {
   platform: string;
   message?: string;
   created_at: string;
+  author_id?: string;
   [platform: string]: unknown;
 };
 
@@ -53,6 +57,7 @@ export function toChatMessages(raw: RawMessage[]): ChatMessage[] {
         at: m.created_at,
         images,
         files: atts.length - images.length,
+        ...(m.sender_pid === m.page_pid && typeof m.author_id === "string" ? { author: m.author_id } : {}),
       };
     })
     .filter((m) => m.text || m.images.length || m.files)
@@ -78,4 +83,29 @@ export async function fetchMessagesByRef(ref: { page: string; tid: string }, lim
   if (!res.ok || !Array.isArray(json?.data))
     throw new Error(res.status === 401 ? "SMAX_TOKEN hết hạn hoặc sai — cập nhật biến môi trường." : (json?.message ?? `SMAX API ${res.status}`));
   return toChatMessages(json.data);
+}
+
+/** 1 lần đọc hội thoại cho CSKH: giờ tin Lavian gửi gần nhất (ms, null = chưa có) + tin cuối (null = hội thoại trống). */
+export type ThreadSnapshot = { lastOutAt: number | null; last: ChatMessage | null };
+
+// CSKH: trang render lại sau mỗi thao tác (revalidatePath) → giữ tin 30 giây để không đọc lại SMAX từng khách.
+// Tin vừa nhắn trên SMAX có thể hiện trễ tối đa 30 giây.
+const snapshotCache = ttlCache<ChatMessage[]>(30_000);
+
+/**
+ * Ảnh chụp `limit` tin gần nhất của từng hội thoại (cache 30 giây). Lỗi đọc → không có khoá trong Map.
+ * Tải song song tối đa 8 luồng (SMAX hay 502 khi cao hơn).
+ */
+export async function threadSnapshots(links: string[], limit = MESSAGE_LIMIT): Promise<Map<string, ThreadSnapshot>> {
+  const out = new Map<string, ThreadSnapshot>();
+  const queue = [...new Set(links)];
+  await Promise.all(Array.from({ length: Math.min(8, queue.length) }, async () => {
+    for (let link = queue.shift(); link; link = queue.shift()) {
+      const msgs = await memo(snapshotCache, `${limit}|${link}`, () => fetchThreadMessages(link, limit)).catch(() => null);
+      if (!msgs) continue;
+      const sent = msgs.filter((x) => x.out).at(-1)?.at;
+      out.set(link, { lastOutAt: sent ? Date.parse(sent) : null, last: msgs.at(-1) ?? null });
+    }
+  }));
+  return out;
 }

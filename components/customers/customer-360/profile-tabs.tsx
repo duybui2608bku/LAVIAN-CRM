@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Button, Collapse, Empty, Form, Image, Input, Radio, Select } from "antd";
-import { CalendarDays, CreditCard, Lightbulb, Plus, ReceiptText, Route, ShoppingBag, TrendingUp, Wallet } from "lucide-react";
+import { CalendarDays, CreditCard, History, Lightbulb, Plus, ReceiptText, Route, ShoppingBag, TrendingUp, Wallet } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { addCustomerNeed, addPortraitNote, setNeedStatus } from "@/app/(app)/customers/customer-360-actions";
@@ -101,6 +101,19 @@ export function OverviewTab({ data, staff }: { data: Customer360; staff: StaffRe
         })}
       </ul>
     </Section>}
+    {/* Buổi làm ghi trên sheet cũ (trước CRM) — chỉ xem, không phải tour. */}
+    {data.customer.sheet_sessions.length > 0 && <Section title={t("sheetSessions", { count: data.customer.sheet_sessions.length })} icon={History}>
+      <ul className="divide-y divide-border rounded-lg border border-border text-sm">
+        {data.customer.sheet_sessions.map((s) => <li key={`${s.tab}!${s.row}`} className="grid grid-cols-[88px_minmax(0,1fr)] gap-x-3 px-3 py-2.5">
+          <span className="text-muted-foreground tabular-nums">{s.date ? fmt(s.date, "DD/MM/YYYY") : DASH}</span>
+          <div className="min-w-0">
+            <div className="font-medium">{s.steps.join(" → ")}</div>
+            {s.service && <div className="text-xs text-muted-foreground">{s.service}</div>}
+            {s.note && <div className="text-xs text-muted-foreground">{s.note}</div>}
+          </div>
+        </li>)}
+      </ul>
+    </Section>}
   </div>;
 }
 
@@ -127,7 +140,8 @@ export function PortraitTab({ data, staff, onSaved }: { data: Customer360; staff
   });
 
   return <div className="flex flex-col gap-5">
-    <Form form={form} layout="vertical" requiredMark={false} disabled={pending} onFinish={save}
+    {/* Chỉ xem (Master): không có ô ghi chân dung. */}
+    {data.can.edit && <Form form={form} layout="vertical" requiredMark={false} disabled={pending} onFinish={save}
       initialValues={{ source: "customer" }} className="rounded-lg border border-border bg-muted/40 p-4">
       <Form.Item name="source" label={t("sourceLabel")}>
         <Radio.Group optionType="button" options={PORTRAIT_SOURCES.map((s) => ({ value: s, label: t(`source.${s}`) }))} />
@@ -139,7 +153,7 @@ export function PortraitTab({ data, staff, onSaved }: { data: Customer360; staff
       <div className="flex justify-end">
         <Button type="primary" htmlType="submit" loading={pending}>{pending ? t("analyzing") : t("add")}</Button>
       </div>
-    </Form>
+    </Form>}
 
     <div className="grid gap-3 sm:grid-cols-2">
       {PORTRAIT_FIELDS.map((f) => {
@@ -193,7 +207,7 @@ export function ServicesTab({ data, staff, onSaved }: { data: Customer360; staff
   return <div className="flex flex-col gap-5">
     <PurchasedServices data={data} />
     <Section title={t("title")} icon={Lightbulb}
-      extra={!adding && <Button size="small" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("add")}</Button>}>
+      extra={data.can.edit && !adding && <Button size="small" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("add")}</Button>}>
       {adding && <Form form={form} layout="vertical" requiredMark={false} disabled={pending} onFinish={add}
         initialValues={{ origin: "customer_asked" }} className="rounded-lg border border-border bg-muted/40 p-4">
         <div className="grid gap-x-4 sm:grid-cols-2">
@@ -218,11 +232,12 @@ export function ServicesTab({ data, staff, onSaved }: { data: Customer360; staff
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-medium">{n.title}</span>
             <span className="text-xs text-muted-foreground">{t(`origin.${n.origin}`)}</span>
-            <Select size="small" value={n.status} className="ms-auto min-w-32" aria-label={t("history")} disabled={pending}
+            {data.can.edit ? <Select size="small" value={n.status} className="ms-auto min-w-32" aria-label={t("history")} disabled={pending}
               onChange={(s) => changeStatus(n.id, s)}
               options={NEED_STATUSES.map((s) => ({ value: s, label: t(`status.${s}`) }))}
               // Option chữ trần; giá trị đang chọn hiện tag màu trạng thái.
               labelRender={({ value }) => <StatusTag color={NEED_STATUS_COLORS[value as NeedStatus]} label={t(`status.${value}`)} />} />
+              : <StatusTag className="ms-auto" color={NEED_STATUS_COLORS[n.status]} label={t(`status.${n.status}`)} />}
           </div>
           {/* Lịch sử đổi trạng thái: mốc → mốc. */}
           <p className="mt-1 text-xs text-muted-foreground tabular-nums">

@@ -15,7 +15,7 @@ import { MoneyInput } from "@/components/common/money-input";
 import { CardPrint } from "@/components/cards/card-print";
 import { DASH, StatusTag } from "@/components/common/cells";
 import { ConfirmAction } from "@/components/common/confirm-action";
-import { DatePicker } from "@/components/common/date-picker";
+import { DatePicker, TimePicker } from "@/components/common/date-picker";
 import { FormDrawer } from "@/components/common/form-drawer";
 import { Section } from "@/components/common/section";
 import { useServiceGroups } from "@/components/common/service-groups";
@@ -27,9 +27,11 @@ import {
   type CardPaymentMethod, type TourKind,
 } from "@/lib/cards";
 import { formatRupiah } from "@/lib/currency";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { CardItem, TreatmentCard } from "@/types/card";
 import type { Service } from "@/types/service";
 import type { Tour } from "@/types/tour";
+import { SALES_DEPARTMENTS } from "@/types/user";
 
 /**
  * canEdit = cards.edit; canCancel = cards.delete + admin; tour = quyền mở drawer tour (menu Tour).
@@ -49,7 +51,7 @@ export function CardStatusTag({ card, tours }: {
 }) {
   const t = useTranslations("cards");
   const status = cardStatus(card, usageOf(tours));
-  return <StatusTag color={{ cancelled: "red", refunded: "orange", refundPending: "gold", done: "green", active: "blue" }[status]} label={t(`status.${status}`)} />;
+  return <StatusTag color={{ cancelled: "red", refunded: "orange", refundPending: "gold", done: "green", active: "blue", sheet: "purple" }[status]} label={t(`status.${status}`)} />;
 }
 
 /** Công nợ: dương = còn phải thu (cam), âm = phải hoàn khách (đỏ), 0 = "—". */
@@ -62,10 +64,11 @@ export function DueText({ due }: { due: number }) {
 }
 
 /** Giá trị · Đã thu · Công nợ — dòng tổng cuối bảng dịch vụ (`CardServices`, subgrid): nhãn cột 1, số cột 2 = thẳng cột giá. */
-function MoneyStats({ card }: { card: TreatmentCard }) {
+function MoneyStats({ card, labelCols }: { card: TreatmentCard; labelCols: 2 | 3 }) {
   const t = useTranslations("cards");
   const m = cardMoney(card);
-  const dt = "col-span-3"; // nhãn trải 3 cột đầu (DV · Đã dùng · Upsale) → số nằm thẳng cột Giá
+  // Nhãn trải các cột trước cột Giá (DV · Đã dùng [· Upsale]) → số nằm thẳng cột Giá.
+  const dt = labelCols === 3 ? "col-span-3" : "col-span-2";
   // Voucher = giảm giá đã trừ vào Giá trị → hiện Tổng DV − Voucher ngay trên. Thẻ đã hoàn: Giá trị = phần giữ lại, bỏ qua.
   const voucher = card.voucher_amount && !card.refunded_at ? card.voucher_amount : 0;
   return <dl className="col-span-full grid grid-cols-subgrid gap-y-2 rounded-lg bg-muted/50 px-3 py-2.5 text-sm tabular-nums">
@@ -80,7 +83,7 @@ function MoneyStats({ card }: { card: TreatmentCard }) {
   </dl>;
 }
 
-const isActive = (card: TreatmentCard) => !card.cancelled_at && !card.refunded_at; // thẻ huỷ / đã hoàn: chỉ xem
+const isActive = (card: TreatmentCard) => !card.cancelled_at && !card.refunded_at && !card.sheet_ref; // thẻ huỷ / đã hoàn / từ sheet: chỉ xem
 /** Có yêu cầu hoàn đang chờ admin duyệt (thẻ chưa khoá). */
 const refundPending = (card: TreatmentCard) => isActive(card) && !!card.refund_requested_at;
 const consultantOf = (card: TreatmentCard, staff: StaffRef[]) => staff.find((s) => s.id === card.created_by)?.user_name ?? "";
@@ -109,9 +112,13 @@ export function CardDrawer({ card, tours, services, staff, me, journeyOpen, onOp
   const canEdit = me.canEdit && isActive(card);
   const canAdd = me.canUpsell && isActive(card);
 
+  // Master (bán thêm, không quyền tiền): "Thêm dịch vụ" là việc chính → nút lớn ở footer (tầm ngón cái), bỏ nút nhỏ ở tiêu đề mục.
+  const upsellFooter = canAdd && !me.finance;
   // push={false}: drawer tour mở cạnh (beside) — không đẩy drawer thẻ sang trái.
   return <><FormDrawer open onClose={onClose} width={CARD_DRAWER_WIDTH} push={false}
-    footerExtra={me.finance ? <CardActions card={card} tours={tours} me={me} onCancelled={onClose} /> : null}
+    footerExtra={me.finance ? <CardActions card={card} tours={tours} me={me} onCancelled={onClose} />
+      : upsellFooter ? <Button type="primary" size="large" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("addService")}</Button>
+      : null}
     title={<div className="min-w-0">
       <div className="flex items-center gap-2 text-lg font-semibold">{card.code} <CardStatusTag card={card} tours={tours} /></div>
       <div className="mt-0.5 text-sm font-normal text-muted-foreground">
@@ -123,7 +130,7 @@ export function CardDrawer({ card, tours, services, staff, me, journeyOpen, onOp
     {card.note ? <p className="mb-4 whitespace-pre-line text-sm text-muted-foreground">{card.note}</p> : null}
 
     <Section title={t("services")} className="mb-4"
-        extra={canAdd ? <Button size="small" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("addService")}</Button> : null}>
+        extra={canAdd && !upsellFooter ? <Button size="small" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("addService")}</Button> : null}>
       <CardServices card={card} tours={tours} services={services} staff={staff} editable={canEdit} money={me.finance} />
     </Section>
     <CardBody card={card} tours={tours} services={services} staff={staff} me={me} beside={CARD_DRAWER_WIDTH} journeyOpen={journeyOpen} />
@@ -213,21 +220,38 @@ function CardServices({ card, tours, services, staff, editable, money, className
   // Sales chia tour) · Giá · xoá (mép phải, chỉ khi sửa được). Nút xoá chỉ hiện khi hover dòng / focus (máy cảm ứng: luôn hiện).
   // Dòng DV không nền (lề ngang px-3 = khối tổng → số thẳng cột); chỉ khối tổng nền xám.
   const head = "text-xs font-medium text-muted-foreground";
-  return <div className={`grid gap-x-4 gap-y-1 ${editable ? "grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]" : "grid-cols-[minmax(0,1fr)_auto_auto_auto]"} ${className ?? ""}`}>
+  // Điện thoại: bỏ cột Upsale (chật), người bán thêm hiện dưới tên DV.
+  const mobile = useIsMobile();
+  const cols = ["minmax(0,1fr)", "auto", ...(mobile ? [] : ["auto"]), "auto", ...(editable ? ["auto"] : [])].join("_");
+  return <div className={`grid gap-x-4 gap-y-1 ${className ?? ""}`} style={{ gridTemplateColumns: cols.replaceAll("_", " ") }}>
     <div className="col-span-full grid grid-cols-subgrid border-b border-border px-3 pb-1.5">
       <span className={head}>{t("colService")}</span>
       <span className={head}>{t("usedHeader")}</span>
-      <span className={head}>{t("upsale")}</span>
+      {mobile ? null : <span className={head}>{t("upsale")}</span>}
       <span className={`${head} text-right`}>{t("colPrice")}</span>
     </div>
     <ul className="col-span-full grid grid-cols-subgrid">
     {card.items.map((item) => {
       const s = serviceOf(item.service_id);
       const n = used(item.id);
+      // Upsale (bán thêm vào thẻ có sẵn): người bán + Sales chia tour. DV bán lúc tạo thẻ: trống.
+      const upsale = <div className="flex max-w-40 min-w-0 flex-col gap-0.5 text-xs">
+        {item.is_upsale ? <>
+          <span className="inline-flex min-w-0 items-center gap-1" title={t("upsaleHint")}>
+            <TrendingUp className="size-3.5 shrink-0 text-success" aria-label={t("upsale")} />
+            {item.created_by ? staffName(staff, item.created_by) : DASH}
+          </span>
+          {item.shared_sales_id ? <span className="inline-flex min-w-0 items-center gap-1 text-muted-foreground" title={t("sharedSales")}>
+            <Handshake className="size-3.5 shrink-0" aria-label={t("sharedSales")} />
+            {staffName(staff, item.shared_sales_id)}
+          </span> : null}
+        </> : null}
+      </div>;
       return <li key={item.id} className="group col-span-full grid grid-cols-subgrid items-center border-b border-border/60 px-3 py-2 last:border-b-0">
         <div className="min-w-0">
           <div className={item.refunded_at ? "truncate text-sm line-through opacity-60" : "truncate text-sm font-medium"}>{s?.name ?? "—"}</div>
           {s ? <div className="text-xs text-muted-foreground">{groups.name(s.group_id)}</div> : null}
+          {mobile && item.is_upsale ? <div className="mt-1">{upsale}</div> : null}
           {editable && laserPending(item) ? <LaserResult item={item} used={n} /> : null}
           {item.refunded_at ? <div className="mt-1 text-xs text-destructive">
             {t("refundedLine", { amount: formatRupiah(item.refund_amount ?? 0), date: dayjs(item.refunded_at).format("DD/MM/YYYY") })}
@@ -236,19 +260,7 @@ function CardServices({ card, tours, services, staff, editable, money, className
         </div>
         {/* Mực / phí Master: không tạo tour → không có buổi. */}
         <div className="text-sm">{isTourable(item) ? <SessionsCell item={item} used={n} editable={editable && !item.refunded_at} /> : DASH}</div>
-        {/* Upsale (bán thêm vào thẻ có sẵn): người bán + Sales chia tour. DV bán lúc tạo thẻ: trống. */}
-        <div className="flex max-w-40 min-w-0 flex-col gap-0.5 text-xs">
-          {item.is_upsale ? <>
-            <span className="inline-flex min-w-0 items-center gap-1" title={t("upsaleHint")}>
-              <TrendingUp className="size-3.5 shrink-0 text-success" aria-label={t("upsale")} />
-              {item.created_by ? staffName(staff, item.created_by) : DASH}
-            </span>
-            {item.shared_sales_id ? <span className="inline-flex min-w-0 items-center gap-1 text-muted-foreground" title={t("sharedSales")}>
-              <Handshake className="size-3.5 shrink-0" aria-label={t("sharedSales")} />
-              {staffName(staff, item.shared_sales_id)}
-            </span> : null}
-          </> : null}
-        </div>
+        {mobile ? null : upsale}
         <div className={`text-right text-sm tabular-nums ${item.refunded_at ? "line-through opacity-60" : ""}`}>{formatRupiah(item.price)}</div>
         {editable ? <div className="transition-opacity group-hover:opacity-100 focus-within:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:opacity-0">
           {!item.refunded_at ? <DeleteItemButton item={item} name={s?.name ?? ""} used={n}
@@ -257,7 +269,7 @@ function CardServices({ card, tours, services, staff, editable, money, className
       </li>;
     })}
     </ul>
-    {money ? <MoneyStats card={card} /> : null}
+    {money ? <MoneyStats card={card} labelCols={mobile ? 2 : 3} /> : null}
   </div>;
 }
 
@@ -385,7 +397,7 @@ function AddServiceDrawer({ open, card, tours, services, staff, me, beside, onCl
 }) {
   const t = useTranslations("cards");
   // Master bán thêm (không có cards.edit) → chọn Sales chia tour.
-  const salesOptions = me.canEdit ? undefined : staffOptions(staff, null, ["sales"]);
+  const salesOptions = me.canEdit ? undefined : staffOptions(staff, null, SALES_DEPARTMENTS);
   return <CardItemsDrawer open={open} submitText={t("addService")}
     services={services} existing={card.items.filter((i) => !i.refunded_at)} currentValue={cardMoney(card).value} beside={beside}
     planned={tours.filter((x) => x.planned)} salesOptions={salesOptions}
@@ -591,11 +603,12 @@ function CreateCardTourModal({ card, services, tours, isAdmin, onClose }: {
   const [manualDate, setManualDate] = useState<string | null>(null);
   const plannedDate = chosen.map(([id]) => nextPlanned(id)?.tour_date).filter((d): d is string => !!d).sort()[0];
   const date = manualDate ?? (plannedDate && plannedDate > today ? plannedDate : today);
+  const [time, setTime] = useState("");
   const [note, setNote] = useState("");
   const [pending, start] = useTransition();
   const submit = () => start(async () => {
     const ok = await runAction(createCardTours(card.id, {
-      tour_date: date, note, items: chosen.map(([card_item_id, kind]) => ({ card_item_id, kind })),
+      tour_date: date, tour_time: time || null, note, items: chosen.map(([card_item_id, kind]) => ({ card_item_id, kind })),
     }), t("toursCreated", { count: chosen.length }), t("saveError"));
     if (ok) onClose();
   });
@@ -603,9 +616,14 @@ function CreateCardTourModal({ card, services, tours, isAdmin, onClose }: {
   return <Modal open centered title={t("createTourTitle", { code: card.code })} onCancel={onClose} okText={t("createTour")} cancelText={t("back")}
     okButtonProps={{ loading: pending, disabled: !chosen.length || !date }} cancelButtonProps={{ disabled: pending }} onOk={submit}>
     <div className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1 text-sm">{tt("date")}
-        <DatePicker value={date} onChange={(v) => setManualDate(v ?? null)} allowClear={false} />
-      </label>
+      <div className="grid grid-cols-[1fr_8rem] gap-3">
+        <label className="flex flex-col gap-1 text-sm">{tt("date")}
+          <DatePicker value={date} onChange={(v) => setManualDate(v ?? null)} allowClear={false} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">{tt("time")}
+          <TimePicker value={time} onChange={setTime} placeholder={tt("timePlaceholder")} />
+        </label>
+      </div>
       <ul className="flex flex-col gap-2">
         {items.map((item) => {
           const s = services.find((x) => x.id === item.service_id);

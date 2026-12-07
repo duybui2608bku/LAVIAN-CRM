@@ -1,6 +1,7 @@
 import dayjs from "dayjs";
 import type { TourGroup } from "@/components/tour/tour-data";
 import { tourBill, tourCommission } from "@/lib/tours";
+import type { DateRange } from "@/lib/date-presets";
 
 export type TourExcelLabels = {
   technician: string;
@@ -14,11 +15,12 @@ export type TourExcelLabels = {
   detail: (row: TourGroup["rows"][number]) => string;
 };
 
-/** Tải file Excel tour của tháng, gom theo KTV. exceljs được import động — không nằm trong bundle trang. */
-export async function downloadTourExcel(groups: TourGroup[], month: string, labels: TourExcelLabels) {
+/** Tải file Excel tour của khoảng ngày, gom theo KTV. exceljs được import động — không nằm trong bundle trang. */
+export async function downloadTourExcel(groups: TourGroup[], { from, to }: DateRange, labels: TourExcelLabels) {
+  const period = from === to ? from : `${from} ~ ${to}`; // tên sheet cấm / \ : ? * [ ]
   const { default: ExcelJS } = await import("exceljs");
   const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet(`Tour ${month}`, { views: [{ state: "frozen", ySplit: 1 }] });
+  const ws = wb.addWorksheet(`Tour ${period}`, { views: [{ state: "frozen", ySplit: 1 }] });
   ws.columns = [
     { header: labels.technician, width: 24 },
     { header: labels.date, width: 14 },
@@ -59,7 +61,7 @@ export async function downloadTourExcel(groups: TourGroup[], month: string, labe
   }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = `tour-${month}.xlsx`;
+  a.download = `tour-${from === to ? from : `${from}_${to}`}.xlsx`;
   a.click();
   URL.revokeObjectURL(url);
 }

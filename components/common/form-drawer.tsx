@@ -60,6 +60,9 @@ export function FormDrawer({
       title={title}
       closable={!pending}
       mask={side ? false : { closable: !pending }}
+      // Không mask thì antd tắt focus trap → drawer kia (có mask, đang khoá focus) giật focus về, ô nhập ở đây không gõ được.
+      // Bật trap: khoá mở sau thắng, focus ở trong drawer này tới khi đóng.
+      focusable={side ? { trap: true } : undefined}
       footer={
         onSubmit || footerExtra ? (
           // Điện thoại: nút giãn đều cho dễ chạm; ẩn "Huỷ" (header đã có nút đóng).

@@ -108,6 +108,8 @@ export interface Customer {
   service_categories?: string[];
   /** Người giới thiệu (bảng `referrers`) — hoa hồng 5% tiền thực thu thẻ (lib/referrals.ts). */
   referrer_id?: string | null;
+  /** Khách nhập từ Google Sheet cũ (đợt import) — ẩn khỏi danh sách trừ khi tìm kiếm. */
+  sheet_ref?: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

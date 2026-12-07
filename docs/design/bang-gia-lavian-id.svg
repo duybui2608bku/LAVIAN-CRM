@@ -1,0 +1,437 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="4113" viewBox="0 0 1080 4113">
+<defs><clipPath id="clip-KOLEKSI-BASIC-1"><rect x="64" y="473" width="952" height="400" rx="24"/></clipPath><clipPath id="clip-KOLEKSI-STANDARD-2"><rect x="64" y="983" width="952" height="492" rx="24"/></clipPath><clipPath id="clip-KOLEKSI-PREMIUM-3"><rect x="64" y="1585" width="952" height="522" rx="24"/></clipPath><clipPath id="clip-KOLEKSI-VIP-4"><rect x="64" y="2217" width="952" height="462" rx="24"/></clipPath><clipPath id="clip-KOLEKSI-STANDARD-5"><rect x="64" y="2899" width="952" height="416" rx="24"/></clipPath><clipPath id="clip-KOLEKSI-PREMIUM-6"><rect x="64" y="3425" width="952" height="526" rx="24"/></clipPath></defs>
+<rect id="Latar" width="1080" height="4113" fill="#FBF7FE"/>
+<g id="Header">
+<text x="64.0" y="90.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="18" font-weight="700" fill="#8B5DB5" text-anchor="start" letter-spacing="5.76">DAFTAR HARGA LAYANAN</text>
+<text x="60.0" y="188.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="104" font-weight="800" fill="#5A2C8C" text-anchor="start" letter-spacing="-2.08">LAVIAN</text>
+<text x="64.0" y="233.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="22" font-weight="400" fill="#6B5680" text-anchor="start">Sulam alis &amp; bibir</text>
+<rect x="64" y="267" width="952" height="2" fill="#E3CFF5"/>
+</g>
+<g id="Judul-Alis">
+<text x="64.0" y="349.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="44" font-weight="800" fill="#5A2C8C" text-anchor="start">Alis</text>
+<text x="179.9" y="349.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="600" fill="#8B5DB5" text-anchor="start" letter-spacing="5.6">EYEBROWS</text>
+<rect x="355.5" y="341" width="660.5" height="2" fill="#E3CFF5"/>
+</g>
+<g id="KOLEKSI-BASIC-1">
+<rect id="KOLEKSI-BASIC-1-kartu" x="64" y="399" width="952" height="474" rx="28" fill="#E8D5F8"/>
+<text x="94.0" y="451.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#6A3A9C" text-anchor="start" letter-spacing="0.56">KOLEKSI BASIC</text>
+<g id="KOLEKSI-BASIC-1-tabel" clip-path="url(#clip-KOLEKSI-BASIC-1)">
+<rect x="64" y="473" width="952" height="400" fill="#8B5DB5"/>
+<rect x="64" y="597" width="952" height="68" fill="#F5ECFD"/>
+<rect x="64" y="827" width="952" height="46" fill="#76499F"/>
+</g>
+<g id="KOLEKSI-BASIC-1-garis" fill="#fff">
+<rect x="64" y="534" width="952" height="2"/>
+<rect x="64" y="596" width="952" height="2"/>
+<rect x="64" y="664" width="952" height="2"/>
+<rect x="64" y="718" width="952" height="2"/>
+<rect x="64" y="772" width="952" height="2"/>
+<rect x="64" y="826" width="952" height="2"/>
+<rect x="313.0" y="473" width="2" height="62"/>
+<rect x="313.0" y="535" width="2" height="62"/>
+<rect x="313.0" y="597" width="2" height="68"/>
+<rect x="313.0" y="665" width="2" height="54"/>
+<rect x="313.0" y="719" width="2" height="54"/>
+<rect x="313.0" y="773" width="2" height="54"/>
+<rect x="313.0" y="827" width="2" height="46"/>
+<rect x="664.0" y="473" width="2" height="62"/>
+<rect x="664.0" y="535" width="2" height="62"/>
+<rect x="664.0" y="597" width="2" height="68"/>
+<rect x="664.0" y="665" width="2" height="54"/>
+<rect x="664.0" y="719" width="2" height="54"/>
+<rect x="664.0" y="773" width="2" height="54"/>
+<rect x="664.0" y="827" width="2" height="46"/>
+</g>
+<g id="KOLEKSI-BASIC-1-teks">
+<text x="82.0" y="511.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="21" font-weight="800" fill="#fff" text-anchor="start" letter-spacing="0.63">ALIS – EYEBROWS</text>
+<text x="489.5" y="511.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle"><tspan x="489.5" dy="0">Shading</tspan></text>
+<text x="840.5" y="511.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle"><tspan x="840.5" dy="0">6D</tspan></text>
+<text x="82.0" y="574.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="start">Harga Normal</text>
+<text x="489.5" y="574.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">3.990.000</text>
+<rect x="436.6" y="565.8" width="105.8" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="840.5" y="574.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">4.990.000</text>
+<rect x="787.6" y="565.8" width="105.8" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="82.0" y="638.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#5A2C8C" text-anchor="start">Harga Promo</text>
+<text x="489.5" y="640.8" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#5A2C8C" text-anchor="middle">1.990.000</text>
+<text x="840.5" y="640.8" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#5A2C8C" text-anchor="middle">2.490.000</text>
+<text x="82.0" y="699.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="start">Retouch</text>
+<path d="M481.5 684.0l16 16M497.5 684.0l-16 16" fill="none" stroke="#FFB3EE" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M832.5 684.0l16 16M848.5 684.0l-16 16" fill="none" stroke="#FFB3EE" stroke-width="3.2" stroke-linecap="round"/>
+<text x="82.0" y="753.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="start">Laser</text>
+<path d="M481.5 738.0l16 16M497.5 738.0l-16 16" fill="none" stroke="#FFB3EE" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M832.5 738.0l16 16M848.5 738.0l-16 16" fill="none" stroke="#FFB3EE" stroke-width="3.2" stroke-linecap="round"/>
+<text x="82.0" y="807.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="start">Pilihan Master</text>
+<path d="M481.5 792.0l16 16M497.5 792.0l-16 16" fill="none" stroke="#FFB3EE" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M832.5 792.0l16 16M848.5 792.0l-16 16" fill="none" stroke="#FFB3EE" stroke-width="3.2" stroke-linecap="round"/>
+<text x="82.0" y="856.3" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="18" font-weight="500" fill="#fff" text-anchor="start">Garansi</text>
+<text x="489.5" y="856.3" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="18" font-weight="500" fill="#fff" text-anchor="middle">3 bulan</text>
+<text x="840.5" y="856.3" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="18" font-weight="500" fill="#fff" text-anchor="middle">3 bulan</text>
+</g></g>
+<g id="KOLEKSI-STANDARD-2">
+<rect id="KOLEKSI-STANDARD-2-kartu" x="64" y="909" width="952" height="566" rx="28" fill="#E8D5F8"/>
+<text x="94.0" y="961.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#6A3A9C" text-anchor="start" letter-spacing="0.56">KOLEKSI STANDARD</text>
+<g id="KOLEKSI-STANDARD-2-tabel" clip-path="url(#clip-KOLEKSI-STANDARD-2)">
+<rect x="64" y="983" width="952" height="492" fill="#8B5DB5"/>
+<rect x="64" y="1199" width="952" height="68" fill="#F5ECFD"/>
+<rect x="64" y="1429" width="952" height="46" fill="#76499F"/>
+</g>
+<g id="KOLEKSI-STANDARD-2-garis" fill="#fff">
+<rect x="64" y="1074" width="952" height="2"/>
+<rect x="64" y="1136" width="952" height="2"/>
+<rect x="64" y="1198" width="952" height="2"/>
+<rect x="64" y="1266" width="952" height="2"/>
+<rect x="64" y="1320" width="952" height="2"/>
+<rect x="64" y="1374" width="952" height="2"/>
+<rect x="64" y="1428" width="952" height="2"/>
+<rect x="313.0" y="983" width="2" height="92"/>
+<rect x="313.0" y="1075" width="2" height="62"/>
+<rect x="313.0" y="1137" width="2" height="62"/>
+<rect x="313.0" y="1199" width="2" height="68"/>
+<rect x="313.0" y="1267" width="2" height="54"/>
+<rect x="313.0" y="1321" width="2" height="54"/>
+<rect x="313.0" y="1375" width="2" height="54"/>
+<rect x="313.0" y="1429" width="2" height="46"/>
+<rect x="547.0" y="983" width="2" height="92"/>
+<rect x="547.0" y="1075" width="2" height="62"/>
+<rect x="547.0" y="1137" width="2" height="62"/>
+<rect x="547.0" y="1199" width="2" height="68"/>
+<rect x="547.0" y="1267" width="2" height="54"/>
+<rect x="547.0" y="1321" width="2" height="54"/>
+<rect x="547.0" y="1375" width="2" height="54"/>
+<rect x="547.0" y="1429" width="2" height="46"/>
+<rect x="781.0" y="983" width="2" height="92"/>
+<rect x="781.0" y="1075" width="2" height="62"/>
+<rect x="781.0" y="1137" width="2" height="62"/>
+<rect x="781.0" y="1199" width="2" height="68"/>
+<rect x="781.0" y="1267" width="2" height="54"/>
+<rect x="781.0" y="1321" width="2" height="54"/>
+<rect x="781.0" y="1375" width="2" height="54"/>
+<rect x="781.0" y="1429" width="2" height="46"/>
+</g>
+<g id="KOLEKSI-STANDARD-2-teks">
+<text x="82.0" y="1036.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="21" font-weight="800" fill="#fff" text-anchor="start" letter-spacing="0.63">ALIS – EYEBROWS</text>
+<text x="431.0" y="1036.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle"><tspan x="431.0" dy="0">6D + Silk</tspan></text>
+<text x="665.0" y="1036.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle"><tspan x="665.0" dy="0">Shading ombre</tspan></text>
+<text x="899.0" y="1021.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle"><tspan x="899.0" dy="0">9D</tspan></text>
+<rect x="852.2" y="1033.0" width="93.6" height="22" rx="11" fill="#F6D77A"/>
+<text x="899.0" y="1048.5" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="13" font-weight="700" fill="#4A2A00" text-anchor="middle" letter-spacing="0.52">UNGGULAN</text>
+<text x="82.0" y="1114.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="start">Harga Normal</text>
+<text x="431.0" y="1114.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">5.999.000</text>
+<rect x="378.1" y="1105.8" width="105.8" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="665.0" y="1114.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">7.999.000</text>
+<rect x="612.1" y="1105.8" width="105.8" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="899.0" y="1114.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">8.999.000</text>
+<rect x="846.1" y="1105.8" width="105.8" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="82.0" y="1176.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="start">Harga Promo</text>
+<text x="431.0" y="1176.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">2.999.000</text>
+<text x="665.0" y="1176.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">3.999.000</text>
+<text x="899.0" y="1176.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">4.499.000</text>
+<text x="82.0" y="1240.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#5A2C8C" text-anchor="start">Harga Final</text>
+<text x="431.0" y="1242.8" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#5A2C8C" text-anchor="middle">2.499.000</text>
+<text x="665.0" y="1242.8" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#5A2C8C" text-anchor="middle">3.499.000</text>
+<text x="899.0" y="1242.8" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#5A2C8C" text-anchor="middle">3.999.000</text>
+<text x="82.0" y="1301.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="start">Retouch</text>
+<text x="431.0" y="1301.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">1 kali</text>
+<text x="665.0" y="1301.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">1 kali</text>
+<text x="899.0" y="1301.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">1 kali</text>
+<text x="82.0" y="1355.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="start">Laser</text>
+<text x="431.0" y="1355.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">Tanpa batas</text>
+<text x="665.0" y="1355.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">Tanpa batas</text>
+<text x="899.0" y="1355.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">Tanpa batas</text>
+<text x="82.0" y="1409.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="start">Pilihan Master</text>
+<path d="M423.0 1394.0l16 16M439.0 1394.0l-16 16" fill="none" stroke="#FFB3EE" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M657.0 1394.0l16 16M673.0 1394.0l-16 16" fill="none" stroke="#FFB3EE" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M891.0 1394.0l16 16M907.0 1394.0l-16 16" fill="none" stroke="#FFB3EE" stroke-width="3.2" stroke-linecap="round"/>
+<text x="82.0" y="1458.3" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="18" font-weight="500" fill="#fff" text-anchor="start">Garansi</text>
+<text x="431.0" y="1458.3" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="18" font-weight="500" fill="#fff" text-anchor="middle">3 bulan</text>
+<text x="665.0" y="1458.3" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="18" font-weight="500" fill="#fff" text-anchor="middle">3 bulan</text>
+<text x="899.0" y="1458.3" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="18" font-weight="500" fill="#fff" text-anchor="middle">3 bulan</text>
+</g></g>
+<g id="KOLEKSI-PREMIUM-3">
+<rect id="KOLEKSI-PREMIUM-3-kartu" x="64" y="1511" width="952" height="596" rx="28" fill="#E8D5F8"/>
+<text x="94.0" y="1563.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#6A3A9C" text-anchor="start" letter-spacing="0.56">KOLEKSI PREMIUM</text>
+<g id="KOLEKSI-PREMIUM-3-tabel" clip-path="url(#clip-KOLEKSI-PREMIUM-3)">
+<rect x="64" y="1585" width="952" height="522" fill="#8B5DB5"/>
+<rect x="64" y="1831" width="952" height="68" fill="#F5ECFD"/>
+<rect x="64" y="2061" width="952" height="46" fill="#76499F"/>
+</g>
+<g id="KOLEKSI-PREMIUM-3-garis" fill="#fff">
+<rect x="64" y="1706" width="952" height="2"/>
+<rect x="64" y="1768" width="952" height="2"/>
+<rect x="64" y="1830" width="952" height="2"/>
+<rect x="64" y="1898" width="952" height="2"/>
+<rect x="64" y="1952" width="952" height="2"/>
+<rect x="64" y="2006" width="952" height="2"/>
+<rect x="64" y="2060" width="952" height="2"/>
+<rect x="313.0" y="1585" width="2" height="122"/>
+<rect x="313.0" y="1707" width="2" height="62"/>
+<rect x="313.0" y="1769" width="2" height="62"/>
+<rect x="313.0" y="1831" width="2" height="68"/>
+<rect x="313.0" y="1899" width="2" height="54"/>
+<rect x="313.0" y="1953" width="2" height="54"/>
+<rect x="313.0" y="2007" width="2" height="54"/>
+<rect x="313.0" y="2061" width="2" height="46"/>
+<rect x="547.0" y="1585" width="2" height="122"/>
+<rect x="547.0" y="1707" width="2" height="62"/>
+<rect x="547.0" y="1769" width="2" height="62"/>
+<rect x="547.0" y="1831" width="2" height="68"/>
+<rect x="547.0" y="1899" width="2" height="54"/>
+<rect x="547.0" y="1953" width="2" height="54"/>
+<rect x="547.0" y="2007" width="2" height="54"/>
+<rect x="547.0" y="2061" width="2" height="46"/>
+<rect x="781.0" y="1585" width="2" height="122"/>
+<rect x="781.0" y="1707" width="2" height="62"/>
+<rect x="781.0" y="1769" width="2" height="62"/>
+<rect x="781.0" y="1831" width="2" height="68"/>
+<rect x="781.0" y="1899" width="2" height="54"/>
+<rect x="781.0" y="1953" width="2" height="54"/>
+<rect x="781.0" y="2007" width="2" height="54"/>
+<rect x="781.0" y="2061" width="2" height="46"/>
+</g>
+<g id="KOLEKSI-PREMIUM-3-teks">
+<text x="82.0" y="1653.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="21" font-weight="800" fill="#fff" text-anchor="start" letter-spacing="0.63">ALIS – EYEBROWS</text>
+<text x="431.0" y="1638.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle"><tspan x="431.0" dy="0">Micro</tspan><tspan x="431.0" dy="30">hairstroke</tspan></text>
+<text x="665.0" y="1653.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle"><tspan x="665.0" dy="0">9D + Shading</tspan></text>
+<text x="899.0" y="1623.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle"><tspan x="899.0" dy="0">Natural Soft</tspan><tspan x="899.0" dy="30">Brow</tspan></text>
+<rect x="852.2" y="1665.0" width="93.6" height="22" rx="11" fill="#F6D77A"/>
+<text x="899.0" y="1680.5" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="13" font-weight="700" fill="#4A2A00" text-anchor="middle" letter-spacing="0.52">UNGGULAN</text>
+<text x="82.0" y="1746.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="start">Harga Normal</text>
+<text x="431.0" y="1746.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">10.990.000</text>
+<rect x="371.4" y="1737.8" width="119.2" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="665.0" y="1746.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">12.990.000</text>
+<rect x="605.4" y="1737.8" width="119.2" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="899.0" y="1746.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">16.999.000</text>
+<rect x="839.4" y="1737.8" width="119.2" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="82.0" y="1808.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="start">Harga Promo</text>
+<text x="431.0" y="1808.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">5.499.000</text>
+<text x="665.0" y="1808.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">6.499.000</text>
+<text x="899.0" y="1808.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">8.499.000</text>
+<text x="82.0" y="1872.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#5A2C8C" text-anchor="start">Harga Final</text>
+<text x="431.0" y="1874.8" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#5A2C8C" text-anchor="middle">4.999.000</text>
+<text x="665.0" y="1874.8" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#5A2C8C" text-anchor="middle">5.999.000</text>
+<text x="899.0" y="1874.8" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#5A2C8C" text-anchor="middle">7.999.000</text>
+<text x="82.0" y="1933.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="start">Retouch</text>
+<text x="431.0" y="1933.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">1 kali</text>
+<text x="665.0" y="1933.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">2 kali</text>
+<text x="899.0" y="1933.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">2 kali</text>
+<text x="82.0" y="1987.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="start">Laser</text>
+<text x="431.0" y="1987.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">Tanpa batas</text>
+<text x="665.0" y="1987.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">Tanpa batas</text>
+<text x="899.0" y="1987.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">Tanpa batas</text>
+<text x="82.0" y="2041.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="start">Pilihan Master</text>
+<text x="431.0" y="2041.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="800" fill="#F6D77A" text-anchor="middle">Master</text>
+<text x="665.0" y="2041.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="800" fill="#F6D77A" text-anchor="middle">Master</text>
+<text x="899.0" y="2041.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="800" fill="#F6D77A" text-anchor="middle">Grand Master</text>
+<text x="82.0" y="2090.3" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="18" font-weight="500" fill="#fff" text-anchor="start">Garansi</text>
+<text x="431.0" y="2090.3" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="18" font-weight="500" fill="#fff" text-anchor="middle">3 bulan</text>
+<text x="665.0" y="2090.3" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="18" font-weight="500" fill="#fff" text-anchor="middle">3 bulan</text>
+<text x="899.0" y="2090.3" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="18" font-weight="500" fill="#fff" text-anchor="middle">6 bulan</text>
+</g></g>
+<g id="KOLEKSI-VIP-4">
+<rect id="KOLEKSI-VIP-4-kartu" x="64" y="2143" width="952" height="536" rx="28" fill="#5A2C8C"/>
+<text x="94.0" y="2195.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#F6D77A" text-anchor="start" letter-spacing="0.56">KOLEKSI VIP</text>
+<g id="KOLEKSI-VIP-4-tabel" clip-path="url(#clip-KOLEKSI-VIP-4)">
+<rect x="64" y="2217" width="952" height="462" fill="#8B5DB5"/>
+<rect x="64" y="2403" width="952" height="68" fill="#F5ECFD"/>
+<rect x="64" y="2633" width="952" height="46" fill="#76499F"/>
+</g>
+<g id="KOLEKSI-VIP-4-garis" fill="#fff">
+<rect x="64" y="2278" width="952" height="2"/>
+<rect x="64" y="2340" width="952" height="2"/>
+<rect x="64" y="2402" width="952" height="2"/>
+<rect x="64" y="2470" width="952" height="2"/>
+<rect x="64" y="2524" width="952" height="2"/>
+<rect x="64" y="2578" width="952" height="2"/>
+<rect x="64" y="2632" width="952" height="2"/>
+<rect x="313.0" y="2217" width="2" height="62"/>
+<rect x="313.0" y="2279" width="2" height="62"/>
+<rect x="313.0" y="2341" width="2" height="62"/>
+<rect x="313.0" y="2403" width="2" height="68"/>
+<rect x="313.0" y="2471" width="2" height="54"/>
+<rect x="313.0" y="2525" width="2" height="54"/>
+<rect x="313.0" y="2579" width="2" height="54"/>
+<rect x="313.0" y="2633" width="2" height="46"/>
+</g>
+<g id="KOLEKSI-VIP-4-teks">
+<text x="82.0" y="2255.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="21" font-weight="800" fill="#fff" text-anchor="start" letter-spacing="0.63">ALIS – EYEBROWS</text>
+<text x="665.0" y="2255.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle"><tspan x="665.0" dy="0">VIP Sulam Alis</tspan></text>
+<text x="82.0" y="2318.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="start">Harga Normal</text>
+<text x="665.0" y="2318.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">21.990.000</text>
+<rect x="605.4" y="2309.8" width="119.2" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="82.0" y="2380.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="start">Harga Promo</text>
+<text x="665.0" y="2380.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">10.990.000</text>
+<text x="82.0" y="2444.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#5A2C8C" text-anchor="start">Harga Final</text>
+<text x="665.0" y="2446.8" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#5A2C8C" text-anchor="middle">10.490.000</text>
+<text x="82.0" y="2505.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="start">Retouch</text>
+<text x="665.0" y="2505.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">Tanpa batas</text>
+<text x="82.0" y="2559.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="start">Laser</text>
+<text x="665.0" y="2559.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">Tanpa batas</text>
+<text x="82.0" y="2613.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="start">Pilihan Master</text>
+<text x="665.0" y="2613.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="800" fill="#F6D77A" text-anchor="middle">Grand Master</text>
+<text x="82.0" y="2662.3" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="18" font-weight="500" fill="#fff" text-anchor="start">Garansi</text>
+<text x="665.0" y="2662.3" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="18" font-weight="500" fill="#fff" text-anchor="middle">1 tahun</text>
+</g></g>
+<g id="Judul-Bibir">
+<text x="64.0" y="2775.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="44" font-weight="800" fill="#5A2C8C" text-anchor="start">Bibir</text>
+<text x="203.4" y="2775.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="600" fill="#8B5DB5" text-anchor="start" letter-spacing="5.6">LIPS</text>
+<rect x="306.2" y="2767" width="709.8" height="2" fill="#E3CFF5"/>
+</g>
+<g id="KOLEKSI-STANDARD-5">
+<rect id="KOLEKSI-STANDARD-5-kartu" x="64" y="2825" width="952" height="490" rx="28" fill="#E8D5F8"/>
+<text x="94.0" y="2877.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#6A3A9C" text-anchor="start" letter-spacing="0.56">KOLEKSI STANDARD</text>
+<g id="KOLEKSI-STANDARD-5-tabel" clip-path="url(#clip-KOLEKSI-STANDARD-5)">
+<rect x="64" y="2899" width="952" height="416" fill="#8B5DB5"/>
+<rect x="64" y="3085" width="952" height="68" fill="#F5ECFD"/>
+</g>
+<g id="KOLEKSI-STANDARD-5-garis" fill="#fff">
+<rect x="64" y="2960" width="952" height="2"/>
+<rect x="64" y="3022" width="952" height="2"/>
+<rect x="64" y="3084" width="952" height="2"/>
+<rect x="64" y="3152" width="952" height="2"/>
+<rect x="64" y="3206" width="952" height="2"/>
+<rect x="64" y="3260" width="952" height="2"/>
+<rect x="313.0" y="2899" width="2" height="62"/>
+<rect x="313.0" y="2961" width="2" height="62"/>
+<rect x="313.0" y="3023" width="2" height="62"/>
+<rect x="313.0" y="3085" width="2" height="68"/>
+<rect x="313.0" y="3153" width="2" height="54"/>
+<rect x="313.0" y="3207" width="2" height="54"/>
+<rect x="313.0" y="3261" width="2" height="54"/>
+<rect x="547.0" y="2899" width="2" height="62"/>
+<rect x="547.0" y="2961" width="2" height="62"/>
+<rect x="547.0" y="3023" width="2" height="62"/>
+<rect x="547.0" y="3085" width="2" height="68"/>
+<rect x="547.0" y="3153" width="2" height="54"/>
+<rect x="547.0" y="3207" width="2" height="54"/>
+<rect x="547.0" y="3261" width="2" height="54"/>
+<rect x="781.0" y="2899" width="2" height="62"/>
+<rect x="781.0" y="2961" width="2" height="62"/>
+<rect x="781.0" y="3023" width="2" height="62"/>
+<rect x="781.0" y="3085" width="2" height="68"/>
+<rect x="781.0" y="3153" width="2" height="54"/>
+<rect x="781.0" y="3207" width="2" height="54"/>
+<rect x="781.0" y="3261" width="2" height="54"/>
+</g>
+<g id="KOLEKSI-STANDARD-5-teks">
+<text x="82.0" y="2937.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="21" font-weight="800" fill="#fff" text-anchor="start" letter-spacing="0.63">BIBIR – LIPS</text>
+<text x="431.0" y="2937.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle"><tspan x="431.0" dy="0">Collagen Lip</tspan></text>
+<text x="665.0" y="2937.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle"><tspan x="665.0" dy="0">Nano Lip</tspan></text>
+<text x="899.0" y="2937.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle"><tspan x="899.0" dy="0">Ombre Effect</tspan></text>
+<text x="82.0" y="3000.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="start">Harga Normal</text>
+<text x="431.0" y="3000.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">5.999.000</text>
+<rect x="378.1" y="2991.8" width="105.8" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="665.0" y="3000.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">8.990.000</text>
+<rect x="612.1" y="2991.8" width="105.8" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="899.0" y="3000.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">10.990.000</text>
+<rect x="839.4" y="2991.8" width="119.2" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="82.0" y="3062.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="start">Harga Promo</text>
+<text x="431.0" y="3062.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">2.999.000</text>
+<text x="665.0" y="3062.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">4.499.000</text>
+<text x="899.0" y="3062.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">5.499.000</text>
+<text x="82.0" y="3126.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#5A2C8C" text-anchor="start">Harga Final</text>
+<text x="431.0" y="3128.8" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#5A2C8C" text-anchor="middle">2.499.000</text>
+<text x="665.0" y="3128.8" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#5A2C8C" text-anchor="middle">3.999.000</text>
+<text x="899.0" y="3128.8" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#5A2C8C" text-anchor="middle">4.999.000</text>
+<text x="82.0" y="3187.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="start">Retouch</text>
+<text x="431.0" y="3187.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">1 kali</text>
+<text x="665.0" y="3187.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">1 kali</text>
+<text x="899.0" y="3187.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">1 kali</text>
+<text x="82.0" y="3241.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="start">Laser</text>
+<text x="431.0" y="3241.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">Tanpa batas</text>
+<text x="665.0" y="3241.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">Tanpa batas</text>
+<text x="899.0" y="3241.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">Tanpa batas</text>
+<text x="82.0" y="3295.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="start">Pilihan Master</text>
+<path d="M423.0 3280.0l16 16M439.0 3280.0l-16 16" fill="none" stroke="#FFB3EE" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M657.0 3280.0l16 16M673.0 3280.0l-16 16" fill="none" stroke="#FFB3EE" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M891.0 3280.0l16 16M907.0 3280.0l-16 16" fill="none" stroke="#FFB3EE" stroke-width="3.2" stroke-linecap="round"/>
+</g></g>
+<g id="KOLEKSI-PREMIUM-6">
+<rect id="KOLEKSI-PREMIUM-6-kartu" x="64" y="3351" width="952" height="600" rx="28" fill="#E8D5F8"/>
+<text x="94.0" y="3403.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#6A3A9C" text-anchor="start" letter-spacing="0.56">KOLEKSI PREMIUM</text>
+<g id="KOLEKSI-PREMIUM-6-tabel" clip-path="url(#clip-KOLEKSI-PREMIUM-6)">
+<rect x="64" y="3425" width="952" height="526" fill="#8B5DB5"/>
+<rect x="64" y="3549" width="952" height="68" fill="#F5ECFD"/>
+<rect x="64" y="3779" width="952" height="42" fill="#76499F"/>
+<rect x="64" y="3883" width="952" height="68" fill="#F5ECFD"/>
+</g>
+<g id="KOLEKSI-PREMIUM-6-garis" fill="#fff">
+<rect x="64" y="3486" width="952" height="2"/>
+<rect x="64" y="3548" width="952" height="2"/>
+<rect x="64" y="3616" width="952" height="2"/>
+<rect x="64" y="3670" width="952" height="2"/>
+<rect x="64" y="3724" width="952" height="2"/>
+<rect x="64" y="3778" width="952" height="2"/>
+<rect x="64" y="3820" width="952" height="2"/>
+<rect x="64" y="3882" width="952" height="2"/>
+<rect x="313.0" y="3425" width="2" height="62"/>
+<rect x="313.0" y="3487" width="2" height="62"/>
+<rect x="313.0" y="3549" width="2" height="68"/>
+<rect x="313.0" y="3617" width="2" height="54"/>
+<rect x="313.0" y="3671" width="2" height="54"/>
+<rect x="313.0" y="3725" width="2" height="54"/>
+<rect x="313.0" y="3821" width="2" height="62"/>
+<rect x="313.0" y="3883" width="2" height="68"/>
+<rect x="547.0" y="3425" width="2" height="62"/>
+<rect x="547.0" y="3487" width="2" height="62"/>
+<rect x="547.0" y="3549" width="2" height="68"/>
+<rect x="547.0" y="3617" width="2" height="54"/>
+<rect x="547.0" y="3671" width="2" height="54"/>
+<rect x="547.0" y="3725" width="2" height="54"/>
+<rect x="547.0" y="3821" width="2" height="62"/>
+<rect x="547.0" y="3883" width="2" height="68"/>
+<rect x="781.0" y="3425" width="2" height="62"/>
+<rect x="781.0" y="3487" width="2" height="62"/>
+<rect x="781.0" y="3549" width="2" height="68"/>
+<rect x="781.0" y="3617" width="2" height="54"/>
+<rect x="781.0" y="3671" width="2" height="54"/>
+<rect x="781.0" y="3725" width="2" height="54"/>
+<rect x="781.0" y="3821" width="2" height="62"/>
+<rect x="781.0" y="3883" width="2" height="68"/>
+</g>
+<g id="KOLEKSI-PREMIUM-6-teks">
+<text x="82.0" y="3463.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="21" font-weight="800" fill="#fff" text-anchor="start" letter-spacing="0.63">BIBIR – LIPS</text>
+<text x="431.0" y="3463.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle"><tspan x="431.0" dy="0">Ombre Effect</tspan></text>
+<text x="665.0" y="3463.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle"><tspan x="665.0" dy="0">Lipstick Effect</tspan></text>
+<text x="899.0" y="3463.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle"><tspan x="899.0" dy="0">Sexy Lip</tspan></text>
+<text x="82.0" y="3526.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="start">Harga Normal</text>
+<text x="431.0" y="3526.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">11.399.000</text>
+<rect x="371.4" y="3517.8" width="119.2" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="665.0" y="3526.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">12.990.000</text>
+<rect x="605.4" y="3517.8" width="119.2" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="899.0" y="3526.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">19.990.000</text>
+<rect x="839.4" y="3517.8" width="119.2" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="82.0" y="3590.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#5A2C8C" text-anchor="start">Harga Promo</text>
+<text x="431.0" y="3592.8" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#5A2C8C" text-anchor="middle">5.490.000</text>
+<text x="665.0" y="3592.8" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#5A2C8C" text-anchor="middle">6.490.000</text>
+<text x="899.0" y="3592.8" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#5A2C8C" text-anchor="middle">9.990.000</text>
+<text x="82.0" y="3651.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="start">Retouch</text>
+<text x="431.0" y="3651.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">1 kali</text>
+<text x="665.0" y="3651.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">2 kali</text>
+<text x="899.0" y="3651.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">2 kali</text>
+<text x="82.0" y="3705.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="start">Laser</text>
+<text x="431.0" y="3705.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">Tanpa batas</text>
+<text x="665.0" y="3705.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">Tanpa batas</text>
+<text x="899.0" y="3705.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="middle">Tanpa batas</text>
+<text x="82.0" y="3759.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="500" fill="#fff" text-anchor="start">Pilihan Master</text>
+<path d="M421.0 3752.5l5 5l11-11" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="665.0" y="3759.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="800" fill="#F6D77A" text-anchor="middle">Master</text>
+<text x="899.0" y="3759.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="800" fill="#F6D77A" text-anchor="middle">Master</text>
+<text x="82.0" y="3806.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="17" font-weight="600" fill="#fff" text-anchor="start" letter-spacing="0.68">[NAMA PAKET TAMBAHAN]</text>
+<text x="82.0" y="3860.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="start">Harga Normal</text>
+<text x="431.0" y="3860.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">1.490.000</text>
+<rect x="378.1" y="3851.8" width="105.8" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="665.0" y="3860.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">2.990.000</text>
+<rect x="612.1" y="3851.8" width="105.8" height="2" fill="#fff" fill-opacity="0.6"/>
+<text x="899.0" y="3860.4" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="24" font-weight="500" fill="#fff" text-anchor="middle">—</text>
+<text x="82.0" y="3924.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="20" font-weight="700" fill="#5A2C8C" text-anchor="start">Harga Promo</text>
+<text x="431.0" y="3926.8" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#5A2C8C" text-anchor="middle">740.000</text>
+<text x="665.0" y="3926.8" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#5A2C8C" text-anchor="middle">1.490.000</text>
+<text x="899.0" y="3926.8" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="28" font-weight="800" fill="#5A2C8C" text-anchor="middle">—</text>
+</g></g>
+<g id="Footer">
+<rect x="64" y="3987" width="952" height="2" fill="#E3CFF5"/>
+<text x="64.0" y="4033.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="16" font-weight="800" fill="#5A2C8C" text-anchor="start" letter-spacing="3.2">LAVIAN</text>
+<text x="1016.0" y="4033.0" font-family="'Mona Sans', 'MonaSans', Arial, sans-serif" font-size="16" font-weight="400" fill="#6B5680" text-anchor="end">Semua harga dalam Rupiah (IDR)</text>
+</g>
+</svg>

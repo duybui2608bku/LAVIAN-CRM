@@ -8,10 +8,11 @@ import { normalizeError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import type { Permission } from "@/lib/permissions";
 import { appendNotes, newNote, removeNote, withoutNote } from "@/lib/notes";
-import { tourKindDetail, type CardAudit } from "@/lib/cards";
+import type { CardAudit } from "@/lib/cards";
 import { cardIdOfTour, syncRoadmap } from "@/lib/roadmap-sync";
-import { plannedDateError, tourPatchSchema } from "@/lib/tours";
+import { plannedDateError, TOUR_TIME, tourPatchSchema } from "@/lib/tours";
 import type { NoteInput, TimelineNote } from "@/types/note";
+import { TECHNICIAN_DEPARTMENTS } from "@/types/user";
 
 type Result = { error?: string };
 
@@ -73,23 +74,15 @@ export async function releaseTour(id: string) {
 export async function updateTour(id: string, input: z.input<typeof tourPatchSchema>) {
   return run(async (t) => {
     z.uuid().parse(id);
-    const { kind, ...patch } = tourPatchSchema.parse(input);
+    // Loại tour chọn 1 lần khi Tạo tour từ thẻ / lộ trình — không sửa ở đây.
+    const patch = tourPatchSchema.parse(input);
     const { profile, isAdmin, db } = await context("tour.edit");
     const data: Record<string, unknown> = { ...patch };
-    // Loại tour → service_detail + số lần theo các tour khác cùng dòng DV thẻ (tour cũ không thẻ: lần 1).
-    if (kind) {
-      const { data: tour, error } = await db.from("tours").select("card_item_id,tour_date").eq("id", id).single();
-      if (error) throw error;
-      const others = tour.card_item_id ? await db.from("tours").select("tour_date,service_detail")
-        .eq("card_item_id", tour.card_item_id).is("deleted_at", null).eq("planned", false).neq("id", id) : { data: [], error: null };
-      if (others.error) throw others.error;
-      Object.assign(data, tourKindDetail(kind, patch.tour_date ?? tour.tour_date, others.data ?? []));
-    }
     if (patch.technician_id !== undefined) {
       if (!isAdmin) return t("forbidden");
       if (patch.technician_id) {
         const { error } = await db.from("profiles").select("id").eq("id", patch.technician_id)
-          .eq("status", "active").eq("department", "technician").single();
+          .eq("status", "active").in("department", TECHNICIAN_DEPARTMENTS).single();
         if (error) throw error;
       }
     }
@@ -102,11 +95,11 @@ export async function updateTour(id: string, input: z.input<typeof tourPatchSche
     const { data: rows, error } = await query.select("id");
     if (error) throw error;
     if (!rows.length) return t("forbidden");
-    if (patch.tour_date || kind) await syncCardOf(db, id);
+    if (patch.tour_date) await syncCardOf(db, id);
   });
 }
 
-/** Tour thẻ đổi ngày / Loại / bị xoá → tính lại tour dự kiến của thẻ. */
+/** Tour thẻ đổi ngày / bị xoá → tính lại tour dự kiến của thẻ. */
 async function syncCardOf(db: Awaited<ReturnType<typeof createClient>>, tourId: string) {
   const cardId = await cardIdOfTour(db, tourId);
   if (cardId) await syncRoadmap(db, cardId);
@@ -140,13 +133,14 @@ export async function setPlannedTourDate(id: string, date: string) {
 }
 
 /**
- * Chốt lịch tour dự kiến (CSKH / Sales gọi khách xong): thành tour thật ngày `date`, vào Chờ nhận; tour dự kiến sau dời theo.
+ * Chốt lịch tour dự kiến (CSKH / Sales gọi khách xong): thành tour thật ngày `date` (+ giờ `time` nếu có), vào Chờ nhận; tour dự kiến sau dời theo.
  * Chỉ tour dự kiến sớm nhất của thẻ — không nhảy bước.
  */
-export async function confirmPlannedTour(id: string, date: string) {
+export async function confirmPlannedTour(id: string, date: string, time: string | null = null) {
   return run(async (t) => {
     z.uuid().parse(id);
     const day = z.iso.date().parse(date);
+    const at = TOUR_TIME.nullable().parse(time);
     await requireAnyPermission("tour.edit", "cards.edit");
     const db = await createClient();
     const cardId = await cardIdOfTour(db, id);
@@ -155,7 +149,7 @@ export async function confirmPlannedTour(id: string, date: string) {
       .eq("item.card_id", cardId).eq("planned", true).is("deleted_at", null).order("tour_date").limit(1);
     if (firstErr) throw firstErr;
     if (first[0]?.id !== id) return t("plannedNotFirst");
-    const { data, error } = await db.from("tours").update({ planned: false, tour_date: day })
+    const { data, error } = await db.from("tours").update({ planned: false, tour_date: day, tour_time: at })
       .eq("id", id).eq("planned", true).is("deleted_at", null).select("id");
     if (error) throw error;
     if (!data.length) return t("forbidden");
@@ -208,7 +202,7 @@ export async function confirmTour(id: string, confirmed: boolean) {
       : { confirmed_at: null })
       .eq("id", id).is("deleted_at", null);
     if (confirmed) {
-      query = query.not("technician_id", "is", null).not("service_detail", "is", null);
+      query = query.not("technician_id", "is", null);
     }
     const { data, error } = await query.select("id");
     if (error) throw error;

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Button, Tree, type TreeProps } from "antd";
 import { useTranslations } from "next-intl";
 import {
+  Award,
   Briefcase,
   CalendarDays,
   ChartColumn,
@@ -14,6 +15,7 @@ import {
   Headset,
   Megaphone,
   TrendingUp,
+  Trophy,
   Users,
   Wallet,
   Wrench,
@@ -52,7 +54,10 @@ const DEPARTMENT_ICONS: Record<UserDepartment, typeof Users> = {
   telesales: Headset,
   telesales_leader: Crown,
   technician: Wrench,
+  technician_leader: Award,
   sales: TrendingUp,
+  sales_leader: Trophy,
+  customer_care: HeartHandshake,
 };
 
 const same = (a: readonly string[], b: readonly string[]) => a.join() === b.join();

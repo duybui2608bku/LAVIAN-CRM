@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  auditEntries, cardDone, cardItemSessionsSchema, cardMoney, cardRefundRange, cardStatus, customerCardMoney, cardPaymentSchema, cardTourSchema, areaTaken, groupTaken, journeyDue, paymentRange, planRoadmap, suggestRefund, suggestTourKind, tourKindDetail,
+  auditEntries, voucherAmount, cardDone, cardItemSessionsSchema, cardMoney, cardRefundRange, cardStatus, customerCardMoney, cardPaymentSchema, cardTourSchema, areaTaken, groupTaken, journeyDue, paymentRange, planRoadmap, suggestRefund, suggestTourKind, tourKindDetail,
 } from "./cards.ts";
 
 const id = "b102ac72-d890-479b-a51b-126494cf73ac";
@@ -284,6 +284,7 @@ test("trạng thái thẻ: huỷ > đã hoàn > hoàn thành > đang dùng; th�
   assert.equal(cardStatus({ cancelled_at: "x", refunded_at: "x", items }, () => 0), "cancelled");
   assert.equal(cardStatus({ cancelled_at: null, items }, () => 1), "done");
   assert.equal(cardStatus({ cancelled_at: null, refunded_at: null, items }, () => 0), "active");
+  assert.equal(cardStatus({ cancelled_at: null, sheet_ref: "JANJI TEMU 826!12#0", items }, () => 0), "sheet");
   // Yêu cầu hoàn chờ admin duyệt: trên hoàn thành; duyệt rồi (refunded_at) hoặc huỷ thì theo trạng thái đó.
   assert.equal(cardStatus({ cancelled_at: null, refunded_at: null, refund_requested_at: "x", items }, () => 1), "refundPending");
   assert.equal(cardStatus({ cancelled_at: null, refunded_at: "x", refund_requested_at: "x", items }, () => 0), "refunded");
@@ -300,4 +301,10 @@ test("nhật ký: hoàn thẻ, xoá DV kèm buổi + giá", () => {
   [["cardRefunded", 500]]);
   assert.deepEqual(auditEntries({ ...card, table_name: "treatment_card_items", op: "DELETE",
     old_row: { service_id: "s", sessions: 2, price: 900 }, new_row: null })[0].values, { service: "s", n: 2, amount: 900 });
+});
+
+test("voucher lead-form: trong ngày phát 500k, quá ngày tiền xe 300k (không hết hạn)", () => {
+  assert.equal(voucherAmount("2026-12-05", "2026-12-05"), 500_000);
+  assert.equal(voucherAmount("2026-12-04", "2026-12-05"), 300_000);
+  assert.equal(voucherAmount("2025-01-01", "2026-12-05"), 300_000);
 });

@@ -270,7 +270,7 @@ export function buildInboxReport(
     const bookedAt = taggedAt(t, BOOKING_ALIASES);
     const showedAt = taggedAt(t, [SHOW_UP_ALIAS]);
     const showed = inRange(showedAt);
-    // Cùng điều kiện "số bào" của buildFollowupReport.
+    // Khách cũ (xuất hiện trước kỳ) có nhắn / gắn Booking / gắn Purchase trong kỳ.
     if (firstSeen(t) < start && (inRange(Date.parse(t.last_message_at ?? "")) || inRange(bookedAt) || showed)) c.reEngaged++;
     if (showed) {
       c.showUp++;
@@ -323,32 +323,7 @@ export function inboxDateRange(from: string, to: string): [string, string] {
 }
 
 // ---------------------------------------------------------------------------
-/*
- * Báo cáo Follow up (bào data cũ) từ hội thoại SMAX:
- * - data cũ = hội thoại tạo trước ngày bắt đầu, data mới = tạo trong khoảng;
- * - "chuyển đổi" dựa trên thời điểm gắn tag (`customer.tags[].time`) — SMAX không lưu lịch sử đổi tag;
- * - hội thoại lấy theo tin nhắn cuối từ đầu kỳ TỚI HÔM NAY (khách gắn tag trong kỳ có thể nhắn tiếp sau kỳ).
- *   Số bào = data cũ có tin nhắn cuối trong kỳ HOẶC được gắn Booking/Purchase trong kỳ. SMAX chỉ có tin nhắn
- *   cuối → xem kỳ cũ thì khách nhắn trong kỳ rồi nhắn tiếp sau kỳ (không chuyển đổi) không đếm được vào số bào.
- */
 const SHOW_UP_ALIAS = "purchase"; // "Pelanggan datang ke klinik dan melakukan pembayaran."
-
-export type FollowupCounts = {
-  /** Data cũ có tin nhắn trong khoảng (số bào). */
-  worked: number;
-  /** Data cũ chuyển sang Booking hoặc Show-up trong khoảng. */
-  converted: number;
-  /** Data cũ được gắn Booking trong khoảng (booking follow-up). */
-  bookingOld: number;
-  /** Data cũ được gắn Purchase trong khoảng. */
-  showUp: number;
-  /** Data mới được gắn Booking trong khoảng. */
-  bookingNew: number;
-};
-export type FollowupStaffRow = { alias: string; name: string; counts: FollowupCounts };
-export type FollowupReport = { total: FollowupCounts; staff: FollowupStaffRow[] };
-
-const emptyFollowup = (): FollowupCounts => ({ worked: 0, converted: 0, bookingOld: 0, showUp: 0, bookingNew: 0 });
 
 /** Lần gắn sớm nhất của 1 trong các tag (ms), không có → NaN. */
 function taggedAt(t: InboxThread, aliases: string[]): number {
@@ -356,46 +331,6 @@ function taggedAt(t: InboxThread, aliases: string[]): number {
     .filter((g) => g.alias && aliases.includes(g.alias) && g.time)
     .map((g) => Date.parse(g.time!));
   return times.length ? Math.min(...times) : NaN;
-}
-
-/** `from`/`to` là ngày WIB `YYYY-MM-DD`; `threads` = hội thoại có tin nhắn cuối từ `from` tới hôm nay. */
-export function buildFollowupReport(threads: InboxThread[], from: string, to: string, igByPhone?: IgByPhone): FollowupReport {
-  const [start, end] = inboxDateRange(from, to).map(Date.parse);
-  const inRange = (ms: number) => ms >= start && ms <= end;
-  const total = emptyFollowup();
-  const staff = new Map<string, FollowupCounts>(
-    [...INBOX_STAFF.map((s) => s.alias), UNASSIGNED].map((a) => [a, emptyFollowup()]),
-  );
-  for (const t of byCustomer(threads, igByPhone)) {
-    const created = firstSeen(t);
-    if (!CHANNEL_OF[t.platform ?? ""] || Number.isNaN(created) || created > end) continue;
-    const old = created < start;
-    const booked = inRange(taggedAt(t, BOOKING_ALIASES));
-    const showed = inRange(taggedAt(t, [SHOW_UP_ALIAS]));
-    // Không nhắn trong kỳ và không chuyển đổi trong kỳ → không thuộc kỳ này.
-    if (!inRange(Date.parse(t.last_message_at ?? "")) && !booked && !showed) continue;
-
-    const add = (c: FollowupCounts) => {
-      if (old) {
-        c.worked++;
-        if (booked) c.bookingOld++;
-        if (showed) c.showUp++;
-        if (booked || showed) c.converted++;
-      } else if (booked) c.bookingNew++;
-    };
-    add(total);
-    const tags = t.tag_aliases ?? [];
-    const owners = INBOX_STAFF.filter((s) => tags.includes(s.alias)).map((s) => s.alias);
-    for (const o of owners.length ? owners : [UNASSIGNED]) add(staff.get(o)!);
-  }
-
-  return {
-    total,
-    staff: [
-      ...INBOX_STAFF.map((s) => ({ alias: s.alias, name: s.name, counts: staff.get(s.alias)! })),
-      { alias: UNASSIGNED, name: "", counts: staff.get(UNASSIGNED)! },
-    ],
-  };
 }
 
 // ---------------------------------------------------------------------------

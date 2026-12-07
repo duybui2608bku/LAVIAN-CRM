@@ -53,12 +53,12 @@ export function presetRange(preset: DatePreset, today: string): DateRange {
   }
 }
 
-/** Mốc khớp đúng khoảng đang chọn (null = tuỳ chỉnh). Mốc đầu tiên khớp thắng (vd. Thứ Hai: Hôm nay ≡ Tuần này). */
-export function matchPreset(range: DateRange, today: string): DatePreset | null {
-  return (
-    DATE_PRESETS.find((p) => {
-      const r = presetRange(p, today);
-      return r.from === range.from && r.to === range.to;
-    }) ?? null
-  );
+const isYmd = (s?: string): s is string => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s) && addDays(s, 0) === s;
+
+/** Khoảng ngày từ query `?from=&to=` (`YYYY-MM-DD`); thiếu / sai → trọn tháng của `today` (gồm cả ngày sắp tới). */
+export function rangeParam(params: { from?: string; to?: string }, today: string): DateRange {
+  const { from, to } = params;
+  if (isYmd(from)) return { from, to: isYmd(to) && to >= from ? to : from };
+  const [y, m] = parts(today);
+  return { from: fmt(utc(y, m, 1)), to: fmt(utc(y, m + 1, 0)) };
 }

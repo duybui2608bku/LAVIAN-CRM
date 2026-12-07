@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { LOCALE_COOKIE } from "@/i18n/config";
+import { isLocale, LOCALE_COOKIE } from "@/i18n/config";
 import { effectivePermissions, moduleOfPath } from "@/lib/permissions";
 
 // Next.js 16 renamed Middleware -> Proxy (see node_modules/next/dist/docs proxy guide).
@@ -13,14 +13,15 @@ const AUTH_PAGES = ["/login", "/banned"];
 // người đã đăng nhập vẫn mở được (không redirect như trang auth).
 const PUBLIC_PATHS = [...AUTH_PAGES, "/lead-form"];
 // Route chỉ admin (không nằm trong cây phân quyền).
-const ADMIN_PATHS = ["/users"];
+const ADMIN_PATHS = ["/users", "/vouchers"];
 
 export async function proxy(request: NextRequest) {
-  // /lead-form hướng tới khách quốc tế: luôn tiếng Anh (form không có switcher).
-  // Chỉ override cookie trên request (SSR đọc "en"), không ghi cookie thật —
+  // /lead-form: ngôn ngữ theo ?lang=en|vi|id (mặc định tiếng Anh). Iframe SMAX khác site nên
+  // không dựa cookie: chỉ override cookie trên request (SSR đọc theo đó), không ghi cookie thật —
   // không ảnh hưởng ngôn ngữ người dùng đã chọn ở CRM.
   if (request.nextUrl.pathname.startsWith("/lead-form")) {
-    request.cookies.set(LOCALE_COOKIE, "en");
+    const lang = request.nextUrl.searchParams.get("lang");
+    request.cookies.set(LOCALE_COOKIE, isLocale(lang) ? lang : "en");
   }
 
   let response = NextResponse.next({ request });

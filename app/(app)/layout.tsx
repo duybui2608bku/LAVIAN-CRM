@@ -3,8 +3,8 @@ import { cookies } from "next/headers";
 import { AppShell } from "@/components/layout/app-shell";
 import { ServiceGroupsProvider } from "@/components/common/service-groups";
 import { getCurrentProfile } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
-import type { ServiceGroup } from "@/types/service";
+import { getServiceGroups } from "@/lib/service-groups";
+import { SHEET_COOKIE } from "@/lib/sheet-data";
 
 export default async function AppLayout({
   children,
@@ -14,23 +14,25 @@ export default async function AppLayout({
   // Giữ trạng thái thu gọn sidebar qua lần tải lại (chống nhấp nháy SSR).
   const cookieStore = await cookies();
   const collapsed = cookieStore.get("sidebar_state")?.value === "false";
+  const showSheet = cookieStore.get(SHEET_COOKIE)?.value === "1";
 
   // Proxy đã đảm bảo đã đăng nhập; lấy hồ sơ để hiện tên + link admin.
   const [profile, groups] = await Promise.all([
     getCurrentProfile(),
-    (await createClient()).from("service_groups").select("id, name, sort_order, is_active").order("sort_order"),
+    getServiceGroups().catch(() => []), // cache 10 phút (lib/service-groups.ts)
   ]);
 
   return (
     <AppShell
       defaultCollapsed={collapsed}
+      showSheet={showSheet}
       isAdmin={profile?.role === "admin"}
       permissions={profile?.permissions ?? []}
       userId={profile?.id ?? null}
       userName={profile?.user_name || profile?.email}
       avatarUrl={profile?.avatar_url}
     >
-      <ServiceGroupsProvider groups={(groups.data ?? []) as ServiceGroup[]}>{children}</ServiceGroupsProvider>
+      <ServiceGroupsProvider groups={groups}>{children}</ServiceGroupsProvider>
     </AppShell>
   );
 }
