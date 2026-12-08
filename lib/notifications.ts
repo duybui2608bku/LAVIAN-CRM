@@ -13,7 +13,7 @@ export type AppNotification = {
   created_at: string;
 };
 
-export type NotificationIcon = "calendar" | "phone" | "digest" | "tour" | "card" | "document" | "feedback";
+export type NotificationIcon = "calendar" | "phone" | "digest" | "tour" | "card" | "document" | "feedback" | "leave";
 
 export const notificationIcon = (kind: string): NotificationIcon =>
   kind.endsWith("_digest") ? "digest"
@@ -22,7 +22,8 @@ export const notificationIcon = (kind: string): NotificationIcon =>
         : kind.startsWith("card_") ? "card"
           : kind.startsWith("document_") ? "document"
             : kind.startsWith("feedback_") ? "feedback"
-              : "calendar";
+              : kind.startsWith("leave_") ? "leave"
+                : "calendar";
 
 type Part = [key: string, values?: Record<string, string | number>];
 
@@ -80,6 +81,14 @@ export function notificationParts(n: Pick<AppNotification, "kind" | "data">): Pa
       return [[`feedback_status_${str(d.status)}`, { title: str(d.title) }]];
     case "feedback_comment":
       return [[n.kind, { by: str(d.by), title: str(d.title) }]];
+    // Nghỉ phép (migration 20261208100000): đơn mới → admin; duyệt / từ chối / huỷ → người xin.
+    case "leave_requested":
+    case "leave_approved":
+    case "leave_rejected":
+    case "leave_cancelled": {
+      const range = d.start_date === d.end_date ? day(d.start_date) : `${day(d.start_date)} → ${day(d.end_date)}`;
+      return [[n.kind, { by: str(d.by), range }], ...(d.note ? [["leaveNote", { note: str(d.note) }] as Part] : [])];
+    }
     default: return [];
   }
 }
