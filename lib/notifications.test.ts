@@ -38,3 +38,11 @@ test("ngày UTC+7", () => {
   assert.equal(todayUtc7(Date.parse("2026-11-28T17:30:00Z")), "2026-11-29");
   assert.equal(todayUtc7(Date.parse("2026-11-28T16:30:00Z")), "2026-11-28");
 });
+
+test("thông báo nghỉ phép", () => {
+  assert.deepEqual(notificationParts({ kind: "leave_requested", data: { by: "An", start_date: "2026-12-10", end_date: "2026-12-12" } }),
+    [["leave_requested", { by: "An", range: "10-12 → 12-12" }]]);
+  assert.deepEqual(notificationParts({ kind: "leave_rejected", data: { start_date: "2026-12-10", end_date: "2026-12-10", note: "Thiếu người" } }),
+    [["leave_rejected", { by: "—", range: "10-12" }], ["leaveNote", { note: "Thiếu người" }]]);
+  assert.equal(notificationIcon("leave_approved"), "leave");
+});

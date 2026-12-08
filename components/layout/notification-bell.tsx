@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Badge, Button, Empty, Popover } from "antd";
 import dayjs from "dayjs";
-import { Bell, BellRing, CalendarClock, CreditCard, FileText, MessageSquareText, PhoneCall, Sparkles, type LucideIcon } from "lucide-react";
+import { Bell, BellRing, CalendarClock, CalendarOff, CreditCard, FileText, MessageSquareText, PhoneCall, Sparkles, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { ensureCareDigest } from "@/app/(app)/care/cards/actions";
@@ -22,6 +22,7 @@ const TOAST_GAP_MS = 5_000;
 const ICONS: Record<NotificationIcon, LucideIcon> = {
   calendar: CalendarClock, phone: PhoneCall, digest: BellRing, tour: Sparkles, card: CreditCard, document: FileText,
   feedback: MessageSquareText,
+  leave: CalendarOff,
 };
 
 /** Chữ hiển thị của 1 thông báo (kind + data → i18n `notify`). */

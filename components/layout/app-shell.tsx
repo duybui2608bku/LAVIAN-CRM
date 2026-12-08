@@ -13,6 +13,9 @@ import {
   Briefcase,
   CalendarCheck,
   CalendarDays,
+  CalendarOff,
+  CalendarRange,
+  ClipboardCheck,
   ChartColumn,
   Check,
   ChevronDown,
@@ -93,6 +96,16 @@ const ITEMS = [
   },
   { key: "care", href: "/care/cards", icon: HeartHandshake },
   { key: "documents", href: "/documents", icon: BookOpen },
+  {
+    // Nghỉ phép (mọi user): đơn của tôi + lịch nghỉ; duyệt đơn chỉ admin.
+    key: "leave",
+    href: "/leave",
+    icon: CalendarOff,
+    children: [
+      { key: "leaveCalendar", href: "/leave/calendar", icon: CalendarRange },
+      { key: "leaveApprovals", href: "/leave/approvals", icon: ClipboardCheck },
+    ],
+  },
   { key: "feedback", href: "/feedback", icon: MessageSquareText },
 ] as const;
 
@@ -165,9 +178,9 @@ export function AppShell({
 
   // Menu theo quyền "<module>.view" (proxy.ts chặn route tương ứng); /users chỉ admin.
   const allowed = ({ key, perm }: NavLink) => {
-    if (key === "users" || key === "permissions" || key === "vouchers") return isAdmin;
-    // Tài liệu, Góp ý: mọi user — RLS lọc dòng.
-    if (key === "documents" || key === "feedback") return true;
+    if (key === "users" || key === "permissions" || key === "vouchers" || key === "leaveApprovals") return isAdmin;
+    // Tài liệu, Góp ý, Nghỉ phép: mọi user — RLS lọc dòng.
+    if (key === "documents" || key === "feedback" || key === "leave" || key === "leaveCalendar") return true;
     if (key === "reminders") return REMINDERS_ENABLED && permissions.includes("customers.view");
     if (key === "upsells") return isAdmin || permissions.includes("cards.edit") || permissions.includes("tour.upsell");
     return permissions.includes(perm ?? (`${key}.view` as Permission));
