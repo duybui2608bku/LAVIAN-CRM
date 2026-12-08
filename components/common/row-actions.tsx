@@ -25,6 +25,7 @@ export function RowActions({
   label: string;
   items: RowAction[];
 }) {
+  if (!items.length) return null;
   return (
     <Dropdown
       trigger={["click"]}

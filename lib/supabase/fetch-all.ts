@@ -1,15 +1,28 @@
 const PAGE = 1000; // PostgREST trả tối đa 1000 dòng/lần
+const WAVE = 5; // số lô gọi song song mỗi đợt
 
-/** Đọc hết các trang của 1 query Supabase (dữ liệu nhiều tháng có thể > 1000 dòng). */
+/**
+ * Đọc hết các trang của 1 query Supabase (dữ liệu nhiều tháng có thể > 1000 dòng).
+ * Lô đầu gọi riêng (bảng nhỏ chỉ tốn 1 request); còn dữ liệu thì gọi song song từng đợt WAVE lô
+ * thay vì nối tiếp — 9.000 dòng: 3 lượt chờ thay vì 10.
+ * `page` phải tạo builder MỚI mỗi lần gọi (các lô chạy cùng lúc, dùng chung 1 builder sẽ ghi đè range).
+ */
 export async function fetchAll<T>(
   page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
 ): Promise<T[]> {
   const out: T[] = [];
-  for (let i = 0; ; i += PAGE) {
-    const { data, error } = await page(i, i + PAGE - 1);
+  /** Thêm 1 lô vào kết quả; true = đã hết dữ liệu. */
+  const take = ({ data, error }: { data: T[] | null; error: { message: string } | null }) => {
     if (error) throw new Error(error.message);
     out.push(...(data ?? []));
-    if (!data || data.length < PAGE) return out;
+    return !data || data.length < PAGE;
+  };
+  if (take(await page(0, PAGE - 1))) return out;
+  for (let start = PAGE; ; start += PAGE * WAVE) {
+    const wave = await Promise.all(
+      Array.from({ length: WAVE }, (_, k) => page(start + k * PAGE, start + (k + 1) * PAGE - 1)),
+    );
+    for (const res of wave) if (take(res)) return out; // các lô đến theo thứ tự → giữ đúng thứ tự sắp xếp
   }
 }
 
