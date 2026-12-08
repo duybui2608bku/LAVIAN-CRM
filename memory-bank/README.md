@@ -61,6 +61,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-08 — Trang chậm sau import sheet: lọc sheet ở server + fetchAll song song
+- **Thay đổi:** Đo DB thật: DB không chậm (index + RLS initplan ổn, 1.000 thẻ kèm DV/thanh toán ~130 ms). Chậm vì các trang **tải hết bảng rồi phân trang 20 dòng ở trình duyệt**, sau import: thẻ 15 KB → 3,5 MB (1.967/1.978 thẻ là sheet), lịch hẹn 9.478 dòng (~2 MB, 10 request nối tiếp), khách 4.037 (~1,5 MB). Sửa: (1) `loadCards(db, showSheet)` lọc `sheet_ref is null` ở server khi tắt switch (`/cards`, `/appointments`); (2) `/customers` không tải lịch hẹn sheet khi tắt switch (khách sheet tìm thấy khi gõ tìm sẽ trống cột Lịch hẹn — lịch sử xem ở 360°); (3) `fetchAll`: lô đầu gọi riêng, các lô sau song song đợt 5 lô (9.478 dòng: 3 lượt chờ thay vì 10). Callback của `fetchAll` **phải tạo builder mới mỗi lô** — `customers-view` trước dùng chung 1 builder, đã sửa.
+- **File ảnh hưởng:** `lib/supabase/fetch-all.ts`, `app/(app)/cards/{data,page}.tsx`, `app/(app)/appointments/page.tsx`, `app/(app)/customers/customers-view.tsx`, `openspec/changes/sheet-legacy-import/tasks.md` (mục 5)
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt / đo thời gian thật trên Vercel. Bật switch thì vẫn tải hết (chỉ nhanh hơn nhờ song song); `/customers` vẫn tải 3.470 khách sheet để tìm được khi gõ. Nếu còn chậm → task 5.3: phân trang + lọc + thống kê ở server (RPC/view) cho `/cards`, `/customers`.
+
 ### 2026-12-07 — Switch "Hiện dữ liệu sheet cũ" (bật/tắt toàn app)
 - **Thay đổi:** thêm switch ở menu tài khoản (desktop) + menu điện thoại, cạnh "Giao diện tối"; lưu cookie `show_sheet` ("1" = hiện, mặc định ẩn), bật/tắt thì `router.refresh()`. Bật → thẻ sheet hiện lẫn trong /cards (+ lựa chọn lọc "Từ sheet"), khách sheet hiện ở /customers, lịch hẹn sheet hiện ở /appointments, /customers/bookings, báo cáo telesales; /reports mặc định nguồn "Tất cả" thay vì "CRM". Tắt → như cũ (khách sheet vẫn tìm thấy khi gõ tên/SĐT; hồ sơ 360° luôn hiện).
 - **File:** `components/common/sheet-data.tsx` (context + hook), `lib/sheet-data.ts` (tên cookie), `lib/sheet-data-server.ts` (`showSheetData()` cho server), `components/layout/app-shell.tsx`, `app/(app)/layout.tsx`, `components/cards/cards-view.tsx`, `components/customers/customers-manager.tsx`, `components/reports/reports-view.tsx`, `app/(app)/appointments/page.tsx`, `app/(app)/customers/bookings/page.tsx`, `app/(app)/reports/telesales/actions.ts`, `messages/*.json` (`common.showSheetData`).
@@ -86,6 +91,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **Thay đổi:** Viết bộ đọc `scripts/sheet-import/` (`normalize.py` cấu hình cột từng tab + bóc ô tiền; `mapping.py` mọi luật ánh xạ; `analyze_mapping.py` đo 14 hạng mục; `crm_snapshot.py` chụp CRM chỉ đọc bằng secret key ở máy). Dữ liệu + kết quả (PII) ở `scripts/sheet-import/{data,out}/` — đã thêm vào `.gitignore`. Báo cáo không PII: `openspec/changes/sheet-legacy-import/mapping-report.md`. Kết quả chính: SĐT 98%, ngày 99,8% (96,4% khớp ngày Paid), ô tiền 86,7% tự cân, tên DV 94,7%, ~2.500 giao dịch sau gộp trùng, 3.471 khách mới + 389 gộp.
 - **File ảnh hưởng:** `scripts/sheet-import/*.py`, `.gitignore`, `openspec/changes/sheet-legacy-import/mapping-report.md`
 - **Còn dở / ghi chú:** Đã chốt (ghi ở đầu `design.md`): Q1 SĐT dùng chung → gộp 1 khách, tên khác vào ghi chú; Q2 tiền ghi tắt 10/2025–03/2026 → không tạo thẻ, chỉ ghi chú; Q3 ~650 khối tiền lệch → duyệt tay, import đợt 2. Q4 (DV CRM chưa có: All lips treatment, Retouch, Hairstroke trơn, Collagen Gold/Silver) chờ nhân viên trả lời `openspec/changes/sheet-legacy-import/staff-questions.md` (song ngữ VI/ID). Đề nghị đối chiếu doanh thu 08/2026 với sổ kế toán trước khi import. Gộp trùng giao dịch vẫn so tên để thẻ của bạn bè dùng chung SĐT không bị nuốt.
+
+### 2026-12-07 — Bảng tour: bỏ mục "Xem / sửa" trong menu 3 chấm
+- **Thay đổi:** Ô khách hàng đã có icon mở chi tiết nên bỏ mục trùng trong menu thao tác dòng. `RowActions` giờ trả `null` khi không còn mục nào (dòng không có quyền xác nhận/xoá thì không hiện nút 3 chấm rỗng).
+- **File ảnh hưởng:** `components/tour/tour-view.tsx`, `components/common/row-actions.tsx`.
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt; typecheck OK.
+
+### 2026-12-07 — Popup Customer 360°: cột "Chân dung nhanh" bị cuộn theo
+- **Thay đổi:** Nguyên nhân: antd 6.6 đổi class Tabs (`ant-tabs-content-holder` → `ant-tabs-body-holder`, `ant-tabs-content` → `ant-tabs-body`, `ant-tabs-tabpane` → `ant-tabs-content`) nên selector cũ không khớp → vùng tab không tự cuộn, cả thân modal cuộn kéo theo cột trái + thanh tab. Đổi selector sang class mới.
+- **File ảnh hưởng:** `components/customers/customer-360/customer-360-modal.tsx`.
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt (chưa bật dev server). Nếu nơi khác dùng selector class Tabs antd cũ cần đổi tương tự (hiện grep không còn chỗ nào).
 
 ### 2026-12-07 — Dọn dữ liệu demo quay video CSKH (DB thật)
 - **Thay đổi:** Người dùng hỏi sao thẻ DEMO-CS1→CS5 không có người tạo → do seed bằng SQL (`created_by` null), không phải lỗi. Theo yêu cầu đã **xoá vĩnh viễn** trên DB Lavian toàn bộ dữ liệu id `ddddcc01…` (theo `docs/user-guide/tools/cleanup_care_test.sql`): 5 khách Putri/Sari/Dewi/Rina/Maya Demo, 5 thẻ + 6 dòng dịch vụ, 9 tour, 1 lịch hẹn (+log), 3 check-in CSKH, thông báo + 20 dòng `card_audit` liên quan; và 2 tài khoản test `demo.cskh@example.com`, `demo.master@example.com` (xoá `auth.users`, `profiles` cascade). Đã kiểm: không còn bản ghi demo nào; dữ liệu `dddd0001` (video Master) đã dọn từ trước.

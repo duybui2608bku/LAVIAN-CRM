@@ -26,3 +26,8 @@
 - [x] 4.6 Áp câu trả lời nhân viên vào mapping → thêm 184 thẻ (SH01784–SH01967, đã thu 1.480.900.000); kiểm không trùng thẻ CRM ±7 ngày
 - [x] 4.7 Đẩy đợt 2 (07/12: 184 thẻ, khớp số); còn 337 khối tiền chờ kế toán + 88 khối DV chờ duyệt tay
 - [x] 4.0 Chạy thử lô mẫu (migration + 6 khách + 4 thẻ) trong `begin … rollback` trên DB thật — khớp số, không sinh thông báo
+
+## 5. Hiệu năng sau import (08/12)
+- [x] 5.1 Tắt "Hiện dữ liệu sheet cũ" → lọc thẻ sheet (`loadCards`) và lịch hẹn sheet (`/customers`) ngay ở server, không tải ~5,5 MB xuống trình duyệt rồi mới ẩn
+- [x] 5.2 `fetchAll`: lô đầu gọi riêng, các lô sau gọi song song từng đợt 5 lô (callback phải tạo builder mới mỗi lô)
+- [ ] 5.3 (Nếu còn chậm khi bật switch) phân trang + lọc + thống kê ở server cho `/cards`, `/customers`

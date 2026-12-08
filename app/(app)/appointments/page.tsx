@@ -28,7 +28,7 @@ export default async function AppointmentsPage({ searchParams }: {
     db.from("services").select("*").order("sort_order"),
     searchParams,
     getCurrentProfile(),
-    loadCards(db), // thẻ liệu trình: cột Thẻ + Tài chính
+    loadCards(db, showSheet), // thẻ liệu trình: cột Thẻ + Tài chính
   ]);
   if (!profile) throw new Error("Bạn cần đăng nhập.");
   for (const result of [appointments, customers, staff, services]) {

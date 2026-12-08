@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllResult } from "@/lib/supabase/fetch-all";
+import { showSheetData } from "@/lib/sheet-data-server";
 import { CustomersManager } from "@/components/customers/customers-manager";
 import type { PipelineAppointment } from "@/components/customers/customer-pipeline";
 import type { AppointmentStaff } from "@/components/appointments/appointments-manager";
@@ -17,24 +18,27 @@ export const CUSTOMER_LIST_FIELDS =
 // (vd /customers/bookings). Mọi user đăng nhập đều xem được (RLS customers cho authenticated).
 export async function CustomersView({ stages, title }: { stages?: readonly string[]; title?: string } = {}) {
   const supabase = await createClient();
-  let customersQuery = supabase
-    .from("customers")
-    // Không tải smax_data/tags (jsonb lớn, trang không dùng) — chỉ rút username IG bằng JSON path.
-    .select(CUSTOMER_LIST_FIELDS)
-    .is("deleted_at", null);
-  if (stages) customersQuery = customersQuery.in("stage", stages);
+  const showSheet = await showSheetData();
   const [customersRes, staffRes, appointmentsRes, remindersRes] = await Promise.all([
     // fetchAllResult: đọc đủ mọi trang (PostgREST trả tối đa 1000 dòng/lần), id làm khoá phụ để phân trang ổn định.
-    fetchAllResult((a, b) => customersQuery.order("created_at", { ascending: false }).order("id").range(a, b)),
+    // Builder tạo mới mỗi lô (các lô chạy song song — dùng chung 1 builder sẽ bị ghi đè range).
+    fetchAllResult((a, b) => {
+      // Không tải smax_data/tags (jsonb lớn, trang không dùng) — chỉ rút username IG bằng JSON path.
+      const q = supabase.from("customers").select(CUSTOMER_LIST_FIELDS).is("deleted_at", null);
+      return (stages ? q.in("stage", stages) : q).order("created_at", { ascending: false }).order("id").range(a, b);
+    }),
     supabase
       .from("profiles")
       .select("id, user_name, avatar_url, department, status")
       .order("user_name", { ascending: true }),
     // Lịch hẹn cho pipeline + cột Lịch hẹn / Sales Status.
-    fetchAllResult((a, b) => supabase
-      .from("clinic_appointments")
-      .select("customer_id, created_at, scheduled_at, checked_in, visit_status, service_categories")
-      .is("deleted_at", null).order("id").range(a, b)),
+    // Lịch hẹn sheet cũ (~9.300 dòng) chỉ tải khi bật "Hiện dữ liệu sheet cũ" (lịch sử luôn xem ở 360°).
+    fetchAllResult((a, b) => {
+      const q = supabase.from("clinic_appointments")
+        .select("customer_id, created_at, scheduled_at, checked_in, visit_status, service_categories")
+        .is("deleted_at", null);
+      return (showSheet ? q : q.is("sheet_ref", null)).order("id").range(a, b);
+    }),
     // Booking management: lịch nhắc hẹn cho cột Nhắc hẹn (trang /customers không dùng).
     stages && REMINDERS_ENABLED
       ? supabase.from("customer_reminders").select("id, customer_id, remind_at, note, done_at, created_by, created_at")

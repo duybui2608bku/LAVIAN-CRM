@@ -71,7 +71,8 @@ export function Customer360Modal({ customerId, ids, staff, onNavigate, onEdit, o
     </Link>);
 
   // Kích thước cố định (không co giãn theo nội dung / tab / lúc đang tải): rộng 1360, cao 720, màn nhỏ thì vừa màn hình.
-  // Desktop: thanh tab đứng yên, nội dung mỗi tab cuộn trong cùng 1 vùng; điện thoại: cuộn cả thân.
+  // Desktop: thanh tab + cột trái đứng yên, nội dung mỗi tab cuộn trong cùng 1 vùng; điện thoại: cuộn cả thân.
+  // Class Tabs antd 6.6: vùng cuộn = .ant-tabs-body-holder, khung = .ant-tabs-body, từng tab = .ant-tabs-content.
   return <Modal open={!!customerId} onCancel={close} width="min(1360px, calc(100vw - 32px))" destroyOnHidden centered
     styles={{ body: { height: "min(720px, calc(100vh - 220px))", overflowY: "auto" } }}
     title={<Header data={data} staff={staff} index={index} total={ids.length} onPrev={() => go(-1)} onNext={() => go(1)} />}
@@ -85,7 +86,7 @@ export function Customer360Modal({ customerId, ids, staff, onNavigate, onEdit, o
         <div className="grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[260px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
           <SideColumn data={data} />
           <Tabs activeKey={active} onChange={(k) => setTab(k as TabKey)}
-            className="lg:h-full lg:[&_.ant-tabs-content]:h-full lg:[&_.ant-tabs-content-holder]:overflow-y-auto lg:[&_.ant-tabs-content-holder]:[scrollbar-gutter:stable] lg:[&_.ant-tabs-tabpane]:h-full"
+            className="lg:h-full lg:[&_.ant-tabs-body]:h-full lg:[&_.ant-tabs-body-holder]:overflow-y-auto lg:[&_.ant-tabs-body-holder]:[scrollbar-gutter:stable] lg:[&_.ant-tabs-content]:h-full"
             items={[
             { key: "overview", label: t("tabs.overview"), children: <OverviewTab data={data} staff={staff} /> },
             { key: "portrait", label: t("tabs.portrait"), children: <PortraitTab data={data} staff={staff} onSaved={refresh} /> },
