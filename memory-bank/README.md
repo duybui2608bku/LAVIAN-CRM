@@ -61,6 +61,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-08 — Form "Gửi góp ý" + "Xin nghỉ" chuyển từ Modal sang Drawer
+- **Thay đổi:** 2 form tạo dùng `FormDrawer` chung (drawer phải, rộng `DRAWER_NARROW`, không tiêu đề, footer Huỷ + Gửi) thay `Modal`, cho đồng bộ cả app. Đổi tên `CreateLeaveModal` → `CreateLeaveDrawer`, `CreateModal` (góp ý) → `CreateDrawer`. Modal Duyệt/Từ chối đơn nghỉ (`ReviewModal`) vẫn giữ là hộp xác nhận.
+- **File ảnh hưởng:** `components/feedback/feedback-view.tsx`, `components/leave/{leave-shared,leave-calendar,my-leave-view}.tsx`
+- **Còn dở / ghi chú:** tsc + eslint sạch; chưa xem trên trình duyệt.
+
 ### 2026-12-08 — Tính năng Nghỉ phép: đơn xin nghỉ + duyệt đơn + lịch nghỉ
 - **Thay đổi:** OpenSpec `staff-leave-requests`. Bảng `leave_requests` (loại annual/sick/unpaid/other, start/end date, buổi full/morning/afternoon — nửa ngày chỉ khi 1 ngày, lý do, trạng thái pending/approved/rejected/cancelled, ghi chú + người/giờ duyệt). Trigger: ép người xin + Chờ duyệt, **chặn trùng ngày** (`leave_overlap`, sáng+chiều cùng ngày được), kiểm chuyển trạng thái (`leave_bad_transition`: chờ→duyệt/từ chối = admin, chờ→huỷ = chủ đơn/admin, duyệt→huỷ = admin). RLS: đọc đơn mình + admin + **mọi user đọc đơn đã duyệt** (lịch nhóm); update chỉ cấp cột `status, review_note`; không xoá. Thông báo `leave_requested` → admin, `leave_approved/rejected/cancelled` → người xin. 3 trang (không thuộc cây phân quyền, giống Góp ý): `/leave` đơn của tôi (lọc ngày, tóm tắt ngày đã nghỉ năm nay, huỷ đơn chờ), `/leave/approvals` admin (thêm vào `ADMIN_PATHS` proxy; đơn chờ luôn hiện bất kể khoảng ngày), `/leave/calendar` mọi user — lưới tháng tự dựng (không dùng antd Calendar) với **thanh nối nhiều ngày xếp làn** (`weekLanes` ở `lib/leave.ts`, tối đa 3 làn/tuần + "+N"), viền đứt = chờ duyệt, điện thoại = chấm màu, panel người nghỉ ngày chọn (lý do chỉ admin/chủ đơn thấy).
 - **File ảnh hưởng:** `supabase/migrations/20261208100000_leave_requests.sql`, `types/leave.ts`, `lib/leave.ts` (+test), `lib/notifications.ts` (+test), `app/(app)/leave/{page.tsx,actions.ts}`, `app/(app)/leave/{approvals,calendar}/page.tsx`, `components/leave/*`, `components/layout/{app-shell,notification-bell}.tsx`, `proxy.ts`, `messages/{vi,en,id}.json`, `openspec/changes/staff-leave-requests/*`

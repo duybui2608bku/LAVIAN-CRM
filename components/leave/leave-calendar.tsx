@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { UserAvatar, staffLabel, type StaffRef } from "@/components/common/user-avatar";
-import { CreateLeaveModal, LeaveKindLabel, LeaveRangeText, LeaveStatusTag } from "@/components/leave/leave-shared";
+import { CreateLeaveDrawer, LeaveKindLabel, LeaveRangeText, LeaveStatusTag } from "@/components/leave/leave-shared";
 import { Page, PageToolbar } from "@/components/layout/page";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { monthWeeks, overlaps, weekLanes, type Placed } from "@/lib/leave";
@@ -123,7 +123,7 @@ export function LeaveCalendar({ rows, staff, today, me }: { rows: LeaveRequest[]
       </section>
     </div>
 
-    {creating && <CreateLeaveModal onClose={() => setCreating(false)} />}
+    {creating && <CreateLeaveDrawer onClose={() => setCreating(false)} />}
   </Page>;
 }
 
