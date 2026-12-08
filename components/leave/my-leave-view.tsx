@@ -12,7 +12,7 @@ import { DateTimeCell } from "@/components/common/cells";
 import { ConfirmAction } from "@/components/common/confirm-action";
 import { DataTable } from "@/components/common/data-table";
 import { DateRangeFilter } from "@/components/common/date-range-filter";
-import { CreateLeaveModal, LeaveKindLabel, LeaveRangeText, LeaveStatusTag } from "@/components/leave/leave-shared";
+import { CreateLeaveDrawer, LeaveKindLabel, LeaveRangeText, LeaveStatusTag } from "@/components/leave/leave-shared";
 import { Page, PageToolbar } from "@/components/layout/page";
 import type { DateRange } from "@/lib/date-presets";
 import { daysInYear } from "@/lib/leave";
@@ -76,6 +76,6 @@ export function MyLeaveView({ rows, range, year, approved, pendingCount }: {
       <Stat label={t("status_pending")} value={pendingCount} />
     </div>
     <DataTable<LeaveRequest> columns={columns} dataSource={rows} empty={t("emptyMine")} />
-    {creating && <CreateLeaveModal onClose={() => setCreating(false)} />}
+    {creating && <CreateLeaveDrawer onClose={() => setCreating(false)} />}
   </Page>;
 }

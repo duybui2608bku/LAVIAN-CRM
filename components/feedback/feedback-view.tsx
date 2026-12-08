@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Form, Image, Input, Modal, Segmented, Select, type TableProps } from "antd";
+import { Button, Form, Image, Input, Segmented, Select, type TableProps } from "antd";
 import { ImageIcon, MessageSquare, Plus, Send, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
@@ -13,6 +13,7 @@ import { DateTimeCell, StatusTag } from "@/components/common/cells";
 import { ConfirmAction } from "@/components/common/confirm-action";
 import { DataTable } from "@/components/common/data-table";
 import { DateRangeFilter } from "@/components/common/date-range-filter";
+import { FormDrawer } from "@/components/common/form-drawer";
 import { ImageUpload } from "@/components/common/image-upload";
 import { Section } from "@/components/common/section";
 import { staffLabel, staffName, type StaffRef } from "@/components/common/user-avatar";
@@ -102,13 +103,13 @@ export function FeedbackView({ rows, staff, range, openId, me }: {
     </div>
     <DataTable<Feedback> columns={columns} dataSource={shown} empty={tf("empty")}
       onRow={(r) => ({ onClick: () => setOpenIdState(r.id), className: "cursor-pointer" })} />
-    {creating && <CreateModal onClose={() => setCreating(false)} />}
+    {creating && <CreateDrawer onClose={() => setCreating(false)} />}
     {open && <FeedbackDrawer key={open.id} row={open} staff={staff} me={me} onClose={() => setOpenIdState(null)} />}
   </Page>;
 }
 
-/** Modal gửi góp ý: loại, tiêu đề, nội dung, tối đa 6 ảnh (chọn file hoặc bấm ô rồi Ctrl+V). */
-function CreateModal({ onClose }: { onClose: () => void }) {
+/** Drawer gửi góp ý: loại, tiêu đề, nội dung, tối đa 6 ảnh (chọn file hoặc bấm ô rồi Ctrl+V). */
+function CreateDrawer({ onClose }: { onClose: () => void }) {
   const tf = useTranslations("feedback");
   const [form] = Form.useForm<FeedbackInput>();
   const [images, setImages] = useState<string[]>([]);
@@ -121,8 +122,7 @@ function CreateModal({ onClose }: { onClose: () => void }) {
     onClose();
   });
 
-  return <Modal open title={tf("create")} onCancel={onClose} onOk={() => form.submit()} okText={tf("send")}
-    confirmLoading={pending} destroyOnHidden width={560}>
+  return <FormDrawer open onClose={onClose} pending={pending} submitText={tf("send")} onSubmit={() => form.submit()}>
     <Form form={form} layout="vertical" requiredMark={false} onFinish={submit} initialValues={{ kind: "feedback" }}>
       <Form.Item name="kind" label={tf("kind")}>
         <Segmented<FeedbackKind> options={FEEDBACK_KINDS.map((k) => ({ value: k, label: tf(`kind_${k}`) }))} />
@@ -142,7 +142,7 @@ function CreateModal({ onClose }: { onClose: () => void }) {
         </div>
       </Form.Item>
     </Form>
-  </Modal>;
+  </FormDrawer>;
 }
 
 /** Drawer chi tiết: nội dung, ảnh, dòng thời gian trao đổi; ô trả lời ở đáy (admin chọn được trạng thái mới). */

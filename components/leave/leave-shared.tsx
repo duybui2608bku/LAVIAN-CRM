@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { DatePicker, Form, Input, Modal, Segmented, Select } from "antd";
+import { DatePicker, Form, Input, Segmented, Select } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { useTranslations } from "next-intl";
 
 import { createLeave } from "@/app/(app)/leave/actions";
 import { StatusTag } from "@/components/common/cells";
+import { FormDrawer } from "@/components/common/form-drawer";
 import { leaveDays } from "@/lib/leave";
 import { toast } from "@/lib/toast";
 import {
@@ -44,8 +45,8 @@ export function LeaveRangeText({ r, withDays = true }: {
 
 type FormValues = { kind: LeaveKind; range: [Dayjs, Dayjs]; period: LeavePeriod; reason: string };
 
-/** Modal tạo đơn nghỉ: loại, khoảng ngày, buổi (chỉ khi nghỉ 1 ngày), lý do. */
-export function CreateLeaveModal({ onClose }: { onClose: () => void }) {
+/** Drawer tạo đơn nghỉ: loại, khoảng ngày, buổi (chỉ khi nghỉ 1 ngày), lý do. */
+export function CreateLeaveDrawer({ onClose }: { onClose: () => void }) {
   const t = useTranslations("leave");
   const [form] = Form.useForm<FormValues>();
   const [pending, start] = useTransition();
@@ -71,8 +72,7 @@ export function CreateLeaveModal({ onClose }: { onClose: () => void }) {
     start_date: range[0].format("YYYY-MM-DD"), end_date: range[1].format("YYYY-MM-DD"), period: singleDay ? period : "full",
   }) : 0;
 
-  return <Modal open title={t("create")} onCancel={onClose} onOk={() => form.submit()} okText={t("send")}
-    confirmLoading={pending} destroyOnHidden width={520}>
+  return <FormDrawer open onClose={onClose} pending={pending} submitText={t("send")} onSubmit={() => form.submit()}>
     <Form form={form} layout="vertical" requiredMark={false} onFinish={submit}
       initialValues={{ kind: "annual", period: "full" }}>
       <Form.Item name="kind" label={t("kind")}>
@@ -91,5 +91,5 @@ export function CreateLeaveModal({ onClose }: { onClose: () => void }) {
         <Input.TextArea placeholder={t("reasonPlaceholder")} autoSize={{ minRows: 3, maxRows: 8 }} maxLength={1000} showCount />
       </Form.Item>
     </Form>
-  </Modal>;
+  </FormDrawer>;
 }
