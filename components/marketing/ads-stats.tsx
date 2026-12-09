@@ -34,6 +34,7 @@ import { PageHeader } from "@/components/layout/page";
 import { formatISODate } from "@/lib/date";
 import { toast } from "@/lib/toast";
 import type { FbCampaign } from "@/lib/marketing";
+import type { FunnelKey } from "@/lib/smax-inbox";
 import { cn } from "@/lib/utils";
 import { campaignIg, campaignWa, summarizeByWa } from "@/lib/wa";
 import { useCan } from "@/components/common/permissions";
@@ -124,7 +125,7 @@ export function AdsStatsView() {
     { key: "colShowUp", value: count(total?.showUp ?? null) },
   ];
   // Lỗi từng nguồn hiện 1 lần ở đầu trang, không lặp dưới từng card.
-  const errorLines = [...new Set([stats?.error, e?.fb, e?.potential].filter(Boolean))] as string[];
+  const errorLines = [...new Set([stats?.error, e?.fb, e?.potential, e?.pancake].filter(Boolean))] as string[];
 
   // Bật/tắt chiến dịch: FB nhận xong thì vá trạng thái tại chỗ, không tải lại cả trang.
   const [toggling, setToggling] = React.useState<string | null>(null);
@@ -163,6 +164,22 @@ export function AdsStatsView() {
     t.has(`status_${status}`) ? t(`status_${status}`) : status;
   const numSorter = (key: keyof FbCampaign) => (a: FbCampaign, b: FbCampaign) =>
     Number(a[key]) - Number(b[key]);
+  // Phễu SMAX theo chiến dịch: khách IG qua ad_id SMAX, khách WA qua ad_id Pancake (số đã nối).
+  const funnelOf = (r: FbCampaign, key: FunnelKey) => potential?.byCampaign[r.id]?.[key] ?? 0;
+  const funnelColumns: TableColumnType<FbCampaign>[] = (
+    [
+      ["potential", "colPotential"],
+      ["booking", "colBooking"],
+      ["showUp", "colShowUp"],
+    ] as const
+  ).map(([key, title]) => ({
+    key,
+    title: t(title),
+    align: "right",
+    width: 130,
+    render: (_, r) => count(funnelOf(r, key)) ?? "—",
+    sorter: (a, b) => funnelOf(a, key) - funnelOf(b, key),
+  }));
   const columns: TableColumnType<FbCampaign>[] = [
     {
       key: "status",
@@ -262,8 +279,7 @@ export function AdsStatsView() {
         (ratio(a.spend, a.messages) ?? Infinity) -
         (ratio(b.spend, b.messages) ?? Infinity),
     },
-    // Phễu SMAX (KH tiềm năng / Đặt lịch / Đến cơ sở) theo chiến dịch đang sai (số WA dùng chung nhiều camp)
-    // → không hiện trong bảng, xem theo từng số WA ở khối "Theo số WA" phía trên.
+    ...funnelColumns,
     {
       key: "impressions",
       title: t("colImpressions"),
@@ -339,10 +355,20 @@ export function AdsStatsView() {
               // Phễu SMAX theo số WA (khách nhắn vào số đó) — "Chưa gắn WA" không có phễu.
               const f = g.wa ? potential?.byWa[g.wa] : undefined;
               const funnel = (n: React.ReactNode) => (g.wa && potential ? (n ?? "—") : "—");
+              // % KH tiềm năng tra được ad_id — chỉ số đã nối Pancake, số khác "—".
+              const known = g.wa ? (potential?.waAdKnown[g.wa] ?? 0) : 0;
+              const onPancake = Boolean(g.wa && stats?.pancakeWa.includes(g.wa));
+              const adKnown =
+                onPancake && f?.potential ? (
+                  <span title={`${known}/${f.potential}`}>{pct.format(known / f.potential)}</span>
+                ) : (
+                  <span title={onPancake ? undefined : t("notOnPancake")}>—</span>
+                );
               const lines: [string, React.ReactNode][] = [
                 ["colPotential", funnel(count(f?.potential ?? 0))],
                 ["colBooking", funnel(withRate(f?.booking ?? 0, g.messages))],
                 ["costPerBooking", funnel(money(ratio(g.spend, f?.booking ?? 0)))],
+                ["colAdKnown", adKnown],
               ];
               return (
                 <div key={g.wa ?? "none"} className="surface flex min-w-0 flex-col gap-2 p-3 sm:p-4">
@@ -395,7 +421,7 @@ export function AdsStatsView() {
                     </span>
                   ),
                   aside: cell("status"),
-                  metrics: (["spend", "messages", "costPerMessage", "impressions", "reach"] as const).map((k) => ({
+                  metrics: (["spend", "messages", "costPerMessage", "potential", "booking", "showUp", "impressions", "reach"] as const).map((k) => ({
                     label: columns.find((c) => c.key === k)!.title as React.ReactNode,
                     value: cell(k),
                   })),
@@ -422,7 +448,7 @@ export function AdsStatsView() {
               showTotal: (total, [from, to]) =>
                 t("totalCampaigns", { from, to, total }),
             }}
-            scroll={{ x: 1270 }}
+            scroll={{ x: 1660 }}
             size="middle"
             locale={{ emptyText: stats?.errors.campaigns ?? t("noCampaigns") }}
           />

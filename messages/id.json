@@ -566,6 +566,8 @@
     "leads": "Prospek potensial",
     "costPerLead": "Biaya / Prospek potensial",
     "costPerBooking": "Biaya / Booking",
+    "colAdKnown": "Sumber iklan diketahui",
+    "notOnPancake": "Belum terhubung ke Pancake — sumber iklan belum tersedia",
     "bookingRate": "Rasio booking",
     "appointments": "Janji temu",
     "campaigns": "Kampanye",
