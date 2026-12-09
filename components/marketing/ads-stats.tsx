@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Alert, Button, Switch, Table, type TableColumnType } from "antd";
+import { Alert, Button, Image, Switch, Table, type TableColumnType } from "antd";
 
 import { StatusTag } from "@/components/common/cells";
 import { Section } from "@/components/common/section";
@@ -208,6 +208,19 @@ export function AdsStatsView() {
         );
       },
       sorter: (a, b) => a.status.localeCompare(b.status),
+    },
+    {
+      key: "thumbnail",
+      title: t("colCreative"),
+      dataIndex: "thumbnail",
+      width: 72,
+      // Ảnh 64×64 của Meta → hiện 40×40, không preview (phóng to sẽ vỡ).
+      render: (src: string | null) =>
+        src ? (
+          <Image src={src} alt="" width={40} height={40} preview={false} className="rounded-md object-cover" />
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        ),
     },
     {
       key: "name",
