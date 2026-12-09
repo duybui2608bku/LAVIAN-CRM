@@ -13,9 +13,11 @@ import { StatusTag } from "@/components/common/cells";
 import { useCurrentUserId } from "@/components/common/permissions";
 import type { StaffRef } from "@/components/common/user-avatar";
 import { useServiceGroups } from "@/components/common/service-groups";
+import { useSheetData } from "@/components/common/sheet-data";
 import { cardMoney } from "@/lib/cards";
 import { formatIdr } from "@/lib/currency";
 import { confirmStatus, isArrived } from "@/lib/kpi";
+import { withoutSheetNotes } from "@/lib/sheet-data";
 import { cn } from "@/lib/utils";
 import {
   BOOKING_STATUS_COLORS, VISIT_STATUS_COLORS, type Appointment, type AppointmentCustomer,
@@ -74,6 +76,7 @@ function AppointmentCard({ row, customerMap, staff, newIds, cardByAppointment, d
   const groups = useServiceGroups();
   const me = useCurrentUserId();
   const [pending, start] = useTransition();
+  const sheet = useSheetData();
   const customer = customerMap.get(row.customer_id);
   if (!customer) return null;
 
@@ -82,7 +85,7 @@ function AppointmentCard({ row, customerMap, staff, newIds, cardByAppointment, d
   const money = card ? cardMoney(card) : null;
   const deposit = card ? 0 : depositLeft(row.customer_id);
   const cats = groups.label(row.service_categories);
-  const teleNote = customer.notes?.at(-1)?.text;
+  const teleNote = withoutSheetNotes(customer.notes, sheet.show).at(-1)?.text; // tắt sheet cũ → bỏ ghi chú "[Sheet]"
   const name = (id: string | null) => id ? staff.find((s) => s.id === id)?.user_name : undefined;
   const people = ([["staff", row.staff_id], ["sales", row.sales_id], ["master", row.technician_id]] as const)
     .flatMap(([role, id]) => { const n = name(id); return n ? [`${t(role)}: ${n}`] : []; });
