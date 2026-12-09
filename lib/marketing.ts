@@ -168,6 +168,8 @@ export interface FbCampaign {
   status: string;
   /** Nền tảng nhận tin theo `destination_type` của các nhóm QC; null = không lấy được (UI đoán theo tên). */
   platforms: CampaignPlatform[] | null;
+  /** Ảnh 64×64 creative của 1 QC trong chiến dịch (link fbcdn có hạn — không lưu DB); null = không có. */
+  thumbnail: string | null;
   spend: number;
   messages: number;
   impressions: number;
@@ -194,6 +196,7 @@ type FbCampaignsRes = {
     id?: string;
     effective_status?: string;
     adsets?: { data?: { destination_type?: string }[] };
+    ads?: { data?: { creative?: { thumbnail_url?: string } }[] };
   }[];
   paging?: { next?: string };
   error?: { message?: string };
@@ -243,12 +246,12 @@ async function fbGet<T extends { error?: { message?: string } }>(url: string) {
 // Mọi trạng thái đọc được của chiến dịch: edge /campaigns không lọc thì BỎ ARCHIVED; DELETED bị từ chối.
 const FB_CAMPAIGN_STATUSES = ["ACTIVE", "PAUSED", "ARCHIVED", "IN_PROCESS", "WITH_ISSUES"];
 
-type CampaignMeta = { status: string; platforms: CampaignPlatform[] | null };
+type CampaignMeta = { status: string; platforms: CampaignPlatform[] | null; thumbnail: string | null };
 
 /**
- * Trạng thái hiện tại + nền tảng (destination_type nhóm QC lồng trong cùng lệnh gọi) của ĐÚNG các chiến dịch
+ * Trạng thái hiện tại + nền tảng (destination_type nhóm QC) + thumbnail 1 QC, lồng trong cùng lệnh gọi, của ĐÚNG các chiến dịch
  * có số liệu — lọc `id IN` thay vì liệt kê cả nghìn chiến dịch của tài khoản (nặng, hay dính rate limit).
- * (`?ids=` đã bị Meta khai tử.) Best-effort: lỗi / thiếu (đã xoá) → "UNKNOWN" + platforms null.
+ * (`?ids=` đã bị Meta khai tử.) Best-effort: lỗi / thiếu (đã xoá) → "UNKNOWN" + platforms/thumbnail null.
  */
 async function fetchFbCampaignMeta(
   token: string,
@@ -258,7 +261,8 @@ async function fetchFbCampaignMeta(
   const meta = new Map<string, CampaignMeta>();
   if (!ids.length) return meta;
   const qs = new URLSearchParams({
-    fields: "id,effective_status,adsets.limit(100){destination_type}",
+    // Thumbnail 1 QC lồng luôn vào đây → không tốn thêm request.
+    fields: "id,effective_status,adsets.limit(100){destination_type},ads.limit(1){creative{thumbnail_url}}",
     filtering: JSON.stringify([{ field: "id", operator: "IN", value: ids }]),
     effective_status: JSON.stringify(FB_CAMPAIGN_STATUSES),
     limit: "200",
@@ -275,6 +279,7 @@ async function fetchFbCampaignMeta(
         meta.set(c.id, {
           status: c.effective_status,
           platforms: types.length ? destinationPlatforms(types) : null,
+          thumbnail: c.ads?.data?.[0]?.creative?.thumbnail_url ?? null,
         });
       }
       url = json.paging?.next;
@@ -327,6 +332,7 @@ export async function fetchFbCampaigns(
       accountName: r.account_name ?? "—",
       status: meta?.status ?? "UNKNOWN",
       platforms: meta?.platforms ?? null,
+      thumbnail: meta?.thumbnail ?? null,
       spend: Number(r.spend ?? 0),
       messages: Number(
         r.actions?.find((a) => a.action_type === FB_MESSAGE_ACTION)?.value ?? 0,

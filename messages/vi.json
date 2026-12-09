@@ -574,6 +574,7 @@
     "noCampaigns": "Không có chiến dịch nào có lượt hiển thị trong khoảng ngày này",
     "colStatus": "Trạng thái",
     "colName": "Tên chiến dịch",
+    "colCreative": "Mẫu QC",
     "colPlatform": "Nền tảng",
     "byWa": "Theo số WA",
     "messagesUnit": "tin nhắn",
