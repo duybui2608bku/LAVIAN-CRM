@@ -27,6 +27,7 @@ const DB_ERRORS: Record<string, string> = {
   payment_over_due: "paymentOverDue", refund_over_paid: "refundOverPaid", service_group_taken: "groupTaken",
   item_has_tours: "itemHasTours", card_area_taken: "areaTaken", refund_pending: "refundPending",
   voucher_invalid: "voucherInvalid", voucher_expired: "voucherExpired", voucher_used: "voucherUsed",
+  voucher_quota: "voucherQuota",
 };
 
 /** Lỗi nghiệp vụ DB (P0001) → câu i18n; null = lỗi khác. */

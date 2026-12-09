@@ -1141,6 +1141,7 @@
       "voucherInvalid": "Invalid voucher code or it belongs to another customer.",
       "voucherExpired": "Voucher expired — it is only valid on the day it was created.",
       "voucherUsed": "This customer already used a voucher on a card — one voucher per card / per customer.",
+      "voucherQuota": "You have created 30 vouchers this month (the limit) — you can create more next month.",
       "sharedSalesInvalid": "The shared person must be an active Sales staff."
     },
     "selected": "Selected ({count})",

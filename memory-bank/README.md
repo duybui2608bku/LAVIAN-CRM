@@ -61,6 +61,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-09 — Hạn mức voucher Sales: 30 mã / người / tháng (openspec `sales-voucher-monthly-quota`)
+- **Thay đổi:** RPC `issue_sales_voucher` đếm voucher loại `sales` theo `created_by` + `issued_on` trong tháng (giờ VN); ≥ 30 → lỗi `voucher_quota` (drawer bán thẻ báo "Bạn đã tạo đủ 30 voucher tháng này"). Trả lại mã đã phát hôm nay cho khách không tính lượt. `pg_advisory_xact_lock` theo người tạo chống bấm song song vượt hạn mức. Index `vouchers_sales_creator_idx`. Không đụng voucher Telesales (lead-form) và việc nhập mã có sẵn. Admin cũng bị tính hạn mức nếu tự tạo.
+- **File ảnh hưởng:** `supabase/migrations/20261209100000_sales_voucher_monthly_quota.sql`, `app/(app)/cards/actions.ts` (`DB_ERRORS.voucher_quota`), `messages/{vi,en,id}.json` (`cards.error.voucherQuota`), `openspec/changes/sales-voucher-monthly-quota/`.
+- **Còn dở / ghi chú:** **Migration ĐÃ chạy** trên Lavian 2026-12-09 qua Supabase MCP (người dùng yêu cầu): hàm có `voucher_quota`, index có, anon không chạy được. Thử trong giao dịch huỷ (user có 12 mã tháng này, lấp tới 29): lượt 30 ra mã, bấm lại cùng khách trả mã cũ (vẫn 30), lượt 31 khách khác → `voucher_quota`; không để lại dữ liệu test. Lúc chạy: nhiều nhất 1 người 12 mã/tháng 12. Số 30 viết cứng trong RPC + câu i18n (đổi thì sửa cả 2). Chưa hiện số lượt còn lại trên nút. tsc + eslint sạch; chưa thử trên trình duyệt. Chưa commit, chưa archive openspec.
+
 ### 2026-12-09 — Marketing: cột thumbnail quảng cáo trong bảng chiến dịch (openspec `marketing-campaign-thumbnail`)
 - **Thay đổi:** Cột "Mẫu QC" (ảnh 40×40) ngay sau cột Trạng thái trên bảng chiến dịch desktop. Ảnh = `thumbnail_url` creative của 1 QC, lấy bằng cách lồng `ads.limit(1){creative{thumbnail_url}}` vào lệnh `/campaigns` sẵn có của `fetchFbCampaignMeta` → **0 request thêm**. Không lưu DB (link fbcdn có hạn). Thiếu ảnh → "—".
 - **File ảnh hưởng:** `lib/marketing.ts`, `lib/marketing.test.ts`, `components/marketing/ads-stats.tsx`, `messages/{vi,en,id}.json`, `openspec/changes/marketing-campaign-thumbnail/`.
