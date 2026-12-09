@@ -343,13 +343,46 @@ export type FunnelKey = (typeof FUNNEL_KEYS)[number];
 export type Funnel = Record<FunnelKey, number>;
 
 export type PotentialCounts = {
-  /** campaign_id FB → phễu khách IG (ghép qua ad_id). */
+  /** campaign_id FB → phễu khách IG (ad_id SMAX) + khách WA (ad_id Pancake, số đã nối). */
   byCampaign: Record<string, Funnel>;
   /** "WA-<4 số cuối>" → phễu khách nhắn vào số WA đó. */
   byWa: Record<string, Funnel>;
   /** Tổng WA + IG (kể cả không gán được chiến dịch). */
   total: Funnel;
+  /** "WA-<4 số cuối>" → số KH tiềm năng của số đó tra được ad_id (Pancake). */
+  waAdKnown: Record<string, number>;
 };
+
+type FunnelRange = { from?: string; to?: string; igByPhone?: IgByPhone };
+
+/** Từng người (gộp như `byCustomer`) có vào phễu kỳ này, kèm đã đặt lịch / đã đến trong kỳ. */
+function* funnelPeople(threads: InboxThread[], { from, to, igByPhone }: FunnelRange) {
+  const [start, end] = from && to ? inboxDateRange(from, to).map(Date.parse) : [NaN, NaN];
+  const inRange = (ms: number) => !from || !to || (ms >= start && ms <= end);
+  for (const t of byCustomer(threads, igByPhone)) {
+    if (!CHANNEL_OF[t.platform ?? ""]) continue;
+    const tags = t.tag_aliases ?? [];
+    const booked = BOOKING_ALIASES.some((a) => tags.includes(a)) && inRange(taggedAt(t, BOOKING_ALIASES));
+    const showed = tags.includes(SHOW_UP_ALIAS) && inRange(taggedAt(t, [SHOW_UP_ALIAS]));
+    if (booked || showed || (POTENTIAL_ALIASES.some((a) => tags.includes(a)) && inRange(firstSeen(t))))
+      yield { t, booked, showed };
+  }
+}
+
+const isWa = (t: InboxThread) => t.platform === "whatsappweb" && Boolean(t.page_pid?.startsWith("waw"));
+
+/**
+ * KH tiềm năng WA của kỳ (cùng cách tính `countPotential`) — để tra ad_id: số WA nhận tin (`628…`), SĐT khách,
+ * `seen` = lúc khách xuất hiện (ms).
+ */
+export function waLeadPhones(threads: InboxThread[], range: FunnelRange = {}): { wa: string; phone: string; seen: number }[] {
+  const out: { wa: string; phone: string; seen: number }[] = [];
+  for (const { t } of funnelPeople(threads, range)) {
+    const phone = waPhone(t);
+    if (isWa(t) && phone) out.push({ wa: t.page_pid!.slice(3), phone, seen: firstSeen(t) });
+  }
+  return out;
+}
 
 const emptyFunnel = (): Funnel => ({ potential: 0, booking: 0, showUp: 0 });
 
@@ -376,39 +409,35 @@ export function unmatchedIgAdIds(
  *   Có cả booking + purchase → 1 đặt lịch + 1 đến cơ sở.
  * - KH tiềm năng = khách mới của kỳ có tag tiềm năng, HOẶC khách đặt lịch / đến cơ sở trong kỳ (từ tiềm năng mới ra
  *   đặt lịch — không để tiềm năng < đặt lịch). 1 người = 1 KH tiềm năng (user chốt 2026-11-21).
+ * - Khách WA: chiến dịch theo `waAdIds` (SĐT → ad_id lần bấm QC gần nhất, từ Pancake); vẫn cộng phễu theo số WA.
  * Không có khoảng ngày (test) → không xét thời gian.
  */
 export function countPotential(
   threads: InboxThread[],
   adCampaign: Map<string, string>,
-  { from, to, igByPhone }: { from?: string; to?: string; igByPhone?: IgByPhone } = {},
+  { waAdIds = new Map(), ...range }: FunnelRange & { waAdIds?: Map<string, string> } = {},
 ): PotentialCounts {
-  const out: PotentialCounts = { byCampaign: {}, byWa: {}, total: emptyFunnel() };
-  const [start, end] = from && to ? inboxDateRange(from, to).map(Date.parse) : [NaN, NaN];
-  const inRange = (ms: number) => !from || !to || (ms >= start && ms <= end);
-  for (const t of byCustomer(threads, igByPhone)) {
-    if (!CHANNEL_OF[t.platform ?? ""]) continue;
-    const tags = t.tag_aliases ?? [];
-    const booked = BOOKING_ALIASES.some((a) => tags.includes(a)) && inRange(taggedAt(t, BOOKING_ALIASES));
-    const showed = tags.includes(SHOW_UP_ALIAS) && inRange(taggedAt(t, [SHOW_UP_ALIAS]));
-    const lead = booked || showed || (POTENTIAL_ALIASES.some((a) => tags.includes(a)) && inRange(firstSeen(t)));
-    if (!lead) continue;
+  const out: PotentialCounts = { byCampaign: {}, byWa: {}, total: emptyFunnel(), waAdKnown: {} };
+  for (const { t, booked, showed } of funnelPeople(threads, range)) {
     const add = (f: Funnel) => {
-      if (lead) f.potential++;
+      f.potential++;
       if (booked) f.booking++;
       if (showed) f.showUp++;
     };
     add(out.total);
+    let adIds: (string | undefined)[] = [];
     if (t.platform === "instagram") {
       // ad_id của hội thoại là lần bấm gần nhất; không khớp FB thì thử ad_id lưu ở khách.
-      const campaign = [t.instagram?.ad_id, t.customer?.instagram?.ad_id]
-        .map((id) => id && adCampaign.get(id))
-        .find(Boolean);
-      if (campaign) add((out.byCampaign[campaign] ??= emptyFunnel()));
-    } else if (t.platform === "whatsappweb" && t.page_pid?.startsWith("waw")) {
-      const wa = `WA-${t.page_pid.slice(-4)}`; // cùng quy ước lib/wa.ts
+      adIds = [t.instagram?.ad_id, t.customer?.instagram?.ad_id];
+    } else if (isWa(t)) {
+      const wa = `WA-${t.page_pid!.slice(-4)}`; // cùng quy ước lib/wa.ts
       add((out.byWa[wa] ??= emptyFunnel()));
+      const ad = waAdIds.get(waPhone(t));
+      if (ad) out.waAdKnown[wa] = (out.waAdKnown[wa] ?? 0) + 1;
+      adIds = [ad];
     }
+    const campaign = adIds.map((id) => id && adCampaign.get(id)).find(Boolean);
+    if (campaign) add((out.byCampaign[campaign] ??= emptyFunnel()));
   }
   return out;
 }

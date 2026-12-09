@@ -566,6 +566,8 @@
     "leads": "KH tiềm năng",
     "costPerLead": "Chi tiêu / KH tiềm năng",
     "costPerBooking": "Chi tiêu / Đặt lịch",
+    "colAdKnown": "Biết nguồn QC",
+    "notOnPancake": "Số này chưa nối Pancake — chưa tra được quảng cáo",
     "bookingRate": "Tỉ lệ đặt lịch",
     "appointments": "Lịch hẹn",
     "campaigns": "Chiến dịch",

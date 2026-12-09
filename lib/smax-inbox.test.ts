@@ -13,6 +13,7 @@ import {
   sumChannels,
   UNASSIGNED,
   unmatchedIgAdIds,
+  waLeadPhones,
 } from "./smax-inbox.ts";
 
 const t = (id: string, platform: string, tags: string[]) => ({ id, platform, tag_aliases: tags });
@@ -112,7 +113,33 @@ test("countPotential: 1 hội thoại tính 1 lần, IG theo ad_id, WA theo số
   );
   const f = (potential: number, booking: number, showUp: number) => ({ potential, booking, showUp });
   // Booking = booking/cọc, Show up = purchase — tập con của tiềm năng; total gồm khách IG không có quảng cáo.
-  assert.deepEqual(r, { byCampaign: { c1: f(2, 1, 1), c2: f(1, 1, 0) }, byWa: { "WA-3455": f(2, 1, 1) }, total: f(6, 3, 2) });
+  assert.deepEqual(r, { byCampaign: { c1: f(2, 1, 1), c2: f(1, 1, 0) }, byWa: { "WA-3455": f(2, 1, 1) }, total: f(6, 3, 2), waAdKnown: {} });
+});
+
+test("countPotential: khách WA vào chiến dịch theo ad_id Pancake, đếm waAdKnown; waLeadPhones chỉ lấy KH tiềm năng WA", () => {
+  const wa = (id: string, phone: string, tags: string[]) => ({
+    id, platform: "whatsappweb", page_pid: "waw6281188031791", tag_aliases: tags, created_at: "2026-12-01T00:00:00Z",
+    customer: { id, whatsappweb: { id: `${phone}@s.whatsapp.net` } },
+  });
+  const threads = [
+    wa("1", "6281111111111", ["phone", "booking"]), // có ad → c1
+    wa("2", "6282222222222", ["purchase"]), // có ad nhưng ad không thuộc chiến dịch nào → chỉ đếm waAdKnown
+    wa("3", "6283333333333", ["phone"]), // không có ad
+    wa("4", "6284444444444", ["follow-up"]), // không phải tiềm năng → không tra
+    { id: "5", platform: "instagram", tag_aliases: ["phone"], instagram: { ad_id: "ad1" } },
+  ];
+  const seen = Date.parse("2026-12-01T00:00:00Z");
+  assert.deepEqual(waLeadPhones(threads), [
+    { wa: "6281188031791", phone: "6281111111111", seen },
+    { wa: "6281188031791", phone: "6282222222222", seen },
+    { wa: "6281188031791", phone: "6283333333333", seen },
+  ]);
+  const r = countPotential(threads, new Map([["ad1", "c1"]]), {
+    waAdIds: new Map([["6281111111111", "ad1"], ["6282222222222", "old"]]),
+  });
+  assert.deepEqual(r.byCampaign, { c1: { potential: 2, booking: 1, showUp: 0 } });
+  assert.deepEqual(r.byWa, { "WA-1791": { potential: 3, booking: 1, showUp: 1 } });
+  assert.deepEqual(r.waAdKnown, { "WA-1791": 2 });
 });
 
 test("unmatchedIgAdIds: chỉ ad_id IG chưa khớp của khách có tag tiềm năng, không trùng", () => {
@@ -198,6 +225,7 @@ test("1 khách IG có tin nhắn + bình luận chỉ tính 1; khách cũ bình 
     byCampaign: { c: { potential: 1, booking: 1, showUp: 0 } },
     byWa: {},
     total: { potential: 1, booking: 1, showUp: 0 },
+    waAdKnown: {},
   });
 });
 
@@ -290,8 +318,8 @@ test("Khách IG chuyển sang WA cùng SĐT: 1 người, kênh = bên nhắn tr�
   // KH tiềm năng: 1 người về chiến dịch IG; người có phần IG từ kỳ trước không phải khách mới
   // nhưng booking gắn trong kỳ → tiềm năng + đặt lịch (về chiến dịch IG của người đó).
   const ads = new Map([["ad1", "camp"]]);
-  assert.deepEqual(countPotential([igNew, waNew], ads, { from: "2026-11-15", to: "2026-11-16", igByPhone: idx }), { byCampaign: { camp: { potential: 1, booking: 1, showUp: 0 } }, byWa: {}, total: { potential: 1, booking: 1, showUp: 0 } });
-  assert.deepEqual(countPotential([waNew], ads, { from: "2026-11-16", to: "2026-11-16", igByPhone: igPhoneIndex([igOld]) }), { byCampaign: { camp: { potential: 1, booking: 1, showUp: 0 } }, byWa: {}, total: { potential: 1, booking: 1, showUp: 0 } });
+  assert.deepEqual(countPotential([igNew, waNew], ads, { from: "2026-11-15", to: "2026-11-16", igByPhone: idx }), { byCampaign: { camp: { potential: 1, booking: 1, showUp: 0 } }, byWa: {}, total: { potential: 1, booking: 1, showUp: 0 }, waAdKnown: {} });
+  assert.deepEqual(countPotential([waNew], ads, { from: "2026-11-16", to: "2026-11-16", igByPhone: igPhoneIndex([igOld]) }), { byCampaign: { camp: { potential: 1, booking: 1, showUp: 0 } }, byWa: {}, total: { potential: 1, booking: 1, showUp: 0 }, waAdKnown: {} });
 });
 
 test("createdIn: lọc hội thoại tạo trong khoảng ngày WIB", () => {

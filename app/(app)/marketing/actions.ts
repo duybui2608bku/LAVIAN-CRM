@@ -10,8 +10,16 @@ import {
   setFbCampaignStatus,
   type FbCampaign,
 } from "@/lib/marketing";
+import { fetchWaAdIds, PANCAKE_PAGES } from "@/lib/pancake";
 import { rangeError } from "@/lib/reports";
-import { countPotential, unmatchedIgAdIds, untilToday, type PotentialCounts } from "@/lib/smax-inbox";
+import {
+  countPotential,
+  inboxDateRange,
+  unmatchedIgAdIds,
+  untilToday,
+  waLeadPhones,
+  type PotentialCounts,
+} from "@/lib/smax-inbox";
 import { fetchIgByPhone, fetchInboxThreads } from "@/lib/smax-threads";
 
 export interface AdsStats {
@@ -23,21 +31,36 @@ export interface AdsStats {
   /** Phễu SMAX: KH tiềm năng (khách mới có tag Phone/WA, Booking, Deposit) + Đặt lịch / Đến cơ sở (gắn tag trong kỳ):
    *  tổng + theo chiến dịch IG / số WA; null khi lỗi. */
   potential: PotentialCounts | null;
-  errors: { fb?: string; campaigns?: string; db?: string; potential?: string };
+  /** "WA-xxxx" đã nối Pancake (tra được ad_id) — số khác hiện "—" ở dòng Biết nguồn QC. */
+  pancakeWa: string[];
+  errors: { fb?: string; campaigns?: string; db?: string; potential?: string; pancake?: string };
   error?: string;
 }
 
-/** Số liệu trang Marketing theo khoảng ngày Việt Nam `YYYY-MM-DD`. */
-/** Phễu theo chiến dịch (SMAX + ad_id → chiến dịch FB); khách IG chuyển sang WA tính 1 lần, về IG. */
-async function fetchPotential(from: string, to: string): Promise<PotentialCounts> {
+const PANCAKE_WA = Object.keys(PANCAKE_PAGES).map((n) => `WA-${n.slice(-4)}`);
+
+/**
+ * Phễu theo chiến dịch (SMAX + ad_id → chiến dịch FB); khách IG chuyển sang WA tính 1 lần, về IG.
+ * Khách WA: ad_id tra qua Pancake (chỉ KH tiềm năng, có cache); Pancake lỗi vẫn ra phễu, `pancakeError` báo lỗi.
+ */
+async function fetchPotential(from: string, to: string): Promise<{ counts: PotentialCounts; pancakeError?: string }> {
   // Theo tin nhắn từ `from` tới hôm nay: đủ khách mới của kỳ + khách được gắn booking/purchase trong kỳ (như Báo cáo SMAX).
   const threadsP = fetchInboxThreads(from, untilToday(to));
   const [threads, ads, igByPhone] = await Promise.all([threadsP, fetchFbAdCampaigns(from, to), fetchIgByPhone(from, [threadsP])]);
+  const range = { from, to, igByPhone };
+  let pancakeError: string | undefined;
+  const since = Date.parse(inboxDateRange(from, to)[0]);
+  const waAdIds = await fetchWaAdIds(waLeadPhones(threads, range), since).catch((err: unknown) => {
+    pancakeError = `Pancake: ${normalizeError(err).message}`;
+    return new Map<string, string>();
+  });
   // Khách bấm QC cũ (không chạy trong kỳ) → ad_id không có trong insights kỳ này; tra thẳng để không rơi khỏi chiến dịch.
-  for (const [ad, campaign] of await fetchFbAdCampaignsByIds(unmatchedIgAdIds(threads, ads, igByPhone)))
-    ads.set(ad, campaign);
-  return countPotential(threads, ads, { from, to, igByPhone });
+  const unmatched = [...unmatchedIgAdIds(threads, ads, igByPhone), ...[...waAdIds.values()].filter((id) => !ads.has(id))];
+  for (const [ad, campaign] of await fetchFbAdCampaignsByIds(unmatched)) ads.set(ad, campaign);
+  return { counts: countPotential(threads, ads, { ...range, waAdIds }), pancakeError };
 }
+
+/** Số liệu trang Marketing theo khoảng ngày Việt Nam `YYYY-MM-DD`. */
 
 export async function getAdsStats(from: string, to: string): Promise<AdsStats> {
   await requirePermission("marketing.view");
@@ -48,6 +71,7 @@ export async function getAdsStats(from: string, to: string): Promise<AdsStats> {
     messages: null,
     campaigns: null,
     potential: null,
+    pancakeWa: PANCAKE_WA,
     errors: {},
   };
   const error = rangeError(from, to);
@@ -59,8 +83,10 @@ export async function getAdsStats(from: string, to: string): Promise<AdsStats> {
     fetchPotential(from, to),
   ]);
 
-  if (potential.status === "fulfilled") stats.potential = potential.value;
-  else stats.errors.potential = normalizeError(potential.reason).message;
+  if (potential.status === "fulfilled") {
+    stats.potential = potential.value.counts;
+    stats.errors.pancake = potential.value.pancakeError;
+  } else stats.errors.potential = normalizeError(potential.reason).message;
 
   if (fb.status === "fulfilled") {
     stats.currency = fb.value.currency;

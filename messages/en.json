@@ -566,6 +566,8 @@
     "leads": "Potential leads",
     "costPerLead": "Spend / Potential lead",
     "costPerBooking": "Spend / Booking",
+    "colAdKnown": "Ad source known",
+    "notOnPancake": "Not connected to Pancake yet — ad source unavailable",
     "bookingRate": "Booking rate",
     "appointments": "Appointments",
     "campaigns": "Campaigns",
