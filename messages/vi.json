@@ -1141,6 +1141,7 @@
       "voucherInvalid": "Mã voucher không đúng hoặc không phải của khách này.",
       "voucherExpired": "Mã voucher đã hết hạn — chỉ dùng được trong ngày tạo.",
       "voucherUsed": "Khách đã dùng voucher cho một thẻ rồi — mỗi thẻ / mỗi khách chỉ 1 voucher.",
+      "voucherQuota": "Bạn đã tạo đủ 30 voucher tháng này — sang tháng sau mới tạo tiếp được.",
       "sharedSalesInvalid": "Người chia tour phải là nhân viên Sales đang hoạt động."
     },
     "selected": "Đã chọn ({count})",

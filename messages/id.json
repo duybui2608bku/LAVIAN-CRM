@@ -1141,6 +1141,7 @@
       "voucherInvalid": "Kode voucher tidak valid atau milik pelanggan lain.",
       "voucherExpired": "Voucher kedaluwarsa — hanya berlaku pada hari dibuat.",
       "voucherUsed": "Pelanggan ini sudah memakai voucher di sebuah kartu — satu voucher per kartu / per pelanggan.",
+      "voucherQuota": "Anda sudah membuat 30 voucher bulan ini (batas) — bisa membuat lagi bulan depan.",
       "sharedSalesInvalid": "Orang yang dibagi harus staf Sales yang aktif."
     },
     "selected": "Dipilih ({count})",
