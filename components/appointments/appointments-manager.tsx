@@ -27,6 +27,7 @@ import { ReferrerSelect } from "@/components/referrals/referrer-select";
 import { useCan, useCurrentUserId } from "@/components/common/permissions";
 import { CustomerNotesDrawer, SourceCell } from "@/components/customers/customers-manager";
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
+import { useSheetData } from "@/components/common/sheet-data";
 import { staffName, staffOptions, type StaffRef } from "@/components/common/user-avatar";
 import { DASH, StatusTag } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
@@ -38,6 +39,7 @@ import { confirmStatus, isArrived } from "@/lib/kpi";
 import { cardMoney } from "@/lib/cards";
 import { StatCard } from "@/components/common/stat-card";
 import { matchesNameOrPhone } from "@/lib/customers";
+import { withoutSheetNotes } from "@/lib/sheet-data";
 import { isValidPhone, normalizePhone } from "@/lib/phone";
 import { toast } from "@/lib/toast";
 import {
@@ -140,6 +142,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
     return card ? cardMoney(card) : null;
   });
   // Popup 360°: Trước/Tiếp theo khách của bảng đang lọc; "Chuyển sang nhập liệu" → Drawer lịch gần nhất của khách.
+  const sheet = useSheetData();
   const c360 = useCustomer360({
     ids: queue.map((row) => row.customer_id), staff,
     onEdit: (_, appointmentId) => setEditingId(appointmentId),
@@ -171,6 +174,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
     { title: t("name"), width: 240, fixed: "left", render: (_, row) => {
       const customer = customerMap.get(row.customer_id);
       const cats = groups.label(row.service_categories);
+      const teleNotes = withoutSheetNotes(customer?.notes, sheet.show); // tắt sheet cũ → bỏ ghi chú "[Sheet]" (drawer vẫn đủ)
       return <div className="flex items-center justify-between gap-1">
         <div className="min-w-0 flex-1">
         <NamePhone phone={customer?.phone} title={customer?.full_name}
@@ -179,10 +183,10 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
             className="ms-1 inline-block size-2 rounded-full bg-success align-super" />}</>}
           extra={cats ? <>{" · "}{cats}</> : null} />
         {/* Note Telesales (ghi chú gần nhất của khách, customers.notes) — dưới dòng SĐT, bấm mở drawer ghi chú khách. */}
-        {customer?.notes?.length ? <button type="button" onClick={() => setTeleNotesFor(customer)}
-          title={customer.notes.map((n) => n.text).join("\n\n")} aria-label={t("teleNote")}
+        {customer && teleNotes.length ? <button type="button" onClick={() => setTeleNotesFor(customer)}
+          title={teleNotes.map((n) => n.text).join("\n\n")} aria-label={t("teleNote")}
           className="mt-0.5 block max-w-full cursor-pointer truncate text-left text-xs text-muted-foreground hover:text-primary">
-          {customer.notes.at(-1)!.text}{customer.notes.length > 1 && ` (+${customer.notes.length - 1})`}
+          {teleNotes.at(-1)!.text}{teleNotes.length > 1 && ` (+${teleNotes.length - 1})`}
         </button> : null}
         {/* Ghi chú lịch hẹn (timeline notes) — dưới dòng SĐT: ghi chú mới nhất cắt "…", bấm mở drawer ghi chú. */}
         {row.notes.length > 0 && <button type="button" onClick={() => setNotesOpen({ id: row.id, field: "notes" })}

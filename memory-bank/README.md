@@ -61,6 +61,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-09 — Tắt sheet cũ → ẩn ghi chú "[Sheet]" ở Sales Management (openspec `hide-sheet-notes-when-off`)
+- **Thay đổi:** Dòng ghi chú Telesales dưới tên khách (bảng + thẻ điện thoại) bỏ qua ghi chú `by = "Sheet"` (1.694 ghi chú do script nhập sheet ghi, vd. "[Sheet] Có lịch sử trên sheet cũ…") khi công tắc "Hiện dữ liệu sheet cũ" tắt; "(+N)" + tooltip cũng không tính. Drawer ghi chú khách + hồ sơ 360° vẫn đủ. Không đổi DB.
+- **File ảnh hưởng:** `lib/sheet-data.ts` (`withoutSheetNotes`), `components/appointments/{appointments-manager,appointment-board}.tsx`, `openspec/changes/hide-sheet-notes-when-off/`.
+- **Còn dở / ghi chú:** tsc + eslint sạch; chưa xem trên trình duyệt. Danh sách Khách hàng / Khách tiềm năng (`NoteCell`) vẫn hiện ghi chú sheet — chưa lọc. Nhánh `claude/hide-sheet-notes`.
+
 ### 2026-12-09 — Hạn mức voucher Sales: 30 mã / người / tháng (openspec `sales-voucher-monthly-quota`)
 - **Thay đổi:** RPC `issue_sales_voucher` đếm voucher loại `sales` theo `created_by` + `issued_on` trong tháng (giờ VN); ≥ 30 → lỗi `voucher_quota` (drawer bán thẻ báo "Bạn đã tạo đủ 30 voucher tháng này"). Trả lại mã đã phát hôm nay cho khách không tính lượt. `pg_advisory_xact_lock` theo người tạo chống bấm song song vượt hạn mức. Index `vouchers_sales_creator_idx`. Không đụng voucher Telesales (lead-form) và việc nhập mã có sẵn. Admin cũng bị tính hạn mức nếu tự tạo.
 - **File ảnh hưởng:** `supabase/migrations/20261209100000_sales_voucher_monthly_quota.sql`, `app/(app)/cards/actions.ts` (`DB_ERRORS.voucher_quota`), `messages/{vi,en,id}.json` (`cards.error.voucherQuota`), `openspec/changes/sales-voucher-monthly-quota/`.
