@@ -19,6 +19,7 @@ import {
 } from "@/types/customer-360";
 import type { NoteInput } from "@/types/note";
 import { SALES_DEPARTMENTS, TECHNICIAN_DEPARTMENTS } from "@/types/user";
+import { te } from "@/lib/errors/translate";
 
 type Result = { error?: string };
 const BUCKET = "ba-photos";
@@ -222,7 +223,7 @@ export async function addQuickNote(customerId: string, input: NoteInput): Promis
     const note = newNote(input, profile);
     const db = await createClient();
     if (!(await appendNotes(db, { table: "customers", column: "notes" }, customerId, [note])))
-      throw new Error("Không tìm thấy khách.");
+      throw new Error(await te("customerNotFound"));
     revalidatePath("/customers");
     revalidatePath("/customers/bookings");
     revalidatePath("/customers/potential");
@@ -233,8 +234,7 @@ export async function addQuickNote(customerId: string, input: NoteInput): Promis
   }
 }
 
-const performersSchema = z.array(z.object({ profile_id: z.uuid(), role: z.enum(PERFORMER_ROLES) }).strict()).max(10)
-  .refine((items) => new Set(items.map((i) => i.profile_id)).size === items.length, "Mỗi người chỉ xuất hiện 1 lần.");
+const performersSchema = z.array(z.object({ profile_id: z.uuid(), role: z.enum(PERFORMER_ROLES) }).strict()).max(10);
 
 /** Lưu cả danh sách người thực hiện thêm của lịch (RPC xoá cũ + thêm mới trong 1 transaction). */
 export async function setAppointmentPerformers(appointmentId: string, input: z.input<typeof performersSchema>): Promise<Result> {
@@ -242,6 +242,7 @@ export async function setAppointmentPerformers(appointmentId: string, input: z.i
     await requirePermission("appointments.edit");
     z.uuid().parse(appointmentId);
     const items = performersSchema.parse(input);
+    if (new Set(items.map((i) => i.profile_id)).size !== items.length) throw new Error(await te("duplicatePerformer"));
     const db = await createClient();
     if (items.length) {
       // Vai trò Sales → bộ phận sales; Mapping / Phun-xăm / Hỗ trợ → bộ phận technician (Master).
@@ -250,7 +251,7 @@ export async function setAppointmentPerformers(appointmentId: string, input: z.i
       if (error) throw error;
       const dept = new Map((data ?? []).map((p) => [p.id, p.department as string | null]));
       if (items.some((i) => !(i.role === "sales" ? SALES_DEPARTMENTS : TECHNICIAN_DEPARTMENTS).includes(dept.get(i.profile_id) ?? "")))
-        throw new Error("Người thực hiện không đúng bộ phận với vai trò.");
+        throw new Error(await te("performerDept"));
     }
     const { error } = await db.rpc("set_appointment_performers", { p_appointment: appointmentId, p_items: items });
     if (error) throw error;

@@ -3,6 +3,7 @@ import { addDays } from "./date-presets";
 import { fetchMessagesByRef } from "./smax-messages";
 import { igPhoneIndex, igPhones, findPhones, inboxDateRange, POTENTIAL_ALIASES, type IgByPhone, type InboxThread } from "./smax-inbox";
 import { memo, ttlCache } from "./ttl-cache.ts";
+import { te } from "@/lib/errors/translate";
 
 const THREADS_API = "https://api.smax.ai/bizs/lavianbeautycenter/threads";
 const IG_PAGE = "ig17841474444790127";
@@ -59,7 +60,7 @@ export function fetchInboxThreads(from: string, to: string, query: ThreadsQuery 
 
 async function loadInboxThreads(from: string, to: string, { byCreated = false, tags = [], pages = PAGE_PIDS }: ThreadsQuery): Promise<InboxThread[]> {
   const token = process.env.SMAX_TOKEN ?? "";
-  if (!token) throw new Error("Thiếu SMAX_TOKEN.");
+  if (!token) throw new Error(await te("missingSmaxToken"));
   const out = new Map<string, InboxThread>();
 
   /** Tải hết 1 lát [start, end] (phân trang tuần tự trong lát). */
@@ -91,7 +92,7 @@ async function loadInboxThreads(from: string, to: string, { byCreated = false, t
       const json = (await res.json().catch(() => null)) as ThreadsRes | null;
       if (!res.ok || !Array.isArray(json?.data))
         throw new Error(
-          res.status === 401 ? "SMAX_TOKEN hết hạn hoặc sai — cập nhật biến môi trường." : (json?.message ?? `SMAX API ${res.status}`),
+          res.status === 401 ? await te("badSmaxToken") : (json?.message ?? `SMAX API ${res.status}`),
         );
       const data = json.data;
       let added = 0;
@@ -105,14 +106,14 @@ async function loadInboxThreads(from: string, to: string, { byCreated = false, t
       if (byCreated) {
         // SMAX áp `after` lên last_message_at kể cả khi sắp theo ngày tạo → rớt khách mới đã nhắn tiếp.
         // Phân trang bằng cách lùi mốc cuối dateRange về created_at của dòng cuối (trùng biên đã bỏ ở trên).
-        if (!added || !last.created_at) throw new Error("Không phân trang được hội thoại SMAX.");
+        if (!added || !last.created_at) throw new Error(await te("smaxPaging"));
         end = last.created_at;
       } else {
         if (!last.last_message_at) return;
         after = last.last_message_at;
       }
     }
-    throw new Error("Quá nhiều hội thoại — chọn khoảng ngày ngắn hơn.");
+    throw new Error(await te("tooManyThreads"));
   }
 
   // Mỗi hội thoại có đúng 1 created_at / last_message_at → rơi vào đúng 1 lát ngày; các lát tải song song.

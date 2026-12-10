@@ -13,6 +13,7 @@
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { te } from "@/lib/errors/translate";
 
 /** Số WA (`628…`) đã nối Pancake → page Pancake. Nối thêm số → thêm 1 dòng (page id: GET /api/v1/pages). */
 export const PANCAKE_PAGES: Record<string, string> = {
@@ -45,7 +46,7 @@ async function call(url: string, body?: URLSearchParams): Promise<PancakeRes | n
   for (let attempt = 1; attempt <= RETRIES; attempt++) {
     const res = await fetch(url, { method: body ? "POST" : "GET", body, cache: "no-store" }).catch(() => null);
     const json = res && res.status !== 429 ? ((await res.json().catch(() => null)) as PancakeRes | null) : null;
-    if (json?.error_code === 103) throw new Error("PANCAKE_JWT hết hạn hoặc sai — cập nhật biến môi trường.");
+    if (json?.error_code === 103) throw new Error(await te("badPancakeJwt"));
     if (json?.success) return json;
     if (res && res.status !== 429 && res.status < 500) return null;
     await sleep(1500 * attempt);
@@ -108,7 +109,7 @@ export async function fetchWaAdIds(
   since: number,
 ): Promise<Map<string, string>> {
   const jwt = process.env.PANCAKE_JWT;
-  if (!jwt) throw new Error("Thiếu PANCAKE_JWT.");
+  if (!jwt) throw new Error(await te("missingPancakeJwt"));
   const token = `access_token=${encodeURIComponent(jwt)}`;
   const byPage = new Map<string, Set<string>>();
   const seen = new Map<string, number>();

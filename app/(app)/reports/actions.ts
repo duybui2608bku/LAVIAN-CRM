@@ -6,6 +6,7 @@ import { fetchFbAdsDaily, supaRange } from "@/lib/marketing";
 import { buildDays, previousRange, rangeError, salesCommission, type DayRow } from "@/lib/reports";
 import { fetchAll } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
+import { te } from "@/lib/errors/translate";
 
 const MAX_DAYS = 366;
 type Seller = { user_name: string } | null;
@@ -37,7 +38,8 @@ export async function getReport(from: string, to: string, source: ReportSource =
   await requirePermission("reports.view");
   if (!REPORT_SOURCES.includes(source)) source = "all";
   const by = <Q,>(q: Q, col: string) => bySource(q, source, col);
-  const error = rangeError(from, to, MAX_DAYS);
+  const badRange = rangeError(from, to, MAX_DAYS);
+  const error = badRange ? await te(...badRange) : null;
   const previous = error ? { from, to } : previousRange(from, to);
   const report: Report = { currency: null, rows: [], sales: null, previous, errors: {} };
   if (error) return { ...report, error };

@@ -4,12 +4,13 @@ import { getCurrentProfile } from "@/lib/auth";
 import { fetchAll } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 import { PAYOUT_FIELDS, REFERRER_FIELDS, type ReferralPayout, type ReferredCustomer, type Referrer } from "@/types/referral";
+import { te } from "@/lib/errors/translate";
 
 // Người giới thiệu (openspec `referral-commission`): hoa hồng 5% tiền thực thu mọi thẻ của khách được giới thiệu,
 // cộng dồn toàn thời gian − đã chi. Proxy chặn route theo `referrals.view`.
 export default async function ReferralsPage() {
   const [profile, db] = await Promise.all([getCurrentProfile(), createClient()]);
-  if (!profile) throw new Error("Bạn cần đăng nhập.");
+  if (!profile) throw new Error(await te("login"));
   const [referrers, customers, payouts, staff] = await Promise.all([
     fetchAll<Referrer>((a, b) => db.from("referrers").select(REFERRER_FIELDS).order("full_name").order("id").range(a, b)),
     // RPC security definer: người xem hoa hồng không cần quyền thẻ.

@@ -14,6 +14,7 @@ import {
   type TelesalesStaff,
 } from "@/lib/telesales-report";
 import { TELESALES_DEPARTMENTS } from "@/types/user";
+import { te } from "@/lib/errors/translate";
 
 const MAX_DAYS = 366;
 const APPT_COLUMNS =
@@ -30,7 +31,8 @@ export interface TelesalesReport {
 /** Báo cáo Leader Telesales theo khoảng ngày VN `YYYY-MM-DD` (kèm kỳ liền trước để so sánh). */
 export async function getTelesalesReport(from: string, to: string): Promise<TelesalesReport> {
   await requirePermission("telesales.view");
-  const error = rangeError(from, to, MAX_DAYS);
+  const badRange = rangeError(from, to, MAX_DAYS);
+  const error = badRange ? await te(...badRange) : null;
   const previous = error ? { from, to } : previousRange(from, to);
   const out: TelesalesReport = { data: null, previous, errors: {} };
   if (error) return { ...out, error };

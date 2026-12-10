@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { AppError } from "@/lib/errors";
 import type { NoteInput, TimelineNote } from "@/types/note";
+import { te } from "@/lib/errors/translate";
 
 const noteInputSchema = z.object({
   title: z.string().trim().max(120).transform((v) => v || null),
@@ -21,11 +22,11 @@ export const initialNotes = (text: string | undefined, author: Parameters<typeof
   text?.trim() ? [newNote({ title, text }, author)] : [];
 
 /** Bỏ 1 ghi chú — chỉ người ghi hoặc admin. Không thấy ghi chú → null (không cần ghi). */
-export function withoutNote(notes: TimelineNote[], noteId: string, profile: { id: string; role: string }) {
+export async function withoutNote(notes: TimelineNote[], noteId: string, profile: { id: string; role: string }) {
   const target = notes.find((n) => n.id === noteId);
   if (!target) return null;
   if (target.by_id !== profile.id && profile.role !== "admin") {
-    throw new AppError("Chỉ người ghi được xoá ghi chú này.", { code: "FORBIDDEN", status: 403 });
+    throw new AppError(await te("noteOwnerOnly"), { code: "FORBIDDEN", status: 403 });
   }
   return notes.filter((n) => n.id !== noteId);
 }

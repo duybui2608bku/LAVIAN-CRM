@@ -21,6 +21,7 @@ import { vnToday as today, type LeadVoucher } from "@/lib/cards";
 import { leadUser, type LeadUser } from "@/lib/lead-auth";
 import { createUploadToken } from "@/lib/upload-token";
 import type { CustomerNote } from "@/types/customer";
+import { te } from "@/lib/errors/translate";
 
 const schema = z.object({
   customer_id: z.string().trim().max(200),
@@ -254,11 +255,11 @@ export async function submitLead(
   const user = await leadUser(token);
   if (!user) return { error: (await getTranslations("leadForm"))("loginForbidden") };
   const parsed = schema.safeParse(input);
-  if (!parsed.success) return { error: "Dữ liệu không hợp lệ" };
+  if (!parsed.success) return { error: await te("badData") };
   const d = parsed.data;
   if (d.website) return {};
   const source = leadSource(d.thread?.link); // tự tính: hội thoại WA → WA, còn lại IG
-  if (!d.phone && !phoneOptional(source)) return { error: "Vui lòng nhập số điện thoại." };
+  if (!d.phone && !phoneOptional(source)) return { error: await te("phoneRequired") };
   const notes: CustomerNote[] = d.note
     ? [{ text: d.note, at: new Date().toISOString(), by: user.user_name || "Form SMAX" }]
     : [];
@@ -271,28 +272,28 @@ export async function submitLead(
       .catch(() => ({}));
     const current = await findLeadRow(d.customer_id, d.phone);
     if (mode === "create" && current) {
-      return { error: "Khách hàng đã tồn tại. Chỉ được cập nhật thông tin." };
+      return { error: await te("customerExists") };
     }
     if (mode === "update" && !current) {
-      return { error: "Khách hàng chưa tồn tại. Hãy dùng nút Submit." };
+      return { error: await te("customerMissing") };
     }
     // Cập nhật: không đổi sang SĐT đang thuộc khách khác (tạo mới đã dò theo SĐT ở trên).
     const owner = current && (await phoneOwner(supabase, d.phone, current.id));
     if (owner) return { error: (await getTranslations("appointments"))("phoneExists", { name: owner }) };
 
     // Stage bắt buộc chọn (không còn mặc định "Khách mới").
-    if (!isStage(d.stage)) return { error: "Vui lòng chọn trạng thái." };
+    if (!isStage(d.stage)) return { error: await te("statusRequired") };
     // Telesales = tài khoản đăng nhập. Cập nhật khách đã có người phụ trách → giữ người cũ (không giành khách).
     const staffId = current?.staff_id ?? user.id;
     // Tiềm năng / Cân nhắc: bắt buộc lịch nhắc follow-up, không tạo lịch hẹn tới chi nhánh.
     // Stage khác: có thể kèm lịch hẹn; vừa chọn Booking thì bắt buộc.
     const followUp = isFollowUpStage(d.stage);
-    if (followUp && !d.follow_up_at) return { error: "Vui lòng chọn lịch nhắc." };
+    if (followUp && !d.follow_up_at) return { error: await te("reminderRequired") };
     const appointment = followUp ? null : (d.appointment ?? null);
     if (needsAppointment(d.stage, current?.stage) && !appointment)
-      return { error: "Vui lòng chọn lịch hẹn." };
+      return { error: await te("appointmentRequired") };
     if (needsServiceGroup(d.stage) && d.service_categories.length === 0)
-      return { error: "Vui lòng chọn nhóm dịch vụ." };
+      return { error: await te("serviceGroupRequired") };
     const insertAppointment = (customerId: string) =>
       supabase.from("clinic_appointments").insert({
         customer_id: customerId,

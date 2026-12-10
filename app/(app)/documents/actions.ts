@@ -9,6 +9,7 @@ import { googleDocId, googleImageSources, parseGoogleDocHtml } from "@/lib/googl
 import { createClient } from "@/lib/supabase/server";
 import { uploadToCdn } from "@/lib/upload";
 import { DOCUMENTS_BUCKET, type DocumentInput } from "@/types/document";
+import { te } from "@/lib/errors/translate";
 import { DEPARTMENTS } from "@/types/user";
 
 type Result<T = object> = ({ error?: undefined } & T) | { error: string };
@@ -20,7 +21,7 @@ const fail = (e: unknown) => ({ error: normalizeError(e).message });
 
 async function requireActive() {
   const profile = await getCurrentProfile();
-  if (profile?.status !== "active") throw new Error("Bạn cần đăng nhập.");
+  if (profile?.status !== "active") throw new Error(await te("login"));
   return profile;
 }
 
@@ -36,11 +37,11 @@ export async function saveDocument(id: string | null, input: DocumentInput): Pro
   try {
     await requireAdmin();
     const title = input.title.trim();
-    if (!title) return { error: "Vui lòng nhập tiêu đề." };
-    if (!isDocumentCategory(input.category)) return { error: "Vui lòng chọn danh mục." };
+    if (!title) return { error: await te("titleRequired") };
+    if (!isDocumentCategory(input.category)) return { error: await te("categoryRequired") };
     const doc = (c: DocumentInput["content"]) => (c?.type === "doc" ? c : null);
     const content = doc(input.content);
-    if (!content && !input.pdf_path && !input.video_path) return { error: "Tài liệu cần có nội dung, file PDF hoặc video." };
+    if (!content && !input.pdf_path && !input.video_path) return { error: await te("documentEmpty") };
     // Có video → giữ 1 ngôn ngữ (bản dịch bỏ đi, trang xem cũng không đọc).
     const i18n = !input.video_path;
     const row = {
@@ -101,12 +102,12 @@ export async function importGoogleDoc(url: string): Promise<Result<{ title: stri
   try {
     await requireAdmin();
     const docId = googleDocId(url);
-    if (!docId) return { error: "Link không phải tài liệu Google Docs." };
+    if (!docId) return { error: await te("notGoogleDoc") };
 
     const res = await fetch(`https://docs.google.com/document/d/${docId}/export?format=html`, { cache: "no-store" });
     // Doc không tồn tại → 404; doc riêng tư → Google chuyển hướng sang trang đăng nhập accounts.google.com.
     if (!res.ok || new URL(res.url).hostname === "accounts.google.com") {
-      return { error: "Không tải được tài liệu. Hãy chia sẻ \"Bất kỳ ai có đường liên kết\" rồi thử lại." };
+      return { error: await te("googleDocPrivate") };
     }
     const parsed = parseGoogleDocHtml(await res.text());
     let body = parsed.body;
@@ -156,8 +157,8 @@ export async function addComment(documentId: string, body: string, parentId: str
   try {
     const profile = await requireActive();
     const text = body.trim();
-    if (!text) return { error: "Vui lòng nhập bình luận." };
-    if (text.length > 2000) return { error: "Bình luận tối đa 2000 ký tự." };
+    if (!text) return { error: await te("commentRequired") };
+    if (text.length > 2000) return { error: await te("commentTooLong") };
     const supabase = await createClient();
     const { error } = await supabase
       .from("document_comments")
@@ -178,7 +179,7 @@ export async function deleteComment(id: string): Promise<Result> {
     const supabase = await createClient();
     const { data, error } = await supabase.from("document_comments").delete().eq("id", id).select("id");
     if (error) throw error;
-    if (!data.length) return { error: "Bạn không có quyền xoá bình luận này." };
+    if (!data.length) return { error: await te("cannotDeleteComment") };
     revalidatePath(VIEW, "page");
     revalidatePath(LIST);
     return {};

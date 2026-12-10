@@ -6,6 +6,7 @@ import { rangeError } from "@/lib/reports";
 import { buildInboxReport, createdIn, staffAvatars, untilToday, type InboxReport } from "@/lib/smax-inbox";
 import { fetchIgByPhone, fetchInboxThreads } from "@/lib/smax-threads";
 import { createClient } from "@/lib/supabase/server";
+import { te } from "@/lib/errors/translate";
 
 const MAX_DAYS = 31;
 
@@ -21,7 +22,8 @@ async function loadAvatars() {
 /** Kiểm quyền + khoảng ngày WIB `YYYY-MM-DD`, rồi lấy hội thoại + tính báo cáo (`build`). */
 async function withRange<T>(from: string, to: string, build: () => Promise<T>): Promise<Result<T>> {
   await requirePermission("customers.view");
-  const error = rangeError(from, to, MAX_DAYS);
+  const badRange = rangeError(from, to, MAX_DAYS);
+  const error = badRange ? await te(...badRange) : null;
   if (error) return { data: null, error };
   const [data, avatars] = await Promise.allSettled([build(), loadAvatars()]);
   if (data.status === "rejected") return { data: null, error: normalizeError(data.reason).message };

@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Button, Spin } from "antd";
 import { ImagePlus, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { normalizeError } from "@/lib/errors";
 import { removeImage } from "@/lib/supabase/storage";
@@ -23,7 +24,8 @@ export async function uploadImage(file: File, token?: string): Promise<string> {
   };
   const url = data.data?.url;
   if (!res.ok || data.success !== true || !url) {
-    throw new Error(data.error?.message || "Upload ảnh thất bại.");
+    // Server đã dịch câu lỗi theo ngôn ngữ người dùng; không đọc được JSON (mất mạng…) → mã HTTP.
+    throw new Error(data.error?.message || `HTTP ${res.status}`);
   }
   return url;
 }
@@ -54,21 +56,22 @@ export function ImageUpload({
   maxSizeMb = 10,
   disabled,
   className,
-  label = "Tải ảnh lên",
+  label,
   paste = false,
   uploadToken,
 }: ImageUploadProps) {
+  const t = useTranslations("common");
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const locked = disabled || busy;
 
   const onFile = async (file: File) => {
     if (!file.type.startsWith("image/")) {
-      toast.error("Vui lòng chọn tệp ảnh.");
+      toast.error(t("imageRequired"));
       return;
     }
     if (file.size > maxSizeMb * 1024 * 1024) {
-      toast.error(`Ảnh vượt quá ${maxSizeMb}MB.`);
+      toast.error(t("imageTooLarge", { mb: maxSizeMb }));
       return;
     }
     setBusy(true);
@@ -116,7 +119,7 @@ export function ImageUpload({
       <div
         role="button"
         tabIndex={disabled ? -1 : 0}
-        aria-label={label}
+        aria-label={label ?? t("uploadImage")}
         aria-disabled={disabled}
         onClick={paste ? undefined : pick}
         onDoubleClick={paste ? pick : undefined}
@@ -150,7 +153,7 @@ export function ImageUpload({
               <Button
                 size="small"
                 shape="circle"
-                aria-label="Xóa ảnh"
+                aria-label={t("removeImage")}
                 icon={<X className="size-3.5" />}
                 onClick={remove}
                 onDoubleClick={(e) => e.stopPropagation()}
@@ -161,7 +164,7 @@ export function ImageUpload({
         ) : (
           <div className="flex flex-col items-center gap-1 px-2 text-center">
             <ImagePlus className="size-6" />
-            <span className="text-xs">{label}</span>
+            <span className="text-xs">{label ?? t("uploadImage")}</span>
           </div>
         )}
       </div>

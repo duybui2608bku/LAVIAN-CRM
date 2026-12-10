@@ -61,6 +61,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-10 — Rà soát đa ngôn ngữ toàn app (vi / en / id)
+- **Thay đổi:** 3 file `messages/*.json` khớp đủ 1533 khoá, không còn giá trị tiếng Việt trong en/id, biến `{…}` khớp. Thêm namespace **`serverErrors`** (68 câu) + helper **`te(key, values?)`** (`lib/errors/translate.ts`, `getTranslations` phía server) — mọi lỗi server action / route `/api/upload` / lib (khách hàng, tài liệu, góp ý, lead-form, lịch hẹn, 360°, dịch vụ, user, đăng nhập, ghi chú, SMAX/Pancake/FB token, AI tóm tắt) trả theo ngôn ngữ người dùng. `rangeError()` (`lib/reports.ts`) nay trả `[khoá, tham số]`, caller dịch bằng `te(...)`. Vài helper đồng bộ thành async (`clean`/`followUpIso` khách hàng, `clean` lịch nhắc, `forbidden()` ở `lib/auth`, `withoutNote` ở `lib/notes`, `onlySales` lịch hẹn); refine zod người thực hiện chuyển thành kiểm tra trong action. `ImageUpload` dịch nhãn/lỗi (`common.uploadImage|imageRequired|imageTooLarge|removeImage`); `global-error.tsx` 3 ngôn ngữ theo cookie; mô tả trang `common.appDescription` qua `generateMetadata`; `app/error.tsx` lỗi server (có digest) hiện câu đã dịch thay vì câu tiếng Anh chung của Next.
+- **File ảnh hưởng:** `lib/errors/translate.ts` (mới), `messages/{vi,en,id}.json`, ~30 file action/lib/page (xem commit), `components/common/image-upload.tsx`, `app/{layout,error,global-error}.tsx`, `lib/reports{,.test}.ts`.
+- **Còn dở / ghi chú:** Lib có test chạy bằng `node --test` phải import `./errors/translate.ts` (tương đối, có đuôi). **Cố ý giữ:** phiếu in thẻ liệu trình / phiếu tour tiếng Anh; manifest PWA 1 ngôn ngữ; `FALLBACK_MESSAGE` của `normalizeError` (lỗi không có message) vẫn tiếng Việt; tóm tắt AI + chân dung khách chỉ có vi/en (giao diện id hiện bản en) — muốn thêm id cần cột DB + đổi prompt. Chưa xem trên trình duyệt.
+
 ### 2026-12-10 — Thông báo lỗi Nghỉ phép 3 ngôn ngữ
 - **Thay đổi:** Mọi lỗi trả về từ `app/(app)/leave/actions.ts` (thiếu loại/buổi, ngày sai, nửa ngày nhiều ngày, lý do, chỉ huỷ đơn chờ, chỉ admin duyệt, ghi chú dài, không tìm thấy, chưa đăng nhập, trigger DB `leave_overlap` / `leave_bad_transition`) lấy từ `leave.err_*` qua `getTranslations` → hiện đúng vi/en/id. Lỗi lạ khác vẫn trả nguyên message.
 - **File ảnh hưởng:** `app/(app)/leave/actions.ts`, `messages/{vi,en,id}.json`.

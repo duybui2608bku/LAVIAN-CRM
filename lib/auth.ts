@@ -3,6 +3,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { AppError } from "@/lib/errors";
 import { effectivePermissions, type Permission } from "@/lib/permissions";
+import { te } from "@/lib/errors/translate";
 import type { Profile } from "@/types/user";
 
 export type CurrentProfile = Profile & { permissions: Permission[] };
@@ -31,26 +32,26 @@ export const getCurrentProfile = cache(async (): Promise<CurrentProfile | null> 
   return { ...profile, permissions: effectivePermissions(profile.role, access?.permissions) };
 });
 
-const forbidden = () =>
-  new AppError("Bạn không có quyền thực hiện thao tác này.", { code: "FORBIDDEN", status: 403 });
+const forbidden = async () =>
+  new AppError(await te("forbidden"), { code: "FORBIDDEN", status: 403 });
 
 /** Chặn thao tác nếu user (đang hoạt động) thiếu quyền `key`. Dùng đầu Server Action / page. */
 export async function requirePermission(key: Permission): Promise<CurrentProfile> {
   const profile = await getCurrentProfile();
-  if (profile?.status !== "active" || !profile.permissions.includes(key)) throw forbidden();
+  if (profile?.status !== "active" || !profile.permissions.includes(key)) throw await forbidden();
   return profile;
 }
 
 /** Như requirePermission nhưng chỉ cần 1 trong các quyền `keys`. */
 export async function requireAnyPermission(...keys: Permission[]): Promise<CurrentProfile> {
   const profile = await getCurrentProfile();
-  if (profile?.status !== "active" || !keys.some((k) => profile.permissions.includes(k))) throw forbidden();
+  if (profile?.status !== "active" || !keys.some((k) => profile.permissions.includes(k))) throw await forbidden();
   return profile;
 }
 
 /** Chặn thao tác nếu người gọi không phải admin đang hoạt động. Dùng đầu mỗi Server Action admin. */
 export async function requireAdmin(): Promise<CurrentProfile> {
   const profile = await getCurrentProfile();
-  if (profile?.status !== "active" || profile.role !== "admin") throw forbidden();
+  if (profile?.status !== "active" || profile.role !== "admin") throw await forbidden();
   return profile;
 }

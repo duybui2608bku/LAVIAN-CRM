@@ -5,6 +5,7 @@ import { normalizeError } from "@/lib/errors";
 import { sniffImageType } from "@/lib/image-type";
 import { uploadToCdn } from "@/lib/upload";
 import { verifyUploadToken } from "@/lib/upload-token";
+import { te } from "@/lib/errors/translate";
 
 // Proxy upload ảnh sang CDN (lib/upload.ts). proxy.ts không chạy cho /api → tự kiểm ở đây:
 // - Người gọi: user đang hoạt động, HOẶC token lead-form (khách chưa đăng nhập, trang /lead-form cấp, hạn 24h).
@@ -27,12 +28,12 @@ export async function POST(request: Request) {
     );
 
   const form = await request.formData();
-  if (!(await allowed(form.get("token")))) return fail("Phiên đã hết hạn — tải lại trang rồi thử lại.", 401);
+  if (!(await allowed(form.get("token")))) return fail(await te("sessionExpired"), 401);
   const file = form.get("file");
-  if (!(file instanceof File)) return fail("Vui lòng chọn tệp ảnh.", 400);
-  if (file.size > MAX_BYTES) return fail("Ảnh tối đa 10MB.", 413);
+  if (!(file instanceof File)) return fail(await te("imageRequired"), 400);
+  if (file.size > MAX_BYTES) return fail(await te("imageTooLarge10"), 413);
   const type = sniffImageType(new Uint8Array(await file.slice(0, 16).arrayBuffer()));
-  if (!type) return fail("Vui lòng chọn tệp ảnh.", 400);
+  if (!type) return fail(await te("imageRequired"), 400);
   const server = form.get("server");
 
   try {

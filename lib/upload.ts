@@ -1,5 +1,7 @@
 import "server-only";
 
+import { te } from "@/lib/errors/translate";
+
 // Upload ảnh lên cfig.ibytecdn.org — không cần API key, không set header thủ công
 // (fetch tự gắn multipart boundary). Dùng chung cho /api/upload và import Google Docs.
 
@@ -19,6 +21,6 @@ export async function uploadToCdn(file: Blob, filename: string, server = "server
   const res = await fetch(UPLOAD_URL, { method: "POST", body });
   const payload = (await res.json().catch(() => ({}))) as UploadPayload;
   const url = payload.results?.[0]?.url;
-  if (!res.ok || payload.success !== true || !url) throw new Error("Upload ảnh thất bại.");
+  if (!res.ok || payload.success !== true || !url) throw new Error(await te("uploadFailed"));
   return url;
 }

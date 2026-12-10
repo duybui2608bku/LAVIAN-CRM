@@ -7,6 +7,7 @@ import { getCurrentProfile } from "@/lib/auth";
 import { normalizeError } from "@/lib/errors";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { te } from "@/lib/errors/translate";
 
 /** Đăng nhập bằng email + mật khẩu. Trả về lỗi chung, thành công thì redirect. */
 export async function signIn(input: {
@@ -26,7 +27,7 @@ export async function signIn(input: {
       console.error("[signIn] Supabase auth error:", error.status, error.message);
       return { error: `[dev] ${error.status ?? ""} ${error.message}`.trim() };
     }
-    return { error: "Email hoặc mật khẩu không đúng." };
+    return { error: await te("badLogin") };
   }
 
   redirect("/");
@@ -58,9 +59,9 @@ export async function updateMyProfile(input: {
 }): Promise<{ error?: string }> {
   try {
     const me = await getCurrentProfile();
-    if (!me) return { error: "Bạn cần đăng nhập." };
+    if (!me) return { error: await te("login") };
     const user_name = input.user_name.trim();
-    if (!user_name) return { error: "Vui lòng nhập tên." };
+    if (!user_name) return { error: await te("nameRequired") };
 
     const { error } = await createAdminClient()
       .from("profiles")
