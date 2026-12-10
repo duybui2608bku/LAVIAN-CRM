@@ -13,7 +13,8 @@ const AUTH_PAGES = ["/login", "/banned"];
 // người đã đăng nhập vẫn mở được (không redirect như trang auth).
 const PUBLIC_PATHS = [...AUTH_PAGES, "/lead-form"];
 // Route chỉ admin (không nằm trong cây phân quyền).
-const ADMIN_PATHS = ["/users", "/vouchers", "/leave/approvals"];
+// /leave/approvals: admin + Leader Telesales — trang tự chặn (canReviewLeave).
+const ADMIN_PATHS = ["/users", "/vouchers"];
 
 export async function proxy(request: NextRequest) {
   // /lead-form: ngôn ngữ theo ?lang=en|vi|id (mặc định tiếng Anh). Iframe SMAX khác site nên

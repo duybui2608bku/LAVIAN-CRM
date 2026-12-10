@@ -149,6 +149,7 @@ export function AppShell({
   defaultCollapsed,
   showSheet,
   isAdmin,
+  canReviewLeave,
   permissions,
   userId,
   userName,
@@ -159,6 +160,8 @@ export function AppShell({
   /** Cookie "Hiện dữ liệu sheet cũ" (layout server đọc). */
   showSheet: boolean;
   isAdmin: boolean;
+  /** Admin / Leader Telesales — menu Duyệt đơn nghỉ. */
+  canReviewLeave: boolean;
   permissions: Permission[];
   userId: string | null;
   children: React.ReactNode;
@@ -178,7 +181,8 @@ export function AppShell({
 
   // Menu theo quyền "<module>.view" (proxy.ts chặn route tương ứng); /users chỉ admin.
   const allowed = ({ key, perm }: NavLink) => {
-    if (key === "users" || key === "permissions" || key === "vouchers" || key === "leaveApprovals") return isAdmin;
+    if (key === "users" || key === "permissions" || key === "vouchers") return isAdmin;
+    if (key === "leaveApprovals") return canReviewLeave;
     // Tài liệu, Góp ý, Nghỉ phép: mọi user — RLS lọc dòng.
     if (key === "documents" || key === "feedback" || key === "leave" || key === "leaveCalendar") return true;
     if (key === "reminders") return REMINDERS_ENABLED && permissions.includes("customers.view");

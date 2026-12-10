@@ -1,7 +1,7 @@
 import type { StaffRef } from "@/components/common/user-avatar";
 import { LeaveCalendar } from "@/components/leave/leave-calendar";
 import { getCurrentProfile } from "@/lib/auth";
-import { shiftDay } from "@/lib/leave";
+import { canReviewLeave, shiftDay } from "@/lib/leave";
 import { vnDay } from "@/lib/reports";
 import { createClient } from "@/lib/supabase/server";
 import { LEAVE_FIELDS, type LeaveRequest } from "@/types/leave";
@@ -23,5 +23,5 @@ export default async function LeaveCalendarPage() {
   if (staff.error) throw new Error(staff.error.message);
 
   return <LeaveCalendar rows={(list.data ?? []) as LeaveRequest[]} staff={(staff.data ?? []) as StaffRef[]}
-    today={today} me={{ id: profile.id, isAdmin: profile.role === "admin" }} />;
+    today={today} me={{ id: profile.id, reviewer: canReviewLeave(profile) }} />;
 }

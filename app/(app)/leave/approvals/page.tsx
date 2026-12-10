@@ -3,17 +3,18 @@ import { notFound } from "next/navigation";
 import type { StaffRef } from "@/components/common/user-avatar";
 import { LeaveApprovalsView } from "@/components/leave/leave-approvals-view";
 import { getCurrentProfile } from "@/lib/auth";
+import { canReviewLeave } from "@/lib/leave";
 import { rangeParam } from "@/lib/date-presets";
 import { vnDay } from "@/lib/reports";
 import { createClient } from "@/lib/supabase/server";
 import { LEAVE_FIELDS, type LeaveRequest } from "@/types/leave";
 
-// Duyệt đơn nghỉ (admin — proxy ADMIN_PATHS chặn người khác). Đơn chờ duyệt luôn hiện; đơn khác lọc theo ?from=&to=.
+// Duyệt đơn nghỉ (admin / Leader Telesales — người khác 404). Đơn chờ duyệt luôn hiện; đơn khác lọc theo ?from=&to=.
 export default async function LeaveApprovalsPage({ searchParams }: {
   searchParams: Promise<{ from?: string; to?: string }>;
 }) {
   const [profile, params, db] = await Promise.all([getCurrentProfile(), searchParams, createClient()]);
-  if (profile?.role !== "admin") notFound();
+  if (!canReviewLeave(profile)) notFound();
   const range = rangeParam(params, vnDay(new Date().toISOString()));
 
   const [list, staff] = await Promise.all([
@@ -25,5 +26,5 @@ export default async function LeaveApprovalsPage({ searchParams }: {
   if (list.error) throw new Error(list.error.message);
   if (staff.error) throw new Error(staff.error.message);
 
-  return <LeaveApprovalsView rows={(list.data ?? []) as LeaveRequest[]} staff={(staff.data ?? []) as StaffRef[]} range={range} />;
+  return <LeaveApprovalsView selfReview={profile?.role === "admin"} rows={(list.data ?? []) as LeaveRequest[]} staff={(staff.data ?? []) as StaffRef[]} range={range} />;
 }

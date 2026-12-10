@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 
 import { getCurrentProfile } from "@/lib/auth";
+import { canReviewLeave } from "@/lib/leave";
 import { normalizeError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import { LEAVE_KINDS, LEAVE_PERIODS, type LeaveInput } from "@/types/leave";
@@ -77,7 +78,7 @@ export async function cancelLeave(id: string): Promise<Result> {
   }
 }
 
-/** Admin: duyệt / từ chối đơn chờ, hoặc huỷ đơn đã duyệt — kèm ghi chú tuỳ chọn. */
+/** Admin / Leader Telesales: duyệt / từ chối đơn chờ, hoặc huỷ đơn đã duyệt — kèm ghi chú tuỳ chọn. */
 export async function reviewLeave(
   id: string,
   status: "approved" | "rejected" | "cancelled",
@@ -85,7 +86,7 @@ export async function reviewLeave(
 ): Promise<Result> {
   try {
     const profile = await requireActive();
-    if (profile.role !== "admin") return err("adminOnly");
+    if (!canReviewLeave(profile)) return err("adminOnly");
     if (!["approved", "rejected", "cancelled"].includes(status)) return err("status");
     const reviewNote = note?.trim() || null;
     if (reviewNote && reviewNote.length > 1000) return err("note");

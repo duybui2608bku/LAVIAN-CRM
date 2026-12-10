@@ -59,6 +59,8 @@ export type AppointmentCustomer = {
   deposit_amount?: number | null; // tiền cọc của khách — dòng Deposit cột Tài chính
   other_channel?: OtherChannel | null; // kênh thứ hai — cột Nguồn 2 hàng
   notes?: CustomerNote[] | null; // ghi chú Telesales của khách (customers.notes) — cột Note Telesales
+  region_code?: string | null; // khu vực (tỉnh / huyện) — sửa ở drawer lịch hẹn
+  address_detail?: string | null; // địa chỉ chi tiết — sửa ở drawer lịch hẹn
 };
 
 /** Trường lịch hẹn được log (khớp trigger `log_clinic_appointment_change`; tiền + note/sales_note chỉ còn ở log cũ). */

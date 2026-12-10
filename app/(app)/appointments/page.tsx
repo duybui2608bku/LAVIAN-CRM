@@ -23,7 +23,7 @@ export default async function AppointmentsPage({ searchParams }: {
       // Lịch hẹn nhập từ sheet cũ chỉ hiện khi bật "Hiện dữ liệu sheet cũ" (luôn xem được ở hồ sơ 360°).
       return (showSheet ? q : q.is("sheet_ref", null)).order("scheduled_at").order("id").range(a, b);
     }),
-    fetchAllResult((a, b) => db.from("customers").select("id,full_name,phone,source,staff_id,deposit_amount,notes,thread_link:thread->>link,other_channel,instagram_username:smax_data->customer->instagram->>username")
+    fetchAllResult((a, b) => db.from("customers").select("id,full_name,phone,source,staff_id,deposit_amount,notes,region_code,address_detail,thread_link:thread->>link,other_channel,instagram_username:smax_data->customer->instagram->>username")
       .is("deleted_at", null).order("full_name").order("id").range(a, b)),
     db.from("profiles").select("id,user_name,avatar_url,status,department").order("user_name"),
     db.from("services").select("*").order("sort_order"),

@@ -1550,7 +1550,7 @@
     "err_halfDay": "Half-day leave only applies to a single day.",
     "err_reason": "Reason must be 1–1000 characters.",
     "err_cancelPending": "Only pending requests can be cancelled.",
-    "err_adminOnly": "Only admins can review leave requests.",
+    "err_adminOnly": "Only admins or the Telesales Leader can review leave requests.",
     "err_status": "Invalid status.",
     "err_note": "Note can be at most 1000 characters.",
     "err_notFound": "Request not found.",

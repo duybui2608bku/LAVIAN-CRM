@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { AppShell } from "@/components/layout/app-shell";
 import { ServiceGroupsProvider } from "@/components/common/service-groups";
 import { getCurrentProfile } from "@/lib/auth";
+import { canReviewLeave } from "@/lib/leave";
 import { getServiceGroups } from "@/lib/service-groups";
 import { SHEET_COOKIE } from "@/lib/sheet-data";
 
@@ -27,6 +28,7 @@ export default async function AppLayout({
       defaultCollapsed={collapsed}
       showSheet={showSheet}
       isAdmin={profile?.role === "admin"}
+      canReviewLeave={canReviewLeave(profile)}
       permissions={profile?.permissions ?? []}
       userId={profile?.id ?? null}
       userName={profile?.user_name || profile?.email}

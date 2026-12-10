@@ -10,6 +10,7 @@ import { reviewLeave } from "@/app/(app)/leave/actions";
 import { DateTimeCell } from "@/components/common/cells";
 import { DataTable } from "@/components/common/data-table";
 import { DateRangeFilter } from "@/components/common/date-range-filter";
+import { useCurrentUserId } from "@/components/common/permissions";
 import { staffLabel, type StaffRef } from "@/components/common/user-avatar";
 import { LeaveKindLabel, LeaveRangeText, LeaveStatusTag } from "@/components/leave/leave-shared";
 import { Page, PageToolbar } from "@/components/layout/page";
@@ -20,11 +21,17 @@ import { DEPARTMENTS } from "@/types/user";
 
 type Decision = "approved" | "rejected" | "cancelled";
 
-/** Trang duyệt đơn nghỉ (admin): tab trạng thái (mặc định Chờ duyệt), lọc ngày / bộ phận / nhân viên, Duyệt / Từ chối / Huỷ phép. */
-export function LeaveApprovalsView({ rows, staff, range }: { rows: LeaveRequest[]; staff: StaffRef[]; range: DateRange }) {
+/**
+ * Trang duyệt đơn nghỉ (admin / Leader Telesales): tab trạng thái (mặc định Chờ duyệt), lọc ngày / bộ phận / nhân viên,
+ * Duyệt / Từ chối / Huỷ phép. `selfReview` = false (Leader): đơn của chính mình không có nút duyệt.
+ */
+export function LeaveApprovalsView({ rows, staff, range, selfReview }: {
+  rows: LeaveRequest[]; staff: StaffRef[]; range: DateRange; selfReview: boolean;
+}) {
   const t = useTranslations();
   const tl = useTranslations("leave");
   const router = useRouter();
+  const me = useCurrentUserId();
   const [status, setStatus] = useState<LeaveStatus | "all">("pending");
   const [dept, setDept] = useState<string | undefined>();
   const [user, setUser] = useState<string | undefined>();
@@ -51,7 +58,7 @@ export function LeaveApprovalsView({ rows, staff, range }: { rows: LeaveRequest[
       <LeaveStatusTag status={r.status} />
       {r.review_note && <span className="max-w-48 text-xs text-muted-foreground">{r.review_note}</span>}
     </div> },
-    { key: "actions", width: 190, align: "right", render: (_, r) => <div className="flex justify-end gap-2">
+    { key: "actions", width: 190, align: "right", render: (_, r) => !selfReview && r.user_id === me ? null : <div className="flex justify-end gap-2">
       {r.status === "pending" && <>
         <Button size="small" icon={<X className="size-3.5" />} onClick={() => setReviewing({ row: r, decision: "rejected" })}>
           {tl("reject")}
