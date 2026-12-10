@@ -1533,7 +1533,20 @@
     "today": "Today",
     "offCount": "{n} off",
     "nobodyOff": "Nobody is off this day",
-    "more": "+{n} more"
+    "more": "+{n} more",
+    "err_login": "Please sign in.",
+    "err_kind": "Please choose a leave type.",
+    "err_period": "Please choose a session.",
+    "err_range": "Invalid leave dates.",
+    "err_halfDay": "Half-day leave only applies to a single day.",
+    "err_reason": "Reason must be 1–1000 characters.",
+    "err_cancelPending": "Only pending requests can be cancelled.",
+    "err_adminOnly": "Only admins can review leave requests.",
+    "err_status": "Invalid status.",
+    "err_note": "Note can be at most 1000 characters.",
+    "err_notFound": "Request not found.",
+    "err_overlap": "You already have a leave request on these dates (pending or approved).",
+    "err_bad_transition": "This request has already been processed; its status can't be changed this way."
   },
   "feedback": {
     "create": "Send feedback",

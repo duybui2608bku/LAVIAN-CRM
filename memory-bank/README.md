@@ -61,6 +61,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-10 — Thông báo lỗi Nghỉ phép 3 ngôn ngữ
+- **Thay đổi:** Mọi lỗi trả về từ `app/(app)/leave/actions.ts` (thiếu loại/buổi, ngày sai, nửa ngày nhiều ngày, lý do, chỉ huỷ đơn chờ, chỉ admin duyệt, ghi chú dài, không tìm thấy, chưa đăng nhập, trigger DB `leave_overlap` / `leave_bad_transition`) lấy từ `leave.err_*` qua `getTranslations` → hiện đúng vi/en/id. Lỗi lạ khác vẫn trả nguyên message.
+- **File ảnh hưởng:** `app/(app)/leave/actions.ts`, `messages/{vi,en,id}.json`.
+- **Còn dở / ghi chú:** tsc + eslint sạch; chưa thử trên trình duyệt. `throw "Bạn cần đăng nhập."` ở các page Nghỉ phép (trang lỗi) vẫn tiếng Việt.
+
 ### 2026-12-10 — Tài liệu đa ngôn ngữ (openspec `document-i18n`)
 - **Thay đổi:** Tài liệu tự hiện theo ngôn ngữ đang chọn (vi/en/id). DB thêm `documents.title_en/title_id/content_en/content_id` (null = chưa dịch → hiện bản tiếng Việt ở `title`/`content`). `localizeDoc(doc, locale)` (`lib/document-categories.ts`) dùng ở trang xem, cây tài liệu (sắp lại theo tiêu đề đã dịch), danh sách. **Tài liệu có video giữ 1 ngôn ngữ**: không đọc bản dịch, lưu thì xoá bản dịch. Trang sửa: Segmented Tiếng Việt · English · Bahasa Indonesia (ẩn khi có video), mỗi ngôn ngữ 1 tiêu đề + 1 editor (render cả 3, ẩn bản không chọn); chỉ tiêu đề tiếng Việt bắt buộc; nhập Google Docs đổ vào ngôn ngữ đang chọn. Dịch hướng dẫn Nghỉ phép sang EN + ID (`leave-guide.{en,id}.md`), seed `20261210150000` ghi thêm bản dịch.
 - **File ảnh hưởng:** `supabase/migrations/20261210160000_document_i18n.sql`, `supabase/migrations/20261210150000_seed_leave_guide.sql`, `types/document.ts`, `lib/document-categories.ts`, `app/(app)/documents/{actions.ts,page.tsx,[id]/page.tsx,[id]/edit/page.tsx}`, `components/documents/document-editor.tsx`, `messages/{vi,en,id}.json`, `docs/user-guide/leave-guide.{en,id}.md`, `docs/user-guide/tools/make_seed.py`, `openspec/changes/document-i18n/`.

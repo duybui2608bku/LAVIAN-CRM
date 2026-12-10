@@ -1533,7 +1533,20 @@
     "today": "Hari ini",
     "offCount": "{n} orang cuti",
     "nobodyOff": "Tidak ada yang cuti hari ini",
-    "more": "+{n} orang"
+    "more": "+{n} orang",
+    "err_login": "Silakan masuk terlebih dahulu.",
+    "err_kind": "Pilih jenis cuti.",
+    "err_period": "Pilih sesi cuti.",
+    "err_range": "Rentang tanggal cuti tidak valid.",
+    "err_halfDay": "Cuti setengah hari hanya untuk 1 hari.",
+    "err_reason": "Alasan 1–1000 karakter.",
+    "err_cancelPending": "Hanya pengajuan yang menunggu yang bisa dibatalkan.",
+    "err_adminOnly": "Hanya admin yang bisa memproses pengajuan cuti.",
+    "err_status": "Status tidak valid.",
+    "err_note": "Catatan maksimal 1000 karakter.",
+    "err_notFound": "Pengajuan tidak ditemukan.",
+    "err_overlap": "Anda sudah punya pengajuan cuti di tanggal ini (menunggu atau disetujui).",
+    "err_bad_transition": "Pengajuan sudah diproses, statusnya tidak bisa diubah seperti ini."
   },
   "feedback": {
     "create": "Kirim masukan",

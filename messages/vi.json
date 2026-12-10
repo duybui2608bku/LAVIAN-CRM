@@ -1533,7 +1533,20 @@
     "today": "Hôm nay",
     "offCount": "{n} người nghỉ",
     "nobodyOff": "Không ai nghỉ ngày này",
-    "more": "+{n} người"
+    "more": "+{n} người",
+    "err_login": "Bạn cần đăng nhập.",
+    "err_kind": "Vui lòng chọn loại nghỉ.",
+    "err_period": "Vui lòng chọn buổi nghỉ.",
+    "err_range": "Khoảng ngày nghỉ không hợp lệ.",
+    "err_halfDay": "Nghỉ nửa ngày chỉ áp dụng cho 1 ngày.",
+    "err_reason": "Lý do 1–1000 ký tự.",
+    "err_cancelPending": "Chỉ huỷ được đơn còn chờ duyệt.",
+    "err_adminOnly": "Chỉ admin được duyệt đơn nghỉ.",
+    "err_status": "Trạng thái không hợp lệ.",
+    "err_note": "Ghi chú tối đa 1000 ký tự.",
+    "err_notFound": "Không tìm thấy đơn.",
+    "err_overlap": "Bạn đã có đơn nghỉ trùng ngày này (đang chờ hoặc đã duyệt).",
+    "err_bad_transition": "Đơn đã được xử lý, không đổi được trạng thái này."
   },
   "feedback": {
     "create": "Gửi góp ý",
