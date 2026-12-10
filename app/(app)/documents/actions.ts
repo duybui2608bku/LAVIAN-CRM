@@ -38,12 +38,19 @@ export async function saveDocument(id: string | null, input: DocumentInput): Pro
     const title = input.title.trim();
     if (!title) return { error: "Vui lòng nhập tiêu đề." };
     if (!isDocumentCategory(input.category)) return { error: "Vui lòng chọn danh mục." };
-    const content = input.content?.type === "doc" ? input.content : null;
+    const doc = (c: DocumentInput["content"]) => (c?.type === "doc" ? c : null);
+    const content = doc(input.content);
     if (!content && !input.pdf_path && !input.video_path) return { error: "Tài liệu cần có nội dung, file PDF hoặc video." };
+    // Có video → giữ 1 ngôn ngữ (bản dịch bỏ đi, trang xem cũng không đọc).
+    const i18n = !input.video_path;
     const row = {
       title,
       category: input.category,
       content,
+      title_en: (i18n && input.title_en?.trim().slice(0, 200)) || null,
+      title_id: (i18n && input.title_id?.trim().slice(0, 200)) || null,
+      content_en: i18n ? doc(input.content_en) : null,
+      content_id: i18n ? doc(input.content_id) : null,
       pdf_path: input.pdf_path || null,
       video_path: input.video_path || null,
       departments: input.departments.filter((d) => DEPARTMENTS.includes(d)),

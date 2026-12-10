@@ -738,6 +738,7 @@
     "newTitle": "Dokumen baru",
     "editTitle": "Edit dokumen",
     "titlePlaceholder": "Judul dokumen",
+    "translationHint": "English / Indonesia opsional — jika kosong, pembaca melihat versi bahasa Vietnam.",
     "titleRequired": "Silakan masukkan judul",
     "departments": "Terlihat oleh departemen",
     "departmentsHint": "Kosongkan = semua departemen. Admin selalu bisa melihat.",

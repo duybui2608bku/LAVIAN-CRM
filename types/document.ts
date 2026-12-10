@@ -5,8 +5,19 @@ import type { UserDepartment } from "@/types/user";
 
 type Author = { user_name: string; avatar_url: string | null } | null;
 
+/** Bản dịch tiêu đề / nội dung (null = chưa dịch → hiện bản tiếng Việt ở `title` / `content`). */
+export interface DocumentTranslations {
+  title_en: string | null;
+  title_id: string | null;
+  content_en: JSONContent | null;
+  content_id: JSONContent | null;
+}
+
+/** Cột chọn kèm để dịch tiêu đề (không kéo nội dung). */
+export const DOCUMENT_TITLES = "title_en, title_id";
+
 /** Mục tài liệu trong cây cột trái trang xem (danh mục → bộ phận → tài liệu). */
-export type NavDocument = Pick<DocumentListItem, "id" | "title" | "category" | "departments">;
+export type NavDocument = Pick<DocumentListItem, "id" | "title" | "category" | "departments" | "video_path">;
 
 /** Dòng danh sách `/documents` (kèm số like/bình luận). */
 export interface DocumentListItem {
@@ -23,7 +34,7 @@ export interface DocumentListItem {
 }
 
 /** Tài liệu đầy đủ (trang xem / sửa). */
-export interface DocumentRecord {
+export interface DocumentRecord extends DocumentTranslations {
   id: string;
   title: string;
   category: DocumentCategory;
@@ -45,7 +56,7 @@ export interface DocumentComment {
   author: Author;
 }
 
-export interface DocumentInput {
+export interface DocumentInput extends DocumentTranslations {
   title: string;
   category: DocumentCategory;
   content: JSONContent | null;
