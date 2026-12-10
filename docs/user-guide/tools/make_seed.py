@@ -2,6 +2,7 @@
 # Dùng: python tools/make_seed.py [master]  (chạy trong docs/user-guide)
 #   mặc định -> supabase/migrations/20261204150100_seed_user_guides.sql (Telesales, Sales)
 #   master   -> supabase/migrations/20261205120000_seed_master_guide.sql (Master, có PDF)
+#   master-id -> supabase/migrations/20261210120000_seed_master_guide_id.sql (Master tiếng Indonesia, có PDF)
 import json
 import pathlib
 import sys
@@ -37,6 +38,20 @@ if sys.argv[1:] == ["master"]:
 --   docs/user-guide/LAVIAN-CRM-Master-Guide.vi.mp4, LAVIAN-CRM-Master-Guide.vi.pdf (bản in bỏ 2 phụ lục quay video)
 -- Chạy lại an toàn: đã có tài liệu cùng tiêu đề thì cập nhật, không tạo bản trùng.
 -- File này sinh tự động từ docs/user-guide/master-guide.vi.md bằng docs/user-guide/tools/make_seed.py master.
+
+begin;
+"""
+elif sys.argv[1:] == ["master-id"]:
+    GUIDES = [("Panduan Pengguna Master", "master-guide.id.md", "guides/LAVIAN-CRM-Master-Guide.id.mp4",
+               "guides/LAVIAN-CRM-Master-Guide.id.pdf", "technician,technician_leader")]
+    OUT = "20261210120000_seed_master_guide_id.sql"
+    HEAD = """-- Seed: tài liệu "Panduan Pengguna Master" (bản tiếng Indonesia: video + PDF + nội dung) — danh mục Đào tạo, bộ phận Master.
+--
+-- Thứ tự: SAU 20261204150000_document_video.sql (cần cột documents.video_path). Độc lập với bản tiếng Việt (20261205120000).
+-- File: upload vào bucket `documents`, thư mục `guides/` (Supabase → Storage), đúng tên ở video_path / pdf_path:
+--   docs/user-guide/LAVIAN-CRM-Master-Guide.id.mp4, LAVIAN-CRM-Master-Guide.id.pdf (bản in bỏ 2 phụ lục quay video)
+-- Chạy lại an toàn: đã có tài liệu cùng tiêu đề thì cập nhật, không tạo bản trùng.
+-- File này sinh tự động từ docs/user-guide/master-guide.id.md bằng docs/user-guide/tools/make_seed.py master-id.
 
 begin;
 """

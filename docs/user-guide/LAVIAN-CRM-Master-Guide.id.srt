@@ -1,0 +1,463 @@
+1
+00:00:03,800 --> 00:00:07,570
+Selamat datang di LAVIAN CRM. Di video ini,
+
+2
+00:00:07,590 --> 00:00:12,410
+kamu akan belajar memakai CRM di ponsel sebagai Master:
+
+3
+00:00:12,430 --> 00:00:17,260
+mengambil tour, memotret sebelum dan sesudah perawatan,
+
+4
+00:00:17,280 --> 00:00:22,280
+menulis catatan, menambah layanan, dan memantau komisimu.
+
+5
+00:00:22,960 --> 00:00:25,430
+Buka CRM di ponsel lalu login.
+
+6
+00:00:25,450 --> 00:00:28,410
+Kamu langsung masuk ke halaman Tour.
+
+7
+00:00:28,430 --> 00:00:32,880
+Bilah bawah punya empat menu: Tour untuk kerja harian,
+
+8
+00:00:32,900 --> 00:00:37,930
+Riwayat untuk tour yang sudah dikerjakan dan layanan tambahan
+
+9
+00:00:37,950 --> 00:00:39,180
+yang kamu jual,
+
+10
+00:00:39,200 --> 00:00:43,650
+Dokumen untuk belajar prosedur, dan Menu untuk akunmu.
+
+11
+00:00:44,320 --> 00:00:49,180
+Lonceng di atas memberi tahu kamu saat ada tour yang menunggu,
+
+12
+00:00:49,200 --> 00:00:52,020
+saat kamu ditugaskan ke sebuah tour,
+
+13
+00:00:52,040 --> 00:00:55,640
+atau saat tour pindah tanggal atau dibatalkan.
+
+14
+00:00:55,660 --> 00:00:58,870
+Ketuk foto profil untuk mengganti bahasa,
+
+15
+00:00:58,890 --> 00:01:01,630
+menyalakan mode gelap, atau keluar.
+
+16
+00:01:02,320 --> 00:01:06,670
+Tab Menunggu berisi tour yang sudah dibuat Sales tapi belum
+
+17
+00:01:06,690 --> 00:01:08,450
+diambil Master mana pun,
+
+18
+00:01:08,470 --> 00:01:09,710
+di semua tanggal.
+
+19
+00:01:09,730 --> 00:01:13,630
+Angka dalam kurung menunjukkan berapa tour yang masih
+
+20
+00:01:13,650 --> 00:01:14,300
+menunggu.
+
+21
+00:01:14,960 --> 00:01:18,150
+Setiap kartu menampilkan nama pelanggan,
+
+22
+00:01:18,170 --> 00:01:21,360
+tanggal dan jam janji, serta layanannya.
+
+23
+00:01:21,380 --> 00:01:24,250
+Kalau pelanggan sudah pernah datang,
+
+24
+00:01:24,270 --> 00:01:29,060
+baris Teknisi sebelumnya menunjukkan siapa yang mengerjakan,
+
+25
+00:01:29,080 --> 00:01:32,270
+supaya orang yang sama bisa melanjutkan.
+
+26
+00:01:32,290 --> 00:01:36,200
+Catatan terbaru dari Sales ada tepat di bawahnya.
+
+27
+00:01:36,920 --> 00:01:41,590
+Untuk tahu paket apa yang dibeli pelanggan sebelum mengambil
+
+28
+00:01:41,610 --> 00:01:41,980
+tour,
+
+29
+00:01:42,000 --> 00:01:45,730
+ketuk Lihat kartu. Kamu bisa melihat layanannya,
+
+30
+00:01:45,750 --> 00:01:47,610
+sesi yang sudah dipakai,
+
+31
+00:01:47,630 --> 00:01:50,580
+dan seluruh perjalanan tour pelanggan.
+
+32
+00:01:51,280 --> 00:01:55,220
+Ketuk Ambil tour. CRM menampilkan Tour diambil,
+
+33
+00:01:55,240 --> 00:01:58,000
+otomatis pindah ke tab Tour saya,
+
+34
+00:01:58,020 --> 00:02:02,640
+dan langsung membuka detail tour supaya kamu bisa mulai
+
+35
+00:02:02,660 --> 00:02:03,310
+bekerja.
+
+36
+00:02:03,330 --> 00:02:06,010
+Siapa yang mengambil lebih dulu,
+
+37
+00:02:06,030 --> 00:02:08,540
+dialah yang mendapat tour itu.
+
+38
+00:02:09,200 --> 00:02:12,080
+Tab Tour saya punya tiga kotak angka:
+
+39
+00:02:12,100 --> 00:02:16,220
+jumlah tour yang kamu kerjakan dalam rentang tanggal,
+
+40
+00:02:16,240 --> 00:02:20,210
+tour yang belum dikonfirmasi manajer, dan komisimu,
+
+41
+00:02:20,230 --> 00:02:22,640
+ditampilkan dalam Dong Vietnam.
+
+42
+00:02:22,660 --> 00:02:27,490
+Baris kecil di bawahnya adalah komisi yang sudah dikonfirmasi.
+
+43
+00:02:28,200 --> 00:02:31,070
+Secara bawaan kamu melihat bulan ini.
+
+44
+00:02:31,090 --> 00:02:34,740
+Ketuk kotak tanggal untuk memilih rentang lain,
+
+45
+00:02:34,760 --> 00:02:39,270
+atau ketik nama atau nomor telepon untuk mencari pelanggan
+
+46
+00:02:39,290 --> 00:02:40,280
+dengan cepat.
+
+47
+00:02:40,960 --> 00:02:45,500
+Setiap kartu tour menampilkan jenis tour seperti Baru atau
+
+48
+00:02:45,520 --> 00:02:46,130
+Retouch,
+
+49
+00:02:46,150 --> 00:02:50,220
+jumlah foto yang sudah diambil, dan komisi tour itu.
+
+50
+00:02:50,240 --> 00:02:55,100
+Dua tombol di bawah kartu: Detail tour untuk foto dan catatan,
+
+51
+00:02:55,120 --> 00:02:59,660
+serta Kartu Tambah layanan untuk menjual layanan tambahan.
+
+52
+00:03:00,360 --> 00:03:04,970
+Di detail tour, kamu melihat tanggal dan jam, pelanggan,
+
+53
+00:03:04,990 --> 00:03:10,090
+dan layanannya. Ketuk nomor telepon untuk menelepon pelanggan.
+
+54
+00:03:10,110 --> 00:03:14,060
+Baris Harga paket adalah harga layanan di kartu,
+
+55
+00:03:14,080 --> 00:03:18,600
+dan di bawahnya komisi yang kamu terima untuk tour ini.
+
+56
+00:03:19,320 --> 00:03:23,490
+Ketuk nama pelanggan untuk membuka profil tiga ratus enam
+
+57
+00:03:23,510 --> 00:03:24,510
+puluh derajat.
+
+58
+00:03:24,530 --> 00:03:28,410
+Baca bagian Potret untuk tahu apa yang diinginkan dan
+
+59
+00:03:28,430 --> 00:03:30,170
+dikhawatirkan pelanggan,
+
+60
+00:03:30,190 --> 00:03:34,280
+dan lihat foto sebelum dan sesudah dari sesi sebelumnya.
+
+61
+00:03:34,960 --> 00:03:38,450
+Sebelum mulai, ketuk kotak Foto sebelum.
+
+62
+00:03:38,470 --> 00:03:42,830
+Kamera belakang terbuka, dan begitu kamu memotret,
+
+63
+00:03:42,850 --> 00:03:46,070
+foto otomatis diunggah dan tersimpan,
+
+64
+00:03:46,090 --> 00:03:49,050
+tanpa perlu menekan tombol Simpan.
+
+65
+00:03:49,720 --> 00:03:51,010
+Setelah selesai,
+
+66
+00:03:51,030 --> 00:03:55,930
+ambil Foto sesudah dari sudut yang sama dengan foto sebelum.
+
+67
+00:03:55,950 --> 00:04:00,860
+Kotak Foto tambahan dipakai untuk memilih beberapa foto dari
+
+68
+00:04:00,880 --> 00:04:01,430
+galeri,
+
+69
+00:04:01,450 --> 00:04:04,630
+misalnya foto tinta atau foto close up.
+
+70
+00:04:05,280 --> 00:04:10,340
+Kotak foto menampilkan foto pertama dan jumlah foto lainnya.
+
+71
+00:04:10,360 --> 00:04:15,510
+Ketuk untuk melihat lebih besar dan geser ke kiri atau kanan.
+
+72
+00:04:15,530 --> 00:04:20,090
+Kalau salah foto, tekan tempat sampah untuk menghapus.
+
+73
+00:04:20,110 --> 00:04:24,750
+Tombol kamera kecil di sudut kotak untuk menambah foto.
+
+74
+00:04:25,480 --> 00:04:27,020
+Di bagian Catatan,
+
+75
+00:04:27,040 --> 00:04:31,970
+pilih label Teknis lalu tulis kondisi kulit, warna tinta,
+
+76
+00:04:31,990 --> 00:04:37,180
+reaksi pelanggan, dan pesan perawatan. Tekan Tambah catatan.
+
+77
+00:04:37,200 --> 00:04:41,260
+Catatan tersimpan bersama nama kamu dan jamnya,
+
+78
+00:04:41,280 --> 00:04:45,690
+supaya Sales dan Master berikutnya bisa membacanya.
+
+79
+00:04:46,360 --> 00:04:50,150
+Kalau salah ambil atau tidak bisa mengerjakan,
+
+80
+00:04:50,170 --> 00:04:51,970
+tekan Kembalikan tour.
+
+81
+00:04:51,990 --> 00:04:56,110
+Tour kembali ke daftar Menunggu untuk Master lain.
+
+82
+00:04:56,130 --> 00:05:00,910
+Tour yang sudah dikonfirmasi tidak bisa dikembalikan lagi.
+
+83
+00:05:01,560 --> 00:05:04,690
+Kalau pelanggan ingin layanan tambahan,
+
+84
+00:05:04,710 --> 00:05:06,870
+ketuk Kartu Tambah layanan.
+
+85
+00:05:06,890 --> 00:05:10,990
+Kamu melihat layanan yang sudah dimiliki pelanggan,
+
+86
+00:05:11,010 --> 00:05:15,280
+sesi yang sudah dipakai, dan seluruh perjalanan tour.
+
+87
+00:05:15,300 --> 00:05:19,640
+Tombol besar Tambah layanan ada di bagian bawah layar.
+
+88
+00:05:20,360 --> 00:05:24,370
+Centang layanan yang ingin ditambahkan pelanggan.
+
+89
+00:05:24,390 --> 00:05:25,860
+Di bagian Dipilih,
+
+90
+00:05:25,880 --> 00:05:29,890
+ubah jumlah sesi dan harga jual kalau ada diskon.
+
+91
+00:05:29,910 --> 00:05:34,670
+Layanan yang sudah dimiliki pelanggan tampil samar di atas
+
+92
+00:05:34,690 --> 00:05:36,230
+sebagai pembanding.
+
+93
+00:05:36,960 --> 00:05:40,390
+Kalau ada Sales yang membantu konsultasi,
+
+94
+00:05:40,410 --> 00:05:44,010
+pilih namanya di kotak Dibagi dengan Sales.
+
+95
+00:05:44,030 --> 00:05:46,190
+Untuk pelanggan sungguhan,
+
+96
+00:05:46,210 --> 00:05:49,980
+biarkan centang Kirim event Purchase ke Meta.
+
+97
+00:05:50,000 --> 00:05:52,750
+Tekan Tambah layanan dan selesai.
+
+98
+00:05:52,770 --> 00:05:57,800
+Sales akan menagih pembayaran layanan tambahan itu di kartu.
+
+99
+00:05:58,480 --> 00:06:02,880
+Tab Riwayat mengumpulkan semua tour yang sudah kamu kerjakan
+
+100
+00:06:02,900 --> 00:06:07,160
+dan layanan tambahan yang kamu jual dalam rentang tanggal,
+
+101
+00:06:07,180 --> 00:06:09,220
+lengkap dengan total komisi.
+
+102
+00:06:09,240 --> 00:06:12,980
+Di sinilah kamu mencocokkan sendiri di akhir bulan.
+
+103
+00:06:13,720 --> 00:06:18,160
+Komisi dihitung menurut jenis tour: Baru tujuh persen,
+
+104
+00:06:18,180 --> 00:06:23,110
+Retouch tiga persen, Laser dan Plasma tidak mendapat komisi.
+
+105
+00:06:23,130 --> 00:06:24,510
+Di akhir periode,
+
+106
+00:06:24,530 --> 00:06:28,220
+admin memeriksa foto lalu mengonfirmasi tour.
+
+107
+00:06:28,240 --> 00:06:32,760
+Tour yang sudah dikonfirmasi masuk perhitungan gaji dan
+
+108
+00:06:32,780 --> 00:06:33,500
+terkunci,
+
+109
+00:06:33,520 --> 00:06:36,310
+hanya admin yang bisa mengubahnya.
+
+110
+00:06:37,000 --> 00:06:41,120
+Setiap hari: buka tab Menunggu dan ambil tour kamu,
+
+111
+00:06:41,140 --> 00:06:45,910
+ambil foto sebelum perawatan, ambil foto sesudah perawatan,
+
+112
+00:06:45,930 --> 00:06:47,690
+tulis catatan singkat,
+
+113
+00:06:47,710 --> 00:06:52,400
+dan tambahkan layanan kalau pelanggan mau. Sebelum pulang,
+
+114
+00:06:52,420 --> 00:06:56,540
+pastikan semua tour hari ini sudah lengkap fotonya.
+
+115
+00:06:57,200 --> 00:07:02,800
+Selesai. Kalau menu tidak muncul atau ada pesan yang aneh,
+
+116
+00:07:02,820 --> 00:07:08,720
+baca dokumen panduan atau tanyakan ke Admin. Selamat bekerja!
