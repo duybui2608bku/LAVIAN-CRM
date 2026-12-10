@@ -1550,7 +1550,7 @@
     "err_halfDay": "Nghỉ nửa ngày chỉ áp dụng cho 1 ngày.",
     "err_reason": "Lý do 1–1000 ký tự.",
     "err_cancelPending": "Chỉ huỷ được đơn còn chờ duyệt.",
-    "err_adminOnly": "Chỉ admin được duyệt đơn nghỉ.",
+    "err_adminOnly": "Chỉ admin hoặc Leader Telesales được duyệt đơn nghỉ.",
     "err_status": "Trạng thái không hợp lệ.",
     "err_note": "Ghi chú tối đa 1000 ký tự.",
     "err_notFound": "Không tìm thấy đơn.",

@@ -1550,7 +1550,7 @@
     "err_halfDay": "Cuti setengah hari hanya untuk 1 hari.",
     "err_reason": "Alasan 1–1000 karakter.",
     "err_cancelPending": "Hanya pengajuan yang menunggu yang bisa dibatalkan.",
-    "err_adminOnly": "Hanya admin yang bisa memproses pengajuan cuti.",
+    "err_adminOnly": "Hanya admin atau Leader Telesales yang bisa memproses pengajuan cuti.",
     "err_status": "Status tidak valid.",
     "err_note": "Catatan maksimal 1000 karakter.",
     "err_notFound": "Pengajuan tidak ditemukan.",

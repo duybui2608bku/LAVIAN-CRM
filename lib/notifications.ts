@@ -81,7 +81,7 @@ export function notificationParts(n: Pick<AppNotification, "kind" | "data">): Pa
       return [[`feedback_status_${str(d.status)}`, { title: str(d.title) }]];
     case "feedback_comment":
       return [[n.kind, { by: str(d.by), title: str(d.title) }]];
-    // Nghỉ phép (migration 20261208100000): đơn mới → admin; duyệt / từ chối / huỷ → người xin.
+    // Nghỉ phép (migration 20261208100000 + 20261210170000): đơn mới → admin + Leader Telesales; duyệt / từ chối / huỷ → người xin.
     case "leave_requested":
     case "leave_approved":
     case "leave_rejected":

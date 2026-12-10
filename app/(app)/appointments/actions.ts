@@ -206,6 +206,31 @@ export async function patchAppointment(id: string, input: AppointmentPatch): Pro
   }
 }
 
+const addressSchema = z.object({
+  region_code: z.string().trim().regex(/^(\d{2}(\.\d{2})?)?$/).nullable(),
+  address_detail: z.string().trim().max(500).nullable(),
+});
+
+/** Sửa địa chỉ khách ngay trong drawer lịch hẹn (Sales Management) — RLS customers_update cho phép appointments.edit. */
+export async function patchCustomerAddress(
+  customerId: string, input: { region_code: string | null; address_detail: string | null },
+): Promise<{ error?: string }> {
+  try {
+    await requirePermission("appointments.edit");
+    z.uuid().parse(customerId);
+    const parsed = addressSchema.parse(input);
+    const db = await client();
+    const { error } = await db.from("customers").update({
+      region_code: parsed.region_code || null, address_detail: parsed.address_detail || null,
+    }).eq("id", customerId).is("deleted_at", null).select("id").single();
+    if (error) throw error;
+    refresh();
+    return {};
+  } catch (error) {
+    return failure(error);
+  }
+}
+
 // Cột ghi chú timeline của lịch: notes (ghi chú lịch hẹn / Telesales) và sales_notes (ghi chú Sales).
 const noteField = z.enum(["notes", "sales_notes"]);
 type NoteField = z.infer<typeof noteField>;

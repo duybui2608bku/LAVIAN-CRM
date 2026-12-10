@@ -1,10 +1,10 @@
 "use client";
 
 import { useTransition } from "react";
-import { Button, ConfigProvider, Form, Select } from "antd";
+import { Button, ConfigProvider, Form, Input, Select } from "antd";
 import { ShoppingCart } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { addAppointmentNote, deleteAppointmentNote, patchAppointment } from "@/app/(app)/appointments/actions";
+import { addAppointmentNote, deleteAppointmentNote, patchAppointment, patchCustomerAddress } from "@/app/(app)/appointments/actions";
 import { AppointmentDate } from "@/components/appointments/appointment-date";
 import { type AppointmentStaff } from "@/components/appointments/appointments-manager";
 import { CardPanel, type CardMe } from "@/components/cards/card-drawer";
@@ -12,6 +12,7 @@ import { confirmStatus, isArrived } from "@/lib/kpi";
 import { formatRupiah } from "@/lib/currency";
 import { StatusTag } from "@/components/common/cells";
 import { NotesPanel } from "@/components/common/notes";
+import { RegionSelect } from "@/components/common/region-select";
 import { useCurrentUserId } from "@/components/common/permissions";
 import { FormDrawer } from "@/components/common/form-drawer";
 import { Section } from "@/components/common/section";
@@ -29,7 +30,9 @@ import { SALES_DEPARTMENTS, TECHNICIAN_DEPARTMENTS } from "@/types/user";
 // Trường drawer sửa được (bảng chỉ xem) — gửi lên server chỉ những trường đã đổi. Dịch vụ / tiền nằm ở thẻ liệu trình.
 // Nhóm dịch vụ + Xác nhận lịch do Telesales nhập → không sửa ở đây (theo sếp).
 const FIELDS = ["scheduled_at", "visit_status", "sales_id", "technician_id"] as const satisfies readonly (keyof AppointmentPatch)[];
-type Values = Pick<Appointment, (typeof FIELDS)[number]>;
+// Địa chỉ là của khách (customers) — lưu riêng qua patchCustomerAddress.
+type Address = { region_code: string | null; address_detail: string | null };
+type Values = Pick<Appointment, (typeof FIELDS)[number]> & Address;
 /** Rộng drawer lịch hẹn — drawer Bán thẻ mở từ đây đặt sát bên trái (`beside`). */
 export const APPOINTMENT_DRAWER_WIDTH = 560;
 const WIDTH = APPOINTMENT_DRAWER_WIDTH;
@@ -65,6 +68,7 @@ function AppointmentDrawerBody({
   appointment: a, customer, staff, canEdit, visitChoices, card, cardTours, services, deposit, cardMe, onSellCard, onClose,
 }: Props) {
   const t = useTranslations("appointments");
+  const tc = useTranslations("customers");
   const me = useCurrentUserId();
   const [form] = Form.useForm<Values>();
   const [pending, start] = useTransition();
@@ -74,19 +78,39 @@ function AppointmentDrawerBody({
   const changes = (values: Values) => Object.fromEntries(FIELDS
     .map((f) => [f, values[f] ?? null] as const)
     .filter(([f, v]) => JSON.stringify(v) !== JSON.stringify(a[f] ?? null))) as AppointmentPatch;
+  // Địa chỉ khách đã đổi → giá trị mới; không đổi → null.
+  const addressChange = (values: Values): Address | null => {
+    const next = { region_code: values.region_code || null, address_detail: values.address_detail?.trim() || null };
+    return customer && (next.region_code !== (customer.region_code || null) || next.address_detail !== (customer.address_detail || null))
+      ? next : null;
+  };
+  const saveAddress = async (address: Address | null) => {
+    if (!address || !customer) return true;
+    const result = await patchCustomerAddress(customer.id, address);
+    if (result.error) toast.error(result.error);
+    return !result.error;
+  };
   const submit = (values: Values) => {
     const patch = changes(values);
-    if (!Object.keys(patch).length) return onClose();
+    const address = addressChange(values);
+    if (!Object.keys(patch).length && !address) return onClose();
     start(async () => {
       try {
-        const result = await patchAppointment(a.id, patch);
-        if (result.error) return void toast.error(result.error);
+        if (!(await saveAddress(address))) return;
+        if (Object.keys(patch).length) {
+          const result = await patchAppointment(a.id, patch);
+          if (result.error) return void toast.error(result.error);
+        }
         toast.success(t("saved")); onClose();
       } catch { toast.error(t("saveError")); }
     });
   };
-  // Mở giỏ Bán thẻ ngay, không gọi server: thay đổi chưa lưu (vd vừa chọn "Đã đến") gửi kèm → lưu lúc xác nhận bán.
-  const sellCard = onSellCard && (() => form.validateFields().then((values) => onSellCard(changes(values)), () => {}));
+  // Mở giỏ Bán thẻ: thay đổi lịch chưa lưu (vd vừa chọn "Đã đến") gửi kèm → lưu lúc xác nhận bán; địa chỉ đổi thì lưu trước.
+  const sellCard = onSellCard && (() => form.validateFields().then((values) => start(async () => {
+    try {
+      if (await saveAddress(addressChange(values))) onSellCard(changes(values));
+    } catch { toast.error(t("saveError")); }
+  }), () => {}));
 
   // push={false}: drawer con (Thêm dịch vụ, Tour) mở trong thẻ không đẩy drawer này sang trái.
   return <FormDrawer open onClose={onClose} pending={pending} width={WIDTH} push={false} submitText={t("saveUpdate")}
@@ -105,7 +129,8 @@ function AppointmentDrawerBody({
     </div>}>
     {/* component={false}: không render <form> → form thu tiền trong thẻ không bị lồng form; lưu qua form.submit(). */}
     <Form form={form} component={false} layout="vertical" disabled={!canEdit || pending} onFinish={submit} requiredMark={false}
-      initialValues={Object.fromEntries(FIELDS.map((f) => [f, a[f]]))}>
+      initialValues={{ ...Object.fromEntries(FIELDS.map((f) => [f, a[f]])),
+        region_code: customer?.region_code ?? "", address_detail: customer?.address_detail ?? "" }}>
       {/* Không tiêu đề mục, mỗi field 1 hàng (theo sếp): ngày giờ · status · nhân sự · thẻ liệu trình. */}
       <Form.Item name="scheduled_at" label={t("date")} trigger="onSave" rules={[{ required: true, message: t("chooseDate") }]}>
         <AppointmentDate className="w-full" onSave={() => {}} />
@@ -136,6 +161,14 @@ function AppointmentDrawerBody({
       }]}>
         <Select allowClear showSearch={{ optionFilterProp: "title" }} placeholder={t("unassigned")}
           options={staffOptions(staff, a.technician_id, TECHNICIAN_DEPARTMENTS)} />
+      </Form.Item>
+
+      {/* Địa chỉ khách — sửa ngay ở đây, lưu vào hồ sơ khách. */}
+      <Form.Item name="region_code" label={tc("region")}>
+        <RegionSelect provinceLabel={tc("province")} cityLabel={tc("city")} />
+      </Form.Item>
+      <Form.Item name="address_detail" label={tc("addressDetail")} rules={[{ max: 500 }]}>
+        <Input.TextArea autoSize={{ minRows: 1, maxRows: 4 }} />
       </Form.Item>
 
       {/* Thẻ liệu trình: "Chi tiết thẻ" sổ xuống ngay dưới (thu tiền / tour / hoàn / in). Quyền theo cards.edit,

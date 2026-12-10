@@ -19,7 +19,7 @@ const MAX_LANES = 3; // số thanh tối đa mỗi tuần (desktop), còn lại 
 const LANE_H = 22;
 const MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0];
 
-type Me = { id: string; isAdmin: boolean };
+type Me = { id: string; reviewer: boolean }; // reviewer: admin / Leader Telesales — xem lý do mọi đơn
 
 /**
  * Lịch nghỉ của nhân viên: lưới tháng (Thứ 2 → CN) — mỗi đơn là 1 thanh liền các ngày (màu theo loại nghỉ, viền đứt =
@@ -114,7 +114,7 @@ export function LeaveCalendar({ rows, staff, today, me }: { rows: LeaveRequest[]
                   <LeaveKindLabel kind={r.kind} />
                   <LeaveRangeText r={r} />
                 </div>
-                {(me.isAdmin || r.user_id === me.id) &&
+                {(me.reviewer || r.user_id === me.id) &&
                   <p className="whitespace-pre-wrap break-words text-xs text-muted-foreground">{r.reason}</p>}
               </div>
             </li>;

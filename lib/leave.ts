@@ -1,5 +1,9 @@
 // Tính toán đơn nghỉ phép (thuần, test được bằng node --test). Ngày dạng YYYY-MM-DD, tính theo UTC để không lệch múi giờ.
 
+/** Người duyệt đơn nghỉ: admin hoặc Leader Telesales (Leader không tự duyệt đơn của mình — DB chặn). */
+export const canReviewLeave = (p: { role?: string | null; department?: string | null } | null | undefined) =>
+  p?.role === "admin" || p?.department === "telesales_leader";
+
 type Span = { start_date: string; end_date: string; period: string };
 
 const DAY = 86_400_000;
