@@ -38,7 +38,7 @@ const knownError = (t: T, message: string) => {
 
 /** Thẻ Mày hoặc thẻ Môi (`areaTaken`): kiểm ở server trước khi ghi — DB trigger card_area_taken là chốt chặn cuối. */
 async function areaMixed(db: Awaited<ReturnType<typeof createClient>>, serviceIds: string[]) {
-  const { data, error } = await db.from("services").select("group_id,tourable").in("id", [...new Set(serviceIds)]);
+  const { data, error } = await db.from("services").select("group_id,tourable,name").in("id", [...new Set(serviceIds)]);
   if (error) throw error;
   return data.some((s) => areaTaken(s, data));
 }
