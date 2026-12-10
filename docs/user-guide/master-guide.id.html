@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>LAVIAN CRM — Panduan Pengguna untuk Master</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root {
+    --primary: #684fd4; --primary-soft: #f0edfc; --ink: #1f1d2b; --muted: #6b6880;
+    --line: #e4e2ee; --ok: #1f9d55; --warn: #d97706; --bad: #dc2626; --info: #2563eb;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Inter, Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.55; margin: 0; }
+  h1, h2, h3 { line-height: 1.25; margin: 0; }
+  h2 { font-size: 17pt; color: var(--primary); margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 2px solid var(--primary-soft); }
+  h3 { font-size: 12pt; margin: 5mm 0 2mm; }
+  p { margin: 0 0 2.5mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1mm; }
+  section { page-break-before: always; }
+  .avoid { break-inside: avoid; }
+  .ui { display: inline-block; padding: 0 1.6mm; border: 1px solid var(--line); border-radius: 3px; background: #faf9fe; font-weight: 600; font-size: 9.5pt; white-space: nowrap; }
+  .path { font-family: Consolas, monospace; font-size: 9pt; color: var(--muted); }
+  .tag { display: inline-block; padding: 0 2mm; border-radius: 3px; font-size: 9pt; font-weight: 600; color: #fff; white-space: nowrap; }
+  .cyan{background:#0891b2}.purple{background:#7c3aed}.orange{background:#ea580c}.gold{background:#ca8a04}.geek{background:#3b5bdb}.green{background:#16a34a}.volcano{background:#c2410c}.grey{background:#64748b}.blue{background:#2563eb}.red{background:#dc2626}
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.5pt; }
+  th, td { border: 1px solid var(--line); padding: 1.6mm 2.2mm; text-align: left; vertical-align: top; }
+  th { background: var(--primary-soft); font-weight: 600; }
+  .note { border-left: 3px solid var(--info); background: #eff5ff; padding: 2.5mm 3.5mm; margin: 3mm 0; border-radius: 0 4px 4px 0; }
+  .tip { border-left: 3px solid var(--ok); background: #ecfdf3; padding: 2.5mm 3.5mm; margin: 3mm 0; border-radius: 0 4px 4px 0; }
+  .warn { border-left: 3px solid var(--warn); background: #fff7ea; padding: 2.5mm 3.5mm; margin: 3mm 0; border-radius: 0 4px 4px 0; }
+  .note b:first-child, .tip b:first-child, .warn b:first-child { display: block; margin-bottom: 0.5mm; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 9mm; margin-bottom: 2mm; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 0.3mm; width: 6mm; height: 6mm; border-radius: 50%; background: var(--primary); color: #fff; font-size: 8.5pt; font-weight: 700; text-align: center; line-height: 6mm; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .card { border: 1px solid var(--line); border-radius: 6px; padding: 3mm 3.5mm; }
+  .card h4 { margin: 0 0 1mm; font-size: 10.5pt; color: var(--primary); }
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 1.5mm; margin: 3mm 0; }
+  .flow .arrow { color: var(--muted); font-weight: 700; }
+
+  /* cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover .band { background: linear-gradient(135deg, #684fd4, #8f7be6); color: #fff; border-radius: 10px; padding: 18mm 14mm; margin-top: 30mm; }
+  .cover .brand { letter-spacing: 3px; font-size: 11pt; opacity: .85; font-weight: 600; }
+  .cover h1 { font-size: 32pt; margin: 4mm 0 3mm; }
+  .cover .sub { font-size: 13pt; opacity: .95; }
+  .cover .meta { color: var(--muted); font-size: 9.5pt; }
+  .toc { columns: 2; column-gap: 8mm; padding-left: 5mm; }
+  .toc li { margin-bottom: 1.5mm; }
+  table.script td:first-child { font-family: Consolas, monospace; color: var(--muted); }
+  table.script tr { break-inside: avoid; }
+</style>
+
+</head>
+<body>
+<div class="cover">
+  <div class="band">
+    <div class="brand">LAVIAN CRM</div>
+    <h1>Panduan Pengguna untuk Master</h1>
+    <div class="sub">Ambil tour, foto sebelum / sesudah, catatan, tambah layanan, dan pantau komisi — langsung dari ponsel.</div>
+  </div>
+  <div>
+    <h3>Daftar isi</h3>
+    <ol class="toc">
+      <li>Peran kamu</li>
+      <li>Mulai di ponsel</li>
+      <li>Alur kerja Master</li>
+      <li>Ambil tour (tab Menunggu)</li>
+      <li>Tour saya &amp; komisi</li>
+      <li>Detail tour: foto &amp; catatan</li>
+      <li>Tambah layanan (upsale)</li>
+      <li>Riwayat tour &amp; upsale</li>
+      <li>Profil pelanggan 360° &amp; notifikasi</li>
+      <li>Komisi Master &amp; konfirmasi tour</li>
+      <li>Kebiasaan setiap hari</li>
+      <li>Masalah umum &amp; tanya jawab</li>
+      <li>Lampiran A: Persiapan rekaman video</li>
+      <li>Lampiran B: Naskah video</li>
+    </ol>
+    <p class="meta">Versi: 12/2026 · Untuk akun di bagian <b>Master</b>. Nama tombol dan menu di dokumen ini ditulis persis seperti di layar berbahasa Indonesia, dalam bentuk <span class="ui">seperti ini</span>. Layar Master dirancang untuk <b>ponsel</b> — semua langkah di bawah dilakukan di ponsel.</p>
+  </div>
+</div>
+
+<section>
+  <h2>1. Peran kamu</h2>
+  <p>Sales menjual kartu perawatan ke pelanggan dan membuat <b>tour</b> — setiap tour adalah satu sesi layanan. Kamu adalah <b>Master</b>: <b>mengambil tour</b>, mengerjakan layanan, <b>memotret sebelum dan sesudah</b>, menulis <b>catatan</b> teknis, dan <b>menambah layanan</b> kalau pelanggan mau. Komisimu dihitung per tour.</p>
+
+  <h3>Menu yang kamu lihat</h3>
+  <table>
+    <tr><th style="width:32%">Menu</th><th>Untuk</th></tr>
+    <tr><td><span class="ui">Tour</span> <span class="path">/tour</span></td><td>Halaman kerja utama: tab <span class="ui">Menunggu</span> (tour yang belum diambil siapa pun) dan <span class="ui">Tour saya</span> (tour yang sudah kamu ambil, beserta komisi).</td></tr>
+    <tr><td><span class="ui">Riwayat</span> <span class="path">/upsells</span></td><td>Tour yang sudah kamu kerjakan dan layanan tambahan yang kamu jual dalam rentang tanggal, beserta total komisi.</td></tr>
+    <tr><td><span class="ui">Dokumen</span></td><td>Prosedur teknis, daftar harga, materi pelatihan untuk bagian Master.</td></tr>
+  </table>
+
+  <h3>Apa yang boleh kamu lakukan</h3>
+  <div class="grid2 avoid">
+    <div class="card">
+      <h4>✔ Bisa kamu lakukan</h4>
+      <ul>
+        <li>Melihat dan mengambil tour yang menunggu</li>
+        <li>Mengembalikan tour yang sudah diambil (selama belum dikonfirmasi)</li>
+        <li>Memotret / mengunggah foto sebelum, sesudah, foto tambahan; menghapus foto yang salah</li>
+        <li>Menulis catatan tour, menghapus catatanmu sendiri</li>
+        <li>Melihat kartu perawatan dan perjalanan tour pelanggan</li>
+        <li>Menambah layanan ke kartu pelanggan yang sedang kamu kerjakan</li>
+        <li>Melihat profil pelanggan 360° (versi ringkas)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>✘ Tugas orang lain</h4>
+      <ul>
+        <li>Membuat tour, mengubah tanggal / jam tour — <b>Sales</b></li>
+        <li>Menerima pembayaran, mencetak kartu, refund — <b>Sales</b></li>
+        <li>Menugaskan tour ke Master, mengonfirmasi tour, mengubah tour yang sudah dikonfirmasi — <b>Admin</b></li>
+        <li>Melihat pembayaran / sisa tagihan kartu, percakapan SMAX pelanggan — tidak ditampilkan untuk Master</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note"><b>Menu tidak muncul, atau ada pesan “Belum ada akses”?</b> Minta Admin memeriksa apakah akunmu sudah dimasukkan ke bagian <b>Master</b>.</div>
+</section>
+
+<section>
+  <h2>2. Mulai di ponsel</h2>
+  <ol class="steps">
+    <li>Buka browser di ponsel, masuk ke alamat CRM, login dengan email + kata sandi dari Admin. Centang <span class="ui">Ingat saya</span> supaya tidak perlu mengetik ulang.</li>
+    <li>Setelah login kamu langsung masuk ke halaman <span class="ui">Tour</span>.</li>
+    <li><b>Tips:</b> pilih <i>Tambahkan ke layar utama</i> (Safari: tombol Bagikan; Chrome: menu ⋮) supaya CRM terbuka seperti aplikasi.</li>
+    <li>Bahasa bisa diganti kapan saja: ketuk foto profil → <span class="ui">Bahasa</span> → <i>Bahasa Indonesia</i>.</li>
+  </ol>
+
+  <h3>Isi layar</h3>
+  <table>
+    <tr><th style="width:32%">Posisi</th><th>Isi</th></tr>
+    <tr><td>Bilah atas</td><td>Logo · <b>lonceng notifikasi</b> · foto profil (menu akun).</td></tr>
+    <tr><td>Tab bawah</td><td><span class="ui">Tour</span> · <span class="ui">Riwayat</span> · <span class="ui">Dokumen</span> · <span class="ui">Menu</span>.</td></tr>
+    <tr><td>Menu akun</td><td>Profil (nama, foto), mode gelap, bahasa, keluar.</td></tr>
+  </table>
+  <div class="tip"><b>Uang ditampilkan dalam VND</b> Komisi dan harga tour untuk Master ditampilkan dalam Dong Vietnam (hasil konversi). Hanya harga layanan di kartu (harga jual ke pelanggan) yang tetap dalam Rupiah.</div>
+</section>
+
+<section>
+  <h2>3. Alur kerja Master</h2>
+  <p>Setiap sesi mengikuti satu putaran yang sama — seluruh dokumen ini mengikuti urutan ini:</p>
+  <div class="flow">
+    <span class="tag gold">Menunggu</span><span class="arrow">→</span>
+    <span class="tag blue">Ambil tour</span><span class="arrow">→</span>
+    <span class="tag purple">Foto sebelum</span><span class="arrow">→</span>
+    <span class="tag cyan">Kerjakan layanan</span><span class="arrow">→</span>
+    <span class="tag purple">Foto sesudah</span><span class="arrow">→</span>
+    <span class="tag geek">Catatan</span><span class="arrow">→</span>
+    <span class="tag orange">Tambah layanan (jika ada)</span><span class="arrow">→</span>
+    <span class="tag green">Terkonfirmasi</span>
+  </div>
+  <ol class="steps">
+    <li><b>Ambil tour</b> — di tab <span class="ui">Menunggu</span>, tekan <span class="ui">Ambil tour</span>. Siapa cepat, dia dapat.</li>
+    <li><b>Persiapan</b> — baca catatan Sales, potret pelanggan, dan foto sesi sebelumnya (profil 360°).</li>
+    <li><b>Foto sebelum</b> — ambil sebelum mulai bekerja.</li>
+    <li><b>Kerjakan layanan</b>.</li>
+    <li><b>Foto sesudah</b> — dari sudut yang sama dengan foto sebelum.</li>
+    <li><b>Catatan</b> — kondisi kulit, warna tinta, reaksi pelanggan, pesan perawatan, jadwal sesi berikutnya.</li>
+    <li><b>Tambah layanan</b> — kalau pelanggan ingin layanan tambahan, tambahkan ke kartu; Sales yang menagih.</li>
+    <li><b>Konfirmasi</b> — Admin memeriksa dan mengonfirmasi tour; tour yang terkonfirmasi dihitung komisinya.</li>
+  </ol>
+
+  <h3>Status tour</h3>
+  <table>
+    <tr><th style="width:28%">Status</th><th>Arti</th></tr>
+    <tr><td><span class="tag gold">Menunggu</span></td><td>Sales sudah membuat tour, belum ada Master yang mengambil.</td></tr>
+    <tr><td><span class="tag blue">Belum dikonfirmasi</span></td><td>Sudah diambil Master, sedang dikerjakan / menunggu konfirmasi Admin. Kamu masih bisa memotret, menulis catatan, dan mengembalikan tour.</td></tr>
+    <tr><td><span class="tag green">Terkonfirmasi</span></td><td>Sudah disetujui Admin — komisi dihitung, tour terkunci (hanya Admin yang bisa mengubah).</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>4. Ambil tour (tab Menunggu)</h2>
+  <p>Tab <span class="ui">Menunggu (n)</span> menampilkan semua tour yang belum punya Master, di <b>semua tanggal</b> (tidak difilter per bulan). Angka dalam kurung = jumlah tour yang menunggu. Kalau ada tour menunggu, CRM langsung membuka tab ini.</p>
+
+  <h3>Setiap kartu tour menampilkan</h3>
+  <ul>
+    <li><b>Nama pelanggan</b> (ketuk → profil 360°) dan tag <span class="tag gold">Menunggu</span>.</li>
+    <li><b>Tanggal jam · layanan</b>.</li>
+    <li><b>Teknisi sebelumnya</b> — mulai sesi kedua, muncul nama Master yang mengerjakan sesi terakhir, supaya orang yang sudah dikenal pelanggan bisa mengambil lebih dulu.</li>
+    <li><b>Catatan</b> terbaru (biasanya catatan dari Sales).</li>
+  </ul>
+
+  <h3>Langkah</h3>
+  <ol class="steps">
+    <li>Untuk tahu paket yang dibeli pelanggan sebelum mengambil: tekan <span class="ui">Lihat kartu</span> — terlihat layanan, jumlah sesi, perjalanan tour.</li>
+    <li>Tekan <span class="ui">Ambil tour</span> → muncul pesan <i>“Tour diambil”</i>.</li>
+    <li>CRM otomatis pindah ke tab <span class="ui">Tour saya</span> dan langsung membuka <b>Detail tour</b>.</li>
+  </ol>
+  <div class="warn"><b>“Tour ini sudah diambil”</b> Master lain mengambil beberapa detik lebih dulu. Muat ulang halaman lalu pilih tour lain.</div>
+  <div class="note"><b>Ingin ditugaskan langsung?</b> Admin bisa menugaskan tour ke kamu — kamu menerima notifikasi <i>“Anda ditugaskan tour: …”</i> dan tour sudah ada di Tour saya.</div>
+</section>
+
+<section>
+  <h2>5. Tour saya &amp; komisi</h2>
+  <p>Tab <span class="ui">Tour saya</span> hanya berisi tour yang <b>kamu</b> ambil, bawaannya <b>bulan ini</b>.</p>
+
+  <h3>3 kotak angka di atas</h3>
+  <table>
+    <tr><th style="width:28%">Kotak</th><th>Arti</th></tr>
+    <tr><td><span class="ui">Tour</span></td><td>Jumlah tour yang kamu kerjakan dalam rentang tanggal.</td></tr>
+    <tr><td><span class="ui">Belum dikonfirmasi</span></td><td>Jumlah tour yang belum disetujui Admin.</td></tr>
+    <tr><td><span class="ui">Komisi</span></td><td>Total komisi (VND). Baris kecil <i>“Terkonfirmasi: …”</i> = bagian yang sudah disetujui dan masuk gaji.</td></tr>
+  </table>
+
+  <h3>Filter &amp; cari</h3>
+  <ul>
+    <li>Ketuk kotak <b>rentang tanggal</b> untuk melihat bulan lalu atau rentang apa pun.</li>
+    <li>Kotak <span class="ui">Cari pelanggan / telepon</span> langsung memfilter menurut nama atau nomor telepon.</li>
+  </ul>
+
+  <h3>Setiap kartu tour</h3>
+  <ul>
+    <li>Nama pelanggan · tanggal jam · layanan · tag status.</li>
+    <li><b>Jenis</b> tour: <i>Baru</i>, <i>Retouch 1, 2…</i>, <i>Laser 1, 2…</i>, <i>Plasma 1, 2…</i>.</li>
+    <li><b>Tombol foto</b> — jumlah foto yang sudah diambil; ketuk untuk melihat cepat.</li>
+    <li><b>Komisi</b> tour tersebut.</li>
+    <li>Dua tombol: <span class="ui">Detail tour</span> (foto, catatan) dan <span class="ui">Kartu · Tambah layanan</span> (lihat kartu + jual layanan tambahan).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>6. Detail tour: foto &amp; catatan</h2>
+  <p>Tekan <span class="ui">Detail tour</span>. Layar terbuka dari kanan, berisi:</p>
+  <ul>
+    <li><b>Tanggal jam, pelanggan, layanan · jenis</b>. Ketuk <b>nomor telepon</b> untuk menelepon pelanggan.</li>
+    <li><span class="ui">Harga paket (baris kartu)</span> — harga layanan ini di kartu (VND), di bawahnya <b>Komisi</b> kamu untuk tour ini.</li>
+    <li>3 kotak foto · bagian Catatan · Kartu perawatan · Riwayat perubahan.</li>
+  </ul>
+
+  <h3>Memotret</h3>
+  <table>
+    <tr><th style="width:28%">Kotak foto</th><th>Cara pakai</th></tr>
+    <tr><td><span class="ui">Foto sebelum</span></td><td>Ketuk → <b>kamera belakang</b> terbuka → potret. Ambil sebelum mulai.</td></tr>
+    <tr><td><span class="ui">Foto sesudah</span></td><td>Ketuk → kamera → potret, dengan sudut dan cahaya yang sama dengan foto sebelum.</td></tr>
+    <tr><td><span class="ui">Foto tambahan</span></td><td>Pilih <b>beberapa foto</b> dari galeri ponsel (close up, foto tinta…).</td></tr>
+  </table>
+  <ul>
+    <li>Foto <b>otomatis diunggah dan tersimpan</b> (<i>“Foto tersimpan”</i>) — tidak ada tombol Simpan. Foto otomatis diperkecil sehingga tetap cepat walau sinyal lemah.</li>
+    <li>Kotak foto menampilkan foto pertama + angka <b>+N</b> foto lainnya. Ketuk untuk melihat besar, geser ke kiri / kanan.</li>
+    <li>Salah foto: di penampil foto tekan <b>tempat sampah</b> → <span class="ui">Hapus</span>.</li>
+    <li>Tambah foto: tombol <b>kamera kecil</b> di sudut bawah kotak foto.</li>
+  </ul>
+  <div class="tip"><b>Foto adalah bukti untuk konfirmasi</b> Admin menyetujui tour berdasarkan foto sebelum / sesudah. Foto yang kurang bisa membuat konfirmasi komisi tertunda.</div>
+
+  <h3>Catatan</h3>
+  <ol class="steps">
+    <li>Pilih label (mis. <span class="ui">Teknis</span>) — tidak wajib.</li>
+    <li>Tulis isinya: kondisi kulit, warna / kode tinta, reaksi pelanggan, pesan perawatan, jadwal sesi berikutnya.</li>
+    <li>Tekan <span class="ui">Tambah catatan</span> → <i>“Catatan ditambahkan”</i>. Catatan tersimpan bersama nama kamu + jamnya; kamu bisa menghapus catatanmu sendiri.</li>
+  </ol>
+
+  <h3>Kembalikan tour</h3>
+  <p>Salah ambil atau tidak bisa mengerjakan: tekan <span class="ui">Kembalikan tour</span> (tombol merah di bawah layar) → konfirmasi. Tour kembali ke <b>Menunggu</b> untuk Master lain. Hanya bisa selama tour masih <span class="tag blue">Belum dikonfirmasi</span>.</p>
+</section>
+
+<section>
+  <h2>7. Tambah layanan (upsale)</h2>
+  <p>Kalau pelanggan ingin layanan tambahan (mis. retouch tambahan, area lain), kamu menambahkannya langsung ke kartu perawatan pelanggan. <b>Sales yang menagih</b> pembayaran layanan tambahan di kartu — Master tidak menerima uang.</p>
+  <ol class="steps">
+    <li>Di kartu tour pada <b>Tour saya</b>, tekan <span class="ui">Kartu · Tambah layanan</span> (atau gulir ke bagian <i>Kartu perawatan</i> di Detail tour).</li>
+    <li>Lihat layanan yang sudah dimiliki pelanggan, sesi yang sudah dipakai, perjalanan tour.</li>
+    <li>Tekan tombol besar <span class="ui">Tambah layanan</span> di bawah layar.</li>
+    <li>Centang layanan yang ingin ditambahkan. Layanan yang tidak valid (area / grup yang sama) tampil samar; ketuk ikon ! merah di samping nama grup untuk melihat alasannya.</li>
+    <li>Di bagian <span class="ui">Dipilih (n)</span>: ubah <span class="ui">Sesi</span> dan harga jual kalau ada diskon. Layanan yang sudah dimiliki pelanggan tampil samar di atas sebagai pembanding.</li>
+    <li><span class="ui">Dibagi dengan Sales</span> (opsional): pilih Sales yang membantu konsultasi upsale ini.</li>
+    <li><span class="ui">Kirim event Purchase ke Meta</span>: <b>biarkan tercentang</b> untuk pelanggan sungguhan; <b>hapus centang</b> saat latihan / data test.</li>
+    <li>Tekan <span class="ui">Tambah layanan</span> → <i>“Tersimpan”</i>. Kalau menambah layanan alis / laser, rencana perjalanan tour dihitung ulang otomatis.</li>
+  </ol>
+  <div class="warn"><b>Tombol tambah layanan tidak muncul?</b> Master hanya bisa menambah layanan di kartu yang punya tour <b>yang sudah kamu ambil</b>. Di tab Menunggu, tombolnya hanya <span class="ui">Lihat kartu</span>. Kartu yang dibatalkan / di-refund juga tidak bisa ditambah.</div>
+  <div class="note"><b>Harga di kartu dalam Rupiah</b> Daftar harga layanan saat upsale ditampilkan dalam Rupiah — sesuai harga jual ke pelanggan.</div>
+</section>
+
+<section>
+  <h2>8. Riwayat tour &amp; upsale</h2>
+  <p>Tab <span class="ui">Riwayat</span> mengumpulkan semua yang kamu kerjakan dalam rentang tanggal (bawaannya bulan ini):</p>
+  <ul>
+    <li><span class="ui">Tour selesai</span> dan <span class="ui">Komisi tour</span> — semua tour di mana kamu Master-nya.</li>
+    <li><span class="ui">Layanan upsale</span> dan <span class="ui">Total upsale</span> — layanan tambahan yang kamu jual.</li>
+    <li>Setiap baris punya <b>Jenis</b>: <span class="tag blue">Tour</span> atau <span class="tag orange">Upsale</span>; status upsale: <i>Aktif</i>, <i>Di-refund</i>, <i>Kartu di-refund</i>, <i>Kartu dibatalkan</i>.</li>
+  </ul>
+  <p>Gunakan halaman ini untuk <b>mencocokkan komisi sendiri di akhir bulan</b> sebelum gaji ditutup.</p>
+</section>
+
+<section>
+  <h2>9. Profil pelanggan 360° &amp; notifikasi</h2>
+  <p>Ketuk <b>nama pelanggan</b> di mana saja untuk membuka profil 360°. Versi Master ringkas dan hanya untuk dilihat:</p>
+  <ul>
+    <li><span class="ui">Ringkasan</span> — janji temu, tour, layanan yang dibeli.</li>
+    <li><span class="ui">Potret</span> — keinginan, kekhawatiran, dan preferensi pelanggan. <b>Baca sebelum mulai</b>.</li>
+    <li><span class="ui">Foto B/A</span> — foto sebelum / sesudah sesi sebelumnya: bandingkan warna dan bentuk.</li>
+    <li><span class="ui">Riwayat &amp; catatan</span> — linimasa catatan, kartu, tour.</li>
+  </ul>
+  <p class="meta">Master tidak bisa melihat pembayaran / sisa tagihan dan percakapan SMAX pelanggan.</p>
+
+  <h3>Notifikasi (lonceng)</h3>
+  <table>
+    <tr><th style="width:42%">Notifikasi</th><th>Yang perlu dilakukan</th></tr>
+    <tr><td><i>Tour menunggu diambil: … · …</i></td><td>Buka tab Menunggu, ambil kalau kamu bisa mengerjakannya.</td></tr>
+    <tr><td><i>Anda ditugaskan tour: … · …</i></td><td>Tour sudah ada di Tour saya — bersiaplah.</td></tr>
+    <tr><td><i>Tour … dipindah ke …</i></td><td>Periksa lagi jadwalmu.</td></tr>
+    <tr><td><i>Tour … pada … dibatalkan</i></td><td>Tour ini tidak perlu dikerjakan lagi.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>10. Komisi Master &amp; konfirmasi tour</h2>
+  <p>Komisi = <b>harga paket layanan di kartu</b> × persentase menurut <b>Jenis</b> tour:</p>
+  <table>
+    <tr><th style="width:40%">Jenis tour</th><th>Persentase komisi</th></tr>
+    <tr><td>Baru</td><td><b>7%</b></td></tr>
+    <tr><td>Retouch (setiap kali)</td><td><b>3%</b></td></tr>
+    <tr><td>Laser / Plasma</td><td>0%</td></tr>
+  </table>
+  <p>Contoh: layanan di kartu seharga Rp 5.000.000, tour <i>Baru</i> → komisi Rp 350.000, ditampilkan setelah dikonversi ke VND.</p>
+  <ul>
+    <li>Komisi langsung muncul saat kamu mengambil tour, tapi hanya bagian <b>Terkonfirmasi</b> yang masuk gaji.</li>
+    <li>Admin memeriksa foto + catatan lalu menekan konfirmasi. Tour yang terkonfirmasi <b>terkunci</b>: tidak bisa dikembalikan, tidak bisa ditambah foto / catatan lagi.</li>
+    <li>Ada yang salah (jenis salah, orang salah, tour kurang) → lapor ke Admin untuk membatalkan konfirmasi dan memperbaikinya.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>11. Kebiasaan setiap hari</h2>
+  <div class="grid2 avoid">
+    <div class="card">
+      <h4>☀ Awal shift</h4>
+      <ul>
+        <li>Buka lonceng notifikasi.</li>
+        <li>Tab <b>Menunggu</b>: ambil tour kamu hari ini (utamakan pelanggan yang pernah kamu kerjakan — “Teknisi sebelumnya”).</li>
+        <li>Baca catatan Sales + potret pelanggan.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>✂ Setiap pelanggan</h4>
+      <ul>
+        <li>Foto sebelum → kerjakan → foto sesudah.</li>
+        <li>Catatan teknis + pesan perawatan.</li>
+        <li>Pelanggan ingin tambah → <b>Kartu · Tambah layanan</b>, beri tahu Sales untuk menagih.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>☾ Akhir shift</h4>
+      <ul>
+        <li>Semua tour hari ini sudah lengkap <b>foto sebelum + sesudah</b>.</li>
+        <li>Tidak ada tour yang salah ambil (kalau ada → Kembalikan tour).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>📅 Akhir bulan</h4>
+      <ul>
+        <li>Tab <b>Riwayat</b>: cocokkan jumlah tour, komisi, upsale.</li>
+        <li>Laporkan ke Admin tour yang masih “Belum dikonfirmasi”.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>12. Masalah umum &amp; tanya jawab</h2>
+  <table>
+    <tr><th style="width:40%">Pesan / situasi</th><th>Penyebab &amp; solusi</th></tr>
+    <tr><td><i>Tour ini sudah diambil</i></td><td>Master lain mengambil lebih dulu. Muat ulang halaman, pilih tour lain.</td></tr>
+    <tr><td><i>Hanya teknisi yang bisa mengambil tour</i></td><td>Akun belum masuk bagian Master — minta Admin mengaturnya.</td></tr>
+    <tr><td><i>Tour sudah dikonfirmasi — hanya admin yang bisa mengedit</i></td><td>Tour sudah disetujui dan terkunci. Perlu diubah → lapor ke Admin.</td></tr>
+    <tr><td><i>Kartu ini sudah dibatalkan atau di-refund — tour tidak bisa diambil lagi</i></td><td>Pelanggan membatalkan / refund kartu. Beri tahu Sales.</td></tr>
+    <tr><td><i>Anda tidak bisa mengubah tour ini (atau tour sudah berubah)</i></td><td>Tour baru saja dikembalikan, ditugaskan ulang, atau dihapus. Muat ulang halaman.</td></tr>
+    <tr><td>Tombol <span class="ui">Kartu · Tambah layanan</span> tidak muncul</td><td>Tour tidak terhubung ke kartu, atau kamu belum mengambil tour mana pun dari kartu itu.</td></tr>
+    <tr><td>Komisi tour 0</td><td>Tour Laser / Plasma tidak mendapat komisi.</td></tr>
+    <tr><td>Ketuk foto tapi kamera tidak terbuka</td><td>Izinkan browser memakai kamera (Pengaturan ponsel → browser → Kamera).</td></tr>
+    <tr><td>Foto lama sekali terunggah</td><td>Sinyal lemah. Tunggu sampai ikon berputar selesai sebelum menutup layar; kalau ada pesan gagal, potret ulang.</td></tr>
+    <tr><td>Tour bulan lalu tidak terlihat</td><td>Tab Tour saya bawaannya bulan ini — ubah rentang tanggal.</td></tr>
+  </table>
+  <div class="note"><b>Master Leader</b> Akun Master Leader melihat tabel semua tour (tanpa tab Menunggu / Tour saya). Dokumen ini untuk Master.</div>
+</section>
+
+<section>
+  <h2>Lampiran A: Persiapan rekaman video</h2>
+  <h3>Bingkai</h3>
+  <ul>
+    <li>Rekam dalam <b>bingkai ponsel tegak 390 × 844</b> (Master hanya memakai ponsel) — browser mode perangkat seluler atau rekam layar ponsel asli.</li>
+    <li>Bahasa CRM: <b>Bahasa Indonesia</b>, tampilan terang.</li>
+  </ul>
+  <h3>Data TEST yang perlu disiapkan</h3>
+  <ol class="steps">
+    <li>1 akun bagian <b>Master</b> (atau sementara ubah bagian akun test, kembalikan setelah rekaman).</li>
+    <li>2 pelanggan <b>TEST</b> (mis. “Putri Demo”, “Sari Demo”).</li>
+    <li>1 kartu perawatan test dengan <b>1 tour Menunggu hari ini</b> dan contoh catatan Sales, plus 1 sesi sebelumnya yang sudah ada Master-nya agar baris “Teknisi sebelumnya” muncul.</li>
+    <li>Di Tour saya sudah ada minimal 1 tour <span class="tag green">Terkonfirmasi</span> dan 1 tour <span class="tag blue">Belum dikonfirmasi</span> (adegan s21).</li>
+    <li>2–3 contoh foto untuk kotak <i>Foto tambahan</i>.</li>
+    <li>1 contoh notifikasi “Tour menunggu diambil” di lonceng.</li>
+  </ol>
+  <div class="warn"><b>Saat menambah layanan di video</b> wajib <b>hapus centang</b> <span class="ui">Kirim event Purchase ke Meta</span>. Setelah rekaman, hapus semua data test (pelanggan, kartu, tour, foto, notifikasi) dan kembalikan akun seperti semula.</div>
+  <p class="meta">Narasi + aksi tiap adegan ada di <span class="path">docs/user-guide/tools/narration_master_id.json</span> (format sama dengan file Sales) untuk membuat suara (TTS) dan subtitle.</p>
+</section>
+
+<section>
+  <h2>Lampiran B: Naskah video</h2>
+  <p class="meta">24 adegan · suara Bahasa Indonesia.</p>
+  <table class="script">
+    <tr><th style="width:8%">Adegan</th><th style="width:14%">Bab</th><th style="width:36%">Aksi di layar</th><th>Narasi</th></tr>
+    <tr><td>s00</td><td>Selamat datang</td><td>Kartu judul: LAVIAN CRM · Panduan Master.</td><td>Selamat datang di LAVIAN CRM. Di video ini, kamu akan belajar memakai CRM di ponsel sebagai Master: mengambil tour, memotret sebelum dan sesudah perawatan, menulis catatan, menambah layanan, dan memantau komisimu.</td></tr>
+    <tr><td>s01</td><td>Mulai</td><td>Bingkai ponsel 390×844. Login akun Master TEST → langsung ke halaman Tour. Tunjuk tab bawah satu per satu: Tour · Riwayat · Dokumen · Menu.</td><td>Buka CRM di ponsel lalu login. Kamu langsung masuk ke halaman Tour. Bilah bawah punya empat menu: Tour untuk kerja harian, Riwayat untuk tour yang sudah dikerjakan dan layanan tambahan yang kamu jual, Dokumen untuk belajar prosedur, dan Menu untuk akunmu.</td></tr>
+    <tr><td>s02</td><td>Mulai</td><td>Ketuk lonceng notifikasi di bilah atas, tunjuk 1 notifikasi contoh &#x27;Tour menunggu&#x27;. Ketuk avatar → menu akun.</td><td>Lonceng di atas memberi tahu kamu saat ada tour yang menunggu, saat kamu ditugaskan ke sebuah tour, atau saat tour pindah tanggal atau dibatalkan. Ketuk foto profil untuk mengganti bahasa, menyalakan mode gelap, atau keluar.</td></tr>
+    <tr><td>s03</td><td>Ambil tour</td><td>Pilih tab &#x27;Menunggu (n)&#x27;, gulir pelan daftar kartu tour.</td><td>Tab Menunggu berisi tour yang sudah dibuat Sales tapi belum diambil Master mana pun, di semua tanggal. Angka dalam kurung menunjukkan berapa tour yang masih menunggu.</td></tr>
+    <tr><td>s04</td><td>Ambil tour</td><td>Sorot kartu tour pelanggan TEST: nama, tanggal jam · layanan, tag &#x27;Menunggu&#x27;, baris &#x27;Teknisi sebelumnya&#x27;, catatan.</td><td>Setiap kartu menampilkan nama pelanggan, tanggal dan jam janji, serta layanannya. Kalau pelanggan sudah pernah datang, baris Teknisi sebelumnya menunjukkan siapa yang mengerjakan, supaya orang yang sama bisa melanjutkan. Catatan terbaru dari Sales ada tepat di bawahnya.</td></tr>
+    <tr><td>s05</td><td>Ambil tour</td><td>Ketuk &#x27;Lihat kartu&#x27; → drawer kartu perawatan: layanan, jumlah sesi, perjalanan tour. Tutup.</td><td>Untuk tahu paket apa yang dibeli pelanggan sebelum mengambil tour, ketuk Lihat kartu. Kamu bisa melihat layanannya, sesi yang sudah dipakai, dan seluruh perjalanan tour pelanggan.</td></tr>
+    <tr><td>s06</td><td>Ambil tour</td><td>Ketuk &#x27;Ambil tour&#x27; → toast &#x27;Tour diambil&#x27;; app pindah ke tab Tour saya dan membuka Detail tour.</td><td>Ketuk Ambil tour. CRM menampilkan Tour diambil, otomatis pindah ke tab Tour saya, dan langsung membuka detail tour supaya kamu bisa mulai bekerja. Siapa yang mengambil lebih dulu, dialah yang mendapat tour itu.</td></tr>
+    <tr><td>s07</td><td>Tour saya</td><td>Tutup drawer. Sorot 3 kotak angka: Tour · Belum dikonfirmasi · Komisi (baris &#x27;Terkonfirmasi: …&#x27;).</td><td>Tab Tour saya punya tiga kotak angka: jumlah tour yang kamu kerjakan dalam rentang tanggal, tour yang belum dikonfirmasi manajer, dan komisimu, ditampilkan dalam Dong Vietnam. Baris kecil di bawahnya adalah komisi yang sudah dikonfirmasi.</td></tr>
+    <tr><td>s08</td><td>Tour saya</td><td>Ketuk kotak rentang tanggal. Ketik beberapa huruf nama pelanggan di kotak cari.</td><td>Secara bawaan kamu melihat bulan ini. Ketuk kotak tanggal untuk memilih rentang lain, atau ketik nama atau nomor telepon untuk mencari pelanggan dengan cepat.</td></tr>
+    <tr><td>s09</td><td>Tour saya</td><td>Sorot 1 kartu tour: nama + tag &#x27;Belum dikonfirmasi&#x27;, Jenis (Baru / Retouch 1…), tombol foto, Komisi; 2 tombol &#x27;Detail tour&#x27; dan &#x27;Kartu · Tambah layanan&#x27;.</td><td>Setiap kartu tour menampilkan jenis tour seperti Baru atau Retouch, jumlah foto yang sudah diambil, dan komisi tour itu. Dua tombol di bawah kartu: Detail tour untuk foto dan catatan, serta Kartu Tambah layanan untuk menjual layanan tambahan.</td></tr>
+    <tr><td>s10</td><td>Detail tour</td><td>Ketuk &#x27;Detail tour&#x27;. Tunjuk tanggal jam, nama + telepon (ketuk nomor untuk menelepon), layanan · jenis, Harga paket + Komisi.</td><td>Di detail tour, kamu melihat tanggal dan jam, pelanggan, dan layanannya. Ketuk nomor telepon untuk menelepon pelanggan. Baris Harga paket adalah harga layanan di kartu, dan di bawahnya komisi yang kamu terima untuk tour ini.</td></tr>
+    <tr><td>s11</td><td>Detail tour</td><td>Ketuk nama pelanggan di kartu tour → profil 360°: Ringkasan, Potret, Foto B/A. Tutup.</td><td>Ketuk nama pelanggan untuk membuka profil tiga ratus enam puluh derajat. Baca bagian Potret untuk tahu apa yang diinginkan dan dikhawatirkan pelanggan, dan lihat foto sebelum dan sesudah dari sesi sebelumnya.</td></tr>
+    <tr><td>s12</td><td>Foto &amp; catatan</td><td>Ketuk kotak &#x27;Foto sebelum&#x27; → kamera belakang terbuka → potret → foto muncul di kotak, toast &#x27;Foto tersimpan&#x27;.</td><td>Sebelum mulai, ketuk kotak Foto sebelum. Kamera belakang terbuka, dan begitu kamu memotret, foto otomatis diunggah dan tersimpan, tanpa perlu menekan tombol Simpan.</td></tr>
+    <tr><td>s13</td><td>Foto &amp; catatan</td><td>Ketuk kotak &#x27;Foto sesudah&#x27; → potret. Ketuk &#x27;Foto tambahan&#x27; → pilih 2 foto dari galeri.</td><td>Setelah selesai, ambil Foto sesudah dari sudut yang sama dengan foto sebelum. Kotak Foto tambahan dipakai untuk memilih beberapa foto dari galeri, misalnya foto tinta atau foto close up.</td></tr>
+    <tr><td>s14</td><td>Foto &amp; catatan</td><td>Ketuk foto pertama (badge +1) → penampil; geser; tunjuk tombol tempat sampah → &#x27;Hapus foto ini?&#x27; → Batal. Tunjuk tombol kamera kecil di sudut kotak.</td><td>Kotak foto menampilkan foto pertama dan jumlah foto lainnya. Ketuk untuk melihat lebih besar dan geser ke kiri atau kanan. Kalau salah foto, tekan tempat sampah untuk menghapus. Tombol kamera kecil di sudut kotak untuk menambah foto.</td></tr>
+    <tr><td>s15</td><td>Foto &amp; catatan</td><td>Gulir ke bagian Catatan, pilih label &#x27;Teknis&#x27;, ketik &#x27;Kulit berminyak, tinta menempel baik. Jadwal retouch 30 hari lagi.&#x27; → &#x27;Tambah catatan&#x27; → &#x27;Catatan ditambahkan&#x27;; catatan muncul dengan nama + jam.</td><td>Di bagian Catatan, pilih label Teknis lalu tulis kondisi kulit, warna tinta, reaksi pelanggan, dan pesan perawatan. Tekan Tambah catatan. Catatan tersimpan bersama nama kamu dan jamnya, supaya Sales dan Master berikutnya bisa membacanya.</td></tr>
+    <tr><td>s16</td><td>Foto &amp; catatan</td><td>Tunjuk tombol merah &#x27;Kembalikan tour&#x27; di bawah drawer → kotak konfirmasi → Batal.</td><td>Kalau salah ambil atau tidak bisa mengerjakan, tekan Kembalikan tour. Tour kembali ke daftar Menunggu untuk Master lain. Tour yang sudah dikonfirmasi tidak bisa dikembalikan lagi.</td></tr>
+    <tr><td>s17</td><td>Tambah layanan</td><td>Tutup drawer tour. Ketuk &#x27;Kartu · Tambah layanan&#x27; → drawer kartu: layanan, jumlah sesi, perjalanan tour. Tunjuk tombol besar &#x27;Tambah layanan&#x27; di bawah.</td><td>Kalau pelanggan ingin layanan tambahan, ketuk Kartu Tambah layanan. Kamu melihat layanan yang sudah dimiliki pelanggan, sesi yang sudah dipakai, dan seluruh perjalanan tour. Tombol besar Tambah layanan ada di bagian bawah layar.</td></tr>
+    <tr><td>s18</td><td>Tambah layanan</td><td>Ketuk &#x27;Tambah layanan&#x27; → centang 1 layanan (mis. tinta / retouch bibir) → bagian &#x27;Dipilih (1)&#x27;: ubah jumlah sesi, harga jual.</td><td>Centang layanan yang ingin ditambahkan pelanggan. Di bagian Dipilih, ubah jumlah sesi dan harga jual kalau ada diskon. Layanan yang sudah dimiliki pelanggan tampil samar di atas sebagai pembanding.</td></tr>
+    <tr><td>s19</td><td>Tambah layanan</td><td>Pilih &#x27;Dibagi dengan Sales&#x27; (opsional). HAPUS CENTANG &#x27;Kirim event Purchase ke Meta&#x27; (data test). Tekan &#x27;Tambah layanan&#x27; → &#x27;Tersimpan&#x27;.</td><td>Kalau ada Sales yang membantu konsultasi, pilih namanya di kotak Dibagi dengan Sales. Untuk pelanggan sungguhan, biarkan centang Kirim event Purchase ke Meta. Tekan Tambah layanan dan selesai. Sales akan menagih pembayaran layanan tambahan itu di kartu.</td></tr>
+    <tr><td>s20</td><td>Riwayat</td><td>Ketuk tab &#x27;Riwayat&#x27; → sorot kotak Tour selesai, Komisi tour, Layanan upsale; gulir daftar (Jenis: Tour / Upsale).</td><td>Tab Riwayat mengumpulkan semua tour yang sudah kamu kerjakan dan layanan tambahan yang kamu jual dalam rentang tanggal, lengkap dengan total komisi. Di sinilah kamu mencocokkan sendiri di akhir bulan.</td></tr>
+    <tr><td>s21</td><td>Komisi &amp; konfirmasi</td><td>Kembali ke Tour saya, tunjuk 1 tour bertag &#x27;Terkonfirmasi&#x27; (hijau) di samping tour &#x27;Belum dikonfirmasi&#x27; (biru).</td><td>Komisi dihitung menurut jenis tour: Baru tujuh persen, Retouch tiga persen, Laser dan Plasma tidak mendapat komisi. Di akhir periode, admin memeriksa foto lalu mengonfirmasi tour. Tour yang sudah dikonfirmasi masuk perhitungan gaji dan terkunci, hanya admin yang bisa mengubahnya.</td></tr>
+    <tr><td>s22</td><td>Setiap hari</td><td>Kartu ringkasan: Menunggu → Ambil tour → Foto sebelum → Kerjakan → Foto sesudah → Catatan → Tambah layanan (jika ada).</td><td>Setiap hari: buka tab Menunggu dan ambil tour kamu, ambil foto sebelum perawatan, ambil foto sesudah perawatan, tulis catatan singkat, dan tambahkan layanan kalau pelanggan mau. Sebelum pulang, pastikan semua tour hari ini sudah lengkap fotonya.</td></tr>
+    <tr><td>s23</td><td>Penutup</td><td>Kartu penutup: logo + &#x27;Butuh bantuan? Hubungi Admin&#x27;.</td><td>Selesai. Kalau menu tidak muncul atau ada pesan yang aneh, baca dokumen panduan atau tanyakan ke Admin. Selamat bekerja!</td></tr>
+  </table>
+</section>
+
+<p class="meta" style="text-align:center;margin-top:8mm">LAVIAN CRM · Panduan Pengguna untuk Master · Desember 2026</p>
+
+</body>
+</html>
