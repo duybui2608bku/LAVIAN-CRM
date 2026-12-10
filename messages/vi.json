@@ -738,6 +738,7 @@
     "newTitle": "Thêm tài liệu",
     "editTitle": "Sửa tài liệu",
     "titlePlaceholder": "Tiêu đề tài liệu",
+    "translationHint": "English / Indonesia không bắt buộc — để trống thì người dùng ngôn ngữ đó thấy bản tiếng Việt.",
     "titleRequired": "Vui lòng nhập tiêu đề",
     "departments": "Bộ phận được xem",
     "departmentsHint": "Bỏ trống = mọi bộ phận. Quản trị viên luôn xem được.",

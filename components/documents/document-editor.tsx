@@ -4,12 +4,13 @@ import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Button, Form, Input, Modal, Select } from "antd";
+import { Button, Form, Input, Modal, Segmented, Select } from "antd";
 import { Clapperboard, FileText, FileUp, Trash2 } from "lucide-react";
 
 import { Page, PageHeader } from "@/components/layout/page";
 import { RichTextEditor, useRichEditor } from "@/components/documents/rich-text";
 import { importGoogleDoc, saveDocument } from "@/app/(app)/documents/actions";
+import { localeLabels, locales, type Locale } from "@/i18n/config";
 import { DOCUMENT_CATEGORIES, type DocumentCategory } from "@/lib/document-categories";
 import { normalizeError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/client";
@@ -19,6 +20,8 @@ import { DEPARTMENTS, type UserDepartment } from "@/types/user";
 
 type Values = {
   title: string;
+  title_en?: string;
+  title_id?: string;
   category: DocumentCategory;
   departments: UserDepartment[];
   pdf_path: string | null;
@@ -30,21 +33,36 @@ export function DocumentEditor({ doc }: { doc: DocumentRecord | null }) {
   const t = useTranslations("documents");
   const tu = useTranslations("users");
   const router = useRouter();
-  const editor = useRichEditor(doc?.content ?? null);
+  // 1 editor / ngôn ngữ (tiếng Việt = cột gốc). Render cả 3, ẩn bản không chọn để giữ nội dung + lịch sử undo.
+  const editors: Record<Locale, ReturnType<typeof useRichEditor>> = {
+    vi: useRichEditor(doc?.content ?? null),
+    en: useRichEditor(doc?.content_en ?? null),
+    id: useRichEditor(doc?.content_id ?? null),
+  };
+  const [lang, setLang] = useState<Locale>("vi");
   const [form] = Form.useForm<Values>();
+  const hasVideo = !!Form.useWatch("video_path", form);
+  const active: Locale = hasVideo ? "vi" : lang; // có video → 1 ngôn ngữ
+  const editor = editors[active];
   const [saving, startSaving] = useTransition();
   const [importOpen, setImportOpen] = useState(false);
 
   const save = async () => {
     const values = await form.validateFields().catch(() => null);
-    if (!values || !editor) return;
+    if (!values) return void setLang("vi"); // chỉ tiêu đề tiếng Việt bắt buộc
+    const json = (l: Locale) => (editors[l] && !editors[l].isEmpty ? editors[l].getJSON() : null);
+    if (!editors.vi) return;
     startSaving(async () => {
       const res = await saveDocument(doc?.id ?? null, {
         ...values,
+        title_en: values.title_en ?? null,
+        title_id: values.title_id ?? null,
         departments: values.departments ?? [],
         pdf_path: values.pdf_path ?? null,
         video_path: values.video_path ?? null,
-        content: editor.isEmpty ? null : editor.getJSON(),
+        content: json("vi"),
+        content_en: json("en"),
+        content_id: json("id"),
       });
       if (res.error !== undefined) {
         toast.error(res.error);
@@ -67,7 +85,7 @@ export function DocumentEditor({ doc }: { doc: DocumentRecord | null }) {
             <Link href={doc ? `/documents/${doc.id}` : "/documents"}>
               <Button className="w-full">{t("cancel")}</Button>
             </Link>
-            <Button type="primary" loading={saving} disabled={!editor} onClick={save}>
+            <Button type="primary" loading={saving} disabled={!editors.vi} onClick={save}>
               {t("save")}
             </Button>
           </>
@@ -78,18 +96,39 @@ export function DocumentEditor({ doc }: { doc: DocumentRecord | null }) {
         form={form}
         layout="vertical"
         requiredMark={false}
-        initialValues={{ title: doc?.title ?? "", category: doc?.category, departments: doc?.departments ?? [], pdf_path: doc?.pdf_path ?? null, video_path: doc?.video_path ?? null }}
+        initialValues={{ title: doc?.title ?? "", title_en: doc?.title_en ?? "", title_id: doc?.title_id ?? "", category: doc?.category, departments: doc?.departments ?? [], pdf_path: doc?.pdf_path ?? null, video_path: doc?.video_path ?? null }}
         className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]"
       >
         <div className="flex min-w-0 flex-col gap-3">
-          <Form.Item
-            name="title"
-            className="mb-0!"
-            rules={[{ required: true, whitespace: true, message: t("titleRequired") }, { max: 200 }]}
-          >
-            <Input size="large" placeholder={t("titlePlaceholder")} aria-label={t("titlePlaceholder")} maxLength={200} />
-          </Form.Item>
-          <RichTextEditor editor={editor} />
+          {!hasVideo && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <Segmented<Locale>
+                value={lang}
+                onChange={setLang}
+                options={(["vi", "en", "id"] as const).map((l) => ({ value: l, label: localeLabels[l] }))}
+              />
+              <span className="text-xs text-muted-foreground">{t("translationHint")}</span>
+            </div>
+          )}
+          {locales.map((l) => (
+            <Form.Item
+              key={l}
+              name={l === "vi" ? "title" : `title_${l}`}
+              hidden={l !== active}
+              className="mb-0!"
+              rules={l === "vi" ? [{ required: true, whitespace: true, message: t("titleRequired") }, { max: 200 }] : [{ max: 200 }]}
+            >
+              <Input
+                size="large"
+                placeholder={l === "vi" ? t("titlePlaceholder") : `${t("titlePlaceholder")} · ${localeLabels[l]}`}
+                aria-label={t("titlePlaceholder")}
+                maxLength={200}
+              />
+            </Form.Item>
+          ))}
+          {locales.map((l) => (
+            <RichTextEditor key={l} editor={editors[l]} className={l === active ? undefined : "hidden"} />
+          ))}
         </div>
 
         <aside className="surface flex flex-col gap-1 p-4 lg:sticky lg:top-18">
@@ -121,7 +160,8 @@ export function DocumentEditor({ doc }: { doc: DocumentRecord | null }) {
         onClose={() => setImportOpen(false)}
         onImported={(title, html) => {
           editor?.commands.setContent(html);
-          if (!form.getFieldValue("title")?.trim()) form.setFieldValue("title", title);
+          const field = active === "vi" ? "title" : (`title_${active}` as const);
+          if (!form.getFieldValue(field)?.trim()) form.setFieldValue(field, title);
           setImportOpen(false);
           toast.success(t("imported"));
         }}

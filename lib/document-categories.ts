@@ -1,3 +1,5 @@
+import type { JSONContent } from "@tiptap/react";
+
 /**
  * Danh mục tài liệu — cố định trong code (khớp check `documents_category_check` trong DB).
  * Nhãn: i18n `documents.cat_<value>`. Màu: preset Tag của antd.
@@ -33,4 +35,27 @@ export function firstInTree<T extends { category: string; departments: readonly 
       if (d) return d;
     }
   return undefined;
+}
+
+type Translatable = {
+  title: string;
+  content?: JSONContent | null;
+  video_path: string | null;
+  title_en?: string | null;
+  title_id?: string | null;
+  content_en?: JSONContent | null;
+  content_id?: JSONContent | null;
+};
+
+/**
+ * Tiêu đề / nội dung theo ngôn ngữ đang chọn; thiếu bản dịch → bản tiếng Việt (cột gốc).
+ * Tài liệu có video giữ 1 ngôn ngữ (lời đọc video chỉ 1 thứ tiếng) → luôn bản gốc.
+ */
+export function localizeDoc<T extends Translatable>(d: T, locale: string): T {
+  if (d.video_path || (locale !== "en" && locale !== "id")) return d;
+  return {
+    ...d,
+    title: d[`title_${locale}`]?.trim() || d.title,
+    ...("content" in d && { content: d[`content_${locale}`] ?? d.content }),
+  };
 }

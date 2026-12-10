@@ -1,12 +1,15 @@
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { getLocale } from "next-intl/server";
 
 import { COMMENTS_COOKIE, DocumentView } from "@/components/documents/document-view";
 import { getCurrentProfile } from "@/lib/auth";
+import { localizeDoc } from "@/lib/document-categories";
 import { createClient } from "@/lib/supabase/server";
 import {
   COMMENT_AUTHOR,
   DOCUMENT_AUTHOR,
+  DOCUMENT_TITLES,
   DOCUMENTS_BUCKET,
   type DocumentComment,
   type DocumentRecord,
@@ -15,19 +18,19 @@ import {
 
 export default async function DocumentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [profile, supabase, cookieStore] = await Promise.all([getCurrentProfile(), createClient(), cookies()]);
+  const [profile, supabase, cookieStore, locale] = await Promise.all([getCurrentProfile(), createClient(), cookies(), getLocale()]);
   if (!profile) notFound();
 
   // RLS: tài liệu khác bộ phận → không có dòng → 404 (id sai định dạng cũng vậy).
   const { data, error } = await supabase
     .from("documents")
-    .select(`id, title, category, content, pdf_path, video_path, departments, created_at, updated_at, ${DOCUMENT_AUTHOR}`)
+    .select(`id, title, category, content, pdf_path, video_path, departments, created_at, updated_at, ${DOCUMENT_TITLES}, content_en, content_id, ${DOCUMENT_AUTHOR}`)
     .eq("id", id)
     .maybeSingle();
   // Lỗi truy vấn thật (trừ id sai định dạng 22P02) → trang lỗi.
   if (error && error.code !== "22P02") throw error;
   if (!data) notFound();
-  const doc = data as unknown as DocumentRecord;
+  const doc = localizeDoc(data as unknown as DocumentRecord, locale);
 
   const files = supabase.storage.from(DOCUMENTS_BUCKET);
   const [comments, likes, mine, pdf, video, tree] = await Promise.all([
@@ -43,7 +46,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
     // Video tải theo từng đoạn (Range) suốt lúc xem → ký 6 giờ để xem dở / tua lại không bị hết hạn.
     doc.video_path ? files.createSignedUrl(doc.video_path, 6 * 3600) : null,
     // Cây tài liệu cột trái. RLS (can_view_document) chỉ trả tài liệu thuộc bộ phận của user.
-    supabase.from("documents").select("id, title, category, departments").order("title"),
+    supabase.from("documents").select(`id, title, category, departments, video_path, ${DOCUMENT_TITLES}`),
   ]);
 
   if (comments.error) throw comments.error;
@@ -51,7 +54,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
   return (
     <DocumentView
       doc={doc}
-      tree={(tree.data ?? []) as NavDocument[]}
+      tree={((tree.data ?? []) as NavDocument[]).map((d) => localizeDoc(d, locale)).sort((a, b) => a.title.localeCompare(b.title))}
       commentsHidden={cookieStore.get(COMMENTS_COOKIE)?.value === "hidden"}
       comments={(comments.data as unknown as DocumentComment[]) ?? []}
       likeCount={likes.count ?? 0}

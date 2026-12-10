@@ -738,6 +738,7 @@
     "newTitle": "New document",
     "editTitle": "Edit document",
     "titlePlaceholder": "Document title",
+    "translationHint": "English / Indonesian are optional — when empty, readers see the Vietnamese version.",
     "titleRequired": "Please enter a title",
     "departments": "Visible to departments",
     "departmentsHint": "Leave empty = all departments. Admins always see it.",
