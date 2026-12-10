@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import dayjs from "dayjs";
 import { AppError } from "@/lib/errors";
 import type { ChatMessage } from "@/lib/smax-messages";
+import { te } from "@/lib/errors/translate";
 import { PORTRAIT_FIELDS, type ChatSummary, type PortraitField } from "@/types/customer-360";
 
 /**
@@ -86,11 +87,11 @@ function transcript(messages: ChatMessage[]) {
   return lines.join("\n");
 }
 
-type Ask = { system: string; content: string; schema: Record<string, unknown>; what: string };
+type Ask = { system: string; content: string; schema: Record<string, unknown>; what: "summary" | "note" };
 
-/** Gọi Claude trả JSON theo `schema` (lỗi API → AppError tiếng Việt). */
+/** Gọi Claude trả JSON theo `schema` (lỗi API → AppError theo ngôn ngữ người dùng). */
 async function askClaude<T>({ system, content, schema, what }: Ask): Promise<{ out: T; model: string }> {
-  if (!process.env.ANTHROPIC_API_KEY) throw new AppError("Thiếu ANTHROPIC_API_KEY — điền vào biến môi trường của server.");
+  if (!process.env.ANTHROPIC_API_KEY) throw new AppError(await te("missingAnthropicKey"));
   try {
     const res = await new Anthropic().messages.create({
       model: MODEL,
@@ -101,13 +102,13 @@ async function askClaude<T>({ system, content, schema, what }: Ask): Promise<{ o
       system,
       messages: [{ role: "user", content }],
     });
-    if (res.stop_reason === "refusal") throw new AppError(`AI từ chối ${what}.`);
-    if (res.stop_reason === "max_tokens") throw new AppError("AI trả về quá dài — thử lại.");
+    if (res.stop_reason === "refusal") throw new AppError(await te(`aiRefused_${what}`));
+    if (res.stop_reason === "max_tokens") throw new AppError(await te("aiTooLong"));
     const text = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
     return { out: JSON.parse(text) as T, model: res.model };
   } catch (error) {
-    if (error instanceof Anthropic.AuthenticationError) throw new AppError("ANTHROPIC_API_KEY sai hoặc đã bị thu hồi.");
-    if (error instanceof Anthropic.RateLimitError) throw new AppError("AI đang quá tải — thử lại sau ít phút.");
+    if (error instanceof Anthropic.AuthenticationError) throw new AppError(await te("badAnthropicKey"));
+    if (error instanceof Anthropic.RateLimitError) throw new AppError(await te("aiOverloaded"));
     throw error;
   }
 }
@@ -126,10 +127,10 @@ function filledPortrait(raw: Record<PortraitField, Bilingual>) {
 /** Gọi Claude tóm tắt `messages` (cũ → mới) → cột của `customer_chat_summaries` + chân dung (chỉ các mục có nội dung). */
 export async function summarizeMessages(messages: ChatMessage[]) {
   const chat = transcript(messages);
-  if (!chat) throw new AppError("Khách chưa có tin nhắn để tóm tắt.");
-  const { out, model } = await askClaude<Output>({ system: SYSTEM, content: `<chat>\n${chat}\n</chat>`, schema: SCHEMA, what: "tóm tắt hội thoại này" });
+  if (!chat) throw new AppError(await te("noMessagesToSummarize"));
+  const { out, model } = await askClaude<Output>({ system: SYSTEM, content: `<chat>\n${chat}\n</chat>`, schema: SCHEMA, what: "summary" });
   const summary = out.summary_vi.trim() || out.summary_en.trim();
-  if (!summary) throw new AppError("AI không trả về nội dung tóm tắt — thử lại.");
+  if (!summary) throw new AppError(await te("aiEmptySummary"));
   return {
     summary: {
       summary: summary.slice(0, 8000),
@@ -167,7 +168,7 @@ export async function detectPortrait(note: string, source: "customer" | "staff",
     `<note source="${source === "customer" ? "customer's words" : "staff observation"}">\n${note}\n</note>`,
   ].join("\n");
   const { out } = await askClaude<Record<PortraitField, Bilingual>>(
-    { system: DETECT_SYSTEM, content, schema: PORTRAIT_SCHEMA, what: "phân tích ghi chú này" });
+    { system: DETECT_SYSTEM, content, schema: PORTRAIT_SCHEMA, what: "note" });
   return filledPortrait(out);
 }
 

@@ -5,12 +5,13 @@ import { shiftDay } from "@/lib/leave";
 import { vnDay } from "@/lib/reports";
 import { createClient } from "@/lib/supabase/server";
 import { LEAVE_FIELDS, type LeaveRequest } from "@/types/leave";
+import { te } from "@/lib/errors/translate";
 
 // Lịch nghỉ của nhân viên (mọi user). Đơn đã duyệt của mọi người + đơn chờ duyệt (RLS: admin thấy hết, nhân viên chỉ
 // thấy đơn chờ của mình). Nạp 12 tháng trước → tương lai một lần (dữ liệu nhỏ), chuyển tháng ở client.
 export default async function LeaveCalendarPage() {
   const [profile, db] = await Promise.all([getCurrentProfile(), createClient()]);
-  if (!profile) throw new Error("Bạn cần đăng nhập.");
+  if (!profile) throw new Error(await te("login"));
   const today = vnDay(new Date().toISOString());
 
   const [list, staff] = await Promise.all([

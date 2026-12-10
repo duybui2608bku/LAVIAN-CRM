@@ -24,7 +24,8 @@ export default function Error({
     <ErrorState
       status="500"
       title={t("genericTitle")}
-      message={error.message || t("genericBody")}
+      // Lỗi từ server (có digest): production chỉ còn câu tiếng Anh chung của Next → dùng câu đã dịch.
+      message={error.digest ? t("genericBody") : error.message || t("genericBody")}
     >
       <Button onClick={() => unstable_retry()}>{t("retry")}</Button>
     </ErrorState>

@@ -187,7 +187,7 @@ export async function addTourNote(id: string, input: NoteInput) {
 
 export async function deleteTourNote(id: string, noteId: string) {
   return changeTourNotes(id, async ({ db, profile }, notes) => {
-    if (withoutNote(notes, noteId, profile)) await removeNote(db, TOUR_NOTES, id, noteId);
+    if (await withoutNote(notes, noteId, profile)) await removeNote(db, TOUR_NOTES, id, noteId);
   });
 }
 

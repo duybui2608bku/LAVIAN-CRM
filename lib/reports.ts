@@ -46,10 +46,13 @@ export function dayCount(from: string, to: string): number {
 
 const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Lỗi khoảng ngày `YYYY-MM-DD` (sai định dạng / ngược / dài quá `maxDays`); hợp lệ → null. */
-export function rangeError(from: string, to: string, maxDays = Infinity): string | null {
-  if (!YMD_RE.test(from) || !YMD_RE.test(to) || from > to) return "Khoảng ngày không hợp lệ.";
-  if (dayCount(from, to) > maxDays) return `Chọn tối đa ${maxDays} ngày.`;
+/**
+ * Lỗi khoảng ngày `YYYY-MM-DD` (sai định dạng / ngược / dài quá `maxDays`) dạng [khoá `serverErrors`, tham số]
+ * — server action dịch bằng `te(...err)`; hợp lệ → null.
+ */
+export function rangeError(from: string, to: string, maxDays = Infinity): [key: string, values?: { n: number }] | null {
+  if (!YMD_RE.test(from) || !YMD_RE.test(to) || from > to) return ["badRange"];
+  if (dayCount(from, to) > maxDays) return ["maxDays", { n: maxDays }];
   return null;
 }
 

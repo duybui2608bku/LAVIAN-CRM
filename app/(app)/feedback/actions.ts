@@ -9,6 +9,7 @@ import {
   FEEDBACK_KINDS, FEEDBACK_MAX_IMAGES, FEEDBACK_STATUSES,
   type FeedbackInput, type FeedbackStatus,
 } from "@/types/feedback";
+import { te } from "@/lib/errors/translate";
 
 type Result = { error?: string };
 
@@ -16,7 +17,7 @@ const fail = (e: unknown) => ({ error: normalizeError(e).message });
 
 async function requireActive() {
   const profile = await getCurrentProfile();
-  if (profile?.status !== "active") throw new Error("Bạn cần đăng nhập.");
+  if (profile?.status !== "active") throw new Error(await te("login"));
   return profile;
 }
 
@@ -29,11 +30,11 @@ export async function createFeedback(input: FeedbackInput): Promise<Result> {
     await requireActive();
     const title = input.title?.trim() ?? "";
     const body = input.body?.trim() ?? "";
-    if (!FEEDBACK_KINDS.includes(input.kind)) return { error: "Vui lòng chọn loại." };
-    if (!title || title.length > 200) return { error: "Tiêu đề 1–200 ký tự." };
-    if (!body || body.length > 5000) return { error: "Nội dung 1–5000 ký tự." };
+    if (!FEEDBACK_KINDS.includes(input.kind)) return { error: await te("kindRequired") };
+    if (!title || title.length > 200) return { error: await te("titleLength") };
+    if (!body || body.length > 5000) return { error: await te("bodyLength") };
     const images = (input.images ?? []).filter(isImageUrl);
-    if (images.length > FEEDBACK_MAX_IMAGES) return { error: `Tối đa ${FEEDBACK_MAX_IMAGES} ảnh.` };
+    if (images.length > FEEDBACK_MAX_IMAGES) return { error: await te("maxImages", { n: FEEDBACK_MAX_IMAGES }) };
 
     const db = await createClient();
     const { error } = await db.from("feedbacks").insert({ kind: input.kind, title, body, images });
@@ -52,10 +53,10 @@ export async function replyFeedback(id: string, input: { body?: string; status?:
     const body = input.body?.trim() || null;
     const status = input.status ?? null;
     if (status && (profile.role !== "admin" || !FEEDBACK_STATUSES.includes(status))) {
-      return { error: "Bạn không có quyền đổi trạng thái." };
+      return { error: await te("cannotChangeStatus") };
     }
-    if (!body && !status) return { error: "Vui lòng nhập nội dung." };
-    if (body && body.length > 2000) return { error: "Bình luận tối đa 2000 ký tự." };
+    if (!body && !status) return { error: await te("bodyRequired") };
+    if (body && body.length > 2000) return { error: await te("commentTooLong") };
 
     const db = await createClient();
     const { error } = await db.from("feedback_comments").insert({ feedback_id: id, body, status });
@@ -74,7 +75,7 @@ export async function deleteFeedback(id: string): Promise<Result> {
     const db = await createClient();
     const { data, error } = await db.from("feedbacks").delete().eq("id", id).select("id");
     if (error) throw error;
-    if (!data?.length) return { error: "Chỉ xoá được góp ý còn trạng thái Mới." };
+    if (!data?.length) return { error: await te("feedbackDeleteNew") };
     revalidatePath("/feedback");
     return {};
   } catch (e) {

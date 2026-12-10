@@ -24,11 +24,12 @@ import { appendNotes, newNote, initialNotes, removeNote, withoutNote } from "@/l
 import type { AppointmentLog, AppointmentPatch } from "@/types/appointment";
 import type { NoteInput, TimelineNote } from "@/types/note";
 import type { Customer } from "@/types/customer";
+import { te } from "@/lib/errors/translate";
 import { SALES_DEPARTMENTS, TECHNICIAN_DEPARTMENTS, TELESALES_DEPARTMENTS } from "@/types/user";
 
 async function client() {
   const profile = await getCurrentProfile();
-  if (profile?.status !== "active") throw new Error("Bạn cần đăng nhập.");
+  if (profile?.status !== "active") throw new Error(await te("login"));
   return createClient();
 }
 
@@ -44,8 +45,8 @@ async function failure(error: unknown) {
     ? t("duplicate") : normalizeError(error).message };
 }
 
-const onlySales = () =>
-  new AppError("Chỉ Sales được đổi trạng thái lịch hẹn (Master chỉ chọn được Đã thực hiện).", { code: "FORBIDDEN", status: 403 });
+const onlySales = async () =>
+  new AppError(await te("salesOnlyStatus"), { code: "FORBIDDEN", status: 403 });
 
 const RULE_FIELDS = ["visit_status", "technician_id", "sales_id"] as const;
 type RuleRow = Parameters<typeof validateVisitStatus>[1];
@@ -65,7 +66,7 @@ async function resolveConfirm(db: Awaited<ReturnType<typeof client>>, id: string
     visit = data.visit_status;
   }
   const mapped = confirmPatch(booking_confirm, visit);
-  if (!mapped) throw new AppError("Khách đã đến — không huỷ / đổi lịch ở đây.", { code: "VALIDATION", status: 400 });
+  if (!mapped) throw new AppError(await te("alreadyShowedUp"), { code: "VALIDATION", status: 400 });
   return { ...mapped, ...rest };
 }
 
@@ -100,9 +101,9 @@ async function validateReferences(db: Awaited<ReturnType<typeof client>>, patch:
   }
   const serviceIds = patch.service_ids;
   if (serviceIds?.length) {
-    checks.push(db.from("services").select("id").in("id", serviceIds).then(({ data, error }) => {
+    checks.push(db.from("services").select("id").in("id", serviceIds).then(async ({ data, error }) => {
       if (error) throw error;
-      if (data?.length !== serviceIds.length) throw new Error("Dịch vụ không hợp lệ.");
+      if (data?.length !== serviceIds.length) throw new Error(await te("badService"));
     }));
   }
   await Promise.all(checks);
@@ -122,8 +123,8 @@ export async function createAppointment(
   try {
     const profile = await requirePermission("appointments.edit");
     const parsed = appointmentPatchSchema.parse(input);
-    if (!parsed.scheduled_at) throw new Error("Vui lòng chọn ngày.");
-    if (parsed.visit_status && parsed.visit_status !== "waiting" && !canSetVisitStatus(profile, parsed.visit_status)) throw onlySales();
+    if (!parsed.scheduled_at) throw new Error(await te("dateRequired"));
+    if (parsed.visit_status && parsed.visit_status !== "waiting" && !canSetVisitStatus(profile, parsed.visit_status)) throw await onlySales();
     const db = await client();
     const patch = await resolveConfirm(db, null, parsed);
     await Promise.all([validateReferences(db, patch), checkRules(db, null, patch)]);
@@ -183,7 +184,7 @@ export async function patchAppointment(id: string, input: AppointmentPatch): Pro
     const profile = await requirePermission("appointments.edit");
     z.uuid().parse(id);
     const parsed = appointmentPatchSchema.parse(input);
-    if (parsed.visit_status !== undefined && !canSetVisitStatus(profile, parsed.visit_status)) throw onlySales();
+    if (parsed.visit_status !== undefined && !canSetVisitStatus(profile, parsed.visit_status)) throw await onlySales();
     const db = await client();
     const patch = await resolveConfirm(db, id, parsed);
     await Promise.all([validateReferences(db, patch), checkRules(db, id, patch)]);
@@ -238,7 +239,7 @@ export async function deleteAppointmentNote(id: string, field: NoteField, noteId
     const { data, error } = await db.from("clinic_appointments").select(column)
       .eq("id", id).is("deleted_at", null).single();
     if (error) throw error;
-    const notes = withoutNote((data as Record<string, TimelineNote[]>)[column] ?? [], noteId, profile);
+    const notes = await withoutNote((data as Record<string, TimelineNote[]>)[column] ?? [], noteId, profile);
     if (!notes) return {};
     await removeNote(db, { table: "clinic_appointments", column }, id, noteId);
     refresh();

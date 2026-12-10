@@ -6,10 +6,10 @@ import { buildDays, change, dayCount, previousRange, rangeError, salesCommission
 test("rangeError: sai định dạng / ngược / quá dài", () => {
   assert.equal(rangeError("2026-11-01", "2026-11-07"), null);
   assert.equal(rangeError("2026-11-01", "2026-11-01", 1), null);
-  assert.equal(rangeError("2026-11-1", "2026-11-07"), "Khoảng ngày không hợp lệ.");
-  assert.equal(rangeError("2026-11-07", "2026-11-01"), "Khoảng ngày không hợp lệ.");
+  assert.deepEqual(rangeError("2026-11-1", "2026-11-07"), ["badRange"]);
+  assert.deepEqual(rangeError("2026-11-07", "2026-11-01"), ["badRange"]);
   assert.equal(rangeError("2026-11-01", "2026-12-01", 31), null);
-  assert.equal(rangeError("2026-11-01", "2026-12-02", 31), "Chọn tối đa 31 ngày.");
+  assert.deepEqual(rangeError("2026-11-01", "2026-12-02", 31), ["maxDays", { n: 31 }]);
 });
 
 test("previousRange lấy kỳ liền trước cùng số ngày", () => {

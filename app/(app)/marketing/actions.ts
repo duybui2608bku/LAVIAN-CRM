@@ -20,6 +20,7 @@ import {
   waLeadPhones,
   type PotentialCounts,
 } from "@/lib/smax-inbox";
+import { te } from "@/lib/errors/translate";
 import { fetchIgByPhone, fetchInboxThreads } from "@/lib/smax-threads";
 
 export interface AdsStats {
@@ -74,7 +75,8 @@ export async function getAdsStats(from: string, to: string): Promise<AdsStats> {
     pancakeWa: PANCAKE_WA,
     errors: {},
   };
-  const error = rangeError(from, to);
+  const badRange = rangeError(from, to);
+  const error = badRange ? await te(...badRange) : null;
   if (error) return { ...stats, error };
 
   const [fb, campaigns, potential] = await Promise.allSettled([
@@ -107,7 +109,7 @@ export async function updateCampaignStatus(
 ): Promise<{ error?: string }> {
   await requirePermission("marketing.edit");
   if (!/^\d+$/.test(id) || (status !== "ACTIVE" && status !== "PAUSED"))
-    return { error: "Tham số không hợp lệ." };
+    return { error: await te("badParams") };
   try {
     await setFbCampaignStatus(id, status);
     return {};

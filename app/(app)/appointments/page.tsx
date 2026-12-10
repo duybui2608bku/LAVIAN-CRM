@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fetchAllResult } from "@/lib/supabase/fetch-all";
 import { VISIT_STATUSES, type Appointment, type AppointmentCustomer } from "@/types/appointment";
 import type { Service } from "@/types/service";
+import { te } from "@/lib/errors/translate";
 
 export default async function AppointmentsPage({ searchParams }: {
   searchParams: Promise<{ customer?: string }>;
@@ -30,7 +31,7 @@ export default async function AppointmentsPage({ searchParams }: {
     getCurrentProfile(),
     loadCards(db, showSheet), // thẻ liệu trình: cột Thẻ + Tài chính
   ]);
-  if (!profile) throw new Error("Bạn cần đăng nhập.");
+  if (!profile) throw new Error(await te("login"));
   for (const result of [appointments, customers, staff, services]) {
     if (result.error) throw new Error(result.error.message);
   }

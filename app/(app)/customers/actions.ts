@@ -28,6 +28,7 @@ import { rangeError } from "@/lib/reports";
 import type { Appointment, AppointmentLog } from "@/types/appointment";
 import type { CustomerInput, CustomerNote } from "@/types/customer";
 import type { Service } from "@/types/service";
+import { te } from "@/lib/errors/translate";
 
 // Trang /customers + trang con lọc sẵn (Booking management, Khách tiềm năng) đọc cùng dữ liệu.
 function revalidateCustomers() {
@@ -102,25 +103,25 @@ async function phoneTaken(db: Awaited<ReturnType<typeof createClient>>, phone: s
 
 // Tiềm năng / Cân nhắc bắt buộc lịch nhắc (DB có constraint chốt chặn, đây chỉ để báo lỗi dễ hiểu).
 // Rời 2 stage này thì trigger DB tự xoá follow_up_at + ghi chuyển đổi.
-function followUpIso(v?: string | null): string {
+async function followUpIso(v?: string | null): Promise<string> {
   const at = v ? new Date(v) : null;
-  if (!at || Number.isNaN(at.getTime())) throw new Error("Vui lòng chọn lịch nhắc.");
+  if (!at || Number.isNaN(at.getTime())) throw new Error(await te("reminderRequired"));
   return at.toISOString();
 }
 
 /** `noPhoneOk`: khách Instagram được để trống SĐT (lưu ""). */
-function clean(input: CustomerInput, noPhoneOk = false) {
+async function clean(input: CustomerInput, noPhoneOk = false) {
   const nz = (v?: string | null) => (v && v.trim() !== "" ? v.trim() : null);
   if (!isStage(input.stage))
-    throw new Error("Giai đoạn không hợp lệ.");
+    throw new Error(await te("badStage"));
   const noPhone = noPhoneOk && !input.phone.trim();
-  if (!noPhone && !isValidPhone(input.phone)) throw new Error("Số điện thoại không hợp lệ.");
+  if (!noPhone && !isValidPhone(input.phone)) throw new Error(await te("badPhone"));
   const cats = serviceCategoriesSchema.safeParse(input.service_categories ?? []);
-  if (!cats.success) throw new Error("Nhóm dịch vụ không hợp lệ.");
-  if (needsServiceGroup(input.stage) && cats.data.length === 0) throw new Error("Vui lòng chọn nhóm dịch vụ.");
+  if (!cats.success) throw new Error(await te("badServiceGroup"));
+  if (needsServiceGroup(input.stage) && cats.data.length === 0) throw new Error(await te("serviceGroupRequired"));
   return {
     service_categories: cats.data,
-    ...(isFollowUpStage(input.stage) ? { follow_up_at: followUpIso(input.follow_up_at) } : {}),
+    ...(isFollowUpStage(input.stage) ? { follow_up_at: await followUpIso(input.follow_up_at) } : {}),
     ...(input.potential_status !== undefined ? { potential_status: validPotentialStatus(input.potential_status) } : {}),
     ...(input.referrer_id !== undefined ? { referrer_id: nz(input.referrer_id) } : {}),
     full_name: input.full_name.trim(),
@@ -141,7 +142,7 @@ export async function createCustomer(input: CustomerInput): Promise<Result> {
   try {
     await requirePermission("customers.edit");
     const supabase = await createClient();
-    const row = clean(input);
+    const row = await clean(input);
     const taken = await phoneTaken(supabase, row.phone);
     if (taken) return { error: taken };
     const { error } = await supabase.from("customers").insert(row);
@@ -161,7 +162,7 @@ export async function updateCustomer(
     await requirePermission("customers.edit");
     const supabase = await createClient();
     const cur = await leadState(supabase, id);
-    const row = clean(input, phoneOptional(cur.source));
+    const row = await clean(input, phoneOptional(cur.source));
     const taken = await phoneTaken(supabase, row.phone, id);
     if (taken) return { error: taken };
     const { error } = await supabase
@@ -195,8 +196,8 @@ export async function patchCustomer(
   try {
     await requirePermission("customers.edit");
     if (patch.stage !== undefined && !isStage(patch.stage))
-      throw new Error("Giai đoạn không hợp lệ.");
-    if (isFollowUpStage(patch.stage)) followUpIso(patch.follow_up_at);
+      throw new Error(await te("badStage"));
+    if (isFollowUpStage(patch.stage)) await followUpIso(patch.follow_up_at);
     const data: Record<string, string | null> = {};
     if (patch.stage !== undefined) data.stage = patch.stage;
     if (patch.rating !== undefined) data.rating = validRating(patch.rating);
@@ -206,7 +207,7 @@ export async function patchCustomer(
       data.potential_status = validPotentialStatus(patch.potential_status);
     if (patch.follow_up_at !== undefined) {
       const at = patch.follow_up_at ? new Date(patch.follow_up_at) : null;
-      if (at && Number.isNaN(at.getTime())) throw new Error("Ngày giờ liên hệ lại không hợp lệ.");
+      if (at && Number.isNaN(at.getTime())) throw new Error(await te("badFollowUp"));
       data.follow_up_at = at?.toISOString() ?? null;
     }
     if (Object.keys(data).length === 0) return {};
@@ -238,7 +239,7 @@ export async function addCustomerNote(
     const supabase = await createClient();
     const note = { id: crypto.randomUUID(), title, ...(await stampNote(trimmed)) };
     if (!(await appendNotes(supabase, { table: "customers", column: "notes" }, id, [note])))
-      throw new Error("Không tìm thấy khách.");
+      throw new Error(await te("customerNotFound"));
     revalidateCustomers();
     return {};
   } catch (e) {
@@ -280,8 +281,9 @@ export async function getAdMessages(
   to: string,
 ): Promise<{ messages?: number; error?: string }> {
   if (!(await getCurrentProfile())?.permissions.includes("customers.view"))
-    return { error: "Bạn không có quyền thực hiện thao tác này." };
-  const error = rangeError(from, to);
+    return { error: await te("forbidden") };
+  const badRange = rangeError(from, to);
+  const error = badRange ? await te(...badRange) : null;
   if (error) return { error };
   try {
     return { messages: (await fetchFbAds(from, to)).messages };

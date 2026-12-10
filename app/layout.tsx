@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { Geist_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { cookies, headers } from "next/headers";
 import { userAgentFromString } from "next/server";
 import NextTopLoader from "nextjs-toploader";
@@ -16,9 +16,12 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...metadata, description: (await getTranslations("common"))("appDescription") };
+}
+
+const metadata: Metadata = {
   title: "LAVIAN CRM",
-  description: "Hệ thống CRM LAVIAN",
   applicationName: "LAVIAN CRM",
   // iOS "Thêm vào MH chính": mở toàn màn hình như app. Thanh trạng thái "default"
   // (chữ đen nền sáng) — "black-translucent" làm giờ/pin chữ trắng, mất trên nền sáng.

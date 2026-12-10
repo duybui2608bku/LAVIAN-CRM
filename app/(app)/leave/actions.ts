@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 
 import { getCurrentProfile } from "@/lib/auth";
 import { normalizeError } from "@/lib/errors";
@@ -9,23 +10,26 @@ import { LEAVE_KINDS, LEAVE_PERIODS, type LeaveInput } from "@/types/leave";
 
 type Result = { error?: string };
 
-// Lỗi do trigger DB raise (migration 20261208100000) → câu dễ hiểu.
-const DB_ERRORS: Record<string, string> = {
-  leave_overlap: "Bạn đã có đơn nghỉ trùng ngày này (đang chờ hoặc đã duyệt).",
-  leave_bad_transition: "Đơn đã được xử lý, không đổi được trạng thái này.",
-};
+// Lỗi theo ngôn ngữ người dùng: `leave.err_<key>` trong messages/{vi,en,id}.json.
+const err = async (key: string): Promise<Result> => ({ error: (await getTranslations("leave"))(`err_${key}`) });
 
-const fail = (e: unknown): Result => {
+// Lỗi do trigger DB raise (migration 20261208100000) → câu dễ hiểu.
+const DB_ERRORS = ["leave_overlap", "leave_bad_transition"];
+
+const fail = async (e: unknown): Promise<Result> => {
   const message = normalizeError(e).message;
-  const known = Object.keys(DB_ERRORS).find((k) => message.includes(k));
-  return { error: known ? DB_ERRORS[known] : message };
+  if (message === UNAUTHENTICATED) return err("login");
+  const known = DB_ERRORS.find((k) => message.includes(k));
+  return known ? err(known.replace("leave_", "")) : { error: message };
 };
 
 const isYmd = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 
+const UNAUTHENTICATED = "leave:unauthenticated";
+
 async function requireActive() {
   const profile = await getCurrentProfile();
-  if (profile?.status !== "active") throw new Error("Bạn cần đăng nhập.");
+  if (profile?.status !== "active") throw new Error(UNAUTHENTICATED);
   return profile;
 }
 
@@ -36,15 +40,15 @@ export async function createLeave(input: LeaveInput): Promise<Result> {
   try {
     await requireActive();
     const reason = input.reason?.trim() ?? "";
-    if (!LEAVE_KINDS.includes(input.kind)) return { error: "Vui lòng chọn loại nghỉ." };
-    if (!LEAVE_PERIODS.includes(input.period)) return { error: "Vui lòng chọn buổi nghỉ." };
+    if (!LEAVE_KINDS.includes(input.kind)) return err("kind");
+    if (!LEAVE_PERIODS.includes(input.period)) return err("period");
     if (!isYmd(input.start_date) || !isYmd(input.end_date) || input.end_date < input.start_date) {
-      return { error: "Khoảng ngày nghỉ không hợp lệ." };
+      return err("range");
     }
     if (input.period !== "full" && input.start_date !== input.end_date) {
-      return { error: "Nghỉ nửa ngày chỉ áp dụng cho 1 ngày." };
+      return err("halfDay");
     }
-    if (!reason || reason.length > 1000) return { error: "Lý do 1–1000 ký tự." };
+    if (!reason || reason.length > 1000) return err("reason");
 
     const db = await createClient();
     const { error } = await db.from("leave_requests").insert({
@@ -65,7 +69,7 @@ export async function cancelLeave(id: string): Promise<Result> {
     const db = await createClient();
     const { data, error } = await db.from("leave_requests").update({ status: "cancelled" }).eq("id", id).select("id");
     if (error) throw error;
-    if (!data?.length) return { error: "Chỉ huỷ được đơn còn chờ duyệt." };
+    if (!data?.length) return err("cancelPending");
     refresh();
     return {};
   } catch (e) {
@@ -81,16 +85,16 @@ export async function reviewLeave(
 ): Promise<Result> {
   try {
     const profile = await requireActive();
-    if (profile.role !== "admin") return { error: "Chỉ admin được duyệt đơn nghỉ." };
-    if (!["approved", "rejected", "cancelled"].includes(status)) return { error: "Trạng thái không hợp lệ." };
+    if (profile.role !== "admin") return err("adminOnly");
+    if (!["approved", "rejected", "cancelled"].includes(status)) return err("status");
     const reviewNote = note?.trim() || null;
-    if (reviewNote && reviewNote.length > 1000) return { error: "Ghi chú tối đa 1000 ký tự." };
+    if (reviewNote && reviewNote.length > 1000) return err("note");
 
     const db = await createClient();
     const { data, error } = await db.from("leave_requests")
       .update({ status, review_note: reviewNote }).eq("id", id).select("id");
     if (error) throw error;
-    if (!data?.length) return { error: "Không tìm thấy đơn." };
+    if (!data?.length) return err("notFound");
     refresh();
     return {};
   } catch (e) {

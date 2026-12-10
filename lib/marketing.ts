@@ -7,6 +7,7 @@
  */
 
 import { addDays } from "./date-presets.ts";
+import { te } from "./errors/translate.ts";
 
 // ponytail: 2 account id hardcode — thành config khi có nhu cầu thêm/bớt tài khoản.
 const FB_AD_ACCOUNTS = ["act_1494701561142295", "act_405282048979489"];
@@ -49,7 +50,7 @@ export async function fetchFbAds(
   to: string,
 ): Promise<{ spend: number; messages: number; currency: string | null }> {
   const token = process.env.FB_TOKEN;
-  if (!token) throw new Error("Thiếu FB_TOKEN.");
+  if (!token) throw new Error(await te("missingFbToken"));
   const time_range = JSON.stringify({ since: from, until: to });
   const rows = await Promise.all(
     FB_AD_ACCOUNTS.map(async (act) => {
@@ -107,7 +108,7 @@ export async function fetchFbAdsDaily(
   to: string,
 ): Promise<{ days: Map<string, FbDaily>; currency: string | null }> {
   const token = process.env.FB_TOKEN;
-  if (!token) throw new Error("Thiếu FB_TOKEN.");
+  if (!token) throw new Error(await te("missingFbToken"));
   const time_range = JSON.stringify({ since: from, until: to });
   const days = new Map<string, FbDaily>();
   let currency: string | null = null;
@@ -208,7 +209,7 @@ export async function setFbCampaignStatus(
   status: "ACTIVE" | "PAUSED",
 ): Promise<void> {
   const token = process.env.FB_TOKEN;
-  if (!token) throw new Error("Thiếu FB_TOKEN.");
+  if (!token) throw new Error(await te("missingFbToken"));
   const res = await fetch(`${FB_API}/${id}`, {
     method: "POST",
     body: new URLSearchParams({ status, access_token: token }),
@@ -296,7 +297,7 @@ export async function fetchFbCampaigns(
   to: string,
 ): Promise<FbCampaign[]> {
   const token = process.env.FB_TOKEN;
-  if (!token) throw new Error("Thiếu FB_TOKEN.");
+  if (!token) throw new Error(await te("missingFbToken"));
   const time_range = JSON.stringify({ since: from, until: to });
 
   // Mỗi tài khoản: insights trước, rồi hỏi trạng thái/nền tảng của đúng các chiến dịch đó; 2 tài khoản song song.
@@ -349,7 +350,7 @@ export async function fetchFbAdCampaigns(
   to: string,
 ): Promise<Map<string, string>> {
   const token = process.env.FB_TOKEN;
-  if (!token) throw new Error("Thiếu FB_TOKEN.");
+  if (!token) throw new Error(await te("missingFbToken"));
   const out = new Map<string, string>();
   await Promise.all(
     FB_AD_ACCOUNTS.map(async (act) => {
@@ -385,7 +386,7 @@ const adCampaignCache = new Map<string, string | null>();
  */
 export async function fetchFbAdCampaignsByIds(ids: string[]): Promise<Map<string, string>> {
   const token = process.env.FB_TOKEN;
-  if (!token) throw new Error("Thiếu FB_TOKEN.");
+  if (!token) throw new Error(await te("missingFbToken"));
   const queue = [...new Set(ids)].filter((id) => /^\d+$/.test(id) && !adCampaignCache.has(id));
   await Promise.all(
     Array.from({ length: Math.min(10, queue.length) }, async () => {
@@ -423,7 +424,7 @@ type SmaxDistributionRes = {
 /** Số hội thoại mỗi nhân viên SMAX đã xử lý trong range (mọi trang) → Map user_id → handled_conversations. */
 export async function fetchSmaxHandledConversations(from: string, to: string): Promise<Map<string, number>> {
   const token = process.env.SMAX_TOKEN;
-  if (!token) throw new Error("Thiếu SMAX_TOKEN.");
+  if (!token) throw new Error(await te("missingSmaxToken"));
   const range = smaxRange(from, to);
   const res = await fetch(SMAX_DISTRIBUTION_API, {
     method: "POST",

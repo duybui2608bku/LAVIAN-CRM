@@ -11,12 +11,13 @@ import { CARD_FIELDS, type TreatmentCard } from "@/types/card";
 import { TOUR_FIELDS, type Tour } from "@/types/tour";
 import type { AppointmentCustomer } from "@/types/appointment";
 import type { Service } from "@/types/service";
+import { te } from "@/lib/errors/translate";
 
 // Menu Tour. KTV (không phải admin): tour chờ nhận + tour của mình theo tháng.
 // CSKH / admin: tạo tour, bảng tour theo khoảng ngày; admin xác nhận + xuất. Khoảng qua ?from=&to= (mặc định cả tháng này).
 export default async function TourPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
   const [profile, params] = await Promise.all([getCurrentProfile(), searchParams]);
-  if (!profile) throw new Error("Bạn cần đăng nhập.");
+  if (!profile) throw new Error(await te("login"));
   const isAdmin = profile.role === "admin";
   const isTechnician = !isAdmin && profile.department === "technician";
   const db = await createClient();

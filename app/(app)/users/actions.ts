@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizeError } from "@/lib/errors";
 import { effectivePermissions } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
+import { te } from "@/lib/errors/translate";
 import { DEPARTMENTS, type UserDepartment, type UserRole, type UserStatus } from "@/types/user";
 
 type Result = { error?: string };
@@ -62,7 +63,7 @@ export async function setUserStatus(
   try {
     const me = await requireAdmin();
     if (id === me.id && status === "banned") {
-      return { error: "Không thể tự cấm chính mình." };
+      return { error: await te("cannotBanSelf") };
     }
     const admin = createAdminClient();
     const { error } = await admin
@@ -106,13 +107,13 @@ export async function setUserSmaxId(id: string, smaxUserId: string): Promise<Res
   try {
     await requireAdmin();
     const value = smaxUserId.trim();
-    if (value && !SMAX_ID_RE.test(value)) return { error: "ID SMAX phải gồm 24 ký tự hex." };
+    if (value && !SMAX_ID_RE.test(value)) return { error: await te("badSmaxId") };
     const admin = createAdminClient();
     const { error } = await admin
       .from("profiles")
       .update({ smax_user_id: value || null })
       .eq("id", id);
-    if (error?.code === "23505") return { error: "ID SMAX này đã gán cho user khác." };
+    if (error?.code === "23505") return { error: await te("smaxIdTaken") };
     if (error) throw error;
 
     revalidatePath("/users");
