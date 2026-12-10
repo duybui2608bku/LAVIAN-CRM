@@ -61,6 +61,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-10 — Gói VIP được bán cả Mày lẫn Môi trong 1 thẻ
+- **Thay đổi:** Ngoại lệ cho quy tắc "Thẻ Mày hoặc thẻ Môi" (27/11): thẻ có DV tạo tour tên bắt đầu **"VIP"** (hoặc DV đang thêm là VIP) không bị chặn lẫn vùng → bán VIP Sulam Alis + Nano/Collagen Lip trong 1 thẻ, mỗi dòng đặt tour + lộ trình riêng. Vẫn giữ 1 DV / nhóm. Nhận VIP theo tên (`isVip` trong `areaTaken`), không thêm cột DB.
+- **File ảnh hưởng:** `lib/cards.ts`, `lib/cards.test.ts`, `app/(app)/cards/actions.ts` (select thêm `name`), `supabase/migrations/20261210180000_vip_card_two_areas.sql`, `openspec/changes/vip-card-two-areas/`.
+- **Còn dở / ghi chú:** Migration **đã chạy** trên DB Lavian (2026-12-10, qua Supabase MCP). Code chưa deploy → drawer bản đang chạy vẫn khoá môi khi có VIP cho tới khi deploy. Đổi tên DV VIP bỏ chữ "VIP" ở đầu → mất ngoại lệ. Chưa commit, chưa archive openspec.
+
 ### 2026-12-10 — Sửa địa chỉ ở drawer Quản lý bán hàng + Leader Telesales duyệt nghỉ phép
 - **Thay đổi:** Drawer lịch hẹn (`/appointments`) thêm ô Khu vực (`RegionSelect`) + Địa chỉ chi tiết của khách; lưu qua action mới `patchCustomerAddress` (quyền `appointments.edit`, RLS `customers_update` đã cho phép) — chỉ gửi khi đổi; bấm Bán thẻ thì lưu địa chỉ trước. Nghỉ phép: người duyệt = **admin hoặc Leader Telesales** (`canReviewLeave()` ở `lib/leave.ts`, hàm DB `public.can_review_leave()`); Leader **không tự duyệt đơn của mình** (trigger chặn, UI ẩn nút). Leader thấy menu + trang Duyệt đơn nghỉ, đọc mọi đơn, nhận thông báo đơn mới, xem lý do trên Lịch nghỉ. Bỏ `/leave/approvals` khỏi `ADMIN_PATHS` (trang tự `notFound()`).
 - **File ảnh hưởng:** `supabase/migrations/20261210170000_leave_reviewer_telesales_leader.sql` (mới), `components/appointments/appointment-drawer.tsx`, `app/(app)/appointments/{actions,page}.ts(x)`, `types/appointment.ts`, `lib/leave.ts`, `app/(app)/leave/{actions.ts,approvals/page.tsx,calendar/page.tsx}`, `components/leave/{leave-approvals-view,leave-calendar}.tsx`, `components/layout/app-shell.tsx`, `app/(app)/layout.tsx`, `proxy.ts`, `lib/notifications.ts`, `messages/{vi,en,id}.json` (`leave.err_adminOnly`).

@@ -206,11 +206,15 @@ export const ROADMAP_AREAS = ["alis", "bibir"];
 /**
  * Vùng chính của thẻ (sếp chốt 2026-11-27): 1 thẻ là thẻ Mày (alis + laser) HOẶC thẻ Môi (bibir + lips_treatment).
  * `service` (DV tạo tour) thuộc vùng chính khác vùng của DV tạo tour đã có trong `taken`? Khớp trigger DB card_area_taken.
+ * Ngoại lệ (chốt 2026-12-10): gói VIP (tên bắt đầu "VIP") bán kèm môi được — DV đang thêm hoặc DV đã có là VIP thì không chặn.
  */
+type AreaService = GroupService & { name?: string };
+const isVip = (s: AreaService) => s.tourable && /^VIP/i.test(s.name ?? "");
 const mainArea = (s: GroupService) => (s.tourable && ROADMAP_AREAS.includes(areaOf(s.group_id)) ? areaOf(s.group_id) : null);
-export const areaTaken = (service: GroupService, taken: GroupService[]) => {
+export const areaTaken = (service: AreaService, taken: AreaService[]) => {
   const area = mainArea(service);
-  return !!area && taken.some((s) => { const other = mainArea(s); return !!other && other !== area; });
+  if (!area || isVip(service) || taken.some(isVip)) return false;
+  return taken.some((s) => { const other = mainArea(s); return !!other && other !== area; });
 };
 
 type PlanItem = { id: string; service_id: string; sessions: number; refunded_at: string | null }

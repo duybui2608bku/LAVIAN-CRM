@@ -42,6 +42,11 @@ test("thẻ Mày hoặc thẻ Môi: DV tạo tour khác vùng chính bị chặn
   assert.equal(areaTaken(plasma, [nanoLip]), false); // cùng vùng môi
   assert.equal(areaTaken(lipInk, [ombre]), false); // mực không tạo tour
   assert.equal(areaTaken(eyeliner, [ombre]), false); // mí không thuộc vùng chính
+  const vip = { group_id: "alis", tourable: true, name: "VIP Sulam Alis (best seller)" };
+  assert.equal(areaTaken(nanoLip, [vip]), false); // gói VIP kèm môi
+  assert.equal(areaTaken(vip, [nanoLip]), false); // thêm VIP vào thẻ môi
+  assert.equal(areaTaken(plasma, [vip, laser]), false);
+  assert.equal(areaTaken(nanoLip, [{ ...ombre, name: "Ombre" }]), true); // không phải VIP vẫn chặn
 });
 
 test("khoảng thu: thu ≤ công nợ, hoàn ≤ Σ đã thu qua thanh toán (không tính cọc)", () => {
