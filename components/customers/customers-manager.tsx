@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import {
   Badge,
   Button,
@@ -24,6 +24,7 @@ import {
 import {
   addCustomerNote,
   createCustomer,
+  searchSheetCustomers,
   updateCustomer,
 } from "@/app/(app)/customers/actions";
 import { NoteCell, NotesDrawer, NotesPanel } from "@/components/common/notes";
@@ -92,14 +93,17 @@ const EMPTY_FILTERS: Filters = {
 };
 
 export function CustomersManager({
-  customers,
+  customers: loaded,
   staff,
   options,
   appointments,
   stages,
   title,
   reminders,
+  sheetDays = [],
 }: {
+  /** Ngày tạo (`YYYY-MM-DD`) của khách sheet cũ đang ẩn — server không gửi cả dòng, pipeline vẫn đếm đủ. */
+  sheetDays?: string[];
   /** Có = hiện cột Nhắc hẹn (Booking management). */
   reminders?: Reminder[];
   /** Trang con lọc sẵn theo stage (vd Booking management): ẩn pipeline, ô lọc stage chỉ còn các stage này. */
@@ -161,6 +165,24 @@ export function CustomersManager({
   };
 
   const { show: showSheet } = useSheetData();
+  // Ẩn sheet cũ: server chỉ gửi khách CRM; gõ tìm (dừng 300 ms) mới hỏi DB khách sheet khớp tên/SĐT.
+  // Tải lại khi `loaded` đổi (sửa khách xong refresh) để dòng khách sheet vừa sửa không bị cũ.
+  const term = filters.search.trim();
+  const [sheetHits, setSheetHits] = useState<{ term: string; rows: Customer[] }>({ term: "", rows: [] });
+  useEffect(() => {
+    if (showSheet || !term) return;
+    let live = true;
+    const timer = setTimeout(() => {
+      searchSheetCustomers(term).then((rows) => { if (live) setSheetHits({ term, rows }); }, () => {});
+    }, 300);
+    return () => { live = false; clearTimeout(timer); };
+  }, [term, showSheet, loaded]);
+  const customers = useMemo(() => {
+    const hits = !showSheet && term && sheetHits.term === term ? sheetHits.rows : [];
+    if (!hits.length) return loaded;
+    // Giữ thứ tự server: mới tạo trước, id làm khoá phụ.
+    return [...loaded, ...hits].sort((a, b) => b.created_at.localeCompare(a.created_at) || a.id.localeCompare(b.id));
+  }, [loaded, sheetHits, showSheet, term]);
   const filtered = useMemo(
     // Khách từ sheet cũ: hiện khi bật "Hiện dữ liệu sheet cũ", hoặc khi tìm theo tên/SĐT (tránh tạo trùng khi khách cũ quay lại).
     () => customers.filter((c) => (!c.sheet_ref || showSheet || filters.search.trim()) && matchesCustomerFilters(c, filters)),
@@ -428,7 +450,8 @@ export function CustomersManager({
 
       {!stages && (
         <CustomerPipeline
-          customers={customers}
+          customers={loaded}
+          sheetDays={sheetDays}
           appointments={appointments}
           from={filters.from}
           to={filters.to}

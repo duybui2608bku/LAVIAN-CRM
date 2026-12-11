@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { fetchAllResult } from "@/lib/supabase/fetch-all";
+import { fetchAll, fetchAllResult } from "@/lib/supabase/fetch-all";
 import { showSheetData } from "@/lib/sheet-data-server";
 import { CustomersManager } from "@/components/customers/customers-manager";
 import type { PipelineAppointment } from "@/components/customers/customer-pipeline";
@@ -19,12 +19,14 @@ export const CUSTOMER_LIST_FIELDS =
 export async function CustomersView({ stages, title }: { stages?: readonly string[]; title?: string } = {}) {
   const supabase = await createClient();
   const showSheet = await showSheetData();
-  const [customersRes, staffRes, appointmentsRes, remindersRes] = await Promise.all([
+  const [customersRes, staffRes, appointmentsRes, remindersRes, sheetDays] = await Promise.all([
     // fetchAllResult: đọc đủ mọi trang (PostgREST trả tối đa 1000 dòng/lần), id làm khoá phụ để phân trang ổn định.
     // Builder tạo mới mỗi lô (các lô chạy song song — dùng chung 1 builder sẽ bị ghi đè range).
     fetchAllResult((a, b) => {
       // Không tải smax_data/tags (jsonb lớn, trang không dùng) — chỉ rút username IG bằng JSON path.
-      const q = supabase.from("customers").select(CUSTOMER_LIST_FIELDS).is("deleted_at", null);
+      // Ẩn sheet cũ (~3.500 khách, ~2,6 MB): không gửi xuống — gõ tìm thì hỏi DB riêng (searchSheetCustomers).
+      let q = supabase.from("customers").select(CUSTOMER_LIST_FIELDS).is("deleted_at", null);
+      if (!showSheet) q = q.is("sheet_ref", null);
       return (stages ? q.in("stage", stages) : q).order("created_at", { ascending: false }).order("id").range(a, b);
     }),
     supabase
@@ -43,6 +45,9 @@ export async function CustomersView({ stages, title }: { stages?: readonly strin
     stages && REMINDERS_ENABLED
       ? supabase.from("customer_reminders").select("id, customer_id, remind_at, note, done_at, created_by, created_at")
       : null,
+    // Pipeline đếm cả khách sheet đang ẩn → chỉ gửi ngày tạo của chúng (~45 KB thay vì cả dòng).
+    showSheet || stages ? [] : fetchAll<{ created_at: string }>((a, b) => supabase.from("customers").select("created_at")
+      .is("deleted_at", null).not("sheet_ref", "is", null).order("id").range(a, b)),
   ]);
 
   const customers = ((customersRes.data ?? []) as unknown as Customer[]).map((c) => ({
@@ -59,6 +64,7 @@ export async function CustomersView({ stages, title }: { stages?: readonly strin
       reminders={stages && REMINDERS_ENABLED ? ((remindersRes?.data as Reminder[]) ?? []) : undefined}
       stages={stages}
       title={title}
+      sheetDays={sheetDays.map((c) => c.created_at.slice(0, 10))}
     />
   );
 }

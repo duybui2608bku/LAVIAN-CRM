@@ -17,6 +17,7 @@ import { formatPhone, isValidPhone } from "@/lib/phone";
 import { sendMetaEvent, type MetaCustomer } from "@/lib/meta-capi";
 import { sendCustomerMetaEvent } from "@/lib/meta-customer";
 import { createClient } from "@/lib/supabase/server";
+import { fetchAll } from "@/lib/supabase/fetch-all";
 import { fetchThreadMessages, type ChatMessage } from "@/lib/smax-messages";
 import { SUMMARY_FIELDS } from "@/lib/chat-summary";
 import type { ChatSummary } from "@/types/customer-360";
@@ -345,4 +346,13 @@ export async function getCustomerDetail(customerId: string): Promise<{ customer?
   } catch (error) {
     return { error: normalizeError(error).message };
   }
+}
+
+export type PickCustomer = { id: string; full_name: string; phone: string; staff_id: string | null };
+
+/** Ô chọn khách của form Tạo lịch hẹn: mọi khách (kể cả sheet cũ), chỉ 4 cột — tải khi mở form, trang không gửi sẵn. */
+export async function loadPickCustomers(): Promise<PickCustomer[]> {
+  const db = await createClient();
+  return fetchAll<PickCustomer>((a, b) => db.from("customers").select("id,full_name,phone,staff_id")
+    .is("deleted_at", null).order("full_name").order("id").range(a, b));
 }
