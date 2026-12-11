@@ -61,6 +61,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-11 — Công Master / Hoá đơn tour trừ voucher (openspec tour-net-price)
+- **Thay đổi:** Thẻ có voucher (vd ALIS0074: 1.500.000 − 500.000) → tour vẫn hiện Hoá đơn + công Master trên giá gốc. Thêm computed field `public.net_price(treatment_card_items)` = giá dòng − phần voucher chia theo tỷ lệ giá các dòng không upsale (security definer, tự kiểm quyền như policy đọc dòng thẻ). `TOUR_FIELDS` + `/upsells` đọc `net_price`. Drawer thẻ: Master thấy Tổng DV − Voucher = Giá trị (không thấy Đã thu / Công nợ).
+- **File ảnh hưởng:** `supabase/migrations/20261211150000_item_net_price.sql`, `types/tour.ts`, `app/(app)/upsells/page.tsx`, `components/cards/card-drawer.tsx`, `lib/tours.ts`, `openspec/changes/tour-net-price/`.
+- **Còn dở / ghi chú:** Migration ĐÃ chạy trên DB Lavian (2026-12-11, Supabase MCP) — giờ deploy code được. Công Master tháng cũ của ~1.138 thẻ có voucher cũng giảm theo (tính lại khi xem).
+
 ### 2026-12-11 — Bỏ quy tắc "Thẻ Mày hoặc thẻ Môi" cho mọi thẻ
 - **Thay đổi:** Nhân viên báo không thêm được DV Môi vào thẻ Hairstroke (ngoại lệ VIP 10/12 chỉ gỡ cho gói VIP). Người dùng chốt: **mọi thẻ bán được cả vùng Mày lẫn Môi**. Bỏ `areaTaken` (`lib/cards.ts`) + test, khoá vùng ở drawer bán thẻ, `areaMixed` ở server, mã lỗi `card_area_taken` + i18n `cards.error.areaTaken`; trigger `treatment_card_items_group_guard` chỉ còn chặn thẻ huỷ / hoàn + trùng nhóm. Vẫn giữ 1 DV tạo tour / nhóm.
 - **File ảnh hưởng:** `lib/cards.ts`, `lib/cards.test.ts`, `app/(app)/cards/actions.ts`, `components/cards/card-items-drawer.tsx`, `messages/{vi,en,id}.json`, `supabase/migrations/20261211120000_card_any_areas.sql`, `openspec/changes/card-any-areas/`.

@@ -5,7 +5,7 @@ export const SERVICE_DETAILS = ["laser", "plasma", "new", "debt", "retouch"] as 
 export type ServiceDetail = (typeof SERVICE_DETAILS)[number];
 
 /**
- * Công Master (sếp chốt 2026-11-22) = Bill (giá DV trong thẻ) × tỷ lệ theo Loại: Làm mới 7%, Dặm 3% (mọi lần),
+ * Công Master (sếp chốt 2026-11-22) = Bill (giá DV trong thẻ, đã trừ phần voucher — `net_price`, 2026-12-11) × tỷ lệ theo Loại: Làm mới 7%, Dặm 3% (mọi lần),
  * Laser / Plasma 0%; Debt (dữ liệu cũ) 7%. Mực / phí Master không tạo tour nên không có công.
  */
 export const TOUR_RATES: Partial<Record<ServiceDetail, number>> = { new: 0.07, debt: 0.07, retouch: 0.03 };

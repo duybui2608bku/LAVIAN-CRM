@@ -1,0 +1,4 @@
+- [x] 1.1 Migration `20261211150000_item_net_price.sql` (computed field `net_price`)
+- [x] 1.2 `TOUR_FIELDS` + `/upsells` đọc `net_price`
+- [x] 1.3 Drawer thẻ: Master thấy dòng Voucher + Giá trị
+- [x] 1.4 Chạy migration trên DB trước khi deploy (đã chạy 2026-12-11 qua Supabase MCP)
