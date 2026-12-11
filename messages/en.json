@@ -1138,7 +1138,6 @@
       "paymentOverDue": "Amount exceeds the card's remaining balance.",
       "refundOverPaid": "Refund exceeds what has been paid on this card.",
       "sameGroup": "{group} already has a service — pick only one service per group.",
-      "areaTaken": "A card covers one main area only: Brows or Lips — sell the other area on a separate card.",
       "groupTaken": "Only one service per group on a card (except ink, Master fee, products).",
       "hasTours": "A Master has claimed a tour on this card — use Refund card instead.",
       "itemUnavailable": "The service is no longer in the card. Reload the page.",

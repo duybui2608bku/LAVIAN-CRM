@@ -1138,7 +1138,6 @@
       "paymentOverDue": "Jumlah melebihi sisa tagihan kartu.",
       "refundOverPaid": "Refund melebihi jumlah yang sudah dibayar untuk kartu ini.",
       "sameGroup": "{group} sudah punya layanan — pilih hanya satu layanan per grup.",
-      "areaTaken": "Satu kartu hanya untuk satu area utama: Alis atau Bibir — jual area lainnya di kartu terpisah.",
       "groupTaken": "Hanya satu layanan per grup dalam satu kartu (kecuali tinta, biaya Master, produk).",
       "hasTours": "Master sudah mengambil tour di kartu ini — gunakan Refund kartu.",
       "itemUnavailable": "Layanan sudah tidak ada di kartu. Muat ulang halaman.",

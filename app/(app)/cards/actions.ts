@@ -6,7 +6,7 @@ import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { requireAnyPermission, requirePermission } from "@/lib/auth";
 import {
-  areaTaken, cardCreateSchema, cardItemSessionsSchema, cardItemsAddSchema, cardPaymentSchema, cardRefundSchema, cardTourSchema, isTourable, tourKindDetail,
+  cardCreateSchema, cardItemSessionsSchema, cardItemsAddSchema, cardPaymentSchema, cardRefundSchema, cardTourSchema, isTourable, tourKindDetail,
   voucherAmount, type CardAudit,
 } from "@/lib/cards";
 import { normalizeError } from "@/lib/errors";
@@ -25,7 +25,7 @@ const DB_ERRORS: Record<string, string> = {
   card_needs_items: "card_needs_items", customer_not_found: "customer_not_found", appointment_not_arrived: "appointment_not_arrived",
   card_cancelled: "cancelled", item_refunded: "itemUnavailable", tour_card_mismatch: "itemUnavailable",
   payment_over_due: "paymentOverDue", refund_over_paid: "refundOverPaid", service_group_taken: "groupTaken",
-  item_has_tours: "itemHasTours", card_area_taken: "areaTaken", refund_pending: "refundPending",
+  item_has_tours: "itemHasTours", refund_pending: "refundPending",
   voucher_invalid: "voucherInvalid", voucher_expired: "voucherExpired", voucher_used: "voucherUsed",
   voucher_quota: "voucherQuota",
 };
@@ -35,13 +35,6 @@ const knownError = (t: T, message: string) => {
   const known = Object.keys(DB_ERRORS).find((code) => message.includes(code));
   return known ? t(`error.${DB_ERRORS[known]}`) : null;
 };
-
-/** Thẻ Mày hoặc thẻ Môi (`areaTaken`): kiểm ở server trước khi ghi — DB trigger card_area_taken là chốt chặn cuối. */
-async function areaMixed(db: Awaited<ReturnType<typeof createClient>>, serviceIds: string[]) {
-  const { data, error } = await db.from("services").select("group_id,tourable,name").in("id", [...new Set(serviceIds)]);
-  if (error) throw error;
-  return data.some((s) => areaTaken(s, data));
-}
 
 async function run(action: (t: T, db: Awaited<ReturnType<typeof createClient>>) => Promise<string | void>): Promise<Result> {
   const t = await getTranslations("cards");
@@ -76,7 +69,6 @@ export async function createCard(input: z.input<typeof cardCreateSchema>) {
   return run(async (t, db) => {
     const values = cardCreateSchema.parse(input);
     await requirePermission("cards.edit");
-    if (await areaMixed(db, values.items.map((i) => i.service_id))) return t("error.areaTaken");
     const { data: card, error } = await db.rpc("create_treatment_card", {
       p_customer_id: values.customer_id, p_appointment_id: values.appointment_id, p_items: values.items, p_note: values.note,
       p_voucher: values.voucher || null,
@@ -149,10 +141,6 @@ export async function addCardItems(cardId: string, input: z.input<typeof cardIte
       if (salesErr) throw salesErr;
       if (!sales) return t("error.sharedSalesInvalid");
     }
-    const { data: have, error: haveErr } = await db.from("treatment_card_items").select("service_id")
-      .eq("card_id", cardId).is("refunded_at", null);
-    if (haveErr) throw haveErr;
-    if (await areaMixed(db, [...have.map((i) => i.service_id), ...items.map((i) => i.service_id)])) return t("error.areaTaken");
     const { data: added, error } = await db.from("treatment_card_items")
       .insert(items.map((i) => ({ ...i, card_id: cardId, created_by: profile.id, is_upsale: true, shared_sales_id: sharedSalesId }))).select("id");
     if (error) throw error;
