@@ -13,7 +13,7 @@ import { MoneyInput } from "@/components/common/money-input";
 import { Section } from "@/components/common/section";
 import { useServiceGroups } from "@/components/common/service-groups";
 import { kindText, runAction } from "@/components/tour/tour-drawer";
-import { areaTaken, groupTaken, planRoadmap, tourKindDetail, type CardPlan } from "@/lib/cards";
+import { groupTaken, planRoadmap, tourKindDetail, type CardPlan } from "@/lib/cards";
 import { formatIdr, formatRupiah } from "@/lib/currency";
 import { toast } from "@/lib/toast";
 import type { CardItem } from "@/types/card";
@@ -87,10 +87,10 @@ export function CardItemsDrawer({ open, submitText, services, deposit, voucherFo
   const listTotal = lines.reduce((s, l) => s + (byId.get(l.service_id)?.price ?? 0), 0);
   const voucherOff = Math.min(voucher?.amount ?? 0, total); // RPC cũng giảm tối đa bằng tổng DV
   const due = total - voucherOff - (deposit ?? 0);
-  // Nhóm đã có DV (trong thẻ hoặc vừa chọn) → khoá các DV khác cùng nhóm; thẻ Mày khoá DV Môi và ngược lại.
+  // Nhóm đã có DV (trong thẻ hoặc vừa chọn) → khoá các DV khác cùng nhóm (bán Mày + Môi chung 1 thẻ được, chốt 2026-12-11).
   const taken = [...existing.map((i) => i.service_id), ...picked].flatMap((id) => byId.get(id) ?? []);
   const lockReason = (s: Service, group: string) => picked.has(s.id) ? null
-    : groupTaken(s, taken) ? t("error.sameGroup", { group }) : areaTaken(s, taken) ? t("error.areaTaken") : null;
+    : groupTaken(s, taken) ? t("error.sameGroup", { group }) : null;
 
   // Lộ trình xem trước khi bán thẻ: bước đầu = `start`, ngày sửa tay theo `${service_id}:${k}` (bước thứ k của DV).
   const [planStart, setPlanStart] = useState(() => dayjs().format("YYYY-MM-DD"));

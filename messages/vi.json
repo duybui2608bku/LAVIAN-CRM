@@ -1138,7 +1138,6 @@
       "paymentOverDue": "Số tiền thu vượt công nợ còn lại của thẻ.",
       "refundOverPaid": "Số tiền hoàn vượt số đã thu của thẻ.",
       "sameGroup": "Nhóm {group} đã có 1 dịch vụ — mỗi nhóm chỉ chọn 1 dịch vụ.",
-      "areaTaken": "Thẻ chỉ có 1 vùng chính: Mày hoặc Môi — bán vùng còn lại ở thẻ khác.",
       "groupTaken": "Mỗi nhóm chỉ được 1 dịch vụ trong thẻ (trừ mực, phí Master, sản phẩm).",
       "hasTours": "Thẻ đã có tour Master nhận — không huỷ được, dùng Hoàn thẻ.",
       "itemUnavailable": "Dịch vụ không còn trong thẻ. Tải lại trang.",

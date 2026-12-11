@@ -1,0 +1,4 @@
+- [x] 1.1 Bỏ `areaTaken` + test (`lib/cards.ts`, `lib/cards.test.ts`)
+- [x] 1.2 Bỏ khoá vùng ở `card-items-drawer`, `areaMixed` + `card_area_taken` ở `cards/actions.ts`, i18n `cards.error.areaTaken`
+- [x] 1.3 Migration `20261211120000_card_any_areas.sql` (trigger chỉ còn chặn thẻ huỷ / trùng nhóm)
+- [x] 1.4 Chạy migration trên DB trước khi deploy (đã chạy 2026-12-11 qua Supabase MCP)

@@ -61,6 +61,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-11 — Bỏ quy tắc "Thẻ Mày hoặc thẻ Môi" cho mọi thẻ
+- **Thay đổi:** Nhân viên báo không thêm được DV Môi vào thẻ Hairstroke (ngoại lệ VIP 10/12 chỉ gỡ cho gói VIP). Người dùng chốt: **mọi thẻ bán được cả vùng Mày lẫn Môi**. Bỏ `areaTaken` (`lib/cards.ts`) + test, khoá vùng ở drawer bán thẻ, `areaMixed` ở server, mã lỗi `card_area_taken` + i18n `cards.error.areaTaken`; trigger `treatment_card_items_group_guard` chỉ còn chặn thẻ huỷ / hoàn + trùng nhóm. Vẫn giữ 1 DV tạo tour / nhóm.
+- **File ảnh hưởng:** `lib/cards.ts`, `lib/cards.test.ts`, `app/(app)/cards/actions.ts`, `components/cards/card-items-drawer.tsx`, `messages/{vi,en,id}.json`, `supabase/migrations/20261211120000_card_any_areas.sql`, `openspec/changes/card-any-areas/`.
+- **Còn dở / ghi chú:** 158 test + tsc + eslint sạch. **Migration ĐÃ chạy** trên project Lavian ngày 2026-12-11 qua Supabase MCP (đã kiểm trigger không còn `card_area_taken`) → deploy code lúc nào cũng được. Chốt lịch tour dự kiến vẫn theo tour dự kiến sớm nhất của cả thẻ (mày + môi chung 1 hàng chờ). Chưa xem trên trình duyệt.
+
 ### 2026-12-10 — Gói VIP được bán cả Mày lẫn Môi trong 1 thẻ
 - **Thay đổi:** Ngoại lệ cho quy tắc "Thẻ Mày hoặc thẻ Môi" (27/11): thẻ có DV tạo tour tên bắt đầu **"VIP"** (hoặc DV đang thêm là VIP) không bị chặn lẫn vùng → bán VIP Sulam Alis + Nano/Collagen Lip trong 1 thẻ, mỗi dòng đặt tour + lộ trình riêng. Vẫn giữ 1 DV / nhóm. Nhận VIP theo tên (`isVip` trong `areaTaken`), không thêm cột DB.
 - **File ảnh hưởng:** `lib/cards.ts`, `lib/cards.test.ts`, `app/(app)/cards/actions.ts` (select thêm `name`), `supabase/migrations/20261210180000_vip_card_two_areas.sql`, `openspec/changes/vip-card-two-areas/`.
