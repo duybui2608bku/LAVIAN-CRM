@@ -33,7 +33,7 @@ export default async function UpsellsPage({ searchParams }: { searchParams: Prom
   // Sales không làm tour → trống. Người không có quyền xem tour → RLS trả rỗng.
   let tours = db.from("tours")
     .select("id,tour_date,technician_id,service_detail,service_session,confirmed_at,planned,"
-      + "service:services(name),customer:customers(id,full_name,phone),item:treatment_card_items(price,card:treatment_cards(code))")
+      + "service:services(name),customer:customers(id,full_name,phone),item:treatment_card_items(price:net_price,card:treatment_cards(code))")
     .is("deleted_at", null).eq("planned", false).not("technician_id", "is", null)
     .gte("tour_date", range.from).lte("tour_date", range.to)
     .order("tour_date", { ascending: false });

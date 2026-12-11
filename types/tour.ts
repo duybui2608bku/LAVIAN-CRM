@@ -2,7 +2,7 @@ import type { TourKind } from "@/lib/cards";
 import type { ServiceDetail } from "@/lib/tours";
 import type { TimelineNote } from "./note";
 
-/** Bảng `public.tours`. Tiền tour không lưu ở tour: `bill_amount` = giá DV của dòng thẻ (embed), thu tiền ở thẻ. */
+/** Bảng `public.tours`. Tiền tour không lưu ở tour: `bill_amount` = giá DV của dòng thẻ sau voucher (embed net_price), thu tiền ở thẻ. */
 export interface Tour {
   id: string;
   tour_date: string; // YYYY-MM-DD
@@ -17,7 +17,7 @@ export interface Tour {
   before_images: string[];
   after_images: string[];
   extra_images: string[];
-  bill_amount: number | null; // Rupiah — giá dòng thẻ (`treatment_card_items.price`), tour không thẻ = null
+  bill_amount: number | null; // Rupiah — giá dòng thẻ đã trừ phần voucher (`net_price`, migration 20261211150000), tour không thẻ = null
   billed?: boolean; // trang Tour: false = không phải tour đầu của dòng thẻ → Hoá đơn "—" (tourBill, lib/tours.ts)
   confirmed_at: string | null;
   planned: boolean; // tour dự kiến do lộ trình tự sinh — chưa chốt lịch với khách (lib/roadmap-sync.ts)
@@ -27,7 +27,7 @@ export interface Tour {
 
 export const TOUR_FIELDS = "id,tour_date,tour_time,customer_id,service_id,card_item_id,service_detail,service_session,notes,technician_id,"
   + "before_images,after_images,extra_images,confirmed_at,planned,created_by,"
-  + "...treatment_card_items(bill_amount:price),customer:customers(full_name,phone)";
+  + "...treatment_card_items(bill_amount:net_price),customer:customers(full_name,phone)";
 
 /** Sửa tour: Loại (`kind`) gửi lên, server tự tính service_detail + số lần. */
 export type TourPatch = Partial<Pick<Tour,

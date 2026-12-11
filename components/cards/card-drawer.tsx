@@ -64,13 +64,15 @@ export function DueText({ due }: { due: number }) {
 }
 
 /** Giá trị · Đã thu · Công nợ — dòng tổng cuối bảng dịch vụ (`CardServices`, subgrid): nhãn cột 1, số cột 2 = thẳng cột giá. */
-function MoneyStats({ card, labelCols }: { card: TreatmentCard; labelCols: 2 | 3 }) {
+/** `brief`: người không có quyền tiền thẻ (Master) — chỉ hiện Tổng DV − Voucher = Giá trị, không có voucher thì ẩn. */
+function MoneyStats({ card, labelCols, brief }: { card: TreatmentCard; labelCols: 2 | 3; brief?: boolean }) {
   const t = useTranslations("cards");
   const m = cardMoney(card);
   // Nhãn trải các cột trước cột Giá (DV · Đã dùng [· Upsale]) → số nằm thẳng cột Giá.
   const dt = labelCols === 3 ? "col-span-3" : "col-span-2";
   // Voucher = giảm giá đã trừ vào Giá trị → hiện Tổng DV − Voucher ngay trên. Thẻ đã hoàn: Giá trị = phần giữ lại, bỏ qua.
   const voucher = card.voucher_amount && !card.refunded_at ? card.voucher_amount : 0;
+  if (brief && !voucher) return null;
   return <dl className="col-span-full grid grid-cols-subgrid gap-y-2 rounded-lg bg-muted/50 px-3 py-2.5 text-sm tabular-nums">
     {voucher ? <>
       <dt className={`${dt} text-muted-foreground`}>{t("itemsTotal")}</dt><dd className="text-right">{formatRupiah(m.value + voucher)}</dd>
@@ -78,8 +80,10 @@ function MoneyStats({ card, labelCols }: { card: TreatmentCard; labelCols: 2 | 3
       <dd className="text-right text-success">− {formatRupiah(voucher)}</dd>
     </> : null}
     <dt className={`${dt} text-muted-foreground`}>{t("value")}</dt><dd className="text-right font-medium">{formatRupiah(m.value)}</dd>
-    <dt className={`${dt} text-muted-foreground`}>{t("collected")}</dt><dd className="text-right font-medium text-success">{formatRupiah(m.collected)}</dd>
-    <dt className={`${dt} font-medium`}>{m.due < 0 ? t("refundOwed") : t("due")}</dt><dd className="text-right"><DueText due={m.due} /></dd>
+    {brief ? null : <>
+      <dt className={`${dt} text-muted-foreground`}>{t("collected")}</dt><dd className="text-right font-medium text-success">{formatRupiah(m.collected)}</dd>
+      <dt className={`${dt} font-medium`}>{m.due < 0 ? t("refundOwed") : t("due")}</dt><dd className="text-right"><DueText due={m.due} /></dd>
+    </>}
   </dl>;
 }
 
@@ -200,7 +204,7 @@ function CardActions({ card, tours, me, onCancelled }: Pick<CardProps, "card" | 
 
 /**
  * Bảng dịch vụ: tên, nhóm · giá, "Đã dùng x/y" (sửa tại chỗ khi `editable`), Upsale · người bán, dòng đã hoàn, xoá DV, kết quả laser
- * + dòng tổng tiền thẻ (`money` — người không có quyền thẻ, vd Master, không thấy Đã thu / Công nợ).
+ * + dòng tổng tiền thẻ (`money` — người không có quyền thẻ, vd Master, chỉ thấy Tổng DV − Voucher = Giá trị, không thấy Đã thu / Công nợ).
  */
 function CardServices({ card, tours, services, staff, editable, money, className }: Pick<CardProps, "card" | "tours" | "services" | "staff"> & {
   editable: boolean; money: boolean; className?: string;
@@ -269,7 +273,7 @@ function CardServices({ card, tours, services, staff, editable, money, className
       </li>;
     })}
     </ul>
-    {money ? <MoneyStats card={card} labelCols={mobile ? 2 : 3} /> : null}
+    <MoneyStats card={card} labelCols={mobile ? 2 : 3} brief={!money} />
   </div>;
 }
 
