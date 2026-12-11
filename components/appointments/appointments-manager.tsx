@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Form, Input, Select, type TableProps } from "antd";
 import {
@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
-import { addAppointmentNote, createAppointment, deleteAppointmentNote, patchAppointment } from "@/app/(app)/appointments/actions";
+import { addAppointmentNote, createAppointment, deleteAppointmentNote, loadPickCustomers, patchAppointment, type PickCustomer } from "@/app/(app)/appointments/actions";
 import { createCard } from "@/app/(app)/cards/actions";
 import { CardDrawer, DueText, toursOfCard, type CardMe } from "@/components/cards/card-drawer";
 import { CardItemsDrawer } from "@/components/cards/card-items-drawer";
@@ -389,6 +389,20 @@ type CreateValues = Required<Pick<AppointmentPatch, "scheduled_at">> & Omit<Appo
   note?: string;
 };
 
+// Danh sách chọn khách (mọi khách, 4 cột) — tải 1 lần/phiên khi mở form, xoá sau khi tạo lịch (có thể vừa tạo khách mới).
+let pickCache: Promise<PickCustomer[]> | null = null;
+function usePickCustomers(open: boolean) {
+  const [list, setList] = useState<PickCustomer[]>([]);
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    pickCache ??= loadPickCustomers().catch((e: unknown) => { pickCache = null; throw e; });
+    pickCache.then((rows) => { if (live) setList(rows); }, () => {});
+    return () => { live = false; };
+  }, [open]);
+  return list;
+}
+
 // Dùng chung: /appointments (nút Thêm) và /customers (nút thêm lịch ở cột Lịch hẹn).
 export function CreateAppointmentDrawer({ open, onClose, onCreated, initialCustomer, customers, staff }: {
   open: boolean;
@@ -407,7 +421,14 @@ export function CreateAppointmentDrawer({ open, onClose, onCreated, initialCusto
   const [quick, setQuick] = useState(false); // khách chưa có trong CRM → nhập tên + SĐT
   const [search, setSearch] = useState("");
   const staffId = Form.useWatch("staff_id", form);
-  const customerStaff = (id?: string) => customers.find((c) => c.id === id)?.staff_id ?? undefined;
+  // Trang chỉ gửi khách đang hiển thị → gộp thêm danh sách chọn đầy đủ (tải khi mở form).
+  const picked = usePickCustomers(open);
+  const choices = useMemo(() => {
+    if (!picked.length) return customers;
+    const seen = new Set(picked.map((c) => c.id)); // danh sách đủ đã xếp theo tên → giữ thứ tự đó
+    return [...picked, ...customers.filter((c) => !seen.has(c.id))];
+  }, [customers, picked]);
+  const customerStaff = (id?: string) => choices.find((c) => c.id === id)?.staff_id ?? undefined;
 
   // Chuyển sang tạo nhanh: điền sẵn từ ô tìm (toàn số → SĐT, còn lại → tên).
   const startQuick = () => {
@@ -424,7 +445,7 @@ export function CreateAppointmentDrawer({ open, onClose, onCreated, initialCusto
         : customer_id ?? "";
       const result = await createAppointment(customer, { ...values, note: values.note ?? "", note_title: values.note_title ?? "" });
       if (result.error) toast.error(result.error);
-      else { toast.success(t("saved")); setQuick(false); onCreated(); }
+      else { pickCache = null; toast.success(t("saved")); setQuick(false); onCreated(); }
     } catch { toast.error(t("saveError")); }
   });
 
@@ -460,7 +481,7 @@ export function CreateAppointmentDrawer({ open, onClose, onCreated, initialCusto
         <Select showSearch={{ optionFilterProp: "label", onSearch: setSearch }} placeholder={t("chooseCustomer")}
           // Tìm không thấy → nút tạo nhanh ngay trong dropdown.
           notFoundContent={search.trim() ? toggle(t("quickCreate", { name: search.trim() }), startQuick) : undefined}
-          options={customers.map((c) => ({ value: c.id, label: [c.full_name, c.phone].filter(Boolean).join(" · ") }))} />
+          options={choices.map((c) => ({ value: c.id, label: [c.full_name, c.phone].filter(Boolean).join(" · ") }))} />
       </Form.Item>}
       <Form.Item name="staff_id" label={t("staff")}>
         <Select allowClear showSearch={{ optionFilterProp: "title" }} placeholder={t("choose")}

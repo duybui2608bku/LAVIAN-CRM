@@ -30,3 +30,22 @@ export async function fetchAll<T>(
 export async function fetchAllResult<T>(page: Parameters<typeof fetchAll<T>>[0]): Promise<{ data: T[]; error: null }> {
   return { data: await fetchAll<T>(page), error: null };
 }
+
+const ID_CHUNK = 200; // ~7 KB id trong URL mỗi request — dưới giới hạn URL của PostgREST/proxy
+
+/**
+ * Đọc các dòng theo danh sách id (bỏ trùng, chia lô ID_CHUNK id, gọi song song) — để trang chỉ tải
+ * đúng những dòng đang hiển thị tham chiếu thay vì cả bảng. `page` nhận 1 lô id, tạo builder mới mỗi lần.
+ */
+export async function fetchByIds<T>(
+  ids: Iterable<string>,
+  page: (chunk: string[]) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+): Promise<T[]> {
+  const unique = [...new Set(ids)].filter(Boolean);
+  const chunks = Array.from({ length: Math.ceil(unique.length / ID_CHUNK) }, (_, i) => unique.slice(i * ID_CHUNK, (i + 1) * ID_CHUNK));
+  const results = await Promise.all(chunks.map(page));
+  return results.flatMap(({ data, error }) => {
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  });
+}

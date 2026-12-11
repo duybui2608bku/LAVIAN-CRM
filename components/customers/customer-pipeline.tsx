@@ -62,11 +62,14 @@ type Card = {
  */
 export function CustomerPipeline({
   customers,
+  sheetDays = [],
   appointments,
   from,
   to,
 }: {
   customers: Customer[];
+  /** Ngày tạo khách sheet cũ không gửi xuống (đang ẩn) — vẫn tính vào thẻ Data như trước. */
+  sheetDays?: string[];
   appointments: PipelineAppointment[];
   from: string;
   to: string;
@@ -110,7 +113,7 @@ export function CustomerPipeline({
       value: loading || !messages ? null : (messages.value ?? null),
       error: loading ? undefined : messages?.error,
     },
-    { key: "data", icon: Phone, tone: "info", value: data.length },
+    { key: "data", icon: Phone, tone: "info", value: data.length + sheetDays.filter((d) => d >= rangeFrom && d <= rangeTo).length },
     { key: "booked", icon: CalendarDays, tone: "primary", value: appointments.filter((a) => bookedIn(a, rangeFrom, rangeTo)).length },
     {
       key: "deposited",

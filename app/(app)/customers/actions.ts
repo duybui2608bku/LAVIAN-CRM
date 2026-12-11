@@ -6,6 +6,7 @@ import {
   isFollowUpStage,
   isStage,
   FOLLOW_UP_STAGES,
+  instagramUsername,
   needsServiceGroup,
   phoneOptional,
   validPotentialStatus,
@@ -19,6 +20,8 @@ import { getTranslations } from "next-intl/server";
 import { serviceCategoriesSchema } from "@/lib/appointments";
 import { phoneOwner } from "@/lib/customers";
 import { createClient } from "@/lib/supabase/server";
+import { fetchAll } from "@/lib/supabase/fetch-all";
+import { CUSTOMER_LIST_FIELDS } from "@/app/(app)/customers/customers-view";
 import { getCurrentProfile, requireAnyPermission, requirePermission } from "@/lib/auth";
 import { normalizeError } from "@/lib/errors";
 import { appendNotes } from "@/lib/notes";
@@ -26,7 +29,7 @@ import { fetchFbAds } from "@/lib/marketing";
 import { leadState, sendLeadIfNew } from "@/lib/meta-customer";
 import { rangeError } from "@/lib/reports";
 import type { Appointment, AppointmentLog } from "@/types/appointment";
-import type { CustomerInput, CustomerNote } from "@/types/customer";
+import type { Customer, CustomerInput, CustomerNote } from "@/types/customer";
 import type { Service } from "@/types/service";
 import { te } from "@/lib/errors/translate";
 
@@ -290,4 +293,18 @@ export async function getAdMessages(
   } catch (err) {
     return { error: normalizeError(err).message };
   }
+}
+
+/**
+ * /customers khi ẩn dữ liệu sheet cũ: trang chỉ gửi khách CRM, khách sheet khớp ô tìm (tên/SĐT) mới hỏi DB.
+ * Hàm SQL `search_sheet_customers` cùng luật với `matchesNameOrPhone`; RLS customers vẫn áp dụng.
+ */
+export async function searchSheetCustomers(q: string): Promise<Customer[]> {
+  const term = q.trim().slice(0, 100);
+  if (!term) return [];
+  const db = await createClient();
+  const rows = await fetchAll((a, b) => db.rpc("search_sheet_customers", { q: term })
+    .select(CUSTOMER_LIST_FIELDS).order("created_at", { ascending: false }).order("id").range(a, b)
+    .overrideTypes<Customer[], { merge: false }>());
+  return rows.map((c) => ({ ...c, instagram_username: instagramUsername(c.instagram_username) }));
 }

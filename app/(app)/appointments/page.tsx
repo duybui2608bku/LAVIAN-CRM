@@ -5,7 +5,7 @@ import { canSetVisitStatus } from "@/lib/appointments";
 import { instagramUsername } from "@/lib/customer-options";
 import { showSheetData } from "@/lib/sheet-data-server";
 import { createClient } from "@/lib/supabase/server";
-import { fetchAllResult } from "@/lib/supabase/fetch-all";
+import { fetchAllResult, fetchByIds } from "@/lib/supabase/fetch-all";
 import { VISIT_STATUSES, type Appointment, type AppointmentCustomer } from "@/types/appointment";
 import type { Service } from "@/types/service";
 import { te } from "@/lib/errors/translate";
@@ -15,7 +15,7 @@ export default async function AppointmentsPage({ searchParams }: {
 }) {
   const db = await createClient();
   const showSheet = await showSheetData();
-  const [appointments, customers, staff, services, params, profile, cardData] = await Promise.all([
+  const [appointments, staff, services, params, profile, cardData] = await Promise.all([
     // fetchAllResult: đọc đủ mọi trang (PostgREST trả tối đa 1000 dòng/lần), id làm khoá phụ để phân trang ổn định.
     fetchAllResult((a, b) => {
       const q = db.from("clinic_appointments").select("id,customer_id,scheduled_at,booking_confirm,checked_in,visit_status,service_categories,service_ids,staff_id,sales_id,technician_id,created_by,notes,sales_notes,performers:appointment_performers(profile_id,role)")
@@ -23,8 +23,6 @@ export default async function AppointmentsPage({ searchParams }: {
       // Lịch hẹn nhập từ sheet cũ chỉ hiện khi bật "Hiện dữ liệu sheet cũ" (luôn xem được ở hồ sơ 360°).
       return (showSheet ? q : q.is("sheet_ref", null)).order("scheduled_at").order("id").range(a, b);
     }),
-    fetchAllResult((a, b) => db.from("customers").select("id,full_name,phone,source,staff_id,deposit_amount,notes,region_code,address_detail,thread_link:thread->>link,other_channel,instagram_username:smax_data->customer->instagram->>username")
-      .is("deleted_at", null).order("full_name").order("id").range(a, b)),
     db.from("profiles").select("id,user_name,avatar_url,status,department").order("user_name"),
     db.from("services").select("*").order("sort_order"),
     searchParams,
@@ -32,6 +30,13 @@ export default async function AppointmentsPage({ searchParams }: {
     loadCards(db, showSheet), // thẻ liệu trình: cột Thẻ + Tài chính
   ]);
   if (!profile) throw new Error(await te("login"));
+  // Chỉ khách mà lịch hẹn đang tải tham chiếu (+ khách ở ?customer=) — không kéo cả bảng khách (~4.000 dòng, sheet cũ chiếm 85%).
+  // Ô chọn khách ở form Tạo lịch hẹn tự tải danh sách đủ khi mở (loadPickCustomers).
+  const ids = (appointments.data as { customer_id: string }[]).map((a) => a.customer_id);
+  if (params.customer) ids.push(params.customer);
+  const customers = { data: await fetchByIds(ids, (chunk) => db.from("customers")
+    .select("id,full_name,phone,source,staff_id,deposit_amount,notes,region_code,address_detail,thread_link:thread->>link,other_channel,instagram_username:smax_data->customer->instagram->>username")
+    .in("id", chunk).is("deleted_at", null)), error: null };
   for (const result of [appointments, customers, staff, services]) {
     if (result.error) throw new Error(result.error.message);
   }
