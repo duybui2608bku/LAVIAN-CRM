@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Alert, Avatar, Button, Modal, Skeleton, Tabs } from "antd";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BellRing, ChevronLeft, ChevronRight, NotebookPen, PanelRightOpen, Phone, UserRound } from "lucide-react";
@@ -175,12 +176,19 @@ function SideColumn({ data }: { data: Customer360 }) {
 
 /**
  * Gắn popup vào 1 bảng: `open(id)` mở hồ sơ; Trước/Tiếp đi theo `ids` (thứ tự bảng đang lọc).
+ * `fromUrl`: mở sẵn khách ở `?customer=` (bấm từ thông báo); đóng thì bỏ tham số để bấm lại vẫn mở.
  * Bấm sắp xếp cột → truyền `onTableChange` vào DataTable để Trước/Tiếp theo đúng thứ tự đã sắp.
  */
-export function useCustomer360({ ids, staff, onEdit }: {
-  ids: string[]; staff: StaffRef[]; onEdit?: (customerId: string, appointmentId: string | null) => void;
+export function useCustomer360({ ids, staff, onEdit, fromUrl = false }: {
+  ids: string[]; staff: StaffRef[]; onEdit?: (customerId: string, appointmentId: string | null) => void; fromUrl?: boolean;
 }) {
-  const [current, setCurrent] = useState<string | null>(null);
+  const [picked, setCurrent] = useState<string | null>(null);
+  const linked = useSearchParams().get("customer");
+  const current = picked ?? (fromUrl ? linked : null);
+  const close = () => {
+    setCurrent(null);
+    if (fromUrl && linked) window.history.replaceState(null, "", window.location.pathname);
+  };
   const [sortRank, setSortRank] = useState<Map<string, number> | null>(null);
   const list = useMemo(() => {
     const unique = [...new Set(ids)];
@@ -196,6 +204,6 @@ export function useCustomer360({ ids, staff, onEdit }: {
   return {
     open: setCurrent,
     onTableChange,
-    modal: <Customer360Modal customerId={current} ids={list} staff={staff} onNavigate={setCurrent} onEdit={onEdit} onClose={() => setCurrent(null)} />,
+    modal: <Customer360Modal customerId={current} ids={list} staff={staff} onNavigate={setCurrent} onEdit={onEdit} onClose={close} />,
   };
 }

@@ -2,10 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { App, Button, Input, Popover, Segmented, Select, Tag, Tooltip, type TableProps } from "antd";
-import { BellRing, CalendarClock, CalendarDays, Check, CheckCheck, Clock, FileText, HeartHandshake, Image as ImageIcon, LayoutList, ListTodo, MessageCircle, TrendingUp, TriangleAlert, Undo2, UserRound, Users, type LucideIcon } from "lucide-react";
+import { BellRing, CalendarClock, CalendarDays, CalendarPlus, Check, CheckCheck, Clock, FileText, HeartHandshake, Image as ImageIcon, LayoutList, ListTodo, MessageCircle, TrendingUp, TriangleAlert, Undo2, UserRound, Users, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { checkinCare, undoCareCheckin } from "@/app/(app)/care/cards/actions";
+import { CreateAppointmentDrawer, type AppointmentStaff } from "@/components/appointments/appointments-manager";
 import { AppDrawer } from "@/components/common/app-drawer";
 import { DASH, StatusTag } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
@@ -16,7 +17,7 @@ import { NamePhone } from "@/components/common/name-phone";
 import { useCan } from "@/components/common/permissions";
 import { Section } from "@/components/common/section";
 import { StatCard } from "@/components/common/stat-card";
-import { staffLabel, staffOptions, type StaffRef } from "@/components/common/user-avatar";
+import { staffLabel, staffOptions } from "@/components/common/user-avatar";
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { kindText } from "@/components/tour/tour-drawer";
@@ -93,7 +94,7 @@ export function CareCardsTable({ rows, journeys, chats, checkins, today, now, st
   checkins: CareCheckin[];
   today: string;
   now: number; // giờ server tính hạn (ms)
-  staff: StaffRef[];
+  staff: AppointmentStaff[];
   me: Me;
 }) {
   const t = useTranslations("care");
@@ -151,6 +152,11 @@ export function CareCardsTable({ rows, journeys, chats, checkins, today, now, st
   const typeCount = (v: (typeof TYPES)[number]) => scoped.filter((r) => inRange(r) && (v === "all" || groupOf(r.task) === v)).length;
   const done = range === "done";
   const c360 = useCustomer360({ ids: done ? doneRows.map((c) => c.customer_id) : filtered.map((r) => r.customer.id), staff });
+  // Đặt lịch ngay từ việc liệu trình chưa có lịch hẹn: mở form tạo lịch điền sẵn khách.
+  const [bookFor, setBookFor] = useState<CareCustomer | null>(null);
+  const canBook = can("appointments.edit");
+  const bookButton = (r: CareRow) => canBook && isJourney(r.task) && !r.customer.next_at
+    ? <Button size="small" icon={<CalendarPlus className="size-3.5" />} onClick={() => setBookFor(r.customer)}>{t("book")}</Button> : null;
   const can360 = C360_OPEN.some((p) => can(p)); // khớp quyền getCustomer360 (ma trận 360°)
 
   const customerCell = (c: Pick<CareCustomer, "id" | "full_name" | "phone">) => <NamePhone phone={c.phone} name={
@@ -288,8 +294,8 @@ export function CareCardsTable({ rows, journeys, chats, checkins, today, now, st
       {groupTag(r.task)}{status(r).due}</div> },
     { title: t("detail"), width: 250, render: (_, r) => taskDetail(r) },
     { title: t("status"), width: 160, render: (_, r) => status(r).tag },
-    ...(me.canEdit ? [{ title: t("action"), width: 120, render: (_: unknown, r: CareRow) =>
-      r.task === "aftercare" ? <CheckinButton row={r} /> : null }] : []),
+    ...(me.canEdit || canBook ? [{ title: t("action"), width: 130, render: (_: unknown, r: CareRow) =>
+      me.canEdit && r.task === "aftercare" ? <CheckinButton row={r} /> : bookButton(r) }] : []),
     { title: t("nextTour"), width: 220, render: (_, r) => r.next ? <div className="leading-tight">
       <div className="tabular-nums">{tourLine(r.next)}{upsaleMark(r.next)}</div>
       <div className={`mt-1 text-xs ${r.next.planned ? "text-muted-foreground" : "text-success"}`}>
@@ -343,6 +349,9 @@ export function CareCardsTable({ rows, journeys, chats, checkins, today, now, st
       : <DataTable key="tasks" columns={taskColumns} dataSource={filtered} rowKey="key" scroll={{ x: 1750 }} empty={t("empty")}
         page={page} onPageChange={setPage} />}
     {drawerId ? careDrawer(drawerId) : null}
+    <CreateAppointmentDrawer key={bookFor?.id ?? ""} open={!!bookFor} initialCustomer={bookFor?.id ?? ""}
+      customers={bookFor ? [{ ...bookFor, source: null }] : []} staff={staff}
+      onClose={() => setBookFor(null)} onCreated={() => setBookFor(null)} />
     {c360.modal}
   </Page>;
 
@@ -371,7 +380,8 @@ export function CareCardsTable({ rows, journeys, chats, checkins, today, now, st
                   {whenLabel(r)}: <span className="font-medium text-foreground">{[ddmm(r.date), whenTime(r)].filter(Boolean).join(" ")}</span>
                 </div>
                 <div className="mt-1">{taskDetail(r)}</div>
-                {me.canEdit && r.task === "aftercare" ? <div className="mt-2"><CheckinButton row={r} /></div> : null}
+                {me.canEdit && r.task === "aftercare" ? <div className="mt-2"><CheckinButton row={r} /></div>
+                  : <div className="mt-2 empty:hidden">{bookButton(r)}</div>}
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">{status(r).tag}{status(r).due}</div>
             </li>)}

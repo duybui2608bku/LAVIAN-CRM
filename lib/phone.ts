@@ -3,6 +3,11 @@ export function normalizePhone(value: string): string {
   return value.replace(/\+/g, "").trim();
 }
 
+/** Chữ đang gõ ở ô tìm là SĐT (có số, chỉ gồm số / khoảng trắng / `+ ( ) . -`) → SĐT để điền form; không phải → null. */
+export function phoneQuery(text: string): string | null {
+  return /^[\d\s+().-]*\d[\d\s+().-]*$/.test(text) ? normalizePhone(text.replace(/[().]/g, "")) : null;
+}
+
 /** SĐT hợp lệ: chỉ gồm chữ số, khoảng trắng, "-" (dấu "+" được bỏ qua) và có ít nhất 1 số. */
 export function isValidPhone(value: string): boolean {
   return /^[\d\s-]*\d[\d\s-]*$/.test(normalizePhone(value));

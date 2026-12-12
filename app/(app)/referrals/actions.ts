@@ -26,7 +26,7 @@ async function clean(input: ReferrerInput) {
 
 /** Ô chọn người giới thiệu ở drawer khách (React Query key ["referrers"]). */
 export async function listReferrers(): Promise<Referrer[]> {
-  await requireAnyPermission("customers.view", "customers.edit", "referrals.view");
+  await requireAnyPermission("customers.view", "customers.edit", "appointments.edit", "referrals.view");
   const db = await createClient();
   return fetchAll<Referrer>((a, b) => db.from("referrers").select(REFERRER_FIELDS).order("full_name").order("id").range(a, b));
 }
@@ -34,7 +34,7 @@ export async function listReferrers(): Promise<Referrer[]> {
 /** Thêm người giới thiệu (drawer khách hoặc trang /referrals). SĐT đã có → trả người cũ, không ghi đè tên. */
 export async function createReferrer(input: ReferrerInput): Promise<{ referrer?: Referrer; error?: string }> {
   try {
-    await requireAnyPermission("customers.edit", "referrals.edit");
+    await requireAnyPermission("customers.edit", "appointments.edit", "referrals.edit");
     const row = await clean(input);
     const db = await createClient();
     const { data, error } = await db.from("referrers").insert(row).select(REFERRER_FIELDS).single();

@@ -116,7 +116,7 @@ export function PotentialManager({
   }
 
   // Popup 360°: Trước/Tiếp theo danh sách đang lọc.
-  const c360 = useCustomer360({ ids: filtered.map((c) => c.id), staff });
+  const c360 = useCustomer360({ ids: filtered.map((c) => c.id), staff, fromUrl: true });
 
   const columns: TableProps<Customer>["columns"] = [
     // Danh sách việc liên hệ lại (đã sắp theo giờ hẹn) → cột đầu. Chỉ xem; sửa trong drawer.

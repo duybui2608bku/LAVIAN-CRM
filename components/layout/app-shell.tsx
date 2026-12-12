@@ -327,7 +327,7 @@ export function AppShell({
 
         <BottomTabs
           items={tabs}
-          pathname={pathname}
+          selected={selected}
           menuActive={sheetOpen || sheetGroups.some((g) => g.items.some((i) => i.href === selected))}
           onMenu={() => setSheetOpen(true)}
         />
@@ -354,12 +354,13 @@ export function AppShell({
 /** Thanh tab dưới (điện thoại + tablet dọc): các trang chính + Menu. Chạm bằng ngón cái. */
 function BottomTabs({
   items,
-  pathname,
+  selected,
   menuActive,
   onMenu,
 }: {
   items: readonly NavLink[];
-  pathname: string;
+  /** href của mục đang chọn (khớp dài nhất) → chỉ 1 tab sáng. */
+  selected: string;
   menuActive: boolean;
   onMenu: () => void;
 }) {
@@ -390,7 +391,7 @@ function BottomTabs({
     >
       <div className="flex h-16 items-stretch">
         {items.map(({ key, href, icon }) => {
-          const active = !menuActive && pathname.startsWith(href);
+          const active = !menuActive && selected === href;
           return (
             <Link key={href} href={href} prefetch={false} aria-current={active ? "page" : undefined} className={cls(active)}>
               {tab(active, icon, t(key))}

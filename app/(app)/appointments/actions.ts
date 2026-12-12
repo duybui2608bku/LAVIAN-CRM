@@ -35,6 +35,7 @@ function refresh() {
   revalidatePath("/customers");
   revalidatePath("/customers/bookings");
   revalidatePath("/appointments");
+  revalidatePath("/care/cards");
 }
 
 async function failure(error: unknown) {
@@ -275,7 +276,7 @@ export async function deleteAppointmentNote(id: string, field: NoteField, noteId
 /** Log thay đổi của 1 lịch hẹn (`clinic_appointment_logs`, trigger ghi), mới nhất trước — drawer Quản lý đặt lịch. */
 export async function getAppointmentLogs(appointmentId: string): Promise<{ logs?: AppointmentLog[]; error?: string }> {
   try {
-    await requirePermission("appointments.view");
+    await requireAnyPermission("appointments.view", "customers.view"); // Telesales mở lịch ở Quản lý đặt lịch
     z.uuid().parse(appointmentId);
     const db = await createClient();
     const { data, error } = await db

@@ -40,7 +40,7 @@ import { cardMoney } from "@/lib/cards";
 import { StatCard } from "@/components/common/stat-card";
 import { matchesNameOrPhone } from "@/lib/customers";
 import { withoutSheetNotes } from "@/lib/sheet-data";
-import { isValidPhone, normalizePhone } from "@/lib/phone";
+import { isValidPhone, normalizePhone, phoneQuery } from "@/lib/phone";
 import { toast } from "@/lib/toast";
 import {
   BOOKING_STATUSES, BOOKING_STATUS_COLORS, VISIT_STATUSES, VISIT_STATUS_COLORS,
@@ -434,7 +434,8 @@ export function CreateAppointmentDrawer({ open, onClose, onCreated, initialCusto
   // Chuyển sang tạo nhanh: điền sẵn từ ô tìm (toàn số → SĐT, còn lại → tên).
   const startQuick = () => {
     const q = search.trim();
-    form.setFieldsValue(/^[ds+().-]+$/.test(q) ? { new_phone: normalizePhone(q) } : { new_name: q });
+    const phone = phoneQuery(q);
+    form.setFieldsValue(phone ? { new_phone: phone } : { new_name: q });
     setQuick(true);
   };
   const close = () => { setQuick(false); onClose(); };

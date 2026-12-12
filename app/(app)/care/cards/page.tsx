@@ -1,5 +1,5 @@
 import { CareCardsTable, type CareRow, type ChatState, type TourInfo } from "@/components/care/care-cards-table";
-import type { StaffRef } from "@/components/common/user-avatar";
+import type { AppointmentStaff } from "@/components/appointments/appointments-manager";
 import { requirePermission } from "@/lib/auth";
 import { careDeadline, careReminders, careTasks, nextTours, tourState, toursByCustomer, type CareSource } from "@/lib/care";
 import { todayUtc7 } from "@/lib/notifications";
@@ -32,7 +32,7 @@ export default async function CareCardsPage() {
   const { rows, journeys, chats, now } = await careRows(src, services.data ?? [], today, bySmax);
 
   return <CareCardsTable rows={rows} journeys={journeys} chats={chats} checkins={src.checkins ?? []} today={today} now={now}
-    staff={profiles.map(({ id, user_name, avatar_url, status, department }) => ({ id, user_name, avatar_url, status, department })) as StaffRef[]}
+    staff={profiles.map(({ id, user_name, avatar_url, status, department }) => ({ id, user_name, avatar_url, status, department })) as AppointmentStaff[]}
     me={{ id: profile.id, admin: profile.role === "admin", telesales: TELESALES_DEPARTMENTS.includes(profile.department ?? ""),
       canEdit: profile.permissions.includes("care.edit") }} />;
 }

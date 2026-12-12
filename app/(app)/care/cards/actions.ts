@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 
 type Result<T = object> = ({ error?: undefined } & T) | { error: string };
 const CUSTOMER_NOTES = { table: "customers", column: "notes" } as const;
-const NOTE_TITLE = "CSKH"; // nhãn gợi ý sẵn ở ô ghi chú khách (customers.noteSuggestions)
+const NOTE_TITLE = "Chăm sóc"; // nhãn gợi ý sẵn ở ô ghi chú khách (notes.suggestions)
 
 const checkinSchema = z.object({
   customerId: z.uuid(),
