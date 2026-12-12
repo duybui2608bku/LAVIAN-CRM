@@ -6,10 +6,14 @@ import { createClient } from "@supabase/supabase-js";
 // TUYỆT ĐỐI không import file này ở Client Component. Chỉ gọi trong Server Action
 // đã kiểm tra quyền người gọi (requireAdmin / requirePermission ở lib/auth.ts) — vd addCardItems
 // tính lại lộ trình dự kiến của thẻ sau khi Master (tour.upsell) bán thêm DV.
-export function createAdminClient() {
+// `actorId` = người thao tác khi ghi khách (lead-form): DB không biết auth.uid() nên đọc header này cho nhật ký khách.
+export function createAdminClient(actorId?: string) {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SECRET_KEY!,
-    { auth: { autoRefreshToken: false, persistSession: false } },
+    {
+      auth: { autoRefreshToken: false, persistSession: false },
+      ...(actorId ? { global: { headers: { "x-actor-id": actorId } } } : {}),
+    },
   );
 }

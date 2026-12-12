@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button, Checkbox, Empty, Input, InputNumber, Select, Tooltip } from "antd";
+import { useQuery } from "@tanstack/react-query";
+import { Alert, Button, Checkbox, Empty, Input, InputNumber, Select, Tooltip } from "antd";
 import { CircleAlert, TicketPercent, TicketPlus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
-import { checkCardVoucher, issueSalesVoucher } from "@/app/(app)/cards/actions";
+import { checkCardVoucher, issueSalesVoucher, recentSheetCards } from "@/app/(app)/cards/actions";
 import { setPlannedTourDate } from "@/app/(app)/tour/actions";
 import { DatePicker } from "@/components/common/date-picker";
 import { FormDrawer } from "@/components/common/form-drawer";
@@ -13,10 +14,10 @@ import { MoneyInput } from "@/components/common/money-input";
 import { Section } from "@/components/common/section";
 import { useServiceGroups } from "@/components/common/service-groups";
 import { kindText, runAction } from "@/components/tour/tour-drawer";
-import { groupTaken, planRoadmap, tourKindDetail, type CardPlan } from "@/lib/cards";
+import { cardMoney, groupTaken, planRoadmap, tourKindDetail, type CardPlan } from "@/lib/cards";
 import { formatIdr, formatRupiah } from "@/lib/currency";
 import { toast } from "@/lib/toast";
-import type { CardItem } from "@/types/card";
+import type { CardItem, TreatmentCard } from "@/types/card";
 import type { Service } from "@/types/service";
 import type { Tour } from "@/types/tour";
 
@@ -43,7 +44,7 @@ const saveSendMeta = (on: boolean) => {
  * và khi bán thêm dịch vụ vào thẻ. Trái: cả bảng giá dạng checkbox theo nhóm (như tờ bảng giá giấy, không cần cuộn);
  * phải: dịch vụ đã chọn — giá bán mặc định = bảng giá, sửa được (giảm giá / voucher), số buổi mặc định 1.
  */
-export function CardItemsDrawer({ open, submitText, services, deposit, voucherFor, existing = [], currentValue, beside, planned, previewRoadmap, salesOptions, onSubmit, onClose }: {
+export function CardItemsDrawer({ open, submitText, services, deposit, voucherFor, existing = [], currentValue, beside, planned, previewRoadmap, salesOptions, onOpenCard, onSubmit, onClose }: {
   open: boolean;
   submitText: string;
   services: Service[];
@@ -63,6 +64,8 @@ export function CardItemsDrawer({ open, submitText, services, deposit, voucherFo
   previewRoadmap?: boolean;
   /** Master bán thêm: option Sales → ô "Sales chia tour" (tuỳ chọn). */
   salesOptions?: { value: string; label: React.ReactNode; title: string }[];
+  /** Mở thẻ sheet cũ của khách từ cảnh báo trùng (bán thẻ mới). */
+  onOpenCard?: (card: TreatmentCard) => void;
   /** sendMeta = false: thẻ test, không gửi Purchase lên Meta. voucher = mã đã Áp dụng (chỉ khi có `voucherFor`). sharedSales = Sales chia tour. */
   onSubmit: (items: CardItemInput[], note: string, plan: CardPlan | undefined, sendMeta: boolean, voucher?: string, sharedSales?: string) => Promise<boolean>;
   onClose: () => void;
@@ -79,6 +82,10 @@ export function CardItemsDrawer({ open, submitText, services, deposit, voucherFo
   const [voucher, setVoucher] = useState<{ code: string; amount: number } | null>(null);
   const [checking, startCheck] = useTransition();
   const [pending, start] = useTransition();
+  // Khách có thẻ sheet gần đây → nhắc mở thẻ đó "Dùng tiếp" thay vì nhập lại (từng trùng doanh thu). Vẫn bán mới được.
+  const { data: sheetCards = [] } = useQuery({
+    queryKey: ["recent-sheet-cards", voucherFor], enabled: open && !!voucherFor, queryFn: () => recentSheetCards(voucherFor!),
+  });
   const byId = new Map(services.map((s) => [s.id, s]));
   const active = services.filter((s) => s.is_active);
   const sections = groups.groups.map((g) => ({ group: g, items: active.filter((s) => s.group_id === g.id) })).filter((x) => x.items.length);
@@ -142,7 +149,16 @@ export function CardItemsDrawer({ open, submitText, services, deposit, voucherFo
 
   // Bố cục theo bề rộng drawer (container query) — mở cạnh drawer thẻ thì hẹp hơn màn hình.
   return <FormDrawer open={open} onClose={close} submitText={submitText} pending={pending} width={760} beside={beside} onSubmit={submit}>
-    <div className="@container"><div className="grid gap-5 @xl:grid-cols-[minmax(0,1fr)_320px]">
+    <div className="@container">
+    {sheetCards.length ? <Alert type="warning" showIcon className="mb-4" title={t("sheetDupTitle")}
+      description={<div className="flex flex-col gap-2">
+        <span>{t("sheetDupBody")}</span>
+        {sheetCards.map((c) => <div key={c.id} className="flex flex-wrap items-center justify-between gap-2">
+          <span className="tabular-nums">{c.code} · {dayjs(c.created_at).format("DD/MM/YYYY")} · {formatRupiah(cardMoney(c).value)}</span>
+          {onOpenCard ? <Button size="small" onClick={() => { close(); onOpenCard(c); }}>{t("openCard", { code: c.code })}</Button> : null}
+        </div>)}
+      </div>} /> : null}
+    <div className="grid gap-5 @xl:grid-cols-[minmax(0,1fr)_320px]">
       {/* Bảng giá: 1 cột chữ nhỏ, mỗi nhóm 1 khối. */}
       <div>
         {sections.map(({ group, items }) => {

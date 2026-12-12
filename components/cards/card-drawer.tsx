@@ -6,7 +6,7 @@ import { ChevronDown, ChevronUp, Handshake, Plus, Printer, RotateCcw, Route, Tra
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import {
-  addCardItems, addCardPayment, cancelCard, createCardTours, deleteCardItem, deleteCardPayment, getCardHistory, refundCard, rejectCardRefund,
+  addCardItems, addCardPayment, adoptSheetCard, cancelCard, createCardTours, deleteCardItem, deleteCardPayment, getCardHistory, refundCard, rejectCardRefund,
   updateCardItemSessions,
 } from "@/app/(app)/cards/actions";
 import { AuditHistory } from "@/components/cards/audit-history";
@@ -179,6 +179,7 @@ export function CardPanel({ card, tours, services, staff, me, beside, journeyOpe
 /**
  * Hoàn thẻ · Huỷ thẻ · In thẻ (canh phải). In cần `CardPrint` đang được dựng (ẩn trên màn hình) + window.print() → "Save as PDF".
  * Hoàn: admin hoàn ngay; người khác gửi yêu cầu → chờ admin Duyệt hoàn (form điền sẵn) / Từ chối.
+ * Thẻ sheet cũ (chỉ xem): "Dùng tiếp thẻ này" → thành thẻ CRM, tạo tour / thu tiền được như thường.
  * Huỷ thẻ chỉ hiện khi huỷ được (khớp `cancelCard`): chưa thu tiền (Σ thanh toán = 0), chưa tour nào có Master nhận.
  */
 function CardActions({ card, tours, me, onCancelled }: Pick<CardProps, "card" | "tours" | "me"> & { onCancelled?: () => void }) {
@@ -187,6 +188,11 @@ function CardActions({ card, tours, me, onCancelled }: Pick<CardProps, "card" | 
   const pending = refundPending(card);
   const canCancel = me.canCancel && active && card.payments.reduce((s, p) => s + p.amount, 0) === 0 && !tours.some((x) => x.technician_id);
   return <>
+    {me.canEdit && card.sheet_ref && !card.cancelled_at ? <ConfirmAction danger={false} title={t("adoptTitle")}
+      description={<div className="max-w-72">{t("adoptBody")}</div>} okText={t("adopt")} cancelText={t("back")}
+      onConfirm={() => runAction(adoptSheetCard(card.id), t("adopted"), t("saveError"))}>
+      <Button type="primary">{t("adopt")}</Button>
+    </ConfirmAction> : null}
     {me.canEdit && active && (!pending || me.isAdmin)
       ? <RefundCardButton card={card} used={usageOf(tours)} mode={!me.isAdmin ? "request" : pending ? "approve" : "refund"} /> : null}
     {me.isAdmin && me.canEdit && pending ? <ConfirmAction title={t("rejectRefundTitle")} okText={t("rejectRefund")} cancelText={t("back")}

@@ -9,16 +9,19 @@ import { toast } from "@/lib/toast";
 
 type Values = { email: string; password: string; remember: boolean };
 
-// ponytail: "ghi nhớ đăng nhập" = lưu email+mật khẩu plaintext trong
-// localStorage để prefill — máy dùng chung thì bỏ tick lúc đăng nhập.
-const CREDS_KEY = "lavian-login";
+// Chỉ nhớ email. Mật khẩu để trình duyệt / trình quản lý mật khẩu lo (ô có autoComplete).
+const EMAIL_KEY = "lavian-email";
+const OLD_KEY = "lavian-login"; // bản cũ lưu cả mật khẩu dạng chữ → lấy lại email rồi xoá
 
-function savedCreds(): { email: string; password: string } | null {
+function savedEmail(): string {
   try {
-    return JSON.parse(localStorage.getItem(CREDS_KEY) ?? "null");
+    const old = JSON.parse(localStorage.getItem(OLD_KEY) ?? "null")?.email;
+    if (old) localStorage.setItem(EMAIL_KEY, old);
   } catch {
-    return null; // JSON hỏng
+    // JSON hỏng → chỉ cần xoá
   }
+  localStorage.removeItem(OLD_KEY);
+  return localStorage.getItem(EMAIL_KEY) ?? "";
 }
 
 export function LoginForm() {
@@ -28,19 +31,15 @@ export function LoginForm() {
 
   // Prefill sau mount (localStorage không có ở SSR) → không lệch hydration.
   useEffect(() => {
-    const creds = savedCreds();
-    if (creds) form.setFieldsValue(creds);
+    const email = savedEmail();
+    if (email) form.setFieldsValue({ email });
   }, [form]);
 
   const onFinish = (values: Values) =>
     start(async () => {
       // Lưu TRƯỚC khi gọi signIn — thành công sẽ redirect ngay.
-      if (values.remember)
-        localStorage.setItem(
-          CREDS_KEY,
-          JSON.stringify({ email: values.email, password: values.password }),
-        );
-      else localStorage.removeItem(CREDS_KEY);
+      if (values.remember) localStorage.setItem(EMAIL_KEY, values.email);
+      else localStorage.removeItem(EMAIL_KEY);
       const res = await signIn({ email: values.email, password: values.password });
       if (res?.error) toast.error(res.error);
     });

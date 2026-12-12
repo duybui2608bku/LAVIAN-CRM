@@ -90,10 +90,7 @@ export function CustomersManager({
   staff,
   options,
   appointments,
-  sheetDays = [],
 }: {
-  /** Ngày tạo (`YYYY-MM-DD`) của khách sheet cũ đang ẩn — server không gửi cả dòng, pipeline vẫn đếm đủ. */
-  sheetDays?: string[];
   customers: Customer[];
   staff: Staff[];
   options: EnumOption[];
@@ -375,7 +372,6 @@ export function CustomersManager({
 
       <CustomerPipeline
         customers={loaded}
-        sheetDays={sheetDays}
         appointments={appointments}
         from={filters.from}
         to={filters.to}

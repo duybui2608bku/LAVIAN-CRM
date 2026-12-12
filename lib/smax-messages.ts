@@ -78,7 +78,7 @@ export async function fetchMessagesByRef(ref: { page: string; tid: string }, lim
   if (!token) throw new Error(await te("missingSmaxToken"));
   const res = await fetch(
     `${BIZ_API}/pages/${ref.page}/threads/${encodeURIComponent(ref.tid)}/messages?sort=-created_at&limit=${limit}`,
-    { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" },
+    { headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: AbortSignal.timeout(15_000) },
   );
   const json = (await res.json().catch(() => null)) as { message?: string; data?: RawMessage[] } | null;
   if (!res.ok || !Array.isArray(json?.data))

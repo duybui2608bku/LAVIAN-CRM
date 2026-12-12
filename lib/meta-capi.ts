@@ -46,6 +46,9 @@ function nameParts(full: string): { fn?: string; ln?: string } {
   return words.length > 1 ? { fn: words[0], ln: words.at(-1) } : { fn: words[0] };
 }
 
+/** Mã cố định theo sự kiện + id → Meta bỏ trùng theo mã này, CRM cũng dùng làm khoá bảng `meta_events`. */
+export const metaEventId = (name: MetaEventName, id: string) => `${name.toLowerCase()}-${id}`;
+
 /** `value` (IDR) chỉ có ở Purchase. */
 export function metaEvent(name: MetaEventName, id: string, c: MetaCustomer, now = Date.now(), value?: number) {
   const ph = c.phone ? metaPhone(c.phone) : "";
@@ -53,7 +56,7 @@ export function metaEvent(name: MetaEventName, id: string, c: MetaCustomer, now 
   const ct = c.city ? metaRegion(c.city) : "";
   const st = c.province ? metaRegion(c.province) : "";
   const hashed = (v: string | undefined) => (v ? [sha256(v)] : undefined);
-  const eventId = `${name.toLowerCase()}-${id}`;
+  const eventId = metaEventId(name, id);
   return {
     event_name: name,
     event_time: Math.floor(now / 1000),
@@ -76,19 +79,24 @@ export function metaEvent(name: MetaEventName, id: string, c: MetaCustomer, now 
   };
 }
 
-/** Gửi 1 sự kiện; thiếu env / khách không có SĐT → bỏ qua; Meta lỗi chỉ ghi log (gọi trong `after()`). */
-export async function sendMetaEvent(name: MetaEventName, id: string, customer: MetaCustomer, value?: number) {
+export type MetaSendResult = { status: "sent" | "failed" | "skipped"; error: string | null };
+
+/** Gửi 1 sự kiện lên Meta, không ném lỗi: thiếu cấu hình → skipped, Meta từ chối / không trả lời → failed kèm lý do. */
+export async function postMetaEvent(event: ReturnType<typeof metaEvent>): Promise<MetaSendResult> {
   const dataset = process.env.META_DATASET_ID;
   const token = process.env.META_CAPI_TOKEN;
-  if (!dataset || !token || !customer.phone?.trim()) return;
+  if (!dataset || !token) return { status: "skipped", error: "META_DATASET_ID / META_CAPI_TOKEN" };
   try {
     const res = await fetch(`${API}/${dataset}/events?access_token=${encodeURIComponent(token)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ data: [metaEvent(name, id, customer, Date.now(), value)] }),
+      body: JSON.stringify({ data: [event] }),
+      signal: AbortSignal.timeout(15_000),
     });
-    if (!res.ok) console.error(`[meta-capi] ${name} lỗi ${res.status}:`, (await res.text()).slice(0, 300));
+    if (res.ok) return { status: "sent", error: null };
+    const err = ((await res.json().catch(() => null)) as { error?: { message?: string; error_user_msg?: string } } | null)?.error;
+    return { status: "failed", error: [`Meta ${res.status}`, err?.message, err?.error_user_msg].filter(Boolean).join(" — ").slice(0, 300) };
   } catch (e) {
-    console.error(`[meta-capi] ${name} lỗi:`, e instanceof Error ? e.message : e);
+    return { status: "failed", error: e instanceof Error ? e.message : String(e) };
   }
 }

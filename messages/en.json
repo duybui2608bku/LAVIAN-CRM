@@ -295,7 +295,7 @@
     "password": "Password",
     "emailInvalid": "Invalid email",
     "passwordRequired": "Password is required",
-    "rememberMe": "Remember me",
+    "rememberMe": "Remember my email",
     "signIn": "Sign in",
     "signOut": "Sign out",
     "cancel": "Cancel",
@@ -378,7 +378,8 @@
     "smaxIdOk": "SMAX ID updated",
     "editTitle": "Edit user",
     "save": "Save",
-    "updateOk": "User updated"
+    "updateOk": "User updated",
+    "smaxMissing": "SMAX not linked"
   },
   "services": {
     "title": "Services",
@@ -600,7 +601,15 @@
     "colPotential": "Potential leads",
     "colBooking": "Bookings",
     "colShowUp": "Show-ups",
-    "showMore": "Show more ({n})"
+    "showMore": "Show more ({n})",
+    "health": {
+      "expiring": "{name} expires in {days} days — update {env} in the server environment variables.",
+      "expired": "{name} has expired — update {env} in the server environment variables.",
+      "unsent": "{n} events could not be sent to Meta",
+      "lastError": "Latest error: {error}",
+      "resend": "Send again",
+      "resent": "{sent} events sent, {left} still not sent"
+    }
   },
   "reports": {
     "title": "Reports",
@@ -613,10 +622,14 @@
       "costPerData": "Cost / Data",
       "deposits": "Deposits",
       "bookings": "Bookings",
-      "revenue": "Revenue"
+      "revenue": "Revenue",
+      "arrivals": "Arrived",
+      "purchases": "Purchased"
     },
     "hint": {
-      "roas": "ROAS {x}x"
+      "roas": "ROAS {x}x",
+      "closeRate": "Close rate {pct}",
+      "roasConverted": "ROAS {x}x · converted at 1 IDR = {rate} VND"
     },
     "vsPrevious": "Previous period: {value}",
     "sourceError": "Some data sources failed — affected figures show “—”.",
@@ -637,7 +650,10 @@
     "seller": "Sales (card creator)",
     "collected": "Cash collected",
     "commission": "Commission",
-    "salesEmpty": "No card payments in this period."
+    "salesEmpty": "No card payments in this period.",
+    "funnelNote": "Counts what happened in the period, so short periods can exceed 100% (booked last period, arrived this one).",
+    "hidden": "This period has old sheet data that is not counted: {customers} customers, {bookings} appointments, {revenue} collected.",
+    "showAllSources": "Show all sources"
   },
   "telesales": {
     "title": "Leader Telesales",
@@ -674,7 +690,8 @@
       "instagrams": "Instagram",
       "whatsapp": "WhatsApp",
       "other": "Other"
-    }
+    },
+    "hidden": "This period has {n} old sheet appointments that are not counted."
   },
   "smaxReport": {
     "refresh": "Refresh",
@@ -1111,7 +1128,8 @@
       "voucherUsed": "This customer already used a voucher on a card — one voucher per card / per customer.",
       "voucherQuota": "You have created 30 vouchers this month (the limit) — you can create more next month.",
       "sharedSalesInvalid": "The shared person must be an active Sales staff.",
-      "tourTaken": "Someone else has just updated this planned tour. Reload the page."
+      "tourTaken": "Someone else has just updated this planned tour. Reload the page.",
+      "sheetReadonly": "Cards from the old sheet are view-only — open the card and choose \"Continue this card\" first."
     },
     "selected": "Selected ({count})",
     "sessionsShort": "sess.",
@@ -1206,7 +1224,13 @@
     "colPrice": "Price",
     "usedHeader": "Used",
     "voucherIssue": "Give 500,000 voucher",
-    "voucherIssued": "Voucher {code} created and applied to the card"
+    "voucherIssued": "Voucher {code} created and applied to the card",
+    "adopt": "Continue this card",
+    "adoptTitle": "Continue using this sheet card?",
+    "adoptBody": "The card keeps its code, services, collected amount and payment dates. You can then create tours and take payments like any CRM card. This cannot be reversed.",
+    "adopted": "Done — the card now works like a CRM card",
+    "sheetDupTitle": "This customer already has a card from the old sheet",
+    "sheetDupBody": "If they are continuing the old service, open that card and choose \"Continue this card\". Creating it again counts the revenue twice."
   },
   "care": {
     "title": "Treatment card customer care",
@@ -1649,6 +1673,7 @@
     "badRange": "Invalid date range.",
     "maxDays": "Choose at most {n} days.",
     "aiRefused_summary": "The AI declined to summarize this conversation.",
-    "aiRefused_note": "The AI declined to analyze this note."
+    "aiRefused_note": "The AI declined to analyze this note.",
+    "mixedCurrency": "The ad accounts use different currencies ({list}) and cannot be added together."
   }
 }

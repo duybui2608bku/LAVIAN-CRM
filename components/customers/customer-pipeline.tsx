@@ -21,7 +21,7 @@ import { getAdMessages } from "@/app/(app)/customers/actions";
 import { DASH } from "@/components/common/cells";
 import { formatRupiah } from "@/lib/currency";
 import { matchesCustomerFilters } from "@/lib/customers";
-import { bookedIn, hasDeposit, isArrived } from "@/lib/kpi";
+import { arrivedIn, bookedIn, hasDeposit } from "@/lib/kpi";
 import { cn } from "@/lib/utils";
 import type { VisitStatus } from "@/types/appointment";
 import type { Customer } from "@/types/customer";
@@ -56,20 +56,17 @@ type Card = {
 /**
  * Pipeline trên bảng /customers.
  * - Nhóm Data: theo khoảng đang lọc (chưa lọc → hôm nay), định nghĩa KPI chung (lib/kpi.ts) — khớp /reports + Báo cáo Telesales:
- *   Data = khách tạo trong khoảng; Đặt lịch = lịch TẠO trong khoảng; Đặt cọc = khách Data có tiền cọc > 0;
- *   Đến cơ sở = lịch HẸN trong khoảng đã đến.
+ *   Data = khách tạo trong khoảng (khách sheet cũ chỉ tính khi bật "Hiện dữ liệu sheet cũ"); Đặt lịch = lịch TẠO trong khoảng; Đặt cọc = khách Data có tiền cọc > 0;
+ *   Đã đến = lịch HẸN trong khoảng đã đến.
  * - Nhóm Lịch hẹn: tổng theo khoảng đang lọc; hôm nay/ngày mai cố định theo giờ hiện tại.
  */
 export function CustomerPipeline({
   customers,
-  sheetDays = [],
   appointments,
   from,
   to,
 }: {
   customers: Customer[];
-  /** Ngày tạo khách sheet cũ không gửi xuống (đang ẩn) — vẫn tính vào thẻ Data như trước. */
-  sheetDays?: string[];
   appointments: PipelineAppointment[];
   from: string;
   to: string;
@@ -103,7 +100,6 @@ export function CustomerPipeline({
     }).length;
 
   const deposited = data.filter((c) => hasDeposit(c.deposit_amount));
-  const inRange = (a: PipelineAppointment) => { const d = dayOf(a); return d >= rangeFrom && d <= rangeTo; };
 
   const dataCards: Card[] = [
     {
@@ -113,7 +109,7 @@ export function CustomerPipeline({
       value: loading || !messages ? null : (messages.value ?? null),
       error: loading ? undefined : messages?.error,
     },
-    { key: "data", icon: Phone, tone: "info", value: data.length + sheetDays.filter((d) => d >= rangeFrom && d <= rangeTo).length },
+    { key: "data", icon: Phone, tone: "info", value: data.length },
     { key: "booked", icon: CalendarDays, tone: "primary", value: appointments.filter((a) => bookedIn(a, rangeFrom, rangeTo)).length },
     {
       key: "deposited",
@@ -122,7 +118,7 @@ export function CustomerPipeline({
       value: deposited.length,
       extra: formatRupiah(deposited.reduce((s, c) => s + Number(c.deposit_amount ?? 0), 0)),
     },
-    { key: "showUp", icon: CircleCheck, tone: "success", value: appointments.filter((a) => inRange(a) && isArrived(a.visit_status)).length },
+    { key: "showUp", icon: CircleCheck, tone: "success", value: appointments.filter((a) => arrivedIn(a, rangeFrom, rangeTo)).length },
   ];
 
   const appointmentCards: Card[] = [

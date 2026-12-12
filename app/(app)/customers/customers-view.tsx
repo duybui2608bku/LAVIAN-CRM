@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { fetchAll, fetchAllResult, must } from "@/lib/supabase/fetch-all";
+import { fetchAllResult, must } from "@/lib/supabase/fetch-all";
 import { showSheetData } from "@/lib/sheet-data-server";
 import { CustomersManager } from "@/components/customers/customers-manager";
 import type { PipelineAppointment } from "@/components/customers/customer-pipeline";
@@ -16,7 +16,7 @@ export const CUSTOMER_LIST_FIELDS =
 export async function CustomersView() {
   const supabase = await createClient();
   const showSheet = await showSheetData();
-  const [customersRes, staffRes, appointmentsRes, sheetDays] = await Promise.all([
+  const [customersRes, staffRes, appointmentsRes] = await Promise.all([
     // fetchAllResult: đọc đủ mọi trang (PostgREST trả tối đa 1000 dòng/lần), id làm khoá phụ để phân trang ổn định.
     // Builder tạo mới mỗi lô (các lô chạy song song — dùng chung 1 builder sẽ bị ghi đè range).
     fetchAllResult((a, b) => {
@@ -38,9 +38,6 @@ export async function CustomersView() {
         .is("deleted_at", null);
       return (showSheet ? q : q.is("sheet_ref", null)).order("id").range(a, b);
     }),
-    // Pipeline đếm cả khách sheet đang ẩn → chỉ gửi ngày tạo của chúng (~45 KB thay vì cả dòng).
-    showSheet ? [] : fetchAll<{ created_at: string }>((a, b) => supabase.from("customers").select("created_at")
-      .is("deleted_at", null).not("sheet_ref", "is", null).order("id").range(a, b)),
   ]);
 
   const customers = ((customersRes.data ?? []) as unknown as Customer[]).map((c) => ({
@@ -54,7 +51,6 @@ export async function CustomersView() {
       staff={must(staffRes) as AppointmentStaff[]}
       options={CUSTOMER_OPTIONS}
       appointments={(appointmentsRes.data as PipelineAppointment[]) ?? []}
-      sheetDays={sheetDays.map((c) => c.created_at.slice(0, 10))}
     />
   );
 }

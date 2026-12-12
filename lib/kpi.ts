@@ -2,7 +2,10 @@
  * Định nghĩa KPI dùng chung (sếp chốt 2026-11-27) — /reports, Báo cáo Telesales, pipeline /customers, Đặt lịch,
  * Quản lý bán hàng đều tính theo file này. Đổi định nghĩa → chỉ sửa ở đây.
  *  - Đặt lịch       = lịch hẹn có NGÀY TẠO trong kỳ (`bookedIn`).
- *  - Đến cơ sở      = lịch có NGÀY HẸN trong kỳ và `visit_status` đã đến (`isArrived`).
+ *  - Đã đến         = lịch có NGÀY HẸN trong kỳ và `visit_status` đã đến (`arrivedIn`).
+ *  - Mua            = thẻ liệu trình chưa huỷ TẠO trong kỳ. Tỉ lệ chốt = Mua / Đã đến.
+ *  - Data           = khách TẠO trong kỳ, theo nguồn đang chọn (CRM / sheet cũ) — không trang nào tự cộng thêm nguồn khác.
+ *  Đếm theo sự kiện trong kỳ, không theo nhóm khách → kỳ ngắn có thể > 100% (khách tháng trước đến tháng này).
  *  - Huỷ / Đổi lịch = `visit_status` cancelled / rescheduled — nguồn duy nhất; `booking_confirm` chỉ còn Chờ / Đã xác nhận.
  *  - Đặt cọc        = khách có tiền cọc > 0 (`customers.deposit_amount`, `hasDeposit`).
  * Ngày là chuỗi `YYYY-MM-DD` theo giờ VN/WIB (UTC+7). File thuần, không import runtime (node --test).
@@ -21,6 +24,12 @@ export const vnDay = (iso: string) => new Date(Date.parse(iso) + 7 * 3_600_000).
 export const bookedIn = (a: { created_at: string }, from: string, to: string) => {
   const day = vnDay(a.created_at);
   return day >= from && day <= to;
+};
+
+/** Lịch được tính "Đã đến" trong kỳ [from, to]: ngày hẹn trong kỳ và khách đã đến. */
+export const arrivedIn = (a: { scheduled_at: string; visit_status: string }, from: string, to: string) => {
+  const day = vnDay(a.scheduled_at);
+  return isArrived(a.visit_status) && day >= from && day <= to;
 };
 
 /** Trạng thái cột "Xác nhận lịch" (Telesales) — 4 giá trị hiển thị, nhưng Huỷ / Đổi lịch đọc từ visit_status. */

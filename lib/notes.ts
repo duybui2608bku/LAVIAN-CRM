@@ -36,14 +36,14 @@ export type NoteTarget =
   | { table: "customers" | "tours"; column: "notes" }
   | { table: "clinic_appointments"; column: "notes" | "sales_notes" };
 
-/** Nối ghi chú vào cuối mảng trong 1 câu UPDATE (không đọc-ghi đè → 2 người ghi cùng lúc không mất). False = không có dòng nào (RLS / sai id). */
+/** Nối ghi chú vào cuối mảng trong 1 câu UPDATE (không đọc-ghi đè → 2 người ghi cùng lúc không mất); DB đóng dấu người ghi + giờ. False = sai id. */
 export async function appendNotes(db: SupabaseClient, target: NoteTarget, id: string, notes: unknown[]): Promise<boolean> {
   const { data, error } = await db.rpc("append_notes", { p_table: target.table, p_id: id, p_column: target.column, p_notes: notes });
   if (error) throw error;
   return data === true;
 }
 
-/** Bỏ 1 ghi chú theo id trong 1 câu UPDATE. Kiểm quyền người ghi (withoutNote) làm trước ở server action. */
+/** Bỏ 1 ghi chú theo id trong 1 câu UPDATE. DB chỉ bỏ ghi chú của chính người gọi (quản trị viên: mọi ghi chú). */
 export async function removeNote(db: SupabaseClient, target: NoteTarget, id: string, noteId: string): Promise<boolean> {
   const { data, error } = await db.rpc("remove_note", { p_table: target.table, p_id: id, p_column: target.column, p_note_id: noteId });
   if (error) throw error;

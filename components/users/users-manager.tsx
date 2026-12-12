@@ -23,7 +23,7 @@ import { RowActions } from "@/components/common/row-actions";
 import { ImageUpload } from "@/components/common/image-upload";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { toast } from "@/lib/toast";
-import { DEPARTMENTS, type Profile, type UserDepartment } from "@/types/user";
+import { DEPARTMENTS, TELESALES_DEPARTMENTS, type Profile, type UserDepartment } from "@/types/user";
 
 const NO_DEPT = "none"; // giá trị lọc "Chưa gán bộ phận"
 
@@ -107,7 +107,10 @@ export function UsersManager({
     {
       title: t("colSmaxId"),
       dataIndex: "smax_user_id",
-      render: (v: string | null) => <span className="font-mono text-xs">{v || <span className="text-muted-foreground">—</span>}</span>,
+      // Telesales đang làm mà chưa ghép → cột hội thoại ở Báo cáo Telesales trống.
+      render: (v: string | null, p) => !v && p.status === "active" && TELESALES_DEPARTMENTS.includes(p.department ?? "")
+        ? <StatusTag color="orange" label={t("smaxMissing")} />
+        : <span className="font-mono text-xs">{v || <span className="text-muted-foreground">—</span>}</span>,
     },
     {
       title: t("colStatus"),

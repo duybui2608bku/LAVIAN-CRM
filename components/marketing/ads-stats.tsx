@@ -26,6 +26,7 @@ import {
   updateCampaignStatus,
   type AdsStats,
 } from "@/app/(app)/marketing/actions";
+import { ConnectionHealth } from "@/components/marketing/connection-health";
 import { ConfirmAction } from "@/components/common/confirm-action";
 import { DateRangePicker } from "@/components/common/date-picker";
 import { MetricList } from "@/components/common/metric-list";
@@ -68,7 +69,7 @@ const STATUS_COLOR: Record<string, string> = {
   ARCHIVED: "default",
 };
 
-export function AdsStatsView() {
+export function AdsStatsView({ isAdmin }: { isAdmin: boolean }) {
   const t = useTranslations("marketing");
   const locale = useLocale();
   const canEdit = useCan()("marketing.edit");
@@ -125,7 +126,7 @@ export function AdsStatsView() {
     { key: "colShowUp", value: count(total?.showUp ?? null) },
   ];
   // Lỗi từng nguồn hiện 1 lần ở đầu trang, không lặp dưới từng card.
-  const errorLines = [...new Set([stats?.error, e?.fb, e?.potential, e?.pancake].filter(Boolean))] as string[];
+  const errorLines = [...new Set([stats?.error, e?.fb && `Facebook: ${e.fb}`, e?.potential && `SMAX: ${e.potential}`, e?.pancake].filter(Boolean))] as string[];
 
   // Bật/tắt chiến dịch: FB nhận xong thì vá trạng thái tại chỗ, không tải lại cả trang.
   const [toggling, setToggling] = React.useState<string | null>(null);
@@ -333,6 +334,7 @@ export function AdsStatsView() {
         }
       />
 
+      {isAdmin ? <ConnectionHealth /> : null}
       {errorLines.length > 0 && (
         <Alert type="error" showIcon title={errorLines.map((m) => <div key={m}>{m}</div>)} />
       )}

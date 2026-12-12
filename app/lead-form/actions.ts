@@ -16,7 +16,7 @@ import { serviceCategoriesSchema } from "@/lib/appointments";
 import { phoneOwner } from "@/lib/customers";
 import { formatPhone, isValidPhone } from "@/lib/phone";
 import { regionNames } from "@/lib/id-regions";
-import { sendMetaEvent } from "@/lib/meta-capi";
+import { sendMetaEvent } from "@/lib/meta-customer";
 import { vnToday as today, type LeadVoucher } from "@/lib/cards";
 import { leadUser, type LeadUser } from "@/lib/lead-auth";
 import { createUploadToken } from "@/lib/upload-token";
@@ -270,7 +270,7 @@ export async function submitLead(
     : [];
 
   try {
-    const supabase = createAdminClient();
+    const supabase = createAdminClient(user.id);
     // Bản chụp 30 tin SMAX (dữ liệu AI GĐ2 + dự phòng) — chạy song song; SMAX lỗi thì bỏ qua, không chặn lead.
     const snapshot = fetchThreadMessages(d.thread?.link, 30)
       .then((m) => ({ smax_messages: m, smax_messages_at: new Date().toISOString() }))
