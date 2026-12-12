@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { requireAnyPermission, requirePermission } from "@/lib/auth";
+import { requireAnyPermission } from "@/lib/auth";
 import { C360_OPEN, c360Access, customerRole } from "@/lib/customer-360";
 import { detectPortrait, SUMMARY_FIELDS, summarizeAndSave } from "@/lib/chat-summary";
 import { normalizeError } from "@/lib/errors";
@@ -14,11 +14,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { AppointmentLog } from "@/types/appointment";
 import {
-  NEED_ORIGINS, NEED_STATUSES, PERFORMER_ROLES, PORTRAIT_FIELDS, PORTRAIT_SOURCES,
+  NEED_ORIGINS, NEED_STATUSES, PORTRAIT_FIELDS, PORTRAIT_SOURCES,
   type AppointmentPhoto, type ChatSummary, type Customer360, type CustomerNeed, type NeedStatus, type PortraitField,
 } from "@/types/customer-360";
 import type { NoteInput } from "@/types/note";
-import { SALES_DEPARTMENTS, TECHNICIAN_DEPARTMENTS } from "@/types/user";
 import { te } from "@/lib/errors/translate";
 
 type Result = { error?: string };
@@ -227,34 +226,6 @@ export async function addQuickNote(customerId: string, input: NoteInput): Promis
     revalidatePath("/customers");
     revalidatePath("/customers/bookings");
     revalidatePath("/customers/potential");
-    revalidatePath("/appointments");
-    return {};
-  } catch (error) {
-    return { error: normalizeError(error).message };
-  }
-}
-
-const performersSchema = z.array(z.object({ profile_id: z.uuid(), role: z.enum(PERFORMER_ROLES) }).strict()).max(10);
-
-/** Lưu cả danh sách người thực hiện thêm của lịch (RPC xoá cũ + thêm mới trong 1 transaction). */
-export async function setAppointmentPerformers(appointmentId: string, input: z.input<typeof performersSchema>): Promise<Result> {
-  try {
-    await requirePermission("appointments.edit");
-    z.uuid().parse(appointmentId);
-    const items = performersSchema.parse(input);
-    if (new Set(items.map((i) => i.profile_id)).size !== items.length) throw new Error(await te("duplicatePerformer"));
-    const db = await createClient();
-    if (items.length) {
-      // Vai trò Sales → bộ phận sales; Mapping / Phun-xăm / Hỗ trợ → bộ phận technician (Master).
-      const { data, error } = await db.from("profiles").select("id,department")
-        .in("id", items.map((i) => i.profile_id)).eq("status", "active");
-      if (error) throw error;
-      const dept = new Map((data ?? []).map((p) => [p.id, p.department as string | null]));
-      if (items.some((i) => !(i.role === "sales" ? SALES_DEPARTMENTS : TECHNICIAN_DEPARTMENTS).includes(dept.get(i.profile_id) ?? "")))
-        throw new Error(await te("performerDept"));
-    }
-    const { error } = await db.rpc("set_appointment_performers", { p_appointment: appointmentId, p_items: items });
-    if (error) throw error;
     revalidatePath("/appointments");
     return {};
   } catch (error) {

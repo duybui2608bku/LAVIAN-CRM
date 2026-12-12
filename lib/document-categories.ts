@@ -20,8 +20,6 @@ export type DocumentCategory = (typeof DOCUMENT_CATEGORIES)[number]["value"];
 export const isDocumentCategory = (v: unknown): v is DocumentCategory =>
   DOCUMENT_CATEGORIES.some((c) => c.value === v);
 
-export const categoryColor = (v: string) => DOCUMENT_CATEGORIES.find((c) => c.value === v)?.color ?? "default";
-
 /** Tầng bộ phận của cây tài liệu: leader gộp vào nhóm gốc (Sales Leader → Sales); "all" = không giới hạn bộ phận. */
 export const DOCUMENT_TEAMS = ["all", "telesales", "sales", "technician", "customer_care"] as const;
 export const teamsOf = (d: { departments: readonly string[] }): string[] =>

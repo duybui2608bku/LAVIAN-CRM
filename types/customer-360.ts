@@ -55,8 +55,7 @@ export interface CustomerNeed {
 }
 
 /** Vai trò người thực hiện thêm: Mapping / Phun-xăm / Hỗ trợ (bộ phận technician) hoặc Sales. */
-export const PERFORMER_ROLES = ["mapping", "tattoo", "assist", "sales"] as const;
-export type PerformerRole = (typeof PERFORMER_ROLES)[number];
+export type PerformerRole = "mapping" | "tattoo" | "assist" | "sales";
 export type AppointmentPerformer = { profile_id: string; role: PerformerRole };
 
 /** Ảnh Trước/Sau (bucket riêng tư `ba-photos`) — `url` là signed URL 1 giờ. */

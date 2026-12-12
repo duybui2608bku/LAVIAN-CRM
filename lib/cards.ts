@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { isCustomerFile } from "./customer-files.ts";
 import { addDays } from "./date-presets.ts";
 import { TOUR_TIME } from "./tours.ts";
 
@@ -297,7 +298,7 @@ export const cardPaymentSchema = z.object({
   amount: z.number().int().min(-1e13).max(1e13).refine((v) => v !== 0),
   method: z.enum(CARD_PAYMENT_METHODS),
   note,
-  images: z.array(z.url({ protocol: /^https?$/ })).max(30).default([]), // khớp check DB
+  images: z.array(z.string().refine(isCustomerFile("payment"))).max(30).default([]), // khớp check DB
 }).strict();
 
 export const cardTourSchema = z.object({

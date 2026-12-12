@@ -1,3 +1,9 @@
+/** Lấy `data` của 1 query; lỗi thì ném → trang hiện lỗi + nút Thử lại (app/(app)/error.tsx) thay vì danh sách trống giả. */
+export function must<T>({ data, error }: { data: T; error: { message: string } | null }): NonNullable<T> {
+  if (error) throw new Error(error.message);
+  return data as NonNullable<T>;
+}
+
 const PAGE = 1000; // PostgREST trả tối đa 1000 dòng/lần
 const WAVE = 5; // số lô gọi song song mỗi đợt
 

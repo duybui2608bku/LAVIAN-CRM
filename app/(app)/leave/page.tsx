@@ -24,6 +24,7 @@ export default async function LeavePage({ searchParams }: { searchParams: Promis
   ]);
   if (list.error) throw new Error(list.error.message);
   if (approved.error) throw new Error(approved.error.message);
+  if (pending.error) throw new Error(pending.error.message);
 
   return <MyLeaveView rows={(list.data ?? []) as LeaveRequest[]} range={range} year={year}
     approved={approved.data ?? []} pendingCount={pending.count ?? 0} />;

@@ -220,9 +220,9 @@ function WorkTourDrawer({ tour, me, services, staff, customers, beside, card, on
 
     {/* 3 loại ảnh 1 hàng: mỗi loại 1 ô (ảnh đầu + badge +N). */}
     {status !== "pending" ? <div className="grid grid-cols-3 items-end gap-3">
-      <PhotoField label={t("beforePhotos")} capture value={tour.before_images} disabled={!canEdit} onChange={savePhotos("before_images")} />
-      <PhotoField label={t("afterPhotos")} capture value={tour.after_images} disabled={!canEdit} onChange={savePhotos("after_images")} />
-      <PhotoField label={t("extraPhotos")} value={tour.extra_images} disabled={!canEdit} onChange={savePhotos("extra_images")} />
+      <PhotoField kind="tour" label={t("beforePhotos")} capture value={tour.before_images} disabled={!canEdit} onChange={savePhotos("before_images")} />
+      <PhotoField kind="tour" label={t("afterPhotos")} capture value={tour.after_images} disabled={!canEdit} onChange={savePhotos("after_images")} />
+      <PhotoField kind="tour" label={t("extraPhotos")} value={tour.extra_images} disabled={!canEdit} onChange={savePhotos("extra_images")} />
     </div> : null}
 
     {/* Ghi chú ngay sau ảnh (việc Master làm tại chỗ), thẻ liệu trình dài để cuối. */}

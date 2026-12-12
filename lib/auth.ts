@@ -20,11 +20,13 @@ export const getCurrentProfile = cache(async (): Promise<CurrentProfile | null> 
   const userId = auth?.claims?.sub;
   if (!userId) return null;
 
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("profiles")
     .select("*, access:department_permissions(permissions)")
     .eq("id", userId)
-    .single();
+    .maybeSingle();
+  // DB lỗi ≠ không có quyền: ném để hiện trang lỗi + Thử lại, không trả null (null = chưa đăng nhập).
+  if (error) throw new AppError(error.message, { code: error.code, cause: error });
   if (!data) return null;
 
   // Quyền đi kèm cùng query (FK profiles.department → department_permissions).

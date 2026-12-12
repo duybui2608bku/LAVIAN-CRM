@@ -315,11 +315,14 @@ export async function createCardTours(cardId: string, input: z.input<typeof card
     const writes = rows.map((row) => {
       const id = reuse(row.card_item_id);
       return id
-        ? db.from("tours").update({ ...row, planned: false, date_pinned: false }).eq("id", id).eq("planned", true)
+        ? db.from("tours").update({ ...row, planned: false, date_pinned: false }).eq("id", id).eq("planned", true).select("id")
         : db.from("tours").insert(row as Record<string, unknown>);
     });
-    for (const { error: writeErr } of await Promise.all(writes)) if (writeErr) throw writeErr;
+    const results = await Promise.all(writes);
+    for (const { error: writeErr } of results) if (writeErr) throw writeErr;
     await syncRoadmap(db, cardId);
+    // Cập nhật mà không trúng dòng nào (data rỗng): người khác vừa chốt tour dự kiến đó → không báo "đã tạo" giả.
+    if (results.some((r) => r.data?.length === 0)) return t("error.tourTaken");
   });
 }
 

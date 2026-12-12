@@ -46,3 +46,6 @@ next-env.d.ts
 /scripts/sheet-import/data/
 /scripts/sheet-import/out/
 /scripts/sheet-import/__pycache__/
+
+# Đối chiếu ảnh cũ → mới (scripts/migrate-customer-photos.mjs)
+photo-migration.log

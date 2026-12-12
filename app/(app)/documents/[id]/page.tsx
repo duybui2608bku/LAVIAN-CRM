@@ -49,7 +49,8 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
     supabase.from("documents").select(`id, title, category, departments, video_path, ${DOCUMENT_TITLES}`),
   ]);
 
-  if (comments.error) throw comments.error;
+  const failed = comments.error ?? likes.error ?? mine.error ?? tree.error;
+  if (failed) throw new Error(failed.message);
 
   return (
     <DocumentView

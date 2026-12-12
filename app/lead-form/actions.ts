@@ -20,6 +20,8 @@ import { sendMetaEvent } from "@/lib/meta-capi";
 import { vnToday as today, type LeadVoucher } from "@/lib/cards";
 import { leadUser, type LeadUser } from "@/lib/lead-auth";
 import { createUploadToken } from "@/lib/upload-token";
+import { isCustomerFile } from "@/lib/customer-files";
+import { signCustomerFile } from "@/lib/customer-files-server";
 import type { CustomerNote } from "@/types/customer";
 import { te } from "@/lib/errors/translate";
 
@@ -46,7 +48,7 @@ const schema = z.object({
     .optional()
     .catch(null),
   // Ảnh xác nhận thanh toán (null = xoá). Hỏng/thiếu → undefined: không đụng giá trị cũ.
-  payment_confirm_url: z.url().max(2000).nullable().optional().catch(undefined),
+  payment_confirm_url: z.string().refine(isCustomerFile("deposit")).nullable().optional().catch(undefined),
   // Mã vùng Kemendagri "31" | "31.71"; "" = chưa chọn. Sai định dạng → "".
   region_code: z.string().regex(/^\d{2}(\.\d{2})?$/).or(z.literal("")).catch(""),
   // Thiếu (ô đang tạm ẩn ở form) → undefined: không đụng giá trị cũ.
@@ -91,6 +93,8 @@ export type LeadCustomer = {
   staff_avatar: string | null;
   deposit_amount: number | null;
   payment_confirm_url: string | null;
+  /** Link tạm để hiện ảnh cọc: iframe SMAX không có phiên CRM nên không mở được /api/files. */
+  payment_confirm_preview: string | null;
   region_code: string;
   address_detail: string;
   follow_up_at: string | null;
@@ -195,6 +199,7 @@ export async function checkLeadCustomer(
     // numeric về dạng string qua PostgREST.
     deposit_amount: data.deposit_amount == null ? null : Number(data.deposit_amount),
     payment_confirm_url: data.payment_confirm_url ?? null,
+    payment_confirm_preview: data.payment_confirm_url && (await signCustomerFile(data.payment_confirm_url)),
     region_code: data.region_code ?? "",
     address_detail: data.address_detail ?? "",
     follow_up_at: data.follow_up_at ?? null,
@@ -379,10 +384,11 @@ export async function submitLead(
       const row = current!;
       // Tạo lịch TRƯỚC khi đổi stage: lịch lỗi thì khách giữ nguyên, không thành Booking mà thiếu lịch.
       const phone = d.phone || row.phone;
+      let apptId: string | null = null;
       if (appointment) {
         const { data: appt, error: apptError } = await insertAppointment(row.id);
         if (apptError) throw apptError;
-        after(() => sendMetaEvent("Schedule", appt.id, { id: row.id, phone, ...meta }));
+        apptId = appt.id;
       }
 
       const { error } = await supabase
@@ -392,7 +398,17 @@ export async function submitLead(
           ...customer,
         })
         .eq("id", row.id);
-      if (error) throw error;
+      if (error) {
+        // Lưu khách lỗi → gỡ lịch vừa tạo, không để lịch mồ côi (gửi lại form sẽ báo trùng lịch).
+        if (apptId) {
+          const { error: undoError } = await supabase.from("clinic_appointments")
+            .update({ deleted_at: new Date().toISOString() }).eq("id", apptId);
+          if (undoError) console.error("[lead-form] Gỡ lịch vừa tạo lỗi:", apptId, undoError.message);
+        }
+        throw error;
+      }
+      // Meta: chỉ báo đặt lịch khi cả khách và lịch đã lưu.
+      if (apptId) after(() => sendMetaEvent("Schedule", apptId, { id: row.id, phone, ...meta }));
       // Nối ghi chú nguyên tử (không ghi đè mảng đọc lúc đầu → không mất ghi chú NV vừa thêm ở CRM).
       if (notes.length) await appendNotes(supabase, { table: "customers", column: "notes" }, row.id, notes);
       // Vừa thành khách tiềm năng với Meta → gửi Lead 1 lần: IG trước chưa có SĐT nay có;
