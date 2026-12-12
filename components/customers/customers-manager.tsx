@@ -166,7 +166,7 @@ export function CustomersManager({
   );
 
   // Popup 360°: Trước/Tiếp theo danh sách đang lọc.
-  const c360 = useCustomer360({ ids: filtered.map((c) => c.id), staff });
+  const c360 = useCustomer360({ ids: filtered.map((c) => c.id), staff, fromUrl: true });
 
   // Lọc đổi → về trang 1. Điều chỉnh ngay trong render (không effect).
   const [seenFilters, setSeenFilters] = useState(filters);

@@ -228,7 +228,7 @@ export async function deleteTour(id: string) {
 /** Lịch sử thao tác của tour (drawer tour) — nhật ký `card_audit` do trigger DB ghi, mới nhất trước. */
 export async function getTourHistory(id: string): Promise<{ rows?: CardAudit[]; error?: string }> {
   try {
-    await requireAnyPermission("tour.view", "tour.edit", "tour.delete");
+    await requireAnyPermission("tour.view", "tour.edit", "tour.delete", "cards.view"); // khớp RLS card_audit_read
     z.uuid().parse(id);
     const db = await createClient();
     const { data, error } = await db.from("card_audit").select("id,table_name,op,old_row,new_row,actor,at")

@@ -7,7 +7,7 @@ import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { createReferrer, listReferrers } from "@/app/(app)/referrals/actions";
-import { isValidPhone, normalizePhone } from "@/lib/phone";
+import { isValidPhone, normalizePhone, phoneQuery } from "@/lib/phone";
 import { toast } from "@/lib/toast";
 import type { Referrer } from "@/types/referral";
 
@@ -29,7 +29,8 @@ export function ReferrerSelect({ value, onChange }: { value?: string | null; onC
   const openAdd = () => {
     // Gõ tìm không ra → điền sẵn chữ đã gõ vào ô SĐT (toàn số) hoặc ô Tên.
     const s = search.trim();
-    form.setFieldsValue(/^[\d\s+-]+$/.test(s) ? { full_name: "", phone: s } : { full_name: s, phone: "" });
+    const phone = phoneQuery(s);
+    form.setFieldsValue(phone ? { full_name: "", phone } : { full_name: s, phone: "" });
     setAdding(true);
   };
 

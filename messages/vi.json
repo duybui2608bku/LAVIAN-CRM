@@ -192,7 +192,7 @@
     "status": "Trạng thái",
     "status_planned": "Dự kiến",
     "plannedShort": "Dự kiến — chưa chốt lịch với khách",
-    "plannedHint": "Tour do lộ trình tự tạo. Gọi khách xong, chọn ngày rồi bấm Chốt lịch: tour vào Chờ nhận của KTV, các tour dự kiến sau tự dời theo.",
+    "plannedHint": "Tour do lộ trình tự tạo. Gọi khách xong, chọn ngày rồi bấm Chốt lịch: tour vào Chờ nhận của Master, các tour dự kiến sau tự dời theo.",
     "schedule": "Chốt lịch",
     "scheduled": "Đã chốt lịch tour",
     "plannedNotFirst": "Phải chốt lịch tour dự kiến sớm nhất của thẻ trước",
@@ -722,11 +722,11 @@
     "total": "Tổng khách hàng",
     "newCustomers": "Khách mới",
     "oldCustomers": "Khách cũ",
-    "bookingNew": "Booking mới",
-    "bookingOld": "Booking cũ",
+    "bookingNew": "Đặt lịch mới",
+    "bookingOld": "Đặt lịch cũ",
     "showUp": "Đã đến",
-    "rateNew": "Booking mới / Khách mới",
-    "rateOld": "Booking cũ / Khách cũ"
+    "rateNew": "Đặt lịch mới / Khách mới",
+    "rateOld": "Đặt lịch cũ / Khách cũ"
   },
   "documents": {
     "title": "Tài liệu",
@@ -894,7 +894,7 @@
     },
     "quickNote": "Ghi chú nhanh",
     "toEdit": "Chuyển sang nhập liệu",
-    "noteSuggestions": "Tư vấn|Kỹ thuật|CSKH|Phản hồi",
+    "noteSuggestions": "Tư vấn|Kỹ thuật|Chăm sóc|Phản hồi",
     "quickPortrait": "Chân dung nhanh",
     "nextTasks": "Việc tiếp theo",
     "noTasks": "Không có lịch nhắc đang mở",
@@ -1061,7 +1061,7 @@
     "upsaleHint": "Bán thêm vào thẻ đã có sẵn (upsale)",
     "payments": "Thanh toán",
     "addPayment": "Thu tiền",
-    "paymentPhotos": "Ảnh (bill / chuyển khoản)",
+    "paymentPhotos": "Ảnh (hoá đơn / chuyển khoản)",
     "amount": "Số tiền (IDR)",
     "noPayments": "Chưa thu tiền",
     "method": {
@@ -1102,10 +1102,10 @@
       "itemUnavailable": "Dịch vụ không còn trong thẻ. Tải lại trang.",
       "sessionsBelowUsed": "Số buổi không được nhỏ hơn số buổi đã làm ({used}).",
       "hasPayments": "Thẻ đã thu tiền — dùng Hoàn thẻ thay vì huỷ.",
-      "overSessions": "Dịch vụ đã đủ số buổi — chỉ admin tạo thêm tour.",
+      "overSessions": "Dịch vụ đã đủ số buổi — chỉ quản trị viên tạo thêm tour.",
       "itemHasTours": "Dịch vụ đã có tour — xoá tour trước khi xoá dịch vụ.",
       "lastItem": "Thẻ chỉ còn 1 dịch vụ — huỷ hoặc hoàn thẻ thay vì xoá.",
-      "refundPending": "Thẻ đang có yêu cầu hoàn chờ admin duyệt.",
+      "refundPending": "Thẻ đang có yêu cầu hoàn chờ quản trị viên duyệt.",
       "voucherInvalid": "Mã voucher không đúng hoặc không phải của khách này.",
       "voucherExpired": "Mã voucher đã hết hạn — chỉ dùng được trong ngày tạo.",
       "voucherUsed": "Khách đã dùng voucher cho một thẻ rồi — mỗi thẻ / mỗi khách chỉ 1 voucher.",
@@ -1133,7 +1133,7 @@
     "plannedTours": "Lộ trình dự kiến",
     "plannedToursHint": "Sửa ngày 1 tour — các tour dự kiến sau tự dời theo.",
     "plannedPreviewHint": "Tính từ ngày tour đầu. Sửa ngày → các tour sau tự dời. Tạo thẻ xong sẽ có các tour Dự kiến này.",
-    "sessionsFull": "đã đủ buổi (chỉ admin tạo thêm)",
+    "sessionsFull": "đã đủ buổi (chỉ quản trị viên tạo thêm)",
     "plannedOn": "Dự kiến {date}",
     "history": {
       "title": "Lịch sử thao tác",
@@ -1188,8 +1188,8 @@
     "editSessionsHint": "Nhấp đúp để sửa số buổi",
     "refundRequest": "Yêu cầu hoàn",
     "refundRequestTitle": "Yêu cầu hoàn thẻ",
-    "refundRequestBody": "Yêu cầu sẽ gửi admin duyệt. Duyệt xong thẻ mới khoá: không thu tiền, thêm / xoá DV, tạo tour được nữa; tour dự kiến và tour Chờ nhận bị xoá.",
-    "refundRequested": "Đã gửi yêu cầu hoàn — chờ admin duyệt",
+    "refundRequestBody": "Yêu cầu sẽ gửi quản trị viên duyệt. Duyệt xong thẻ mới khoá: không thu tiền, thêm / xoá DV, tạo tour được nữa; tour dự kiến và tour Chờ nhận bị xoá.",
+    "refundRequested": "Đã gửi yêu cầu hoàn — chờ quản trị viên duyệt",
     "refundPendingLine": "{by} yêu cầu hoàn {amount} · {date}",
     "approveRefund": "Duyệt hoàn",
     "rejectRefund": "Từ chối",
@@ -1209,7 +1209,7 @@
     "voucherIssued": "Đã tạo voucher {code} và áp dụng vào thẻ"
   },
   "care": {
-    "title": "CSKH thẻ liệu trình",
+    "title": "Chăm sóc thẻ liệu trình",
     "type": "Loại việc",
     "types": {
       "all": "Tất cả việc",
@@ -1275,7 +1275,7 @@
     "checkinTitle": "Ghi nhận đã hỏi thăm",
     "note": "Ghi chú",
     "notePlaceholder": "Khách thấy thế nào? (không bắt buộc)",
-    "noteHint": "Ghi chú lưu vào hồ sơ khách với nhãn CSKH. Ctrl + Enter để lưu.",
+    "noteHint": "Ghi chú lưu vào hồ sơ khách với nhãn Chăm sóc. Ctrl + Enter để lưu.",
     "cancel": "Huỷ",
     "save": "Lưu",
     "checkedIn": "Đã ghi nhận hỏi thăm {name}",
@@ -1329,7 +1329,8 @@
       "aftercare": "Ngày làm tour",
       "reminder": "Ngày tour",
       "journey": "Ngày đến hạn"
-    }
+    },
+    "book": "Đặt lịch"
   },
   "notify": {
     "reminderToday": "Hôm nay bạn có {n} lịch nhắc hẹn",
@@ -1417,7 +1418,7 @@
     "phoneInvalid": "Số điện thoại không hợp lệ",
     "phoneTaken": "Số điện thoại đã thuộc người giới thiệu khác",
     "inUse": "Còn khách / lần chi gắn với người này — không xoá được",
-    "locked": "Khách đã mua thẻ — chỉ admin được đổi / gỡ người giới thiệu",
+    "locked": "Khách đã mua thẻ — chỉ quản trị viên được đổi / gỡ người giới thiệu",
     "amountInvalid": "Số tiền phải lớn hơn 0",
     "loadFailed": "Không tải được danh sách",
     "notFound": "Không tìm thấy",
@@ -1509,7 +1510,7 @@
     "err_halfDay": "Nghỉ nửa ngày chỉ áp dụng cho 1 ngày.",
     "err_reason": "Lý do 1–1000 ký tự.",
     "err_cancelPending": "Chỉ huỷ được đơn còn chờ duyệt.",
-    "err_adminOnly": "Chỉ admin hoặc Leader Telesales được duyệt đơn nghỉ.",
+    "err_adminOnly": "Chỉ quản trị viên hoặc Leader Telesales được duyệt đơn nghỉ.",
     "err_status": "Trạng thái không hợp lệ.",
     "err_note": "Ghi chú tối đa 1000 ký tự.",
     "err_notFound": "Không tìm thấy đơn.",

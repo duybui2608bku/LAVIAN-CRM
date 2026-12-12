@@ -1275,7 +1275,7 @@
     "checkinTitle": "Tandai sudah di-follow-up",
     "note": "Catatan",
     "notePlaceholder": "Bagaimana kondisi pelanggan? (opsional)",
-    "noteHint": "Catatan disimpan ke profil pelanggan dengan label CSKH. Ctrl + Enter untuk menyimpan.",
+    "noteHint": "Catatan disimpan ke profil pelanggan dengan label \"Chăm sóc\". Ctrl + Enter untuk menyimpan.",
     "cancel": "Batal",
     "save": "Simpan",
     "checkedIn": "Follow-up tercatat untuk {name}",
@@ -1329,7 +1329,8 @@
       "aftercare": "Tour selesai",
       "reminder": "Tanggal tour",
       "journey": "Tanggal jatuh tempo"
-    }
+    },
+    "book": "Buat janji"
   },
   "notify": {
     "reminderToday": "Anda punya {n} pengingat hari ini",

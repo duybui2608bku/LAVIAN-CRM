@@ -161,7 +161,7 @@ export function BookingsManager({
   }
 
   // Popup 360°: Trước/Tiếp theo khách của danh sách đang lọc.
-  const c360 = useCustomer360({ ids: filtered.map((a) => a.customer_id), staff });
+  const c360 = useCustomer360({ ids: filtered.map((a) => a.customer_id), staff, fromUrl: true });
   const [chatFor, setChatFor] = useState<MessagesCustomer | null>(null); // modal tin SMAX
 
   const columns: TableProps<Appointment>["columns"] = [

@@ -41,6 +41,7 @@ export default async function AppointmentsPage({ searchParams }: {
     if (result.error) throw new Error(result.error.message);
   }
   return <AppointmentsManager
+    key={params.customer ?? ""} // đang ở trang này mà bấm thông báo khách khác → lọc lại theo khách đó
     appointments={(appointments.data ?? []) as Appointment[]}
     // Chỉ lấy link hội thoại + username IG (không kéo nội dung) — cột Tin nhắn tải tin khi mở modal.
     customers={((customers.data ?? []) as AppointmentCustomer[]).map((c) => ({

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formatPhone, isValidPhone, normalizePhone } from "./phone.ts";
+import { formatPhone, isValidPhone, normalizePhone, phoneQuery } from "./phone.ts";
 
 test("phone stays text, drops plus signs, and has no length limit", () => {
   assert.equal(normalizePhone("+72"), "72");
@@ -16,6 +16,15 @@ test("isValidPhone rejects letters and other symbols", () => {
   assert.equal(isValidPhone("abc"), false);
   assert.equal(isValidPhone("(0812).345"), false);
   assert.equal(isValidPhone(" - "), false);
+});
+
+test("phoneQuery: ô tìm là SĐT hay tên", () => {
+  assert.equal(phoneQuery("0812 0000 0001"), "0812 0000 0001");
+  assert.equal(phoneQuery("+62 (812) 000.001"), "62 812 000001");
+  assert.equal(phoneQuery("Dsi"), null);
+  assert.equal(phoneQuery("Ani 2"), null);
+  assert.equal(phoneQuery(" - "), null);
+  assert.equal(phoneQuery(""), null);
 });
 
 test("formatPhone: Indonesian mobile → 0xxx-xxxx-xxxx", () => {

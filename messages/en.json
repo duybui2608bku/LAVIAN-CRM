@@ -1275,7 +1275,7 @@
     "checkinTitle": "Mark as followed up",
     "note": "Note",
     "notePlaceholder": "How is the customer doing? (optional)",
-    "noteHint": "The note is saved to the customer profile with the CSKH label. Ctrl + Enter to save.",
+    "noteHint": "The note is saved to the customer profile with the \"Chăm sóc\" label. Ctrl + Enter to save.",
     "cancel": "Cancel",
     "save": "Save",
     "checkedIn": "Follow-up recorded for {name}",
@@ -1329,7 +1329,8 @@
       "aftercare": "Tour done",
       "reminder": "Tour date",
       "journey": "Due date"
-    }
+    },
+    "book": "Book"
   },
   "notify": {
     "reminderToday": "You have {n} reminders today",
