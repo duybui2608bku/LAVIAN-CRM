@@ -43,11 +43,3 @@ export function confirmPatch(status: ConfirmStatus, visitStatus: string):
   if (isCancelVisit(status)) return notArrived ? { visit_status: status } : null;
   return { booking_confirm: status, ...(isCancelVisit(visitStatus) ? { visit_status: "waiting" as const } : {}) };
 }
-
-/** Áp patch (booking_confirm dạng 4 trạng thái) lên 1 lịch — cập nhật lạc quan ở client, cùng quy tắc với server. */
-export function withPatch<T extends { booking_confirm: string; visit_status: string }>(
-  row: T, patch: Partial<Omit<T, "booking_confirm">> & { booking_confirm?: ConfirmStatus },
-): T {
-  const { booking_confirm, ...rest } = patch;
-  return { ...row, ...rest, ...(booking_confirm ? confirmPatch(booking_confirm, row.visit_status) ?? {} : {}) };
-}

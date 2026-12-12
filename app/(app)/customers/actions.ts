@@ -18,6 +18,7 @@ import { after } from "next/server";
 import { getTranslations } from "next-intl/server";
 
 import { serviceCategoriesSchema } from "@/lib/appointments";
+import { isCustomerFile } from "@/lib/customer-files";
 import { phoneOwner } from "@/lib/customers";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAll } from "@/lib/supabase/fetch-all";
@@ -121,6 +122,8 @@ async function clean(input: CustomerInput, noPhoneOk = false) {
   if (!noPhone && !isValidPhone(input.phone)) throw new Error(await te("badPhone"));
   const cats = serviceCategoriesSchema.safeParse(input.service_categories ?? []);
   if (!cats.success) throw new Error(await te("badServiceGroup"));
+  const proof = nz(input.payment_confirm_url);
+  if (proof && !isCustomerFile("deposit")(proof)) throw new Error(await te("badData"));
   if (needsServiceGroup(input.stage) && cats.data.length === 0) throw new Error(await te("serviceGroupRequired"));
   return {
     service_categories: cats.data,
@@ -135,7 +138,7 @@ async function clean(input: CustomerInput, noPhoneOk = false) {
     staff_id: nz(input.staff_id),
     sales_id: nz(input.sales_id),
     first_contact: nz(input.first_contact),
-    payment_confirm_url: nz(input.payment_confirm_url),
+    payment_confirm_url: proof,
     region_code: nz(input.region_code),
     address_detail: nz(input.address_detail)?.slice(0, 500) ?? null,
   };
@@ -181,51 +184,6 @@ export async function updateCustomer(
     const message = normalizeError(e).message;
     // Trigger customers_referrer_guard: khách đã có thẻ → chỉ admin đổi / gỡ người giới thiệu.
     return { error: message.includes("referrer_locked") ? (await getTranslations("referrals"))("locked") : message };
-  }
-}
-
-/** Sửa nhanh từng trường từ bảng (inline edit) — whitelist stage/rating/staff_id/sales_id. Master lấy từ tour. */
-export async function patchCustomer(
-  id: string,
-  patch: {
-    stage?: string;
-    rating?: string | null;
-    staff_id?: string | null;
-    sales_id?: string | null;
-    potential_status?: string | null;
-    follow_up_at?: string | null;
-  },
-): Promise<Result> {
-  try {
-    await requirePermission("customers.edit");
-    if (patch.stage !== undefined && !isStage(patch.stage))
-      throw new Error(await te("badStage"));
-    if (isFollowUpStage(patch.stage)) await followUpIso(patch.follow_up_at);
-    const data: Record<string, string | null> = {};
-    if (patch.stage !== undefined) data.stage = patch.stage;
-    if (patch.rating !== undefined) data.rating = validRating(patch.rating);
-    if (patch.staff_id !== undefined) data.staff_id = patch.staff_id || null;
-    if (patch.sales_id !== undefined) data.sales_id = patch.sales_id || null;
-    if (patch.potential_status !== undefined)
-      data.potential_status = validPotentialStatus(patch.potential_status);
-    if (patch.follow_up_at !== undefined) {
-      const at = patch.follow_up_at ? new Date(patch.follow_up_at) : null;
-      if (at && Number.isNaN(at.getTime())) throw new Error(await te("badFollowUp"));
-      data.follow_up_at = at?.toISOString() ?? null;
-    }
-    if (Object.keys(data).length === 0) return {};
-    const supabase = await createClient();
-    const before = data.stage !== undefined ? await leadState(supabase, id) : null;
-    const { error } = await supabase
-      .from("customers")
-      .update(data)
-      .eq("id", id);
-    if (error) throw error;
-    if (before) after(() => sendLeadIfNew(supabase, id, before)); // Meta: đổi stage → có thể vừa thành tiềm năng
-    revalidateCustomers();
-    return {};
-  } catch (e) {
-    return { error: normalizeError(e).message };
   }
 }
 

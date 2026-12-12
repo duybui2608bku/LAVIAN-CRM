@@ -5,15 +5,19 @@ import { Button, Spin } from "antd";
 import { ImagePlus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import type { FileKind } from "@/lib/customer-files";
 import { normalizeError } from "@/lib/errors";
-import { removeImage } from "@/lib/supabase/storage";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
-/** Upload qua /api/upload (proxy cfig.ibytecdn.org phía server), trả public URL. */
-export async function uploadImage(file: File, token?: string): Promise<string> {
+/**
+ * Upload qua /api/upload → URL để lưu DB. Có `kind` (ảnh của khách) → kho riêng tư, chỉ người có quyền xem được;
+ * không có → CDN công khai (avatar, tài liệu, góp ý).
+ */
+export async function uploadImage(file: File, { kind, token }: { kind?: FileKind; token?: string } = {}): Promise<string> {
   const form = new FormData();
   form.append("file", file);
+  if (kind) form.append("kind", kind);
   if (token) form.append("token", token); // lead-form (chưa đăng nhập): token do trang cấp
   form.append("server", "server_1"); // ponytail: server CDN cố định, thêm chọn lựa khi upstream có nhiều server
   const res = await fetch("/api/upload", { method: "POST", body: form });
@@ -45,8 +49,12 @@ export interface ImageUploadProps {
    * double-click = mở hộp chọn file. Mặc định (false): click 1 lần mở hộp chọn file.
    */
   paste?: boolean;
+  /** Ảnh của khách → kho riêng tư (xem `uploadImage`). */
+  kind?: FileKind;
   /** Token upload cho trang chưa đăng nhập (lead-form) — xem lib/upload-token.ts. */
   uploadToken?: string;
+  /** Link tạm để hiện `value` ở trang không có phiên CRM (lead-form) — /api/files ở đó trả 404. */
+  previewSrc?: string | null;
 }
 
 /** Ô vuông upload 1 ảnh: chọn file, hoặc dán từ clipboard khi bật `paste`. */
@@ -58,10 +66,13 @@ export function ImageUpload({
   className,
   label,
   paste = false,
+  kind,
   uploadToken,
+  previewSrc,
 }: ImageUploadProps) {
   const t = useTranslations("common");
   const [busy, setBusy] = useState(false);
+  const [local, setLocal] = useState<{ url: string; src: string } | null>(null); // ảnh vừa tải: hiện ngay từ máy
   const inputRef = useRef<HTMLInputElement>(null);
   const locked = disabled || busy;
 
@@ -76,7 +87,9 @@ export function ImageUpload({
     }
     setBusy(true);
     try {
-      onChange?.(await uploadImage(file, uploadToken));
+      const url = await uploadImage(file, { kind, token: uploadToken });
+      setLocal({ url, src: URL.createObjectURL(file) });
+      onChange?.(url);
     } catch (err) {
       toast.error(normalizeError(err).message);
     } finally {
@@ -99,7 +112,6 @@ export function ImageUpload({
   const remove = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!value || busy) return;
-    void removeImage(value); // best-effort dọn ảnh Supabase cũ (URL ngoài bucket tự bỏ qua)
     onChange?.(null);
   };
 
@@ -148,7 +160,7 @@ export function ImageUpload({
         {value ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={value} alt="" className="size-full object-cover" draggable={false} />
+            <img src={local?.url === value ? local.src : previewSrc || value} alt="" className="size-full object-cover" draggable={false} />
             {!disabled && (
               <Button
                 size="small"

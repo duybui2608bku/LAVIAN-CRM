@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { isCustomerFile } from "./customer-files.ts";
+
 // Loại tour (cột service_detail). Laser = mày, Plasma = môi; có số lần với laser/plasma/retouch. Debt chỉ còn ở dữ liệu cũ.
 export const SERVICE_DETAILS = ["laser", "plasma", "new", "debt", "retouch"] as const;
 export type ServiceDetail = (typeof SERVICE_DETAILS)[number];
@@ -71,7 +73,7 @@ export const TOUR_TIME = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 /** `HH:mm` từ cột time (`14:00:00`) — null giữ null. */
 export const hhmm = (time: string | null | undefined) => (time ? time.slice(0, 5) : null);
 
-const images = z.array(z.url({ protocol: /^https?$/ })).max(30);
+const images = z.array(z.string().refine(isCustomerFile("tour"))).max(30);
 
 export const tourPatchSchema = z.object({
   tour_date: z.iso.date(),

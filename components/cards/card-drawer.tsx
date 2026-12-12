@@ -560,7 +560,7 @@ function PaymentForm({ card }: { card: TreatmentCard }) {
     {amount ? <>
       <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("note")} maxLength={2000} />
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <PhotoField label={t("paymentPhotos")} value={images} onChange={async (next) => setImages(next)} />
+        <PhotoField kind="payment" label={t("paymentPhotos")} value={images} onChange={async (next) => setImages(next)} />
         <Button type="primary" htmlType="submit" loading={pending} disabled={!!over} icon={<Wallet className="size-4" />}>{t("addPayment")}</Button>
       </div>
     </> : null}

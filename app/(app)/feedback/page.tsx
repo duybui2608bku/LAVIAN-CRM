@@ -38,6 +38,7 @@ export default async function FeedbackPage({ searchParams }: {
   const id = params.id && /^[0-9a-f-]{36}$/i.test(params.id) ? params.id : null;
   if (id && !rows.some((r) => r.id === id)) {
     const one = await feedbacks().eq("id", id).maybeSingle();
+    if (one.error) throw new Error(one.error.message);
     if (one.data) rows.unshift(one.data as unknown as Feedback);
   }
 

@@ -7,9 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { getCurrentProfile, requireAnyPermission, requirePermission } from "@/lib/auth";
 import { appointmentPatchSchema, canSetVisitStatus, validateVisitStatus } from "@/lib/appointments";
 import { ARRIVED_STATUSES, confirmPatch } from "@/lib/kpi";
-import { latestMaster } from "@/lib/tours";
-import { CUSTOMER_LIST_FIELDS } from "@/app/(app)/customers/customers-view";
-import { BOOKED_STAGE, instagramUsername } from "@/lib/customer-options";
+import { BOOKED_STAGE } from "@/lib/customer-options";
 import { phoneOwner } from "@/lib/customers";
 import { AppError, normalizeError } from "@/lib/errors";
 import { regionNames } from "@/lib/id-regions";
@@ -17,14 +15,13 @@ import { formatPhone, isValidPhone } from "@/lib/phone";
 import { sendMetaEvent, type MetaCustomer } from "@/lib/meta-capi";
 import { sendCustomerMetaEvent } from "@/lib/meta-customer";
 import { createClient } from "@/lib/supabase/server";
-import { fetchAll } from "@/lib/supabase/fetch-all";
+import { fetchAll, must } from "@/lib/supabase/fetch-all";
 import { fetchThreadMessages, type ChatMessage } from "@/lib/smax-messages";
 import { SUMMARY_FIELDS } from "@/lib/chat-summary";
 import type { ChatSummary } from "@/types/customer-360";
 import { appendNotes, newNote, initialNotes, removeNote, withoutNote } from "@/lib/notes";
 import type { AppointmentLog, AppointmentPatch } from "@/types/appointment";
 import type { NoteInput, TimelineNote } from "@/types/note";
-import type { Customer } from "@/types/customer";
 import { te } from "@/lib/errors/translate";
 import { SALES_DEPARTMENTS, TECHNICIAN_DEPARTMENTS, TELESALES_DEPARTMENTS } from "@/types/user";
 
@@ -192,7 +189,7 @@ export async function patchAppointment(id: string, input: AppointmentPatch): Pro
     // Chuyển sang trạng thái đến → cần trạng thái cũ để chỉ gửi ShowUp 1 lần (chưa đến → đến).
     const arriving = patch.visit_status !== undefined && ARRIVED_STATUSES.includes(patch.visit_status);
     const before = arriving
-      ? (await db.from("clinic_appointments").select("visit_status").eq("id", id).is("deleted_at", null).single()).data
+      ? must(await db.from("clinic_appointments").select("visit_status").eq("id", id).is("deleted_at", null).single())
       : null;
     const { data: saved, error } = await db.from("clinic_appointments").update(patch)
       .eq("id", id).is("deleted_at", null).select("id, customer_id").single();
@@ -318,31 +315,6 @@ export async function getChatSummary(customerId: string): Promise<{ summary?: Ch
       .eq("customer_id", customerId).maybeSingle();
     if (error) throw error;
     return { summary: (data ?? null) as ChatSummary | null };
-  } catch (error) {
-    return { error: normalizeError(error).message };
-  }
-}
-
-/** Drawer Thông tin khách hàng ở /appointments — tải khi mở (bảng không kéo ghi chú/jsonb của mọi khách). */
-export async function getCustomerDetail(customerId: string): Promise<{ customer?: Customer; region?: string | null; error?: string }> {
-  try {
-    await requirePermission("appointments.view");
-    z.uuid().parse(customerId);
-    const db = await createClient();
-    const [{ data, error }, tours] = await Promise.all([
-      db.from("customers").select(CUSTOMER_LIST_FIELDS).eq("id", customerId).is("deleted_at", null).single(),
-      // Master = tour thật gần nhất (nguồn duy nhất là tours).
-      db.from("tours").select("tour_date,technician_id,planned").eq("customer_id", customerId).is("deleted_at", null)
-        .not("technician_id", "is", null),
-    ]);
-    if (error) throw error;
-    if (tours.error) throw tours.error;
-    const customer = data as unknown as Customer;
-    const region = regionNames(customer.region_code);
-    return {
-      customer: { ...customer, instagram_username: instagramUsername(customer.instagram_username), technician_id: latestMaster(tours.data) },
-      region: region ? [region.city, region.province].filter(Boolean).join(", ") : null,
-    };
   } catch (error) {
     return { error: normalizeError(error).message };
   }

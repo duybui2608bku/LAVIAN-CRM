@@ -2,7 +2,7 @@ import type { AppointmentStaff } from "@/components/appointments/appointments-ma
 import { PotentialManager } from "@/components/customers/potential-manager";
 import { CUSTOMER_OPTIONS, FOLLOW_UP_STAGES, instagramUsername } from "@/lib/customer-options";
 import { createClient } from "@/lib/supabase/server";
-import { fetchAllResult } from "@/lib/supabase/fetch-all";
+import { fetchAllResult, must } from "@/lib/supabase/fetch-all";
 import type { Customer } from "@/types/customer";
 
 import { CUSTOMER_LIST_FIELDS } from "../customers-view";
@@ -32,6 +32,7 @@ export default async function PotentialCustomersPage() {
       .is("deleted_at", null),
   ]);
 
+  must(convertedRes); // head: true → không có data, chỉ kiểm lỗi trước khi đọc count
   const customers = ((customersRes.data ?? []) as unknown as Customer[]).map((c) => ({
     ...c,
     instagram_username: instagramUsername(c.instagram_username),
@@ -40,7 +41,7 @@ export default async function PotentialCustomersPage() {
   return (
     <PotentialManager
       customers={customers}
-      staff={(staffRes.data as AppointmentStaff[]) ?? []}
+      staff={must(staffRes) as AppointmentStaff[]}
       options={CUSTOMER_OPTIONS}
       convertedToday={convertedRes.count ?? 0}
     />

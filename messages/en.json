@@ -157,7 +157,8 @@
     "imageRequired": "Please choose an image file.",
     "imageTooLarge": "Image is larger than {mb}MB.",
     "removeImage": "Remove image",
-    "appDescription": "LAVIAN CRM system"
+    "appDescription": "LAVIAN CRM system",
+    "loadFailed": "Could not load the list. Please try again."
   },
   "tour": {
     "openCard": "Open treatment card {code}",
@@ -271,7 +272,6 @@
     "bookings": "Booking management",
     "smaxReport": "Smax report",
     "documents": "Documents",
-    "reminders": "Reminders",
     "potential": "Customers Management",
     "care": "Customer care",
     "upsells": "History",
@@ -509,8 +509,6 @@
     "serviceGroupRequired": "Please choose a service group",
     "serviceCategories": "Service group",
     "chooseServiceGroup": "Choose service group",
-    "colReminder": "Reminder",
-    "viewReminders": "Reminders",
     "infoTitle": "Customer info"
   },
   "leadForm": {
@@ -561,7 +559,8 @@
     "loginHint": "Use your CRM account. Customers you enter are recorded under this account.",
     "loginFailed": "Wrong email or password.",
     "loginForbidden": "This account can't use this form (active Telesales only). Please sign in again.",
-    "signOut": "Sign out ({name})"
+    "signOut": "Sign out ({name})",
+    "checkFailed": "Could not check this customer in the CRM. Reload the form before submitting."
   },
   "marketing": {
     "title": "Marketing",
@@ -818,46 +817,6 @@
     "cat_form": "Forms",
     "cat_announcement": "Announcements",
     "cat_other": "Other"
-  },
-  "reminders": {
-    "title": "Reminders",
-    "add": "Add reminder",
-    "editTitle": "Edit reminder",
-    "remindAt": "Remind at",
-    "chooseDate": "Choose reminder time",
-    "assignee": "Telesales in charge",
-    "unassigned": "No telesales",
-    "note": "Note",
-    "saved": "Reminder saved",
-    "empty": "No reminders for this customer",
-    "emptyDay": "No reminders",
-    "markDone": "Mark as messaged",
-    "markUndone": "Unmark",
-    "openThread": "Open conversation",
-    "delete": "Delete",
-    "deleteConfirm": "Delete this reminder?",
-    "today": "Today",
-    "mine": "My customers",
-    "allStaff": "All telesales",
-    "statusLabel": "Status",
-    "searchPlaceholder": "Search customer name / phone",
-    "more": "+{n} more",
-    "count": "{n} reminders",
-    "state": {
-      "overdue": "Overdue",
-      "today": "Today",
-      "upcoming": "Upcoming",
-      "done": "Messaged"
-    },
-    "status": {
-      "all": "All statuses",
-      "pending": "Not messaged",
-      "overdue": "Overdue",
-      "done": "Messaged"
-    },
-    "noTelesales": "This customer has no telesales in charge, so nobody will be notified about this reminder.",
-    "notePlaceholder": "Note (optional)",
-    "notifyTo": "Notifies"
   },
   "potential": {
     "title": "Customers Management",
@@ -1151,7 +1110,8 @@
       "voucherExpired": "Voucher expired — it is only valid on the day it was created.",
       "voucherUsed": "This customer already used a voucher on a card — one voucher per card / per customer.",
       "voucherQuota": "You have created 30 vouchers this month (the limit) — you can create more next month.",
-      "sharedSalesInvalid": "The shared person must be an active Sales staff."
+      "sharedSalesInvalid": "The shared person must be an active Sales staff.",
+      "tourTaken": "Someone else has just updated this planned tour. Reload the page."
     },
     "selected": "Selected ({count})",
     "sessionsShort": "sess.",
@@ -1631,7 +1591,6 @@
     "badPhone": "Invalid phone number.",
     "badServiceGroup": "Invalid service group.",
     "serviceGroupRequired": "Please choose a service group.",
-    "badFollowUp": "Invalid follow-up date and time.",
     "customerNotFound": "Customer not found.",
     "titleRequired": "Please enter a title.",
     "categoryRequired": "Please choose a category.",
@@ -1664,8 +1623,6 @@
     "badSmaxToken": "SMAX_TOKEN is expired or wrong — update the environment variable.",
     "smaxPaging": "Couldn't page through SMAX conversations.",
     "tooManyThreads": "Too many conversations — choose a shorter date range.",
-    "duplicatePerformer": "Each person can only appear once.",
-    "performerDept": "The performer's department doesn't match the role.",
     "serviceInAppointments": "This service is used in appointments — turn off Active instead of deleting.",
     "serviceInTours": "This service is used in tours — turn off Active instead of deleting.",
     "serviceInCards": "This service has been sold on treatment cards — turn off Active instead of deleting.",

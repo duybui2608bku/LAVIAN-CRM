@@ -16,6 +16,12 @@ const PUBLIC_PATHS = [...AUTH_PAGES, "/lead-form"];
 // /leave/approvals: admin + Leader Telesales — trang tự chặn (canReviewLeave).
 const ADMIN_PATHS = ["/users", "/vouchers"];
 
+// Trang báo lỗi tối giản khi không đọc được hồ sơ (chưa vào tới app nên không dùng được giao diện / bản dịch của app).
+const UNAVAILABLE_HTML = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>LAVIAN CRM</title>
+<body style="font-family:system-ui;display:grid;place-content:center;min-height:90vh;text-align:center;gap:12px;padding:16px">
+<p>Hệ thống đang bận, chưa đọc được dữ liệu.<br>The system is busy. Please try again.<br>Sistem sedang sibuk. Silakan coba lagi.</p>
+<a href="">Thử lại · Retry · Coba lagi</a></body>`;
+
 export async function proxy(request: NextRequest) {
   // /lead-form: ngôn ngữ theo ?lang=en|vi|id (mặc định tiếng Anh). Iframe SMAX khác site nên
   // không dựa cookie: chỉ override cookie trên request (SSR đọc theo đó), không ghi cookie thật —
@@ -73,11 +79,19 @@ export async function proxy(request: NextRequest) {
   }
 
   // Đã đăng nhập → lấy role + status + quyền bộ phận trong 1 query.
-  const { data: profile } = await supabase
+  const { data: profile, error } = await supabase
     .from("profiles")
     .select("role, status, access:department_permissions(permissions)")
     .eq("id", userId)
-    .single<{ role: string; status: string; access: { permissions: string[] } | null }>();
+    .maybeSingle<{ role: string; status: string; access: { permissions: string[] } | null }>();
+
+  // DB lỗi: chưa biết quyền → không cho vào, nhưng cũng không đá về trang khác như thể bị khoá / hết quyền.
+  if (error) {
+    console.error("[proxy] Đọc hồ sơ lỗi:", error.message);
+    return isPublic ? response : new NextResponse(UNAVAILABLE_HTML, {
+      status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Retry-After": "5" },
+    });
+  }
 
   // Bị khoá → ép về /banned.
   if (profile?.status === "banned") {

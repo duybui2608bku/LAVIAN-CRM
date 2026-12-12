@@ -13,7 +13,6 @@ import {
 import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  BellPlus,
   CalendarPlus,
   History,
   MessageCircleMore,
@@ -40,7 +39,6 @@ import { useCustomer360 } from "@/components/customers/customer-360/customer-360
 import { NamePhone } from "@/components/common/name-phone";
 import { AppointmentHistoryDrawer } from "@/components/customers/appointment-history-drawer";
 import { CustomerPipeline, type PipelineAppointment } from "@/components/customers/customer-pipeline";
-import { CustomerRemindersPopover } from "@/components/reminders/customer-reminders-popover";
 import { FormDrawer } from "@/components/common/form-drawer";
 import { ImageUpload } from "@/components/common/image-upload";
 import { DatePicker, DateRangePicker } from "@/components/common/date-picker";
@@ -56,19 +54,14 @@ import { PROVINCES } from "@/lib/id-regions";
 import { matchesCustomerFilters, optionLabel } from "@/lib/customers";
 import { CONVERTED_STATUS, instagramUsername, isFollowUpStage, needsServiceGroup, phoneOptional, SHOW_UP_STAGE } from "@/lib/customer-options";
 import { formatPhone, isValidPhone, normalizePhone } from "@/lib/phone";
-import { nextPending, reminderState } from "@/lib/reminders";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { waNumber } from "@/lib/wa";
 import type { Customer, CustomerInput, CustomerNote, EnumKind, EnumOption } from "@/types/customer";
-import type { Reminder, ReminderState } from "@/types/reminder";
 import { useServiceGroups } from "@/components/common/service-groups";
 import { ReferrerSelect } from "@/components/referrals/referrer-select";
 
 type Staff = AppointmentStaff;
-
-// Ngày nhắc: quá hạn chữ đỏ, hôm nay chữ cam, còn lại chữ thường.
-const REMINDER_TONE: Partial<Record<ReminderState, string>> = { overdue: "text-destructive", today: "text-warning" };
 
 type Filters = {
   search: string;
@@ -97,18 +90,10 @@ export function CustomersManager({
   staff,
   options,
   appointments,
-  stages,
-  title,
-  reminders,
   sheetDays = [],
 }: {
   /** Ngày tạo (`YYYY-MM-DD`) của khách sheet cũ đang ẩn — server không gửi cả dòng, pipeline vẫn đếm đủ. */
   sheetDays?: string[];
-  /** Có = hiện cột Nhắc hẹn (Booking management). */
-  reminders?: Reminder[];
-  /** Trang con lọc sẵn theo stage (vd Booking management): ẩn pipeline, ô lọc stage chỉ còn các stage này. */
-  stages?: readonly string[];
-  title?: string;
   customers: Customer[];
   staff: Staff[];
   options: EnumOption[];
@@ -116,6 +101,7 @@ export function CustomersManager({
 }) {
   const groups = useServiceGroups();
   const t = useTranslations("customers");
+  const tc = useTranslations("common");
   const locale = useLocale();
   const can = useCan();
   const canEdit = can("customers.edit");
@@ -153,17 +139,6 @@ export function CustomersManager({
     return map;
   }, [appointments]);
 
-  const remindersOf = useMemo(() => {
-    const map = new Map<string, Reminder[]>();
-    for (const r of reminders ?? []) map.set(r.customer_id, [...(map.get(r.customer_id) ?? []), r]);
-    return map;
-  }, [reminders]);
-  // Lịch hẹn sắp tới của khách (gợi ý giờ nhắc + tin nhắn mẫu).
-  const upcomingAppt = (id: string) => {
-    const a = nearestAppt.get(id);
-    return a && Date.parse(a.scheduled_at) >= now ? a.scheduled_at : undefined;
-  };
-
   const { show: showSheet } = useSheetData();
   // Ẩn sheet cũ: server chỉ gửi khách CRM; gõ tìm (dừng 300 ms) mới hỏi DB khách sheet khớp tên/SĐT.
   // Tải lại khi `loaded` đổi (sửa khách xong refresh) để dòng khách sheet vừa sửa không bị cũ.
@@ -173,10 +148,11 @@ export function CustomersManager({
     if (showSheet || !term) return;
     let live = true;
     const timer = setTimeout(() => {
-      searchSheetCustomers(term).then((rows) => { if (live) setSheetHits({ term, rows }); }, () => {});
+      searchSheetCustomers(term).then((rows) => { if (live) setSheetHits({ term, rows }); },
+        () => { if (live) toast.error(tc("loadFailed")); });
     }, 300);
     return () => { live = false; clearTimeout(timer); };
-  }, [term, showSheet, loaded]);
+  }, [term, showSheet, loaded, tc]);
   const customers = useMemo(() => {
     const hits = !showSheet && term && sheetHits.term === term ? sheetHits.rows : [];
     if (!hits.length) return loaded;
@@ -358,53 +334,6 @@ export function CustomersManager({
         );
       },
     },
-    ...(reminders
-      ? [
-          {
-            title: t("colReminder"),
-            key: "reminder",
-            width: 150,
-            // Lịch nhắc chưa xong sớm nhất (chữ đỏ quá hạn / cam hôm nay) + số chưa xong; bấm mở popover tại chỗ.
-            render: (_: unknown, c: Customer) => {
-              const list = remindersOf.get(c.id) ?? [];
-              const next = nextPending(list);
-              const pendingCount = list.filter((r) => !r.done_at).length;
-              return (
-                <CustomerRemindersPopover
-                  customer={c}
-                  reminders={list}
-                  staff={staff}
-                  appointmentAt={upcomingAppt(c.id)}
-                  now={now}
-                  canEdit={canEdit}
-                >
-                  {next ? (
-                    <Badge count={pendingCount > 1 ? pendingCount : 0} size="small">
-                      <button
-                        type="button"
-                        title={t("viewReminders")}
-                        className={cn("tabular-nums hover:underline", REMINDER_TONE[reminderState(next, now)])}
-                      >
-                        {dayjs(next.remind_at).format("DD/MM HH:mm")}
-                      </button>
-                    </Badge>
-                  ) : (
-                    <Badge count={list.length} size="small" color="var(--muted-foreground)">
-                      <Button
-                        type="text"
-                        size="small"
-                        aria-label={t("viewReminders")}
-                        title={t("viewReminders")}
-                        icon={<BellPlus className="size-4" />}
-                      />
-                    </Badge>
-                  )}
-                </CustomerRemindersPopover>
-              );
-            },
-          },
-        ]
-      : []),
     {
       title: t("colSource"),
       key: "source",
@@ -434,10 +363,6 @@ export function CustomersManager({
     },
   ];
 
-  // Booking management: Lịch hẹn lên cột đầu, Ngày tạo xuống cuối (sort ổn định giữ thứ tự còn lại).
-  const rank = (key: unknown) => (key === "appointment" ? -2 : key === "reminder" ? -1 : key === "created" ? 1 : 0);
-  const tableColumns = stages ? [...columns].sort((a, b) => rank(a.key) - rank(b.key)) : columns;
-
   const editing = target && target !== "new" ? target : null;
   // Số lọc đang bật (khoảng ngày tính 1) — có lọc thì hiện nút "Xoá bộ lọc".
   const activeCount =
@@ -446,17 +371,15 @@ export function CustomersManager({
 
   return (
     <Page>
-      <PageHeader title={title ?? t("title")} />
+      <PageHeader title={t("title")} />
 
-      {!stages && (
-        <CustomerPipeline
-          customers={loaded}
-          sheetDays={sheetDays}
-          appointments={appointments}
-          from={filters.from}
-          to={filters.to}
-        />
-      )}
+      <CustomerPipeline
+        customers={loaded}
+        sheetDays={sheetDays}
+        appointments={appointments}
+        from={filters.from}
+        to={filters.to}
+      />
 
       {/* Thanh lọc: hiện thẳng mọi bộ lọc (ít trường, không cần gom vào popover). */}
       <PageToolbar>
@@ -474,7 +397,7 @@ export function CustomersManager({
           className="min-w-36"
           value={filters.stage}
           onChange={(v) => setFilter("stage", v)}
-          options={kindOptions("stage").filter((o) => !stages || stages.includes(String(o.value)))}
+          options={kindOptions("stage")}
           placeholder={t("allStage")}
           ariaLabel={t("colStage")}
         />
@@ -512,7 +435,7 @@ export function CustomersManager({
       </PageToolbar>
 
       <DataTable
-        columns={tableColumns}
+        columns={columns}
         dataSource={filtered}
         page={page}
         onPageChange={setPage}
@@ -526,7 +449,6 @@ export function CustomersManager({
       <CustomerDialog
         open={target !== null}
         editing={editing}
-        lockStage={!!stages}
         staff={staff}
         options={options}
         onClose={() => setTarget(null)}
@@ -638,7 +560,7 @@ export function CustomerDialog({
   /** Trang Quản lý khách hàng: thêm ô Trạng thái; chọn "Chuyển đổi đặt lịch" → lưu xong gọi `onConvert` (mở form tạo lịch). */
   potentialStatus?: { label: string; options: SelectOption[]; onConvert: (id: string) => void };
   /** Sửa khách ở trang lọc theo stage → không đổi stage (tạo mới vẫn chọn được). */
-  lockStage: boolean;
+  lockStage?: boolean;
   staff: Staff[];
   options: EnumOption[];
   onClose: () => void;
@@ -826,7 +748,7 @@ export function CustomerDialog({
         {/* Ảnh chuyển khoản cọc: khách tiềm năng chưa đặt lịch → chưa có cọc, ẩn ở trang Quản lý khách hàng. */}
         {!potentialStatus && (
           <Form.Item name="payment_confirm_url" label={t("paymentConfirm")} className="mb-0">
-            <ImageUpload paste label={t("uploadImage")} />
+            <ImageUpload paste kind="deposit" label={t("uploadImage")} />
           </Form.Item>
         )}
       </Form>

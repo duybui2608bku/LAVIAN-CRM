@@ -157,7 +157,8 @@
     "imageRequired": "Vui lòng chọn tệp ảnh.",
     "imageTooLarge": "Ảnh vượt quá {mb}MB.",
     "removeImage": "Xoá ảnh",
-    "appDescription": "Hệ thống CRM LAVIAN"
+    "appDescription": "Hệ thống CRM LAVIAN",
+    "loadFailed": "Không tải được danh sách. Vui lòng thử lại."
   },
   "tour": {
     "openCard": "Mở thẻ liệu trình {code}",
@@ -271,7 +272,6 @@
     "bookings": "Quản lý đặt lịch",
     "smaxReport": "Báo cáo SMAX",
     "documents": "Tài liệu",
-    "reminders": "Lịch nhắc hẹn",
     "potential": "Quản lý khách hàng",
     "care": "Chăm sóc khách hàng",
     "upsells": "Lịch sử",
@@ -509,8 +509,6 @@
     "serviceGroupRequired": "Vui lòng chọn nhóm dịch vụ",
     "serviceCategories": "Nhóm dịch vụ",
     "chooseServiceGroup": "Chọn nhóm dịch vụ",
-    "colReminder": "Nhắc hẹn",
-    "viewReminders": "Lịch nhắc hẹn",
     "infoTitle": "Thông tin khách hàng"
   },
   "leadForm": {
@@ -561,7 +559,8 @@
     "loginHint": "Dùng tài khoản CRM của bạn. Khách bạn nhập sẽ ghi theo tài khoản này.",
     "loginFailed": "Sai email hoặc mật khẩu.",
     "loginForbidden": "Tài khoản không dùng được form này (chỉ Telesales đang làm việc). Vui lòng đăng nhập lại.",
-    "signOut": "Đăng xuất ({name})"
+    "signOut": "Đăng xuất ({name})",
+    "checkFailed": "Chưa kiểm tra được khách này trong CRM. Tải lại form trước khi gửi."
   },
   "marketing": {
     "title": "Marketing",
@@ -818,46 +817,6 @@
     "cat_form": "Biểu mẫu",
     "cat_announcement": "Thông báo",
     "cat_other": "Khác"
-  },
-  "reminders": {
-    "title": "Lịch nhắc hẹn",
-    "add": "Thêm nhắc hẹn",
-    "editTitle": "Sửa nhắc hẹn",
-    "remindAt": "Thời điểm nhắc",
-    "chooseDate": "Chọn thời điểm nhắc",
-    "assignee": "Telesales phụ trách",
-    "unassigned": "Chưa có Telesales",
-    "note": "Ghi chú",
-    "saved": "Đã lưu lịch nhắc",
-    "empty": "Khách chưa có lịch nhắc",
-    "emptyDay": "Không có lịch nhắc",
-    "markDone": "Đánh dấu đã nhắc",
-    "markUndone": "Bỏ đánh dấu đã nhắc",
-    "openThread": "Mở hội thoại",
-    "delete": "Xoá",
-    "deleteConfirm": "Xoá lịch nhắc này?",
-    "today": "Hôm nay",
-    "mine": "Khách của tôi",
-    "allStaff": "Mọi Telesales",
-    "statusLabel": "Trạng thái",
-    "searchPlaceholder": "Tìm tên / SĐT khách",
-    "more": "+{n} lịch nữa",
-    "count": "{n} lịch",
-    "state": {
-      "overdue": "Quá hạn",
-      "today": "Hôm nay",
-      "upcoming": "Sắp tới",
-      "done": "Đã nhắc"
-    },
-    "status": {
-      "all": "Mọi trạng thái",
-      "pending": "Chưa nhắc",
-      "overdue": "Quá hạn",
-      "done": "Đã nhắc"
-    },
-    "noTelesales": "Khách chưa có Telesales phụ trách nên lịch nhắc này sẽ không gửi thông báo cho ai.",
-    "notePlaceholder": "Ghi chú (không bắt buộc)",
-    "notifyTo": "Thông báo cho"
   },
   "potential": {
     "title": "Quản lý khách hàng",
@@ -1151,7 +1110,8 @@
       "voucherExpired": "Mã voucher đã hết hạn — chỉ dùng được trong ngày tạo.",
       "voucherUsed": "Khách đã dùng voucher cho một thẻ rồi — mỗi thẻ / mỗi khách chỉ 1 voucher.",
       "voucherQuota": "Bạn đã tạo đủ 30 voucher tháng này — sang tháng sau mới tạo tiếp được.",
-      "sharedSalesInvalid": "Người chia tour phải là nhân viên Sales đang hoạt động."
+      "sharedSalesInvalid": "Người chia tour phải là nhân viên Sales đang hoạt động.",
+      "tourTaken": "Tour dự kiến vừa được người khác cập nhật. Tải lại trang."
     },
     "selected": "Đã chọn ({count})",
     "sessionsShort": "buổi",
@@ -1631,7 +1591,6 @@
     "badPhone": "Số điện thoại không hợp lệ.",
     "badServiceGroup": "Nhóm dịch vụ không hợp lệ.",
     "serviceGroupRequired": "Vui lòng chọn nhóm dịch vụ.",
-    "badFollowUp": "Ngày giờ liên hệ lại không hợp lệ.",
     "customerNotFound": "Không tìm thấy khách.",
     "titleRequired": "Vui lòng nhập tiêu đề.",
     "categoryRequired": "Vui lòng chọn danh mục.",
@@ -1664,8 +1623,6 @@
     "badSmaxToken": "SMAX_TOKEN hết hạn hoặc sai — cập nhật biến môi trường.",
     "smaxPaging": "Không phân trang được hội thoại SMAX.",
     "tooManyThreads": "Quá nhiều hội thoại — chọn khoảng ngày ngắn hơn.",
-    "duplicatePerformer": "Mỗi người chỉ xuất hiện 1 lần.",
-    "performerDept": "Người thực hiện không đúng bộ phận với vai trò.",
     "serviceInAppointments": "Dịch vụ đã dùng trong lịch hẹn — hãy tắt Kích hoạt thay vì xóa.",
     "serviceInTours": "Dịch vụ đã dùng trong tour — hãy tắt Kích hoạt thay vì xóa.",
     "serviceInCards": "Dịch vụ đã bán trong thẻ liệu trình — hãy tắt Kích hoạt thay vì xóa.",

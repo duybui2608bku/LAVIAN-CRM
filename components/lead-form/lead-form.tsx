@@ -229,7 +229,9 @@ function LeadFormInner({ stages, user, uploadToken, onSignOut }: LeadFormProps &
             }
           })
           .catch(() => {
-            if (smaxIdRef.current === id) setExisting(null);
+            if (smaxIdRef.current !== id) return;
+            setExisting(null);
+            toast.error(t("checkFailed")); // không để Telesales tưởng đây là khách mới
           })
           .finally(() => {
             if (smaxIdRef.current === id) setCheckingCustomer(false);
@@ -261,7 +263,7 @@ function LeadFormInner({ stages, user, uploadToken, onSignOut }: LeadFormProps &
       clearInterval(timer);
       window.removeEventListener("message", onMessage);
     };
-  }, [embedded, form, integrationId]);
+  }, [embedded, form, integrationId, t]);
 
   // Sinh voucher cho khách (SMAX id / SĐT) → cập nhật state hiển thị; lỗi thì toast, trả null.
   const newVoucher = async (smaxId: string, phone: string, onDone: (v: LeadVoucher) => void) => {
@@ -459,7 +461,7 @@ function LeadFormInner({ stages, user, uploadToken, onSignOut }: LeadFormProps &
             />
           </Form.Item>
           <Form.Item name="payment_confirm_url" label={t("paymentConfirm")}>
-            <ImageUpload paste uploadToken={uploadToken} label={t("uploadImage")} className="aspect-auto h-20 w-full" />
+            <ImageUpload paste kind="deposit" uploadToken={uploadToken} previewSrc={existing?.payment_confirm_preview} label={t("uploadImage")} className="aspect-auto h-20 w-full" />
           </Form.Item>
         </div>
         <Form.Item

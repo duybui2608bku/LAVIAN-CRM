@@ -7,7 +7,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { Button, Drawer, Dropdown, Layout, Menu, Segmented, Switch, type MenuProps } from "antd";
 import {
-  BellRing,
   Sparkles,
   BookOpen,
   Briefcase,
@@ -55,7 +54,6 @@ import { useMounted } from "@/hooks/use-mounted";
 import { localeLabels, locales, type Locale } from "@/i18n/config";
 import { signOut } from "@/lib/actions/auth";
 import type { Permission } from "@/lib/permissions";
-import { REMINDERS_ENABLED } from "@/lib/reminders";
 import { cn } from "@/lib/utils";
 
 // Cookie giữ trạng thái thu gọn qua lần tải lại (layout server đọc lại → không nháy).
@@ -72,7 +70,6 @@ const ITEMS = [
     children: [
       { key: "potential", href: "/customers/potential", icon: Sparkles, perm: "customers.view" },
       { key: "bookings", href: "/customers/bookings", icon: CalendarCheck, perm: "customers.view" },
-      { key: "reminders", href: "/customers/reminders", icon: BellRing, perm: "customers.view" },
       { key: "smaxReport", href: "/customers/smax-report", icon: Inbox, perm: "customers.view" },
     ],
   },
@@ -185,7 +182,6 @@ export function AppShell({
     if (key === "leaveApprovals") return canReviewLeave;
     // Tài liệu, Góp ý, Nghỉ phép: mọi user — RLS lọc dòng.
     if (key === "documents" || key === "feedback" || key === "leave" || key === "leaveCalendar") return true;
-    if (key === "reminders") return REMINDERS_ENABLED && permissions.includes("customers.view");
     if (key === "upsells") return isAdmin || permissions.includes("cards.edit") || permissions.includes("tour.upsell");
     return permissions.includes(perm ?? (`${key}.view` as Permission));
   };

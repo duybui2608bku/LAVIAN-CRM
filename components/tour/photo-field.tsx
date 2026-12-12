@@ -6,6 +6,7 @@ import { Camera, ImagePlus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useConfirm } from "@/components/common/confirm-action";
 import { uploadImage } from "@/components/common/image-upload";
+import type { FileKind } from "@/lib/customer-files";
 import { normalizeError } from "@/lib/errors";
 import { toast } from "@/lib/toast";
 
@@ -33,7 +34,8 @@ async function shrink(file: File, max = 1600): Promise<File> {
  * (xoá ảnh đang xem bằng nút thùng rác trong trình xem), nút nhỏ góc dưới để thêm. `capture` → mở camera sau của điện thoại;
  * không capture → chọn nhiều ảnh từ thư viện (ảnh bill…). Ảnh tải lên xong gọi `onChange` ngay.
  */
-export function PhotoField({ label, value, onChange, capture, disabled }: {
+export function PhotoField({ kind, label, value, onChange, capture, disabled }: {
+  kind: FileKind;
   label: string;
   value: string[];
   onChange: (next: string[]) => Promise<unknown>;
@@ -51,7 +53,7 @@ export function PhotoField({ label, value, onChange, capture, disabled }: {
     if (!images.length) return;
     setUploading(images.length);
     try {
-      const urls = await Promise.all(images.map(async (f) => uploadImage(await shrink(f))));
+      const urls = await Promise.all(images.map(async (f) => uploadImage(await shrink(f), { kind })));
       await onChange([...value, ...urls]);
     } catch (error) {
       toast.error(normalizeError(error).message);

@@ -157,7 +157,8 @@
     "imageRequired": "Pilih file gambar.",
     "imageTooLarge": "Gambar lebih dari {mb}MB.",
     "removeImage": "Hapus gambar",
-    "appDescription": "Sistem CRM LAVIAN"
+    "appDescription": "Sistem CRM LAVIAN",
+    "loadFailed": "Daftar gagal dimuat. Silakan coba lagi."
   },
   "tour": {
     "openCard": "Buka kartu perawatan {code}",
@@ -271,7 +272,6 @@
     "bookings": "Manajemen booking",
     "smaxReport": "Laporan Smax",
     "documents": "Dokumen",
-    "reminders": "Pengingat",
     "potential": "Manajemen Pelanggan",
     "care": "Layanan pelanggan",
     "upsells": "Riwayat",
@@ -509,8 +509,6 @@
     "serviceGroupRequired": "Silakan pilih grup layanan",
     "serviceCategories": "Grup layanan",
     "chooseServiceGroup": "Pilih grup layanan",
-    "colReminder": "Pengingat",
-    "viewReminders": "Pengingat",
     "infoTitle": "Info pelanggan"
   },
   "leadForm": {
@@ -561,7 +559,8 @@
     "loginHint": "Gunakan akun CRM Anda. Pelanggan yang Anda input dicatat atas akun ini.",
     "loginFailed": "Email atau kata sandi salah.",
     "loginForbidden": "Akun ini tidak bisa memakai formulir ini (hanya Telesales aktif). Silakan masuk lagi.",
-    "signOut": "Keluar ({name})"
+    "signOut": "Keluar ({name})",
+    "checkFailed": "Pelanggan ini belum bisa dicek di CRM. Muat ulang formulir sebelum mengirim."
   },
   "marketing": {
     "title": "Marketing",
@@ -818,46 +817,6 @@
     "cat_form": "Formulir",
     "cat_announcement": "Pengumuman",
     "cat_other": "Lainnya"
-  },
-  "reminders": {
-    "title": "Pengingat",
-    "add": "Tambah pengingat",
-    "editTitle": "Edit pengingat",
-    "remindAt": "Ingatkan pada",
-    "chooseDate": "Pilih waktu pengingat",
-    "assignee": "Telesales penanggung jawab",
-    "unassigned": "Tanpa telesales",
-    "note": "Catatan",
-    "saved": "Pengingat tersimpan",
-    "empty": "Tidak ada pengingat untuk pelanggan ini",
-    "emptyDay": "Tidak ada pengingat",
-    "markDone": "Tandai sudah dichat",
-    "markUndone": "Batalkan tanda",
-    "openThread": "Buka percakapan",
-    "delete": "Hapus",
-    "deleteConfirm": "Hapus pengingat ini?",
-    "today": "Hari ini",
-    "mine": "Pelanggan saya",
-    "allStaff": "Semua telesales",
-    "statusLabel": "Status",
-    "searchPlaceholder": "Cari nama / telepon pelanggan",
-    "more": "+{n} lagi",
-    "count": "{n} pengingat",
-    "state": {
-      "overdue": "Terlambat",
-      "today": "Hari ini",
-      "upcoming": "Akan datang",
-      "done": "Sudah dichat"
-    },
-    "status": {
-      "all": "Semua status",
-      "pending": "Belum dichat",
-      "overdue": "Terlambat",
-      "done": "Sudah dichat"
-    },
-    "noTelesales": "Pelanggan ini belum punya telesales penanggung jawab, jadi tidak ada yang akan diberi tahu tentang pengingat ini.",
-    "notePlaceholder": "Catatan (opsional)",
-    "notifyTo": "Memberi tahu"
   },
   "potential": {
     "title": "Manajemen Pelanggan",
@@ -1151,7 +1110,8 @@
       "voucherExpired": "Voucher kedaluwarsa — hanya berlaku pada hari dibuat.",
       "voucherUsed": "Pelanggan ini sudah memakai voucher di sebuah kartu — satu voucher per kartu / per pelanggan.",
       "voucherQuota": "Anda sudah membuat 30 voucher bulan ini (batas) — bisa membuat lagi bulan depan.",
-      "sharedSalesInvalid": "Orang yang dibagi harus staf Sales yang aktif."
+      "sharedSalesInvalid": "Orang yang dibagi harus staf Sales yang aktif.",
+      "tourTaken": "Tur terjadwal ini baru saja diubah orang lain. Muat ulang halaman."
     },
     "selected": "Dipilih ({count})",
     "sessionsShort": "sesi",
@@ -1631,7 +1591,6 @@
     "badPhone": "Nomor telepon tidak valid.",
     "badServiceGroup": "Grup layanan tidak valid.",
     "serviceGroupRequired": "Pilih grup layanan.",
-    "badFollowUp": "Tanggal & jam hubungi ulang tidak valid.",
     "customerNotFound": "Pelanggan tidak ditemukan.",
     "titleRequired": "Masukkan judul.",
     "categoryRequired": "Pilih kategori.",
@@ -1664,8 +1623,6 @@
     "badSmaxToken": "SMAX_TOKEN kedaluwarsa atau salah — perbarui variabel lingkungan.",
     "smaxPaging": "Tidak bisa memuat halaman percakapan SMAX.",
     "tooManyThreads": "Terlalu banyak percakapan — pilih rentang tanggal yang lebih pendek.",
-    "duplicatePerformer": "Setiap orang hanya boleh muncul sekali.",
-    "performerDept": "Divisi pelaksana tidak sesuai dengan perannya.",
     "serviceInAppointments": "Layanan dipakai di janji — matikan Aktif, jangan dihapus.",
     "serviceInTours": "Layanan dipakai di tour — matikan Aktif, jangan dihapus.",
     "serviceInCards": "Layanan sudah terjual di kartu perawatan — matikan Aktif, jangan dihapus.",
