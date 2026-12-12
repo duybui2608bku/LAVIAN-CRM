@@ -110,6 +110,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const [sellFor, setSellFor] = useState<Appointment | null>(null); // lịch đang bán thẻ (giỏ hàng)
   const [sellPatch, setSellPatch] = useState<AppointmentPatch>({}); // thay đổi chưa lưu ở drawer lịch hẹn khi bấm Bán thẻ
   const [cardId, setCardId] = useState<string | null>(null);
+  const [sheetCard, setSheetCard] = useState<TreatmentCard | null>(null); // thẻ sheet mở từ cảnh báo trùng (có thể không nằm trong `cards`)
   const rows = appointments;
 
   // Lọc theo ngày hẹn (giờ máy); chỉ chọn "từ" = đúng 1 ngày.
@@ -136,7 +137,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const cardByAppointment = new Map(activeCards.filter((c) => c.appointment_id).map((c) => [c.appointment_id!, c]));
   const depositLeft = (customerId: string) => Math.max((customerMap.get(customerId)?.deposit_amount ?? 0)
     - activeCards.filter((c) => c.customer_id === customerId).reduce((s, c) => s + c.deposit_used, 0), 0);
-  const openCard = cardId ? cards.find((c) => c.id === cardId) : undefined;
+  const openCard = cardId ? cards.find((c) => c.id === cardId) ?? (sheetCard?.id === cardId ? sheetCard : undefined) : undefined;
   const stats = appointmentStats(filtered, (row) => {
     const card = cardByAppointment.get(row.id);
     return card ? cardMoney(card) : null;
@@ -336,6 +337,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
     <CardItemsDrawer open={sellFor !== null} services={services}
       submitText={tc("confirmSell")} deposit={sellFor ? depositLeft(sellFor.customer_id) : 0} voucherFor={sellFor?.customer_id}
       onClose={() => { setSellFor(null); setSellPatch({}); }} previewRoadmap
+      onOpenCard={(card) => { setEditingId(null); setSheetCard(card); setCardId(card.id); }}
       // Bán từ drawer lịch hẹn → mở sát bên trái drawer đó (như Thêm dịch vụ cạnh thẻ); bán từ giỏ hàng trên bảng → mở thường.
       beside={editing && sellFor?.id === editing.id ? APPOINTMENT_DRAWER_WIDTH : undefined}
       onSubmit={async (items, note, plan, sendMeta, voucher) => {

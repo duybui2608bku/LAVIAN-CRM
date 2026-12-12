@@ -55,7 +55,7 @@ export async function createUser(input: {
   }
 }
 
-/** Cấm / bỏ cấm (đổi status). Không cho tự cấm chính mình. */
+/** Cấm / bỏ cấm: đổi status (chặn dữ liệu ngay) + khoá ở Auth (chặn đăng nhập, làm mới phiên). Không cho tự cấm chính mình. */
 export async function setUserStatus(
   id: string,
   status: UserStatus,
@@ -71,6 +71,8 @@ export async function setUserStatus(
       .update({ status })
       .eq("id", id);
     if (error) throw error;
+    const { error: authError } = await admin.auth.admin.updateUserById(id, { ban_duration: status === "banned" ? "876000h" : "none" });
+    if (authError) throw authError;
 
     revalidatePath("/users");
     return {};

@@ -8,12 +8,45 @@
 
 import { addDays } from "./date-presets.ts";
 import { te } from "./errors/translate.ts";
+import { daysLeft } from "./token-expiry.ts";
+import { memo, ttlCache } from "./ttl-cache.ts";
 
 // ponytail: 2 account id hardcode — thành config khi có nhu cầu thêm/bớt tài khoản.
 const FB_AD_ACCOUNTS = ["act_1494701561142295", "act_405282048979489"];
 const FB_API = "https://graph.facebook.com/v25.0";
 const SMAX_DISTRIBUTION_API =
   "https://api.smax.ai/bizs/lavianbeautycenter/statistics-v2/supporter-distribution";
+
+/** Cộng tiền nhiều tài khoản chỉ đúng khi cùng loại tiền → khác thì báo lỗi thay vì ra số sai. */
+async function oneCurrency(list: (string | null | undefined)[]): Promise<string | null> {
+  const set = new Set(list.filter(Boolean));
+  if (set.size > 1) throw new Error(await te("mixedCurrency", { list: [...set].join(", ") }));
+  return [...set][0] ?? null;
+}
+
+// Hỏi Facebook hạn token tối đa 1 lần / 6 giờ.
+const fbExpiryCache = ttlCache<number | null>(6 * 3_600_000, 1);
+
+/** Số ngày còn lại của FB_TOKEN (âm = hết hạn / bị thu hồi); null = không có hạn hoặc chưa hỏi được. */
+export async function fbTokenDaysLeft(): Promise<number | null> {
+  const token = process.env.FB_TOKEN;
+  if (!token) return null;
+  return memo(fbExpiryCache, "fb", async () => {
+    const qs = new URLSearchParams({ input_token: token, access_token: token });
+    const res = await fetch(`${FB_API}/debug_token?${qs}`, { cache: "no-store", signal: AbortSignal.timeout(15_000) });
+    const json = (await res.json().catch(() => null)) as {
+      data?: { is_valid?: boolean; expires_at?: number; data_access_expires_at?: number };
+      error?: { code?: number };
+    } | null;
+    if (json?.error?.code === 190 || json?.data?.is_valid === false) return -1; // 190 = token hết hạn / sai
+    if (!json?.data) throw new Error(`Facebook API ${res.status}`);
+    const ends = [json.data.expires_at, json.data.data_access_expires_at].filter((x): x is number => !!x); // 0 = không hạn
+    return ends.length ? daysLeft(Math.min(...ends)) : null;
+  }).catch((e) => {
+    console.error("[fb] debug_token:", e instanceof Error ? e.message : e);
+    return null;
+  });
+}
 
 /** Range cho SMAX: 00:00 ngày VN = 17:00 UTC hôm trước. */
 export function smaxRange(from: string, to: string) {
@@ -60,7 +93,7 @@ export async function fetchFbAds(
         access_token: token,
       });
       const res = await fetch(`${FB_API}/${act}/insights?${qs}`, {
-        cache: "no-store",
+        cache: "no-store", signal: AbortSignal.timeout(15_000),
       });
       const json = (await res.json().catch(() => null)) as FbInsightsRes | null;
       if (!res.ok || !json || json.error)
@@ -77,14 +110,10 @@ export async function fetchFbAds(
       };
     }),
   );
-  // ponytail: giả định các tài khoản cùng currency — lấy currency đầu tiên có dữ liệu.
+  const currency = await oneCurrency(rows.map((r) => r.currency));
   return rows.reduce(
-    (a, b) => ({
-      spend: a.spend + b.spend,
-      messages: a.messages + b.messages,
-      currency: a.currency ?? b.currency,
-    }),
-    { spend: 0, messages: 0, currency: null as string | null },
+    (a, b) => ({ ...a, spend: a.spend + b.spend, messages: a.messages + b.messages }),
+    { spend: 0, messages: 0, currency },
   );
 }
 
@@ -111,7 +140,6 @@ export async function fetchFbAdsDaily(
   if (!token) throw new Error(await te("missingFbToken"));
   const time_range = JSON.stringify({ since: from, until: to });
   const days = new Map<string, FbDaily>();
-  let currency: string | null = null;
 
   const perAccount = await Promise.all(
     FB_AD_ACCOUNTS.map(async (act) => {
@@ -133,10 +161,9 @@ export async function fetchFbAdsDaily(
     }),
   );
 
+  const currency = await oneCurrency(perAccount.flat().map((r) => r.account_currency));
   for (const row of perAccount.flat()) {
     if (!row.date_start) continue;
-    // ponytail: giả định các tài khoản cùng currency (giống fetchFbAds).
-    currency ??= row.account_currency ?? null;
     const cur = days.get(row.date_start) ?? { spend: 0, messages: 0 };
     cur.spend += Number(row.spend ?? 0);
     cur.messages += Number(
@@ -213,7 +240,7 @@ export async function setFbCampaignStatus(
   const res = await fetch(`${FB_API}/${id}`, {
     method: "POST",
     body: new URLSearchParams({ status, access_token: token }),
-    cache: "no-store",
+    cache: "no-store", signal: AbortSignal.timeout(15_000),
   });
   const json = (await res.json().catch(() => null)) as {
     success?: boolean;
@@ -228,7 +255,7 @@ export async function setFbCampaignStatus(
 }
 
 async function fbGet<T extends { error?: { message?: string } }>(url: string) {
-  const res = await fetch(url, { cache: "no-store" });
+  const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(15_000) });
   const json = (await res.json().catch(() => null)) as T | null;
   if (!res.ok || !json || json.error) {
     // Kèm error_user_msg (nếu có) — "Invalid parameter" trơn không đủ để chẩn đoán.
@@ -393,7 +420,7 @@ export async function fetchFbAdCampaignsByIds(ids: string[]): Promise<Map<string
       for (let id = queue.shift(); id; id = queue.shift()) {
         const qs = new URLSearchParams({ fields: "campaign_id", access_token: token });
         try {
-          const res = await fetch(`${FB_API}/${id}?${qs}`, { cache: "no-store" });
+          const res = await fetch(`${FB_API}/${id}?${qs}`, { cache: "no-store", signal: AbortSignal.timeout(15_000) });
           const json = (await res.json().catch(() => null)) as {
             campaign_id?: string;
             error?: { code?: number; message?: string };
@@ -429,7 +456,7 @@ export async function fetchSmaxHandledConversations(from: string, to: string): P
   const res = await fetch(SMAX_DISTRIBUTION_API, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-    cache: "no-store",
+    cache: "no-store", signal: AbortSignal.timeout(15_000),
     body: JSON.stringify({ from: range.from, to: range.to, page_pids: [] }),
   });
   const json = (await res.json().catch(() => null)) as SmaxDistributionRes | null;

@@ -184,6 +184,7 @@ function LeadFormInner({ stages, user, uploadToken, onSignOut }: LeadFormProps &
     if (!embedded) return;
 
     const onMessage = (event: MessageEvent) => {
+      if (event.source !== window.parent) return; // chỉ nhận tin từ trang đang nhúng form
       const msg = event.data;
       if (typeof msg !== "object" || !msg?.name) return;
 

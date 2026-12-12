@@ -9,6 +9,8 @@ import {
   ArrowUpRight,
   Calculator,
   CalendarCheck,
+  CircleCheck,
+  CreditCard,
   HandCoins,
   MessageCircle,
   Phone,
@@ -18,7 +20,7 @@ import {
   Wallet,
 } from "lucide-react";
 
-import { getReport, type Report, type ReportSource } from "@/app/(app)/reports/actions";
+import { getReport, type Report } from "@/app/(app)/reports/actions";
 import { useSheetData } from "@/components/common/sheet-data";
 import { DataTable } from "@/components/common/data-table";
 import { MetricList } from "@/components/common/metric-list";
@@ -27,17 +29,20 @@ import { StatCard, type IconTone } from "@/components/common/stat-card";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { DateRangeFilter, initialRange } from "@/components/common/date-range-filter";
 import { PageHeader, PageToolbar } from "@/components/layout/page";
-import { formatRupiah, IDR_CURRENCY } from "@/lib/currency";
+import { adSpendToIdr, formatRupiah, IDR_CURRENCY, IDR_TO_VND } from "@/lib/currency";
 import {
   AD_MONEY,
   change,
+  FUNNEL,
   LOWER_IS_BETTER,
   METRICS,
   ratio,
+  REPORT_SOURCES,
   SALES_RATE,
   totals,
   type DayRow,
   type Metric,
+  type ReportSource,
   type Totals,
 } from "@/lib/reports";
 import { cn } from "@/lib/utils";
@@ -50,6 +55,8 @@ const META: Record<Metric, { icon: React.ElementType; tone: IconTone }> = {
   costPerData: { icon: Calculator, tone: "success" },
   deposits: { icon: HandCoins, tone: "warning" },
   bookings: { icon: CalendarCheck, tone: "primary" },
+  arrivals: { icon: CircleCheck, tone: "success" },
+  purchases: { icon: CreditCard, tone: "primary" },
   revenue: { icon: ReceiptText, tone: "success" },
 };
 
@@ -105,8 +112,9 @@ export function ReportsView() {
   const prev = report ? totals(prevRows) : null;
   const errorOf = (m: Metric) => (FB_METRICS.has(m) ? report?.errors.fb : report?.errors.db);
 
-  // ROAS chỉ có nghĩa khi tiền quảng cáo cùng đơn vị Rupiah với doanh thu.
-  const roas = currency === IDR_CURRENCY ? ratio(cur?.revenue ?? null, cur?.spend ?? null) : null;
+  // ROAS: đổi chi tiêu sang Rupiah trước khi chia (tài khoản quảng cáo tính bằng VND) — ghi rõ tỷ giá đã dùng.
+  const roas = ratio(cur?.revenue ?? null, adSpendToIdr(cur?.spend ?? null, currency));
+  const closeRate = ratio(cur?.purchases ?? null, cur?.arrivals ?? null);
 
   return (
     <>
@@ -123,7 +131,7 @@ export function ReportsView() {
         <DateRangeFilter value={{ from: range.from, to }} onChange={setRange} />
         {/* Nguồn: CRM / dữ liệu cũ import từ Google Sheet (khách, lịch hẹn, thẻ có sheet_ref). */}
         <Segmented<ReportSource> aria-label={t("dataSource")} value={source} onChange={setSource}
-          options={(["all", "crm", "sheet"] as const).map((s) => ({ value: s, label: t(`dataSources.${s}`) }))} />
+          options={REPORT_SOURCES.map((s) => ({ value: s, label: t(`dataSources.${s}`) }))} />
       </PageToolbar>
 
       {report?.error ? <Alert type="error" showIcon title={report.error} /> : null}
@@ -141,10 +149,24 @@ export function ReportsView() {
         />
       ) : null}
 
-      {/* 8 chỉ số */}
+      {/* Nguồn CRM bỏ qua dữ liệu sheet cũ có trong kỳ → nói rõ, đổi nguồn ngay tại đây. */}
+      {report?.hidden ? (
+        <Alert
+          type="info"
+          showIcon
+          title={t("hidden", {
+            customers: report.hidden.customers.toLocaleString(locale),
+            bookings: report.hidden.bookings.toLocaleString(locale),
+            revenue: formatRupiah(report.hidden.revenue),
+          })}
+          action={<Button size="small" onClick={() => setSource("all")}>{t("showAllSources")}</Button>}
+        />
+      ) : null}
+
+      {/* 10 chỉ số */}
       <div
         className={cn(
-          "grid grid-cols-2 gap-3 transition-opacity duration-200 lg:grid-cols-4",
+          "grid grid-cols-2 gap-3 transition-opacity duration-200 lg:grid-cols-5",
           pending && report && "opacity-60",
         )}
       >
@@ -184,8 +206,12 @@ export function ReportsView() {
                   ) : null}
                   {/* ROAS hiện 1 chỗ duy nhất: dưới card Doanh thu. */}
                   {m === "revenue" && roas != null
-                    ? t("hint.roas", { x: roas.toLocaleString(locale, { maximumFractionDigits: 2 }) })
+                    ? t(currency === IDR_CURRENCY ? "hint.roas" : "hint.roasConverted", {
+                        x: roas.toLocaleString(locale, { maximumFractionDigits: 2 }),
+                        rate: IDR_TO_VND.toLocaleString(locale),
+                      })
                     : null}
+                  {m === "purchases" && cur ? t("hint.closeRate", { pct: pct(closeRate) }) : null}
                 </span>
               }
             />
@@ -196,13 +222,14 @@ export function ReportsView() {
       <div className="grid gap-4 xl:grid-cols-[2fr_3fr]">
         <Funnel
           title={t("funnel")}
-          steps={(["messages", "data", "deposits", "bookings"] as const).map((m) => ({
+          steps={FUNNEL.map((m) => ({
             key: m,
             label: t(`metric.${m}`),
             value: cur?.[m] ?? null,
           }))}
           format={(m, v) => fmt(m, v)}
           pct={pct}
+          note={t("funnelNote")}
         />
 
         <Section
@@ -215,7 +242,7 @@ export function ReportsView() {
               className="min-w-0 max-w-full overflow-x-auto"
               value={chartMetric}
               onChange={setChartMetric}
-              options={(["spend", "messages", "data", "deposits", "bookings", "revenue"] as const).map((m) => ({
+              options={(["spend", "messages", "data", "deposits", "bookings", "arrivals", "purchases", "revenue"] as const).map((m) => ({
                 value: m,
                 label: t(`metric.${m}`),
               }))}
@@ -336,8 +363,10 @@ function Funnel({
   steps,
   format,
   pct,
+  note,
 }: {
   title: string;
+  note: string;
   steps: { key: Metric; label: string; value: number | null }[];
   format: (m: Metric, v: number | null) => string;
   pct: (v: number | null) => string;
@@ -370,6 +399,7 @@ function Funnel({
           );
         })}
       </ol>
+      <p className="mt-3 text-xs text-muted-foreground">{note}</p>
     </Section>
   );
 }

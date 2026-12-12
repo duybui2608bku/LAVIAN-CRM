@@ -295,7 +295,7 @@
     "password": "Kata sandi",
     "emailInvalid": "Email tidak valid",
     "passwordRequired": "Kata sandi wajib diisi",
-    "rememberMe": "Ingat saya",
+    "rememberMe": "Ingat email saya",
     "signIn": "Masuk",
     "signOut": "Keluar",
     "cancel": "Batal",
@@ -378,7 +378,8 @@
     "smaxIdOk": "SMAX ID diperbarui",
     "editTitle": "Edit pengguna",
     "save": "Simpan",
-    "updateOk": "Pengguna diperbarui"
+    "updateOk": "Pengguna diperbarui",
+    "smaxMissing": "SMAX belum dihubungkan"
   },
   "services": {
     "title": "Layanan",
@@ -600,7 +601,15 @@
     "colPotential": "Prospek potensial",
     "colBooking": "Booking",
     "colShowUp": "Datang",
-    "showMore": "Lihat lagi ({n})"
+    "showMore": "Lihat lagi ({n})",
+    "health": {
+      "expiring": "{name} habis masa berlaku dalam {days} hari — perbarui {env} di environment variables server.",
+      "expired": "{name} sudah habis masa berlaku — perbarui {env} di environment variables server.",
+      "unsent": "{n} event belum terkirim ke Meta",
+      "lastError": "Error terakhir: {error}",
+      "resend": "Kirim ulang",
+      "resent": "{sent} event terkirim, {left} belum terkirim"
+    }
   },
   "reports": {
     "title": "Laporan",
@@ -613,10 +622,14 @@
       "costPerData": "Biaya / Data",
       "deposits": "DP",
       "bookings": "Booking",
-      "revenue": "Pendapatan"
+      "revenue": "Pendapatan",
+      "arrivals": "Datang",
+      "purchases": "Membeli"
     },
     "hint": {
-      "roas": "ROAS {x}x"
+      "roas": "ROAS {x}x",
+      "closeRate": "Rasio closing {pct}",
+      "roasConverted": "ROAS {x}x · kurs 1 IDR = {rate} VND"
     },
     "vsPrevious": "Periode sebelumnya: {value}",
     "sourceError": "Beberapa sumber data gagal — angka terkait ditampilkan “—”.",
@@ -637,7 +650,10 @@
     "seller": "Sales (pembuat kartu)",
     "collected": "Uang masuk",
     "commission": "Komisi",
-    "salesEmpty": "Tidak ada pembayaran kartu pada periode ini."
+    "salesEmpty": "Tidak ada pembayaran kartu pada periode ini.",
+    "funnelNote": "Dihitung dari kejadian dalam periode, jadi periode pendek bisa lebih dari 100% (booking periode lalu, datang periode ini).",
+    "hidden": "Periode ini masih punya data sheet lama yang belum dihitung: {customers} pelanggan, {bookings} janji temu, {revenue} pembayaran.",
+    "showAllSources": "Lihat semua sumber"
   },
   "telesales": {
     "title": "Leader Telesales",
@@ -674,7 +690,8 @@
       "instagrams": "Instagram",
       "whatsapp": "WhatsApp",
       "other": "Lainnya"
-    }
+    },
+    "hidden": "Periode ini masih punya {n} janji temu dari sheet lama yang belum dihitung."
   },
   "smaxReport": {
     "refresh": "Muat ulang",
@@ -1111,7 +1128,8 @@
       "voucherUsed": "Pelanggan ini sudah memakai voucher di sebuah kartu — satu voucher per kartu / per pelanggan.",
       "voucherQuota": "Anda sudah membuat 30 voucher bulan ini (batas) — bisa membuat lagi bulan depan.",
       "sharedSalesInvalid": "Orang yang dibagi harus staf Sales yang aktif.",
-      "tourTaken": "Tur terjadwal ini baru saja diubah orang lain. Muat ulang halaman."
+      "tourTaken": "Tur terjadwal ini baru saja diubah orang lain. Muat ulang halaman.",
+      "sheetReadonly": "Kartu dari sheet lama hanya bisa dilihat — buka kartu lalu pilih \"Lanjutkan kartu ini\" dulu."
     },
     "selected": "Dipilih ({count})",
     "sessionsShort": "sesi",
@@ -1206,7 +1224,13 @@
     "colPrice": "Harga",
     "usedHeader": "Terpakai",
     "voucherIssue": "Beri voucher 500.000",
-    "voucherIssued": "Voucher {code} dibuat dan diterapkan ke kartu"
+    "voucherIssued": "Voucher {code} dibuat dan diterapkan ke kartu",
+    "adopt": "Lanjutkan kartu ini",
+    "adoptTitle": "Lanjutkan kartu sheet ini?",
+    "adoptBody": "Kode, layanan, jumlah yang sudah dibayar, dan tanggal bayar tetap sama. Setelah itu tour dan pembayaran bisa dibuat seperti kartu CRM. Tidak bisa dikembalikan.",
+    "adopted": "Berhasil — kartu sekarang bisa dipakai seperti kartu CRM",
+    "sheetDupTitle": "Pelanggan ini sudah punya kartu dari sheet lama",
+    "sheetDupBody": "Jika pelanggan melanjutkan layanan lama, buka kartu itu lalu pilih \"Lanjutkan kartu ini\". Membuat kartu baru akan menghitung pendapatan dua kali."
   },
   "care": {
     "title": "Layanan pelanggan kartu perawatan",
@@ -1649,6 +1673,7 @@
     "badRange": "Rentang tanggal tidak valid.",
     "maxDays": "Pilih maksimal {n} hari.",
     "aiRefused_summary": "AI menolak meringkas percakapan ini.",
-    "aiRefused_note": "AI menolak menganalisis catatan ini."
+    "aiRefused_note": "AI menolak menganalisis catatan ini.",
+    "mixedCurrency": "Akun iklan memakai mata uang berbeda ({list}) sehingga tidak bisa dijumlahkan."
   }
 }

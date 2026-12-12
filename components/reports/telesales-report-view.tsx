@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Alert, Button, Progress, Table, Tooltip, type TableProps } from "antd";
+import { Alert, Button, Progress, Segmented, Table, Tooltip, type TableProps } from "antd";
 import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -25,11 +25,12 @@ import { DateRangeFilter, initialRange } from "@/components/common/date-range-fi
 import { MetricList } from "@/components/common/metric-list";
 import { Section } from "@/components/common/section";
 import { StatCard, type IconTone } from "@/components/common/stat-card";
+import { useSheetData } from "@/components/common/sheet-data";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { PageHeader, PageToolbar } from "@/components/layout/page";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { FunnelChart, TrendChart } from "@/components/reports/telesales-charts";
-import { change, ratio } from "@/lib/reports";
+import { change, ratio, REPORT_SOURCES, type ReportSource } from "@/lib/reports";
 import {
   BOOKING_SOURCES,
   KPI_BOOKING_RATE,
@@ -64,8 +65,11 @@ const cardValue = (s: PeriodStats, k: CardKey): number | null =>
 
 export function TelesalesReportView() {
   const t = useTranslations("telesales");
+  const tr = useTranslations("reports");
   const locale = useLocale();
   const [range, setRange] = React.useState(() => initialRange("today"));
+  // Mặc định theo switch "Hiện dữ liệu sheet cũ", như trang Báo cáo.
+  const [source, setSource] = React.useState<ReportSource>(useSheetData().show ? "all" : "crm");
   const [report, setReport] = React.useState<TelesalesReport | null>(null);
   const [pending, startTransition] = React.useTransition();
   const requestId = React.useRef(0);
@@ -73,10 +77,10 @@ export function TelesalesReportView() {
   const load = React.useCallback(() => {
     const current = ++requestId.current;
     startTransition(async () => {
-      const next = await getTelesalesReport(range.from, range.to);
+      const next = await getTelesalesReport(range.from, range.to, source);
       if (current === requestId.current) setReport(next);
     });
-  }, [range]);
+  }, [range, source]);
   React.useEffect(load, [load]);
 
   // Không có dữ liệu (nguồn lỗi, chia cho 0...) → "-".
@@ -101,7 +105,14 @@ export function TelesalesReportView() {
 
       <PageToolbar>
         <DateRangeFilter value={range} onChange={setRange} />
+        <Segmented<ReportSource> aria-label={tr("dataSource")} value={source} onChange={setSource}
+          options={REPORT_SOURCES.map((s) => ({ value: s, label: tr(`dataSources.${s}`) }))} />
       </PageToolbar>
+
+      {report?.hidden ? (
+        <Alert type="info" showIcon title={t("hidden", { n: report.hidden.toLocaleString(locale) })}
+          action={<Button size="small" onClick={() => setSource("all")}>{tr("showAllSources")}</Button>} />
+      ) : null}
 
       {report?.error ? <Alert type="error" showIcon title={report.error} /> : null}
       {report && (report.errors.fb || report.errors.smax) ? (

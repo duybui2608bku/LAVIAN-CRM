@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
 
-import { metaEvent, metaPhone, metaRegion, metaText } from "./meta-capi.ts";
+import { metaEvent, metaPhone, metaRegion, metaText, postMetaEvent } from "./meta-capi.ts";
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
@@ -65,4 +65,20 @@ test("metaEvent: ShowUp / Purchase — mã theo loại, Purchase kèm value + ID
 test("metaEvent: số nước ngoài → không gửi country (tránh gán sai Indonesia)", () => {
   const u = JSON.parse(JSON.stringify(metaEvent("Lead", "c1", { id: "c1", phone: "60179029839" }))).user_data;
   assert.deepEqual(Object.keys(u), ["ph", "external_id"]);
+});
+
+test("postMetaEvent: thiếu cấu hình → skipped, Meta từ chối → failed kèm lý do, nhận → sent", async (t) => {
+  const event = metaEvent("Lead", "c1", { id: "c1", phone: "0812-1214-1243" });
+  const env = { ...process.env };
+  t.after(() => { process.env = env; });
+  delete process.env.META_DATASET_ID;
+  assert.equal((await postMetaEvent(event)).status, "skipped");
+  Object.assign(process.env, { META_DATASET_ID: "1", META_CAPI_TOKEN: "x" });
+  let reply = async () => Response.json({ error: { message: "Invalid parameter" } }, { status: 400 });
+  t.mock.method(globalThis, "fetch", () => reply());
+  assert.deepEqual(await postMetaEvent(event), { status: "failed", error: "Meta 400 — Invalid parameter" });
+  reply = async () => Response.json({ events_received: 1 });
+  assert.deepEqual(await postMetaEvent(event), { status: "sent", error: null });
+  reply = async () => { throw new Error("rớt mạng"); };
+  assert.deepEqual(await postMetaEvent(event), { status: "failed", error: "rớt mạng" });
 });

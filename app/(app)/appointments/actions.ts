@@ -12,8 +12,9 @@ import { phoneOwner } from "@/lib/customers";
 import { AppError, normalizeError } from "@/lib/errors";
 import { regionNames } from "@/lib/id-regions";
 import { formatPhone, isValidPhone } from "@/lib/phone";
-import { sendMetaEvent, type MetaCustomer } from "@/lib/meta-capi";
-import { sendCustomerMetaEvent } from "@/lib/meta-customer";
+import type { MetaCustomer } from "@/lib/meta-capi";
+import { NEW_LEAD, sendCustomerMetaEvent, sendLeadIfNew, sendMetaEvent } from "@/lib/meta-customer";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAll, must } from "@/lib/supabase/fetch-all";
 import { fetchThreadMessages, type ChatMessage } from "@/lib/smax-messages";
@@ -163,11 +164,12 @@ export async function createAppointment(
       notes: initialNotes(note, profile, note_title), // ô Ghi chú ở form tạo → ghi chú đầu tiên của timeline
     }).select("id").single();
     if (error) {
-      // Không để khách Booking mồ côi (không lịch) — gỡ khách vừa tạo nhanh.
-      if (createdCustomer) await db.from("customers").delete().eq("id", customerId);
+      // Không để khách Booking mồ côi (không lịch) — gỡ khách vừa tạo nhanh. Người dùng không có quyền xoá khách → chạy phía server.
+      if (createdCustomer) await createAdminClient().from("customers").delete().eq("id", customerId);
       throw error;
     }
-    after(async () => { // Meta (chạy nền): đặt lịch; tạo lịch khi khách đã đến (walk-in) → thêm ShowUp.
+    after(async () => { // Meta (chạy nền): khách mới tạo nhanh → Lead như lead-form; đặt lịch; tạo lịch khi khách đã đến (walk-in) → thêm ShowUp.
+      if (createdCustomer) await sendLeadIfNew(db, customerId, NEW_LEAD);
       await sendMetaEvent("Schedule", appt.id, { id: customerId, ...meta });
       if (patch.visit_status && ARRIVED_STATUSES.includes(patch.visit_status)) await sendMetaEvent("ShowUp", appt.id, { id: customerId, ...meta });
     });
@@ -210,7 +212,7 @@ const addressSchema = z.object({
   address_detail: z.string().trim().max(500).nullable(),
 });
 
-/** Sửa địa chỉ khách ngay trong drawer lịch hẹn (Sales Management) — RLS customers_update cho phép appointments.edit. */
+/** Sửa địa chỉ khách ngay trong drawer lịch hẹn (Sales Management) — Sales không có quyền sửa bảng khách nên đi qua RPC hẹp. */
 export async function patchCustomerAddress(
   customerId: string, input: { region_code: string | null; address_detail: string | null },
 ): Promise<{ error?: string }> {
@@ -219,10 +221,10 @@ export async function patchCustomerAddress(
     z.uuid().parse(customerId);
     const parsed = addressSchema.parse(input);
     const db = await client();
-    const { error } = await db.from("customers").update({
-      region_code: parsed.region_code || null, address_detail: parsed.address_detail || null,
-    }).eq("id", customerId).is("deleted_at", null).select("id").single();
-    if (error) throw error;
+    const saved = must(await db.rpc("set_customer_address", {
+      p_customer_id: customerId, p_region_code: parsed.region_code, p_address_detail: parsed.address_detail,
+    }));
+    if (!saved) throw new Error(await te("customerNotFound"));
     refresh();
     return {};
   } catch (error) {

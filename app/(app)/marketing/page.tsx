@@ -10,7 +10,7 @@ export default async function MarketingPage() {
 
   return (
     <Page>
-      <AdsStatsView />
+      <AdsStatsView isAdmin={profile.role === "admin"} />
     </Page>
   );
 }

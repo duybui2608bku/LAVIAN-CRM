@@ -14,7 +14,9 @@ import { sendCustomerMetaEvent } from "@/lib/meta-customer";
 import { initialNotes } from "@/lib/notes";
 import { syncRoadmap } from "@/lib/roadmap-sync";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
+import { CARD_FIELDS, type TreatmentCard } from "@/types/card";
 import { SALES_DEPARTMENTS } from "@/types/user";
 
 type Result = { error?: string };
@@ -27,7 +29,7 @@ const DB_ERRORS: Record<string, string> = {
   payment_over_due: "paymentOverDue", refund_over_paid: "refundOverPaid", service_group_taken: "groupTaken",
   item_has_tours: "itemHasTours", refund_pending: "refundPending",
   voucher_invalid: "voucherInvalid", voucher_expired: "voucherExpired", voucher_used: "voucherUsed",
-  voucher_quota: "voucherQuota",
+  voucher_quota: "voucherQuota", sheet_card_readonly: "sheetReadonly",
 };
 
 /** Lỗi nghiệp vụ DB (P0001) → câu i18n; null = lỗi khác. */
@@ -81,6 +83,26 @@ export async function createCard(input: z.input<typeof cardCreateSchema>) {
     if (values.send_meta) after(() => sendCustomerMetaEvent(db, "Purchase", cardId, values.customer_id, sum(values.items) - voucher));
     revalidatePath("/customers");
   });
+}
+
+/** "Dùng tiếp thẻ này": thẻ sheet cũ → thẻ CRM, giữ mã / dịch vụ / khoản thu / ngày thu. Bấm lần 2 không làm gì. */
+export async function adoptSheetCard(cardId: string) {
+  return run(async (_, db) => {
+    z.uuid().parse(cardId);
+    await requirePermission("cards.edit");
+    must(await db.rpc("adopt_sheet_card", { p_card_id: cardId }));
+    revalidatePath("/customers"); // cọc còn lại của khách có thể đổi
+  });
+}
+
+/** Thẻ sheet chưa huỷ trong 60 ngày của khách → drawer bán thẻ nhắc dùng tiếp thay vì nhập lại thẻ trùng. */
+export async function recentSheetCards(customerId: string): Promise<TreatmentCard[]> {
+  z.uuid().parse(customerId);
+  await requirePermission("cards.edit");
+  const since = new Date(Date.now() - 60 * 86_400_000).toISOString();
+  return must(await (await createClient()).from("treatment_cards").select(CARD_FIELDS).eq("customer_id", customerId)
+    .not("sheet_ref", "is", null).is("cancelled_at", null).gte("created_at", since)
+    .order("created_at", { ascending: false })) as unknown as TreatmentCard[];
 }
 
 /** Nút "Áp dụng" voucher ở drawer bán thẻ: kiểm tra mã của khách (đúng khách, khách chưa dùng voucher) → số tiền giảm. */

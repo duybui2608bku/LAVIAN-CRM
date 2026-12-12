@@ -59,7 +59,7 @@ export async function updateMyProfile(input: {
 }): Promise<{ error?: string }> {
   try {
     const me = await getCurrentProfile();
-    if (!me) return { error: await te("login") };
+    if (me?.status !== "active") return { error: await te("login") };
     const user_name = input.user_name.trim();
     if (!user_name) return { error: await te("nameRequired") };
 

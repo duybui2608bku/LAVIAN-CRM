@@ -34,7 +34,9 @@ async function post(body: string, token: string): Promise<Response> {
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       cache: "no-store",
       body,
-    }).catch((e: unknown) => (attempt < RETRIES ? null : Promise.reject(e)));
+      signal: AbortSignal.timeout(15_000),
+      // Hết giờ chờ thì báo lỗi luôn, không thử lại (3 lần = 45 giây).
+    }).catch((e: Error) => (attempt < RETRIES && e.name !== "TimeoutError" ? null : Promise.reject(e)));
     if (res && (res.ok || attempt >= RETRIES || (res.status !== 429 && res.status < 500))) return res;
     await new Promise((r) => setTimeout(r, 400 * attempt));
   }

@@ -3,9 +3,8 @@
 import { requirePermission } from "@/lib/auth";
 import { normalizeError } from "@/lib/errors";
 import { fetchFbAdsDaily, fetchSmaxHandledConversations, supaRange } from "@/lib/marketing";
-import { previousRange, rangeError } from "@/lib/reports";
+import { bySource, previousRange, rangeError, REPORT_SOURCES, type ReportSource } from "@/lib/reports";
 import { fetchAll } from "@/lib/supabase/fetch-all";
-import { showSheetData } from "@/lib/sheet-data-server";
 import { createClient } from "@/lib/supabase/server";
 import {
   buildTelesalesReport,
@@ -25,21 +24,24 @@ export interface TelesalesReport {
   previous: { from: string; to: string };
   /** Lỗi từng nguồn — nguồn lỗi hiện "—", các phần khác vẫn chạy. */
   errors: { fb?: string; smax?: string };
+  /** Nguồn "CRM": số lịch sheet cũ tạo trong kỳ không tính (0 = không có). */
+  hidden: number;
   error?: string;
 }
 
 /** Báo cáo Leader Telesales theo khoảng ngày VN `YYYY-MM-DD` (kèm kỳ liền trước để so sánh). */
-export async function getTelesalesReport(from: string, to: string): Promise<TelesalesReport> {
+export async function getTelesalesReport(from: string, to: string, source: ReportSource = "all"): Promise<TelesalesReport> {
   await requirePermission("telesales.view");
+  if (!REPORT_SOURCES.includes(source)) source = "all";
   const badRange = rangeError(from, to, MAX_DAYS);
   const error = badRange ? await te(...badRange) : null;
   const previous = error ? { from, to } : previousRange(from, to);
-  const out: TelesalesReport = { data: null, previous, errors: {} };
+  const out: TelesalesReport = { data: null, previous, errors: {}, hidden: 0 };
   if (error) return { ...out, error };
 
   const supabase = await createClient();
-  const showSheet = await showSheetData();
   const range = supaRange(previous.from, to);
+  const current = supaRange(from, to);
   // Lịch tạo trong 2 kỳ (booking) + lịch hẹn trong 2 kỳ (khách đến); khách đã xoá thì bỏ (giống /appointments).
   const appts = (column: "created_at" | "scheduled_at") =>
     fetchAll<TelesalesAppointment>((a, b) => {
@@ -48,8 +50,7 @@ export async function getTelesalesReport(from: string, to: string): Promise<Tele
         .select(APPT_COLUMNS)
         .is("deleted_at", null)
         .is("customer.deleted_at", null);
-      // Lịch hẹn nhập từ sheet cũ: chỉ tính khi bật "Hiện dữ liệu sheet cũ".
-      return (showSheet ? q : q.is("sheet_ref", null))
+      return bySource(q, source)
         .gte(column, range.start)
         .lt(column, range.end)
         .order("id")
@@ -57,7 +58,7 @@ export async function getTelesalesReport(from: string, to: string): Promise<Tele
         .overrideTypes<TelesalesAppointment[], { merge: false }>();
     });
 
-  const [byCreated, byScheduled, profiles, fb, smax] = await Promise.allSettled([
+  const [byCreated, byScheduled, profiles, hidden, fb, smax] = await Promise.allSettled([
     appts("created_at"),
     appts("scheduled_at"),
     supabase
@@ -68,12 +69,18 @@ export async function getTelesalesReport(from: string, to: string): Promise<Tele
         if (error) throw new Error(error.message);
         return (data ?? []) as (TelesalesStaff & { department: string | null; status: string })[];
       }),
+    source !== "crm" ? 0 : supabase.from("clinic_appointments")
+      .select("id, customer:customers!inner(id)", { count: "exact", head: true })
+      .is("deleted_at", null).is("customer.deleted_at", null).not("sheet_ref", "is", null)
+      .gte("created_at", current.start).lt("created_at", current.end)
+      .then(({ count, error }) => { if (error) throw new Error(error.message); return count ?? 0; }),
     fetchFbAdsDaily(previous.from, to),
     fetchSmaxHandledConversations(from, to),
   ]);
 
-  const dbError = [byCreated, byScheduled, profiles].find((r) => r.status === "rejected");
+  const dbError = [byCreated, byScheduled, profiles, hidden].find((r) => r.status === "rejected");
   if (dbError) return { ...out, error: normalizeError(dbError.reason).message };
+  if (hidden.status === "fulfilled") out.hidden = hidden.value;
   if (fb.status === "rejected") out.errors.fb = normalizeError(fb.reason).message;
   if (smax.status === "rejected") out.errors.smax = normalizeError(smax.reason).message;
 

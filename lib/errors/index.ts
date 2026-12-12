@@ -33,6 +33,11 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 export function normalizeError(err: unknown): AppError {
   if (isAppError(err)) return err;
 
+  // AbortSignal.timeout(15_000) ở các lời gọi dịch vụ ngoài (SMAX, Facebook, Pancake, Google).
+  if (isRecord(err) && err.name === "TimeoutError") {
+    return new AppError("Không trả lời sau 15 giây. Thử lại sau ít phút.", { code: "TIMEOUT", cause: err });
+  }
+
   if (err instanceof ZodError) {
     const message =
       err.issues.map((i) => i.message).join("; ") || FALLBACK_MESSAGE;

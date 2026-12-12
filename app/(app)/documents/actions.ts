@@ -104,7 +104,7 @@ export async function importGoogleDoc(url: string): Promise<Result<{ title: stri
     const docId = googleDocId(url);
     if (!docId) return { error: await te("notGoogleDoc") };
 
-    const res = await fetch(`https://docs.google.com/document/d/${docId}/export?format=html`, { cache: "no-store" });
+    const res = await fetch(`https://docs.google.com/document/d/${docId}/export?format=html`, { cache: "no-store", signal: AbortSignal.timeout(15_000) });
     // Doc không tồn tại → 404; doc riêng tư → Google chuyển hướng sang trang đăng nhập accounts.google.com.
     if (!res.ok || new URL(res.url).hostname === "accounts.google.com") {
       return { error: await te("googleDocPrivate") };
@@ -118,7 +118,7 @@ export async function importGoogleDoc(url: string): Promise<Result<{ title: stri
       await Promise.all(
         srcs.slice(i, i + 4).map(async (src, j) => {
           try {
-            const img = await fetch(src.replace(/&amp;/g, "&"));
+            const img = await fetch(src.replace(/&amp;/g, "&"), { signal: AbortSignal.timeout(15_000) });
             if (!img.ok) return;
             const blob = await img.blob();
             const ext = blob.type.split("/")[1]?.replace("jpeg", "jpg") || "png";

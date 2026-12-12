@@ -16,9 +16,25 @@ export const METRICS = [
   "costPerData",
   "deposits",
   "bookings",
+  "arrivals",
+  "purchases",
   "revenue",
 ] as const;
 export type Metric = (typeof METRICS)[number];
+
+/** Phễu theo đường đi của khách. Đặt cọc không bắt buộc nên đứng riêng. */
+export const FUNNEL = ["messages", "data", "bookings", "arrivals", "purchases"] as const satisfies readonly Metric[];
+
+/** Nguồn dữ liệu: tất cả / chỉ CRM / chỉ nhập từ Google Sheet cũ (`sheet_ref`). */
+export const REPORT_SOURCES = ["all", "crm", "sheet"] as const;
+export type ReportSource = (typeof REPORT_SOURCES)[number];
+
+/** Lọc theo nguồn: CRM = `sheet_ref` null, Sheet = có `sheet_ref` (builder supabase-js không có kiểu chung → ép kiểu tại chỗ). */
+export function bySource<Q>(q: Q, source: ReportSource, col = "sheet_ref"): Q {
+  if (source === "all") return q;
+  const f = q as unknown as { is(c: string, v: null): Q; not(c: string, op: string, v: null): Q };
+  return source === "crm" ? f.is(col, null) : f.not(col, "is", null);
+}
 
 /** Chỉ số tiền theo currency FB; doanh thu là Rupiah. */
 export const AD_MONEY: ReadonlySet<Metric> = new Set(["spend", "costPerMessage", "costPerData"]);
@@ -33,6 +49,8 @@ export type DayRow = {
   data: number | null;
   deposits: number | null;
   bookings: number | null;
+  arrivals: number | null;
+  purchases: number | null;
   revenue: number | null;
 };
 type Base = Omit<DayRow, "date">;
@@ -69,6 +87,10 @@ export type ReportSources = {
   customers: { id: string; created_at: string; deposit_amount: number | null }[] | null;
   /** Lịch hẹn (ngày tạo) — Đặt lịch = số lịch TẠO trong ngày. null = DB lỗi. */
   appointments: { created_at: string }[] | null;
+  /** Lịch khách đã đến (theo ngày hẹn). null = DB lỗi. */
+  arrivals: { scheduled_at: string }[] | null;
+  /** Thẻ chưa huỷ (theo ngày tạo) — Mua. null = DB lỗi. */
+  purchases: { created_at: string }[] | null;
   /** Tiền thu ở thẻ liệu trình (thẻ chưa huỷ): cọc trừ vào thẻ theo giờ bán thẻ + từng lần thu (âm = hoàn) theo giờ thu. */
   money: { at: string; amount: number }[] | null;
 };
@@ -85,6 +107,8 @@ export function buildDays(from: string, to: string, src: ReportSources): DayRow[
       data: src.customers ? 0 : null,
       deposits: src.customers ? 0 : null,
       bookings: src.appointments ? 0 : null,
+      arrivals: src.arrivals ? 0 : null,
+      purchases: src.purchases ? 0 : null,
       revenue: src.money ? 0 : null,
     });
   }
@@ -94,10 +118,15 @@ export function buildDays(from: string, to: string, src: ReportSources): DayRow[
     row.data! += 1;
     if (hasDeposit(c.deposit_amount)) row.deposits! += 1;
   }
-  for (const a of src.appointments ?? []) {
-    const row = rows.get(vnDay(a.created_at));
-    if (row) row.bookings! += 1;
-  }
+  const tally = (key: "bookings" | "arrivals" | "purchases", times: string[]) => {
+    for (const at of times) {
+      const row = rows.get(vnDay(at));
+      if (row) row[key]! += 1;
+    }
+  };
+  tally("bookings", (src.appointments ?? []).map((a) => a.created_at));
+  tally("arrivals", (src.arrivals ?? []).map((a) => a.scheduled_at));
+  tally("purchases", (src.purchases ?? []).map((c) => c.created_at));
   for (const m of src.money ?? []) {
     const row = rows.get(vnDay(m.at));
     if (row) row.revenue! += m.amount;
@@ -126,7 +155,7 @@ export const ratio = (a: number | null, b: number | null) =>
 const sum = (rows: DayRow[], k: keyof Base) =>
   rows.some((r) => r[k] == null) ? null : rows.reduce((s, r) => s + (r[k] as number), 0);
 
-/** Tổng 8 chỉ số của các dòng (1 dòng = chỉ số của chính ngày đó). */
+/** Tổng các chỉ số của các dòng (1 dòng = chỉ số của chính ngày đó). */
 export function totals(rows: DayRow[]): Totals {
   const spend = sum(rows, "spend");
   const messages = sum(rows, "messages");
@@ -139,6 +168,8 @@ export function totals(rows: DayRow[]): Totals {
     costPerData: ratio(spend, data),
     deposits: sum(rows, "deposits"),
     bookings: sum(rows, "bookings"),
+    arrivals: sum(rows, "arrivals"),
+    purchases: sum(rows, "purchases"),
     revenue: sum(rows, "revenue"),
   };
 }

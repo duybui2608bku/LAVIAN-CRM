@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { buildDays, change, dayCount, previousRange, rangeError, salesCommission, totals, vnDay } from "./reports.ts";
+import { adSpendToIdr } from "./currency.ts";
+import { arrivedIn } from "./kpi.ts";
+import { buildDays, change, dayCount, previousRange, rangeError, ratio, salesCommission, totals, vnDay } from "./reports.ts";
 
 test("rangeError: sai định dạng / ngược / quá dài", () => {
   assert.equal(rangeError("2026-11-01", "2026-11-07"), null);
@@ -43,6 +45,12 @@ test("buildDays: Data + Đặt cọc (tiền cọc > 0) theo ngày tạo khách,
       { created_at: "2026-11-01T17:30:00Z" }, // = 02/11 giờ VN
       { created_at: "2026-10-29T05:00:00Z" }, // ngoài khoảng
     ],
+    arrivals: [
+      { scheduled_at: "2026-11-02T03:00:00Z" },
+      { scheduled_at: "2026-11-02T04:00:00Z" },
+      { scheduled_at: "2026-11-03T03:00:00Z" }, // ngoài khoảng
+    ],
+    purchases: [{ created_at: "2026-11-01T18:00:00Z" }], // = 02/11 giờ VN
     money: [
       { at: "2026-11-02T03:00:00Z", amount: 300 }, // cọc trừ vào thẻ
       { at: "2026-11-01T17:30:00Z", amount: 400 }, // = 02/11 giờ VN
@@ -51,13 +59,14 @@ test("buildDays: Data + Đặt cọc (tiền cọc > 0) theo ngày tạo khách,
     ],
   });
   assert.deepEqual(rows, [
-    { date: "2026-11-01", spend: 100, messages: 4, data: 2, deposits: 1, bookings: 1, revenue: 0 },
-    { date: "2026-11-02", spend: 0, messages: 0, data: 1, deposits: 1, bookings: 1, revenue: 500 },
+    { date: "2026-11-01", spend: 100, messages: 4, data: 2, deposits: 1, bookings: 1, arrivals: 0, purchases: 0, revenue: 0 },
+    { date: "2026-11-02", spend: 0, messages: 0, data: 1, deposits: 1, bookings: 1, arrivals: 2, purchases: 1, revenue: 500 },
   ]);
   const t = totals(rows);
   assert.equal(t.costPerMessage, 25);
   assert.equal(t.costPerData, 100 / 3);
   assert.equal(t.revenue, 500);
+  assert.equal(ratio(t.purchases, t.arrivals), 0.5); // tỉ lệ chốt
 });
 
 test("nguồn lỗi → null, chia cho 0 → null", () => {
@@ -65,6 +74,8 @@ test("nguồn lỗi → null, chia cho 0 → null", () => {
     fb: null,
     customers: [],
     appointments: null,
+    arrivals: [],
+    purchases: [],
     money: [],
   });
   const t = totals(rows);
@@ -72,8 +83,23 @@ test("nguồn lỗi → null, chia cho 0 → null", () => {
   assert.equal(t.costPerData, null);
   assert.equal(t.data, 0);
   assert.equal(t.bookings, null);
+  assert.equal(ratio(t.purchases, t.arrivals), null); // chưa có khách đến → "—", không phải 0%
   assert.equal(change(5, 0), null);
   assert.equal(change(15, 10), 0.5);
+});
+
+test("arrivedIn: ngày hẹn trong kỳ (giờ VN) và đã đến", () => {
+  const a = { scheduled_at: "2026-11-30T18:00:00Z", visit_status: "done" }; // = 01/12 giờ VN
+  assert.equal(arrivedIn(a, "2026-11-01", "2026-11-30"), false);
+  assert.equal(arrivedIn(a, "2026-12-01", "2026-12-31"), true);
+  assert.equal(arrivedIn({ ...a, visit_status: "waiting" }, "2026-12-01", "2026-12-31"), false);
+});
+
+test("adSpendToIdr: VND đổi sang Rupiah, tiền lạ → null", () => {
+  assert.equal(adSpendToIdr(1_600_000, "VND"), 1_000_000);
+  assert.equal(adSpendToIdr(500, "IDR"), 500);
+  assert.equal(adSpendToIdr(500, "USD"), null);
+  assert.equal(adSpendToIdr(null, "VND"), null);
 });
 
 test("hoa hồng Sales = 5% tiền thực thu trong kỳ, hoàn tiền trừ ngược, theo người tạo thẻ", () => {

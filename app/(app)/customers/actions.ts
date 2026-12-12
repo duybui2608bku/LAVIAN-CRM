@@ -27,7 +27,8 @@ import { getCurrentProfile, requireAnyPermission, requirePermission } from "@/li
 import { normalizeError } from "@/lib/errors";
 import { appendNotes } from "@/lib/notes";
 import { fetchFbAds } from "@/lib/marketing";
-import { leadState, sendLeadIfNew } from "@/lib/meta-customer";
+import { leadState, NEW_LEAD, sendLeadIfNew } from "@/lib/meta-customer";
+import { todayUtc7 } from "@/lib/notifications";
 import { rangeError } from "@/lib/reports";
 import type { Appointment, AppointmentLog } from "@/types/appointment";
 import type { Customer, CustomerInput, CustomerNote } from "@/types/customer";
@@ -151,8 +152,10 @@ export async function createCustomer(input: CustomerInput): Promise<Result> {
     const row = await clean(input);
     const taken = await phoneTaken(supabase, row.phone);
     if (taken) return { error: taken };
-    const { error } = await supabase.from("customers").insert(row);
+    const { data, error } = await supabase.from("customers").insert(row).select("id").single();
     if (error) throw error;
+    // Meta: khách mới tạo tay cũng là Lead; nhập bù khách cũ (ngày liên hệ trước hôm nay) thì không gửi.
+    if (!row.first_contact || row.first_contact.slice(0, 10) === todayUtc7()) after(() => sendLeadIfNew(supabase, data.id, NEW_LEAD));
     revalidateCustomers();
     return {};
   } catch (e) {

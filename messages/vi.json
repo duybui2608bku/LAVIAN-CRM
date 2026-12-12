@@ -295,7 +295,7 @@
     "password": "Mật khẩu",
     "emailInvalid": "Email không hợp lệ",
     "passwordRequired": "Vui lòng nhập mật khẩu",
-    "rememberMe": "Ghi nhớ đăng nhập",
+    "rememberMe": "Ghi nhớ email",
     "signIn": "Đăng nhập",
     "signOut": "Đăng xuất",
     "cancel": "Huỷ",
@@ -378,7 +378,8 @@
     "smaxIdOk": "Đã cập nhật ID SMAX",
     "editTitle": "Sửa người dùng",
     "save": "Lưu",
-    "updateOk": "Đã cập nhật người dùng"
+    "updateOk": "Đã cập nhật người dùng",
+    "smaxMissing": "Chưa ghép SMAX"
   },
   "services": {
     "title": "Dịch vụ",
@@ -421,7 +422,7 @@
       "messages": "Tin nhắn",
       "data": "Data",
       "deposited": "Đặt cọc",
-      "booked": "Lịch hẹn",
+      "booked": "Đặt lịch",
       "showUp": "Đã đến",
       "total": "Tổng lịch hẹn",
       "todayAppointments": "Lịch hẹn hôm nay",
@@ -600,7 +601,15 @@
     "colPotential": "KH tiềm năng",
     "colBooking": "Đặt lịch",
     "colShowUp": "Đến cơ sở",
-    "showMore": "Xem thêm ({n})"
+    "showMore": "Xem thêm ({n})",
+    "health": {
+      "expiring": "{name} còn {days} ngày là hết hạn — cập nhật {env} trong biến môi trường máy chủ.",
+      "expired": "{name} đã hết hạn — cập nhật {env} trong biến môi trường máy chủ.",
+      "unsent": "{n} sự kiện chưa gửi được lên Meta",
+      "lastError": "Lỗi gần nhất: {error}",
+      "resend": "Gửi lại",
+      "resent": "Đã gửi {sent} sự kiện, còn {left} chưa gửi được"
+    }
   },
   "reports": {
     "title": "Báo cáo",
@@ -613,10 +622,14 @@
       "costPerData": "Chi tiêu / Data",
       "deposits": "Đặt cọc",
       "bookings": "Đặt lịch",
-      "revenue": "Doanh thu"
+      "revenue": "Doanh thu",
+      "arrivals": "Đã đến",
+      "purchases": "Mua"
     },
     "hint": {
-      "roas": "ROAS {x}x"
+      "roas": "ROAS {x}x",
+      "closeRate": "Tỉ lệ chốt {pct}",
+      "roasConverted": "ROAS {x}x · quy đổi 1 IDR = {rate} VND"
     },
     "vsPrevious": "Kỳ trước: {value}",
     "sourceError": "Một số nguồn dữ liệu bị lỗi — các ô liên quan hiện “—”.",
@@ -637,7 +650,10 @@
     "seller": "Sales (người tạo thẻ)",
     "collected": "Tiền thực thu",
     "commission": "Hoa hồng",
-    "salesEmpty": "Chưa có tiền thu ở thẻ trong kỳ."
+    "salesEmpty": "Chưa có tiền thu ở thẻ trong kỳ.",
+    "funnelNote": "Đếm theo việc xảy ra trong kỳ, nên kỳ ngắn có thể hơn 100% (khách đặt từ kỳ trước, đến kỳ này).",
+    "hidden": "Kỳ này còn dữ liệu sheet cũ chưa tính: {customers} khách, {bookings} lịch hẹn, {revenue} tiền thu.",
+    "showAllSources": "Xem tất cả nguồn"
   },
   "telesales": {
     "title": "Báo cáo Telesales",
@@ -674,7 +690,8 @@
       "instagrams": "Instagram",
       "whatsapp": "WhatsApp",
       "other": "Khác"
-    }
+    },
+    "hidden": "Kỳ này còn {n} lịch hẹn ở sheet cũ chưa tính."
   },
   "smaxReport": {
     "refresh": "Tải lại",
@@ -1111,7 +1128,8 @@
       "voucherUsed": "Khách đã dùng voucher cho một thẻ rồi — mỗi thẻ / mỗi khách chỉ 1 voucher.",
       "voucherQuota": "Bạn đã tạo đủ 30 voucher tháng này — sang tháng sau mới tạo tiếp được.",
       "sharedSalesInvalid": "Người chia tour phải là nhân viên Sales đang hoạt động.",
-      "tourTaken": "Tour dự kiến vừa được người khác cập nhật. Tải lại trang."
+      "tourTaken": "Tour dự kiến vừa được người khác cập nhật. Tải lại trang.",
+      "sheetReadonly": "Thẻ từ sheet cũ chỉ xem — mở thẻ và bấm \"Dùng tiếp thẻ này\" trước."
     },
     "selected": "Đã chọn ({count})",
     "sessionsShort": "buổi",
@@ -1206,7 +1224,13 @@
     "colPrice": "Giá",
     "usedHeader": "Đã dùng",
     "voucherIssue": "Tặng voucher 500.000",
-    "voucherIssued": "Đã tạo voucher {code} và áp dụng vào thẻ"
+    "voucherIssued": "Đã tạo voucher {code} và áp dụng vào thẻ",
+    "adopt": "Dùng tiếp thẻ này",
+    "adoptTitle": "Dùng tiếp thẻ sheet này?",
+    "adoptBody": "Thẻ giữ nguyên mã, dịch vụ, số đã thu và ngày thu. Sau đó tạo tour, thu tiền như thẻ bán trên CRM. Không chuyển ngược lại được.",
+    "adopted": "Đã chuyển — thẻ dùng được như thẻ CRM",
+    "sheetDupTitle": "Khách đã có thẻ từ sheet cũ",
+    "sheetDupBody": "Nếu khách làm tiếp dịch vụ cũ: mở thẻ đó và bấm \"Dùng tiếp thẻ này\". Nhập lại thẻ sẽ tính doanh thu 2 lần."
   },
   "care": {
     "title": "Chăm sóc thẻ liệu trình",
@@ -1649,6 +1673,7 @@
     "badRange": "Khoảng ngày không hợp lệ.",
     "maxDays": "Chọn tối đa {n} ngày.",
     "aiRefused_summary": "AI từ chối tóm tắt hội thoại này.",
-    "aiRefused_note": "AI từ chối phân tích ghi chú này."
+    "aiRefused_note": "AI từ chối phân tích ghi chú này.",
+    "mixedCurrency": "Các tài khoản quảng cáo dùng khác loại tiền ({list}) nên không cộng được."
   }
 }

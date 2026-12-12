@@ -41,10 +41,11 @@ type PancakeRes = {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Gọi Pancake, chờ rồi thử lại khi 429 / rớt mạng / 5xx. Token hỏng → throw (dừng cả lượt); lỗi khác → null. */
+/** Gọi Pancake, chờ rồi thử lại khi 429 / rớt mạng / 5xx. Token hỏng / quá 15 giây không trả lời → throw (dừng cả lượt); lỗi khác → null. */
 async function call(url: string, body?: URLSearchParams): Promise<PancakeRes | null> {
   for (let attempt = 1; attempt <= RETRIES; attempt++) {
-    const res = await fetch(url, { method: body ? "POST" : "GET", body, cache: "no-store" }).catch(() => null);
+    const res = await fetch(url, { method: body ? "POST" : "GET", body, cache: "no-store", signal: AbortSignal.timeout(15_000) })
+      .catch((e: Error) => (e.name === "TimeoutError" ? Promise.reject(e) : null));
     const json = res && res.status !== 429 ? ((await res.json().catch(() => null)) as PancakeRes | null) : null;
     if (json?.error_code === 103) throw new Error(await te("badPancakeJwt"));
     if (json?.success) return json;
