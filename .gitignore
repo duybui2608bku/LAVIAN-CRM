@@ -49,3 +49,9 @@ next-env.d.ts
 
 # Đối chiếu ảnh cũ → mới (scripts/migrate-customer-photos.mjs)
 photo-migration.log
+
+# Video hướng dẫn: xem trong CRM (bucket documents), không giữ trong git
+/docs/user-guide/*.mp4
+
+# Bản sao lưu DB
+*.dump

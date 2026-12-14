@@ -15,7 +15,7 @@ export function isValidPhone(value: string): boolean {
 
 /**
  * Chuẩn hoá số di động Indonesia khi lưu: đầu "62" → "0", thiếu "0" thì thêm,
- * nhóm 4-4-còn lại (vd 0812-1214-1243, 0811-1011-23558, 0811-9727-970).
+ * nhóm 4-4-còn lại (vd 0812-0000-1243, 0811-0000-23558, 0811-0000-970).
  * Không phải số di động Indonesia (sau chuẩn hoá không có đầu số 08x hợp lệ, hoặc
  * không đủ 10–13 số) → giữ nguyên như normalizePhone.
  */

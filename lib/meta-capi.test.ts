@@ -7,8 +7,8 @@ import { metaEvent, metaPhone, metaRegion, metaText, postMetaEvent } from "./met
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
 test("metaPhone: số lưu dạng 0812-… → 62812…, số có mã nước giữ nguyên", () => {
-  assert.equal(metaPhone("0812-1214-1243"), "6281212141243");
-  assert.equal(metaPhone("+62 812 1214 1243"), "6281212141243");
+  assert.equal(metaPhone("0812-0000-1243"), "6281200001243");
+  assert.equal(metaPhone("+62 812 0000 1243"), "6281200001243");
   assert.equal(metaPhone("84912345678"), "84912345678");
   assert.equal(metaPhone("0060 17-902 9839"), "60179029839");
 });
@@ -27,7 +27,7 @@ test("metaEvent: event_id theo loại, mọi trường có dữ liệu đều b�
   const e = metaEvent(
     "Schedule",
     "appt1",
-    { id: "cust1", phone: "0812-1214-1243", full_name: " Siti  Nur Aini ", city: "Kota Bandung", province: "Jawa Barat" },
+    { id: "cust1", phone: "0812-0000-1243", full_name: " Siti  Nur Aini ", city: "Kota Bandung", province: "Jawa Barat" },
     1_700_000_000_500,
   );
   assert.deepEqual(e, {
@@ -37,7 +37,7 @@ test("metaEvent: event_id theo loại, mọi trường có dữ liệu đều b�
     action_source: "physical_store",
     custom_data: { order_id: "schedule-appt1" },
     user_data: {
-      ph: [sha("6281212141243")],
+      ph: [sha("6281200001243")],
       fn: [sha("siti")],
       ln: [sha("aini")],
       ct: [sha("bandung")],
@@ -49,12 +49,12 @@ test("metaEvent: event_id theo loại, mọi trường có dữ liệu đều b�
 });
 
 test("metaEvent: tên 1 chữ, không vùng → chỉ gửi trường có", () => {
-  const u = JSON.parse(JSON.stringify(metaEvent("Lead", "cust1", { id: "cust1", phone: "0812-1214-1243", full_name: "Ratna" }))).user_data;
+  const u = JSON.parse(JSON.stringify(metaEvent("Lead", "cust1", { id: "cust1", phone: "0812-0000-1243", full_name: "Ratna" }))).user_data;
   assert.deepEqual(Object.keys(u), ["ph", "fn", "country", "external_id"]);
 });
 
 test("metaEvent: ShowUp / Purchase — mã theo loại, Purchase kèm value + IDR", () => {
-  const c = { id: "c1", phone: "0812-1214-1243" };
+  const c = { id: "c1", phone: "0812-0000-1243" };
   assert.deepEqual(metaEvent("ShowUp", "appt1", c).custom_data, { order_id: "showup-appt1" });
   const p = metaEvent("Purchase", "card1", c, Date.now(), 5_000_000);
   assert.equal(p.event_id, "purchase-card1");
@@ -68,7 +68,7 @@ test("metaEvent: số nước ngoài → không gửi country (tránh gán sai I
 });
 
 test("postMetaEvent: thiếu cấu hình → skipped, Meta từ chối → failed kèm lý do, nhận → sent", async (t) => {
-  const event = metaEvent("Lead", "c1", { id: "c1", phone: "0812-1214-1243" });
+  const event = metaEvent("Lead", "c1", { id: "c1", phone: "0812-0000-1243" });
   const env = { ...process.env };
   t.after(() => { process.env = env; });
   delete process.env.META_DATASET_ID;

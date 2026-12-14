@@ -1,12 +1,12 @@
 import { cardMe, loadCards } from "@/app/(app)/cards/data";
-import { AppointmentsManager, type AppointmentStaff } from "@/components/appointments/appointments-manager";
+import { AppointmentsManager } from "@/components/appointments/appointments-manager";
 import { getCurrentProfile } from "@/lib/auth";
 import { canSetVisitStatus } from "@/lib/appointments";
 import { instagramUsername } from "@/lib/customer-options";
 import { showSheetData } from "@/lib/sheet-data-server";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllResult, fetchByIds } from "@/lib/supabase/fetch-all";
-import { VISIT_STATUSES, type Appointment, type AppointmentCustomer } from "@/types/appointment";
+import { VISIT_STATUSES, type Appointment, type AppointmentCustomer, type AppointmentStaff } from "@/types/appointment";
 import type { Service } from "@/types/service";
 import { te } from "@/lib/errors/translate";
 

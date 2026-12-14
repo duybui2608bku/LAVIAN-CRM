@@ -1527,7 +1527,6 @@
     "offCount": "{n} off",
     "nobodyOff": "Nobody is off this day",
     "more": "+{n} more",
-    "err_login": "Please sign in.",
     "err_kind": "Please choose a leave type.",
     "err_period": "Please choose a session.",
     "err_range": "Invalid leave dates.",

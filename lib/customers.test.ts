@@ -98,9 +98,9 @@ test("optionLabel theo locale, fallback vi", () => {
 
 test("tìm SĐT không phụ thuộc dấu '-' và đầu 62", () => {
   const m = matchesNameOrPhone;
-  assert.equal(m("An", "0812-1214-1243", "081212"), true);
-  assert.equal(m("An", "0812-1214-1243", "+62 812 1214"), true);
-  assert.equal(m("An", "0812-1214-1243", "an"), true);
-  assert.equal(m("An", "0812-1214-1243", "0899"), false);
+  assert.equal(m("An", "0812-0000-1243", "081200"), true);
+  assert.equal(m("An", "0812-0000-1243", "+62 812 0000"), true);
+  assert.equal(m("An", "0812-0000-1243", "an"), true);
+  assert.equal(m("An", "0812-0000-1243", "0899"), false);
 });
 

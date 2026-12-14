@@ -3,12 +3,12 @@ import { fetchAllResult, must } from "@/lib/supabase/fetch-all";
 import { showSheetData } from "@/lib/sheet-data-server";
 import { CustomersManager } from "@/components/customers/customers-manager";
 import type { PipelineAppointment } from "@/components/customers/customer-pipeline";
-import type { AppointmentStaff } from "@/components/appointments/appointments-manager";
+import type { AppointmentStaff } from "@/types/appointment";
 import type { Customer } from "@/types/customer";
 import { CUSTOMER_OPTIONS, instagramUsername } from "@/lib/customer-options";
 
 export const CUSTOMER_LIST_FIELDS =
-  "id, smax_customer_id, full_name, phone, social_name, picture, thread, source, stage, " +
+  "id, full_name, phone, social_name, thread_link:thread->>link, source, stage, " +
   "staff_id, sales_id, first_contact, notes, created_at, updated_at, deleted_at, deposit_amount, payment_confirm_url, region_code, address_detail, rating, follow_up_at, service_categories, " +
   "other_channel, referrer_id, sheet_ref, instagram_username:smax_data->customer->instagram->>username";
 

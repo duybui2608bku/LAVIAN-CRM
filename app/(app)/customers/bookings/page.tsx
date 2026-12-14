@@ -1,4 +1,4 @@
-import type { AppointmentStaff } from "@/components/appointments/appointments-manager";
+import type { AppointmentStaff } from "@/types/appointment";
 import { BookingsManager, type BookingCustomer } from "@/components/appointments/bookings-manager";
 import { instagramUsername } from "@/lib/customer-options";
 import { showSheetData } from "@/lib/sheet-data-server";

@@ -1,4 +1,4 @@
-import type { AppointmentStaff } from "@/components/appointments/appointments-manager";
+import type { AppointmentStaff } from "@/types/appointment";
 import { PotentialManager } from "@/components/customers/potential-manager";
 import { CUSTOMER_OPTIONS, FOLLOW_UP_STAGES, instagramUsername } from "@/lib/customer-options";
 import { createClient } from "@/lib/supabase/server";

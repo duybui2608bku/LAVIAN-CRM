@@ -6,7 +6,7 @@ import { ShoppingCart } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { addAppointmentNote, deleteAppointmentNote, patchAppointment, patchCustomerAddress } from "@/app/(app)/appointments/actions";
 import { AppointmentDate } from "@/components/appointments/appointment-date";
-import { type AppointmentStaff } from "@/components/appointments/appointments-manager";
+import type { AppointmentStaff } from "@/types/appointment";
 import { CardPanel, type CardMe } from "@/components/cards/card-drawer";
 import { confirmStatus, isArrived } from "@/lib/kpi";
 import { formatRupiah } from "@/lib/currency";

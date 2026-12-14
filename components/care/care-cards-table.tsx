@@ -6,7 +6,8 @@ import { BellRing, CalendarClock, CalendarDays, CalendarPlus, Check, CheckCheck,
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { checkinCare, undoCareCheckin } from "@/app/(app)/care/cards/actions";
-import { CreateAppointmentDrawer, type AppointmentStaff } from "@/components/appointments/appointments-manager";
+import { CreateAppointmentDrawer } from "@/components/appointments/create-appointment-drawer";
+import type { AppointmentStaff } from "@/types/appointment";
 import { AppDrawer } from "@/components/common/app-drawer";
 import { DASH, StatusTag } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";

@@ -6,7 +6,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { CalendarCheck, CircleAlert, MessageCircleMore, PanelRightOpen, PhoneCall, Users } from "lucide-react";
 
 import { convertPotentialCustomer } from "@/app/(app)/customers/actions";
-import { CreateAppointmentDrawer, type AppointmentStaff } from "@/components/appointments/appointments-manager";
+import { CreateAppointmentDrawer } from "@/components/appointments/create-appointment-drawer";
+import type { AppointmentStaff } from "@/types/appointment";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { DataTable } from "@/components/common/data-table";
 import { MessagesModal, type MessagesCustomer } from "@/components/appointments/messages-modal";
@@ -18,7 +19,8 @@ import { NamePhone } from "@/components/common/name-phone";
 import { StatCard } from "@/components/common/stat-card";
 import { staffName, staffOptions } from "@/components/common/user-avatar";
 import { NoteCell } from "@/components/common/notes";
-import { CustomerDialog, CustomerNotesDrawer, SourceCell } from "@/components/customers/customers-manager";
+import { CustomerDialog } from "@/components/customers/customer-dialog";
+import { CustomerNotesDrawer, SourceCell } from "@/components/customers/customer-cells";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { CONVERTED_STATUS } from "@/lib/customer-options";
 import { matchesNameOrPhone, optionLabel } from "@/lib/customers";
@@ -179,11 +181,11 @@ export function PotentialManager({
       width: 90,
       align: "center",
       render: (_, c) =>
-        c.thread?.link ? (
+        c.thread_link ? (
           <Button
             type="text"
             size="small"
-            onClick={() => setChatFor({ id: c.id, full_name: c.full_name, thread_link: c.thread?.link })}
+            onClick={() => setChatFor({ id: c.id, full_name: c.full_name, thread_link: c.thread_link })}
             aria-label={tc("openThread")}
             title={tc("openThread")}
             icon={<MessageCircleMore className="size-4" />}

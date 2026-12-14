@@ -6,8 +6,8 @@
 Form SMAX SHALL gửi event `Lead` lên Meta Conversions API khi tạo khách có SĐT, hoặc khi cập nhật khách trước đó chưa có SĐT mà nay có SĐT. `event_id` SHALL là `lead-<customerId>`.
 
 #### Scenario: Tạo khách WA có SĐT
-- **WHEN** Telesales bấm Submit ở form SMAX với SĐT 0812-1214-1243
-- **THEN** khách được lưu và Meta nhận event `Lead` với `ph` = SHA-256 của `6281212141243`
+- **WHEN** Telesales bấm Submit ở form SMAX với SĐT 0812-0000-1243
+- **THEN** khách được lưu và Meta nhận event `Lead` với `ph` = SHA-256 của `6281200001243`
 
 #### Scenario: Khách IG chưa có SĐT
 - **WHEN** tạo khách IG không có SĐT

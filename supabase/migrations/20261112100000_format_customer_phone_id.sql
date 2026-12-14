@@ -3,7 +3,7 @@
 --   * bỏ ký tự không phải số; đầu "62" → bỏ; thiếu "0" đầu → thêm "0"
 --   * chỉ đổi khi đầu số là 081/082/083/085/087/088/089 và dài 10–13 số
 --   * nhóm 4-4-còn lại: phần giữa = min(4, ceil((n-4)/2))
---     vd 0812-1214-1243 (12 số), 0811-1011-23558 (13 số), 0811-9727-970 (11 số)
+--     vd 0812-0000-1243 (12 số), 0811-0000-23558 (13 số), 0811-0000-970 (11 số)
 --   * số khác (nước ngoài, cố định...) giữ nguyên.
 -- Thứ tự chạy: độc lập. Idempotent — chạy lại không đổi gì thêm.
 -- Dán vào Supabase SQL Editor chạy tay.

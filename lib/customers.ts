@@ -28,7 +28,7 @@ export function optionLabel(
 
 /**
  * Tìm theo tên hoặc SĐT. SĐT so theo chữ số (bỏ "-", "62" đầu = "0") nên gõ
- * "081212" hay "+62812" vẫn khớp "0812-1214-1243".
+ * "081200" hay "+62812" vẫn khớp "0812-0000-1243".
  */
 export function matchesNameOrPhone(name: string, phone: string, query: string): boolean {
   const q = query.trim().toLowerCase();

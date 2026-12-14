@@ -47,7 +47,7 @@ const ratio = (a: number | null, b: number | null) =>
 
 const LOCALE_TAG: Record<string, string> = { vi: "vi-VN", en: "en-US" };
 
-// BM chứa cả 2 tài khoản ads (GOMI, RASA).
+// BM chứa cả 3 tài khoản ads (GOMI, RASA, RAPI).
 const FB_BUSINESS_ID = "1389222792022238";
 const adsManagerUrl = (c: FbCampaign) =>
   `https://adsmanager.facebook.com/adsmanager/manage/campaigns?${new URLSearchParams({

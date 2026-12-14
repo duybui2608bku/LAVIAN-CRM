@@ -1,5 +1,5 @@
 import { CareCardsTable, type CareRow, type ChatState, type TourInfo } from "@/components/care/care-cards-table";
-import type { AppointmentStaff } from "@/components/appointments/appointments-manager";
+import type { AppointmentStaff } from "@/types/appointment";
 import { requirePermission } from "@/lib/auth";
 import { careDeadline, careReminders, careTasks, nextTours, tourState, toursByCustomer, type CareSource } from "@/lib/care";
 import { todayUtc7 } from "@/lib/notifications";

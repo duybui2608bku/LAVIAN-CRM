@@ -32,7 +32,6 @@ import { matchesNameOrPhone } from "@/lib/customers";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { toast } from "@/lib/toast";
 import { hhmm, latestMaster, tourBill, tourCommission, tourStatus, type TourStatus } from "@/lib/tours";
-import type { AppointmentCustomer } from "@/types/appointment";
 import type { Service } from "@/types/service";
 import type { TreatmentCard } from "@/types/card";
 import type { Tour } from "@/types/tour";
@@ -45,7 +44,6 @@ type Props = {
   pending: Tour[];
   services: Service[];
   staff: StaffRef[];
-  customers: AppointmentCustomer[];
   cards: TreatmentCard[]; // thẻ của các tour trên trang (trống khi không có quyền xem / bán thêm)
   cardTours: Tour[]; // mọi tour của các thẻ đó (lộ trình trong drawer thẻ)
   cardMe: CardMe;
@@ -74,7 +72,7 @@ export function TourView(props: Props) {
     {props.me.isTechnician ? <TechnicianTours {...shared} /> : <TourTable {...shared} />}
     {/* Tour gắn thẻ: thẻ (DV + toàn bộ lộ trình tour) nằm luôn trong drawer tour — 1 drawer, không mở drawer thẻ riêng. */}
     {open ? <TourDrawer key={open.id} tour={open} me={props.me} services={props.services} staff={props.staff}
-      customers={props.customers} onClose={() => setOpenId(null)}
+      onClose={() => setOpenId(null)}
       card={openTourCard ? <CardPanel card={openTourCard} tours={toursOfCard(openTourCard, props.cardTours)} services={props.services}
         staff={props.staff} me={meFor(openTourCard)} beside={520} journeyOpen /> : null} /> : null}
     <TourPhotosModal tour={find(photosId)} onClose={() => setPhotosId(null)} />

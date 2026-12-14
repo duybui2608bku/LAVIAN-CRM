@@ -27,6 +27,16 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 }
 
 /**
+ * Ghi lỗi ra log máy chủ (Vercel → Logs). `error` = DB, hết giờ chờ, lỗi code; `warn` = Error thường
+ * (dịch vụ ngoài báo lỗi, hoặc câu báo cho người dùng). Giá trị trong ngoặc / ngoặc kép và chuỗi số dài bị che:
+ * message của Postgres hay kèm dữ liệu người dùng gõ (SĐT, tên).
+ */
+function report(level: "error" | "warn", code: string, message: string) {
+  const safe = message.replace(/"[^"]*"|\([^)]*\)/g, "…").replace(/\+?\d[\d\s().-]{5,}\d/g, "…").slice(0, 300);
+  console[level](`[app] ${code}: ${safe}`);
+}
+
+/**
  * Gom lỗi từ mọi nguồn (Supabase / Zod / Error / giá trị lạ) về một
  * `AppError`. Luôn trả về AppError, không bao giờ ném thêm.
  */
@@ -35,6 +45,7 @@ export function normalizeError(err: unknown): AppError {
 
   // AbortSignal.timeout(15_000) ở các lời gọi dịch vụ ngoài (SMAX, Facebook, Pancake, Google).
   if (isRecord(err) && err.name === "TimeoutError") {
+    report("error", "TIMEOUT", "dịch vụ ngoài không trả lời sau 15 giây");
     return new AppError("Không trả lời sau 15 giây. Thử lại sau ít phút.", { code: "TIMEOUT", cause: err });
   }
 
@@ -56,6 +67,8 @@ export function normalizeError(err: unknown): AppError {
     typeof err.message === "string" &&
     ("code" in err || "status" in err || "details" in err || "hint" in err)
   ) {
+    // P0001 = `raise exception` trong hàm DB: luật nghiệp vụ từ chối, không phải sự cố.
+    if (err.code !== "P0001") report("error", typeof err.code === "string" ? err.code : "SUPABASE_ERROR", err.message);
     return new AppError(err.message, {
       code: typeof err.code === "string" ? err.code : "SUPABASE_ERROR",
       status: typeof err.status === "number" ? err.status : undefined,
@@ -64,11 +77,13 @@ export function normalizeError(err: unknown): AppError {
   }
 
   if (err instanceof Error) {
+    report(err.name === "Error" ? "warn" : "error", err.name, err.message);
     return new AppError(err.message || FALLBACK_MESSAGE, {
       code: "ERROR",
       cause: err,
     });
   }
 
+  report("error", "UNKNOWN", typeof err);
   return new AppError(FALLBACK_MESSAGE, { code: "UNKNOWN" });
 }

@@ -397,7 +397,7 @@ function CardBody({ card, tours, services, staff, me, beside, className, hidePay
     {creatingTour ? <CreateCardTourModal card={card} services={services} tours={tours} isAdmin={me.isAdmin}
       onClose={() => setCreatingTour(false)} /> : null}
     {openTour ? <TourDrawer key={openTour.id} tour={openTour} me={me.tour} services={services} staff={staff}
-      customers={[]} beside={beside} onClose={() => setTourId(null)} /> : null}
+      beside={beside} onClose={() => setTourId(null)} /> : null}
   </div>;
 }
 

@@ -442,6 +442,7 @@ async function autoSummarize(customerId: string, messages: ChatMessage[], staffI
 const UNIQUE_MESSAGES = {
   clinic_appointments_customer_time_idx: "duplicate",
   customers_phone_active_uidx: "phoneTaken",
+  customers_phone_digits_uidx: "phoneTaken",
   customers_smax_customer_id_uidx: "smaxTaken",
 } as const;
 function duplicateKey(e: unknown): (typeof UNIQUE_MESSAGES)[keyof typeof UNIQUE_MESSAGES] | "duplicateRecord" | null {
