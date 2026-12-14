@@ -1171,6 +1171,7 @@
       "refundEdited": "Refund {service}: {oldAmount} → {amount}",
       "payment": "Pembayaran {amount} · {method}",
       "paymentDeleted": "Menghapus pembayaran {amount} · {method}",
+      "paymentPhotos": "Menambah foto pembayaran {amount}: {oldN} → {n} foto",
       "tourCreated": "Tour dibuat {service} · {kind} · {date}",
       "tourDeleted": "Tour dihapus {service} pada {date}",
       "tourRestored": "Tour dipulihkan {service} pada {date}",

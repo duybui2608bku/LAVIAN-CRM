@@ -29,16 +29,22 @@ async function shrink(file: File, max = 1600): Promise<File> {
   }
 }
 
+/** Thu nhỏ + tải lên các file ảnh (bỏ file không phải ảnh) → URL để lưu DB. */
+export const uploadPhotos = (files: File[], kind: FileKind) =>
+  Promise.all(files.filter((f) => f.type.startsWith("image/")).map(async (f) => uploadImage(await shrink(f), { kind })));
+
 /**
  * 1 ô ảnh gọn: chưa có ảnh → ô "Chụp" / "Thêm ảnh"; có ảnh → ảnh đầu + badge "+N" (số ảnh còn lại), bấm xem cả nhóm
  * (xoá ảnh đang xem bằng nút thùng rác trong trình xem), nút nhỏ góc dưới để thêm. `capture` → mở camera sau của điện thoại;
  * không capture → chọn nhiều ảnh từ thư viện (ảnh bill…). Ảnh tải lên xong gọi `onChange` ngay.
  */
-export function PhotoField({ kind, label, value, onChange, capture, disabled }: {
+export function PhotoField({ kind, label, value, onChange, onBusyChange, capture, disabled }: {
   kind: FileKind;
   label: string;
   value: string[];
   onChange: (next: string[]) => Promise<unknown>;
+  /** Đang tải ảnh lên — form có nút lưu riêng phải chờ, nếu không sẽ lưu thiếu ảnh. */
+  onBusyChange?: (busy: boolean) => void;
   capture?: boolean;
   disabled?: boolean;
 }) {
@@ -52,13 +58,15 @@ export function PhotoField({ kind, label, value, onChange, capture, disabled }: 
     const images = files.filter((f) => f.type.startsWith("image/"));
     if (!images.length) return;
     setUploading(images.length);
+    onBusyChange?.(true);
     try {
-      const urls = await Promise.all(images.map(async (f) => uploadImage(await shrink(f), { kind })));
+      const urls = await uploadPhotos(images, kind);
       await onChange([...value, ...urls]);
     } catch (error) {
       toast.error(normalizeError(error).message);
     } finally {
       setUploading(0);
+      onBusyChange?.(false);
     }
   };
 

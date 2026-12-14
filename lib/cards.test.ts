@@ -167,6 +167,9 @@ test("nhật ký thẻ → thao tác: sửa buổi, hoàn, thu / xoá tiền, to
     [{ key: "refunded", values: { service: "s", amount: 50 } }]);
   assert.deepEqual(row("treatment_card_payments", "DELETE", { id: "p", card_id: "c", amount: -20, method: "cash" }, null),
     [{ key: "paymentDeleted", values: { service: undefined, amount: -20, method: "cash" } }]);
+  const pay = { id: "p", card_id: "c", amount: 50, method: "cash", images: [] };
+  assert.deepEqual(row("treatment_card_payments", "UPDATE", pay, { ...pay, images: ["a", "b"] }),
+    [{ key: "paymentPhotos", values: { service: undefined, amount: 50, oldN: 0, n: 2 } }]);
   assert.deepEqual(keys(row("treatment_cards", "UPDATE", { id: "c", cancelled_at: null, total: 1 }, { id: "c", cancelled_at: "x", total: 2 })),
     ["cardCancelled", "edited"]); // cột lạ vẫn hiện
 

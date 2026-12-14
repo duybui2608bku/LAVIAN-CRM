@@ -154,6 +154,7 @@ function LeadFormInner({ stages, user, uploadToken, onSignOut }: LeadFormProps &
   const params = useSearchParams();
   const integrationId = params.get("integration_id") ?? "";
   const [pending, start] = useTransition();
+  const [uploading, setUploading] = useState(false); // ảnh chuyển khoản đang tải → chưa cho gửi
   const [done, setDone] = useState(false);
   // Màn hình thành công: khách vừa lưu (để bấm Generate voucher) + voucher đã có của khách.
   const [saved, setSaved] = useState<{ id: string; phone: string; voucher: LeadVoucher | null } | null>(null);
@@ -462,7 +463,7 @@ function LeadFormInner({ stages, user, uploadToken, onSignOut }: LeadFormProps &
             />
           </Form.Item>
           <Form.Item name="payment_confirm_url" label={t("paymentConfirm")}>
-            <ImageUpload paste kind="deposit" uploadToken={uploadToken} previewSrc={existing?.payment_confirm_preview} label={t("uploadImage")} className="aspect-auto h-20 w-full" />
+            <ImageUpload paste kind="deposit" onBusyChange={setUploading} uploadToken={uploadToken} previewSrc={existing?.payment_confirm_preview} label={t("uploadImage")} className="aspect-auto h-20 w-full" />
           </Form.Item>
         </div>
         <Form.Item
@@ -496,7 +497,7 @@ function LeadFormInner({ stages, user, uploadToken, onSignOut }: LeadFormProps &
           <Button
             type="primary"
             className="flex-1"
-            loading={pending}
+            loading={pending || uploading}
             disabled={checkingCustomer || !!existing}
             onClick={onSubmit("create")}
           >
@@ -506,7 +507,7 @@ function LeadFormInner({ stages, user, uploadToken, onSignOut }: LeadFormProps &
             <Button
               type="primary"
               className="flex-1"
-              loading={pending}
+              loading={pending || uploading}
               disabled={checkingCustomer}
               onClick={onSubmit("update")}
             >
