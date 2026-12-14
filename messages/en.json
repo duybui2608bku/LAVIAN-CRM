@@ -1171,6 +1171,7 @@
       "refundEdited": "Refund of {service}: {oldAmount} → {amount}",
       "payment": "Payment {amount} · {method}",
       "paymentDeleted": "Deleted payment {amount} · {method}",
+      "paymentPhotos": "Added photos to payment {amount}: {oldN} → {n}",
       "tourCreated": "Tour created {service} · {kind} · {date}",
       "tourDeleted": "Tour deleted {service} on {date}",
       "tourRestored": "Tour restored {service} on {date}",

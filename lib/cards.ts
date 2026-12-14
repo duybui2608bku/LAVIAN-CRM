@@ -294,12 +294,17 @@ export const cardRefundSchema = z.object({ amount: money, method: z.enum(CARD_PA
 /** Sửa số buổi 1 DV trong thẻ (khớp check DB 1–100; server chặn thêm < số tour đã có). */
 export const cardItemSessionsSchema = cardItemInputSchema.shape.sessions;
 
+const paymentImages = z.array(z.string().refine(isCustomerFile("payment"))).max(30); // khớp check DB
+
 export const cardPaymentSchema = z.object({
   amount: z.number().int().min(-1e13).max(1e13).refine((v) => v !== 0),
   method: z.enum(CARD_PAYMENT_METHODS),
   note,
-  images: z.array(z.string().refine(isCustomerFile("payment"))).max(30).default([]), // khớp check DB
+  images: paymentImages.default([]),
 }).strict();
+
+/** Ảnh thêm vào khoản thu đã lưu. */
+export const cardPaymentImagesSchema = paymentImages.min(1);
 
 export const cardTourSchema = z.object({
   tour_date: z.iso.date(),
@@ -358,6 +363,8 @@ export function auditEntries(a: CardAudit): AuditEntry[] {
       break;
     case "treatment_card_payments":
       if (a.op !== "UPDATE") add(a.op === "INSERT" ? "payment" : "paymentDeleted", { amount: r.amount, method: r.method });
+      else if (changed("images")) add("paymentPhotos", { amount: r.amount, oldN: (o.images as unknown[]).length, n: (n.images as unknown[]).length });
+      handled.push("images");
       break;
     case "tours":
       // Tour: chỉ các cột trigger theo dõi; đổi khách / DV của tour thẻ bị guard chặn (phải khớp DV trong thẻ).

@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Form, Input, Select } from "antd";
 import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
@@ -74,6 +74,7 @@ export function CustomerDialog({
   const [form] = Form.useForm<Values>();
   const stage = Form.useWatch("stage", form);
   const [pending, start] = useTransition();
+  const [uploading, setUploading] = useState(false); // ảnh chuyển khoản đang tải → chưa cho lưu
   // Sửa ở trang lọc theo stage (Quản lý khách hàng / Đặt lịch): tên, SĐT, tên MXH, stage chỉ xem
   // (hiện 1 hàng trên tiêu đề) — muốn sửa vào trang Khách hàng.
   const locked = lockStage && !!editing;
@@ -127,7 +128,7 @@ export function CustomerDialog({
     <FormDrawer
       open={open}
       onClose={onClose}
-      pending={pending}
+      pending={pending || uploading}
       title={
         locked ? (
           <div className="flex min-w-0 items-center gap-2">
@@ -249,7 +250,7 @@ export function CustomerDialog({
         {/* Ảnh chuyển khoản cọc: khách tiềm năng chưa đặt lịch → chưa có cọc, ẩn ở trang Quản lý khách hàng. */}
         {!potentialStatus && (
           <Form.Item name="payment_confirm_url" label={t("paymentConfirm")} className="mb-0">
-            <ImageUpload paste kind="deposit" label={t("uploadImage")} />
+            <ImageUpload paste kind="deposit" onBusyChange={setUploading} label={t("uploadImage")} />
           </Form.Item>
         )}
       </Form>

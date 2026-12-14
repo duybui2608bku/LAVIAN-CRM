@@ -1171,6 +1171,7 @@
       "refundEdited": "Sửa tiền hoàn {service}: {oldAmount} → {amount}",
       "payment": "Thanh toán {amount} · {method}",
       "paymentDeleted": "Xoá khoản thanh toán {amount} · {method}",
+      "paymentPhotos": "Thêm ảnh thanh toán {amount}: {oldN} → {n} ảnh",
       "tourCreated": "Tạo tour {service} · {kind} · {date}",
       "tourDeleted": "Xoá tour {service} ngày {date}",
       "tourRestored": "Khôi phục tour {service} ngày {date}",

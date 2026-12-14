@@ -2,11 +2,11 @@
 
 import { useRef, useState, useTransition } from "react";
 import { Button, Checkbox, Divider, Empty, Image, Input, InputNumber, Modal, Popover, Radio, Select } from "antd";
-import { ChevronDown, ChevronUp, Handshake, Plus, Printer, RotateCcw, Route, Trash2, TrendingUp, Wallet } from "lucide-react";
+import { ChevronDown, ChevronUp, Handshake, ImagePlus, Plus, Printer, RotateCcw, Route, Trash2, TrendingUp, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import {
-  addCardItems, addCardPayment, adoptSheetCard, cancelCard, createCardTours, deleteCardItem, deleteCardPayment, getCardHistory, refundCard, rejectCardRefund,
+  addCardItems, addCardPayment, addCardPaymentImages, adoptSheetCard, cancelCard, createCardTours, deleteCardItem, deleteCardPayment, getCardHistory, refundCard, rejectCardRefund,
   updateCardItemSessions,
 } from "@/app/(app)/cards/actions";
 import { AuditHistory } from "@/components/cards/audit-history";
@@ -20,13 +20,15 @@ import { FormDrawer } from "@/components/common/form-drawer";
 import { Section } from "@/components/common/section";
 import { useServiceGroups } from "@/components/common/service-groups";
 import { staffName, staffOptions, type StaffRef } from "@/components/common/user-avatar";
-import { PhotoField } from "@/components/tour/photo-field";
+import { PhotoField, uploadPhotos } from "@/components/tour/photo-field";
 import { runAction, kindText, TourDrawer, TourStatusTag, type TourMe } from "@/components/tour/tour-drawer";
 import {
   CARD_PAYMENT_METHODS, cardMoney, cardRefundRange, cardStatus, isTourable, journeyDue, paymentRange, suggestTourKind, TOUR_KINDS, tourKindDetail,
   type CardPaymentMethod, type TourKind,
 } from "@/lib/cards";
 import { formatRupiah } from "@/lib/currency";
+import { normalizeError } from "@/lib/errors";
+import { toast } from "@/lib/toast";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { CardItem, TreatmentCard } from "@/types/card";
 import type { Service } from "@/types/service";
@@ -322,9 +324,11 @@ function CardBody({ card, tours, services, staff, me, beside, className, hidePay
               {p.created_by ? <span className="text-muted-foreground">{staffName(staff, p.created_by)}</span> : null}
             </div>
             {p.note ? <div className="text-xs text-muted-foreground">{p.note}</div> : null}
-            {p.images.length ? <div className="mt-1 flex flex-wrap gap-1"><Image.PreviewGroup>
+            {p.images.length || canEdit ? <div className="mt-1 flex flex-wrap items-center gap-1"><Image.PreviewGroup>
               {p.images.map((url) => <Image key={url} src={url} alt="" width={40} height={40} className="rounded object-cover" />)}
-            </Image.PreviewGroup></div> : null}
+            </Image.PreviewGroup>
+              {canEdit ? <AddPaymentPhotos paymentId={p.id} /> : null}
+            </div> : null}
           </div>
           <div className="flex shrink-0 items-center gap-1">
             <span className={p.amount < 0 ? "tabular-nums text-destructive" : "tabular-nums text-success"}>
@@ -529,9 +533,31 @@ function RefundCardButton({ card, used, mode }: {
   </Popover>;
 }
 
+/** Thêm ảnh vào khoản thu đã lưu (quên / chưa kịp đính kèm lúc thu) — tải xong lưu ngay; chỉ thêm, không xoá. */
+function AddPaymentPhotos({ paymentId }: { paymentId: string }) {
+  const t = useTranslations("cards");
+  const tt = useTranslations("tour");
+  const input = useRef<HTMLInputElement>(null);
+  const [pending, start] = useTransition();
+  const onFiles = (files: File[]) => start(async () => {
+    try {
+      const urls = await uploadPhotos(files, "payment");
+      if (urls.length) await runAction(addCardPaymentImages(paymentId, urls), tt("photoSaved"), t("saveError"));
+    } catch (error) {
+      toast.error(normalizeError(error).message);
+    }
+  });
+  return <>
+    <Button type="dashed" className="h-10" loading={pending} icon={<ImagePlus className="size-4" />} onClick={() => input.current?.click()}>{tt("addPhoto")}</Button>
+    <input ref={input} type="file" accept="image/*" multiple hidden
+      onChange={(e) => { onFiles([...(e.target.files ?? [])]); e.target.value = ""; }} />
+  </>;
+}
+
 /**
  * Form thu tiền hiện sẵn (số âm = hoàn tiền khách): 1 hàng số tiền + cách thu.
- * Ghi chú + ảnh bill + nút Thu tiền chỉ hiện khi đã nhập số tiền; Enter để lưu.
+ * Ghi chú + ảnh bill + nút Thu tiền chỉ hiện khi đã nhập số tiền. Chỉ lưu khi bấm nút, không dùng <form>: Enter / "Go" trên
+ * điện thoại từng lưu khoản thu trước khi kịp thêm ảnh, mà khoản thu đã lưu chỉ thêm ảnh được, không sửa được số tiền / cách thu.
  */
 function PaymentForm({ card }: { card: TreatmentCard }) {
   const t = useTranslations("cards");
@@ -539,6 +565,7 @@ function PaymentForm({ card }: { card: TreatmentCard }) {
   const [method, setMethod] = useState<CardPaymentMethod>("cash");
   const [note, setNote] = useState("");
   const [images, setImages] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
   const [pending, start] = useTransition();
   const range = paymentRange(card);
   // Vượt khoảng → báo ngay + khoá nút (DB cũng chặn: trigger treatment_card_payments_guard).
@@ -546,17 +573,12 @@ function PaymentForm({ card }: { card: TreatmentCard }) {
     : amount > range.max ? `${t("error.paymentOverDue")} (${formatRupiah(range.max)})`
     : amount < range.min ? `${t("error.refundOverPaid")} (${formatRupiah(-range.min)})`
     : null;
-  const canSave = !!amount && !over && !pending;
-  const save = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!canSave) return;
-    start(async () => {
-      if (await runAction(addCardPayment(card.id, { amount: amount ?? 0, method, note, images }), t("saved"), t("saveError"))) {
-        setAmount(null); setNote(""); setImages([]);
-      }
-    });
-  };
-  return <form onSubmit={save} className="flex flex-col gap-2">
+  const save = () => start(async () => {
+    if (await runAction(addCardPayment(card.id, { amount: amount ?? 0, method, note, images }), t("saved"), t("saveError"))) {
+      setAmount(null); setNote(""); setImages([]);
+    }
+  });
+  return <div className="flex flex-col gap-2">
     <div className="flex flex-wrap items-center gap-2">
       <MoneyInput className="min-w-40 flex-1" value={amount} onChange={setAmount} min={-1e13} ariaLabel={t("amount")} />
       <Radio.Group optionType="button" value={method} onChange={(e) => setMethod(e.target.value)}
@@ -566,11 +588,11 @@ function PaymentForm({ card }: { card: TreatmentCard }) {
     {amount ? <>
       <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("note")} maxLength={2000} />
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <PhotoField kind="payment" label={t("paymentPhotos")} value={images} onChange={async (next) => setImages(next)} />
-        <Button type="primary" htmlType="submit" loading={pending} disabled={!!over} icon={<Wallet className="size-4" />}>{t("addPayment")}</Button>
+        <PhotoField kind="payment" label={t("paymentPhotos")} value={images} onChange={async (next) => setImages(next)} onBusyChange={setUploading} />
+        <Button type="primary" loading={pending || uploading} disabled={!!over} icon={<Wallet className="size-4" />} onClick={save}>{t("addPayment")}</Button>
       </div>
     </> : null}
-  </form>;
+  </div>;
 }
 
 /**

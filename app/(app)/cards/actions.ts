@@ -6,7 +6,7 @@ import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { requireAnyPermission, requirePermission } from "@/lib/auth";
 import {
-  cardCreateSchema, cardItemSessionsSchema, cardItemsAddSchema, cardPaymentSchema, cardRefundSchema, cardTourSchema, isTourable, tourKindDetail,
+  cardCreateSchema, cardItemSessionsSchema, cardItemsAddSchema, cardPaymentImagesSchema, cardPaymentSchema, cardRefundSchema, cardTourSchema, isTourable, tourKindDetail,
   voucherAmount, type CardAudit,
 } from "@/lib/cards";
 import { normalizeError } from "@/lib/errors";
@@ -230,6 +230,16 @@ export async function addCardPayment(cardId: string, input: z.input<typeof cardP
     if (!(await openCard(db, cardId))) return t("error.cancelled");
     const { error } = await db.from("treatment_card_payments").insert({ ...values, card_id: cardId, created_by: profile.id });
     if (error) throw error;
+  });
+}
+
+/** Thêm ảnh vào khoản thu đã lưu — RPC chỉ nối thêm, không sửa được số tiền hay gỡ ảnh cũ. */
+export async function addCardPaymentImages(paymentId: string, images: string[]) {
+  return run(async (_, db) => {
+    z.uuid().parse(paymentId);
+    const values = cardPaymentImagesSchema.parse(images);
+    await requirePermission("cards.edit");
+    must(await db.rpc("add_card_payment_images", { p_payment_id: paymentId, p_images: values }));
   });
 }
 

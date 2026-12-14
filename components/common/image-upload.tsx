@@ -39,6 +39,8 @@ export interface ImageUploadProps {
   value?: string | null;
   /** Gọi khi upload xong (url) hoặc xóa (null). */
   onChange?: (url: string | null) => void;
+  /** Đang tải ảnh lên — form phải chờ rồi mới cho lưu, nếu không sẽ lưu thiếu ảnh. */
+  onBusyChange?: (busy: boolean) => void;
   maxSizeMb?: number;
   disabled?: boolean;
   className?: string;
@@ -61,6 +63,7 @@ export interface ImageUploadProps {
 export function ImageUpload({
   value,
   onChange,
+  onBusyChange,
   maxSizeMb = 10,
   disabled,
   className,
@@ -86,6 +89,7 @@ export function ImageUpload({
       return;
     }
     setBusy(true);
+    onBusyChange?.(true);
     try {
       const url = await uploadImage(file, { kind, token: uploadToken });
       setLocal({ url, src: URL.createObjectURL(file) });
@@ -94,6 +98,7 @@ export function ImageUpload({
       toast.error(normalizeError(err).message);
     } finally {
       setBusy(false);
+      onBusyChange?.(false);
     }
   };
 
