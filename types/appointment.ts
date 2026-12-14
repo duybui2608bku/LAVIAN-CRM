@@ -1,3 +1,4 @@
+import type { StaffRef } from "@/components/common/user-avatar";
 import type { CustomerNote, OtherChannel } from "./customer";
 import type { AppointmentPerformer } from "./customer-360";
 import type { TimelineNote } from "./note";
@@ -47,6 +48,9 @@ export interface Appointment {
   created_by: string | null; // người tạo lịch (lịch cũ không truy được → null)
   performers?: AppointmentPerformer[]; // người thực hiện thêm (ngoài Master) — chỉ trang /appointments nạp
 }
+
+/** Nhân viên cho ô chọn (kèm trạng thái + bộ phận để lọc). */
+export type AppointmentStaff = StaffRef & { status: string; department: string | null };
 
 export type AppointmentCustomer = {
   id: string;

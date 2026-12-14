@@ -6,10 +6,8 @@ import type { StaffRef } from "@/components/common/user-avatar";
 import { getCurrentProfile } from "@/lib/auth";
 import { firstTourIds } from "@/lib/tours";
 import { createClient } from "@/lib/supabase/server";
-import { fetchAllResult } from "@/lib/supabase/fetch-all";
 import { CARD_FIELDS, type TreatmentCard } from "@/types/card";
 import { TOUR_FIELDS, type Tour } from "@/types/tour";
-import type { AppointmentCustomer } from "@/types/appointment";
 import type { Service } from "@/types/service";
 import { te } from "@/lib/errors/translate";
 
@@ -30,7 +28,7 @@ export default async function TourPage({ searchParams }: { searchParams: Promise
     .order("created_at", { ascending: false });
   if (isTechnician) tourQuery = tourQuery.eq("technician_id", profile.id);
 
-  const [tours, pending, services, staff, customers] = await Promise.all([
+  const [tours, pending, services, staff] = await Promise.all([
     tourQuery,
     // Tour chờ nhận mọi ngày — chỉ KTV cần (người khác thấy trong bảng).
     isTechnician
@@ -40,11 +38,8 @@ export default async function TourPage({ searchParams }: { searchParams: Promise
     db.from("services").select("*").order("sort_order"),
     // Không lọc bộ phận: người đã đổi bộ phận vẫn hiện tên trên tour cũ.
     db.from("profiles").select("id,user_name,avatar_url,status,department").order("user_name"),
-    // fetchAllResult: đọc đủ mọi trang (PostgREST trả tối đa 1000 dòng/lần), id làm khoá phụ để phân trang ổn định.
-    isTechnician ? null : fetchAllResult((a, b) => db.from("customers").select("id,full_name,phone,source")
-      .is("deleted_at", null).order("full_name").order("id").range(a, b)),
   ]);
-  for (const result of [tours, pending, services, staff, customers]) {
+  for (const result of [tours, pending, services, staff]) {
     if (result?.error) throw new Error(result.error.message);
   }
   // Hoá đơn = giá trọn gói của dòng thẻ, chỉ ghi ở tour thật đầu tiên của dòng (mọi tháng) — tourBill.
@@ -79,7 +74,6 @@ export default async function TourPage({ searchParams }: { searchParams: Promise
     cardMe={me}
     services={(services.data ?? []) as Service[]}
     staff={(staff.data ?? []) as StaffRef[]}
-    customers={(customers?.data ?? []) as AppointmentCustomer[]}
   />;
 }
 

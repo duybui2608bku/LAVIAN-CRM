@@ -10,12 +10,9 @@ import { CalendarDays, CalendarPlus, CircleAlert, CircleCheck, Clock, MessageCir
 import { addAppointmentNote, deleteAppointmentNote, getAppointmentLogs, patchAppointment } from "@/app/(app)/appointments/actions";
 import { AppointmentLogTimeline } from "@/components/customers/appointment-history-drawer";
 import { AppointmentDate } from "@/components/appointments/appointment-date";
-import {
-  AppointmentNotesDrawer,
-  BookingStatusTag,
-  CreateAppointmentDrawer,
-  type AppointmentStaff,
-} from "@/components/appointments/appointments-manager";
+import { AppointmentNotesDrawer } from "@/components/appointments/appointments-manager";
+import { CreateAppointmentDrawer } from "@/components/appointments/create-appointment-drawer";
+import { BookingStatusTag } from "@/components/appointments/status-tags";
 import { DASH, DateTimeCell, StatusTag } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { DataTable } from "@/components/common/data-table";
@@ -30,7 +27,7 @@ import { Section } from "@/components/common/section";
 import { SourceIcon } from "@/components/common/source-icon";
 import { StatCard } from "@/components/common/stat-card";
 import { staffName, staffOptions } from "@/components/common/user-avatar";
-import { SourceCell } from "@/components/customers/customers-manager";
+import { SourceCell } from "@/components/customers/customer-cells";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { formatRupiah } from "@/lib/currency";
 import { matchesNameOrPhone } from "@/lib/customers";
@@ -41,8 +38,8 @@ import {
   type Appointment,
   type AppointmentCustomer,
   type AppointmentPatch,
+  type AppointmentStaff,
 } from "@/types/appointment";
-import type { Customer } from "@/types/customer";
 import type { Service } from "@/types/service";
 import { useServiceGroups } from "@/components/common/service-groups";
 
@@ -275,7 +272,7 @@ export function BookingsManager({
       width: 150,
       render: (_, a) => {
         const c = customerMap.get(a.customer_id)!;
-        return <SourceCell customer={{ ...c, thread: c.thread_link ? { link: c.thread_link } : null } as unknown as Customer} />;
+        return <SourceCell customer={c} />;
       },
     },
     {

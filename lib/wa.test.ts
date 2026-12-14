@@ -5,7 +5,7 @@ import { campaignIg, campaignWa, summarizeByWa, waNumber } from "./wa.ts";
 
 test("waNumber: 4 số cuối của page WhatsApp trong link SMAX", () => {
   assert.equal(
-    waNumber("https://smax.ai/bizs/x/chats/waw6281111858631?tid=waw6281287391544@s.whatsapp.net"),
+    waNumber("https://smax.ai/bizs/x/chats/waw6281111858631?tid=waw6281200001544@s.whatsapp.net"),
     "WA-8631",
   );
   assert.equal(waNumber("https://smax.ai/bizs/x/chats/ig17841474444790127?tid=ig1"), null);

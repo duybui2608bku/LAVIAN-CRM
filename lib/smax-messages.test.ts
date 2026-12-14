@@ -5,8 +5,8 @@ import { threadRef, toChatMessages } from "./smax-messages.ts";
 
 test("threadRef: WA + IG link, link lạ → null", () => {
   assert.deepEqual(
-    threadRef("https://smax.ai/bizs/lavianbeautycenter/chats/waw6281918453455?tid=waw628126644172@s.whatsapp.net"),
-    { page: "waw6281918453455", tid: "waw628126644172@s.whatsapp.net" },
+    threadRef("https://smax.ai/bizs/lavianbeautycenter/chats/waw6281918453455?tid=waw628120000172@s.whatsapp.net"),
+    { page: "waw6281918453455", tid: "waw628120000172@s.whatsapp.net" },
   );
   assert.deepEqual(threadRef("https://smax.ai/bizs/x/chats/ig17841474444790127?tid=ig917735151270419"), {
     page: "ig17841474444790127",

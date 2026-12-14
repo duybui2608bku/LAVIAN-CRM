@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { Button, Form, Select } from "antd";
 import { CheckCircle2, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -14,11 +14,11 @@ import { FormDrawer } from "@/components/common/form-drawer";
 import { NotesPanel } from "@/components/common/notes";
 import { Section } from "@/components/common/section";
 import { staffName, staffOptions, type StaffRef } from "@/components/common/user-avatar";
+import { usePickCustomers } from "@/components/customers/use-pick-customers";
 import { PhotoField } from "@/components/tour/photo-field";
 import { formatRupiah, toVnd } from "@/lib/currency";
 import { toast } from "@/lib/toast";
 import { hhmm, tourCommission, tourStatus, type TourStatus } from "@/lib/tours";
-import type { AppointmentCustomer } from "@/types/appointment";
 import type { Service } from "@/types/service";
 import type { Tour, TourImageField, TourPatch } from "@/types/tour";
 import { TECHNICIAN_DEPARTMENTS } from "@/types/user";
@@ -54,8 +54,6 @@ export async function runAction(action: Promise<{ error?: string }>, success: st
   }
 }
 
-const customerOptions = (customers: AppointmentCustomer[]) =>
-  customers.map((c) => ({ value: c.id, label: [c.full_name, c.phone].filter(Boolean).join(" · ") }));
 const serviceOptions = (services: Service[], current?: string) => services
   .filter((s) => s.is_active || s.id === current).map((s) => ({ value: s.id, label: s.name }));
 
@@ -74,7 +72,6 @@ type DrawerProps = {
   me: TourMe;
   services: Service[];
   staff: StaffRef[];
-  customers: AppointmentCustomer[];
   /** Mở cạnh drawer chứa nó (rộng `beside` px, vd. drawer thẻ / lịch hẹn) thay vì đè lên. */
   beside?: number;
   /** Thẻ liệu trình của tour (trang Tour) — hiện ngay trong drawer tour, không mở drawer thẻ riêng. */
@@ -121,7 +118,7 @@ function PlannedTourDrawer({ tour, me, services, staff, beside, card, onClose }:
   </FormDrawer>;
 }
 
-function WorkTourDrawer({ tour, me, services, staff, customers, beside, card, onClose }: DrawerProps) {
+function WorkTourDrawer({ tour, me, services, staff, beside, card, onClose }: DrawerProps) {
   const t = useTranslations("tour");
   const [form] = Form.useForm<WorkValues>();
   const [pending, start] = useTransition();
@@ -130,6 +127,13 @@ function WorkTourDrawer({ tour, me, services, staff, customers, beside, card, on
   const canEdit = me.canEdit && (me.isAdmin || (status !== "confirmed" && (!me.isTechnician || isOwner)));
   const canEditBasic = canEdit && !me.isTechnician;
   const fromCard = !!tour.card_item_id; // tour từ thẻ liệu trình: khách + dịch vụ cố định theo thẻ
+  // Danh sách khách chỉ tải khi ô chọn khách hiện ra; luôn có khách của tour để ô không trống lúc chờ.
+  const picked = usePickCustomers(canEditBasic && !fromCard);
+  const customerOptions = useMemo(() => {
+    const current = { id: tour.customer_id, full_name: tour.customer?.full_name ?? "", phone: tour.customer?.phone ?? "" };
+    return (picked.some((c) => c.id === current.id) ? picked : [current, ...picked])
+      .map((c) => ({ value: c.id, label: [c.full_name, c.phone].filter(Boolean).join(" · ") }));
+  }, [picked, tour.customer_id, tour.customer]);
   const canClaim = me.canEdit && me.isTechnician && status === "pending";
   // Master không sửa trường nào trong form (ảnh / ghi chú tự lưu) → không có nút Lưu, footer chỉ còn Trả tour.
   const hasFields = canEditBasic || me.isAdmin;
@@ -188,7 +192,7 @@ function WorkTourDrawer({ tour, me, services, staff, customers, beside, card, on
           <Select showSearch={{ optionFilterProp: "label" }} options={serviceOptions(services, tour.service_id)} />
         </Form.Item>
         <Form.Item name="customer_id" label={t("customer")} rules={[{ required: true, message: t("required") }]}>
-          <Select showSearch={{ optionFilterProp: "label" }} options={customerOptions(customers)} />
+          <Select showSearch={{ optionFilterProp: "label" }} options={customerOptions} />
         </Form.Item>
       </> : <dl className="mb-4 grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1.5 text-sm">
         <dt className="text-muted-foreground">{t("date")}</dt>

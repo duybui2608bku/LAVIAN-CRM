@@ -73,14 +73,12 @@ export interface CustomerInput {
 /** Khách hàng — ánh xạ bảng `public.customers`. */
 export interface Customer {
   id: string;
-  smax_customer_id: string | null;
   full_name: string;
   phone: string;
   social_name: string | null; // tên hiển thị MXH (SMAX name_original)
-  picture: string | null; // URL avatar khách (SMAX customer.picture)
   /** Chỉ có ở DB / lead-form — /customers không nạp. */
   tags?: SmaxTag[];
-  thread: SmaxThread | null;
+  thread_link?: string | null; // link hội thoại SMAX (customers.thread->>link)
   /** Nguyên `data` event SMAX lúc gửi form — chỉ có ở DB, /customers không nạp. */
   smax_data?: Record<string, unknown> | null;
   /** Rút từ smax_data.customer.instagram.username lúc nạp /customers (không phải cột DB). */

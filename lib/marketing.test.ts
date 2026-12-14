@@ -27,7 +27,7 @@ test("supaRange: ISO UTC nửa mở phủ trọn ngày VN", () => {
   });
 });
 
-test("fetchFbAds cộng spend + tin nhắn của 2 tài khoản ads", async () => {
+test("fetchFbAds cộng spend + tin nhắn của các tài khoản ads", async () => {
   const originalFetch = globalThis.fetch;
   const originalToken = process.env.FB_TOKEN;
   process.env.FB_TOKEN = "test-token";
@@ -36,7 +36,7 @@ test("fetchFbAds cộng spend + tin nhắn của 2 tài khoản ads", async () =
     const url = new URL(String(input));
     accounts.push(url.pathname.split("/")[2]);
     assert.equal(url.searchParams.get("fields"), "spend,actions,account_currency");
-    const empty = url.pathname.includes("405282048979489");
+    const empty = !url.pathname.includes("1494701561142295");
     return Response.json({
       data: empty
         ? []
@@ -64,6 +64,7 @@ test("fetchFbAds cộng spend + tin nhắn của 2 tài khoản ads", async () =
     });
     assert.deepEqual(accounts.sort(), [
       "act_1494701561142295",
+      "act_3723515967967924",
       "act_405282048979489",
     ]);
   } finally {
@@ -107,7 +108,9 @@ test("fetchFbCampaigns lọc impressions > 0, trạng thái best-effort, sắp t
             { campaign_id: "c1", campaign_name: "A", account_id: "1494701561142295", spend: "100", impressions: "50", reach: "40" },
             { campaign_id: "c0", campaign_name: "Zero", spend: "0", impressions: "0", reach: "0" },
           ]
-        : [
+        : url.pathname.includes("3723515967967924")
+          ? [] // tài khoản không chạy trong kỳ
+          : [
             {
               campaign_id: "c2",
               campaign_name: "B",

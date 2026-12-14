@@ -1527,7 +1527,6 @@
     "offCount": "{n} orang cuti",
     "nobodyOff": "Tidak ada yang cuti hari ini",
     "more": "+{n} orang",
-    "err_login": "Silakan masuk terlebih dahulu.",
     "err_kind": "Pilih jenis cuti.",
     "err_period": "Pilih sesi cuti.",
     "err_range": "Rentang tanggal cuti tidak valid.",

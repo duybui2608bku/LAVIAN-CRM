@@ -59,21 +59,26 @@ export function useNotifications(userId: string | null) {
       .then(({ data }) => {
         if (active && data) setItems(data as AppNotification[]);
       });
-    const channel = supabase
-      .channel(`notifications:${userId}`)
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
-        (payload) => {
-          const n = payload.new as AppNotification;
-          setItems((prev) => mergeNotification(prev, n, LIMIT));
-          const key = n.ref ?? n.id;
-          const now = Date.now();
-          if (now - (toasted.get(key) ?? 0) > TOAST_GAP_MS) toast.info(textRef.current(n));
-          toasted.set(key, now);
-        },
-      )
-      .subscribe();
+    // Nạp phiên đăng nhập xong mới mở kênh: mở ngay thì yêu cầu đăng ký đi không kèm token → DB từ chối, chuông im.
+    let channel: ReturnType<typeof supabase.channel> | undefined;
+    void supabase.realtime.setAuth().then(() => {
+      if (!active) return;
+      channel = supabase
+        .channel(`notifications:${userId}`)
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
+          (payload) => {
+            const n = payload.new as AppNotification;
+            setItems((prev) => mergeNotification(prev, n, LIMIT));
+            const key = n.ref ?? n.id;
+            const now = Date.now();
+            if (now - (toasted.get(key) ?? 0) > TOAST_GAP_MS) toast.info(textRef.current(n));
+            toasted.set(key, now);
+          },
+        )
+        .subscribe();
+    });
 
     // Tổng hợp CSKH thẻ (liệu trình + cần hỏi thăm): 1 lần / ngày / trình duyệt (server chặn trùng lần nữa).
     const digestKey = `journey-digest:${userId}`;
@@ -85,7 +90,7 @@ export function useNotifications(userId: string | null) {
 
     return () => {
       active = false;
-      supabase.removeChannel(channel);
+      if (channel) void supabase.removeChannel(channel);
     };
   }, [userId]);
 

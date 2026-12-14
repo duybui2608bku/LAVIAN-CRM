@@ -28,17 +28,17 @@ test("phoneQuery: ô tìm là SĐT hay tên", () => {
 });
 
 test("formatPhone: Indonesian mobile → 0xxx-xxxx-xxxx", () => {
-  assert.equal(formatPhone("+6281295759045"), "0812-9575-9045");
-  assert.equal(formatPhone("628129926516"), "0812-9926-516");
-  assert.equal(formatPhone("62885810304734"), "0885-8103-04734");
-  assert.equal(formatPhone("081212141243"), "0812-1214-1243");
-  assert.equal(formatPhone("0811-1011-23558"), "0811-1011-23558");
-  assert.equal(formatPhone("0895421360504"), "0895-4213-60504");
-  assert.equal(formatPhone("08119727970"), "0811-9727-970");
-  assert.equal(formatPhone("0856933186"), "0856-933-186");
-  assert.equal(formatPhone("811-813-549"), "0811-813-549");
-  assert.equal(formatPhone("812-9992-8328"), "0812-9992-8328");
-  assert.equal(formatPhone("+083877253926"), "0838-7725-3926");
+  assert.equal(formatPhone("+6281200009045"), "0812-0000-9045");
+  assert.equal(formatPhone("628120000516"), "0812-0000-516");
+  assert.equal(formatPhone("62885800004734"), "0885-8000-04734");
+  assert.equal(formatPhone("081200001243"), "0812-0000-1243");
+  assert.equal(formatPhone("0811-0000-23558"), "0811-0000-23558");
+  assert.equal(formatPhone("0895400000504"), "0895-4000-00504");
+  assert.equal(formatPhone("08110000970"), "0811-0000-970");
+  assert.equal(formatPhone("0856000186"), "0856-000-186");
+  assert.equal(formatPhone("811-000-549"), "0811-000-549");
+  assert.equal(formatPhone("812-0000-8328"), "0812-0000-8328");
+  assert.equal(formatPhone("+083800003926"), "0838-0000-3926");
 });
 
 test("formatPhone: non-Indonesian-mobile kept as typed", () => {

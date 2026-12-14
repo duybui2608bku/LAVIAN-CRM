@@ -1527,7 +1527,6 @@
     "offCount": "{n} người nghỉ",
     "nobodyOff": "Không ai nghỉ ngày này",
     "more": "+{n} người",
-    "err_login": "Bạn cần đăng nhập.",
     "err_kind": "Vui lòng chọn loại nghỉ.",
     "err_period": "Vui lòng chọn buổi nghỉ.",
     "err_range": "Khoảng ngày nghỉ không hợp lệ.",

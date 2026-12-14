@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { getCurrentProfile } from "@/lib/auth";
+import { requireActive } from "@/lib/auth";
 import { normalizeError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -14,12 +14,6 @@ import { te } from "@/lib/errors/translate";
 type Result = { error?: string };
 
 const fail = (e: unknown) => ({ error: normalizeError(e).message });
-
-async function requireActive() {
-  const profile = await getCurrentProfile();
-  if (profile?.status !== "active") throw new Error(await te("login"));
-  return profile;
-}
 
 /** Ảnh: URL https từ /api/upload (CDN). */
 const isImageUrl = (u: unknown): u is string => typeof u === "string" && u.length <= 1000 && /^https:\/\/\S+$/.test(u);

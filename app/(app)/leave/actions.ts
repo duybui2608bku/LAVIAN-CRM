@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 
-import { getCurrentProfile } from "@/lib/auth";
+import { requireActive } from "@/lib/auth";
 import { canReviewLeave } from "@/lib/leave";
 import { normalizeError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
@@ -19,20 +19,11 @@ const DB_ERRORS = ["leave_overlap", "leave_bad_transition"];
 
 const fail = async (e: unknown): Promise<Result> => {
   const message = normalizeError(e).message;
-  if (message === UNAUTHENTICATED) return err("login");
   const known = DB_ERRORS.find((k) => message.includes(k));
   return known ? err(known.replace("leave_", "")) : { error: message };
 };
 
 const isYmd = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
-
-const UNAUTHENTICATED = "leave:unauthenticated";
-
-async function requireActive() {
-  const profile = await getCurrentProfile();
-  if (profile?.status !== "active") throw new Error(UNAUTHENTICATED);
-  return profile;
-}
 
 const refresh = () => revalidatePath("/leave", "layout");
 

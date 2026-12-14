@@ -11,8 +11,9 @@ import { te } from "./errors/translate.ts";
 import { daysLeft } from "./token-expiry.ts";
 import { memo, ttlCache } from "./ttl-cache.ts";
 
-// ponytail: 2 account id hardcode — thành config khi có nhu cầu thêm/bớt tài khoản.
-const FB_AD_ACCOUNTS = ["act_1494701561142295", "act_405282048979489"];
+// GOMI 01, RASA, RAPI - 01 (cùng BM, đều VND).
+// ponytail: account id hardcode — thành config khi có nhu cầu thêm/bớt thường xuyên.
+const FB_AD_ACCOUNTS = ["act_1494701561142295", "act_405282048979489", "act_3723515967967924"];
 const FB_API = "https://graph.facebook.com/v25.0";
 const SMAX_DISTRIBUTION_API =
   "https://api.smax.ai/bizs/lavianbeautycenter/statistics-v2/supporter-distribution";
@@ -327,7 +328,7 @@ export async function fetchFbCampaigns(
   if (!token) throw new Error(await te("missingFbToken"));
   const time_range = JSON.stringify({ since: from, until: to });
 
-  // Mỗi tài khoản: insights trước, rồi hỏi trạng thái/nền tảng của đúng các chiến dịch đó; 2 tài khoản song song.
+  // Mỗi tài khoản: insights trước, rồi hỏi trạng thái/nền tảng của đúng các chiến dịch đó; các tài khoản song song.
   const byAccount = await Promise.all(
     FB_AD_ACCOUNTS.map(async (act) => {
       const qs = new URLSearchParams({

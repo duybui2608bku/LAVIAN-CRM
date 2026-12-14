@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { getCurrentProfile, requireAdmin } from "@/lib/auth";
+import { requireActive, requireAdmin } from "@/lib/auth";
 import { normalizeError } from "@/lib/errors";
 import { isDocumentCategory } from "@/lib/document-categories";
 import { googleDocId, googleImageSources, parseGoogleDocHtml } from "@/lib/google-docs";
@@ -18,12 +18,6 @@ const LIST = "/documents";
 const VIEW = "/documents/[id]";
 
 const fail = (e: unknown) => ({ error: normalizeError(e).message });
-
-async function requireActive() {
-  const profile = await getCurrentProfile();
-  if (profile?.status !== "active") throw new Error(await te("login"));
-  return profile;
-}
 
 /** Xoá file PDF / video cũ — best-effort (file mồ côi không ảnh hưởng tài liệu). */
 async function removeFiles(paths: (string | null | undefined)[]) {

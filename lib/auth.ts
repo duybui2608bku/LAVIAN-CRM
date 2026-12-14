@@ -37,6 +37,13 @@ export const getCurrentProfile = cache(async (): Promise<CurrentProfile | null> 
 const forbidden = async () =>
   new AppError(await te("forbidden"), { code: "FORBIDDEN", status: 403 });
 
+/** Chỉ cần đăng nhập bằng tài khoản đang hoạt động (không đòi quyền riêng). */
+export async function requireActive(): Promise<CurrentProfile> {
+  const profile = await getCurrentProfile();
+  if (profile?.status !== "active") throw new AppError(await te("login"), { code: "UNAUTHENTICATED", status: 401 });
+  return profile;
+}
+
 /** Chặn thao tác nếu user (đang hoạt động) thiếu quyền `key`. Dùng đầu Server Action / page. */
 export async function requirePermission(key: Permission): Promise<CurrentProfile> {
   const profile = await getCurrentProfile();
