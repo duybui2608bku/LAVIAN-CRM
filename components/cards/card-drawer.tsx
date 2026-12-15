@@ -13,6 +13,7 @@ import { AuditHistory } from "@/components/cards/audit-history";
 import { CardItemsDrawer } from "@/components/cards/card-items-drawer";
 import { MoneyInput } from "@/components/common/money-input";
 import { CardPrint } from "@/components/cards/card-print";
+import { EditItemButton } from "@/components/cards/edit-item-button";
 import { DASH, StatusTag } from "@/components/common/cells";
 import { ConfirmAction } from "@/components/common/confirm-action";
 import { DatePicker, TimePicker } from "@/components/common/date-picker";
@@ -211,7 +212,7 @@ function CardActions({ card, tours, me, onCancelled }: Pick<CardProps, "card" | 
 }
 
 /**
- * Bảng dịch vụ: tên, nhóm · giá, "Đã dùng x/y" (sửa tại chỗ khi `editable`), Upsale · người bán, dòng đã hoàn, xoá DV, kết quả laser
+ * Bảng dịch vụ: tên, nhóm · giá, "Đã dùng x/y" (sửa tại chỗ khi `editable`), Upsale · người bán, dòng đã hoàn, đổi / xoá DV, kết quả laser
  * + dòng tổng tiền thẻ (`money` — người không có quyền thẻ, vd Master, chỉ thấy Tổng DV − Voucher = Giá trị, không thấy Đã thu / Công nợ).
  */
 function CardServices({ card, tours, services, staff, editable, money, className }: Pick<CardProps, "card" | "tours" | "services" | "staff"> & {
@@ -229,7 +230,7 @@ function CardServices({ card, tours, services, staff, editable, money, className
     && serviceOf(item.service_id)?.group_id === "laser" && card.items.some((i) => !i.refunded_at && serviceOf(i.service_id)?.group_id === "alis");
 
   // Bảng chia cột (subgrid, thẳng hàng giữa các dòng + dòng tổng): Dịch vụ (nhóm ở dòng dưới) · Đã dùng · Upsale (người bán,
-  // Sales chia tour) · Giá · xoá (mép phải, chỉ khi sửa được). Nút xoá chỉ hiện khi hover dòng / focus (máy cảm ứng: luôn hiện).
+  // Sales chia tour) · Giá · đổi + xoá (mép phải, chỉ khi sửa được). Nút chỉ hiện khi hover dòng / focus (máy cảm ứng: luôn hiện).
   // Dòng DV không nền (lề ngang px-3 = khối tổng → số thẳng cột); chỉ khối tổng nền xám.
   const head = "text-xs font-medium text-muted-foreground";
   // Điện thoại: bỏ cột Upsale (chật), người bán thêm hiện dưới tên DV.
@@ -275,8 +276,10 @@ function CardServices({ card, tours, services, staff, editable, money, className
         {mobile ? null : upsale}
         <div className={`text-right text-sm tabular-nums ${item.refunded_at ? "line-through opacity-60" : ""}`}>{formatRupiah(item.price)}</div>
         {editable ? <div className="transition-opacity group-hover:opacity-100 focus-within:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:opacity-0">
-          {!item.refunded_at ? <DeleteItemButton item={item} name={s?.name ?? ""} used={n}
-            last={card.items.length < 2} /> : null}
+          {!item.refunded_at ? <div className="flex">
+            {s ? <EditItemButton card={card} item={item} service={s} services={services} tours={tours.filter((x) => x.card_item_id === item.id)} /> : null}
+            <DeleteItemButton item={item} name={s?.name ?? ""} used={n} last={card.items.length < 2} />
+          </div> : null}
         </div> : null}
       </li>;
     })}

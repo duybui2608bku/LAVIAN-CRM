@@ -85,6 +85,10 @@ type GroupService = { group_id: string; tourable: boolean };
 export const groupTaken = (service: GroupService, taken: GroupService[]) =>
   service.tourable && taken.some((s) => s.tourable && s.group_id === service.group_id);
 
+/** Đổi DV của dòng thẻ: cùng nhóm, cùng loại → loại tour + lộ trình không đổi. Khớp RPC update_treatment_card_item. */
+export const swappable = (a: GroupService & { name: string }, b: GroupService & { name: string }) =>
+  a.group_id === b.group_id && a.tourable === b.tourable && /plasma/i.test(a.name) === /plasma/i.test(b.name);
+
 /** Trạng thái thẻ: huỷ / đã hoàn (khoá) / chờ admin duyệt hoàn / hoàn thành (đủ buổi) / đang dùng. */
 export function cardStatus(card: {
   cancelled_at: string | null; refunded_at?: string | null; refund_requested_at?: string | null; sheet_ref?: string | null;
@@ -289,6 +293,9 @@ export const cardCreateSchema = z.object({
 
 export const cardItemsAddSchema = items;
 
+/** Đổi dịch vụ / giá của 1 dòng thẻ. */
+export const cardItemChangeSchema = cardItemInputSchema.omit({ sessions: true });
+
 export const cardRefundSchema = z.object({ amount: money, method: z.enum(CARD_PAYMENT_METHODS), note }).strict();
 
 /** Sửa số buổi 1 DV trong thẻ (khớp check DB 1–100; server chặn thêm < số tour đã có). */
@@ -355,11 +362,13 @@ export function auditEntries(a: CardAudit): AuditEntry[] {
       if (a.op === "INSERT") add("itemAdded", { n: r.sessions, amount: r.price });
       else if (a.op === "DELETE") add("itemDeleted", { n: r.sessions, amount: r.price });
       else {
+        if (changed("service_id")) add("itemService", { oldService: o.service_id });
+        if (changed("price")) add("itemPrice", { oldAmount: o.price, amount: n.price });
         if (changed("sessions")) add("sessions", { oldN: o.sessions, n: n.sessions });
         if (changed("refunded_at")) add(n.refunded_at ? "refunded" : "refundUndone", { amount: n.refund_amount });
         else if (changed("refund_amount")) add("refundEdited", { oldAmount: o.refund_amount, amount: n.refund_amount });
       }
-      handled.push("sessions", "refunded_at", "refund_amount", "refund_note");
+      handled.push("service_id", "price", "sessions", "refunded_at", "refund_amount", "refund_note");
       break;
     case "treatment_card_payments":
       if (a.op !== "UPDATE") add(a.op === "INSERT" ? "payment" : "paymentDeleted", { amount: r.amount, method: r.method });
