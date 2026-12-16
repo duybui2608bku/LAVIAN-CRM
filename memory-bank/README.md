@@ -61,6 +61,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-16 — Tạm tắt dữ liệu Google Sheet cũ (openspec hide-sheet-data, PR #253, đã lên production)
+- **Thay đổi:** Nhân viên nhập khách thì bị báo số đã có / khách đã có thẻ do dữ liệu sheet. Chủ dự án chốt tạm tắt, coi như chưa nhập: cờ `SHEET_ENABLED = false` ở `lib/sheet-data.ts`. Danh sách, ô tìm, ô chọn khách, hồ sơ 360°, cảnh báo thẻ sheet, ghi chú "[Sheet]", báo cáo và kiểm tra trùng số đều bỏ qua dòng có `sheet_ref`; ẩn công tắc và ô chọn nguồn báo cáo. Migration: 18 khách sheet đã có lịch / thẻ CRM thành khách CRM; index số điện thoại và index lịch cùng giờ chỉ tính dòng CRM; CSKH không tính lịch sheet là đã hẹn. Không xoá dữ liệu.
+- **File ảnh hưởng:** `lib/sheet-data.ts` (+ test), `lib/sheet-data-server.ts`, `lib/customers.ts`, `app/lead-form/actions.ts`, trang khách / lịch hẹn / báo cáo, `components/layout/app-shell.tsx`, `supabase/migrations/20261216100000_hide_sheet_data.sql`.
+- **Còn dở / ghi chú:** Migration `20261216100000` ĐÃ chạy trên DB thật 16/12 (chưa sao lưu cả DB vì máy thiếu `pg_dump`; `sheet_ref` cũ của 18 khách suy lại được từ số điện thoại: `cust:` + số bỏ 0 đầu); `checks/money.sql` sạch. Chưa thử bằng tài khoản nhân viên. Lịch sắp tới chỉ có ở sheet phải nhập lại trên CRM. Trước khi bật lại sheet phải gộp khách trùng số và huỷ thẻ nhập trùng, xem `design.md` của change.
+
+### 2026-12-16 — Dọn lịch hẹn trùng (sửa tay dữ liệu, không đổi mã)
+- **Thay đổi:** Xoá mềm 3 lịch nhập trùng, Chưa đến, không gắn thẻ; sửa ngày 1 lịch cho khớp ngày thẻ, khoản thu và tour. Trạng thái lịch tính theo từng lần đến: làm xong lần này mà chưa dặm vẫn chọn Đã thực hiện.
+- **File ảnh hưởng:** không có (chỉ dữ liệu; có trong `clinic_appointment_logs`).
+- **Còn dở / ghi chú:** Giao diện chưa có nút xoá lịch.
+
 ### 2026-12-15 — Nút đổi dịch vụ / giá trên thẻ đã bán (openspec card-item-change)
 - **Thay đổi:** Mỗi dòng dịch vụ của thẻ có nút bút chì (quyền `cards.edit`): đổi dịch vụ trong cùng nhóm và đổi giá, đến khi Master nhận tour. Tour chưa ai nhận đổi dịch vụ theo, giữ ngày. Không giảm giá dưới số đã thu. Tour đã tới ngày thì hỏi "Khách đã làm dịch vụ cũ chưa?", đã làm thì không cho đổi. Lịch sử thẻ ghi dịch vụ và giá cũ → mới. Phần này tách khỏi `card-sale-correction`.
 - **File ảnh hưởng:** `supabase/migrations/20261215100000_card_item_change.sql`, `app/(app)/cards/actions.ts`, `lib/cards.ts` (+ test), `components/cards/edit-item-button.tsx`, `components/cards/card-drawer.tsx`, `messages/*.json`.

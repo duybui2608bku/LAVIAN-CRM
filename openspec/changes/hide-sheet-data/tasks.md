@@ -9,7 +9,7 @@
 
 - [x] 2.1 Migration: giữ khách sheet đã có hoạt động CRM, thu hẹp 3 index, CSKH bỏ lịch sheet
 - [x] 2.2 Thử trong giao dịch hoàn tác
-- [ ] 2.3 Chạy trên DB thật
+- [x] 2.3 Chạy trên DB thật (16/12/2026)
 
 ## 3. Kiểm chứng
 
