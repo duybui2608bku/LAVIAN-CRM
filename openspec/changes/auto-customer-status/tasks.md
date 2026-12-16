@@ -15,6 +15,6 @@
 ## 3. Kiểm chứng
 
 - [x] 3.1 typecheck, lint, test
-- [ ] 3.2 Chạy migration trên DB thật, `checks/money.sql` sạch
+- [x] 3.2 Chạy migration trên DB thật, `checks/money.sql` sạch
 - [ ] 3.3 Chủ dự án duyệt danh sách khách lệch, chạy phần sửa
 - [ ] 3.4 Thử trên trình duyệt bằng tài khoản Telesales
