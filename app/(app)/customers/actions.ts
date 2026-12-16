@@ -20,6 +20,7 @@ import { getTranslations } from "next-intl/server";
 import { serviceCategoriesSchema } from "@/lib/appointments";
 import { isCustomerFile } from "@/lib/customer-files";
 import { phoneOwner } from "@/lib/customers";
+import { crmOnly } from "@/lib/sheet-data";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAll } from "@/lib/supabase/fetch-all";
 import { CUSTOMER_LIST_FIELDS } from "@/app/(app)/customers/customers-view";
@@ -59,16 +60,16 @@ export async function getCustomerAppointments(
     await requireAnyPermission("customers.view", "appointments.view");
     const supabase = await createClient();
     const [appts, logs, services] = await Promise.all([
-      supabase
+      crmOnly(supabase
         .from("clinic_appointments")
         .select("id, customer_id, scheduled_at, booking_confirm, checked_in, visit_status, service_categories, service_ids, staff_id, sales_id, created_by, notes")
         .eq("customer_id", customerId)
-        .is("deleted_at", null)
+        .is("deleted_at", null))
         .order("scheduled_at", { ascending: false }),
-      supabase
+      crmOnly(supabase
         .from("clinic_appointment_logs")
-        .select("id, appointment_id, action, changes, actor_id, created_at, appointment:clinic_appointments(scheduled_at)")
-        .eq("customer_id", customerId)
+        .select("id, appointment_id, action, changes, actor_id, created_at, appointment:clinic_appointments!inner(scheduled_at)")
+        .eq("customer_id", customerId), "appointment.sheet_ref")
         .order("created_at", { ascending: false })
         .limit(200),
       supabase.from("services").select("id, name"),

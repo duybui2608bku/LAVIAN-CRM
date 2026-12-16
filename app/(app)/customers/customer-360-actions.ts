@@ -9,6 +9,7 @@ import { detectPortrait, SUMMARY_FIELDS, summarizeAndSave } from "@/lib/chat-sum
 import { normalizeError } from "@/lib/errors";
 import { appendNotes, newNote } from "@/lib/notes";
 import { latestMaster } from "@/lib/tours";
+import { crmOnly, SHEET_ENABLED, withoutSheetNotes } from "@/lib/sheet-data";
 import { fetchThreadMessages, type ChatMessage } from "@/lib/smax-messages";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -66,13 +67,13 @@ export async function getCustomer360(customerId: string): Promise<{ data?: Custo
     const [customer, appts, cards, tours, logs, portrait, needs, reminders, services, photoRows, summary] = await Promise.all([
       db.from("customers").select(`id,full_name,phone,picture,source,stage,staff_id,sales_id,first_contact,created_at,notes,sheet_sessions${messages ? ",thread_link:thread->>link,smax_messages,smax_messages_at" : ""}${finance ? ",deposit_amount,payment_confirm_url" : ""}`)
         .eq("id", customerId).is("deleted_at", null).single(),
-      db.from("clinic_appointments").select(APPT_FIELDS)
-        .eq("customer_id", customerId).is("deleted_at", null).order("scheduled_at", { ascending: false }),
-      db.from("treatment_cards").select(cardFields(finance)).eq("customer_id", customerId).order("created_at", { ascending: false }),
+      crmOnly(db.from("clinic_appointments").select(APPT_FIELDS)
+        .eq("customer_id", customerId).is("deleted_at", null)).order("scheduled_at", { ascending: false }),
+      crmOnly(db.from("treatment_cards").select(cardFields(finance)).eq("customer_id", customerId)).order("created_at", { ascending: false }),
       db.from("tours").select(tourFields(photos)).eq("customer_id", customerId).is("deleted_at", null).order("tour_date", { ascending: false }),
-      db.from("clinic_appointment_logs")
-        .select("id,appointment_id,action,changes,actor_id,created_at,appointment:clinic_appointments(scheduled_at)")
-        .eq("customer_id", customerId).order("created_at", { ascending: false }).limit(200),
+      crmOnly(db.from("clinic_appointment_logs")
+        .select("id,appointment_id,action,changes,actor_id,created_at,appointment:clinic_appointments!inner(scheduled_at)")
+        .eq("customer_id", customerId), "appointment.sheet_ref").order("created_at", { ascending: false }).limit(200),
       db.from("customer_portrait_entries").select("id,field,text,text_en,source,message_ref,created_by,created_at")
         .eq("customer_id", customerId).in("field", PORTRAIT_FIELDS).order("created_at", { ascending: false }),
       db.from("customer_needs").select("id,title,service_id,origin,status,history,created_by,created_at")
@@ -100,7 +101,7 @@ export async function getCustomer360(customerId: string): Promise<{ data?: Custo
     return {
       data: {
         customer: {
-          ...info, notes: info.notes ?? [], sheet_sessions: info.sheet_sessions ?? [], thread_link: info.thread_link ?? null, smax_messages_at: info.smax_messages_at ?? null,
+          ...info, notes: withoutSheetNotes(info.notes, SHEET_ENABLED), sheet_sessions: (SHEET_ENABLED && info.sheet_sessions) || [], thread_link: info.thread_link ?? null, smax_messages_at: info.smax_messages_at ?? null,
           // Sales: hồ sơ khách, trống thì Sales lịch hẹn gần nhất (Sales thường chỉ ghi ở lịch hẹn). Master = tour thật gần nhất.
           sales_id: info.sales_id ?? allAppts.find((a) => a.sales_id)?.sales_id ?? null,
           technician_id: latestMaster((tours.data ?? []) as unknown as Customer360["tours"]),

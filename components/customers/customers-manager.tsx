@@ -22,6 +22,7 @@ import type { AppointmentStaff } from "@/types/appointment";
 import { ClearableSelect, type SelectOption } from "@/components/common/clearable-select";
 import { useCan } from "@/components/common/permissions";
 import { useSheetData } from "@/components/common/sheet-data";
+import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { DataTable } from "@/components/common/data-table";
 import { MessagesModal, type MessagesCustomer } from "@/components/appointments/messages-modal";
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
@@ -124,7 +125,7 @@ export function CustomersManager({
   const term = filters.search.trim();
   const [sheetHits, setSheetHits] = useState<{ term: string; rows: Customer[] }>({ term: "", rows: [] });
   useEffect(() => {
-    if (showSheet || !term) return;
+    if (!SHEET_ENABLED || showSheet || !term) return;
     let live = true;
     const timer = setTimeout(() => {
       searchSheetCustomers(term).then((rows) => { if (live) setSheetHits({ term, rows }); },

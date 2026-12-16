@@ -5,6 +5,7 @@ import { normalizeError } from "@/lib/errors";
 import { fetchFbAdsDaily, fetchSmaxHandledConversations, supaRange } from "@/lib/marketing";
 import { bySource, previousRange, rangeError, REPORT_SOURCES, type ReportSource } from "@/lib/reports";
 import { fetchAll } from "@/lib/supabase/fetch-all";
+import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { createClient } from "@/lib/supabase/server";
 import {
   buildTelesalesReport,
@@ -69,7 +70,7 @@ export async function getTelesalesReport(from: string, to: string, source: Repor
         if (error) throw new Error(error.message);
         return (data ?? []) as (TelesalesStaff & { department: string | null; status: string })[];
       }),
-    source !== "crm" ? 0 : supabase.from("clinic_appointments")
+    !SHEET_ENABLED || source !== "crm" ? 0 : supabase.from("clinic_appointments")
       .select("id, customer:customers!inner(id)", { count: "exact", head: true })
       .is("deleted_at", null).is("customer.deleted_at", null).not("sheet_ref", "is", null)
       .gte("created_at", current.start).lt("created_at", current.end)

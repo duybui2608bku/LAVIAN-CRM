@@ -26,6 +26,7 @@ import { MetricList } from "@/components/common/metric-list";
 import { Section } from "@/components/common/section";
 import { StatCard, type IconTone } from "@/components/common/stat-card";
 import { useSheetData } from "@/components/common/sheet-data";
+import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { PageHeader, PageToolbar } from "@/components/layout/page";
 import { useIsMobile } from "@/hooks/use-is-mobile";
@@ -105,8 +106,8 @@ export function TelesalesReportView() {
 
       <PageToolbar>
         <DateRangeFilter value={range} onChange={setRange} />
-        <Segmented<ReportSource> aria-label={tr("dataSource")} value={source} onChange={setSource}
-          options={REPORT_SOURCES.map((s) => ({ value: s, label: tr(`dataSources.${s}`) }))} />
+        {SHEET_ENABLED && <Segmented<ReportSource> aria-label={tr("dataSource")} value={source} onChange={setSource}
+          options={REPORT_SOURCES.map((s) => ({ value: s, label: tr(`dataSources.${s}`) }))} />}
       </PageToolbar>
 
       {report?.hidden ? (

@@ -6,6 +6,7 @@ import { fetchFbAdsDaily, supaRange } from "@/lib/marketing";
 import { ARRIVED_STATUSES } from "@/lib/kpi";
 import { buildDays, bySource, previousRange, rangeError, REPORT_SOURCES, salesCommission, type DayRow, type ReportSource } from "@/lib/reports";
 import { fetchAll } from "@/lib/supabase/fetch-all";
+import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { createClient } from "@/lib/supabase/server";
 import { te } from "@/lib/errors/translate";
 
@@ -128,7 +129,7 @@ export async function getReport(from: string, to: string, source: ReportSource =
         .order("id")
         .range(a, b),
     ),
-    source === "crm" ? hiddenSheet(supabase, supaRange(from, to)) : null,
+    SHEET_ENABLED && source === "crm" ? hiddenSheet(supabase, supaRange(from, to)) : null,
   ]);
 
   if (fb.status === "fulfilled") report.currency = fb.value.currency;

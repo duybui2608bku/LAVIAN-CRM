@@ -5,7 +5,7 @@ import { ServiceGroupsProvider } from "@/components/common/service-groups";
 import { getCurrentProfile } from "@/lib/auth";
 import { canReviewLeave } from "@/lib/leave";
 import { getServiceGroups } from "@/lib/service-groups";
-import { SHEET_COOKIE } from "@/lib/sheet-data";
+import { showSheetData } from "@/lib/sheet-data-server";
 
 export default async function AppLayout({
   children,
@@ -15,7 +15,7 @@ export default async function AppLayout({
   // Giữ trạng thái thu gọn sidebar qua lần tải lại (chống nhấp nháy SSR).
   const cookieStore = await cookies();
   const collapsed = cookieStore.get("sidebar_state")?.value === "false";
-  const showSheet = cookieStore.get(SHEET_COOKIE)?.value === "1";
+  const showSheet = await showSheetData();
 
   // Proxy đã đảm bảo đã đăng nhập; lấy hồ sơ để hiện tên + link admin.
   const [profile, groups] = await Promise.all([

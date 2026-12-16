@@ -22,6 +22,7 @@ import {
 
 import { getReport, type Report } from "@/app/(app)/reports/actions";
 import { useSheetData } from "@/components/common/sheet-data";
+import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { DataTable } from "@/components/common/data-table";
 import { MetricList } from "@/components/common/metric-list";
 import { Section } from "@/components/common/section";
@@ -130,8 +131,8 @@ export function ReportsView() {
       <PageToolbar>
         <DateRangeFilter value={{ from: range.from, to }} onChange={setRange} />
         {/* Nguồn: CRM / dữ liệu cũ import từ Google Sheet (khách, lịch hẹn, thẻ có sheet_ref). */}
-        <Segmented<ReportSource> aria-label={t("dataSource")} value={source} onChange={setSource}
-          options={REPORT_SOURCES.map((s) => ({ value: s, label: t(`dataSources.${s}`) }))} />
+        {SHEET_ENABLED && <Segmented<ReportSource> aria-label={t("dataSource")} value={source} onChange={setSource}
+          options={REPORT_SOURCES.map((s) => ({ value: s, label: t(`dataSources.${s}`) }))} />}
       </PageToolbar>
 
       {report?.error ? <Alert type="error" showIcon title={report.error} /> : null}
