@@ -62,6 +62,7 @@ export interface CustomerInput {
   sales_id?: string | null;
   first_contact?: string | null; // "YYYY-MM-DD"
   payment_confirm_url?: string | null; // ảnh xác nhận thanh toán
+  deposit_amount?: number | null; // tổng tiền cọc (IDR); không gửi = giữ nguyên
   region_code?: string | null; // mã vùng Kemendagri: "31" | "31.71"
   address_detail?: string | null; // địa chỉ chi tiết (text tự do)
   follow_up_at?: string | null; // lịch nhắc — bắt buộc khi stage Tiềm năng / Cân nhắc

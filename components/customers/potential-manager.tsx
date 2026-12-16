@@ -1,11 +1,10 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState } from "react";
 import { Button, type TableProps } from "antd";
 import { useLocale, useTranslations } from "next-intl";
 import { CalendarCheck, CircleAlert, MessageCircleMore, PanelRightOpen, PhoneCall, Users } from "lucide-react";
 
-import { convertPotentialCustomer } from "@/app/(app)/customers/actions";
 import { CreateAppointmentDrawer } from "@/components/appointments/create-appointment-drawer";
 import type { AppointmentStaff } from "@/types/appointment";
 import { ClearableSelect } from "@/components/common/clearable-select";
@@ -25,7 +24,6 @@ import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { CONVERTED_STATUS } from "@/lib/customer-options";
 import { matchesNameOrPhone, optionLabel } from "@/lib/customers";
 import { reminderState } from "@/lib/reminders";
-import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { Customer, EnumOption } from "@/types/customer";
 import { useServiceGroups } from "@/components/common/service-groups";
@@ -60,7 +58,6 @@ export function PotentialManager({
   const can = useCan();
   const canEdit = can("customers.edit");
   const canBook = can("appointments.edit");
-  const [, start] = useTransition();
 
   const [search, setSearch] = useState("");
   const [staffId, setStaffId] = useState("");
@@ -315,7 +312,7 @@ export function PotentialManager({
         onClose={() => setEditFor(null)}
       />
 
-      {/* Chuyển đổi đặt lịch: tạo lịch hẹn xong mới chuyển khách sang Booking; đóng form = không đổi gì. */}
+      {/* Chuyển đổi đặt lịch: tạo lịch hẹn xong DB tự chuyển khách sang Đã đặt lịch; đóng form = không đổi gì. */}
       <CreateAppointmentDrawer
         key={convertFor ?? ""}
         open={convertFor !== null}
@@ -323,16 +320,7 @@ export function PotentialManager({
         customers={rows}
         staff={staff}
         onClose={() => setConvertFor(null)}
-        onCreated={() => {
-          const id = convertFor;
-          setConvertFor(null);
-          if (!id) return;
-          start(async () => {
-            const res = await convertPotentialCustomer(id);
-            if (res.error) toast.error(res.error);
-            else toast.success(t("convertedOk"));
-          });
-        }}
+        onCreated={() => setConvertFor(null)}
       />
     </Page>
   );

@@ -505,6 +505,7 @@
     "updateOk": "Diperbarui",
     "createOk": "Pelanggan ditambahkan",
     "chooseStage": "Pilih status",
+    "stageAutoHint": "Berubah otomatis saat pelanggan booking, bayar DP, datang, atau beli kartu.",
     "followUpAt": "Pengingat follow-up",
     "followUpRequired": "Silakan pilih waktu follow-up",
     "serviceGroupRequired": "Silakan pilih grup layanan",
@@ -542,6 +543,7 @@
     "existingCustomer": "Pelanggan ini sudah ada. Anda bisa memperbarui datanya tetapi tidak bisa menambahkannya lagi.",
     "update": "Perbarui",
     "stageRequired": "Silakan pilih status",
+    "depositRequired": "Silakan isi jumlah DP",
     "followUpAt": "Pengingat follow-up",
     "followUpRequired": "Silakan pilih waktu follow-up",
     "serviceGroupRequired": "Silakan pilih grup layanan",
@@ -854,8 +856,7 @@
     "colTele": "Tele",
     "colStatus": "Status",
     "colFollowUp": "Follow-up pada",
-    "empty": "Tidak ada pelanggan potensial",
-    "convertedOk": "Pelanggan dipindahkan ke Booking"
+    "empty": "Tidak ada pelanggan potensial"
   },
   "bookings": {
     "title": "Manajemen Booking",
@@ -1645,6 +1646,7 @@
     "customerExists": "Pelanggan sudah ada. Hanya bisa memperbarui data.",
     "customerMissing": "Pelanggan belum ada. Gunakan tombol Submit.",
     "statusRequired": "Pilih status.",
+    "depositRequired": "Masukkan jumlah DP.",
     "appointmentRequired": "Pilih jadwal janji.",
     "salesOnlyStatus": "Hanya Sales yang bisa mengubah status janji (Master hanya bisa memilih Sudah dikerjakan).",
     "alreadyShowedUp": "Pelanggan sudah datang — tidak bisa membatalkan / mengubah jadwal di sini.",

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CUSTOMER_OPTIONS, instagramUsername, isFollowUpStage, isMetaLead, leadSource, needsAppointment, phoneOptional } from "./customer-options.ts";
+import { CUSTOMER_OPTIONS, instagramUsername, isFollowUpStage, isMetaLead, leadSource, needsAppointment, needsDeposit, phoneOptional, raiseStage } from "./customer-options.ts";
 import { isLocale, locales } from "../i18n/config.ts";
 
 test("fixed stages and sources match the requested values", () => {
@@ -41,6 +41,18 @@ test("Tiềm năng / Cân nhắc là lịch nhắc, chỉ Booking bắt lịch h
   assert.ok(needsAppointment("booked", "potential"));
   assert.ok(!needsAppointment("booked", "booked"));
   assert.ok(!needsAppointment("potential") && !needsAppointment("consider"));
+});
+
+test("stage tự nâng, không hạ", () => {
+  for (const s of ["", "consulting", "potential", "consider"]) assert.equal(raiseStage(s, "booked"), "booked");
+  assert.equal(raiseStage("booked", "deposited"), "deposited");
+  for (const s of ["deposited", "show_up", "purchase"]) assert.equal(raiseStage(s, "booked"), s);
+  assert.equal(raiseStage("purchase", "deposited"), "purchase");
+});
+
+test("vừa chọn Đã đặt cọc mới bắt số tiền", () => {
+  assert.ok(needsDeposit("deposited", "booked") && needsDeposit("deposited"));
+  assert.ok(!needsDeposit("deposited", "deposited") && !needsDeposit("booked"));
 });
 
 test("Meta Lead: WhatsApp chỉ khi stage từ Tiềm năng trở lên, kênh khác luôn gửi", () => {

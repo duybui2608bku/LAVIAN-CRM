@@ -14,7 +14,7 @@ import { AppError, normalizeError } from "@/lib/errors";
 import { regionNames } from "@/lib/id-regions";
 import { formatPhone, isValidPhone } from "@/lib/phone";
 import type { MetaCustomer } from "@/lib/meta-capi";
-import { NEW_LEAD, sendCustomerMetaEvent, sendLeadIfNew, sendMetaEvent } from "@/lib/meta-customer";
+import { NEW_LEAD, sendCustomerMetaEvent, sendLeadIfNew, sendMetaEvent, type LeadState } from "@/lib/meta-customer";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAll, must } from "@/lib/supabase/fetch-all";
@@ -36,6 +36,7 @@ async function client() {
 function refresh() {
   revalidatePath("/customers");
   revalidatePath("/customers/bookings");
+  revalidatePath("/customers/potential"); // tạo lịch → khách tiềm năng tự sang Đã đặt lịch
   revalidatePath("/appointments");
   revalidatePath("/care/cards");
 }
@@ -135,13 +136,15 @@ export async function createAppointment(
     let customerId: string;
     let createdCustomer = false;
     let customerStaff: string | null = null;
+    let before: LeadState = NEW_LEAD; // trước khi tạo lịch — DB tự nâng stage sau khi có lịch
     let meta: Omit<MetaCustomer, "id"> = { phone: null }; // thông tin khách gửi Meta để khớp
     if (typeof customerRef === "string") {
       customerId = z.uuid().parse(customerRef);
       const { data, error } = await db.from("customers")
-        .select("staff_id, phone, full_name, region_code").eq("id", customerId).is("deleted_at", null).single();
+        .select("staff_id, phone, source, stage, full_name, region_code").eq("id", customerId).is("deleted_at", null).single();
       if (error) throw error;
       customerStaff = data.staff_id;
+      before = data;
       meta = { phone: data.phone, full_name: data.full_name, ...regionNames(data.region_code) };
     } else {
       const c = newCustomerSchema.parse(customerRef);
@@ -169,8 +172,8 @@ export async function createAppointment(
       if (createdCustomer) await createAdminClient().from("customers").delete().eq("id", customerId);
       throw error;
     }
-    after(async () => { // Meta (chạy nền): khách mới tạo nhanh → Lead như lead-form; đặt lịch; tạo lịch khi khách đã đến (walk-in) → thêm ShowUp.
-      if (createdCustomer) await sendLeadIfNew(db, customerId, NEW_LEAD);
+    after(async () => { // Meta (chạy nền): vừa thành khách tiềm năng → Lead; đặt lịch; tạo lịch khi khách đã đến (walk-in) → thêm ShowUp.
+      await sendLeadIfNew(db, customerId, before);
       await sendMetaEvent("Schedule", appt.id, { id: customerId, ...meta });
       if (patch.visit_status && ARRIVED_STATUSES.includes(patch.visit_status)) await sendMetaEvent("ShowUp", appt.id, { id: customerId, ...meta });
     });
