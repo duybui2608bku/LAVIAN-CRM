@@ -505,6 +505,7 @@
     "openProfile": "Mở hồ sơ khách 360°",
     "colMessages": "Tin nhắn",
     "chooseStage": "Chọn trạng thái",
+    "stageAutoHint": "Tự chuyển khi khách có lịch hẹn, tiền cọc, đã đến hoặc mua thẻ.",
     "followUpAt": "Lịch nhắc liên hệ lại",
     "followUpRequired": "Vui lòng chọn lịch nhắc",
     "serviceGroupRequired": "Vui lòng chọn nhóm dịch vụ",
@@ -542,6 +543,7 @@
     "existingCustomer": "Khách hàng đã tồn tại. Không thể thêm mới; bạn chỉ có thể cập nhật thông tin.",
     "update": "Cập nhật",
     "stageRequired": "Vui lòng chọn trạng thái",
+    "depositRequired": "Vui lòng nhập tiền cọc",
     "followUpAt": "Lịch nhắc liên hệ lại",
     "followUpRequired": "Vui lòng chọn lịch nhắc",
     "serviceGroupRequired": "Vui lòng chọn nhóm dịch vụ",
@@ -854,8 +856,7 @@
     "colTele": "Telesales",
     "colStatus": "Tình trạng",
     "colFollowUp": "Ngày giờ liên hệ lại",
-    "empty": "Không có khách tiềm năng nào",
-    "convertedOk": "Đã chuyển khách sang Đã đặt lịch"
+    "empty": "Không có khách tiềm năng nào"
   },
   "bookings": {
     "title": "Quản lý đặt lịch",
@@ -1645,6 +1646,7 @@
     "customerExists": "Khách hàng đã tồn tại. Chỉ được cập nhật thông tin.",
     "customerMissing": "Khách hàng chưa tồn tại. Hãy dùng nút Submit.",
     "statusRequired": "Vui lòng chọn trạng thái.",
+    "depositRequired": "Vui lòng nhập tiền cọc.",
     "appointmentRequired": "Vui lòng chọn lịch hẹn.",
     "salesOnlyStatus": "Chỉ Sales được đổi trạng thái lịch hẹn (Master chỉ chọn được Đã thực hiện).",
     "alreadyShowedUp": "Khách đã đến — không huỷ / đổi lịch ở đây.",

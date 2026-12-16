@@ -505,6 +505,7 @@
     "updateOk": "Updated",
     "createOk": "Customer added",
     "chooseStage": "Choose a status",
+    "stageAutoHint": "Changes automatically when the customer books, pays a deposit, arrives or buys a card.",
     "followUpAt": "Follow-up reminder",
     "followUpRequired": "Please choose a follow-up time",
     "serviceGroupRequired": "Please choose a service group",
@@ -542,6 +543,7 @@
     "existingCustomer": "This customer already exists. You can update the record but cannot add it again.",
     "update": "Update",
     "stageRequired": "Please choose a status",
+    "depositRequired": "Please enter the deposit amount",
     "followUpAt": "Follow-up reminder",
     "followUpRequired": "Please choose a follow-up time",
     "serviceGroupRequired": "Please choose a service group",
@@ -854,8 +856,7 @@
     "colTele": "Tele",
     "colStatus": "Status",
     "colFollowUp": "Follow-up at",
-    "empty": "No potential customers",
-    "convertedOk": "Customer moved to Booking"
+    "empty": "No potential customers"
   },
   "bookings": {
     "title": "Booking Management",
@@ -1645,6 +1646,7 @@
     "customerExists": "This customer already exists. You can only update their details.",
     "customerMissing": "This customer doesn't exist yet. Use the Submit button.",
     "statusRequired": "Please choose a status.",
+    "depositRequired": "Please enter the deposit amount.",
     "appointmentRequired": "Please pick an appointment.",
     "salesOnlyStatus": "Only Sales can change the appointment status (Master can only choose Done).",
     "alreadyShowedUp": "The customer has already arrived — can't cancel or reschedule here.",

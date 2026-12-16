@@ -12,6 +12,7 @@ import { ClearableSelect, type SelectOption } from "@/components/common/clearabl
 import { DatePicker } from "@/components/common/date-picker";
 import { FormDrawer } from "@/components/common/form-drawer";
 import { ImageUpload } from "@/components/common/image-upload";
+import { MoneyInput } from "@/components/common/money-input";
 import { NotesPanel } from "@/components/common/notes";
 import { useCan } from "@/components/common/permissions";
 import { RegionSelect } from "@/components/common/region-select";
@@ -19,7 +20,7 @@ import { Section } from "@/components/common/section";
 import { useServiceGroups } from "@/components/common/service-groups";
 import { staffOptions } from "@/components/common/user-avatar";
 import { ReferrerSelect } from "@/components/referrals/referrer-select";
-import { CONVERTED_STATUS, isFollowUpStage, needsServiceGroup, phoneOptional, SHOW_UP_STAGE } from "@/lib/customer-options";
+import { CONVERTED_STATUS, isFollowUpStage, MANUAL_STAGES, needsServiceGroup, phoneOptional } from "@/lib/customer-options";
 import { optionLabel } from "@/lib/customers";
 import { formatPhone, isValidPhone, normalizePhone } from "@/lib/phone";
 import { toast } from "@/lib/toast";
@@ -34,6 +35,7 @@ type Values = {
   rating?: string;
   staff_id?: string;
   first_contact?: string;
+  deposit_amount?: number | null;
   payment_confirm_url?: string | null;
   region_code?: string;
   address_detail?: string;
@@ -103,6 +105,8 @@ export function CustomerDialog({
         first_contact: v.first_contact || null,
         // Trang Quản lý khách hàng ẩn ô ảnh cọc → giữ nguyên ảnh đang có.
         payment_confirm_url: potentialStatus ? editing?.payment_confirm_url ?? null : v.payment_confirm_url || null,
+        // Chỉ gửi khi đổi (và khi ô này có hiện) → không ghi đè tiền cọc người khác vừa nhập.
+        ...(!potentialStatus && (v.deposit_amount ?? null) !== (editing?.deposit_amount ?? null) ? { deposit_amount: v.deposit_amount ?? null } : {}),
         region_code: v.region_code || null,
         address_detail: v.address_detail || null,
         follow_up_at: v.follow_up_at ?? null,
@@ -163,6 +167,7 @@ export function CustomerDialog({
           rating: editing?.rating ?? "",
           staff_id: editing?.staff_id ?? "",
           first_contact: editing ? editing.first_contact?.slice(0, 10) ?? "" : dayjs().format("YYYY-MM-DD"), // khách mới: hôm nay
+          deposit_amount: editing?.deposit_amount ?? null,
           payment_confirm_url: editing?.payment_confirm_url ?? null,
           region_code: editing?.region_code ?? "",
           address_detail: editing?.address_detail ?? "",
@@ -196,12 +201,12 @@ export function CustomerDialog({
         <Form.Item name="social_name" label={t("socialName")}>
           <Input />
         </Form.Item>
-        <Form.Item name="stage" label={t("colStage")} rules={required}>
+        <Form.Item name="stage" label={t("colStage")} rules={required} extra={t("stageAutoHint")}>
           <ClearableSelect
             clearable={false}
             placeholder={t("chooseStage")}
             options={selectOptions("stage", editing?.stage).filter(
-              (o) => o.value !== SHOW_UP_STAGE || o.value === editing?.stage,
+              (o) => MANUAL_STAGES.includes(o.value) || o.value === editing?.stage,
             )}
             ariaLabel={t("colStage")}
           />
@@ -247,12 +252,15 @@ export function CustomerDialog({
           {/* 1 dòng = cao bằng các ô khác; gõ dài tự giãn. */}
           <Input.TextArea autoSize={{ minRows: 1, maxRows: 4 }} />
         </Form.Item>
-        {/* Ảnh chuyển khoản cọc: khách tiềm năng chưa đặt lịch → chưa có cọc, ẩn ở trang Quản lý khách hàng. */}
-        {!potentialStatus && (
+        {/* Tiền cọc + ảnh chuyển khoản: khách tiềm năng chưa đặt lịch → chưa có cọc, ẩn ở trang Quản lý khách hàng. */}
+        {!potentialStatus && (<>
+          <Form.Item name="deposit_amount" label={t("colDeposit")}>
+            <MoneyInput ariaLabel={t("colDeposit")} />
+          </Form.Item>
           <Form.Item name="payment_confirm_url" label={t("paymentConfirm")} className="mb-0">
             <ImageUpload paste kind="deposit" onBusyChange={setUploading} label={t("uploadImage")} />
           </Form.Item>
-        )}
+        </>)}
       </Form>
       {/* Ghi chú Telesales: soạn + timeline ngay trong drawer (ngoài Form → lưu ghi chú độc lập với nút Lưu), chỉ thêm không xoá. */}
       {withNotes && editing && (
