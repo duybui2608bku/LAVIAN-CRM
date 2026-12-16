@@ -3,6 +3,7 @@ import { AppointmentsManager } from "@/components/appointments/appointments-mana
 import { getCurrentProfile } from "@/lib/auth";
 import { canSetVisitStatus } from "@/lib/appointments";
 import { instagramUsername } from "@/lib/customer-options";
+import { SHEET_ENABLED, withoutSheetNotes } from "@/lib/sheet-data";
 import { showSheetData } from "@/lib/sheet-data-server";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllResult, fetchByIds } from "@/lib/supabase/fetch-all";
@@ -46,6 +47,7 @@ export default async function AppointmentsPage({ searchParams }: {
     // Chỉ lấy link hội thoại + username IG (không kéo nội dung) — cột Tin nhắn tải tin khi mở modal.
     customers={((customers.data ?? []) as AppointmentCustomer[]).map((c) => ({
       ...c,
+      notes: withoutSheetNotes(c.notes, SHEET_ENABLED),
       instagram_username: instagramUsername(c.instagram_username),
     }))}
     staff={(staff.data ?? []) as AppointmentStaff[]}

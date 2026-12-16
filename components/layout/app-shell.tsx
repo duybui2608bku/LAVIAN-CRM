@@ -44,6 +44,7 @@ import {
 import { useConfirm } from "@/components/common/confirm-action";
 import { useSwitchLocale } from "@/components/common/language-switcher";
 import { SheetDataProvider, useSheetData } from "@/components/common/sheet-data";
+import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { LocaleFlag } from "@/components/common/locale-flag";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { Logo } from "@/components/layout/logo";
@@ -493,11 +494,11 @@ function MenuSheet({
             <span className="flex-1 text-sm">{t("common.darkMode")}</span>
             <Switch checked={isDark} onChange={setDark} />
           </label>
-          <label className="flex min-h-12 items-center gap-3 px-3">
+          {SHEET_ENABLED && <label className="flex min-h-12 items-center gap-3 px-3">
             <FileSpreadsheet className="size-4 text-muted-foreground" />
             <span className="flex-1 text-sm">{t("common.showSheetData")}</span>
             <Switch checked={sheet.show} loading={sheet.pending} onChange={sheet.setShow} />
-          </label>
+          </label>}
           <div className="flex min-h-12 items-center gap-3 px-3 py-2">
             <Languages className="size-4 text-muted-foreground" />
             <span className="flex-1 text-sm">{t("common.language")}</span>
@@ -580,7 +581,7 @@ function AccountMenu({
         </span>
       ),
     },
-    {
+    ...(SHEET_ENABLED ? [{
       // Dữ liệu nhập từ Google Sheet cũ: mặc định ẩn ở mọi danh sách / báo cáo (hồ sơ 360° luôn hiện).
       key: "sheet",
       icon: <FileSpreadsheet className="size-4" />,
@@ -590,7 +591,7 @@ function AccountMenu({
           <Switch size="small" checked={sheet.show} loading={sheet.pending} />
         </span>
       ),
-    },
+    }] : []),
     {
       key: "lang",
       icon: <Languages className="size-4" />,

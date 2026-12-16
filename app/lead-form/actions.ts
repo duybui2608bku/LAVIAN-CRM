@@ -14,6 +14,7 @@ import { fetchThreadMessages, type ChatMessage } from "@/lib/smax-messages";
 import { instagramUsername, isFollowUpStage, isMetaLead, isStage, leadSource, needsAppointment, needsServiceGroup, phoneOptional } from "@/lib/customer-options";
 import { serviceCategoriesSchema } from "@/lib/appointments";
 import { phoneOwner } from "@/lib/customers";
+import { crmOnly } from "@/lib/sheet-data";
 import { formatPhone, isValidPhone } from "@/lib/phone";
 import { regionNames } from "@/lib/id-regions";
 import { sendMetaEvent } from "@/lib/meta-customer";
@@ -139,8 +140,8 @@ async function findLeadRow(smaxId: string, phone: string): Promise<LeadRow | nul
     if (data) return { ...(data as Omit<LeadRow, "viaPhone">), viaPhone: false };
   }
   if (!isValidPhone(phone)) return null;
-  const { data, error } = await db.from("customers").select(LEAD_FIELDS)
-    .eq("phone", formatPhone(phone)).is("deleted_at", null)
+  const { data, error } = await crmOnly(db.from("customers").select(LEAD_FIELDS)
+    .eq("phone", formatPhone(phone)).is("deleted_at", null))
     .order("created_at").limit(1).maybeSingle();
   if (error) throw error;
   return data ? { ...(data as Omit<LeadRow, "viaPhone">), viaPhone: true } : null;

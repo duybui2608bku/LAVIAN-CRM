@@ -9,6 +9,7 @@ import { appointmentPatchSchema, canSetVisitStatus, validateVisitStatus } from "
 import { ARRIVED_STATUSES, confirmPatch } from "@/lib/kpi";
 import { BOOKED_STAGE } from "@/lib/customer-options";
 import { phoneOwner } from "@/lib/customers";
+import { crmOnly } from "@/lib/sheet-data";
 import { AppError, normalizeError } from "@/lib/errors";
 import { regionNames } from "@/lib/id-regions";
 import { formatPhone, isValidPhone } from "@/lib/phone";
@@ -325,9 +326,9 @@ export async function getChatSummary(customerId: string): Promise<{ summary?: Ch
 
 export type PickCustomer = { id: string; full_name: string; phone: string; staff_id: string | null };
 
-/** Ô chọn khách của form Tạo lịch hẹn: mọi khách (kể cả sheet cũ), chỉ 4 cột — tải khi mở form, trang không gửi sẵn. */
+/** Ô chọn khách của form Tạo lịch hẹn: mọi khách (kể cả sheet cũ khi `SHEET_ENABLED`), chỉ 4 cột — tải khi mở form, trang không gửi sẵn. */
 export async function loadPickCustomers(): Promise<PickCustomer[]> {
   const db = await createClient();
-  return fetchAll<PickCustomer>((a, b) => db.from("customers").select("id,full_name,phone,staff_id")
-    .is("deleted_at", null).order("full_name").order("id").range(a, b));
+  return fetchAll<PickCustomer>((a, b) => crmOnly(db.from("customers").select("id,full_name,phone,staff_id")
+    .is("deleted_at", null)).order("full_name").order("id").range(a, b));
 }

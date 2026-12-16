@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllResult, must } from "@/lib/supabase/fetch-all";
+import { SHEET_ENABLED, withoutSheetNotes } from "@/lib/sheet-data";
 import { showSheetData } from "@/lib/sheet-data-server";
 import { CustomersManager } from "@/components/customers/customers-manager";
 import type { PipelineAppointment } from "@/components/customers/customer-pipeline";
@@ -42,6 +43,7 @@ export async function CustomersView() {
 
   const customers = ((customersRes.data ?? []) as unknown as Customer[]).map((c) => ({
     ...c,
+    notes: withoutSheetNotes(c.notes, SHEET_ENABLED),
     instagram_username: instagramUsername(c.instagram_username),
   }));
 
