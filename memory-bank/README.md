@@ -63,6 +63,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-17 — Tab Chờ nhận (Waiting) của Master có lọc ngày
+- **Thay đổi:** Tab Chờ nhận ở trang Tour (KTV) thêm `DateRangePicker`, lọc tại chỗ theo `tour_date` (tour chờ nhận vẫn tải mọi ngày, tối đa 200). Mặc định trống = hiện tất cả; số trên nhãn tab vẫn là tổng. Tab Tour của tôi giữ lọc qua URL như cũ.
+- **File ảnh hưởng:** `components/tour/tour-view.tsx`
+- **Còn dở / ghi chú:** Hoa hồng Master theo tiền đã thu (thay giá dòng thẻ) đang tạm gác, chờ chủ dự án chốt: tháng 12 chỉ 3/58 tour trên thẻ chưa thu đủ, tổng giảm ~185.500 Rp; vướng `commission-period-lock` vì số tháng cũ sẽ đổi khi khách trả thêm. Chưa thử trên trình duyệt.
+
 ### 2026-12-17 — Thẻ tour của Master hiện 4 số cuối SĐT sau tên khách
 - **Thay đổi:** Thẻ tour trên điện thoại (cả tab Chờ nhận và Tour của tôi) hiện `Tên · 1234` (4 số cuối SĐT, chữ màu phụ) để phân biệt khách trùng tên. SĐT đã có sẵn trong `TOUR_FIELDS`, không đổi truy vấn.
 - **File ảnh hưởng:** `components/tour/tour-view.tsx`

@@ -125,7 +125,7 @@ function useServiceLabel(services: Service[]) {
 
 // ───────────────────────── KTV ─────────────────────────
 
-/** KTV: điện thoại → danh sách thẻ, PC (≥ sm) → bảng. Lọc ngày (Tour của tôi) + tìm khách dùng chung 2 tab. */
+/** KTV: điện thoại → danh sách thẻ, PC (≥ sm) → bảng. Lọc ngày: Tour của tôi qua URL, Chờ nhận lọc tại chỗ; tìm khách dùng chung 2 tab. */
 function TechnicianTours({ me, range, tours, pending, services, staff, cardTours, onOpen, onPhotos, goRange, cardOf, onOpenCard, onProfile }: ViewProps) {
   const t = useTranslations("tour");
   const mobile = useIsMobile();
@@ -134,7 +134,11 @@ function TechnicianTours({ me, range, tours, pending, services, staff, cardTours
   const [claiming, setClaiming] = useState<string | null>(null);
   const [, start] = useTransition();
   const [search, setSearch] = useState("");
-  const source = tab === "pending" ? pending : tours;
+  // Lọc ngày tab Chờ nhận: lọc tại chỗ (tour chờ nhận đã tải mọi ngày), trống = tất cả.
+  const [pendingRange, setPendingRange] = useState({ from: "", to: "" });
+  const source = tab === "pending"
+    ? pending.filter((r) => (!pendingRange.from || r.tour_date >= pendingRange.from) && (!pendingRange.to || r.tour_date <= pendingRange.to))
+    : tours;
   const shown = source.filter((r) => matchesNameOrPhone(r.customer?.full_name ?? "", r.customer?.phone ?? "", search));
   const items = tours;
   const unconfirmed = items.filter((r) => !r.confirmed_at).length;
@@ -194,7 +198,8 @@ function TechnicianTours({ me, range, tours, pending, services, staff, cardTours
       </div>
     </> : null}
     <PageToolbar>
-      {tab === "mine" ? <RangePicker range={range} goRange={goRange} /> : null}
+      {tab === "mine" ? <RangePicker range={range} goRange={goRange} />
+        : <DateRangePicker from={pendingRange.from} to={pendingRange.to} onChange={setPendingRange} />}
       <SearchInput value={search} placeholder={t("search")} onChange={setSearch} />
     </PageToolbar>
     {!mobile ? <DataTable<Tour> columns={tab === "pending" ? pendingColumns : mineColumns} dataSource={shown} pageSize={50}
