@@ -47,3 +47,7 @@ Một khách SHALL NOT có 2 lịch cùng giờ; mọi thay đổi lịch SHALL 
 #### Scenario: Bấm tạo 2 lần
 - **WHEN** tạo 2 lịch cùng khách cùng giờ
 - **THEN** lần thứ hai bị chặn
+
+#### Scenario: Tạo thêm lịch cùng ngày
+- **WHEN** tạo lịch cho khách đã có lịch chưa Huỷ / Đổi lịch trong cùng ngày (giờ Việt Nam / Jakarta, UTC+7)
+- **THEN** form hỏi lại, nêu giờ các lịch đó; chỉ tạo khi người dùng bấm "Vẫn tạo"
