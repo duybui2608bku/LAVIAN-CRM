@@ -63,6 +63,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-17 — Thẻ tour của Master hiện 4 số cuối SĐT sau tên khách
+- **Thay đổi:** Thẻ tour trên điện thoại (cả tab Chờ nhận và Tour của tôi) hiện `Tên · 1234` (4 số cuối SĐT, chữ màu phụ) để phân biệt khách trùng tên. SĐT đã có sẵn trong `TOUR_FIELDS`, không đổi truy vấn.
+- **File ảnh hưởng:** `components/tour/tour-view.tsx`
+- **Còn dở / ghi chú:** Bảng PC của Master vẫn hiện SĐT đầy đủ như cũ (`CustomerCell`). Chưa thử trên trình duyệt.
+
 ### 2026-12-17 — Hỏi lại khi tạo lịch trùng ngày
 - **Thay đổi:** Lịch "bị double" do nhân viên tạo lịch mới cho khách đã có lịch trong ngày (DB có 26 khách trùng cùng ngày, 16 khách có 2 lịch Chưa đến khác ngày). `createAppointment` thêm tham số `allowSameDay`: khách có sẵn đã có lịch chưa Huỷ / Đổi lịch cùng ngày (UTC+7) → trả `sameDay` (giờ các lịch), form hiện `modal.confirm` "Vẫn tạo". Chỉ hỏi, không chặn hẳn. Spec `appointments-status` thêm scenario.
 - **File ảnh hưởng:** `app/(app)/appointments/actions.ts`, `components/appointments/create-appointment-drawer.tsx`, `messages/{vi,en,id}.json`, `openspec/specs/appointments-status/spec.md`

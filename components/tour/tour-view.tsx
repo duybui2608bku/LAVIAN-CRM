@@ -248,11 +248,13 @@ function TourWhen({ tour }: { tour: Pick<Tour, "tour_date" | "tour_time"> }) {
   </div>;
 }
 
-/** Thẻ tour điện thoại: tên + trạng thái, ngày · dịch vụ. */
+/** Thẻ tour điện thoại: tên · 4 số cuối SĐT (phân biệt khách trùng tên) + trạng thái, ngày · dịch vụ. */
 function TourCardBody({ tour, service, onProfile }: { tour: Tour; service: string; onProfile?: (customerId: string) => void }) {
+  const tail = (tour.customer?.phone ?? "").replace(/\D/g, "").slice(-4);
   return <div className="flex items-start justify-between gap-2">
     <div className="min-w-0">
-      <p className="truncate"><ProfileName tour={tour} onProfile={onProfile} /></p>
+      <p className="truncate"><ProfileName tour={tour} onProfile={onProfile} />
+        {tail ? <span className="text-muted-foreground tabular-nums"> · {tail}</span> : null}</p>
       <p className="text-sm text-muted-foreground">
         {[dayjs(tour.tour_date).format("DD/MM/YYYY"), hhmm(tour.tour_time)].filter(Boolean).join(" ")} · {service}
       </p>
