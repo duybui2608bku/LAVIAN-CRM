@@ -19,7 +19,7 @@ Báo cáo SHALL tính Giá trị và Số thẻ theo thẻ chưa huỷ tạo tro
 - **THEN** Đã thu tăng 1.000.000, Giá trị và Số thẻ không đổi
 
 ### Requirement: Công nợ
-Công nợ SHALL là số dư hiện tại của mọi thẻ chưa huỷ, không phụ thuộc khoảng ngày; thẻ nợ lâu nhất SHALL xếp đầu danh sách.
+Công nợ SHALL là số dư hiện tại của mọi thẻ chưa huỷ, không phụ thuộc khoảng ngày. Báo cáo SHALL chỉ hiện số liệu tổng hợp, không liệt kê khách hay thẻ.
 
 #### Scenario: Đổi khoảng ngày
 - **WHEN** đổi khoảng ngày từ tháng này sang hôm nay

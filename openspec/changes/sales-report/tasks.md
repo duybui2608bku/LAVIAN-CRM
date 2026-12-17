@@ -6,7 +6,7 @@
 ## 2. Trang Báo cáo Sales
 
 - [x] 2.1 Server action + trang `/cards/report`, phạm vi theo bộ phận
-- [x] 2.2 Giao diện: thẻ số, cảnh báo, bảng Sales, thẻ còn nợ, khách chưa mua; điện thoại
+- [x] 2.2 Giao diện: thẻ số, cảnh báo, bảng Sales; điện thoại (bỏ danh sách thẻ nợ / khách chưa mua 17/12)
 - [x] 2.3 Menu dưới Báo cáo; bản dịch vi / en / id
 
 ## 3. Kiểm chứng

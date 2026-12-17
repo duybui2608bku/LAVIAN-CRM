@@ -5,6 +5,7 @@
  *  - Bán thêm = dịch vụ bán thêm TRONG kỳ, kể cả trên thẻ kỳ trước; bỏ dịch vụ / thẻ đã hoàn (khớp trang Lịch sử).
  *  - Đã thu   = cọc trừ vào thẻ + khoản thu − hoàn, theo ngày có tiền. Hoa hồng = 5% Đã thu.
  *  - Công nợ  = số dư hiện tại của mọi thẻ, không theo kỳ.
+ * Trang chỉ hiện số liệu tổng hợp, không có danh sách khách / thẻ (chủ dự án chốt 2026-12-17).
  */
 import { cardMoney } from "./cards.ts";
 import { arrivedIn, vnDay } from "./kpi.ts";
@@ -18,7 +19,6 @@ export const cardSeller = <P>(card: { seller: P | null; appointment: { sales: P 
   card.appointment?.sales ?? card.seller;
 
 export type SalesPerson = { id: string; user_name: string | null; avatar_url: string | null };
-type Customer = { id: string; full_name: string; phone: string | null };
 
 export type SalesCard = {
   id: string;
@@ -30,7 +30,6 @@ export type SalesCard = {
   refunded_at: string | null;
   seller: SalesPerson | null;
   appointment: { sales: SalesPerson | null } | null;
-  customer: Customer | null;
   items: { price: number; refund_amount: number | null; is_upsale: boolean; created_at: string }[];
   payments: { amount: number; paid_at: string }[];
 };
@@ -39,7 +38,6 @@ export type SalesVisit = {
   scheduled_at: string;
   visit_status: string;
   sales: SalesPerson | null;
-  customer: Customer & { deleted_at: string | null };
 };
 
 const TOTALS = ["arrived", "cards", "value", "upsale", "vouchers", "discount", "collected", "commission", "due", "dueCards"] as const;
@@ -50,17 +48,11 @@ export type SellerRow = SalesTotals & {
   name: string | null;
   avatar_url: string | null;
 };
-export type DebtRow = { id: string; code: string; customer: Customer | null; seller: string | null; date: string; days: number; value: number; due: number };
-export type MissedRow = { customer: Customer; seller: string | null; date: string };
 
 export type SalesReportData = {
   cur: SalesTotals;
   prev: SalesTotals;
   sellers: SellerRow[];
-  /** Thẻ còn nợ, nợ lâu nhất lên đầu. */
-  debts: DebtRow[];
-  /** Khách đã đến trong kỳ mà chưa có thẻ nào (mỗi khách 1 dòng, lần đến gần nhất). */
-  missed: MissedRow[];
   /** Lịch trong kỳ đã qua ngày mà còn Chưa đến → tỉ lệ chốt chưa đúng. */
   overdue: number;
 };
@@ -128,28 +120,10 @@ export function buildSalesReport(input: {
     .filter((r) => r.id || r.arrived || r.cards || r.collected || r.due)
     .sort((x, y) => y.value - x.value || y.collected - x.collected);
 
-  const buyers = new Set(input.cards.map((c) => c.customer?.id));
-  const missed = new Map<string, MissedRow>();
-  for (const v of [...visits].sort((x, y) => y.scheduled_at.localeCompare(x.scheduled_at))) {
-    if (!arrivedIn(v, from, to) || v.customer.deleted_at || buyers.has(v.customer.id) || missed.has(v.customer.id)) continue;
-    const { id, full_name, phone } = v.customer;
-    missed.set(id, { customer: { id, full_name, phone }, seller: v.sales?.user_name ?? null, date: vnDay(v.scheduled_at) });
-  }
-
-  const debts = cards.flatMap((c): DebtRow[] => {
-    const { value, due } = cardMoney(c);
-    if (due <= 0) return [];
-    const date = vnDay(c.created_at);
-    const days = Math.round((Date.parse(today) - Date.parse(date)) / 86_400_000);
-    return [{ id: c.id, code: c.code, customer: c.customer, seller: c.who?.user_name ?? null, date, days, value, due }];
-  }).sort((x, y) => y.days - x.days || y.due - x.due);
-
   return {
     cur: sellerTotals(sellers),
     prev: sellerTotals(rowsOf(input.prev.from, input.prev.to)),
     sellers,
-    debts,
-    missed: [...missed.values()],
     // Lịch chưa đến thường chưa có Sales → đếm cả team, kể cả khi Sales xem số của mình.
     overdue: input.visits.filter((v) => {
       const day = vnDay(v.scheduled_at);

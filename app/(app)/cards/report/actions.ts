@@ -32,13 +32,13 @@ export async function getSalesReport(from: string, to: string): Promise<{ data: 
       fetchAll<SalesCard>((a, b) => db.from("treatment_cards")
         .select("id, code, created_at, deposit_used, voucher_amount, refund_amount, refunded_at, "
           + `seller:profiles!created_by(${PERSON}), appointment:clinic_appointments(sales:profiles!sales_id(${PERSON})), `
-          + "customer:customers(id, full_name, phone), items:treatment_card_items(price, refund_amount, is_upsale, created_at), "
+          + "items:treatment_card_items(price, refund_amount, is_upsale, created_at), "
           + "payments:treatment_card_payments(amount, paid_at)")
         .is("cancelled_at", null).is("sheet_ref", null)
         .order("id").range(a, b)
         .overrideTypes<SalesCard[], { merge: false }>()),
       fetchAll<SalesVisit>((a, b) => db.from("clinic_appointments")
-        .select(`scheduled_at, visit_status, sales:profiles!sales_id(${PERSON}), customer:customers!inner(id, full_name, phone, deleted_at)`)
+        .select(`scheduled_at, visit_status, sales:profiles!sales_id(${PERSON})`)
         .is("deleted_at", null).is("sheet_ref", null)
         .gte("scheduled_at", range.start).lt("scheduled_at", range.end)
         .order("id").range(a, b)

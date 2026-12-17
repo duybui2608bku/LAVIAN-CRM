@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { Alert, Button, Table, type TableProps } from "antd";
-import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowDownRight, ArrowUpRight, CreditCard, HandCoins, ReceiptText, RefreshCw, Target, TrendingUp, Wallet } from "lucide-react";
 
@@ -10,22 +9,19 @@ import { getSalesReport } from "@/app/(app)/cards/report/actions";
 import { DASH } from "@/components/common/cells";
 import { DataTable } from "@/components/common/data-table";
 import { DateRangeFilter, initialRange } from "@/components/common/date-range-filter";
-import { NameButton, NamePhone } from "@/components/common/name-phone";
 import { Section } from "@/components/common/section";
 import { StatCard } from "@/components/common/stat-card";
-import { UserAvatar, type StaffRef } from "@/components/common/user-avatar";
-import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
+import { UserAvatar } from "@/components/common/user-avatar";
 import { PageHeader, PageToolbar } from "@/components/layout/page";
 import { formatRupiah } from "@/lib/currency";
 import { change, ratio, SALES_RATE } from "@/lib/reports";
-import type { DebtRow, MissedRow, SellerRow } from "@/lib/sales-report";
+import type { SellerRow } from "@/lib/sales-report";
 import { cn } from "@/lib/utils";
 
-const ddmmyyyy = (d: string) => <span className="tabular-nums">{dayjs(d).format("DD/MM/YYYY")}</span>;
 const money = (v: number) => (v ? <span className="whitespace-nowrap tabular-nums">{formatRupiah(v)}</span> : DASH);
 
 /** Báo cáo Sales: `team` = cả team (quản trị viên, Sales Leader); ngược lại chỉ số của người đang xem. */
-export function SalesReportView({ team, staff }: { team: boolean; staff: StaffRef[] }) {
+export function SalesReportView({ team }: { team: boolean }) {
   const t = useTranslations("salesReport");
   const locale = useLocale();
   const [range, setRange] = React.useState(() => initialRange("thisMonth"));
@@ -46,10 +42,6 @@ export function SalesReportView({ team, staff }: { team: boolean; staff: StaffRe
   const total = data?.cur ?? null;
   const num = (v: number) => v.toLocaleString(locale);
   const pct = (v: number | null) => (v == null ? "—" : `${(v * 100).toLocaleString(locale, { maximumFractionDigits: 1 })}%`);
-  const c360 = useCustomer360({
-    ids: [...(data?.debts ?? []).flatMap((d) => d.customer?.id ?? []), ...(data?.missed ?? []).map((m) => m.customer.id)],
-    staff,
-  });
 
   /** Dòng phụ của thẻ số: tăng / giảm so với kỳ trước, kèm chú thích. */
   const hint = (cur?: number, prev?: number, note?: React.ReactNode) => {
@@ -70,11 +62,6 @@ export function SalesReportView({ team, staff }: { team: boolean; staff: StaffRe
   const value = (v?: number) => (v == null ? "—" : formatRupiah(v));
   const avg = total ? ratio(total.value, total.cards) : null;
 
-  const customerCell = (c: DebtRow["customer"]) => (
-    <NamePhone title={c?.full_name} phone={c?.phone}
-      name={c ? <NameButton label={t("openProfile")} onClick={() => c360.open(c.id)}>{c.full_name}</NameButton> : "—"} />
-  );
-
   const sellerColumns: TableProps<SellerRow>["columns"] = [
     { key: "name", title: t("seller"), fixed: "left", render: (_, r) => r.id
       ? <span className="flex items-center gap-2 whitespace-nowrap"><UserAvatar src={r.avatar_url} size={22} /><span className="font-medium">{r.name || "—"}</span></span>
@@ -89,21 +76,6 @@ export function SalesReportView({ team, staff }: { team: boolean; staff: StaffRe
     { key: "collected", title: t("collected"), align: "right", render: (_, r) => money(r.collected) },
     { key: "commission", title: t("commission", { rate: SALES_RATE * 100 }), align: "right", render: (_, r) => <span className="font-medium">{money(r.commission)}</span> },
     { key: "due", title: t("due"), align: "right", render: (_, r) => money(r.due) },
-  ];
-  const debtColumns: TableProps<DebtRow>["columns"] = [
-    { key: "customer", title: t("customer"), render: (_, r) => customerCell(r.customer) },
-    { key: "code", title: t("card"), render: (_, r) => <span className="font-medium">{r.code}</span> },
-    { key: "seller", title: t("seller"), hidden: !team, render: (_, r) => r.seller ?? DASH },
-    { key: "date", title: t("soldOn"), render: (_, r) => ddmmyyyy(r.date) },
-    { key: "days", title: t("days"), align: "right", render: (_, r) =>
-      <span className={cn("tabular-nums", r.days > 7 && "font-medium text-destructive")}>{num(r.days)}</span> },
-    { key: "value", title: t("value"), align: "right", render: (_, r) => money(r.value) },
-    { key: "due", title: t("due"), align: "right", render: (_, r) => <span className="font-medium">{money(r.due)}</span> },
-  ];
-  const missedColumns: TableProps<MissedRow>["columns"] = [
-    { key: "customer", title: t("customer"), render: (_, r) => customerCell(r.customer) },
-    { key: "date", title: t("arrivedOn"), render: (_, r) => ddmmyyyy(r.date) },
-    { key: "seller", title: t("seller"), hidden: !team, render: (_, r) => r.seller ?? DASH },
   ];
 
   return (
@@ -150,15 +122,7 @@ export function SalesReportView({ team, staff }: { team: boolean; staff: StaffRe
             ) : null} />
           <p className="text-xs text-muted-foreground">{t("note")}</p>
         </Section> : null}
-
-        <Section title={t("debts")}>
-          <DataTable<DebtRow> loading={!report} columns={debtColumns} dataSource={data?.debts ?? []} empty={t("noDebts")} />
-        </Section>
-        <Section title={t("missed")}>
-          <DataTable<MissedRow> rowKey={(r) => r.customer.id} loading={!report} columns={missedColumns} dataSource={data?.missed ?? []} empty={t("noMissed")} />
-        </Section>
       </div>
-      {c360.modal}
     </>
   );
 }

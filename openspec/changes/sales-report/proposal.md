@@ -10,11 +10,10 @@ Công nợ cũng không ai theo dõi theo người: 28 thẻ còn nợ 93,3 tri�
 - Trang mới **Báo cáo Sales** (`/cards/report`), lọc theo khoảng ngày, so với kỳ trước:
   - Thẻ số: Giá trị thẻ bán, Đã thu, Số thẻ (kèm trung bình), Tỉ lệ chốt, Bán thêm, Công nợ hiện tại.
   - Bảng từng Sales: khách đến, thẻ bán, tỉ lệ chốt, giá trị, bán thêm, voucher, đã thu, hoa hồng, công nợ.
-  - Danh sách thẻ còn nợ (nợ lâu nhất lên đầu) và khách đã đến mà chưa mua.
   - Dòng cảnh báo số lịch đã qua ngày còn "Chưa đến", vì tỉ lệ chốt sai khi lịch chưa cập nhật.
 - Người xem: quản trị viên và Sales Leader xem cả team; Sales chỉ xem số của mình; người khác không vào được.
 
-**Không làm:** mục tiêu tháng, lý do khách không mua (chưa có chỗ nhập), trạng thái "Không đến" (`close-overdue-visits`), khoá kỳ hoa hồng (`commission-period-lock`), xuất Excel.
+**Không làm:** danh sách khách / thẻ (trang chỉ hiện số liệu tổng hợp, chủ dự án chốt 17/12/2026), mục tiêu tháng, lý do khách không mua (chưa có chỗ nhập), trạng thái "Không đến" (`close-overdue-visits`), khoá kỳ hoa hồng (`commission-period-lock`), xuất Excel.
 
 ## Capabilities
 
