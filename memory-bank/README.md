@@ -63,9 +63,9 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
-### 2026-12-17 — Master không xem hồ sơ khách 360° ở trang Tour; bỏ nút "Xem thẻ" ở tab Chờ nhận
-- **Thay đổi:** Trang Tour của Master (KTV), cả điện thoại lẫn bảng PC: tên khách chỉ là chữ, bấm không mở hồ sơ 360° nữa. CSKH / quản trị viên vẫn bấm tên mở hồ sơ như cũ. Tab Chờ nhận trên điện thoại: bỏ nút "Xem thẻ", bấm cả thẻ tour là mở thẻ liệu trình; chỉ còn nút "Nhận tour". Tab Tour của tôi giữ nguyên 2 nút.
-- **File ảnh hưởng:** `components/tour/tour-view.tsx`
+### 2026-12-17 — Master không xem hồ sơ khách 360° ở trang Tour; bấm cả thẻ tour để xem thẻ
+- **Thay đổi:** Trang Tour của Master (KTV), cả điện thoại lẫn bảng PC: tên khách chỉ là chữ, bấm không mở hồ sơ 360° nữa. CSKH / quản trị viên vẫn bấm tên mở hồ sơ như cũ. Trên điện thoại, cả 2 tab (Chờ nhận, Tour của tôi): bỏ nút "Xem thẻ" / "Thẻ · Bán thêm", bấm cả thẻ tour là mở thẻ liệu trình (`TourCardShell`); chỉ còn nút "Nhận tour" / "Chi tiết tour", cỡ nút thường thay cho cỡ lớn. Xoá 2 khoá i18n `tour.cardUpsell`, `tour.cardView`.
+- **File ảnh hưởng:** `components/tour/tour-view.tsx`, `messages/{vi,en,id}.json`
 - **Còn dở / ghi chú:** Chỉ bỏ ở giao diện. `getCustomer360` vẫn cho Master gọi (quyền `tour.view` nằm trong `C360_OPEN`); nếu cần chặn hẳn thì chặn ở server action.
 
 ### 2026-12-16 — Tạm tắt dữ liệu Google Sheet cũ (openspec hide-sheet-data, PR #253, đã merge và lên production 16/12)
