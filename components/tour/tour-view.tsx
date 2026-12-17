@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Empty, Segmented, Select, type TableProps } from "antd";
 import {
-  CalendarClock, CheckCircle2, CircleDashed, ClipboardList, CreditCard, FileSpreadsheet, HandCoins, Hourglass, Printer, ReceiptText, Trash2,
+  CalendarClock, CheckCircle2, CircleDashed, ClipboardList, FileSpreadsheet, HandCoins, Hourglass, Printer, ReceiptText, Trash2,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
@@ -61,12 +61,13 @@ export function TourView(props: Props) {
   const openCard = props.cards.find((c) => c.id === cardId);
   const cardOf = (tour: Tour) => props.cards.find((c) => c.items.some((i) => i.id === tour.card_item_id));
   const goRange = ({ from, to }: DateRange) => router.push(`/tour?from=${from}&to=${to}`);
-  // Tên khách → hồ sơ 360° (Master xem bản rút gọn theo ma trận quyền 360°).
+  // Tên khách → hồ sơ 360° (chỉ CSKH/admin; Master không xem hồ sơ khách).
   const c360 = useCustomer360({ ids: [...props.pending, ...props.tours].map((t) => t.customer_id), staff: props.staff });
   // Master chỉ bán thêm ở thẻ có tour mình đã nhận (tour Chờ nhận → Xem thẻ chỉ xem). Server cũng chặn (addCardItems).
   const meFor = (card: TreatmentCard): CardMe => props.me.isTechnician && !props.cardTours.some((x) => x.technician_id === props.me.id
     && card.items.some((i) => i.id === x.card_item_id)) ? { ...props.cardMe, canUpsell: false } : props.cardMe;
-  const shared = { ...props, onOpen: setOpenId, onPhotos: setPhotosId, goRange, cardOf, onOpenCard: setCardId, onProfile: c360.open };
+  const shared = { ...props, onOpen: setOpenId, onPhotos: setPhotosId, goRange, cardOf, onOpenCard: setCardId,
+    onProfile: props.me.isTechnician ? undefined : c360.open };
 
   return <Page>
     {props.me.isTechnician ? <TechnicianTours {...shared} /> : <TourTable {...shared} />}
@@ -85,17 +86,18 @@ export function TourView(props: Props) {
 type ViewProps = Props & {
   onOpen: (id: string) => void; onPhotos: (id: string) => void; goRange: (range: DateRange) => void;
   cardOf: (tour: Tour) => TreatmentCard | undefined; onOpenCard: (cardId: string) => void;
-  onProfile: (customerId: string) => void; // mở hồ sơ 360°
+  onProfile?: (customerId: string) => void; // mở hồ sơ 360° (Master: không có → tên chỉ là chữ)
 };
 
-/** Tên khách bấm được → hồ sơ 360°. */
-function ProfileName({ tour, onProfile }: { tour: Tour; onProfile: (customerId: string) => void }) {
+/** Tên khách bấm được → hồ sơ 360° (không có `onProfile` → chỉ hiện tên). */
+function ProfileName({ tour, onProfile }: { tour: Tour; onProfile?: (customerId: string) => void }) {
   const t = useTranslations("tour");
+  if (!onProfile) return <span className="font-medium">{tour.customer?.full_name ?? "—"}</span>;
   return <NameButton label={t("openProfile")} onClick={() => onProfile(tour.customer_id)}>{tour.customer?.full_name ?? "—"}</NameButton>;
 }
 
 /** Ô Khách hàng: tên + SĐT, icon mở drawer tour canh phải (không có `onOpen` → không icon, vd tab Chờ nhận). */
-function CustomerCell({ tour, onOpen, onProfile }: { tour: Tour; onOpen?: (id: string) => void; onProfile: (customerId: string) => void }) {
+function CustomerCell({ tour, onOpen, onProfile }: { tour: Tour; onOpen?: (id: string) => void; onProfile?: (customerId: string) => void }) {
   const t = useTranslations("tour");
   return <div className="flex items-center justify-between gap-1">
     <div className="min-w-0 flex-1"><NamePhone name={<ProfileName tour={tour} onProfile={onProfile} />} title={tour.customer?.full_name}
@@ -124,7 +126,7 @@ function useServiceLabel(services: Service[]) {
 // ───────────────────────── KTV ─────────────────────────
 
 /** KTV: điện thoại → danh sách thẻ, PC (≥ sm) → bảng. Lọc ngày (Tour của tôi) + tìm khách dùng chung 2 tab. */
-function TechnicianTours({ me, range, tours, pending, services, staff, cardTours, onOpen, onPhotos, goRange, cardOf, onOpenCard, cardMe, onProfile }: ViewProps) {
+function TechnicianTours({ me, range, tours, pending, services, staff, cardTours, onOpen, onPhotos, goRange, cardOf, onOpenCard, onProfile }: ViewProps) {
   const t = useTranslations("tour");
   const mobile = useIsMobile();
   const serviceLabel = useServiceLabel(services);
@@ -152,8 +154,8 @@ function TechnicianTours({ me, range, tours, pending, services, staff, cardTours
     });
   };
 
-  const claimButton = (tour: Tour, size: "small" | "large") => me.canEdit
-    ? <Button type="primary" size={size} block={size === "large"} loading={claiming === tour.id} disabled={!!claiming}
+  const claimButton = (tour: Tour, size: "small" | "middle") => me.canEdit
+    ? <Button type="primary" size={size} block={size === "middle"} loading={claiming === tour.id} disabled={!!claiming}
       onClick={(e) => { e.stopPropagation(); claim(tour.id); }}>{t("claim")}</Button> : null;
 
   const baseColumns: TableProps<Tour>["columns"] = [
@@ -200,23 +202,18 @@ function TechnicianTours({ me, range, tours, pending, services, staff, cardTours
     : tab === "pending" ? <div className="flex flex-col gap-2">
       {shown.length ? shown.map((tour) => {
         const card = cardOf(tour);
-        return <div key={tour.id} className="surface flex flex-col gap-3 p-3">
+        return <TourCardShell key={tour.id} card={card} onOpenCard={onOpenCard}>
           <TourCardBody tour={tour} service={serviceLabel(tour.service_id)} onProfile={onProfile} />
           {(() => { const id = prevMaster(tour, card); return id ? <div className="flex items-center gap-2 text-sm">
             <span className="text-muted-foreground">{t("prevMaster")}</span>{staffName(staff, id)}</div> : null; })()}
           {tour.notes.length ? <p className="line-clamp-3 text-sm whitespace-pre-wrap text-muted-foreground">{tour.notes.at(-1)!.text}</p> : null}
-          {card || me.canEdit ? <CardActionsRow>
-            {card ? <Button size="large" icon={<CreditCard className="size-4" />} onClick={() => onOpenCard(card.id)}
-              aria-label={t("openCard", { code: card.code })}>{t("cardView")}</Button> : null}
-            {claimButton(tour, "large")}
-          </CardActionsRow> : null}
-        </div>;
+          {me.canEdit ? <CardActionsRow>{claimButton(tour, "middle")}</CardActionsRow> : null}
+        </TourCardShell>;
       }) : <div className="surface py-10"><Empty description={t("noPending")} /></div>}
     </div> : <div className="flex flex-col gap-2">
-      {/* Thân thẻ chỉ hiển thị (không bấm cả thẻ) — mở tour / mở thẻ là 2 nút riêng ở cuối, không lồng vùng bấm. */}
       {shown.length ? shown.map((tour) => {
         const card = cardOf(tour);
-        return <div key={tour.id} className="surface flex flex-col gap-3 p-3">
+        return <TourCardShell key={tour.id} card={card} onOpenCard={onOpenCard}>
           <TourCardBody tour={tour} service={serviceLabel(tour.service_id)} onProfile={onProfile} />
           <div className="flex items-center justify-between gap-2 text-sm">
             <span className="flex items-center gap-3">
@@ -229,12 +226,9 @@ function TechnicianTours({ me, range, tours, pending, services, staff, cardTours
             </span>
           </div>
           <CardActionsRow>
-            <Button size="large" icon={<ClipboardList className="size-4" />} onClick={() => onOpen(tour.id)}>{t("tourDetail")}</Button>
-            {/* Thẻ = chỗ bán thêm DV → ghi rõ trên nút cho Master biết. */}
-            {card ? <Button size="large" icon={<CreditCard className="size-4" />} onClick={() => onOpenCard(card.id)}
-              aria-label={t("openCard", { code: card.code })}>{cardMe.canUpsell ? t("cardUpsell") : t("cardView")}</Button> : null}
+            <Button icon={<ClipboardList className="size-4" />} onClick={(e) => { e.stopPropagation(); onOpen(tour.id); }}>{t("tourDetail")}</Button>
           </CardActionsRow>
-        </div>;
+        </TourCardShell>;
       }) : <div className="surface py-10"><Empty description={t("empty")} /></div>}
     </div>}
   </>;
@@ -254,8 +248,8 @@ function TourWhen({ tour }: { tour: Pick<Tour, "tour_date" | "tour_time"> }) {
   </div>;
 }
 
-/** Thẻ tour điện thoại: tên + trạng thái, ngày · dịch vụ (mở thẻ bằng nút ở cuối thẻ). */
-function TourCardBody({ tour, service, onProfile }: { tour: Tour; service: string; onProfile: (customerId: string) => void }) {
+/** Thẻ tour điện thoại: tên + trạng thái, ngày · dịch vụ. */
+function TourCardBody({ tour, service, onProfile }: { tour: Tour; service: string; onProfile?: (customerId: string) => void }) {
   return <div className="flex items-start justify-between gap-2">
     <div className="min-w-0">
       <p className="truncate"><ProfileName tour={tour} onProfile={onProfile} /></p>
@@ -264,6 +258,19 @@ function TourCardBody({ tour, service, onProfile }: { tour: Tour; service: strin
       </p>
     </div>
     <TourStatusTag tour={tour} />
+  </div>;
+}
+
+/** Khung thẻ tour điện thoại: có thẻ liệu trình → bấm cả khung để xem thẻ (xem / bán thêm DV). Nút bên trong tự chặn lan sự kiện. */
+function TourCardShell({ card, onOpenCard, children }: { card?: TreatmentCard; onOpenCard: (cardId: string) => void; children: React.ReactNode }) {
+  const t = useTranslations("tour");
+  const open = card ? () => onOpenCard(card.id) : undefined;
+  return <div className={`surface flex flex-col gap-3 p-3 ${open ? "cursor-pointer active:bg-muted" : ""}`}
+    {...(open ? {
+      role: "button", tabIndex: 0, "aria-label": t("openCard", { code: card!.code }), onClick: open,
+      onKeyDown: (e: React.KeyboardEvent) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(); } },
+    } : {})}>
+    {children}
   </div>;
 }
 

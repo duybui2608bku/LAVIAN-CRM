@@ -1,20 +1,17 @@
 schema: spec-driven
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
+context: |
+  LAVIAN-CRM: CRM nội bộ của thẩm mỹ viện LAVIAN (Indonesia). Vai trò: Telesales, Sales, Master (người làm dịch vụ), CSKH, quản trị viên.
+  Viết tài liệu bằng tiếng Việt. Tiền là Rupiah (Master xem quy đổi VND). Ngày theo UTC+7.
+  Stack: Next.js 16 App Router, React 19, Ant Design 6, next-intl (vi / en / id), React Query, Supabase (RLS + trigger), Vercel.
+  Chỉ có 1 DB và là DB thật: migration viết idempotent trong supabase/migrations/, chủ dự án chạy tay.
+  Repo công khai: không ghi tên, SĐT khách hay khoá vào file.
+  Luật đang chạy ở openspec/specs/; tổng quan kỹ thuật ở memory-bank/README.md.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+rules:
+  proposal:
+    - Nêu số liệu hoặc ví dụ thật cho vấn đề, và mục "Không làm".
+    - Đổi luật nghiệp vụ thì ghi rõ spec nền nào bị sửa.
+  tasks:
+    - Việc chạy migration và việc thử trên tài khoản thật để thành mục riêng, ghi rõ ai làm.
+    - Xong thì cập nhật spec nền rồi lưu trữ change.

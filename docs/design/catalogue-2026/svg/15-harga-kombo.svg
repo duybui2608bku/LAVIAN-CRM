@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 595.28 841.89">
+<title>Lavian - harga-kombo</title>
+<rect x="-9" y="-9" width="613.28" height="859.89" fill="#F3ECFC"/>
+<text x="42" y="92" font-family="Italiana, Georgia, serif" font-weight="400" font-size="46" fill="#34175C">Harga kombo</text>
+<text font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="10" fill="#5B4678"><tspan x="42" y="116">Ambil dua layanan sekaligus dengan satu harga khusus. Semua</tspan><tspan x="42" y="130.5">harga dalam Rupiah (IDR).</tspan></text>
+<rect x="383" y="52" width="170" height="76" rx="8" fill="#EBC04C"/>
+<text x="399" y="75" font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="10" fill="#34175C">Hemat hingga</text>
+<text x="399" y="100" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="22" fill="#34175C">4.999.000</text>
+<text x="399" y="117" font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="9" fill="#34175C">untuk Kombo VIP ×2</text>
+<g id="KOMBO-ALIS-BIBIR">
+<rect x="42" y="152" width="511" height="124" rx="8" fill="#FFFFFF" stroke="#E4D3F8" stroke-width="0.9"/>
+<path fill="#6A3DA6" d="M42 180V160a8 8 0 0 1 8 -8H545a8 8 0 0 1 8 8V180Z"/>
+<path fill="#FDF1CF" d="M428 180H552.6V268a7.6 7.6 0 0 1 -7.6 7.6H428Z"/>
+<text x="54" y="170" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="10.5" fill="#FFFFFF">Kombo alis &amp; bibir</text>
+<text x="404" y="170" font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="8.5" fill="#FFFFFF" text-anchor="end">Harga eceran</text>
+<text x="541" y="170" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="8.5" fill="#FFFFFF" text-anchor="end">Harga kombo</text>
+<text x="54" y="200" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="10" fill="#34175C">Hairstroke 9D &amp; Collagen Lip</text>
+<text x="404" y="200" font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="10" fill="#75618F" text-anchor="end">14.998.000</text>
+<line x1="350.68" y1="196.6" x2="406" y2="196.6" stroke="#75618F" stroke-width="0.8"/>
+<text x="541" y="200" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="12.5" fill="#34175C" text-anchor="end">13.999.000</text>
+<line x1="54" y1="212" x2="541" y2="212" stroke="#EDE3F9" stroke-width="0.75"/>
+<text x="54" y="232" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="10" fill="#34175C">Hairstroke 9D &amp; Nano Lip</text>
+<text x="404" y="232" font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="10" fill="#75618F" text-anchor="end">17.998.000</text>
+<line x1="352.12" y1="228.6" x2="406" y2="228.6" stroke="#75618F" stroke-width="0.8"/>
+<text x="541" y="232" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="12.5" fill="#34175C" text-anchor="end">15.999.000</text>
+<line x1="54" y1="244" x2="541" y2="244" stroke="#EDE3F9" stroke-width="0.75"/>
+<text x="54" y="264" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="10" fill="#34175C">Hairstroke 6D Mix &amp; Nano Lip</text>
+<text x="404" y="264" font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="10" fill="#75618F" text-anchor="end">15.998.000</text>
+<line x1="350.86" y1="260.6" x2="406" y2="260.6" stroke="#75618F" stroke-width="0.8"/>
+<text x="541" y="264" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="12.5" fill="#34175C" text-anchor="end">14.999.000</text>
+</g>
+<g id="KOMBO-VIP-ALIS-BIBIR">
+<rect x="42" y="291" width="511" height="156" rx="8" fill="#FFFFFF" stroke="#EBD48F" stroke-width="0.9"/>
+<path fill="#EBC04C" d="M42 319V299a8 8 0 0 1 8 -8H545a8 8 0 0 1 8 8V319Z"/>
+<path fill="#FDF1CF" d="M428 319H552.6V439a7.6 7.6 0 0 1 -7.6 7.6H428Z"/>
+<text x="54" y="309" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="10.5" fill="#34175C">Kombo VIP alis &amp; bibir</text>
+<text x="404" y="309" font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="8.5" fill="#34175C" text-anchor="end">Harga eceran</text>
+<text x="541" y="309" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="8.5" fill="#34175C" text-anchor="end">Harga kombo</text>
+<text x="54" y="339" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="10" fill="#34175C">Micro Hairstroke &amp; Nano Lip</text>
+<text x="404" y="339" font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="10" fill="#75618F" text-anchor="end">20.998.000</text>
+<line x1="348.41" y1="335.6" x2="406" y2="335.6" stroke="#75618F" stroke-width="0.8"/>
+<text x="541" y="339" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="12.5" fill="#34175C" text-anchor="end">19.499.000</text>
+<line x1="54" y1="351" x2="541" y2="351" stroke="#F6E9C2" stroke-width="0.75"/>
+<text x="54" y="371" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="10" fill="#34175C">Hairstroke 9D + Shading &amp; Nano Lip</text>
+<text x="404" y="371" font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="10" fill="#75618F" text-anchor="end">23.998.000</text>
+<line x1="349.2" y1="367.6" x2="406" y2="367.6" stroke="#75618F" stroke-width="0.8"/>
+<text x="541" y="371" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="12.5" fill="#34175C" text-anchor="end">21.999.000</text>
+<line x1="54" y1="383" x2="541" y2="383" stroke="#F6E9C2" stroke-width="0.75"/>
+<text x="54" y="403" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="10" fill="#34175C">Natural Soft Brow &amp; Collagen Lip</text>
+<text x="404" y="403" font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="10" fill="#75618F" text-anchor="end">22.998.000</text>
+<line x1="349.1" y1="399.6" x2="406" y2="399.6" stroke="#75618F" stroke-width="0.8"/>
+<text x="541" y="403" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="12.5" fill="#34175C" text-anchor="end">21.499.000</text>
+<line x1="54" y1="415" x2="541" y2="415" stroke="#F6E9C2" stroke-width="0.75"/>
+<text x="54" y="435" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="10" fill="#34175C">Natural Soft Brow &amp; Nano Lip</text>
+<text x="404" y="435" font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="10" fill="#75618F" text-anchor="end">25.998.000</text>
+<line x1="349.21" y1="431.6" x2="406" y2="431.6" stroke="#75618F" stroke-width="0.8"/>
+<text x="541" y="435" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="12.5" fill="#34175C" text-anchor="end">22.999.000</text>
+</g>
+<g id="KOMBO-ALIS">
+<rect x="42" y="462" width="511" height="220" rx="8" fill="#FFFFFF" stroke="#E4D3F8" stroke-width="0.9"/>
+<path fill="#6A3DA6" d="M42 490V470a8 8 0 0 1 8 -8H545a8 8 0 0 1 8 8V490Z"/>
+<path fill="#FDF1CF" d="M428 490H552.6V674a7.6 7.6 0 0 1 -7.6 7.6H428Z"/>
+<text x="54" y="480" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="10.5" fill="#FFFFFF">Kombo alis</text>
+<text x="404" y="480" font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="8.5" fill="#FFFFFF" text-anchor="end">Harga eceran</text>
+<text x="541" y="480" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="8.5" fill="#FFFFFF" text-anchor="end">Harga kombo</text>
+<text x="54" y="510" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="10" fill="#34175C">Hairstroke 6D Mix</text>
+<rect x="146.56" y="499.8" width="20.36" height="13.5" rx="6.75" fill="#EBC04C"/>
+<text x="156.74" y="509.5" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="7.5" fill="#34175C" text-anchor="middle">×2</text>
+<text x="404" y="510" font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="10" fill="#75618F" text-anchor="end">13.998.000</text>
+<line x1="350.76" y1="506.6" x2="406" y2="506.6" stroke="#75618F" stroke-width="0.8"/>
+<text x="541" y="510" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="12.5" fill="#34175C" text-anchor="end">11.999.000</text>
+<line x1="54" y1="522" x2="541" y2="522" stroke="#EDE3F9" stroke-width="0.75"/>
+<text x="54" y="542" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="10" fill="#34175C">Hairstroke 9D</text>
+<rect x="127.25" y="531.8" width="20.36" height="13.5" rx="6.75" fill="#EBC04C"/>
+<text x="137.43" y="541.5" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="7.5" fill="#34175C" text-anchor="middle">×2</text>
+<text x="404" y="542" font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="10" fill="#75618F" text-anchor="end">17.998.000</text>
+<line x1="352.12" y1="538.6" x2="406" y2="538.6" stroke="#75618F" stroke-width="0.8"/>
+<text x="541" y="542" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="12.5" fill="#34175C" text-anchor="end">15.999.000</text>
+<line x1="54" y1="554" x2="541" y2="554" stroke="#EDE3F9" stroke-width="0.75"/>
+<text x="54" y="574" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="10" fill="#34175C">Micro Hairstroke</text>
+<rect x="140.63" y="563.8" width="20.36" height="13.5" rx="6.75" fill="#EBC04C"/>
+<text x="150.81" y="573.5" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="7.5" fill="#34175C" text-anchor="middle">×2</text>
+<text x="404" y="574" font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="10" fill="#75618F" text-anchor="end">23.998.000</text>
+<line x1="349.2" y1="570.6" x2="406" y2="570.6" stroke="#75618F" stroke-width="0.8"/>
+<text x="541" y="574" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="12.5" fill="#34175C" text-anchor="end">19.999.000</text>
+<line x1="54" y1="586" x2="541" y2="586" stroke="#EDE3F9" stroke-width="0.75"/>
+<text x="54" y="606" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="10" fill="#34175C">Hairstroke 9D + Shading</text>
+<rect x="176.16" y="595.8" width="20.36" height="13.5" rx="6.75" fill="#EBC04C"/>
+<text x="186.34" y="605.5" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="7.5" fill="#34175C" text-anchor="middle">×2</text>
+<text x="404" y="606" font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="10" fill="#75618F" text-anchor="end">29.998.000</text>
+<line x1="348.86" y1="602.6" x2="406" y2="602.6" stroke="#75618F" stroke-width="0.8"/>
+<text x="541" y="606" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="12.5" fill="#34175C" text-anchor="end">27.499.000</text>
+<line x1="54" y1="618" x2="541" y2="618" stroke="#EDE3F9" stroke-width="0.75"/>
+<text x="54" y="638" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="10" fill="#34175C">Natural Soft Brow</text>
+<rect x="145.67" y="627.8" width="20.36" height="13.5" rx="6.75" fill="#EBC04C"/>
+<text x="155.85" y="637.5" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="7.5" fill="#34175C" text-anchor="middle">×2</text>
+<text x="404" y="638" font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="10" fill="#75618F" text-anchor="end">33.998.000</text>
+<line x1="348.89" y1="634.6" x2="406" y2="634.6" stroke="#75618F" stroke-width="0.8"/>
+<text x="541" y="638" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="12.5" fill="#34175C" text-anchor="end">30.999.000</text>
+<line x1="54" y1="650" x2="541" y2="650" stroke="#EDE3F9" stroke-width="0.75"/>
+<text x="54" y="670" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="10" fill="#34175C">Kombo VIP</text>
+<rect x="115.05" y="659.8" width="20.36" height="13.5" rx="6.75" fill="#EBC04C"/>
+<text x="125.23" y="669.5" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="7.5" fill="#34175C" text-anchor="middle">×2</text>
+<text x="404" y="670" font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="10" fill="#75618F" text-anchor="end">45.998.000</text>
+<line x1="348.66" y1="666.6" x2="406" y2="666.6" stroke="#75618F" stroke-width="0.8"/>
+<text x="541" y="670" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="12.5" fill="#34175C" text-anchor="end">40.999.000</text>
+</g>
+<g id="FOTO-15A">
+<rect id="khung-15A" x="42" y="699" width="511" height="87" rx="8" fill="#E7DAF8"/>
+<g id="nhan-15A">
+<text x="297.5" y="742.5" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="9.5" fill="#34175C" text-anchor="middle">Foto 15A</text>
+<text x="297.5" y="754.5" font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="8" fill="#34175C" text-anchor="middle">Banner pelanggan kombo alis dan bibir</text>
+</g>
+</g>
+<g id="CHAN-TRANG">
+<text x="42" y="817.89" font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="7.5" fill="#75618F">Lavian Beauty Center</text>
+<text x="297.64" y="817.89" font-family="Instrument Sans, Arial, sans-serif" font-weight="400" font-size="7.5" fill="#75618F" text-anchor="middle">Daftar harga</text>
+<text x="553.28" y="817.89" font-family="Instrument Sans, Arial, sans-serif" font-weight="700" font-size="8.5" fill="#75618F" text-anchor="end">15</text>
+</g>
+</svg>

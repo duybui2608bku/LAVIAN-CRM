@@ -1,0 +1,49 @@
+# appointments-status Specification
+
+## Purpose
+
+Lịch hẹn lưu việc khách tới cơ sở, không lưu tiền. Luật ở `lib/appointments.ts`, `lib/kpi.ts` và trigger trên `clinic_appointments`.
+
+## Requirements
+
+### Requirement: Trạng thái khách đến
+`visit_status` SHALL là một trong: Chưa đến, Đã đến, Đang thực hiện, Đã thực hiện, Đổi lịch, Huỷ. Đã đến, Đang thực hiện và Đã thực hiện đều tính là khách đã đến; `checked_in` do trigger tự đồng bộ.
+
+#### Scenario: Chuyển sang Đang thực hiện
+- **WHEN** Sales đổi lịch sang Đang thực hiện
+- **THEN** `checked_in` thành true
+
+### Requirement: Ai đổi được trạng thái
+Sales, Sales Leader và quản trị viên SHALL đổi được mọi trạng thái; Master và Master Leader chỉ chọn được Đã thực hiện; người khác có quyền sửa lịch chỉ đổi được giữa Chưa đến, Đổi lịch và Huỷ.
+
+#### Scenario: Telesales đánh dấu Đã đến
+- **WHEN** Telesales đổi lịch sang Đã đến
+- **THEN** bị chặn với lỗi `visit_status_forbidden`
+
+### Requirement: Người thực hiện
+Đang thực hiện SHALL cần Master hoặc Sales; Đã thực hiện SHALL cần Master. Lịch đã có Sales thì không gỡ về trống.
+
+#### Scenario: Hoàn thành thiếu Master
+- **WHEN** chọn Đã thực hiện khi ô Master trống
+- **THEN** bị chặn, ô Master báo lỗi
+
+### Requirement: Xác nhận lịch
+Cột Xác nhận lịch SHALL có 4 giá trị; Huỷ và Đổi lịch đọc từ `visit_status`, chỉ Chờ và Đã xác nhận lưu ở `booking_confirm`. Khách đã đến thì SHALL NOT huỷ hay đổi lịch ở cột này.
+
+#### Scenario: Xác nhận lại lịch đã huỷ
+- **WHEN** chọn Đã xác nhận cho lịch đang Huỷ
+- **THEN** `visit_status` về Chưa đến
+
+### Requirement: Giai đoạn khách theo lịch
+Khách đến lần đầu SHALL chuyển giai đoạn Đã đến, trừ khách đã ở Đã mua. Bỏ đánh dấu lịch đã đến duy nhất SHALL đưa khách từ Đã đến về Đã đặt lịch.
+
+#### Scenario: Khách cũ quay lại
+- **WHEN** khách Đã mua đến buổi dặm
+- **THEN** giai đoạn vẫn là Đã mua
+
+### Requirement: Không trùng lịch, có nhật ký
+Một khách SHALL NOT có 2 lịch cùng giờ; mọi thay đổi lịch SHALL ghi vào `clinic_appointment_logs`. Xoá lịch cần quyền `appointments.delete`.
+
+#### Scenario: Bấm tạo 2 lần
+- **WHEN** tạo 2 lịch cùng khách cùng giờ
+- **THEN** lần thứ hai bị chặn
