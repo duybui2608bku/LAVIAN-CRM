@@ -61,6 +61,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-17 — Menu đúng theo từng vai trò (openspec menu-by-role, cùng PR với Báo cáo Sales)
+- **Thay đổi:** Cây menu + luật hiện gom về `lib/menu.ts`; proxy chặn đường dẫn bằng đúng luật đó (`canOpenPath`, thay `ADMIN_PATHS`). Người không phải quản trị viên: 1 danh sách, không còn nhóm "Quản trị"; không có quyền trang cha mà chỉ còn 1 mục con thì mục con đứng riêng (Sales thấy "Lịch sử bán thêm", không thấy "Tour"). Quản lý khách hàng, Quản lý đặt lịch, Báo cáo SMAX cần `customers.edit` nên Sales Leader không còn thấy.
+- **File ảnh hưởng:** `lib/menu.ts` (+ test từng bộ phận), `lib/permissions.ts`, `proxy.ts`, `components/layout/app-shell.tsx`, `app/(app)/layout.tsx`, `app/(app)/customers/smax-report/page.tsx`, `messages/*.json`.
+- **Còn dở / ghi chú:** Thêm trang mới thì thêm vào `lib/menu.ts` + icon ở `app-shell.tsx`. Chưa xem trên trình duyệt bằng tài khoản từng bộ phận.
+
+### 2026-12-17 — Báo cáo Sales, hoa hồng tính cho Sales trên lịch (openspec sales-report)
+- **Thay đổi:** Trang mới `/cards/report` (menu dưới Báo cáo): giá trị thẻ bán, đã thu, số thẻ, tỉ lệ chốt, bán thêm, công nợ; bảng từng Sales; thẻ còn nợ; khách đến mà chưa mua; cảnh báo lịch quá ngày còn Chưa đến. Quản trị viên và Sales Leader xem cả team, Sales chỉ xem số của mình. Chủ dự án chốt 17/12: tiền của thẻ tính cho Sales trên lịch, không có thì người tạo thẻ (bỏ quyết định 22/11 "người tạo thẻ"); trang Báo cáo tính hoa hồng theo cùng hàm `cardSeller`.
+- **File ảnh hưởng:** `lib/sales-report.ts` (+ test), `app/(app)/cards/report/`, `components/reports/sales-report-view.tsx`, `app/(app)/reports/actions.ts`, `components/layout/app-shell.tsx`, `app/(app)/layout.tsx`, `messages/*.json`.
+- **Còn dở / ghi chú:** Không có migration. typecheck, lint, test sạch; chưa xem trên trình duyệt. Sales trên lịch vẫn sửa được sau khi bán, hoa hồng đổi theo (17/12: chưa có lần nào). Tỉ lệ chốt còn cao giả vì 138 lịch tháng 12 quá ngày chưa cập nhật (`close-overdue-visits`).
+
 ### 2026-12-16 — Status khách tự động theo lịch hẹn, tiền cọc, thẻ (openspec auto-customer-status)
 - **Thay đổi:** Hàm DB `customer_auto_stage` + trigger `customers_auto_stage` giữ Status không thấp hơn dữ liệu thật: có thẻ → Đã mua, lịch đã đến → Đã đến, có cọc → Đã đặt cọc, lịch chờ từ hôm nay → Đã đặt lịch. Form cũ lưu lại không kéo lùi được; Đã đến / Đã mua không chọn tay. Bán thẻ → lịch hôm đó thành Đã đến (gửi ShowUp); xác nhận tour → lịch cùng ngày thành Đã thực hiện. Form khách CRM chỉ chọn Đang tư vấn / Tiềm năng / Cân nhắc, thêm ô Tiền cọc. Lead-form: chọn ngày hẹn hoặc nhập cọc thì Status tự chuyển. Bỏ `convertPotentialCustomer`. **Huỷ thẻ KHÔNG đổi Status** (chủ dự án chốt).
 - **File ảnh hưởng:** `supabase/migrations/20261216140000_auto_customer_stage.sql`, `supabase/checks/customer-stage.sql`, `lib/customer-options.ts` (+ test), `types/customer.ts`, `app/(app)/{customers,appointments,cards}/actions.ts`, `app/lead-form/actions.ts`, `components/customers/{customer-dialog,potential-manager}.tsx`, `components/lead-form/lead-form.tsx`, `messages/*.json`.

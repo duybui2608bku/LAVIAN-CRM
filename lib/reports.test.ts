@@ -102,7 +102,7 @@ test("adSpendToIdr: VND đổi sang Rupiah, tiền lạ → null", () => {
   assert.equal(adSpendToIdr(null, "VND"), null);
 });
 
-test("hoa hồng Sales = 5% tiền thực thu trong kỳ, hoàn tiền trừ ngược, theo người tạo thẻ", () => {
+test("hoa hồng Sales = 5% tiền thực thu trong kỳ, hoàn tiền trừ ngược, theo người bán", () => {
   const rows = salesCommission([
     { at: "2026-11-01T03:00:00Z", amount: 2_000_000, seller: "An" }, // cọc trừ vào thẻ
     { at: "2026-11-05T03:00:00Z", amount: 8_000_000, seller: "An" },

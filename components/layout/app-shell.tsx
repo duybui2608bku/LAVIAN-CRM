@@ -34,6 +34,7 @@ import {
   Handshake,
   HeartHandshake,
   TrendingUp,
+  Trophy,
   UserCog,
   UserPen,
   Users,
@@ -54,87 +55,45 @@ import { CurrentUserProvider, PermissionsProvider } from "@/components/common/pe
 import { useMounted } from "@/hooks/use-mounted";
 import { localeLabels, locales, type Locale } from "@/i18n/config";
 import { signOut } from "@/lib/actions/auth";
+import type { MenuItem, MenuLink } from "@/lib/menu";
 import type { Permission } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
 // Cookie giữ trạng thái thu gọn qua lần tải lại (layout server đọc lại → không nháy).
 const COLLAPSE_COOKIE = "sidebar_state";
 
-// Chỉ giữ mục có trang thật. Thêm dần khi dựng tính năng.
-// Menu cha + con luôn sổ, con chỉ thụt lề (sếp chốt 2026-12-03, bỏ nét cây). Mỗi mục xét quyền riêng
-// (`perm`, mặc định `<key>.view`) — xem `allowed()` trong AppShell.
-const ITEMS = [
-  {
-    key: "customers",
-    href: "/customers",
-    icon: Users,
-    children: [
-      { key: "potential", href: "/customers/potential", icon: Sparkles, perm: "customers.view" },
-      { key: "bookings", href: "/customers/bookings", icon: CalendarCheck, perm: "customers.view" },
-      { key: "smaxReport", href: "/customers/smax-report", icon: Inbox, perm: "customers.view" },
-    ],
-  },
-  {
-    // Quản lý bán hàng.
-    key: "appointments",
-    href: "/appointments",
-    icon: CalendarDays,
-    children: [
-      { key: "cards", href: "/cards", icon: CreditCard },
-      { key: "referrals", href: "/referrals", icon: Handshake },
-    ],
-  },
-  {
-    key: "tour",
-    href: "/tour",
-    icon: Wallet,
-    // Lịch sử tour & upsale: ai bán thêm được (Sales cards.edit / Master tour.upsell) — không thuộc module nào (proxy không chặn).
-    // Không có tour.view → "Tour" thành nhãn nhóm, bấm mở /upsells.
-    children: [{ key: "upsells", href: "/upsells", icon: TrendingUp }],
-  },
-  { key: "care", href: "/care/cards", icon: HeartHandshake },
-  { key: "documents", href: "/documents", icon: BookOpen },
-  {
-    // Nghỉ phép (mọi user): đơn của tôi + lịch nghỉ; duyệt đơn chỉ admin.
-    key: "leave",
-    href: "/leave",
-    icon: CalendarOff,
-    children: [
-      { key: "leaveCalendar", href: "/leave/calendar", icon: CalendarRange },
-      { key: "leaveApprovals", href: "/leave/approvals", icon: ClipboardCheck },
-    ],
-  },
-  { key: "feedback", href: "/feedback", icon: MessageSquareText },
-] as const;
-
-const ADMIN_ITEMS = [
-  {
-    key: "reports",
-    href: "/reports",
-    icon: ChartColumn,
-    children: [{ key: "telesales", href: "/reports/telesales", icon: Headset }],
-  },
-  { key: "marketing", href: "/marketing", icon: Megaphone },
-  {
-    key: "users",
-    href: "/users",
-    icon: UserCog,
-    children: [{ key: "permissions", href: "/users/permissions", icon: LockKeyhole }],
-  },
-  { key: "services", href: "/services", icon: Briefcase },
-  { key: "vouchers", href: "/vouchers", icon: TicketPercent },
-] as const;
+// Icon theo khoá mục menu (cây menu + luật hiện: lib/menu.ts).
+const ICONS: Record<string, typeof Users> = {
+  customers: Users,
+  potential: Sparkles,
+  bookings: CalendarCheck,
+  smaxReport: Inbox,
+  appointments: CalendarDays,
+  cards: CreditCard,
+  referrals: Handshake,
+  tour: Wallet,
+  upsells: TrendingUp,
+  care: HeartHandshake,
+  documents: BookOpen,
+  leave: CalendarOff,
+  leaveCalendar: CalendarRange,
+  leaveApprovals: ClipboardCheck,
+  feedback: MessageSquareText,
+  reports: ChartColumn,
+  telesales: Headset,
+  salesReport: Trophy,
+  marketing: Megaphone,
+  users: UserCog,
+  permissions: LockKeyhole,
+  services: Briefcase,
+  vouchers: TicketPercent,
+};
 
 // Tab dưới điện thoại: 3 trang đầu theo thứ tự này (thiếu quyền thì lấy trang kế tiếp trong menu).
 const TAB_KEYS: readonly string[] = ["customers", "care", "appointments", "cards", "tour"];
 
-type NavLink = { key: string; href: string; icon: typeof Users; perm?: Permission };
-/** `group`: user không có quyền trang cha → cha chỉ là nhãn nhóm, `href` = con đầu tiên được phép. */
-type NavItem = NavLink & { children?: readonly NavLink[]; group?: boolean };
-
 // Trải cây thành danh sách trang (cha có trang riêng + các con): sidebar thu gọn, sheet điện thoại, tìm mục đang chọn.
-const flatten = (items: readonly NavItem[]): NavLink[] =>
-  items.flatMap((i) => [...(i.group ? [] : [i]), ...(i.children ?? [])]);
+const flatten = (items: readonly MenuItem[]): MenuLink[] => items.flatMap((i) => [...(i.group ? [] : [i]), ...i.children]);
 
 type Account = { userName?: string; avatarUrl?: string | null };
 
@@ -146,8 +105,7 @@ type Account = { userName?: string; avatarUrl?: string | null };
 export function AppShell({
   defaultCollapsed,
   showSheet,
-  isAdmin,
-  canReviewLeave,
+  menu: { main, admin },
   permissions,
   userId,
   userName,
@@ -157,9 +115,8 @@ export function AppShell({
   defaultCollapsed: boolean;
   /** Cookie "Hiện dữ liệu sheet cũ" (layout server đọc). */
   showSheet: boolean;
-  isAdmin: boolean;
-  /** Admin / Leader Telesales — menu Duyệt đơn nghỉ. */
-  canReviewLeave: boolean;
+  /** Menu đã lọc theo vai trò (`visibleMenu`, layout server tính). */
+  menu: { main: MenuItem[]; admin: MenuItem[] };
   permissions: Permission[];
   userId: string | null;
   children: React.ReactNode;
@@ -177,30 +134,13 @@ export function AppShell({
     document.cookie = `${COLLAPSE_COOKIE}=${collapsed}; path=/; max-age=31536000`;
   };
 
-  // Menu theo quyền "<module>.view" (proxy.ts chặn route tương ứng); /users chỉ admin.
-  const allowed = ({ key, perm }: NavLink) => {
-    if (key === "users" || key === "permissions" || key === "vouchers") return isAdmin;
-    if (key === "leaveApprovals") return canReviewLeave;
-    // Tài liệu, Góp ý, Nghỉ phép: mọi user — RLS lọc dòng.
-    if (key === "documents" || key === "feedback" || key === "leave" || key === "leaveCalendar") return true;
-    if (key === "upsells") return isAdmin || permissions.includes("cards.edit") || permissions.includes("tour.upsell");
-    return permissions.includes(perm ?? (`${key}.view` as Permission));
-  };
-  // Giữ con được phép; cha không có quyền mà còn con → cha thành nhãn nhóm (bấm mở con đầu tiên), hết con thì ẩn.
-  const visible = (items: readonly NavItem[]): NavItem[] =>
-    items.flatMap((i) => {
-      const children = (i.children ?? []).filter(allowed);
-      if (allowed(i)) return [{ ...i, children }];
-      return children.length ? [{ ...i, group: true, href: children[0].href, children }] : [];
-    });
-  const main = visible(ITEMS);
-  const admin = visible(ADMIN_ITEMS);
-  const all: readonly NavItem[] = [...main, ...admin];
+  const all: readonly MenuItem[] = [...main, ...admin];
   const pages = flatten(all);
   // Điện thoại: tối đa 3 tab dưới; "Menu" chứa MỌI trang được phép (trải phẳng) chưa là tab dưới.
   const tabs = [...new Set([...pages.filter((i) => TAB_KEYS.includes(i.key)), ...pages])].slice(0, 3);
   const sheetGroups = [
-    { label: t("nav.groupMain"), items: flatten(main) },
+    // Không phải quản trị viên: 1 danh sách, không cần tên nhóm.
+    { label: admin.length ? t("nav.groupMain") : "", items: flatten(main) },
     { label: t("nav.groupAdmin"), items: flatten(admin) },
   ]
     .map((g) => ({ ...g, items: g.items.filter((i) => !tabs.some((tab) => tab.href === i.href)) }))
@@ -210,26 +150,26 @@ export function AppShell({
     pages
       .filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))
       .sort((a, b) => b.href.length - a.href.length)[0]?.href ?? pathname;
-  const link = ({ key, href, icon: Icon }: NavLink) => ({
+  const icon = (key: string) => { const Icon = ICONS[key]; return <Icon className="size-4" />; };
+  const link = ({ key, href, label }: MenuLink) => ({
     key: href,
-    icon: <Icon className="size-4" />,
-    label: <Link href={href} prefetch={false}>{t(`nav.${key}`)}</Link>,
+    icon: icon(key),
+    label: <Link href={href} prefetch={false}>{t(`nav.${label ?? key}`)}</Link>,
   });
   // Mở rộng: cha rồi các con thụt lề (`.nav-child` ở globals.css).
   // Thu gọn: chỉ icon cha; cha có con → submenu, rê chuột hiện popup gồm trang cha + các con.
-  const toMenu = (items: readonly NavItem[], tree: boolean): NonNullable<MenuProps["items"]> =>
+  const toMenu = (items: readonly MenuItem[], tree: boolean): NonNullable<MenuProps["items"]> =>
     tree
       ? items.flatMap((i) => [
           // Cha-nhóm trùng href với con đầu → key riêng (Menu cần key duy nhất).
           { ...link(i), key: i.group ? `group:${i.key}` : i.href },
-          ...(i.children ?? []).map((c) => ({ ...link(c), className: "nav-child" })),
+          ...i.children.map((c) => ({ ...link(c), className: "nav-child" })),
         ])
       : items.map((i) => {
-          if (!i.children?.length) return link(i);
-          const Icon = i.icon;
+          if (!i.children.length) return link(i);
           return {
             key: `sub:${i.key}`,
-            icon: <Icon className="size-4" />,
+            icon: icon(i.key),
             label: t(`nav.${i.key}`),
             children: [...(i.group ? [] : [link(i)]), ...i.children.map((c) => link(c))],
           };
@@ -359,7 +299,7 @@ function BottomTabs({
   menuActive,
   onMenu,
 }: {
-  items: readonly NavLink[];
+  items: readonly MenuLink[];
   /** href của mục đang chọn (khớp dài nhất) → chỉ 1 tab sáng. */
   selected: string;
   menuActive: boolean;
@@ -391,11 +331,11 @@ function BottomTabs({
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
       <div className="flex h-16 items-stretch">
-        {items.map(({ key, href, icon }) => {
+        {items.map(({ key, href, label }) => {
           const active = !menuActive && selected === href;
           return (
             <Link key={href} href={href} prefetch={false} aria-current={active ? "page" : undefined} className={cls(active)}>
-              {tab(active, icon, t(key))}
+              {tab(active, ICONS[key], t(label ?? key))}
             </Link>
           );
         })}
@@ -419,7 +359,7 @@ function MenuSheet({
 }: {
   open: boolean;
   onClose: () => void;
-  groups: { label: string; items: readonly NavLink[] }[];
+  groups: { label: string; items: readonly MenuLink[] }[];
   pathname: string;
   onProfile: () => void;
 } & Account) {
@@ -453,9 +393,10 @@ function MenuSheet({
 
         {groups.map(({ label, items }) => (
           <div key={label} className="flex flex-col gap-2">
-            <p className="text-xs font-medium text-muted-foreground">{label}</p>
+            {label ? <p className="text-xs font-medium text-muted-foreground">{label}</p> : null}
             <div className="grid grid-cols-3 gap-2">
-              {items.map(({ key, href, icon: Icon }) => {
+              {items.map(({ key, href, label: name }) => {
+                const Icon = ICONS[key];
                 const active = pathname === href;
                 return (
                   <Link
@@ -469,7 +410,7 @@ function MenuSheet({
                     )}
                   >
                     <Icon className="size-5" />
-                    {t(`nav.${key}`)}
+                    {t(`nav.${name ?? key}`)}
                   </Link>
                 );
               })}

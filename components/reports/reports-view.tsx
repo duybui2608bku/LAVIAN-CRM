@@ -325,7 +325,7 @@ export function ReportsView() {
         )}
       </Section>
 
-      {/* Hoa hồng Sales = 5% tiền thực thu của thẻ (cọc trừ vào thẻ + các lần thu − hoàn), theo người tạo thẻ. */}
+      {/* Hoa hồng Sales = 5% tiền thực thu của thẻ (cọc trừ vào thẻ + các lần thu − hoàn), theo Sales của thẻ. */}
       <Section title={t("salesCommission", { rate: SALES_RATE * 100 })}>
         <DataTable<NonNullable<Report["sales"]>[number]>
           rowKey="seller"
