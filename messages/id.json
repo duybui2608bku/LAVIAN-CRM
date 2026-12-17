@@ -278,7 +278,9 @@
     "leave": "Cuti",
     "leaveCalendar": "Kalender cuti",
     "leaveApprovals": "Persetujuan cuti",
-    "vouchers": "Log voucher"
+    "vouchers": "Log voucher",
+    "salesReport": "Laporan Sales",
+    "upsellHistory": "Riwayat upsell"
   },
   "errors": {
     "notFoundTitle": "Halaman tidak ditemukan",
@@ -503,6 +505,7 @@
     "updateOk": "Diperbarui",
     "createOk": "Pelanggan ditambahkan",
     "chooseStage": "Pilih status",
+    "stageAutoHint": "Berubah otomatis saat pelanggan booking, bayar DP, datang, atau beli kartu.",
     "followUpAt": "Pengingat follow-up",
     "followUpRequired": "Silakan pilih waktu follow-up",
     "serviceGroupRequired": "Silakan pilih grup layanan",
@@ -540,6 +543,7 @@
     "existingCustomer": "Pelanggan ini sudah ada. Anda bisa memperbarui datanya tetapi tidak bisa menambahkannya lagi.",
     "update": "Perbarui",
     "stageRequired": "Silakan pilih status",
+    "depositRequired": "Silakan isi jumlah DP",
     "followUpAt": "Pengingat follow-up",
     "followUpRequired": "Silakan pilih waktu follow-up",
     "serviceGroupRequired": "Silakan pilih grup layanan",
@@ -645,7 +649,7 @@
     "date": "Tanggal",
     "total": "Total",
     "salesCommission": "Komisi Sales ({rate}% dari uang masuk)",
-    "seller": "Sales (pembuat kartu)",
+    "seller": "Sales",
     "collected": "Uang masuk",
     "commission": "Komisi",
     "salesEmpty": "Tidak ada pembayaran kartu pada periode ini.",
@@ -852,8 +856,7 @@
     "colTele": "Tele",
     "colStatus": "Status",
     "colFollowUp": "Follow-up pada",
-    "empty": "Tidak ada pelanggan potensial",
-    "convertedOk": "Pelanggan dipindahkan ke Booking"
+    "empty": "Tidak ada pelanggan potensial"
   },
   "bookings": {
     "title": "Manajemen Booking",
@@ -1643,6 +1646,7 @@
     "customerExists": "Pelanggan sudah ada. Hanya bisa memperbarui data.",
     "customerMissing": "Pelanggan belum ada. Gunakan tombol Submit.",
     "statusRequired": "Pilih status.",
+    "depositRequired": "Masukkan jumlah DP.",
     "appointmentRequired": "Pilih jadwal janji.",
     "salesOnlyStatus": "Hanya Sales yang bisa mengubah status janji (Master hanya bisa memilih Sudah dikerjakan).",
     "alreadyShowedUp": "Pelanggan sudah datang — tidak bisa membatalkan / mengubah jadwal di sini.",
@@ -1682,5 +1686,31 @@
     "aiRefused_summary": "AI menolak meringkas percakapan ini.",
     "aiRefused_note": "AI menolak menganalisis catatan ini.",
     "mixedCurrency": "Akun iklan memakai mata uang berbeda ({list}) sehingga tidak bisa dijumlahkan."
+  },
+  "salesReport": {
+    "title": "Laporan Sales",
+    "refresh": "Muat ulang",
+    "previous": "Dibanding periode sebelumnya",
+    "seller": "Sales",
+    "unassigned": "Belum ditetapkan",
+    "value": "Nilai kartu terjual",
+    "collected": "Diterima",
+    "cards": "Jumlah kartu",
+    "average": "Rata-rata {value} / kartu",
+    "arrived": "Pelanggan datang",
+    "closeRate": "Tingkat closing",
+    "ofArrived": "{n} pelanggan datang",
+    "upsale": "Upsell",
+    "voucher": "Voucher",
+    "commission": "Komisi {rate}%",
+    "due": "Piutang",
+    "dueNow": "Piutang saat ini",
+    "dueCards": "{n} kartu belum lunas",
+    "bySeller": "Per Sales",
+    "total": "Total",
+    "empty": "Belum ada data pada periode ini",
+    "note": "Kartu dihitung untuk Sales pada janji temu, atau pembuat kartu jika tidak ada. Diterima dan Upsell dihitung pada tanggal terjadinya, termasuk di kartu periode sebelumnya. Piutang adalah saldo saat ini.",
+    "mine": "Komisi periode ini {commission}. Diskon voucher {discount} ({n} kartu).",
+    "overdue": "{n} janji temu tim sudah lewat tetapi masih Belum datang. Perbarui statusnya agar tingkat closing benar."
   }
 }

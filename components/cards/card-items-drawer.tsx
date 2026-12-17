@@ -7,6 +7,7 @@ import { CircleAlert, TicketPercent, TicketPlus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { checkCardVoucher, issueSalesVoucher, recentSheetCards } from "@/app/(app)/cards/actions";
+import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { setPlannedTourDate } from "@/app/(app)/tour/actions";
 import { DatePicker } from "@/components/common/date-picker";
 import { FormDrawer } from "@/components/common/form-drawer";
@@ -84,7 +85,7 @@ export function CardItemsDrawer({ open, submitText, services, deposit, voucherFo
   const [pending, start] = useTransition();
   // Khách có thẻ sheet gần đây → nhắc mở thẻ đó "Dùng tiếp" thay vì nhập lại (từng trùng doanh thu). Vẫn bán mới được.
   const { data: sheetCards = [] } = useQuery({
-    queryKey: ["recent-sheet-cards", voucherFor], enabled: open && !!voucherFor, queryFn: () => recentSheetCards(voucherFor!),
+    queryKey: ["recent-sheet-cards", voucherFor], enabled: SHEET_ENABLED && open && !!voucherFor, queryFn: () => recentSheetCards(voucherFor!),
   });
   const byId = new Map(services.map((s) => [s.id, s]));
   const active = services.filter((s) => s.is_active);

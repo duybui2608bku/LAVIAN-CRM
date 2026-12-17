@@ -1,11 +1,8 @@
 "use server";
 
 import {
-  BOOKED_STAGE,
-  CONVERTED_STATUS,
   isFollowUpStage,
   isStage,
-  FOLLOW_UP_STAGES,
   instagramUsername,
   needsServiceGroup,
   phoneOptional,
@@ -20,6 +17,7 @@ import { getTranslations } from "next-intl/server";
 import { serviceCategoriesSchema } from "@/lib/appointments";
 import { isCustomerFile } from "@/lib/customer-files";
 import { phoneOwner } from "@/lib/customers";
+import { crmOnly } from "@/lib/sheet-data";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAll } from "@/lib/supabase/fetch-all";
 import { CUSTOMER_LIST_FIELDS } from "@/app/(app)/customers/customers-view";
@@ -59,16 +57,16 @@ export async function getCustomerAppointments(
     await requireAnyPermission("customers.view", "appointments.view");
     const supabase = await createClient();
     const [appts, logs, services] = await Promise.all([
-      supabase
+      crmOnly(supabase
         .from("clinic_appointments")
         .select("id, customer_id, scheduled_at, booking_confirm, checked_in, visit_status, service_categories, service_ids, staff_id, sales_id, created_by, notes")
         .eq("customer_id", customerId)
-        .is("deleted_at", null)
+        .is("deleted_at", null))
         .order("scheduled_at", { ascending: false }),
-      supabase
+      crmOnly(supabase
         .from("clinic_appointment_logs")
-        .select("id, appointment_id, action, changes, actor_id, created_at, appointment:clinic_appointments(scheduled_at)")
-        .eq("customer_id", customerId)
+        .select("id, appointment_id, action, changes, actor_id, created_at, appointment:clinic_appointments!inner(scheduled_at)")
+        .eq("customer_id", customerId), "appointment.sheet_ref")
         .order("created_at", { ascending: false })
         .limit(200),
       supabase.from("services").select("id, name"),
@@ -125,6 +123,8 @@ async function clean(input: CustomerInput, noPhoneOk = false) {
   if (!cats.success) throw new Error(await te("badServiceGroup"));
   const proof = nz(input.payment_confirm_url);
   if (proof && !isCustomerFile("deposit")(proof)) throw new Error(await te("badData"));
+  const deposit = input.deposit_amount;
+  if (deposit != null && (!Number.isSafeInteger(deposit) || deposit < 0)) throw new Error(await te("badData"));
   if (needsServiceGroup(input.stage) && cats.data.length === 0) throw new Error(await te("serviceGroupRequired"));
   return {
     service_categories: cats.data,
@@ -140,6 +140,7 @@ async function clean(input: CustomerInput, noPhoneOk = false) {
     sales_id: nz(input.sales_id),
     first_contact: nz(input.first_contact),
     payment_confirm_url: proof,
+    ...(deposit !== undefined ? { deposit_amount: deposit } : {}),
     region_code: nz(input.region_code),
     address_detail: nz(input.address_detail)?.slice(0, 500) ?? null,
   };
@@ -185,6 +186,8 @@ export async function updateCustomer(
     return {};
   } catch (e) {
     const message = normalizeError(e).message;
+    // Trigger customers_deposit_guard: cọc không thấp hơn phần đã trừ vào thẻ.
+    if (message.includes("deposit_below_used")) return { error: (await getTranslations("appointments"))("depositBelowUsed") };
     // Trigger customers_referrer_guard: khách đã có thẻ → chỉ admin đổi / gỡ người giới thiệu.
     return { error: message.includes("referrer_locked") ? (await getTranslations("referrals"))("locked") : message };
   }
@@ -204,34 +207,6 @@ export async function addCustomerNote(
     const note = { id: crypto.randomUUID(), title, ...(await stampNote(trimmed)) };
     if (!(await appendNotes(supabase, { table: "customers", column: "notes" }, id, [note])))
       throw new Error(await te("customerNotFound"));
-    revalidateCustomers();
-    return {};
-  } catch (e) {
-    return { error: normalizeError(e).message };
-  }
-}
-
-/**
- * Khách tiềm năng đã có lịch hẹn (tạo ở drawer ngay trước đó) → sang Booking, ghi lúc chuyển đổi.
- * Chỉ áp cho khách còn ở stage Tiềm năng / Cân nhắc.
- */
-export async function convertPotentialCustomer(id: string): Promise<Result> {
-  try {
-    await requirePermission("customers.edit");
-    const supabase = await createClient();
-    const before = await leadState(supabase, id);
-    const { error } = await supabase
-      .from("customers")
-      .update({
-        stage: BOOKED_STAGE,
-        potential_status: CONVERTED_STATUS,
-        converted_at: new Date().toISOString(),
-        follow_up_at: null,
-      })
-      .eq("id", id)
-      .in("stage", FOLLOW_UP_STAGES);
-    if (error) throw error;
-    after(() => sendLeadIfNew(supabase, id, before)); // Meta: WA Cân nhắc → Đặt lịch = vừa thành tiềm năng
     revalidateCustomers();
     return {};
   } catch (e) {

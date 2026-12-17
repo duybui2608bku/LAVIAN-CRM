@@ -7,7 +7,7 @@ import { getCurrentProfile } from "@/lib/auth";
 
 export default async function SmaxReportPage() {
   const profile = await getCurrentProfile();
-  if (!profile?.permissions.includes("customers.view")) redirect("/");
+  if (!profile?.permissions.includes("customers.edit")) redirect("/");
   const t = await getTranslations("nav");
 
   return (

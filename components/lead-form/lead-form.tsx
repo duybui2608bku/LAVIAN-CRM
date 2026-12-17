@@ -22,7 +22,7 @@ import { RegionSelect } from "@/components/common/region-select";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { IDR_CURRENCY, sanitizeCurrencyInput } from "@/lib/currency";
 import { optionLabel } from "@/lib/customers";
-import { isFollowUpStage, leadSource, needsAppointment, needsServiceGroup, phoneOptional, SHOW_UP_STAGE } from "@/lib/customer-options";
+import { BOOKED_STAGE, DEPOSITED_STAGE, isFollowUpStage, leadSource, needsAppointment, needsDeposit, needsServiceGroup, phoneOptional, raiseStage, SYSTEM_STAGES } from "@/lib/customer-options";
 import { formatPhone, isValidPhone, normalizePhone } from "@/lib/phone";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -170,7 +170,6 @@ function LeadFormInner({ stages, user, uploadToken, onSignOut }: LeadFormProps &
 
   const [form] = Form.useForm<Values>();
   const stage = Form.useWatch("stage", form);
-  const isDeposited = stage === "deposited";
   // Tiềm năng / Cân nhắc → ô Lịch nhắc (bắt buộc); stage khác → ô Lịch hẹn + dịch vụ (bắt buộc khi vừa chọn Booking).
   const followUp = isFollowUpStage(stage);
   const needAppointment = needsAppointment(stage, existing?.stage);
@@ -286,6 +285,8 @@ function LeadFormInner({ stages, user, uploadToken, onSignOut }: LeadFormProps &
         await leadToken(),
         {
           ...values,
+          // Không sửa → null (server giữ nguyên), không ghi đè số người khác vừa nhập.
+          deposit_amount: values.deposit_amount === (existing?.deposit_amount ?? null) ? null : values.deposit_amount,
           // Tiềm năng / Cân nhắc → lịch nhắc; còn lại có chọn ngày giờ → server tạo lịch hẹn kèm.
           follow_up_at: followUpStage ? follow_up_at : null,
           appointment: !followUpStage && scheduled_at ? { scheduled_at } : null,
@@ -361,6 +362,12 @@ function LeadFormInner({ stages, user, uploadToken, onSignOut }: LeadFormProps &
               : needsAppointment(changed.stage, existing?.stage) ? "scheduled_at" : null;
             if (field && !form.getFieldValue(field)) form.setFieldValue(field, nowMinute());
           }
+          // Chọn ngày hẹn → Đã đặt lịch; nhập tiền cọc → Đã đặt cọc (chỉ nâng, không hạ).
+          const to = changed.deposit_amount ? DEPOSITED_STAGE : changed.scheduled_at ? BOOKED_STAGE : null;
+          if (to) {
+            form.setFieldValue("stage", raiseStage(form.getFieldValue("stage") ?? "", to));
+            void form.validateFields(["stage"]).catch(() => {}); // gỡ lỗi "chọn trạng thái" nếu đang hiện
+          }
         }}
       >
         <div className="grid grid-cols-2 gap-x-3">
@@ -421,10 +428,9 @@ function LeadFormInner({ stages, user, uploadToken, onSignOut }: LeadFormProps &
               className="w-full"
               clearable={false}
               placeholder={t("stageRequired")}
-              // Show-up tự chuyển theo Clinic confirmation — chỉ hiện khi khách đang ở Show-up.
-              // Chữ thường, không tag màu.
+              // Đã đến / Đã mua do hệ thống đặt — chỉ hiện khi khách đang ở đó. Chữ thường, không tag màu.
               options={stages
-                .filter((o) => o.value !== SHOW_UP_STAGE || o.value === existing?.stage)
+                .filter((o) => !SYSTEM_STAGES.includes(o.value) || o.value === existing?.stage)
                 .map((o) => ({ value: o.value, label: optionLabel(o, locale) }))}
               ariaLabel={t("stage")}
             />
@@ -447,8 +453,9 @@ function LeadFormInner({ stages, user, uploadToken, onSignOut }: LeadFormProps &
             rules={[{ required: needServiceGroup, type: "array", min: 1, message: t("serviceGroupRequired") }]}>
             <Select mode="multiple" allowClear placeholder={ta("choose")} options={groups.options} />
           </Form.Item>
-          {/* Chỉ nhập được khi giai đoạn là "Deposited". */}
-          <Form.Item name="deposit_amount" label={t("deposit")}>
+          {/* Nhập tiền cọc → tự sang Đã đặt cọc; khách Đã đến / Đã mua thì khoá. */}
+          <Form.Item name="deposit_amount" label={t("deposit")} dependencies={["stage"]}
+            rules={needsDeposit(stage, existing?.stage) ? [{ required: true, type: "number", min: 1, message: t("depositRequired") }] : []}>
             <InputNumber<number>
               className="w-full"
               min={0}
@@ -459,7 +466,7 @@ function LeadFormInner({ stages, user, uploadToken, onSignOut }: LeadFormProps &
               suffix={IDR_CURRENCY}
               formatter={formatIdr}
               parser={parseIdr}
-              disabled={!isDeposited}
+              disabled={SYSTEM_STAGES.includes(stage)}
             />
           </Form.Item>
           <Form.Item name="payment_confirm_url" label={t("paymentConfirm")}>

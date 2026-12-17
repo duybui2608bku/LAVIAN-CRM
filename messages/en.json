@@ -278,7 +278,9 @@
     "leave": "Leave",
     "leaveCalendar": "Leave calendar",
     "leaveApprovals": "Leave approvals",
-    "vouchers": "Voucher log"
+    "vouchers": "Voucher log",
+    "salesReport": "Sales report",
+    "upsellHistory": "Upsell history"
   },
   "errors": {
     "notFoundTitle": "Page not found",
@@ -503,6 +505,7 @@
     "updateOk": "Updated",
     "createOk": "Customer added",
     "chooseStage": "Choose a status",
+    "stageAutoHint": "Changes automatically when the customer books, pays a deposit, arrives or buys a card.",
     "followUpAt": "Follow-up reminder",
     "followUpRequired": "Please choose a follow-up time",
     "serviceGroupRequired": "Please choose a service group",
@@ -540,6 +543,7 @@
     "existingCustomer": "This customer already exists. You can update the record but cannot add it again.",
     "update": "Update",
     "stageRequired": "Please choose a status",
+    "depositRequired": "Please enter the deposit amount",
     "followUpAt": "Follow-up reminder",
     "followUpRequired": "Please choose a follow-up time",
     "serviceGroupRequired": "Please choose a service group",
@@ -645,7 +649,7 @@
     "date": "Date",
     "total": "Total",
     "salesCommission": "Sales commission ({rate}% of cash collected)",
-    "seller": "Sales (card creator)",
+    "seller": "Sales",
     "collected": "Cash collected",
     "commission": "Commission",
     "salesEmpty": "No card payments in this period.",
@@ -852,8 +856,7 @@
     "colTele": "Tele",
     "colStatus": "Status",
     "colFollowUp": "Follow-up at",
-    "empty": "No potential customers",
-    "convertedOk": "Customer moved to Booking"
+    "empty": "No potential customers"
   },
   "bookings": {
     "title": "Booking Management",
@@ -1643,6 +1646,7 @@
     "customerExists": "This customer already exists. You can only update their details.",
     "customerMissing": "This customer doesn't exist yet. Use the Submit button.",
     "statusRequired": "Please choose a status.",
+    "depositRequired": "Please enter the deposit amount.",
     "appointmentRequired": "Please pick an appointment.",
     "salesOnlyStatus": "Only Sales can change the appointment status (Master can only choose Done).",
     "alreadyShowedUp": "The customer has already arrived — can't cancel or reschedule here.",
@@ -1682,5 +1686,31 @@
     "aiRefused_summary": "The AI declined to summarize this conversation.",
     "aiRefused_note": "The AI declined to analyze this note.",
     "mixedCurrency": "The ad accounts use different currencies ({list}) and cannot be added together."
+  },
+  "salesReport": {
+    "title": "Sales report",
+    "refresh": "Refresh",
+    "previous": "Compared with the previous period",
+    "seller": "Sales",
+    "unassigned": "Unassigned",
+    "value": "Card value sold",
+    "collected": "Collected",
+    "cards": "Cards",
+    "average": "Avg {value} / card",
+    "arrived": "Arrived",
+    "closeRate": "Close rate",
+    "ofArrived": "{n} arrived",
+    "upsale": "Upsell",
+    "voucher": "Voucher",
+    "commission": "Commission {rate}%",
+    "due": "Outstanding",
+    "dueNow": "Outstanding now",
+    "dueCards": "{n} cards with a balance",
+    "bySeller": "By Sales",
+    "total": "Total",
+    "empty": "No data in this period",
+    "note": "A card counts for the Sales on its appointment, or its creator if there is none. Collected and Upsell count on the day they happen, including on earlier cards. Outstanding is the current balance.",
+    "mine": "Commission this period {commission}. Voucher discounts {discount} ({n} cards).",
+    "overdue": "{n} past appointments across the team are still marked Not arrived. Update them for a correct close rate."
   }
 }

@@ -11,12 +11,13 @@ import { normalizeError } from "@/lib/errors";
 import { appendNotes } from "@/lib/notes";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchThreadMessages, type ChatMessage } from "@/lib/smax-messages";
-import { instagramUsername, isFollowUpStage, isMetaLead, isStage, leadSource, needsAppointment, needsServiceGroup, phoneOptional } from "@/lib/customer-options";
+import { BOOKED_STAGE, instagramUsername, isFollowUpStage, isStage, leadSource, needsAppointment, needsDeposit, needsServiceGroup, phoneOptional, SYSTEM_STAGES } from "@/lib/customer-options";
 import { serviceCategoriesSchema } from "@/lib/appointments";
 import { phoneOwner } from "@/lib/customers";
+import { crmOnly } from "@/lib/sheet-data";
 import { formatPhone, isValidPhone } from "@/lib/phone";
 import { regionNames } from "@/lib/id-regions";
-import { sendMetaEvent } from "@/lib/meta-customer";
+import { NEW_LEAD, sendLeadIfNew, sendMetaEvent } from "@/lib/meta-customer";
 import { vnToday as today, type LeadVoucher } from "@/lib/cards";
 import { leadUser, type LeadUser } from "@/lib/lead-auth";
 import { createUploadToken } from "@/lib/upload-token";
@@ -32,7 +33,7 @@ const schema = z.object({
   phone: z.string().refine((v) => !v.trim() || isValidPhone(v)).transform((v) => (v.trim() ? formatPhone(v) : "")),
   note: z.string().trim().max(1000),
   stage: z.string(),
-  // Tiền cọc (IDR, số nguyên) — chỉ lưu khi giai đoạn là "deposited".
+  // Tổng tiền cọc (IDR, số nguyên); null = không đổi.
   deposit_amount: z.number().int().min(0).max(1e12).nullable().catch(null),
   website: z.string(),
   // Lịch nhắc follow-up (Tiềm năng / Cân nhắc) — KHÔNG phải lịch hẹn. Hỏng/thiếu → null.
@@ -139,8 +140,8 @@ async function findLeadRow(smaxId: string, phone: string): Promise<LeadRow | nul
     if (data) return { ...(data as Omit<LeadRow, "viaPhone">), viaPhone: false };
   }
   if (!isValidPhone(phone)) return null;
-  const { data, error } = await db.from("customers").select(LEAD_FIELDS)
-    .eq("phone", formatPhone(phone)).is("deleted_at", null)
+  const { data, error } = await crmOnly(db.from("customers").select(LEAD_FIELDS)
+    .eq("phone", formatPhone(phone)).is("deleted_at", null))
     .order("created_at").limit(1).maybeSingle();
   if (error) throw error;
   return data ? { ...(data as Omit<LeadRow, "viaPhone">), viaPhone: true } : null;
@@ -299,6 +300,8 @@ export async function submitLead(
       return { error: await te("appointmentRequired") };
     if (needsServiceGroup(d.stage) && d.service_categories.length === 0)
       return { error: await te("serviceGroupRequired") };
+    if (needsDeposit(d.stage, current?.stage) && !((d.deposit_amount ?? Number(current?.deposit_amount)) > 0))
+      return { error: await te("depositRequired") };
     const insertAppointment = (customerId: string) =>
       supabase.from("clinic_appointments").insert({
         customer_id: customerId,
@@ -338,8 +341,8 @@ export async function submitLead(
       staff_id: staffId,
       region_code: d.region_code || null,
       ...(d.address_detail !== undefined ? { address_detail: d.address_detail || null } : {}),
-      // Chỉ ghi khi đang ở "deposited" và có nhập — còn lại giữ tiền cọc cũ trong CRM.
-      ...(stage === "deposited" && d.deposit_amount != null
+      // Không đổi (null) hoặc khách Đã đến / Đã mua → giữ tiền cọc trong CRM. Có cọc thì DB tự nâng stage.
+      ...(!SYSTEM_STAGES.includes(stage) && d.deposit_amount != null
         ? { deposit_amount: d.deposit_amount }
         : {}),
       ...(d.payment_confirm_url !== undefined
@@ -374,48 +377,34 @@ export async function submitLead(
         }
         after(() => sendMetaEvent("Schedule", appt.id, { id: created.id, phone: d.phone, ...meta }));
       }
-      // Meta (chạy nền, sau khi chắc khách đã lưu): có SĐT → khách tiềm năng (WA: stage từ Tiềm năng trở lên).
-      if (isMetaLead(source, stage)) after(() => sendMetaEvent("Lead", created.id, { id: created.id, phone: d.phone, ...meta }));
+      // Meta (chạy nền, đọc lại stage DB đã tự nâng): có SĐT → khách tiềm năng (WA: stage từ Tiềm năng trở lên).
+      after(() => sendLeadIfNew(supabase, created.id, NEW_LEAD));
       // Khách mới có tin SMAX → tự tóm tắt AI sau khi đã trả kết quả cho form (không bắt Telesales chờ).
       if ("smax_messages" in snap && snap.smax_messages.length && process.env.ANTHROPIC_API_KEY) {
         after(() => autoSummarize(created.id, snap.smax_messages, user.id));
       }
     } else {
       const row = current!;
-      // Tạo lịch TRƯỚC khi đổi stage: lịch lỗi thì khách giữ nguyên, không thành Booking mà thiếu lịch.
-      const phone = d.phone || row.phone;
-      let apptId: string | null = null;
-      if (appointment) {
-        const { data: appt, error: apptError } = await insertAppointment(row.id);
-        if (apptError) throw apptError;
-        apptId = appt.id;
-      }
-
+      // Đặt lịch → giữ stage cũ khi lưu khách; tạo được lịch thì DB tự sang Đã đặt lịch, lịch lỗi thì không thành Booking mà thiếu lịch.
       const { error } = await supabase
         .from("customers")
         .update({
           ...(keepChannel ? otherChannel : channel),
           ...customer,
+          ...(appointment && stage === BOOKED_STAGE && row.stage ? { stage: row.stage } : {}),
         })
         .eq("id", row.id);
-      if (error) {
-        // Lưu khách lỗi → gỡ lịch vừa tạo, không để lịch mồ côi (gửi lại form sẽ báo trùng lịch).
-        if (apptId) {
-          const { error: undoError } = await supabase.from("clinic_appointments")
-            .update({ deleted_at: new Date().toISOString() }).eq("id", apptId);
-          if (undoError) console.error("[lead-form] Gỡ lịch vừa tạo lỗi:", apptId, undoError.message);
-        }
-        throw error;
+      if (error) throw error;
+      // Vừa thành khách tiềm năng với Meta → gửi Lead 1 lần: IG trước chưa có SĐT nay có;
+      // WA đổi từ Đang tư vấn / Cân nhắc lên Tiềm năng trở lên. Chạy sau khi trả kết quả nên đã thấy stage DB tự nâng.
+      after(() => sendLeadIfNew(supabase, row.id, row));
+      if (appointment) {
+        const { data: appt, error: apptError } = await insertAppointment(row.id);
+        if (apptError) throw apptError;
+        after(() => sendMetaEvent("Schedule", appt.id, { id: row.id, phone: d.phone || row.phone, ...meta }));
       }
-      // Meta: chỉ báo đặt lịch khi cả khách và lịch đã lưu.
-      if (apptId) after(() => sendMetaEvent("Schedule", apptId, { id: row.id, phone, ...meta }));
       // Nối ghi chú nguyên tử (không ghi đè mảng đọc lúc đầu → không mất ghi chú NV vừa thêm ở CRM).
       if (notes.length) await appendNotes(supabase, { table: "customers", column: "notes" }, row.id, notes);
-      // Vừa thành khách tiềm năng với Meta → gửi Lead 1 lần: IG trước chưa có SĐT nay có;
-      // WA đổi từ Đang tư vấn / Cân nhắc lên Tiềm năng trở lên.
-      const wasLead = !!row.phone && isMetaLead(row.source, row.stage);
-      const isLead = !!phone && isMetaLead(keepChannel ? row.source : source, stage);
-      if (isLead && !wasLead) after(() => sendMetaEvent("Lead", row.id, { id: row.id, phone, ...meta }));
     }
     if (appointment) revalidatePath("/appointments");
     if (followUp) revalidatePath("/customers/potential");

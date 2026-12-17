@@ -7,9 +7,10 @@ import { getTranslations } from "next-intl/server";
 import { requireAnyPermission, requirePermission } from "@/lib/auth";
 import {
   cardCreateSchema, cardItemChangeSchema, cardItemSessionsSchema, cardItemsAddSchema, cardPaymentImagesSchema, cardPaymentSchema, cardRefundSchema, cardTourSchema, isTourable, tourKindDetail,
-  voucherAmount, type CardAudit,
+  vnToday, voucherAmount, type CardAudit,
 } from "@/lib/cards";
 import { normalizeError } from "@/lib/errors";
+import { supaRange } from "@/lib/marketing";
 import { sendCustomerMetaEvent } from "@/lib/meta-customer";
 import { initialNotes } from "@/lib/notes";
 import { syncRoadmap } from "@/lib/roadmap-sync";
@@ -81,7 +82,16 @@ export async function createCard(input: z.input<typeof cardCreateSchema>) {
     // Lộ trình lập lúc bán (ngày bắt đầu + ngày sửa tay) → tour dự kiến ngay.
     if (values.plan) await syncRoadmap(db, cardId, values.plan);
     // Meta: mua thẻ = tổng giá bán DV (chạy nền) — bỏ qua khi thẻ test.
-    if (values.send_meta) after(() => sendCustomerMetaEvent(db, "Purchase", cardId, values.customer_id, sum(values.items) - voucher));
+    if (values.send_meta) after(async () => {
+      await sendCustomerMetaEvent(db, "Purchase", cardId, values.customer_id, sum(values.items) - voucher);
+      // Bán thẻ → DB tự đánh dấu lịch hôm nay Đã đến: gửi ShowUp như khi Sales bấm tay (đã gửi rồi thì tự bỏ qua).
+      const { start, end } = supaRange(vnToday(), vnToday());
+      const { data: visits, error: visitError } = await db.from("clinic_appointments").select("id")
+        .eq("customer_id", values.customer_id).eq("checked_in", true).is("deleted_at", null).is("sheet_ref", null)
+        .gte("scheduled_at", start).lt("scheduled_at", end);
+      if (visitError) return console.error("[meta-capi] ShowUp đọc lịch lỗi:", visitError.message);
+      for (const v of visits) await sendCustomerMetaEvent(db, "ShowUp", v.id, values.customer_id);
+    });
     revalidatePath("/customers");
   });
 }

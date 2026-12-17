@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { salesReportScope } from "./permissions.ts";
+import { buildSalesReport, cardSeller, type SalesCard, type SalesVisit } from "./sales-report.ts";
+
+const an = { id: "an", user_name: "An", avatar_url: null };
+const binh = { id: "binh", user_name: "Bình", avatar_url: null };
+const boss = { id: "boss", user_name: "Sếp", avatar_url: null };
+
+const card = (c: Partial<SalesCard> & { id: string }): SalesCard => ({
+  code: c.id, created_at: "2026-12-05T03:00:00Z", deposit_used: 0, voucher_amount: 0, refund_amount: null, refunded_at: null,
+  seller: boss, appointment: { sales: an },
+  items: [{ price: 5_000_000, refund_amount: null, is_upsale: false, created_at: "2026-12-05T03:00:00Z" }], payments: [], ...c,
+});
+const visit = (v: Partial<SalesVisit> = {}): SalesVisit => ({ scheduled_at: "2026-12-05T03:00:00Z", visit_status: "done", sales: an, ...v });
+const run = (cards: SalesCard[], visits: SalesVisit[] = [], only: string | null = null) => buildSalesReport({
+  from: "2026-12-01", to: "2026-12-31", prev: { from: "2026-10-31", to: "2026-11-30" }, today: "2026-12-17", cards, visits, staff: [an, binh], only,
+});
+
+test("cardSeller: Sales trên lịch, thiếu thì người tạo thẻ", () => {
+  assert.equal(cardSeller({ seller: boss, appointment: { sales: an } }), an);
+  assert.equal(cardSeller({ seller: boss, appointment: { sales: null } }), boss);
+  assert.equal(cardSeller({ seller: boss, appointment: null }), boss);
+  assert.equal(cardSeller({ seller: null, appointment: null }), null);
+});
+
+test("thẻ quản trị viên tạo hộ tính cho Sales trên lịch: giá trị, đã thu, hoa hồng, công nợ", () => {
+  const r = run([card({ id: "a", deposit_used: 1_000_000, voucher_amount: 500_000, payments: [{ amount: 2_000_000, paid_at: "2026-12-06T03:00:00Z" }] })]);
+  const row = r.sellers.find((s) => s.id === "an")!;
+  assert.equal(row.value, 4_500_000);
+  assert.equal(row.collected, 3_000_000);
+  assert.equal(row.commission, 150_000);
+  assert.equal(row.due, 1_500_000);
+  assert.deepEqual([row.vouchers, row.discount], [1, 500_000]);
+  assert.equal(r.sellers.some((s) => s.id === "boss"), false);
+  assert.equal(r.sellers.some((s) => s.id === "binh"), true); // đang làm, chưa bán → vẫn có dòng
+});
+
+test("thẻ tháng trước: trả nốt, bán thêm, hoàn trong kỳ chỉ vào đúng cột của kỳ", () => {
+  const old = "2026-11-10T03:00:00Z";
+  const r = run([
+    card({ id: "a", created_at: old, payments: [{ amount: 4_000_000, paid_at: old }, { amount: 1_000_000, paid_at: "2026-12-02T03:00:00Z" }],
+      items: [{ price: 5_000_000, refund_amount: null, is_upsale: false, created_at: old },
+        { price: 2_000_000, refund_amount: null, is_upsale: true, created_at: "2026-12-02T03:00:00Z" }] }),
+    card({ id: "b", created_at: old, payments: [{ amount: 5_000_000, paid_at: old }], refund_amount: 2_000_000, refunded_at: "2026-12-03T03:00:00Z" }),
+  ]);
+  assert.deepEqual([r.cur.cards, r.cur.value], [0, 0]);
+  assert.equal(r.cur.upsale, 2_000_000);
+  assert.equal(r.cur.collected, 1_000_000 - 2_000_000);
+  assert.deepEqual([r.prev.cards, r.prev.collected], [2, 9_000_000]);
+  // Công nợ không theo kỳ; thẻ đã hoàn không còn nợ.
+  assert.deepEqual([r.cur.due, r.cur.dueCards], [2_000_000, 1]);
+});
+
+test("khách đến: chỉ lịch đã đến có ngày hẹn trong kỳ", () => {
+  const r = run([], [visit(), visit({ scheduled_at: "2026-11-20T03:00:00Z" }), visit({ visit_status: "waiting" })]);
+  assert.deepEqual([r.cur.arrived, r.prev.arrived], [1, 1]);
+});
+
+test("lịch quá ngày: chỉ đếm Chưa đến trước hôm nay trong kỳ", () => {
+  const w = (scheduled_at: string) => visit({ visit_status: "waiting", sales: null, scheduled_at });
+  const r = run([], [w("2026-12-16T03:00:00Z"), w("2026-12-16T17:30:00Z"), w("2026-11-20T03:00:00Z"), w("2026-12-20T03:00:00Z")], "an");
+  assert.equal(r.overdue, 1); // 16/12 17:30Z = 17/12 giờ VN = hôm nay
+});
+
+test("Sales chỉ nhận số của mình", () => {
+  const r = run(
+    [card({ id: "a" }), card({ id: "b", appointment: { sales: binh } })],
+    [visit(), visit({ sales: binh })], "an");
+  assert.deepEqual(r.sellers.map((s) => s.id), ["an"]);
+  assert.deepEqual([r.cur.cards, r.cur.arrived, r.cur.dueCards], [1, 1, 1]);
+});
+
+test("salesReportScope", () => {
+  assert.equal(salesReportScope({ role: "admin", department: "telesales_leader" }), "team");
+  assert.equal(salesReportScope({ role: "user", department: "sales_leader" }), "team");
+  assert.equal(salesReportScope({ role: "user", department: "sales" }), "own");
+  assert.equal(salesReportScope({ role: "user", department: "telesales_leader" }), null);
+  assert.equal(salesReportScope(null), null);
+});

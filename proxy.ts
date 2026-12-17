@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { isLocale, LOCALE_COOKIE } from "@/i18n/config";
+import { canOpenPath } from "@/lib/menu";
 import { effectivePermissions, moduleOfPath } from "@/lib/permissions";
 
 // Next.js 16 renamed Middleware -> Proxy (see node_modules/next/dist/docs proxy guide).
@@ -12,9 +13,6 @@ const AUTH_PAGES = ["/login", "/banned"];
 // Route công khai (không cần đăng nhập) — /lead-form nhúng iframe SMAX,
 // người đã đăng nhập vẫn mở được (không redirect như trang auth).
 const PUBLIC_PATHS = [...AUTH_PAGES, "/lead-form"];
-// Route chỉ admin (không nằm trong cây phân quyền).
-// /leave/approvals: admin + Leader Telesales — trang tự chặn (canReviewLeave).
-const ADMIN_PATHS = ["/users", "/vouchers"];
 
 // Trang báo lỗi tối giản khi không đọc được hồ sơ (chưa vào tới app nên không dùng được giao diện / bản dịch của app).
 const UNAVAILABLE_HTML = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>LAVIAN CRM</title>
@@ -81,9 +79,9 @@ export async function proxy(request: NextRequest) {
   // Đã đăng nhập → lấy role + status + quyền bộ phận trong 1 query.
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select("role, status, access:department_permissions(permissions)")
+    .select("role, status, department, access:department_permissions(permissions)")
     .eq("id", userId)
-    .maybeSingle<{ role: string; status: string; access: { permissions: string[] } | null }>();
+    .maybeSingle<{ role: string; status: string; department: string | null; access: { permissions: string[] } | null }>();
 
   // DB lỗi: chưa biết quyền → không cho vào, nhưng cũng không đá về trang khác như thể bị khoá / hết quyền.
   if (error) {
@@ -108,13 +106,13 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
-  // Admin vào mọi route. Còn lại: route module cần quyền "<module>.view", route admin bị chặn;
+  // Admin vào mọi route. Còn lại: theo đúng luật hiện menu (lib/menu.ts) + route module cần quyền "<module>.view";
   // về "/" (trang chủ tự chuyển tới menu đầu tiên được phép).
   if (profile?.role !== "admin") {
     const permissions = effectivePermissions(profile?.role, profile?.access?.permissions);
     const mod = moduleOfPath(path);
     const denied =
-      ADMIN_PATHS.some((p) => path === p || path.startsWith(p + "/")) ||
+      !canOpenPath(path, { role: profile?.role, department: profile?.department, permissions }) ||
       (mod !== null && !permissions.some((p) => p === `${mod}.view`));
     if (denied) return redirectTo("/");
   }

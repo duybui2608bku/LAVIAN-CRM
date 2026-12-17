@@ -1,6 +1,7 @@
 import type { AppointmentStaff } from "@/types/appointment";
 import { PotentialManager } from "@/components/customers/potential-manager";
 import { CUSTOMER_OPTIONS, FOLLOW_UP_STAGES, instagramUsername } from "@/lib/customer-options";
+import { SHEET_ENABLED, withoutSheetNotes } from "@/lib/sheet-data";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllResult, must } from "@/lib/supabase/fetch-all";
 import type { Customer } from "@/types/customer";
@@ -35,6 +36,7 @@ export default async function PotentialCustomersPage() {
   must(convertedRes); // head: true → không có data, chỉ kiểm lỗi trước khi đọc count
   const customers = ((customersRes.data ?? []) as unknown as Customer[]).map((c) => ({
     ...c,
+    notes: withoutSheetNotes(c.notes, SHEET_ENABLED),
     instagram_username: instagramUsername(c.instagram_username),
   }));
 

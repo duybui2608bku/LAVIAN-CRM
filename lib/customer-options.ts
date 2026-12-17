@@ -5,10 +5,10 @@ const definitions: [EnumKind, string, string, string, string, string][] = [
   ["stage", "consulting", "Đang tư vấn", "Consulting", "Konsultasi", "cyan"],
   ["stage", "potential", "Tiềm năng", "Potential", "Potensial", "purple"],
   ["stage", "consider", "Cân nhắc", "Consider", "Mempertimbangkan", "orange"],
-  ["stage", "deposited", "Đã đặt cọc", "Deposited", "Sudah DP", "gold"],
-  ["stage", "booked", "Đã đặt lịch", "Booking", "Booking", "geekblue"], // tạo mới ở lead form bắt buộc kèm lịch hẹn
-  ["stage", "show_up", "Đã đến", "Showed up", "Sudah datang", "green"], // tự động theo Clinic confirmation — không cho chọn tay
-  ["stage", "purchase", "Đã mua", "Purchase", "Sudah beli", "volcano"], // chọn tay; trigger Show-up không hạ Purchase về Show-up
+  ["stage", "deposited", "Đã đặt cọc", "Deposited", "Sudah DP", "gold"], // tự chuyển khi có tiền cọc
+  ["stage", "booked", "Đã đặt lịch", "Booking", "Booking", "geekblue"], // tự chuyển khi có lịch hẹn chờ
+  ["stage", "show_up", "Đã đến", "Showed up", "Sudah datang", "green"], // tự động khi lịch Đã đến — không chọn tay
+  ["stage", "purchase", "Đã mua", "Purchase", "Sudah beli", "volcano"], // tự động khi bán thẻ — không chọn tay
   ["rating", "potential", "Tiềm năng", "Potential", "Potensial", "green"],
   ["rating", "price_only", "Chỉ hỏi giá", "Price only", "Hanya tanya harga", "gold"],
   ["rating", "far", "Ở xa", "Far away", "Jauh", "orange"],
@@ -21,16 +21,20 @@ const definitions: [EnumKind, string, string, string, string, string][] = [
   ["potential_status", "converted", "Chuyển đổi đặt lịch", "Converted to booking", "Dikonversi ke booking", "green"],
 ];
 
-/** Stage tự chuyển khi lịch hẹn được đánh dấu Show-up (trigger DB) — ẩn khỏi ô chọn stage. */
 export const SHOW_UP_STAGE = "show_up";
+
+/** Stage chỉ do hệ thống đặt (lịch Đã đến, bán thẻ) — ẩn khỏi ô chọn, trừ khi khách đang ở đó. */
+export const SYSTEM_STAGES: readonly string[] = [SHOW_UP_STAGE, "purchase"];
 
 /** Stage "Booking" — khách mới ở lead form chọn stage này phải kèm lịch hẹn. */
 export const BOOKED_STAGE = "booked";
 
+export const DEPOSITED_STAGE = "deposited";
+
 /** Stage của trang Khách tiềm năng (/customers/potential). */
 export const POTENTIAL_STAGE = "potential";
 
-/** Tình trạng "Chuyển đổi đặt lịch" — chỉ đặt qua convertPotentialCustomer sau khi tạo lịch hẹn. */
+/** Tình trạng "Chuyển đổi đặt lịch" — trigger DB đặt khi khách rời Tiềm năng / Cân nhắc sang Đã đặt lịch trở lên. */
 export const CONVERTED_STATUS = "converted";
 
 /** Tình trạng khách tiềm năng hợp lệ (trừ converted); "" / lạ → null. */
@@ -44,12 +48,26 @@ export function validPotentialStatus(v: string | null | undefined): string | nul
 export const FOLLOW_UP_STAGES: readonly string[] = [POTENTIAL_STAGE, "consider"];
 export const isFollowUpStage = (stage: string | null | undefined) => !!stage && FOLLOW_UP_STAGES.includes(stage);
 
+/** Stage chọn tay ở form khách CRM — các mức cao hơn tự chuyển theo lịch hẹn, tiền cọc, thẻ. */
+export const MANUAL_STAGES: readonly string[] = ["consulting", ...FOLLOW_UP_STAGES];
+
+// Thấp → cao, khớp hàm DB `customer_auto_stage`; stage chọn tay không có trong danh sách (-1).
+const AUTO_STAGES: readonly string[] = [BOOKED_STAGE, DEPOSITED_STAGE, ...SYSTEM_STAGES];
+
+/** Nâng stage lên `to` nếu đang thấp hơn — lead form: chọn ngày hẹn → Đã đặt lịch, nhập cọc → Đã đặt cọc. */
+export const raiseStage = (stage: string, to: string) =>
+  AUTO_STAGES.indexOf(stage) < AUTO_STAGES.indexOf(to) ? to : stage;
+
 /**
  * Lead form: bắt buộc lịch hẹn (tới chi nhánh) khi VỪA chọn Booking (khách mới hoặc khách cũ đổi stage).
  * Khách đang ở sẵn Booking chỉ cập nhật thông tin → không bắt tạo lịch mới.
  */
 export const needsAppointment = (stage: string | null | undefined, currentStage?: string | null) =>
   stage === BOOKED_STAGE && currentStage !== stage;
+
+/** Lead form: bắt buộc số tiền khi VỪA chọn Đã đặt cọc; khách đang ở sẵn Đã đặt cọc thì không bắt. */
+export const needsDeposit = (stage: string | null | undefined, currentStage?: string | null) =>
+  stage === DEPOSITED_STAGE && currentStage !== stage;
 
 /** Stage bắt buộc chọn nhóm dịch vụ (`customers.service_categories`) ở lead form + drawer CRM. */
 export const SERVICE_GROUP_STAGES: readonly string[] = [POTENTIAL_STAGE, "consider", BOOKED_STAGE, "purchase"];

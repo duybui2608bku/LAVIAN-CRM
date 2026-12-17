@@ -1,15 +1,16 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Customer, EnumOption } from "@/types/customer";
+import { crmOnly } from "./sheet-data.ts";
 
 /**
  * Tên khách chưa xoá đang dùng SĐT (đã formatPhone) — trừ `exceptId` khi sửa. 1 SĐT = 1 khách
  * (DB có unique index chốt chặn); dùng chung CRM, drawer tạo lịch, lead form để báo lỗi dễ hiểu.
- * SĐT rỗng (khách IG chưa cho số) không thuộc ai.
+ * SĐT rỗng (khách IG chưa cho số) không thuộc ai. Đang tắt sheet → số của khách sheet cũ coi như chưa ai dùng.
  */
 export async function phoneOwner(db: SupabaseClient, phone: string, exceptId?: string): Promise<string | null> {
   if (!phone) return null;
-  let query = db.from("customers").select("full_name").eq("phone", phone).is("deleted_at", null);
+  let query = crmOnly(db.from("customers").select("full_name").eq("phone", phone).is("deleted_at", null));
   if (exceptId) query = query.neq("id", exceptId);
   const { data, error } = await query.limit(1).maybeSingle();
   if (error) throw error;
