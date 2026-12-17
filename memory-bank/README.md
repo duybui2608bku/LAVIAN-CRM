@@ -68,6 +68,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **File ảnh hưởng:** `components/tour/tour-view.tsx`
 - **Còn dở / ghi chú:** Hoa hồng Master theo tiền đã thu (thay giá dòng thẻ) đang tạm gác, chờ chủ dự án chốt: tháng 12 chỉ 3/58 tour trên thẻ chưa thu đủ, tổng giảm ~185.500 Rp; vướng `commission-period-lock` vì số tháng cũ sẽ đổi khi khách trả thêm. Chưa thử trên trình duyệt.
 
+### 2026-12-17 — Tạm ẩn Báo cáo Sales
+- **Thay đổi:** Cờ `SALES_REPORT_HIDDEN = true` trong `lib/menu.ts`: mục Báo cáo Sales (`/cards/report`) biến khỏi menu của mọi người, kể cả quản trị viên, và gõ thẳng địa chỉ cũng bị proxy chặn (cùng luật `canOpenPath`). Code trang / báo cáo giữ nguyên.
+- **File ảnh hưởng:** `lib/menu.ts`, `lib/menu.test.ts`
+- **Còn dở / ghi chú:** Mở lại: đổi cờ về `false`, test tự khớp. Chưa thử trên trình duyệt.
+
 ### 2026-12-17 — Thẻ tour của Master hiện 4 số cuối SĐT sau tên khách
 - **Thay đổi:** Thẻ tour trên điện thoại (cả tab Chờ nhận và Tour của tôi) hiện `Tên · 1234` (4 số cuối SĐT, chữ màu phụ) để phân biệt khách trùng tên. SĐT đã có sẵn trong `TOUR_FIELDS`, không đổi truy vấn.
 - **File ảnh hưởng:** `components/tour/tour-view.tsx`

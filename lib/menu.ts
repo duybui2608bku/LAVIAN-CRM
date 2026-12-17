@@ -53,13 +53,17 @@ const MAIN: readonly Entry[] = [
   { key: "feedback", href: "/feedback", rule: "all" },
 ];
 
+/** Tạm ẩn Báo cáo Sales với mọi người, kể cả quản trị viên (chốt 2026-12-17): ẩn khỏi menu và chặn gõ thẳng /cards/report. Đổi về false để mở lại. */
+export const SALES_REPORT_HIDDEN = true;
+
 const ADMIN: readonly Entry[] = [
   {
     key: "reports", href: "/reports", rule: "reports.view",
     children: [
       { key: "telesales", href: "/reports/telesales", rule: "telesales.view" },
       // Nằm dưới /cards vì proxy còn chặn theo module của đường dẫn (Sales có cards.view, không có reports.view).
-      { key: "salesReport", href: "/cards/report", rule: (v) => v.permissions.includes("cards.view") && !!salesReportScope(v) },
+      { key: "salesReport", href: "/cards/report",
+        rule: (v) => !SALES_REPORT_HIDDEN && v.permissions.includes("cards.view") && !!salesReportScope(v) },
     ],
   },
   { key: "marketing", href: "/marketing", rule: "marketing.view" },
