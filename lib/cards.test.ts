@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  auditEntries, voucherAmount, cardDone, cardItemSessionsSchema, cardMoney, cardRefundRange, cardStatus, customerCardMoney, cardPaymentSchema, cardTourSchema, groupTaken, journeyDue, paymentRange, planRoadmap, suggestRefund, suggestTourKind, tourKindDetail,
+  auditEntries, voucherAmount, cardDone, cardItemSessionsSchema, cardMoney, cardRefundRange, cardStatus, customerCardMoney, cardPaymentSchema, cardTourSchema, groupTaken, journeyDue, paymentRange, planRoadmap, suggestRefund, suggestTourKind, tourKindDetail, swappable,
 } from "./cards.ts";
 
 const id = "b102ac72-d890-479b-a51b-126494cf73ac";
@@ -137,6 +137,14 @@ test("đến hạn theo vùng: laser mày không che dặm môi; cùng ngày là
   assert.equal(cardDone(card.items, used), true);
 });
 
+test("đổi dịch vụ của dòng thẻ: chỉ cùng nhóm, cùng loại", () => {
+  const s = (name: string, group_id: string, tourable = true) => ({ name, group_id, tourable });
+  assert.equal(swappable(s("Ombre", "alis"), s("Micro Hairstroke", "alis")), true);
+  assert.equal(swappable(s("Ombre", "alis"), s("Nano Lip", "bibir")), false);
+  assert.equal(swappable(s("Laser Removal (once)", "laser"), s("Stem Cell Serum", "laser", false)), false);
+  assert.equal(swappable(s("Lip Spray Removal (plasma)", "lips_treatment"), s("Dark Lip Treatment", "lips_treatment")), false);
+});
+
 test("schema thanh toán + tạo tour", () => {
   assert.equal(cardPaymentSchema.safeParse({ amount: 0, method: "cash" }).success, false);
   assert.equal(cardPaymentSchema.safeParse({ amount: -500, method: "bank" }).success, true);
@@ -163,6 +171,10 @@ test("nhật ký thẻ → thao tác: sửa buổi, hoàn, thu / xoá tiền, to
   assert.deepEqual(row("treatment_cards", "UPDATE", asked, card), [{ key: "refundRejected", values: { service: undefined, amount: 70 } }]);
   assert.deepEqual(row("treatment_card_items", "UPDATE", item, { ...item, sessions: 3 }),
     [{ key: "sessions", values: { service: "s", oldN: 2, n: 3 } }]);
+  assert.deepEqual(row("treatment_card_items", "UPDATE", item, { ...item, service_id: "s2", price: 150 }), [
+    { key: "itemService", values: { service: "s2", oldService: "s" } },
+    { key: "itemPrice", values: { service: "s2", oldAmount: 100, amount: 150 } },
+  ]);
   assert.deepEqual(row("treatment_card_items", "UPDATE", item, { ...item, refunded_at: "x", refund_amount: 50, refund_note: "đổi ý" }),
     [{ key: "refunded", values: { service: "s", amount: 50 } }]);
   assert.deepEqual(row("treatment_card_payments", "DELETE", { id: "p", card_id: "c", amount: -20, method: "cash" }, null),

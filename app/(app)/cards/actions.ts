@@ -6,7 +6,7 @@ import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { requireAnyPermission, requirePermission } from "@/lib/auth";
 import {
-  cardCreateSchema, cardItemSessionsSchema, cardItemsAddSchema, cardPaymentImagesSchema, cardPaymentSchema, cardRefundSchema, cardTourSchema, isTourable, tourKindDetail,
+  cardCreateSchema, cardItemChangeSchema, cardItemSessionsSchema, cardItemsAddSchema, cardPaymentImagesSchema, cardPaymentSchema, cardRefundSchema, cardTourSchema, isTourable, tourKindDetail,
   voucherAmount, type CardAudit,
 } from "@/lib/cards";
 import { normalizeError } from "@/lib/errors";
@@ -30,6 +30,7 @@ const DB_ERRORS: Record<string, string> = {
   item_has_tours: "itemHasTours", refund_pending: "refundPending",
   voucher_invalid: "voucherInvalid", voucher_expired: "voucherExpired", voucher_used: "voucherUsed",
   voucher_quota: "voucherQuota", sheet_card_readonly: "sheetReadonly",
+  item_claimed: "itemClaimed", value_below_paid: "valueBelowPaid", service_not_swappable: "itemUnavailable",
 };
 
 /** Lỗi nghiệp vụ DB (P0001) → câu i18n; null = lỗi khác. */
@@ -283,6 +284,20 @@ export async function cancelCard(cardId: string) {
       .eq("id", cardId).is("cancelled_at", null).select("id");
     if (error) throw error;
     if (!data.length) return t("error.cancelled");
+  });
+}
+
+/**
+ * Đổi dịch vụ (cùng nhóm) / giá của 1 dòng thẻ sau khi bán — khách nâng cấp kỹ thuật, nhập nhầm giá. RPC chặn khi Master đã nhận tour
+ * hoặc giá trị thẻ thấp hơn số đã nhận; tour chưa ai nhận đổi DV theo, giữ ngày. Không gửi Meta, không tính upsale.
+ */
+export async function updateCardItem(itemId: string, input: z.input<typeof cardItemChangeSchema>) {
+  return run(async (_, db) => {
+    z.uuid().parse(itemId);
+    const { service_id, price } = cardItemChangeSchema.parse(input);
+    await requirePermission("cards.edit");
+    const { error } = await db.rpc("update_treatment_card_item", { p_item_id: itemId, p_service_id: service_id, p_price: price });
+    if (error) throw error;
   });
 }
 
