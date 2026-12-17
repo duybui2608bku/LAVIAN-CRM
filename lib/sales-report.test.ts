@@ -7,16 +7,13 @@ import { buildSalesReport, cardSeller, type SalesCard, type SalesVisit } from ".
 const an = { id: "an", user_name: "An", avatar_url: null };
 const binh = { id: "binh", user_name: "Bình", avatar_url: null };
 const boss = { id: "boss", user_name: "Sếp", avatar_url: null };
-const kh = (id: string) => ({ id, full_name: id, phone: null });
 
 const card = (c: Partial<SalesCard> & { id: string }): SalesCard => ({
   code: c.id, created_at: "2026-12-05T03:00:00Z", deposit_used: 0, voucher_amount: 0, refund_amount: null, refunded_at: null,
-  seller: boss, appointment: { sales: an }, customer: kh(`kh-${c.id}`),
+  seller: boss, appointment: { sales: an },
   items: [{ price: 5_000_000, refund_amount: null, is_upsale: false, created_at: "2026-12-05T03:00:00Z" }], payments: [], ...c,
 });
-const visit = (v: Partial<SalesVisit> & { who?: string }): SalesVisit => ({
-  scheduled_at: "2026-12-05T03:00:00Z", visit_status: "done", sales: an, customer: { ...kh(v.who ?? "x"), deleted_at: null }, ...v,
-});
+const visit = (v: Partial<SalesVisit> = {}): SalesVisit => ({ scheduled_at: "2026-12-05T03:00:00Z", visit_status: "done", sales: an, ...v });
 const run = (cards: SalesCard[], visits: SalesVisit[] = [], only: string | null = null) => buildSalesReport({
   from: "2026-12-01", to: "2026-12-31", prev: { from: "2026-10-31", to: "2026-11-30" }, today: "2026-12-17", cards, visits, staff: [an, binh], only,
 });
@@ -53,19 +50,12 @@ test("thẻ tháng trước: trả nốt, bán thêm, hoàn trong kỳ chỉ và
   assert.equal(r.cur.collected, 1_000_000 - 2_000_000);
   assert.deepEqual([r.prev.cards, r.prev.collected], [2, 9_000_000]);
   // Công nợ không theo kỳ; thẻ đã hoàn không còn nợ.
-  assert.deepEqual(r.debts.map((d) => [d.id, d.due, d.days]), [["a", 2_000_000, 37]]);
+  assert.deepEqual([r.cur.due, r.cur.dueCards], [2_000_000, 1]);
 });
 
-test("đến mà chưa mua: bỏ khách có thẻ, khách đã xoá, gộp theo khách", () => {
-  const r = run([card({ id: "a" })], [
-    visit({ who: "kh-a" }),
-    visit({ who: "moi" }),
-    visit({ who: "moi", scheduled_at: "2026-12-08T03:00:00Z" }),
-    visit({ customer: { ...kh("xoa"), deleted_at: "2026-12-06T00:00:00Z" } }),
-    visit({ who: "chua", visit_status: "waiting" }),
-  ]);
-  assert.equal(r.cur.arrived, 4);
-  assert.deepEqual(r.missed.map((m) => [m.customer.id, m.date]), [["moi", "2026-12-08"]]);
+test("khách đến: chỉ lịch đã đến có ngày hẹn trong kỳ", () => {
+  const r = run([], [visit(), visit({ scheduled_at: "2026-11-20T03:00:00Z" }), visit({ visit_status: "waiting" })]);
+  assert.deepEqual([r.cur.arrived, r.prev.arrived], [1, 1]);
 });
 
 test("lịch quá ngày: chỉ đếm Chưa đến trước hôm nay trong kỳ", () => {
@@ -74,13 +64,12 @@ test("lịch quá ngày: chỉ đếm Chưa đến trước hôm nay trong kỳ"
   assert.equal(r.overdue, 1); // 16/12 17:30Z = 17/12 giờ VN = hôm nay
 });
 
-test("Sales chỉ nhận số của mình, nhưng khách mua với người khác không bị coi là chưa mua", () => {
+test("Sales chỉ nhận số của mình", () => {
   const r = run(
     [card({ id: "a" }), card({ id: "b", appointment: { sales: binh } })],
-    [visit({ who: "kh-b" }), visit({ who: "kh-c", sales: binh })], "an");
+    [visit(), visit({ sales: binh })], "an");
   assert.deepEqual(r.sellers.map((s) => s.id), ["an"]);
-  assert.deepEqual(r.debts.map((d) => d.id), ["a"]);
-  assert.deepEqual([r.cur.cards, r.cur.arrived, r.missed.length], [1, 1, 0]);
+  assert.deepEqual([r.cur.cards, r.cur.arrived, r.cur.dueCards], [1, 1, 1]);
 });
 
 test("salesReportScope", () => {

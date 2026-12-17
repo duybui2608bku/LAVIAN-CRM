@@ -61,6 +61,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-17 — Báo cáo Sales chỉ còn số liệu tổng hợp
+- **Thay đổi:** Chủ dự án chốt: trang báo cáo chỉ hiện thẻ số, bảng, biểu đồ; không liệt kê khách / thẻ. Bỏ "Thẻ còn nợ" và "Đã đến mà chưa mua" khỏi `/cards/report` cùng phần tính, truy vấn khách, hồ sơ 360° đi kèm. Công nợ vẫn là thẻ số và cột bảng Sales.
+- **File ảnh hưởng:** `lib/sales-report.ts` (+ test), `app/(app)/cards/report/`, `components/reports/sales-report-view.tsx`, `messages/*.json`, `openspec/changes/sales-report/`.
+- **Còn dở / ghi chú:** Không có migration. Cần danh sách khách nợ thì xem ở trang Thẻ liệu trình.
+
 ### 2026-12-17 — Menu đúng theo từng vai trò (openspec menu-by-role, cùng PR với Báo cáo Sales)
 - **Thay đổi:** Cây menu + luật hiện gom về `lib/menu.ts`; proxy chặn đường dẫn bằng đúng luật đó (`canOpenPath`, thay `ADMIN_PATHS`). Người không phải quản trị viên: 1 danh sách, không còn nhóm "Quản trị"; không có quyền trang cha mà chỉ còn 1 mục con thì mục con đứng riêng (Sales thấy "Lịch sử bán thêm", không thấy "Tour"). Quản lý khách hàng, Quản lý đặt lịch, Báo cáo SMAX cần `customers.edit` nên Sales Leader không còn thấy.
 - **File ảnh hưởng:** `lib/menu.ts` (+ test từng bộ phận), `lib/permissions.ts`, `proxy.ts`, `components/layout/app-shell.tsx`, `app/(app)/layout.tsx`, `app/(app)/customers/smax-report/page.tsx`, `messages/*.json`.

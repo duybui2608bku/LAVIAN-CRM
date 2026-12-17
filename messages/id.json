@@ -1713,16 +1713,6 @@
     "empty": "Belum ada data pada periode ini",
     "note": "Kartu dihitung untuk Sales pada janji temu, atau pembuat kartu jika tidak ada. Diterima dan Upsell dihitung pada tanggal terjadinya, termasuk di kartu periode sebelumnya. Piutang adalah saldo saat ini.",
     "mine": "Komisi periode ini {commission}. Diskon voucher {discount} ({n} kartu).",
-    "overdue": "{n} janji temu tim sudah lewat tetapi masih Belum datang. Perbarui statusnya agar tingkat closing benar.",
-    "debts": "Kartu belum lunas (saat ini)",
-    "noDebts": "Tidak ada kartu yang belum lunas",
-    "missed": "Datang tetapi belum membeli",
-    "noMissed": "Tidak ada pelanggan",
-    "customer": "Pelanggan",
-    "card": "Kode kartu",
-    "soldOn": "Tanggal jual",
-    "days": "Jumlah hari",
-    "arrivedOn": "Tanggal datang",
-    "openProfile": "Buka profil pelanggan"
+    "overdue": "{n} janji temu tim sudah lewat tetapi masih Belum datang. Perbarui statusnya agar tingkat closing benar."
   }
 }
