@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Button, Form, Input, Select } from "antd";
+import { App, Button, Form, Input, Select } from "antd";
+import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 
 import { createAppointment } from "@/app/(app)/appointments/actions";
@@ -41,6 +42,7 @@ export function CreateAppointmentDrawer({ open, onClose, onCreated, initialCusto
   const tr = useTranslations("referrals");
   const tn = useTranslations("notes");
   const groups = useServiceGroups();
+  const { modal } = App.useApp();
   const [form] = Form.useForm<CreateValues>();
   const [pending, start] = useTransition();
   const [quick, setQuick] = useState(false); // khách chưa có trong CRM → nhập tên + SĐT
@@ -64,16 +66,28 @@ export function CreateAppointmentDrawer({ open, onClose, onCreated, initialCusto
   };
   const close = () => { setQuick(false); onClose(); };
 
-  const onFinish = ({ customer_id, new_name, new_phone, new_referrer, ...values }: CreateValues) => start(async () => {
-    try {
-      const customer = quick
-        ? { full_name: new_name ?? "", phone: new_phone ?? "", referrer_id: new_referrer || null }
-        : customer_id ?? "";
-      const result = await createAppointment(customer, { ...values, note: values.note ?? "", note_title: values.note_title ?? "" });
-      if (result.error) toast.error(result.error);
-      else { clearPickCustomers(); toast.success(t("saved")); setQuick(false); onCreated(); }
-    } catch { toast.error(t("saveError")); }
-  });
+  const onFinish = ({ customer_id, new_name, new_phone, new_referrer, ...values }: CreateValues) => {
+    const customer = quick
+      ? { full_name: new_name ?? "", phone: new_phone ?? "", referrer_id: new_referrer || null }
+      : customer_id ?? "";
+    const save = async (allowSameDay: boolean) => {
+      try {
+        const result = await createAppointment(customer,
+          { ...values, note: values.note ?? "", note_title: values.note_title ?? "" }, allowSameDay);
+        if (result.sameDay) {
+          // Khách đã có lịch trong ngày → hỏi lại, tránh tạo trùng thay vì mở lịch cũ ra sửa.
+          modal.confirm({
+            title: t("sameDayTitle"),
+            content: t("sameDayContent", { times: result.sameDay.map((at) => dayjs(at).format("HH:mm")).join(", ") }),
+            okText: t("sameDayOk"), centered: true,
+            onOk: () => save(true), // Promise → nút OK tự quay loading
+          });
+        } else if (result.error) toast.error(result.error);
+        else { clearPickCustomers(); toast.success(t("saved")); setQuick(false); onCreated(); }
+      } catch { toast.error(t("saveError")); }
+    };
+    start(() => save(false));
+  };
 
   const toggle = (label: string, onClick: () => void) =>
     <Button type="link" size="small" className="h-auto p-0" onClick={onClick}>{label}</Button>;

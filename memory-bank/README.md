@@ -63,6 +63,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-17 — Hỏi lại khi tạo lịch trùng ngày
+- **Thay đổi:** Lịch "bị double" do nhân viên tạo lịch mới cho khách đã có lịch trong ngày (DB có 26 khách trùng cùng ngày, 16 khách có 2 lịch Chưa đến khác ngày). `createAppointment` thêm tham số `allowSameDay`: khách có sẵn đã có lịch chưa Huỷ / Đổi lịch cùng ngày (UTC+7) → trả `sameDay` (giờ các lịch), form hiện `modal.confirm` "Vẫn tạo". Chỉ hỏi, không chặn hẳn. Spec `appointments-status` thêm scenario.
+- **File ảnh hưởng:** `app/(app)/appointments/actions.ts`, `components/appointments/create-appointment-drawer.tsx`, `messages/{vi,en,id}.json`, `openspec/specs/appointments-status/spec.md`
+- **Còn dở / ghi chú:** Lịch trùng cũ chưa xoá: chờ nhân viên chọn lịch cần xoá (đã soạn tin tiếng Indo cho 5 khách Linda, Maryam, nita, Yesinta, Zeeta Ruth). Sửa giờ lịch cũ sang ngày đã có lịch thì chưa hỏi. Chưa thử trên trình duyệt.
+
 ### 2026-12-17 — Master không xem hồ sơ khách 360° ở trang Tour; bấm cả thẻ tour để xem thẻ
 - **Thay đổi:** Trang Tour của Master (KTV), cả điện thoại lẫn bảng PC: tên khách chỉ là chữ, bấm không mở hồ sơ 360° nữa. CSKH / quản trị viên vẫn bấm tên mở hồ sơ như cũ. Trên điện thoại, cả 2 tab (Chờ nhận, Tour của tôi): bỏ nút "Xem thẻ" / "Thẻ · Bán thêm", bấm cả thẻ tour là mở thẻ liệu trình (`TourCardShell`); chỉ còn nút "Nhận tour" / "Chi tiết tour", cỡ nút thường thay cho cỡ lớn. Xoá 2 khoá i18n `tour.cardUpsell`, `tour.cardView`.
 - **File ảnh hưởng:** `components/tour/tour-view.tsx`, `messages/{vi,en,id}.json`

@@ -6,7 +6,7 @@ import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { getCurrentProfile, requireAnyPermission, requirePermission } from "@/lib/auth";
 import { appointmentPatchSchema, canSetVisitStatus, validateVisitStatus } from "@/lib/appointments";
-import { ARRIVED_STATUSES, confirmPatch } from "@/lib/kpi";
+import { ARRIVED_STATUSES, confirmPatch, vnDay } from "@/lib/kpi";
 import { BOOKED_STAGE } from "@/lib/customer-options";
 import { phoneOwner } from "@/lib/customers";
 import { crmOnly } from "@/lib/sheet-data";
@@ -121,7 +121,8 @@ const newCustomerSchema = z.object({
 export async function createAppointment(
   customerRef: string | { full_name: string; phone: string; referrer_id?: string | null },
   { note, note_title, ...input }: AppointmentPatch & { scheduled_at: string; note?: string; note_title?: string },
-): Promise<{ error?: string }> {
+  allowSameDay = false,
+): Promise<{ error?: string; sameDay?: string[] }> {
   try {
     const profile = await requirePermission("appointments.edit");
     const parsed = appointmentPatchSchema.parse(input);
@@ -143,6 +144,16 @@ export async function createAppointment(
       const { data, error } = await db.from("customers")
         .select("staff_id, phone, source, stage, full_name, region_code").eq("id", customerId).is("deleted_at", null).single();
       if (error) throw error;
+      // Khách đã có lịch còn hiệu lực cùng ngày → trả giờ các lịch đó để form hỏi lại trước khi tạo thêm.
+      if (!allowSameDay) {
+        const dayStart = Date.parse(`${vnDay(parsed.scheduled_at)}T00:00:00+07:00`);
+        const { data: same, error: sameError } = await crmOnly(db.from("clinic_appointments").select("scheduled_at")
+          .eq("customer_id", customerId).is("deleted_at", null).not("visit_status", "in", "(cancelled,rescheduled)")
+          .gte("scheduled_at", new Date(dayStart).toISOString())
+          .lt("scheduled_at", new Date(dayStart + 86_400_000).toISOString()).order("scheduled_at"));
+        if (sameError) throw sameError;
+        if (same.length) return { sameDay: same.map((a) => a.scheduled_at) };
+      }
       customerStaff = data.staff_id;
       before = data;
       meta = { phone: data.phone, full_name: data.full_name, ...regionNames(data.region_code) };
