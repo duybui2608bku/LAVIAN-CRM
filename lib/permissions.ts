@@ -75,3 +75,7 @@ export function normalizePermissions(prev: readonly string[], next: readonly str
   }
   return ALL_PERMISSIONS.filter((p) => set.has(p));
 }
+
+/** Ai xem được Báo cáo Sales (/cards/report): "team" = cả team, "own" = số của mình, null = không được vào. */
+export const salesReportScope = (p: { role?: string | null; department?: string | null } | null | undefined): "team" | "own" | null =>
+  p?.role === "admin" || p?.department === "sales_leader" ? "team" : p?.department === "sales" ? "own" : null;

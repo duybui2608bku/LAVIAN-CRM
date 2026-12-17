@@ -134,7 +134,7 @@ export function buildDays(from: string, to: string, src: ReportSources): DayRow[
   return [...rows.values()];
 }
 
-/** Hoa hồng Sales (sếp chốt 2026-11-22) = 5% tiền thực thu của thẻ, tính cho người tạo thẻ. */
+/** Hoa hồng Sales = 5% tiền thực thu của thẻ; thẻ tính cho ai: `cardSeller` (lib/sales-report.ts). */
 export const SALES_RATE = 0.05;
 
 /** Tiền thực thu theo Sales trong kỳ [from, to] (ngày VN): cọc trừ vào thẻ + các lần thu; hoàn tiền (âm) trừ ngược. */

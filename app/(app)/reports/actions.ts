@@ -8,17 +8,22 @@ import { buildDays, bySource, previousRange, rangeError, REPORT_SOURCES, salesCo
 import { fetchAll } from "@/lib/supabase/fetch-all";
 import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { createClient } from "@/lib/supabase/server";
+import { cardSeller } from "@/lib/sales-report";
 import { te } from "@/lib/errors/translate";
 
 const MAX_DAYS = 366;
 type Seller = { user_name: string } | null;
+/** Người của thẻ — tính cho ai do `cardSeller` quyết định. */
+type CardPeople = { seller: Seller; appointment: { sales: Seller } | null };
+const PEOPLE = "seller:profiles!created_by(user_name), appointment:clinic_appointments(sales:profiles!sales_id(user_name))";
+const sellerName = (card: CardPeople) => cardSeller(card)?.user_name ?? "—";
 
 export interface Report {
   /** Currency tài khoản ads (vd. "IDR"); null khi FB lỗi. */
   currency: string | null;
   /** Kỳ đang xem + kỳ liền trước cùng số ngày, tăng dần theo ngày. */
   rows: DayRow[];
-  /** Hoa hồng Sales kỳ đang xem (5% tiền thực thu, theo người tạo thẻ); null = DB lỗi. */
+  /** Hoa hồng Sales kỳ đang xem (5% tiền thực thu, theo Sales của thẻ — `cardSeller`); null = DB lỗi. */
   sales: ReturnType<typeof salesCommission> | null;
   previous: { from: string; to: string };
   /** Nguồn "CRM": dữ liệu sheet cũ có trong kỳ nhưng không tính; null = nguồn khác / không có gì bị ẩn. */
@@ -96,11 +101,11 @@ export async function getReport(from: string, to: string, source: ReportSource =
         .order("id")
         .range(a, b),
     ),
-    // Mua = thẻ chưa huỷ tạo trong kỳ. Doanh thu = tiền thu ở thẻ (cọc trừ vào thẻ + các lần thu). Kèm người tạo thẻ (hoa hồng Sales).
+    // Mua = thẻ chưa huỷ tạo trong kỳ. Doanh thu = tiền thu ở thẻ (cọc trừ vào thẻ + các lần thu). Kèm Sales của thẻ (hoa hồng).
     fetchAll((a, b) =>
       by(supabase
         .from("treatment_cards")
-        .select("created_at, deposit_used, seller:profiles!created_by(user_name)")
+        .select(`created_at, deposit_used, ${PEOPLE}`)
         .is("cancelled_at", null)
         .gte("created_at", range.start)
         .lt("created_at", range.end))
@@ -110,7 +115,7 @@ export async function getReport(from: string, to: string, source: ReportSource =
     fetchAll((a, b) =>
       by(supabase
         .from("treatment_card_payments")
-        .select("paid_at, amount, card:treatment_cards!inner(cancelled_at, sheet_ref, seller:profiles!created_by(user_name))")
+        .select(`paid_at, amount, card:treatment_cards!inner(cancelled_at, sheet_ref, ${PEOPLE})`)
         .is("card.cancelled_at", null)
         .gte("paid_at", range.start)
         .lt("paid_at", range.end), "card.sheet_ref")
@@ -121,7 +126,7 @@ export async function getReport(from: string, to: string, source: ReportSource =
     fetchAll((a, b) =>
       by(supabase
         .from("treatment_cards")
-        .select("refunded_at, refund_amount, seller:profiles!created_by(user_name)")
+        .select(`refunded_at, refund_amount, ${PEOPLE}`)
         .is("cancelled_at", null)
         .gt("refund_amount", 0)
         .gte("refunded_at", range.start)
@@ -141,13 +146,13 @@ export async function getReport(from: string, to: string, source: ReportSource =
 
   // Join many-to-one trả object (kiểu suy ra của supabase-js là mảng).
   const money = cards.status === "fulfilled" && payments.status === "fulfilled" && refunds.status === "fulfilled" ? [
-    ...(cards.value as unknown as { created_at: string; deposit_used: number; seller: Seller }[])
+    ...(cards.value as unknown as (CardPeople & { created_at: string; deposit_used: number })[])
       .filter((c) => c.deposit_used > 0)
-      .map((c) => ({ at: c.created_at, amount: c.deposit_used, seller: c.seller?.user_name ?? "—" })),
-    ...(payments.value as unknown as { paid_at: string; amount: number; card: { sheet_ref: string | null; seller: Seller } }[])
-      .map((p) => ({ at: p.paid_at, amount: p.amount, seller: p.card.seller?.user_name ?? "—", sheet: !!p.card.sheet_ref })),
-    ...(refunds.value as unknown as { refunded_at: string; refund_amount: number; seller: Seller }[])
-      .map((c) => ({ at: c.refunded_at, amount: -c.refund_amount, seller: c.seller?.user_name ?? "—" })),
+      .map((c) => ({ at: c.created_at, amount: c.deposit_used, seller: sellerName(c) })),
+    ...(payments.value as unknown as { paid_at: string; amount: number; card: CardPeople & { sheet_ref: string | null } }[])
+      .map((p) => ({ at: p.paid_at, amount: p.amount, seller: sellerName(p.card), sheet: !!p.card.sheet_ref })),
+    ...(refunds.value as unknown as (CardPeople & { refunded_at: string; refund_amount: number })[])
+      .map((c) => ({ at: c.refunded_at, amount: -c.refund_amount, seller: sellerName(c) })),
   ] : null;
   report.rows = buildDays(start, to, {
     fb: fb.status === "fulfilled" ? fb.value.days : null,
