@@ -31,6 +31,11 @@ export const INBOX_STAFF = [
   { alias: "angel", name: "Angel" },
   { alias: "zila", name: "Zila" },
   { alias: "tiara-kania", name: "Tiara Kania" },
+  // Tag SMAX có từ 08–09/12/2026.
+  { alias: "ica", name: "Ica" },
+  { alias: "ken", name: "Ken" },
+  { alias: "nanda", name: "Nanda" },
+  { alias: "caca", name: "Caca" },
 ] as const;
 export const UNASSIGNED = "__none";
 
