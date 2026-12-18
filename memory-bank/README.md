@@ -63,6 +63,21 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-18 — Leader Telesales: bỏ tiêu đề, bộ lọc ngày + Làm mới cùng 1 hàng
+- **Thay đổi:** Bỏ `PageHeader` "Leader Telesales"; ô chọn ngày và nút Refresh chung 1 hàng (điện thoại: ô ngày giãn hết chỗ, nút chỉ còn icon). Phễu : Xu hướng = 2 : 8 (từ màn lg). Đối chiếu booking T12 CRM ↔ SMAX (chỉ đọc, không đổi dữ liệu): CRM 320 khách, SMAX 278, khớp ~222–241; ~35 khách có tag booking SMAX mà không có lịch CRM, ~50 có lịch CRM mà SMAX không còn tag booking (đa số chỉ còn `purchase`).
+- **File ảnh hưởng:** `components/reports/telesales-report-view.tsx`
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt. Chờ nhân viên trả lời có gỡ tag booking khi khách đến không.
+
+### 2026-12-18 — Báo cáo SMAX: thêm 4 Telesales mới (Ica, Ken, Nanda, Caca)
+- **Thay đổi:** Từ 08–09/12 SMAX có 4 tag tên mới chưa nằm trong `INBOX_STAFF` nên booking của họ rơi vào "Chưa gán Telesales" (tháng 12: 74/278). Thêm `ica`, `ken`, `nanda`, `caca` → "Chưa gán" còn 19 booking (thật sự không có tag tên). Đã giải thích cho người dùng: Khách đến (tag `purchase` gắn trong kỳ) > Booking là đúng định nghĩa — tháng 12 có 250/323 khách đến không có tag booking (phần lớn vãng lai, số WA …1791), 19 khách đặt từ tháng 11.
+- **File ảnh hưởng:** `lib/smax-inbox.ts`
+- **Còn dở / ghi chú:** Telesales đổi người thì nhớ sửa `INBOX_STAFF`. Ý tưởng chưa làm: tách thẻ Khách đến thành "từ booking" và "vãng lai".
+
+### 2026-12-17 — Xoá mềm 4 lịch hẹn trùng theo trả lời của nhân viên
+- **Thay đổi:** Nhân viên chọn xoá 2b, 3a, 4a, 5b trong danh sách 5 khách có lịch trùng → đặt `deleted_at` cho 4 lịch "Chưa đến" (Maryam 13/12 09:05, nita 05/12 09:36, Yesinta 14/12 10:30, Zeeta Ruth 14/12 16:17) bằng SQL. Trigger ghi 4 dòng `delete` vào `clinic_appointment_logs` và gửi 6 thông báo "lịch bị huỷ". Không đổi code.
+- **File ảnh hưởng:** chỉ dữ liệu `clinic_appointments` (không có file code)
+- **Còn dở / ghi chú:** Linda (14/12 12:00 và 12:30) nhân viên chưa trả lời, còn cả 2 lịch. nita: nhân viên nói khách đã đến 13/12 nhưng lịch 13/12 15:01 vẫn "Chưa đến" → cần nhân viên check-in trên giao diện. Khôi phục: đặt lại `deleted_at = null` theo id trong log. Còn ~37 khách trùng khác chưa xử lý.
+
 ### 2026-12-17 — Tab Chờ nhận (Waiting) của Master có lọc ngày
 - **Thay đổi:** Tab Chờ nhận ở trang Tour (KTV) thêm `DateRangePicker`, lọc tại chỗ theo `tour_date` (tour chờ nhận vẫn tải mọi ngày, tối đa 200). Mặc định trống = hiện tất cả; số trên nhãn tab vẫn là tổng. Tab Tour của tôi giữ lọc qua URL như cũ.
 - **File ảnh hưởng:** `components/tour/tour-view.tsx`

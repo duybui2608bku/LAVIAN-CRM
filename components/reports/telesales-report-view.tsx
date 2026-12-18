@@ -28,7 +28,6 @@ import { StatCard, type IconTone } from "@/components/common/stat-card";
 import { useSheetData } from "@/components/common/sheet-data";
 import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { UserAvatar } from "@/components/common/user-avatar";
-import { PageHeader, PageToolbar } from "@/components/layout/page";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { FunnelChart, TrendChart } from "@/components/reports/telesales-charts";
 import { change, ratio, REPORT_SOURCES, type ReportSource } from "@/lib/reports";
@@ -68,6 +67,7 @@ export function TelesalesReportView() {
   const t = useTranslations("telesales");
   const tr = useTranslations("reports");
   const locale = useLocale();
+  const mobile = useIsMobile();
   const [range, setRange] = React.useState(() => initialRange("today"));
   // Mặc định theo switch "Hiện dữ liệu sheet cũ", như trang Báo cáo.
   const [source, setSource] = React.useState<ReportSource>(useSheetData().show ? "all" : "crm");
@@ -95,20 +95,23 @@ export function TelesalesReportView() {
 
   return (
     <>
-      <PageHeader
-        title={t("title")}
-        actions={
-          <Button icon={<RefreshCw className={cn("size-4", pending && "animate-spin")} />} onClick={load}>
-            {t("refresh")}
-          </Button>
-        }
-      />
-
-      <PageToolbar>
-        <DateRangeFilter value={range} onChange={setRange} />
+      {/* Bộ lọc + Làm mới cùng 1 hàng (cả điện thoại: ô ngày giãn hết chỗ, nút chỉ còn icon). */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="min-w-0 flex-1 sm:flex-none max-sm:[&>*]:w-full!">
+          <DateRangeFilter value={range} onChange={setRange} />
+        </div>
         {SHEET_ENABLED && <Segmented<ReportSource> aria-label={tr("dataSource")} value={source} onChange={setSource}
           options={REPORT_SOURCES.map((s) => ({ value: s, label: tr(`dataSources.${s}`) }))} />}
-      </PageToolbar>
+        <Button
+          icon={<RefreshCw className={cn("size-4", pending && "animate-spin")} />}
+          onClick={load}
+          aria-label={t("refresh")}
+          title={t("refresh")}
+          className="shrink-0"
+        >
+          {mobile ? null : t("refresh")}
+        </Button>
+      </div>
 
       {report?.hidden ? (
         <Alert type="info" showIcon title={t("hidden", { n: report.hidden.toLocaleString(locale) })}
@@ -158,8 +161,8 @@ export function TelesalesReportView() {
           })}
         </div>
 
-        {/* Phễu · Xu hướng */}
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+        {/* Phễu · Xu hướng — 2 : 8 */}
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,8fr)]">
           <Section className="surface p-4" icon={Filter} title={t("funnel")}>
             {!report ? (
               <ChartSkeleton />
