@@ -63,6 +63,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-18 — Leader Telesales: bỏ tiêu đề, bộ lọc ngày + Làm mới cùng 1 hàng
+- **Thay đổi:** Bỏ `PageHeader` "Leader Telesales"; ô chọn ngày và nút Refresh chung 1 hàng (điện thoại: ô ngày giãn hết chỗ, nút chỉ còn icon). Phễu : Xu hướng = 2 : 8 (từ màn lg). Đối chiếu booking T12 CRM ↔ SMAX (chỉ đọc, không đổi dữ liệu): CRM 320 khách, SMAX 278, khớp ~222–241; ~35 khách có tag booking SMAX mà không có lịch CRM, ~50 có lịch CRM mà SMAX không còn tag booking (đa số chỉ còn `purchase`).
+- **File ảnh hưởng:** `components/reports/telesales-report-view.tsx`
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt. Chờ nhân viên trả lời có gỡ tag booking khi khách đến không.
+
 ### 2026-12-18 — Báo cáo SMAX: thêm 4 Telesales mới (Ica, Ken, Nanda, Caca)
 - **Thay đổi:** Từ 08–09/12 SMAX có 4 tag tên mới chưa nằm trong `INBOX_STAFF` nên booking của họ rơi vào "Chưa gán Telesales" (tháng 12: 74/278). Thêm `ica`, `ken`, `nanda`, `caca` → "Chưa gán" còn 19 booking (thật sự không có tag tên). Đã giải thích cho người dùng: Khách đến (tag `purchase` gắn trong kỳ) > Booking là đúng định nghĩa — tháng 12 có 250/323 khách đến không có tag booking (phần lớn vãng lai, số WA …1791), 19 khách đặt từ tháng 11.
 - **File ảnh hưởng:** `lib/smax-inbox.ts`
