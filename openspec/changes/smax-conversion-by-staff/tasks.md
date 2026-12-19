@@ -1,3 +1,4 @@
 - [x] Bảng "Chuyển đổi theo Telesales" (desktop + mobile) từ báo cáo inbox
 - [x] Bỏ `buildFollowupReport` / `FollowupTable` / i18n `smaxFollowup` (+ sửa test)
+- [x] Thêm cột Tổng đặt lịch và Tỉ lệ đến / đặt lịch (desktop + mobile)
 - [ ] Xem trên trình duyệt

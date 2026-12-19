@@ -63,6 +63,21 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-19 — Sales Management: mặc định Hôm nay, chấm khách lên đầu tên
+- **Thay đổi:** Máy tính cũng mặc định lọc Hôm nay như tablet / điện thoại (mở theo `?customer=` vẫn hiện mọi ngày). Chấm chuyển ra trước tên, canh giữa theo dòng tên: xanh = khách mới, cam = khách cũ (đã đến trước lịch đó); áp cho cả bảng và thẻ điện thoại.
+- **File ảnh hưởng:** `components/appointments/{appointments-manager,appointment-board,status-tags}.tsx`, `lib/appointments.ts` (chú thích), `messages/{vi,en,id}.json`
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt.
+
+### 2026-12-19 — Báo cáo SMAX: thêm Tổng đặt lịch và Tỉ lệ đến / đặt lịch theo Telesales
+- **Thay đổi:** Bảng "Chuyển đổi theo Telesales" thêm 2 cột: Tổng đặt lịch (`booking`) và Tỉ lệ đến / đặt lịch (`bookingShowUp / booking`), cả desktop và điện thoại. `bookingShowUp` = khách đặt lịch trong kỳ và đã đến trong kỳ, không tính khách chỉ có tag Purchase. Đối chiếu 1–19/12: 289/367 khách đến chỉ có Purchase, ~188 là khách cũ (đúng lời nhân viên), ~101 chưa khớp; 69 khách trong 289 có lịch CRM gần ngày đến mà thiếu tag Booking.
+- **File ảnh hưởng:** `lib/smax-inbox.ts` (+ test), `components/customers/smax-report-tables.tsx`, `messages/{vi,en,id}.json`, `openspec/changes/smax-conversion-by-staff/`
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt. Cần nhắc nhân viên gắn đủ Booking + Purchase cho mọi khách có đặt lịch.
+
+### 2026-12-19 — Cập nhật bảng giá dịch vụ theo PDF mới
+- **Thay đổi:** Sales chốt: `services.price` lưu **Harga Normal làm tròn lên** (2.999K → 3.000K). Harga Final đã gồm voucher 500K, không trừ thêm. Eyeliner không có khuyến mãi. Đổi giá 5 dịch vụ: Shading 3tr, Micro 12tr, 9D + Shading 15tr, VIP 23tr, Collagen Lip 6tr. Tách "Hairstroke 6D" thành 6D Classic (4tr) và 6D Mix (7tr), ngừng bán tên cũ. Thẻ đã bán giữ nguyên giá và tên.
+- **File ảnh hưởng:** `supabase/migrations/20261219100000_service_prices_update.sql`
+- **Còn dở / ghi chú:** Migration ĐÃ chạy trên DB thật 19/12 (qua Supabase MCP, theo yêu cầu người dùng). PDF còn 2 số nghi gõ nhầm, không ảnh hưởng CRM: Lipstick Effect Final 2.999K, Open Eyelids Promo 740K.
+
 ### 2026-12-18 — Leader Telesales: bỏ tiêu đề, bộ lọc ngày + Làm mới cùng 1 hàng
 - **Thay đổi:** Bỏ `PageHeader` "Leader Telesales"; ô chọn ngày và nút Refresh chung 1 hàng (điện thoại: ô ngày giãn hết chỗ, nút chỉ còn icon). Phễu : Xu hướng = 2 : 8 (từ màn lg). Đối chiếu booking T12 CRM ↔ SMAX (chỉ đọc, không đổi dữ liệu): CRM 320 khách, SMAX 278, khớp ~222–241; ~35 khách có tag booking SMAX mà không có lịch CRM, ~50 có lịch CRM mà SMAX không còn tag booking (đa số chỉ còn `purchase`).
 - **File ảnh hưởng:** `components/reports/telesales-report-view.tsx`

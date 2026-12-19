@@ -75,7 +75,7 @@ export function nearestByCustomer<T extends { customer_id: string; scheduled_at:
 export { ARRIVED_STATUSES } from "./kpi.ts";
 
 /**
- * Id các lịch của KHÁCH MỚI (chấm xanh ở Sales Management): khách chưa có lịch nào đã đến xếp sớm hơn lịch này.
+ * Id các lịch của KHÁCH MỚI (chấm xanh ở Sales Management; còn lại chấm cam): khách chưa có lịch nào đã đến xếp sớm hơn lịch này.
  * Lần đến đầu tiên vẫn là khách mới (kể cả đã làm xong); lịch sau đó (vd Retouch) là khách cũ.
  * Lịch không đến (Chưa đến / Đổi lịch) không làm khách thành khách cũ. Đổi định nghĩa "khách mới" → sửa hàm này.
  */
