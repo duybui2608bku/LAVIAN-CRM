@@ -18,7 +18,7 @@ import {
 
 const t = (id: string, platform: string, tags: string[]) => ({ id, platform, tag_aliases: tags });
 
-const zero = { booking: 0, potential: 0, followUp: 0, pending: 0, spam: 0, conversations: 0, deposit: 0, untagged: 0, bookingOld: 0, reEngaged: 0, showUp: 0, showUpSameDay: 0 };
+const zero = { booking: 0, potential: 0, followUp: 0, pending: 0, spam: 0, conversations: 0, deposit: 0, untagged: 0, bookingOld: 0, reEngaged: 0, showUp: 0, showUpSameDay: 0, bookingShowUp: 0 };
 
 test("buildInboxReport: khách mới theo kênh, trạng thái, nhân viên", () => {
   const r = buildInboxReport(
@@ -89,6 +89,28 @@ test("inboxDateRange: 00:00 WIB = 17:00 UTC hôm trước", () => {
     "2026-11-15T17:00:00.000Z",
     "2026-11-16T16:59:59.999Z",
   ]);
+});
+
+test("bookingShowUp: chỉ khách đặt lịch trong kỳ và đến từ ngày đặt trở đi", () => {
+  const th = (id: string, booked: string | null, showed: string | null) => {
+    const tags = [
+      ...(booked ? [{ alias: "booking", time: booked }] : []),
+      ...(showed ? [{ alias: "purchase", time: showed }] : []),
+    ];
+    const created = "2026-11-01T03:00:00.000Z";
+    return { id, platform: "whatsappweb", created_at: created, tag_aliases: tags.map((g) => g.alias), customer: { id, created_at: created, tags } };
+  };
+  const active = [
+    th("a", "2026-11-16T03:00:00Z", "2026-11-17T03:00:00Z"), // đặt rồi đến → tính
+    th("b", "2026-11-16T05:00:00Z", "2026-11-16T03:00:00Z"), // cùng ngày, gắn Purchase trước → tính
+    th("c", null, "2026-11-16T03:00:00Z"), // chỉ Purchase
+    th("d", "2026-11-16T03:00:00Z", null), // chưa đến
+    th("e", "2026-11-10T03:00:00Z", "2026-11-16T03:00:00Z"), // đặt trước kỳ
+    th("f", "2026-11-16T03:00:00Z", "2026-11-19T03:00:00Z"), // đến sau kỳ
+    th("g", "2026-11-17T03:00:00Z", "2026-11-16T03:00:00Z"), // đến hôm trước rồi mới đặt lịch mới
+  ];
+  const c = buildInboxReport([], active, "2026-11-16", "2026-11-17").total.wa;
+  assert.deepEqual([c.booking, c.showUp, c.bookingShowUp], [5, 5, 2]);
 });
 
 test("countPotential: 1 hội thoại tính 1 lần, IG theo ad_id, WA theo số", () => {

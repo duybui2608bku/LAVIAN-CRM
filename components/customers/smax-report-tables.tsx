@@ -253,7 +253,7 @@ export function StaffTable({
   );
 }
 
-type ConversionRow = { alias: string; name: string; fresh: number; old: number; bookingNew: number; bookingOld: number; showUp: number };
+type ConversionRow = { alias: string; name: string; fresh: number; old: number; booking: number; bookingNew: number; bookingOld: number; showUp: number; bookingShowUp: number };
 
 /** Bảng chuyển đổi khách mới / khách cũ theo Telesales (cùng số với thẻ đầu trang); bấm dòng để lọc theo người đó. */
 export function ConversionTable({
@@ -281,9 +281,11 @@ export function ConversionTable({
         name: s.alias === UNASSIGNED ? tr("unassigned") : s.name,
         fresh: c.conversations,
         old: c.reEngaged,
+        booking: c.booking,
         bookingNew: bookingNew(c),
         bookingOld: c.bookingOld,
         showUp: c.showUp,
+        bookingShowUp: c.bookingShowUp,
       };
     })
     // Nhiều khách nhất lên đầu; "Chưa gán" luôn cuối.
@@ -316,15 +318,17 @@ export function ConversionTable({
           metrics: [
             { label: t("newCustomers"), value: num(r.fresh) },
             { label: t("oldCustomers"), value: num(r.old) },
-            { label: t("showUp"), value: num(r.showUp) },
+            { label: t("bookingTotal"), value: num(r.booking) },
             { label: t("bookingNew"), value: num(r.bookingNew), sub: pct(r.bookingNew, r.fresh) },
             { label: t("bookingOld"), value: num(r.bookingOld), sub: pct(r.bookingOld, r.old) },
+            { label: t("showUp"), value: num(r.showUp) },
+            { label: t("showUpRate"), value: num(r.bookingShowUp), sub: pct(r.bookingShowUp, r.booking) },
           ],
         }))}
       />
     );
 
-  const numCol = (key: "fresh" | "old" | "showUp", title: string) => ({
+  const numCol = (key: "fresh" | "old" | "booking" | "showUp", title: string) => ({
     key,
     title,
     align: "right" as const,
@@ -341,6 +345,7 @@ export function ConversionTable({
     },
     numCol("fresh", t("newCustomers")),
     numCol("old", t("oldCustomers")),
+    numCol("booking", t("bookingTotal")),
     {
       key: "bookingNew",
       title: <span title={t("rateNew")}>{t("bookingNew")}</span>,
@@ -354,6 +359,13 @@ export function ConversionTable({
       render: (_, r) => rated(r.bookingOld, r.old, t("rateOld")),
     },
     numCol("showUp", t("showUp")),
+    // Chỉ khách đặt lịch trong kỳ đã đến (không phải cột Đã đến, vốn gồm cả khách chỉ có tag purchase).
+    {
+      key: "showUpRate",
+      title: <span title={t("rateShowUp")}>{t("showUpRate")}</span>,
+      align: "right",
+      render: (_, r) => rated(r.bookingShowUp, r.booking, t("rateShowUp")),
+    },
   ];
 
   return (

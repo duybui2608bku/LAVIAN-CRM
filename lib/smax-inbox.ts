@@ -198,6 +198,8 @@ export type InboxCounts = Record<InboxStatus, number> & {
   showUp: number;
   /** Khách đến ngay trong ngày đầu xuất hiện (cùng ngày WIB) — đã nằm trong showUp. */
   showUpSameDay: number;
+  /** Khách đặt lịch trong khoảng và đã đến trong khoảng, từ ngày đặt trở đi (ngày WIB) — đã nằm trong booking. */
+  bookingShowUp: number;
 };
 export type ChannelCounts = Record<InboxChannel, InboxCounts>;
 export type InboxStaffRow = { alias: string; name: string; counts: ChannelCounts };
@@ -216,6 +218,7 @@ const emptyCounts = (): InboxCounts => ({
   reEngaged: 0,
   showUp: 0,
   showUpSameDay: 0,
+  bookingShowUp: 0,
 });
 const emptyChannels = (): ChannelCounts => ({ wa: emptyCounts(), ig: emptyCounts() });
 
@@ -285,6 +288,7 @@ export function buildInboxReport(
     c.booking++;
     if (tags.includes(DEPOSIT_ALIAS) && taggedAt(t, [DEPOSIT_ALIAS]) <= end) c.deposit++; // cọc sau kỳ → chưa tính
     if (firstSeen(t) < start) c.bookingOld++;
+    if (showed && wibDate(showedAt) >= wibDate(bookedAt)) c.bookingShowUp++;
   });
 
   return {

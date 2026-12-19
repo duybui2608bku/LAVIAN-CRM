@@ -24,7 +24,7 @@ import { NoteCell, NotesDrawer } from "@/components/common/notes";
 import { useCan, useCurrentUserId } from "@/components/common/permissions";
 import { CustomerNotesDrawer, SourceCell } from "@/components/customers/customer-cells";
 import { CreateAppointmentDrawer } from "@/components/appointments/create-appointment-drawer";
-import { BookingStatusTag, VisitStatusTag } from "@/components/appointments/status-tags";
+import { BookingStatusTag, CustomerDot, VisitStatusTag } from "@/components/appointments/status-tags";
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { useSheetData } from "@/components/common/sheet-data";
 import { staffName, type StaffRef } from "@/components/common/user-avatar";
@@ -75,7 +75,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const can = useCan();
   const canEdit = can("appointments.edit");
   // Điện thoại: hàng đợi thẻ thay bảng; tablet vẫn dùng bảng.
-  // Cảm ứng (Sales dùng tablet) / điện thoại: mặc định lịch Hôm nay (trừ khi mở theo 1 khách), tự tải lại khi quay về.
+  // Mặc định lịch Hôm nay (trừ khi mở theo 1 khách). Cảm ứng (Sales dùng tablet) / điện thoại: tự tải lại khi quay về.
   const touch = useIsTouch();
   const mobile = useIsMobile();
   const board = mobile;
@@ -83,7 +83,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const [search, setSearch] = useState("");
   const [dates, setDates] = useState(() => {
     const today = dayjs().format("YYYY-MM-DD");
-    return (touch || mobile) && !initialCustomer ? { from: today, to: today } : { from: "", to: "" };
+    return !initialCustomer ? { from: today, to: today } : { from: "", to: "" };
   });
   const [customerFilter, setCustomerFilter] = useState(initialCustomer);
   const [visit, setVisit] = useState("");
@@ -159,7 +159,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
         <div className="font-medium">{dayjs(row.scheduled_at).format("HH:mm")}</div>
         <div className="mt-0.5 text-xs text-muted-foreground">{dayjs(row.scheduled_at).format("DD/MM/YYYY")}</div>
       </div> },
-    // Tên (bấm mở popup hồ sơ 360°; + chấm xanh = khách mới) + SĐT · nhóm DV + icon mở drawer sửa lịch (hiện khi hover dòng).
+    // Tên (bấm mở popup hồ sơ 360°; chấm trước tên: xanh = khách mới, cam = khách cũ) + SĐT · nhóm DV + icon mở drawer sửa lịch (hiện khi hover dòng).
     { title: t("name"), width: 240, fixed: "left", render: (_, row) => {
       const customer = customerMap.get(row.customer_id);
       const cats = groups.label(row.service_categories);
@@ -167,9 +167,8 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
       return <div className="flex items-center justify-between gap-1">
         <div className="min-w-0 flex-1">
         <NamePhone phone={customer?.phone} title={customer?.full_name}
-          name={<><button type="button" aria-label={t("openProfile")} title={t("openProfile")} onClick={() => c360.open(row.customer_id)}
-            className="font-medium hover:text-primary hover:underline">{customer?.full_name}</button>{newIds.has(row.id) && <span role="img" aria-label={t("newCustomer")} title={t("newCustomer")}
-            className="ms-1 inline-block size-2 rounded-full bg-success align-super" />}</>}
+          name={<span className="flex items-center gap-1.5"><CustomerDot isNew={newIds.has(row.id)} /><button type="button" aria-label={t("openProfile")} title={t("openProfile")} onClick={() => c360.open(row.customer_id)}
+            className="min-w-0 truncate font-medium hover:text-primary hover:underline">{customer?.full_name}</button></span>}
           extra={cats ? <>{" · "}{cats}</> : null} />
         {/* Note Telesales (ghi chú gần nhất của khách, customers.notes) — dưới dòng SĐT, bấm mở drawer ghi chú khách. */}
         {customer && teleNotes.length ? <button type="button" onClick={() => setTeleNotesFor(customer)}

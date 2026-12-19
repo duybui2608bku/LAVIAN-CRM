@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 
 import { patchAppointment } from "@/app/(app)/appointments/actions";
+import { CustomerDot } from "@/components/appointments/status-tags";
 import { DueText } from "@/components/cards/card-drawer";
 import { runAction } from "@/components/tour/tour-drawer";
 import { StatusTag } from "@/components/common/cells";
@@ -122,10 +123,9 @@ function AppointmentCard({ row, customerMap, staff, newIds, cardByAppointment, d
       </div>
       <div className="min-w-0 flex-1">
         <button type="button" onClick={() => onProfile(row.customer_id)} title={t("openProfile")}
-          className="block max-w-full truncate text-left text-base font-semibold active:text-primary">
-          {customer.full_name}
-          {newIds.has(row.id) && <span role="img" aria-label={t("newCustomer")} title={t("newCustomer")}
-            className="ms-1.5 inline-block size-2 rounded-full bg-success align-middle" />}
+          className="flex max-w-full items-center gap-2 text-left text-base font-semibold active:text-primary">
+          <CustomerDot isNew={newIds.has(row.id)} />
+          <span className="min-w-0 truncate">{customer.full_name}</span>
         </button>
         <p className="truncate text-sm text-muted-foreground">{[customer.phone, cats].filter(Boolean).join(" · ")}</p>
       </div>
