@@ -127,13 +127,8 @@ export function BookingCheckView() {
     },
     by === "scheduled_at" ? created : schedule,
     { title: t("staff"), key: "staff", width: 150, render: (_, r) => staffCell(r.staff_id) },
-    {
-      title: t("result"), key: "result", width: 210,
-      render: (_, r) => <div className="flex flex-col items-start gap-1">
-        {statusTag(r)}
-        {causeOf(r) && <span className="text-xs text-muted-foreground">{causeOf(r)}</span>}
-      </div>,
-    },
+    { title: t("result"), key: "result", width: 130, render: (_, r) => statusTag(r) },
+    { title: t("cause"), key: "cause", width: 210, render: (_, r) => causeOf(r) || DASH },
     {
       title: t("reason"), key: "reason", width: 340,
       render: (_, r) => reasonOf(r) ? <p className="line-clamp-2 text-sm" title={reasonOf(r)}>{reasonOf(r)}</p> : DASH,

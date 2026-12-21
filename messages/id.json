@@ -712,6 +712,7 @@
     "schedule": "Jadwal",
     "customer": "Pelanggan",
     "deposit": "Deposit",
+    "cause": "Penyebab",
     "result": "Status",
     "reason": "Alasan",
     "review": "Keputusan Leader",

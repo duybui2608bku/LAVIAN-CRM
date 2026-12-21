@@ -712,6 +712,7 @@
     "schedule": "Appointment",
     "customer": "Customer",
     "deposit": "Deposit",
+    "cause": "Cause",
     "result": "Status",
     "reason": "Reason",
     "review": "Leader decision",
