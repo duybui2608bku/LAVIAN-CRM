@@ -735,6 +735,7 @@
     "checkedAt": "Checked at {at}",
     "recheck": "Check again",
     "check": "Check",
+    "messages": "Messages",
     "openChat": "View messages",
     "open": "View details",
     "failed": "{n} bookings could not be checked: {error}",

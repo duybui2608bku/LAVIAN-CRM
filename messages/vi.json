@@ -735,6 +735,7 @@
     "checkedAt": "Kiểm tra lúc {at}",
     "recheck": "Kiểm tra lại",
     "check": "Kiểm tra",
+    "messages": "Tin nhắn",
     "openChat": "Xem tin nhắn",
     "open": "Xem chi tiết",
     "failed": "{n} booking chưa kiểm tra được: {error}",
