@@ -705,29 +705,27 @@
     "stop": "Berhenti",
     "allStaff": "Semua Telesales",
     "staff": "Telesales",
-    "allResults": "Semua hasil",
     "total": "Total booking",
-    "suspect": "Pelanggan belum setuju",
-    "fake": "Ditandai palsu",
     "byStaff": "Per Telesales",
     "noStaff": "Belum ditugaskan",
     "created": "Dibuat",
     "schedule": "Jadwal",
     "customer": "Pelanggan",
     "deposit": "Deposit",
-    "result": "Hasil dari chat",
+    "result": "Status",
     "reason": "Alasan",
-    "review": "Keputusan",
+    "review": "Keputusan Leader",
     "results": {
-      "unchecked": "Belum dicek",
-      "not_agreed": "Belum setuju",
-      "no_chat": "Tidak ada pesan pelanggan",
-      "unclear": "Belum jelas",
-      "agreed": "Sudah setuju",
-      "arrived": "Sudah datang"
+      "no_date": "Pelanggan belum menentukan hari",
+      "wrong_date": "Pelanggan setuju di hari lain",
+      "cancelled": "Pelanggan batal atau minta undur",
+      "unclear": "Mungkin disepakati di luar chat",
+      "no_chat": "Belum ada pesan pelanggan",
+      "agreed": "Pelanggan sudah setuju",
+      "arrived": "Pelanggan sudah datang"
     },
     "reviews": {
-      "none": "Belum diputuskan",
+      "none": "Ikuti AI",
       "real": "Asli",
       "fake": "Palsu"
     },
@@ -742,7 +740,25 @@
     "finished": "Pengecekan selesai",
     "saved": "Keputusan tersimpan",
     "empty": "Tidak ada booking",
-    "search": "Cari nama, telepon"
+    "search": "Cari nama, telepon",
+    "dateBy": "Filter tanggal",
+    "bySchedule": "Tanggal datang",
+    "byCreated": "Tanggal dibuat",
+    "byLeader": "Keputusan Leader",
+    "groups": {
+      "all": "Semua",
+      "fake": "Palsu",
+      "ask": "Perlu ditanyakan",
+      "ok": "Aman",
+      "unchecked": "Belum dicek"
+    },
+    "groupHint": {
+      "all": "Semua booking dalam rentang tanggal ini",
+      "fake": "Pelanggan belum menentukan hari tetapi sudah ada jadwal, atau Leader menandainya palsu.",
+      "ask": "Pesan belum cukup untuk memutuskan, atau pelanggan berubah pikiran. Tanyakan ke Telesales atau pelanggan.",
+      "ok": "Pelanggan sudah setuju atau sudah datang.",
+      "unchecked": "Belum dicek, atau jam jadwal berubah setelah pengecekan terakhir."
+    }
   },
   "smaxReport": {
     "refresh": "Muat ulang",

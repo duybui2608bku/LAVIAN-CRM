@@ -705,29 +705,27 @@
     "stop": "Stop",
     "allStaff": "All Telesales",
     "staff": "Telesales",
-    "allResults": "All results",
     "total": "Total bookings",
-    "suspect": "Customer has not agreed",
-    "fake": "Marked fake",
     "byStaff": "By Telesales",
     "noStaff": "Unassigned",
     "created": "Created",
     "schedule": "Appointment",
     "customer": "Customer",
     "deposit": "Deposit",
-    "result": "Messages show",
+    "result": "Status",
     "reason": "Reason",
-    "review": "Decision",
+    "review": "Leader decision",
     "results": {
-      "unchecked": "Not checked",
-      "not_agreed": "Not agreed",
-      "no_chat": "No customer messages",
-      "unclear": "Unclear",
-      "agreed": "Agreed",
-      "arrived": "Showed up"
+      "no_date": "No day agreed",
+      "wrong_date": "Agreed to another day",
+      "cancelled": "Cancelled or postponed",
+      "unclear": "May be settled outside chat",
+      "no_chat": "No message from customer",
+      "agreed": "Customer agreed",
+      "arrived": "Customer arrived"
     },
     "reviews": {
-      "none": "Undecided",
+      "none": "Follow AI",
       "real": "Real",
       "fake": "Fake"
     },
@@ -742,7 +740,25 @@
     "finished": "Check finished",
     "saved": "Decision saved",
     "empty": "No bookings",
-    "search": "Search name, phone"
+    "search": "Search name, phone",
+    "dateBy": "Filter by date",
+    "bySchedule": "Visit date",
+    "byCreated": "Created date",
+    "byLeader": "Leader decision",
+    "groups": {
+      "all": "All",
+      "fake": "Fake",
+      "ask": "Needs follow-up",
+      "ok": "OK",
+      "unchecked": "Not checked"
+    },
+    "groupHint": {
+      "all": "Every booking in this date range",
+      "fake": "The customer never settled on a day but has an appointment, or the Leader marked it fake.",
+      "ask": "Messages are not enough to decide, or the customer changed their mind. Ask the Telesales or the customer.",
+      "ok": "The customer agreed to the appointment or has arrived.",
+      "unchecked": "Not checked yet, or the appointment time changed after the last check."
+    }
   },
   "smaxReport": {
     "refresh": "Refresh",

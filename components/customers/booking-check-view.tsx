@@ -5,10 +5,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Progress, Segmented, type TableProps } from "antd";
 import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
-import { CalendarPlus, CircleX, MessageCircleMore, MessageSquareOff, ShieldAlert, Sparkles } from "lucide-react";
+import { MessageCircleMore, Sparkles } from "lucide-react";
 
 import type { CheckResponse } from "@/app/api/booking-check/route";
-import { getBookingChecks, reviewBooking, type BookingCheckData } from "@/app/(app)/customers/bookings/check/actions";
+import { getBookingChecks, reviewBooking, type BookingCheckData, type DateField } from "@/app/(app)/customers/bookings/check/actions";
 import { ChatBubbles } from "@/components/appointments/chat-bubbles";
 import { MessagesModal, type MessagesCustomer } from "@/components/appointments/messages-modal";
 import { AppDrawer, DRAWER_NARROW } from "@/components/common/app-drawer";
@@ -19,18 +19,14 @@ import { DateRangeFilter, initialRange } from "@/components/common/date-range-fi
 import { SearchInput } from "@/components/common/filter-controls";
 import { NamePhone } from "@/components/common/name-phone";
 import { Section } from "@/components/common/section";
-import { StatCard } from "@/components/common/stat-card";
 import { staffLabel, staffOptions } from "@/components/common/user-avatar";
 import { PageToolbar } from "@/components/layout/page";
-import { BATCH, countResults, resultOf, RESULTS, type BookingCheck, type CheckCounts, type CheckResult, type CheckRow, type Review } from "@/lib/booking-check";
+import { BATCH, countGroups, groupOf, GROUPS, resultOf, type BookingCheck, type CheckCounts, type CheckGroup, type CheckRow, type Review } from "@/lib/booking-check";
 import { formatRupiah } from "@/lib/currency";
 import { matchesNameOrPhone } from "@/lib/customers";
 import { toast } from "@/lib/toast";
 
-const RESULT_COLOR: Record<CheckResult, string> = {
-  unchecked: "default", not_agreed: "red", no_chat: "orange", unclear: "gold", agreed: "green", arrived: "blue",
-};
-const REVIEW_COLOR: Record<Review, string> = { real: "green", fake: "red" };
+const GROUP_COLOR: Record<CheckGroup, string> = { fake: "red", ask: "orange", ok: "green", unchecked: "default" };
 const PARALLEL = 6; // số lô gửi AI cùng lúc
 const MAX_ERRORS = 10; // số lịch lỗi tới mức này thì dừng (AI quá tải / hết token), không gọi tiếp vô ích
 
@@ -40,9 +36,10 @@ export function BookingCheckView() {
   const t = useTranslations("bookingCheck");
   const locale = useLocale();
   const qc = useQueryClient();
+  const [by, setBy] = useState<DateField>("scheduled_at");
   const [range, setRange] = useState(() => initialRange("today"));
   const [staffId, setStaffId] = useState("");
-  const [result, setResult] = useState("");
+  const [group, setGroup] = useState<CheckGroup | "">("");
   const [search, setSearch] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
   const [chatFor, setChatFor] = useState<MessagesCustomer | null>(null);
@@ -51,11 +48,11 @@ export function BookingCheckView() {
   const stopped = useRef(false);
   useEffect(() => () => { stopped.current = true; }, []); // rời trang → thôi gửi lịch mới
 
-  const queryKey = ["booking-checks", range.from, range.to];
+  const queryKey = ["booking-checks", by, range.from, range.to];
   const { data, error, isPending } = useQuery({
     queryKey,
     queryFn: async () => {
-      const res = await getBookingChecks(range.from, range.to);
+      const res = await getBookingChecks(by, range.from, range.to);
       if (!res.data) throw new Error(res.error);
       return res.data;
     },
@@ -72,8 +69,8 @@ export function BookingCheckView() {
   const q = search.trim().toLowerCase();
   const scoped = all.filter((r) => (!staffId || r.staff_id === staffId)
     && (!q || matchesNameOrPhone(r.customer.full_name, r.customer.phone, q)));
-  const rows = scoped.filter((r) => !result || (result === "fake" ? r.check?.review === "fake" : resultOf(r) === result));
-  const counts = countResults(scoped);
+  const rows = scoped.filter((r) => !group || groupOf(r) === group);
+  const counts = countGroups(scoped);
   const todo = scoped.filter((r) => resultOf(r) === "unchecked").map((r) => r.id);
 
   const start = async (ids: string[]) => {
@@ -99,10 +96,15 @@ export function BookingCheckView() {
   };
 
   const byStaff: StaffRow[] = [...new Set(all.map((r) => r.staff_id ?? ""))]
-    .map((id) => ({ id, ...countResults(all.filter((r) => (r.staff_id ?? "") === id)) }))
-    .sort((a, b) => b.fake - a.fake || b.not_agreed + b.no_chat - a.not_agreed - a.no_chat || b.total - a.total);
+    .map((id) => ({ id, ...countGroups(all.filter((r) => (r.staff_id ?? "") === id)) }))
+    .sort((a, b) => b.fake - a.fake || b.ask - a.ask || b.total - a.total);
 
-  const resultTag = (r: CheckRow) => { const k = resultOf(r); return <StatusTag color={RESULT_COLOR[k]} label={t(`results.${k}`)} />; };
+  // Trạng thái chính (Ảo / Cần hỏi lại / Ổn / Chưa kiểm tra) + nguyên nhân; leader đã kết luận thì ghi rõ.
+  const statusTag = (r: CheckRow) => { const g = groupOf(r); return <StatusTag color={GROUP_COLOR[g]} label={t(`groups.${g}`)} />; };
+  const causeOf = (r: CheckRow) => {
+    const k = resultOf(r);
+    return [r.check?.review && t("byLeader"), k !== "unchecked" && t(`results.${k}`)].filter(Boolean).join(" · ");
+  };
   const reasonOf = (r: CheckRow) => {
     const k = resultOf(r);
     if (k === "unchecked" || k === "arrived") return "";
@@ -111,8 +113,11 @@ export function BookingCheckView() {
   };
   const staffCell = (id: string | null) => id ? staffLabel(staff.find((s) => s.id === id)) : t("noStaff");
 
+  const dateCol = (field: DateField, title: string) => ({ title, key: field, width: 110, render: (_: unknown, r: CheckRow) => <DateTimeCell value={r[field]} /> });
+  const schedule = dateCol("scheduled_at", t("schedule"));
+  const created = dateCol("created_at", t("created"));
   const columns: TableProps<CheckRow>["columns"] = [
-    { title: t("schedule"), key: "schedule", width: 110, render: (_, r) => <DateTimeCell value={r.scheduled_at} /> },
+    by === "scheduled_at" ? schedule : created, // cột đang lọc đứng đầu
     {
       title: t("customer"), key: "customer", width: 230,
       render: (_, r) => <div className="flex items-center gap-1">
@@ -120,9 +125,15 @@ export function BookingCheckView() {
         <OpenIcon label={t("open")} onClick={() => setOpenId(r.id)} />
       </div>,
     },
-    { title: t("created"), key: "created", width: 110, render: (_, r) => <DateTimeCell value={r.created_at} /> },
+    by === "scheduled_at" ? created : schedule,
     { title: t("staff"), key: "staff", width: 150, render: (_, r) => staffCell(r.staff_id) },
-    { title: t("result"), key: "result", width: 170, render: (_, r) => resultTag(r) },
+    {
+      title: t("result"), key: "result", width: 210,
+      render: (_, r) => <div className="flex flex-col items-start gap-1">
+        {statusTag(r)}
+        {causeOf(r) && <span className="text-xs text-muted-foreground">{causeOf(r)}</span>}
+      </div>,
+    },
     {
       title: t("reason"), key: "reason", width: 340,
       render: (_, r) => reasonOf(r) ? <p className="line-clamp-2 text-sm" title={reasonOf(r)}>{reasonOf(r)}</p> : DASH,
@@ -131,19 +142,14 @@ export function BookingCheckView() {
       title: t("deposit"), key: "deposit", width: 120, align: "right",
       render: (_, r) => r.customer.deposit_amount ? <span className="tabular-nums">{formatRupiah(r.customer.deposit_amount)}</span> : DASH,
     },
-    {
-      title: t("review"), key: "review", width: 110,
-      render: (_, r) => r.check?.review ? <StatusTag color={REVIEW_COLOR[r.check.review]} label={t(`reviews.${r.check.review}`)} /> : DASH,
-    },
   ];
 
-  const num = (key: "total" | "fake" | CheckResult, title: string) =>
+  const num = (key: "total" | CheckGroup, title: string) =>
     ({ title, key, width: 110, align: "right" as const, render: (_: unknown, r: StaffRow) => <span className="tabular-nums">{r[key]}</span> });
   const staffColumns: TableProps<StaffRow>["columns"] = [
     { title: t("staff"), key: "staff", width: 170, render: (_, r) => staffCell(r.id || null) },
     num("total", t("total")),
-    ...RESULTS.map((k) => num(k, t(`results.${k}`))),
-    num("fake", t("fake")),
+    ...GROUPS.map((g) => num(g, t(`groups.${g}`))),
   ];
 
   const opened = openId ? all.find((r) => r.id === openId) : undefined;
@@ -151,13 +157,12 @@ export function BookingCheckView() {
   return (
     <>
       <PageToolbar>
+        <Segmented<DateField> aria-label={t("dateBy")} value={by} onChange={setBy}
+          options={[{ value: "scheduled_at", label: t("bySchedule") }, { value: "created_at", label: t("byCreated") }]} />
         <DateRangeFilter value={range} onChange={setRange} />
         <SearchInput placeholder={t("search")} value={search} onChange={setSearch} />
         <ClearableSelect className="min-w-40" value={staffId} onChange={setStaffId} options={staffOptions(staff)}
           placeholder={t("allStaff")} ariaLabel={t("staff")} />
-        <ClearableSelect className="min-w-40" value={result} onChange={setResult}
-          options={[...RESULTS.map((k) => ({ value: k, label: t(`results.${k}`) })), { value: "fake", label: t("fake") }]}
-          placeholder={t("allResults")} ariaLabel={t("result")} />
         {run ? <Button onClick={() => { stopped.current = true; }}>{t("stop")}</Button>
           : <Button type="primary" icon={<Sparkles className="size-4" />} disabled={!todo.length} onClick={() => start(todo)}>
             {t("run", { n: todo.length })}
@@ -171,12 +176,16 @@ export function BookingCheckView() {
       {error && <Alert type="error" showIcon title={error.message} />}
       {failed && <Alert type="warning" showIcon closable title={t("failed", failed)} />}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label={t("total")} value={counts.total} icon={CalendarPlus} loading={isPending} />
-        <StatCard label={t("suspect")} value={counts.not_agreed} icon={CircleX} iconTone="destructive" loading={isPending} />
-        <StatCard label={t("results.no_chat")} value={counts.no_chat} icon={MessageSquareOff} iconTone="warning" loading={isPending} />
-        <StatCard label={t("fake")} value={counts.fake} icon={ShieldAlert} iconTone="destructive" loading={isPending} />
+      {/* Lọc nhanh theo trạng thái kèm số lượng — thay cho thẻ số liệu. */}
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("result")}>
+        {(["", ...GROUPS] as const).map((g) => (
+          <Button key={g} aria-pressed={group === g} type={group === g ? "primary" : "default"} ghost={group === g}
+            title={t(`groupHint.${g || "all"}`)} onClick={() => setGroup(g)}>
+            {t(`groups.${g || "all"}`)} <span className="font-semibold tabular-nums">{g ? counts[g] : counts.total}</span>
+          </Button>
+        ))}
       </div>
+      {group && <p className="text-sm text-muted-foreground">{t(`groupHint.${group}`)}</p>}
 
       <DataTable columns={columns} dataSource={rows} loading={isPending} empty={t("empty")} rowClassName="group" />
 
@@ -184,7 +193,7 @@ export function BookingCheckView() {
         <DataTable columns={staffColumns} dataSource={byStaff} pageSize={0} />
       </Section>}
 
-      {opened && <CheckDrawer key={opened.id} row={opened} tag={resultTag(opened)} reason={reasonOf(opened)} staff={staffCell(opened.staff_id)}
+      {opened && <CheckDrawer key={opened.id} row={opened} tag={statusTag(opened)} cause={causeOf(opened)} reason={reasonOf(opened)} staff={staffCell(opened.staff_id)}
         onChecked={(c) => setCheck(opened.id, c)} onChat={() => setChatFor(opened.customer)} onClose={() => setOpenId(null)} />}
       <MessagesModal customer={chatFor} onClose={() => setChatFor(null)} />
     </>
@@ -215,9 +224,10 @@ async function requestChecks(ids: string[], halted: () => boolean = () => false)
 }
 
 /** Chi tiết 1 lịch: lý do + tin nhắn làm căn cứ, leader kết luận Thật / Ảo, kiểm tra lại. */
-function CheckDrawer({ row, tag, reason, staff, onChecked, onChat, onClose }: {
+function CheckDrawer({ row, tag, cause, reason, staff, onChecked, onChat, onClose }: {
   row: CheckRow;
   tag: React.ReactNode;
+  cause: string;
   reason: string;
   staff: React.ReactNode;
   onChecked: (c: Partial<BookingCheck>) => void;
@@ -258,6 +268,7 @@ function CheckDrawer({ row, tag, reason, staff, onChecked, onChat, onClose }: {
           <dd>{staff}</dd>
         </dl>
         <Section title={t("result")} extra={tag}>
+          {cause && <p className="text-sm font-medium">{cause}</p>}
           {reason && <p className="text-sm">{reason}</p>}
           {c?.checked_at && <p className="text-xs text-muted-foreground tabular-nums">
             {t("checkedAt", { at: dayjs(c.checked_at).format("DD/MM/YYYY HH:mm") })}
