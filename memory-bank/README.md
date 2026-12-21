@@ -63,6 +63,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-21 — Trang Kiểm tra booking: AI đọc tin nhắn tìm booking ảo (openspec booking-check)
+- **Thay đổi:** `/customers/booking-check`, chỉ Telesales Leader và quản trị viên (`telesales.view`). AI (Beeknoee, model miễn phí) đọc tin SMAX quanh lúc tạo lịch (20 tin trước đó + mọi tin sau, gộp 5 booking mỗi request vì giới hạn 30 request / phút), xếp Đã đồng ý / Chưa rõ / Chưa đồng ý / Không có tin của khách, kèm tin làm căn cứ. Leader tự kết luận Thật / Ảo; không đổi trạng thái lịch hay KPI. SĐT, email, link được che trước khi gửi.
+- **File ảnh hưởng:** `supabase/migrations/20261221150000_booking_checks.sql`, `lib/booking-check{,-server}.ts`, `app/api/booking-check/`, `app/(app)/customers/booking-check/`, `components/customers/booking-check-view.tsx`, `lib/{menu,smax-messages}.ts`, `messages/*.json`
+- **Còn dở / ghi chú:** Migration ĐÃ chạy trên DB thật 21/12. Chưa xem trên trình duyệt, chưa thử hội thoại thật. Cần thêm `BEEKNOEE_API_KEY` vào Vercel. SMAX chỉ trả tối đa 20 tin mỗi lần dù xin 30; lấy tin cũ hơn bằng `before=<giờ>`.
+
 ### 2026-12-21 — Thẻ VIP mày + môi tự chia đôi giá khi tính công Master (openspec vip-card-auto-split)
 - **Thay đổi:** Hàm `net_price`: thẻ CRM có VIP mày + DV môi (nhóm `bibir`), đúng 1 dòng giá 0 → giá sau voucher của cặp chia đôi; cả 2 dòng có giá thì giữ nguyên. Kèm sửa voucher bị bỏ qua khi mọi dòng gốc giá 0. Giá ghi trên thẻ, tổng thẻ, công nợ không đổi.
 - **File ảnh hưởng:** `supabase/migrations/20261221100000_vip_net_price_split.sql`, `openspec/changes/vip-card-auto-split/`

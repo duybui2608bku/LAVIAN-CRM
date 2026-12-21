@@ -1,0 +1,19 @@
+## Context
+
+`fetchThreadMessages` xin 30 tin nhưng SMAX chỉ trả tối đa 20 (đo 21/12/2026). Tham số `before=<thời điểm>` lấy được trang cũ hơn. API Beeknoee giới hạn 30 request mỗi phút (tài khoản chưa nạp tiền); mỗi lượt 3 đến 40 giây, phần lớn là chờ tới lượt, AI chỉ viết 1 đến 2 giây.
+
+## Decisions
+
+1. **AI gợi ý, leader kết luận.** Hai cột riêng (`verdict`, `review`); kiểm tra lại không xoá kết luận của leader. Khách có thể đồng ý qua điện thoại nên thiếu tin nhắn chưa đủ để gọi là ảo.
+2. **Gửi AI 20 tin ngay trước lúc tạo lịch và mọi tin sau đó, đọc tối đa 6 trang (120 tin).** Đo 87 booking: lấy 20 tin mới nhất thì 8 booking không chạm tới lúc đặt lịch, nên mốc là lúc tạo lịch. Tin sau đó (trung bình 7) để thấy khách huỷ. Vẫn chưa tới lúc tạo lịch → báo AI là thiếu tin cũ và không nhận kết quả "Chưa đồng ý".
+3. **Bằng chứng là số dòng.** AI trả số dòng, server lấy tin gốc theo số đó nên AI không bịa được câu trích. "Đã đồng ý" mà không chỉ ra tin nào của khách → hạ xuống "Chưa rõ".
+4. **Không gọi AI khi không cần:** khách đã đến (là thật); không có hội thoại hoặc khách chưa nhắn tin nào.
+5. **Gộp 5 booking mỗi request AI, trình duyệt gửi 6 lô cùng lúc qua Route Handler** (server action chạy lần lượt). Đo 53 booking giả: gộp 5 xong trong 7,7 giây, đúng 53/53; gộp 8 mất 25,9 giây; gọi từng cái mất hơn 1 phút và vượt giới hạn. Gặp 429 thì chờ 20 giây rồi gửi lại, tối đa 3 lần. AI bỏ sót hoặc trùng id thì booking đó báo lỗi, không đoán.
+6. **Dùng lại quyền `telesales.view`**: đang chỉ cấp cho Telesales Leader, không thêm khoá quyền mới.
+7. Lịch đổi giờ sau khi kiểm tra → tính là chưa kiểm tra (`checked_for`).
+
+## Risks
+
+- Bên thứ ba miễn phí có thể lưu nội dung chat. Đã che số và link, tên khách trong câu chat thì không che được hết.
+- Model miễn phí có thể đổi hoặc ngừng: model nằm ở một hằng số.
+- Telesales biết luật có thể nhắn mẫu để lấy chữ "ok". Leader vẫn cần xem bằng chứng.
