@@ -72,12 +72,12 @@ export async function fetchThreadMessages(link: string | null | undefined, limit
   return fetchMessagesByRef(ref, limit);
 }
 
-/** `limit` tin gần nhất (mặc định 30) của hội thoại `tid` trong trang `page` (page_pid). */
-export async function fetchMessagesByRef(ref: { page: string; tid: string }, limit = MESSAGE_LIMIT): Promise<ChatMessage[]> {
+/** `limit` tin gần nhất (mặc định 30, SMAX trả tối đa 20) của hội thoại `tid` trong trang `page` (page_pid). `before`: chỉ tin cũ hơn mốc này. */
+export async function fetchMessagesByRef(ref: { page: string; tid: string }, limit = MESSAGE_LIMIT, before?: string): Promise<ChatMessage[]> {
   const token = process.env.SMAX_TOKEN ?? "";
   if (!token) throw new Error(await te("missingSmaxToken"));
   const res = await fetch(
-    `${BIZ_API}/pages/${ref.page}/threads/${encodeURIComponent(ref.tid)}/messages?sort=-created_at&limit=${limit}`,
+    `${BIZ_API}/pages/${ref.page}/threads/${encodeURIComponent(ref.tid)}/messages?sort=-created_at&limit=${limit}${before ? `&before=${encodeURIComponent(before)}` : ""}`,
     { headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: AbortSignal.timeout(15_000) },
   );
   const json = (await res.json().catch(() => null)) as { message?: string; data?: RawMessage[] } | null;
