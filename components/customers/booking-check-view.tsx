@@ -112,7 +112,7 @@ export function BookingCheckView() {
   const staffCell = (id: string | null) => id ? staffLabel(staff.find((s) => s.id === id)) : t("noStaff");
 
   const columns: TableProps<CheckRow>["columns"] = [
-    { title: t("created"), key: "created", width: 110, render: (_, r) => <DateTimeCell value={r.created_at} /> },
+    { title: t("schedule"), key: "schedule", width: 110, render: (_, r) => <DateTimeCell value={r.scheduled_at} /> },
     {
       title: t("customer"), key: "customer", width: 230,
       render: (_, r) => <div className="flex items-center gap-1">
@@ -120,7 +120,7 @@ export function BookingCheckView() {
         <OpenIcon label={t("open")} onClick={() => setOpenId(r.id)} />
       </div>,
     },
-    { title: t("schedule"), key: "schedule", width: 110, render: (_, r) => <DateTimeCell value={r.scheduled_at} /> },
+    { title: t("created"), key: "created", width: 110, render: (_, r) => <DateTimeCell value={r.created_at} /> },
     { title: t("staff"), key: "staff", width: 150, render: (_, r) => staffCell(r.staff_id) },
     { title: t("result"), key: "result", width: 170, render: (_, r) => resultTag(r) },
     {

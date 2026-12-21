@@ -17,7 +17,7 @@ const MAX_DAYS = 92;
 
 export type BookingCheckData = { rows: CheckRow[]; staff: StaffRef[] };
 
-/** Lịch hẹn TẠO trong khoảng ngày (giờ UTC+7) kèm kết quả kiểm tra, mới tạo trước. */
+/** Lịch có NGÀY HẸN trong khoảng ngày (giờ UTC+7) kèm kết quả kiểm tra, theo giờ hẹn tăng dần. */
 export async function getBookingChecks(from: string, to: string): Promise<{ data?: BookingCheckData; error?: string }> {
   try {
     await requirePermission("telesales.view");
@@ -30,8 +30,8 @@ export async function getBookingChecks(from: string, to: string): Promise<{ data
           customer:customers!inner(id,full_name,phone,deposit_amount,thread_link:thread->>link),
           check:booking_checks(verdict,reason_vi,reason_en,evidence,checked_for,checked_at,review)`)
         .is("deleted_at", null).is("customer.deleted_at", null)
-        .gte("created_at", range.start).lt("created_at", range.end))
-        .order("created_at", { ascending: false }).order("id").range(a, b)
+        .gte("scheduled_at", range.start).lt("scheduled_at", range.end))
+        .order("scheduled_at").order("id").range(a, b)
         .overrideTypes<CheckRow[], { merge: false }>()),
       db.from("profiles").select("id,user_name,avatar_url,status,department").order("user_name").then(must),
     ]);
