@@ -272,7 +272,6 @@
     "more": "Menu",
     "telesales": "Leader Telesales",
     "bookings": "Booking management",
-    "bookingCheck": "Booking check",
     "smaxReport": "Smax report",
     "documents": "Documents",
     "potential": "Customers Management",
@@ -912,6 +911,10 @@
     "empty": "No potential customers"
   },
   "bookings": {
+    "view": {
+      "list": "List",
+      "check": "Booking check"
+    },
     "title": "Booking Management",
     "create": "Create appointment",
     "kpiToday": "Today's appointments",

@@ -4,8 +4,8 @@
 Hệ thống SHALL chỉ cho người có quyền `telesales.view` xem trang, chạy kiểm tra và kết luận; RLS SHALL áp cùng khoá quyền.
 
 #### Scenario: Telesales mở trang
-- **WHEN** Telesales gõ thẳng `/customers/booking-check`
-- **THEN** bị đưa về trang chủ và không đọc được bảng `booking_checks`
+- **WHEN** Telesales mở Quản lý đặt lịch, hoặc gõ thẳng `/customers/bookings/check`
+- **THEN** không thấy tab Kiểm tra booking; gõ thẳng thì bị đưa về trang chủ và không đọc được bảng `booking_checks`
 
 ### Requirement: Xếp loại theo tin nhắn
 Hệ thống SHALL đọc tin nhắn quanh lúc tạo lịch và xếp lịch vào một loại: khách đã đồng ý, chưa rõ, chưa đồng ý, không có tin của khách; kèm lý do và tin nhắn làm bằng chứng.

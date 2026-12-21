@@ -4,7 +4,7 @@ Telesales Leader phải mở từng hội thoại SMAX để biết lịch hẹn
 
 ## What Changes
 
-- Trang mới **Kiểm tra booking** (`/customers/booking-check`), chỉ Telesales Leader và quản trị viên (quyền `telesales.view`).
+- Tab mới **Kiểm tra booking** trong Quản lý đặt lịch (`/customers/bookings/check`), chỉ Telesales Leader và quản trị viên (quyền `telesales.view`).
 - Bấm nút, AI đọc tin nhắn SMAX quanh lúc tạo lịch và xếp mỗi lịch: Khách đã đồng ý / Chưa rõ / Chưa đồng ý / Không có tin của khách, kèm lý do và tin nhắn làm bằng chứng.
 - Leader xem bằng chứng rồi tự kết luận Thật hoặc Ảo. AI chỉ gợi ý.
 - Bảng tổng theo từng Telesales trong khoảng ngày.

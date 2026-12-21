@@ -9,6 +9,7 @@ import { CalendarDays, CalendarPlus, CircleAlert, CircleCheck, Clock, MessageCir
 
 import { addAppointmentNote, deleteAppointmentNote, getAppointmentLogs, patchAppointment } from "@/app/(app)/appointments/actions";
 import { AppointmentLogTimeline } from "@/components/customers/appointment-history-drawer";
+import { BookingTabs } from "@/components/appointments/booking-tabs";
 import { AppointmentDate } from "@/components/appointments/appointment-date";
 import { AppointmentNotesDrawer } from "@/components/appointments/appointments-manager";
 import { CreateAppointmentDrawer } from "@/components/appointments/create-appointment-drawer";
@@ -306,6 +307,7 @@ export function BookingsManager({
   return (
     <Page>
       <PageHeader title={t("title")} />
+      <BookingTabs active="list" />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label={t("kpiToday")} value={counts.today} icon={CalendarDays} />
