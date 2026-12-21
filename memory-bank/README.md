@@ -63,6 +63,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-21 — Thẻ VIP mày + môi tự chia đôi giá khi tính công Master (openspec vip-card-auto-split)
+- **Thay đổi:** Hàm `net_price`: thẻ CRM có VIP mày + DV môi (nhóm `bibir`), đúng 1 dòng giá 0 → giá sau voucher của cặp chia đôi; cả 2 dòng có giá thì giữ nguyên. Kèm sửa voucher bị bỏ qua khi mọi dòng gốc giá 0. Giá ghi trên thẻ, tổng thẻ, công nợ không đổi.
+- **File ảnh hưởng:** `supabase/migrations/20261221100000_vip_net_price_split.sql`, `openspec/changes/vip-card-auto-split/`
+- **Còn dở / ghi chú:** Nhân viên xác nhận 21/12: mọi giá VIP chia đôi, môi 0 là do chưa biết cách nhập. Migration ĐÃ chạy trên DB thật 21/12 (9 thẻ đổi: 6 VIP + ALIS0036, 0078, 0079 do voucher). Chưa xem trang Tour trên trình duyệt. Không cần deploy.
+
+### 2026-12-21 — Huỷ 2 thẻ demo ALIS0033, ALIS0034 (sửa tay dữ liệu, không đổi mã)
+- **Thay đổi:** Trên DB thật, theo yêu cầu người dùng: huỷ 2 thẻ (`cancelled_at`) và xoá mềm 5 tour của thẻ. Cả hai chưa thu tiền, chưa có tour xác nhận. Làm thẳng trên DB vì ALIS0033 có tour đã có Master nhận, nút huỷ trên app chặn.
+- **File ảnh hưởng:** không có (chỉ dữ liệu).
+- **Còn dở / ghi chú:** Người dùng chọn chỉ xoá thẻ: 2 khách, lịch hẹn và voucher demo vẫn còn. `cancelled_by` để trống.
+
 ### 2026-12-19 — Sales Management: mặc định Hôm nay, chấm khách lên đầu tên
 - **Thay đổi:** Máy tính cũng mặc định lọc Hôm nay như tablet / điện thoại (mở theo `?customer=` vẫn hiện mọi ngày). Chấm chuyển ra trước tên, canh giữa theo dòng tên: xanh = khách mới, cam = khách cũ (đã đến trước lịch đó); áp cho cả bảng và thẻ điện thoại.
 - **File ảnh hưởng:** `components/appointments/{appointments-manager,appointment-board,status-tags}.tsx`, `lib/appointments.ts` (chú thích), `messages/{vi,en,id}.json`
