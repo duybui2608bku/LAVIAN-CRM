@@ -272,7 +272,6 @@
     "more": "Menu",
     "telesales": "Báo cáo Telesales",
     "bookings": "Quản lý đặt lịch",
-    "bookingCheck": "Kiểm tra booking",
     "smaxReport": "Báo cáo SMAX",
     "documents": "Tài liệu",
     "potential": "Quản lý khách hàng",
@@ -912,6 +911,10 @@
     "empty": "Không có khách tiềm năng nào"
   },
   "bookings": {
+    "view": {
+      "list": "Danh sách",
+      "check": "Kiểm tra booking"
+    },
     "title": "Quản lý đặt lịch",
     "create": "Tạo lịch hẹn",
     "kpiToday": "Lịch hôm nay",

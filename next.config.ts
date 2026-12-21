@@ -8,6 +8,10 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  // Kiểm tra booking đã gộp vào Quản lý đặt lịch (21/12/2026) — giữ link cũ.
+  async redirects() {
+    return [{ source: "/customers/booking-check", destination: "/customers/bookings/check", permanent: false }];
+  },
   async headers() {
     return [
       { source: "/(.*)", headers: SECURITY_HEADERS },

@@ -8,7 +8,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { CalendarPlus, CircleX, MessageCircleMore, MessageSquareOff, ShieldAlert, Sparkles } from "lucide-react";
 
 import type { CheckResponse } from "@/app/api/booking-check/route";
-import { getBookingChecks, reviewBooking, type BookingCheckData } from "@/app/(app)/customers/booking-check/actions";
+import { getBookingChecks, reviewBooking, type BookingCheckData } from "@/app/(app)/customers/bookings/check/actions";
 import { ChatBubbles } from "@/components/appointments/chat-bubbles";
 import { MessagesModal, type MessagesCustomer } from "@/components/appointments/messages-modal";
 import { AppDrawer, DRAWER_NARROW } from "@/components/common/app-drawer";

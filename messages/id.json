@@ -272,7 +272,6 @@
     "more": "Menu",
     "telesales": "Leader Telesales",
     "bookings": "Manajemen booking",
-    "bookingCheck": "Cek booking",
     "smaxReport": "Laporan Smax",
     "documents": "Dokumen",
     "potential": "Manajemen Pelanggan",
@@ -912,6 +911,10 @@
     "empty": "Tidak ada pelanggan potensial"
   },
   "bookings": {
+    "view": {
+      "list": "Daftar",
+      "check": "Cek booking"
+    },
     "title": "Manajemen Booking",
     "create": "Buat janji temu",
     "kpiToday": "Janji temu hari ini",

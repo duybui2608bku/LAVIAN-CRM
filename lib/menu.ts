@@ -25,8 +25,6 @@ const MAIN: readonly Entry[] = [
     children: [
       { key: "potential", href: "/customers/potential", rule: "customers.edit" },
       { key: "bookings", href: "/customers/bookings", rule: "customers.edit" },
-      // Chỉ Telesales Leader: soi lịch do Telesales tạo.
-      { key: "bookingCheck", href: "/customers/booking-check", rule: "telesales.view" },
       { key: "smaxReport", href: "/customers/smax-report", rule: "customers.edit" },
     ],
   },
