@@ -6,7 +6,11 @@ import { z } from "zod";
 import { isArrived } from "./kpi.ts";
 import type { ChatMessage } from "./smax-messages.ts";
 
-export const VERDICTS = ["agreed", "unclear", "not_agreed", "no_chat"] as const;
+/**
+ * agreed: khách đã chốt lịch này · no_date: khách chưa chốt ngày nào mà vẫn có lịch (ảo) · wrong_date: khách chốt ngày khác ·
+ * cancelled: khách từng chốt rồi huỷ / xin dời · unclear: chốt qua điện thoại, tin thoại hoặc thiếu tin cũ · no_chat: khách chưa nhắn gì.
+ */
+export const VERDICTS = ["agreed", "no_date", "wrong_date", "cancelled", "unclear", "no_chat"] as const;
 export type Verdict = (typeof VERDICTS)[number];
 export type Review = "real" | "fake";
 export type Evidence = Pick<ChatMessage, "id" | "out" | "text" | "at">;
@@ -32,25 +36,34 @@ export type CheckRow = {
   check: BookingCheck | null;
 };
 
-/** Kết quả hiển thị, mỗi lịch đúng 1 loại. Khách đã đến = thật, không cần AI; đổi giờ hẹn sau khi kiểm tra = chưa kiểm tra. */
-export const RESULTS = ["unchecked", "not_agreed", "no_chat", "unclear", "agreed", "arrived"] as const;
-export type CheckResult = (typeof RESULTS)[number];
+type Checked = Pick<CheckRow, "visit_status" | "scheduled_at" | "check">;
+export type CheckResult = Verdict | "arrived" | "unchecked";
 
-export function resultOf(r: Pick<CheckRow, "visit_status" | "scheduled_at" | "check">): CheckResult {
+/** Kết quả hiển thị. Khách đã đến = thật, không cần AI; đổi giờ hẹn sau khi kiểm tra hoặc kết quả kiểu cũ = chưa kiểm tra. */
+export function resultOf(r: Checked): CheckResult {
   if (isArrived(r.visit_status)) return "arrived";
   const c = r.check;
-  if (!c?.verdict || !c.checked_for || Date.parse(c.checked_for) !== Date.parse(r.scheduled_at)) return "unchecked";
+  if (!c?.verdict || !VERDICTS.includes(c.verdict) || !c.checked_for || Date.parse(c.checked_for) !== Date.parse(r.scheduled_at)) return "unchecked";
   return c.verdict;
 }
 
-export type CheckCounts = Record<CheckResult, number> & { total: number; fake: number };
+/** Trạng thái chính, mỗi lịch đúng 1 loại: Ảo · Cần hỏi lại · Ổn · Chưa kiểm tra. Leader đã kết luận thì theo leader. */
+export const GROUPS = ["fake", "ask", "ok", "unchecked"] as const;
+export type CheckGroup = (typeof GROUPS)[number];
 
-export function countResults(rows: readonly Pick<CheckRow, "visit_status" | "scheduled_at" | "check">[]): CheckCounts {
-  const c: CheckCounts = { total: rows.length, fake: 0, unchecked: 0, not_agreed: 0, no_chat: 0, unclear: 0, agreed: 0, arrived: 0 };
-  for (const r of rows) {
-    c[resultOf(r)]++;
-    if (r.check?.review === "fake") c.fake++;
-  }
+const GROUP_OF: Record<CheckResult, CheckGroup> = {
+  no_date: "fake", wrong_date: "ask", cancelled: "ask", unclear: "ask", no_chat: "ask", agreed: "ok", arrived: "ok", unchecked: "unchecked",
+};
+export function groupOf(r: Checked): CheckGroup {
+  const review = r.check?.review;
+  return review ? (review === "fake" ? "fake" : "ok") : GROUP_OF[resultOf(r)];
+}
+
+export type CheckCounts = Record<CheckGroup, number> & { total: number };
+
+export function countGroups(rows: readonly Checked[]): CheckCounts {
+  const c: CheckCounts = { total: rows.length, fake: 0, ask: 0, ok: 0, unchecked: 0 };
+  for (const r of rows) c[groupOf(r)]++;
   return c;
 }
 
@@ -84,7 +97,7 @@ export const BATCH = 5;
 
 const answerSchema = z.object({
   id: z.coerce.number().int(),
-  verdict: z.enum(["agreed", "unclear", "not_agreed"]),
+  verdict: z.enum(["agreed", "no_date", "wrong_date", "cancelled", "unclear"]),
   reason_vi: z.string().trim().min(1),
   reason_en: z.string().trim().min(1),
   evidence: z.array(z.coerce.number().int()).catch([]),
@@ -94,8 +107,8 @@ export type ChatToJudge = { messages: readonly ChatMessage[]; incomplete: boolea
 
 /**
  * JSON `{"results":[…]}` của AI → kết quả từng booking theo thứ tự `chats` (id trong JSON đếm từ 1); thiếu / sai định dạng → null.
- * "Đã đồng ý" phải chỉ ra được tin của khách; chưa đọc tới lúc tạo lịch (`incomplete`) thì không kết luận "chưa đồng ý"
- * — cả hai hạ xuống "chưa rõ".
+ * "Đã chốt" phải chỉ ra được tin của khách; chưa đọc tới lúc tạo lịch (`incomplete`) thì không kết luận "chưa chốt ngày"
+ * — cả hai hạ xuống "unclear".
  */
 export function parseAnswers(raw: string, chats: readonly ChatToJudge[]): (Answer | null)[] {
   let results: unknown;
@@ -109,7 +122,7 @@ export function parseAnswers(raw: string, chats: readonly ChatToJudge[]): (Answe
     const a = same[0];
     const evidence = [...new Set(a.evidence)].sort((x, y) => x - y).flatMap((n) => messages[n - 1] ?? []).slice(0, 6)
       .map(({ id, out, text, at }) => ({ id, out, text, at }));
-    const unproven = a.verdict === "agreed" ? !evidence.some((e) => !e.out) : a.verdict === "not_agreed" && incomplete;
+    const unproven = a.verdict === "agreed" ? !evidence.some((e) => !e.out) : a.verdict === "no_date" && incomplete;
     return {
       verdict: unproven ? "unclear" : a.verdict,
       reason_vi: a.reason_vi.slice(0, 1000),

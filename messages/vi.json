@@ -705,29 +705,27 @@
     "stop": "Dừng",
     "allStaff": "Tất cả Telesales",
     "staff": "Telesales",
-    "allResults": "Tất cả kết quả",
     "total": "Tổng booking",
-    "suspect": "Khách chưa đồng ý",
-    "fake": "Đã kết luận ảo",
     "byStaff": "Theo Telesales",
     "noStaff": "Chưa gán",
     "created": "Ngày tạo",
     "schedule": "Giờ hẹn",
     "customer": "Khách",
     "deposit": "Đặt cọc",
-    "result": "Tin nhắn cho thấy",
+    "result": "Trạng thái",
     "reason": "Lý do",
-    "review": "Kết luận",
+    "review": "Leader kết luận",
     "results": {
-      "unchecked": "Chưa kiểm tra",
-      "not_agreed": "Chưa đồng ý",
-      "no_chat": "Không có tin của khách",
-      "unclear": "Chưa rõ",
-      "agreed": "Đã đồng ý",
-      "arrived": "Đã đến"
+      "no_date": "Khách chưa chốt ngày",
+      "wrong_date": "Khách chốt ngày khác",
+      "cancelled": "Khách đã huỷ hoặc xin dời",
+      "unclear": "Có thể chốt ngoài tin nhắn",
+      "no_chat": "Khách chưa nhắn tin nào",
+      "agreed": "Khách đã chốt lịch",
+      "arrived": "Khách đã đến"
     },
     "reviews": {
-      "none": "Chưa kết luận",
+      "none": "Theo AI",
       "real": "Thật",
       "fake": "Ảo"
     },
@@ -742,7 +740,25 @@
     "finished": "Đã kiểm tra xong",
     "saved": "Đã lưu kết luận",
     "empty": "Không có booking nào",
-    "search": "Tìm tên, SĐT"
+    "search": "Tìm tên, SĐT",
+    "dateBy": "Lọc theo ngày",
+    "bySchedule": "Khách hẹn đến",
+    "byCreated": "Booking tạo",
+    "byLeader": "Leader kết luận",
+    "groups": {
+      "all": "Tất cả",
+      "fake": "Ảo",
+      "ask": "Cần hỏi lại",
+      "ok": "Ổn",
+      "unchecked": "Chưa kiểm tra"
+    },
+    "groupHint": {
+      "all": "Mọi booking trong khoảng ngày",
+      "fake": "Khách chưa chốt ngày nào mà vẫn có lịch hẹn, hoặc Leader đã kết luận là ảo.",
+      "ask": "Tin nhắn chưa đủ để kết luận, hoặc khách đã đổi ý. Hỏi lại Telesales hoặc khách.",
+      "ok": "Khách đã chốt lịch hoặc đã đến.",
+      "unchecked": "Chưa kiểm tra, hoặc lịch đã đổi giờ sau lần kiểm tra trước."
+    }
   },
   "smaxReport": {
     "refresh": "Tải lại",

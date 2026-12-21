@@ -15,12 +15,17 @@ import { createClient } from "@/lib/supabase/server";
 
 const MAX_DAYS = 92;
 
+export type DateField = "scheduled_at" | "created_at";
 export type BookingCheckData = { rows: CheckRow[]; staff: StaffRef[] };
 
-/** Lịch có NGÀY HẸN trong khoảng ngày (giờ UTC+7) kèm kết quả kiểm tra, theo giờ hẹn tăng dần. */
-export async function getBookingChecks(from: string, to: string): Promise<{ data?: BookingCheckData; error?: string }> {
+/**
+ * Lịch theo NGÀY HẸN (`scheduled_at`: khách đến hôm nay có ổn không, giờ hẹn tăng dần) hoặc NGÀY TẠO
+ * (`created_at`: Telesales hôm nay có tạo lịch ảo không, mới tạo trước), giờ UTC+7, kèm kết quả kiểm tra.
+ */
+export async function getBookingChecks(by: DateField, from: string, to: string): Promise<{ data?: BookingCheckData; error?: string }> {
   try {
     await requirePermission("telesales.view");
+    z.enum(["scheduled_at", "created_at"]).parse(by);
     const bad = rangeError(from, to, MAX_DAYS);
     if (bad) return { error: await te(...bad) };
     const db = await createClient();
@@ -30,8 +35,8 @@ export async function getBookingChecks(from: string, to: string): Promise<{ data
           customer:customers!inner(id,full_name,phone,deposit_amount,thread_link:thread->>link),
           check:booking_checks(verdict,reason_vi,reason_en,evidence,checked_for,checked_at,review)`)
         .is("deleted_at", null).is("customer.deleted_at", null)
-        .gte("scheduled_at", range.start).lt("scheduled_at", range.end))
-        .order("scheduled_at").order("id").range(a, b)
+        .gte(by, range.start).lt(by, range.end))
+        .order(by, { ascending: by === "scheduled_at" }).order("id").range(a, b)
         .overrideTypes<CheckRow[], { merge: false }>()),
       db.from("profiles").select("id,user_name,avatar_url,status,department").order("user_name").then(must),
     ]);
