@@ -735,6 +735,7 @@
     "checkedAt": "Dicek pada {at}",
     "recheck": "Cek ulang",
     "check": "Cek",
+    "messages": "Pesan",
     "openChat": "Lihat pesan",
     "open": "Lihat detail",
     "failed": "{n} booking belum bisa dicek: {error}",

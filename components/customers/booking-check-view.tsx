@@ -125,6 +125,13 @@ export function BookingCheckView() {
         <OpenIcon label={t("open")} onClick={() => setOpenId(r.id)} />
       </div>,
     },
+    {
+      title: t("messages"), key: "messages", width: 90, align: "center",
+      render: (_, r) => r.customer.thread_link
+        ? <Button type="text" size="small" aria-label={t("openChat")} title={t("openChat")}
+            icon={<MessageCircleMore className="size-4" />} onClick={() => setChatFor(r.customer)} />
+        : DASH,
+    },
     by === "scheduled_at" ? created : schedule,
     { title: t("staff"), key: "staff", width: 150, render: (_, r) => staffCell(r.staff_id) },
     { title: t("result"), key: "result", width: 130, render: (_, r) => statusTag(r) },
