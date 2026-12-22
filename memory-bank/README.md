@@ -63,6 +63,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-22 — Lịch OFF tự động duyệt (openspec leave-auto-approve)
+- **Thay đổi:** đơn nghỉ đủ 3 điều kiện thì trigger DB duyệt ngay khi gửi: báo trước ≥ 3 ngày; không ai cùng bộ phận (gộp Leader) đã được duyệt nghỉ trùng ngày; tối đa 1 ngày T6 / T7 / CN mỗi tháng (T2–T5 không giới hạn). Không đủ → Chờ duyệt, ghi điều kiện chưa đạt (`review_flags`). Người duyệt nhận tin `leave_auto_approved` để biết. Đơn cũ giữ nguyên.
+- **File ảnh hưởng:** `supabase/migrations/20261222100000_leave_auto_approve.sql`, `supabase/migrations/20261222100100_seed_leave_guide.sql` (hướng dẫn 3 thứ tiếng), `app/(app)/leave/actions.ts`, `components/leave/{leave-shared,my-leave-view,leave-approvals-view}.tsx`, `lib/notifications.ts` (+ test), `types/leave.ts`, `messages/*.json`, `docs/user-guide/leave-guide.*.md`
+- **Còn dở / ghi chú:** 2 migration ĐÃ chạy trên DB thật 22/12 (nội dung hướng dẫn cũ lưu ở `~/lavian-backup/leave-guide-20261222.json`). Trước khi app deploy, đơn tự duyệt vẫn báo "chờ quản lý duyệt" và tin cho quản lý hiện trống. Luật đã thử 11 ca trong transaction hoàn tác, đều đúng. Chưa xem trên trình duyệt. Nhân viên vẫn không tự huỷ được đơn đã duyệt, kể cả đơn tự duyệt.
+
 ### 2026-12-21 — Trang Kiểm tra booking: AI đọc tin nhắn tìm booking ảo (openspec booking-check)
 - **Thay đổi:** tab trong Quản lý đặt lịch (`/customers/bookings/check`), chỉ Telesales Leader và quản trị viên (`telesales.view`). AI (Beeknoee, model miễn phí) đọc tin SMAX quanh lúc tạo lịch (20 tin trước đó + mọi tin sau, gộp 5 booking mỗi request vì giới hạn 30 request / phút), xếp Ảo / Cần hỏi lại / Ổn, kèm nguyên nhân và tin làm căn cứ. Leader tự kết luận Thật / Ảo; không đổi trạng thái lịch hay KPI. SĐT, email, link được che trước khi gửi.
 - **File ảnh hưởng:** `supabase/migrations/20261221150000_booking_checks.sql`, `lib/booking-check{,-server}.ts`, `app/api/booking-check/`, `app/(app)/customers/bookings/check/`, `components/appointments/booking-tabs.tsx`, `components/customers/booking-check-view.tsx`, `lib/{menu,smax-messages}.ts`, `messages/*.json`

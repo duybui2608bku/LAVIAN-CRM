@@ -25,6 +25,10 @@ export const LEAVE_KIND_COLOR: Record<LeaveKind, string> = {
   other: "#64748b",
 };
 
+/** Điều kiện tự duyệt chưa đạt lúc gửi đơn (trigger DB ghi, migration 20261222100000); rỗng = đủ điều kiện. */
+export const LEAVE_FLAGS = ["short_notice", "team_conflict", "weekend_limit"] as const;
+export type LeaveFlag = (typeof LEAVE_FLAGS)[number];
+
 export type LeaveRequest = {
   id: string;
   user_id: string;
@@ -38,9 +42,10 @@ export type LeaveRequest = {
   reviewed_by: string | null;
   reviewed_at: string | null;
   created_at: string;
+  review_flags: LeaveFlag[];
 };
 
 export const LEAVE_FIELDS =
-  "id,user_id,kind,start_date,end_date,period,reason,status,review_note,reviewed_by,reviewed_at,created_at";
+  "id,user_id,kind,start_date,end_date,period,reason,status,review_note,reviewed_by,reviewed_at,created_at,review_flags";
 
 export type LeaveInput = Pick<LeaveRequest, "kind" | "start_date" | "end_date" | "period" | "reason">;

@@ -12,7 +12,7 @@ import { DateTimeCell } from "@/components/common/cells";
 import { ConfirmAction } from "@/components/common/confirm-action";
 import { DataTable } from "@/components/common/data-table";
 import { DateRangeFilter } from "@/components/common/date-range-filter";
-import { CreateLeaveDrawer, LeaveKindLabel, LeaveRangeText, LeaveStatusTag } from "@/components/leave/leave-shared";
+import { CreateLeaveDrawer, LeaveFlags, LeaveKindLabel, LeaveRangeText, LeaveStatusTag } from "@/components/leave/leave-shared";
 import { Page, PageToolbar } from "@/components/layout/page";
 import type { DateRange } from "@/lib/date-presets";
 import { daysInYear } from "@/lib/leave";
@@ -54,6 +54,7 @@ export function MyLeaveView({ rows, range, year, approved, pendingCount }: {
     { title: t("reason"), render: (_, r) => <div className="max-w-xs truncate" title={r.reason}>{r.reason}</div> },
     { title: t("status"), width: 220, render: (_, r) => <div className="flex flex-col items-start gap-1">
       <LeaveStatusTag status={r.status} />
+      <LeaveFlags r={r} />
       {r.review_note && <span className="max-w-56 text-xs text-muted-foreground">{r.review_note}</span>}
     </div> },
     { title: t("sentAt"), width: 110, render: (_, r) => <DateTimeCell value={r.created_at} /> },

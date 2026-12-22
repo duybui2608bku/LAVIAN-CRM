@@ -20,6 +20,15 @@ export function LeaveStatusTag({ status }: { status: LeaveStatus }) {
   return <StatusTag color={LEAVE_STATUS_COLOR[status]} label={t(`status_${status}`)} />;
 }
 
+/** Điều kiện tự duyệt chưa đạt — lý do đơn phải chờ quản lý. */
+export function LeaveFlags({ r }: { r: Pick<LeaveRequest, "status" | "review_flags"> }) {
+  const t = useTranslations("leave");
+  if (r.status !== "pending" || !r.review_flags.length) return null;
+  return <ul className="flex flex-col gap-0.5 text-xs text-muted-foreground">
+    {r.review_flags.map((f) => <li key={f}>{t(`flag_${f}`)}</li>)}
+  </ul>;
+}
+
 /** Chấm màu + tên loại nghỉ (màu luôn kèm chữ). */
 export function LeaveKindLabel({ kind }: { kind: LeaveKind }) {
   const t = useTranslations("leave");
@@ -64,7 +73,7 @@ export function CreateLeaveDrawer({ onClose }: { onClose: () => void }) {
       reason: v.reason,
     });
     if (res.error) return void toast.error(res.error);
-    toast.success(t("sent"));
+    toast.success(t(res.status === "approved" ? "sentApproved" : "sent"));
     onClose();
   });
 
@@ -79,7 +88,7 @@ export function CreateLeaveDrawer({ onClose }: { onClose: () => void }) {
         <Select options={LEAVE_KINDS.map((k) => ({ value: k, label: <LeaveKindLabel kind={k} /> }))} />
       </Form.Item>
       <Form.Item name="range" label={t("dates")} rules={[{ required: true, message: t("datesRequired") }]}
-        extra={total > 0 && t("total", { n: total })}>
+        extra={<>{total > 0 && <div>{t("total", { n: total })}</div>}<div>{t("autoRules")}</div></>}>
         <DatePicker.RangePicker className="w-full" format="DD/MM/YYYY" inputReadOnly
           // Cho chọn ngày đã qua tối đa 30 ngày (xin bù khi nghỉ đột xuất).
           disabledDate={(d) => d.isBefore(today.subtract(30, "day"))} />

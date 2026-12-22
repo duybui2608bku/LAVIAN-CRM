@@ -2,7 +2,7 @@ Dokumen ini untuk **semua karyawan** (mengajukan cuti, melihat kalender cuti) da
 
 > **Ringkasan cepat**
 > 1. Ajukan cuti: **Cuti** → **Ajukan cuti** → pilih jenis, tanggal, sesi, tulis alasan → **Kirim**.
-> 2. Pantau **lonceng** di atas: pengajuan **Disetujui** atau **Ditolak** (dengan catatan jika ada).
+> 2. Pengajuan yang sesuai aturan **langsung disetujui**; yang lain menunggu manajer, hasilnya muncul di **lonceng** di atas.
 > 3. Lihat siapa cuti di hari apa: **Cuti** → **Kalender cuti**.
 
 ---
@@ -11,7 +11,7 @@ Dokumen ini untuk **semua karyawan** (mengajukan cuti, melihat kalender cuti) da
 
 - **Cuti** — pengajuan Anda sendiri: kirim pengajuan baru, lihat status, batalkan yang masih menunggu.
 - **Kalender cuti** — kalender bulanan, terlihat siapa saja di tim yang cuti di hari apa.
-- **Persetujuan cuti** — hanya terlihat oleh **Admin**.
+- **Persetujuan cuti** — hanya terlihat oleh **Admin** dan **Leader Telesales**.
 
 Menu Cuti tidak terikat hak akses divisi: semua akun yang sudah masuk bisa memakainya.
 
@@ -22,7 +22,17 @@ Menu Cuti tidak terikat hak akses divisi: semua akun yang sudah masuk bisa memak
 3. **Tanggal** — pilih tanggal mulai dan tanggal selesai. Untuk 1 hari, klik tanggal yang sama dua kali. Di bawah kolom muncul **Total: N hari**.
 4. **Sesi** — hanya muncul jika cuti **1 hari**: **Seharian**, **Pagi** atau **Siang** (setengah hari dihitung 0,5 hari).
 5. **Alasan** — wajib, maksimal 1000 karakter (mis. urusan keluarga, ke dokter…).
-6. Tekan **Kirim** → muncul "Pengajuan terkirim — menunggu persetujuan". Pengajuan baru selalu berstatus **Menunggu**.
+6. Tekan **Kirim** → pengajuan yang sesuai aturan langsung **Disetujui**; jika tidak, statusnya **Menunggu** dan tertulis syarat mana yang belum terpenuhi.
+
+### Kapan pengajuan disetujui otomatis
+
+Harus memenuhi **ketiga syarat**:
+
+1. **Diajukan minimal 3 hari sebelumnya** — dikirim tanggal 22, paling cepat cuti tanggal 25.
+2. **Tidak ada rekan satu divisi** yang cutinya sudah disetujui di hari yang sama (Leader dihitung bersama timnya, setengah hari juga dihitung).
+3. **Maksimal 1 hari Jumat, Sabtu atau Minggu per bulan**. Senin sampai Kamis tidak dibatasi.
+
+Sakit atau keperluan mendadak tetap bisa diajukan: pengajuan akan menunggu persetujuan manajer.
 
 > **Catatan memilih tanggal**
 > - Boleh memilih tanggal **yang sudah lewat paling lama 30 hari** — untuk cuti mendadak yang diajukan belakangan.
@@ -41,7 +51,7 @@ Tabel bawaannya menampilkan **bulan ini**; ubah **rentang tanggal** di bilah ala
 
 ### Arti status
 
-- **Menunggu** (kuning) — sudah dikirim, belum diproses.
+- **Menunggu** (kuning) — belum memenuhi syarat otomatis, menunggu manajer; alasannya tertulis tepat di bawahnya.
 - **Disetujui** (hijau) — Anda boleh cuti; tampil di Kalender cuti untuk seluruh tim.
 - **Ditolak** (merah) — tidak disetujui; baca catatan untuk alasannya.
 - **Dibatalkan** (abu-abu) — Anda batalkan sendiri, atau Admin membatalkan cuti yang sudah disetujui.
@@ -74,9 +84,9 @@ Lonceng di atas memberi tahu saat pengajuan **disetujui**, **ditolak** atau **di
 
 Di **ponsel**, setiap hari hanya menampilkan **titik berwarna** (titik pudar = menunggu) — ketuk harinya untuk melihat daftar di bawah.
 
-## 5. Menyetujui cuti (Admin)
+## 5. Menyetujui cuti (Admin, Leader Telesales)
 
-**Cuti** → **Persetujuan cuti**. Hanya akun **Admin** yang bisa membuka; Leader divisi saat ini belum bisa menyetujui cuti.
+**Cuti** → **Persetujuan cuti**. Hanya **Admin** dan **Leader Telesales** yang bisa membuka. Pengajuan yang sesuai aturan sudah disetujui otomatis, jadi yang perlu diputuskan di sini hanya yang **belum memenuhi syarat**, lengkap dengan syaratnya.
 
 - Tab status beserta jumlahnya: **Menunggu** (bawaan), **Disetujui**, **Ditolak**, **Dibatalkan**, **Semua**.
 - Pengajuan **Menunggu** **selalu tampil**, meski di luar rentang tanggal yang difilter — tidak ada yang terlewat.
@@ -95,7 +105,7 @@ Jika rencana karyawan berubah setelah disetujui: di baris **Disetujui** tekan **
 
 ### Notifikasi untuk Admin
 
-Setiap kali ada yang mengajukan, lonceng menampilkan "**{nama} mengajukan cuti {tanggal}**" — klik untuk membuka halaman persetujuan.
+Perlu keputusan: lonceng menampilkan "**{nama} mengajukan cuti {tanggal}**" — klik untuk membuka halaman persetujuan. Disetujui otomatis: lonceng menampilkan "**{nama} cuti {tanggal} (disetujui otomatis)**" sekadar info.
 
 > **Aturan yang dijaga sistem**
 > - Pengajuan yang sudah **Disetujui / Ditolak / Dibatalkan** tidak bisa diubah kembali (hanya yang **Disetujui** masih bisa **Batalkan cuti**).

@@ -42,6 +42,8 @@ test("ngày UTC+7", () => {
 test("thông báo nghỉ phép", () => {
   assert.deepEqual(notificationParts({ kind: "leave_requested", data: { by: "An", start_date: "2026-12-10", end_date: "2026-12-12" } }),
     [["leave_requested", { by: "An", range: "10-12 → 12-12" }]]);
+  assert.deepEqual(notificationParts({ kind: "leave_auto_approved", data: { by: "An", start_date: "2026-12-28", end_date: "2026-12-28" } }),
+    [["leave_auto_approved", { by: "An", range: "28-12" }]]);
   assert.deepEqual(notificationParts({ kind: "leave_rejected", data: { start_date: "2026-12-10", end_date: "2026-12-10", note: "Thiếu người" } }),
     [["leave_rejected", { by: "—", range: "10-12" }], ["leaveNote", { note: "Thiếu người" }]]);
   assert.equal(notificationIcon("leave_approved"), "leave");

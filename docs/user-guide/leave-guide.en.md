@@ -2,7 +2,7 @@ This guide is for **all staff** (requesting leave, checking the leave calendar) 
 
 > **Quick summary**
 > 1. Request leave: **Leave** → **Request leave** → pick the type, dates, session, write a reason → **Submit**.
-> 2. Watch the **bell** at the top: your request is **Approved** or **Rejected** (with a note if one was added).
+> 2. A request that follows the rules is **approved right away**; any other waits for a manager, and the **bell** at the top tells you the result.
 > 3. See who is off on which day: **Leave** → **Leave calendar**.
 
 ---
@@ -11,7 +11,7 @@ This guide is for **all staff** (requesting leave, checking the leave calendar) 
 
 - **Leave** — your own requests: submit a new one, check its status, cancel one that is still pending.
 - **Leave calendar** — a monthly calendar showing who on the team is off on which day.
-- **Leave approvals** — visible to **Admins** only.
+- **Leave approvals** — visible to **Admins** and the **Telesales Leader** only.
 
 The Leave menu is not tied to department permissions: every signed-in account can use it.
 
@@ -22,7 +22,17 @@ The Leave menu is not tied to department permissions: every signed-in account ca
 3. **Dates** — pick the start date and the end date. For a single day, click the same day twice. Below the field you will see **Total: N days**.
 4. **Session** — only shown when you take **one day** off: **Full day**, **Morning** or **Afternoon** (half a day counts as 0.5 day).
 5. **Reason** — required, up to 1000 characters (e.g. family matter, doctor visit…).
-6. Press **Submit** → "Request sent — waiting for approval" appears. A new request always starts as **Pending**.
+6. Press **Submit** → a request that follows the rules becomes **Approved** right away; otherwise it stays **Pending** and shows which rule was not met.
+
+### When a request is approved automatically
+
+It must meet **all 3 rules**:
+
+1. **At least 3 days' notice** — sent on the 22nd, the earliest day off is the 25th.
+2. **Nobody in your department** already has approved leave on the same day (Leaders count with their team; half days count too).
+3. **At most 1 Friday, Saturday or Sunday per month**. Monday to Thursday has no limit.
+
+You can still submit for sick leave or emergencies: a manager will review the request.
 
 > **About picking dates**
 > - You may pick dates **up to 30 days in the past** — for when you were off unexpectedly and file the request afterwards.
@@ -41,7 +51,7 @@ The table shows the **current month** by default; change the **date range** in t
 
 ### What each status means
 
-- **Pending** (yellow) — submitted, nobody has handled it yet.
+- **Pending** (yellow) — did not meet the automatic rules and is waiting for a manager; the reason is shown right below.
 - **Approved** (green) — you are off; it shows on the Leave calendar for the whole team.
 - **Rejected** (red) — not approved; read the note for the reason.
 - **Cancelled** (grey) — you cancelled it yourself, or an Admin revoked approved leave.
@@ -74,9 +84,9 @@ The bell at the top tells you when a request is **approved**, **rejected** or **
 
 On a **phone**, each day only shows **coloured dots** (faded dot = pending) — tap the day to see the list below.
 
-## 5. Approving leave (Admins)
+## 5. Approving leave (Admins, Telesales Leader)
 
-**Leave** → **Leave approvals**. Only **Admin** accounts can open it; department Leaders cannot approve leave yet.
+**Leave** → **Leave approvals**. Only **Admins** and the **Telesales Leader** can open it. Requests that follow the rules are already approved, so only those that **miss a rule** need a decision here; each one shows which rule.
 
 - Status tabs with counts: **Pending** (default), **Approved**, **Rejected**, **Cancelled**, **All**.
 - **Pending** requests are **always listed**, even outside the selected date range — nothing slips through.
@@ -95,7 +105,7 @@ When an employee's plans change after approval: on an **Approved** row press **R
 
 ### Notifications for Admins
 
-Whenever someone submits a request, the bell shows "**{name} requested leave {dates}**" — click it to open the approvals page.
+Needs a decision: the bell shows "**{name} requested leave {dates}**" — click it to open the approvals page. Approved automatically: the bell shows "**{name} is off {dates} (approved automatically)**" for your information only.
 
 > **Rules the system enforces**
 > - A request that is **Approved / Rejected / Cancelled** cannot be changed back (only **Approved** requests can still be **Revoked**).
