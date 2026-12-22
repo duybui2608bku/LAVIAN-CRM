@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { Button, Empty, Select, type TableProps } from "antd";
 import {
   CalendarClock, CheckCircle2, CircleDashed, ClipboardList, FileSpreadsheet, HandCoins, Hourglass, Printer, ReceiptText, Trash2,
@@ -30,6 +30,7 @@ import { formatRupiah, toVnd } from "@/lib/currency";
 import { useRangeNav } from "@/hooks/use-range-nav";
 import type { DateRange } from "@/lib/date-presets";
 import { matchesNameOrPhone } from "@/lib/customers";
+import { groupBy } from "@/lib/group-by";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { toast } from "@/lib/toast";
 import { hhmm, latestMaster, tourBill, tourCommission, tourStatus, type TourStatus } from "@/lib/tours";
@@ -58,9 +59,10 @@ export function TourView(props: Props) {
   const [cardId, setCardId] = useState<string | null>(null);
   const find = (id: string | null) => (id ? [...props.pending, ...props.tours].find((t) => t.id === id) : undefined);
   const open = find(openId);
-  const openTourCard = open ? props.cards.find((c) => c.items.some((i) => i.id === open.card_item_id)) : undefined;
   const openCard = props.cards.find((c) => c.id === cardId);
-  const cardOf = (tour: Tour) => props.cards.find((c) => c.items.some((i) => i.id === tour.card_item_id));
+  const cardByItem = useMemo(() => new Map(props.cards.flatMap((c) => c.items.map((i) => [i.id, c] as const))), [props.cards]);
+  const cardOf = (tour: Tour) => tour.card_item_id ? cardByItem.get(tour.card_item_id) : undefined;
+  const openTourCard = open ? cardOf(open) : undefined;
   // Tên khách → hồ sơ 360° (chỉ CSKH/admin; Master không xem hồ sơ khách).
   const c360 = useCustomer360({ ids: [...props.pending, ...props.tours].map((t) => t.customer_id), staff: props.staff });
   // Master chỉ bán thêm ở thẻ có tour mình đã nhận (tour Chờ nhận → Xem thẻ chỉ xem). Server cũng chặn (addCardItems).
@@ -148,8 +150,9 @@ function TechnicianTours({ me, shownRange, loading, tours, pending, services, st
   const confirmedTotal = items.reduce((n, r) => n + (r.confirmed_at ? tourCommission(r) : 0), 0);
   const kindCell = (r: Tour) => kindText(t, r);
   // Tour lần 2+ của thẻ: Master đã làm buổi gần nhất trước đó (để Master quen khách nhận tiếp).
-  const prevMaster = (tour: Tour, card?: TreatmentCard) => card ? latestMaster(cardTours.filter((x) => x.id !== tour.id
-    && card.items.some((i) => i.id === x.card_item_id))) : null;
+  const toursByCard = groupBy(cardTours, (x) => cardOf(x)?.id);
+  const prevMaster = (tour: Tour, card?: TreatmentCard) =>
+    card ? latestMaster((toursByCard.get(card.id) ?? []).filter((x) => x.id !== tour.id)) : null;
 
   const claim = (id: string) => {
     setClaiming(id);

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 
 import { COMMENTS_COOKIE, DocumentView } from "@/components/documents/document-view";
-import { getCurrentProfile } from "@/lib/auth";
+import { openPage } from "@/lib/auth";
 import { localizeDoc } from "@/lib/document-categories";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -18,8 +18,7 @@ import {
 
 export default async function DocumentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [profile, supabase, cookieStore, locale] = await Promise.all([getCurrentProfile(), createClient(), cookies(), getLocale()]);
-  if (!profile) notFound();
+  const [profile, supabase, cookieStore, locale] = await Promise.all([openPage("/documents"), createClient(), cookies(), getLocale()]);
 
   // RLS: tài liệu khác bộ phận → không có dòng → 404 (id sai định dạng cũng vậy).
   const { data, error } = await supabase

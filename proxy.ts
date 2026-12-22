@@ -2,23 +2,14 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { isLocale, LOCALE_COOKIE } from "@/i18n/config";
-import { canOpenPath } from "@/lib/menu";
-import { effectivePermissions, moduleOfPath } from "@/lib/permissions";
 
 // Next.js 16 renamed Middleware -> Proxy (see node_modules/next/dist/docs proxy guide).
-// Cổng xác thực: refresh session + chặn chưa-đăng-nhập / banned / route admin.
+// Chỉ làm mới phiên + đưa người chưa đăng nhập về /login. KHÔNG đọc DB ở đây: Vercel chạy proxy ở vùng gần người dùng,
+// xa Supabase (Sydney) → mỗi truy vấn ~440 ms cho mọi lần mở trang / server action. Khoá tài khoản + quyền: `openPage` (lib/auth.ts).
 
-// Trang auth: đã đăng nhập thì đá về trang chủ.
-const AUTH_PAGES = ["/login", "/banned"];
 // Route công khai (không cần đăng nhập) — /lead-form nhúng iframe SMAX,
-// người đã đăng nhập vẫn mở được (không redirect như trang auth).
-const PUBLIC_PATHS = [...AUTH_PAGES, "/lead-form"];
-
-// Trang báo lỗi tối giản khi không đọc được hồ sơ (chưa vào tới app nên không dùng được giao diện / bản dịch của app).
-const UNAVAILABLE_HTML = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>LAVIAN CRM</title>
-<body style="font-family:system-ui;display:grid;place-content:center;min-height:90vh;text-align:center;gap:12px;padding:16px">
-<p>Hệ thống đang bận, chưa đọc được dữ liệu.<br>The system is busy. Please try again.<br>Sistem sedang sibuk. Silakan coba lagi.</p>
-<a href="">Thử lại · Retry · Coba lagi</a></body>`;
+// người đã đăng nhập vẫn mở được. /banned tự đưa tài khoản đang hoạt động về trang chủ.
+const PUBLIC_PATHS = ["/login", "/banned", "/lead-form"];
 
 export async function proxy(request: NextRequest) {
   // /lead-form: ngôn ngữ theo ?lang=en|vi|id (mặc định tiếng Anh). Iframe SMAX khác site nên
@@ -76,46 +67,8 @@ export async function proxy(request: NextRequest) {
     return isPublic ? response : redirectTo("/login");
   }
 
-  // Đã đăng nhập → lấy role + status + quyền bộ phận trong 1 query.
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select("role, status, department, access:department_permissions(permissions)")
-    .eq("id", userId)
-    .maybeSingle<{ role: string; status: string; department: string | null; access: { permissions: string[] } | null }>();
-
-  // DB lỗi: chưa biết quyền → không cho vào, nhưng cũng không đá về trang khác như thể bị khoá / hết quyền.
-  if (error) {
-    console.error("[proxy] Đọc hồ sơ lỗi:", error.message);
-    return isPublic ? response : new NextResponse(UNAVAILABLE_HTML, {
-      status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Retry-After": "5" },
-    });
-  }
-
-  // Bị khoá → ép về /banned.
-  if (profile?.status === "banned") {
-    return path === "/banned" ? response : redirectTo("/banned");
-  }
-
-  // Active mà vào lại trang login/banned → về trang chủ.
-  if (AUTH_PAGES.some((p) => path === p || path.startsWith(p + "/"))) {
-    return redirectTo("/");
-  }
-
-  // Route public còn lại (vd /lead-form): ai cũng xem được, không gác gì thêm.
-  if (isPublic) {
-    return response;
-  }
-
-  // Admin vào mọi route. Còn lại: theo đúng luật hiện menu (lib/menu.ts) + route module cần quyền "<module>.view";
-  // về "/" (trang chủ tự chuyển tới menu đầu tiên được phép).
-  if (profile?.role !== "admin") {
-    const permissions = effectivePermissions(profile?.role, profile?.access?.permissions);
-    const mod = moduleOfPath(path);
-    const denied =
-      !canOpenPath(path, { role: profile?.role, department: profile?.department, permissions }) ||
-      (mod !== null && !permissions.some((p) => p === `${mod}.view`));
-    if (denied) return redirectTo("/");
-  }
+  // Đã đăng nhập mà vào lại /login → về trang chủ.
+  if (path === "/login" || path.startsWith("/login/")) return redirectTo("/");
 
   return response;
 }

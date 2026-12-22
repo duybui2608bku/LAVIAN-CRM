@@ -1,11 +1,10 @@
 import type { StaffRef } from "@/components/common/user-avatar";
 import { FeedbackView } from "@/components/feedback/feedback-view";
-import { getCurrentProfile } from "@/lib/auth";
+import { openPage } from "@/lib/auth";
 import { addDays, rangeParam } from "@/lib/date-presets";
 import { vnDay } from "@/lib/reports";
 import { createClient } from "@/lib/supabase/server";
 import { FEEDBACK_FIELDS, type Feedback } from "@/types/feedback";
-import { te } from "@/lib/errors/translate";
 
 // Góp ý & Đề xuất (openspec `staff-feedback`): mọi user đăng nhập vào được (không thuộc cây phân quyền);
 // RLS: người gửi thấy góp ý của mình, admin thấy tất cả. ?from=&to= lọc ngày gửi (mặc định cả tháng này);
@@ -13,8 +12,7 @@ import { te } from "@/lib/errors/translate";
 export default async function FeedbackPage({ searchParams }: {
   searchParams: Promise<{ from?: string; to?: string; id?: string }>;
 }) {
-  const [profile, params, db] = await Promise.all([getCurrentProfile(), searchParams, createClient()]);
-  if (!profile) throw new Error(await te("login"));
+  const [profile, params, db] = await Promise.all([openPage("/feedback"), searchParams, createClient()]);
   const range = rangeParam(params, vnDay(new Date().toISOString()));
   const isAdmin = profile.role === "admin";
   // Không phải admin → chỉ góp ý của mình (RLS `feedbacks_read` cũng chặn y hệt; lọc thêm cho rõ ý).

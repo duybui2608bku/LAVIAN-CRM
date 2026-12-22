@@ -25,6 +25,7 @@ import { PageToolbar } from "@/components/layout/page";
 import { BATCH, countGroups, groupOf, GROUPS, resultOf, type BookingCheck, type CheckCounts, type CheckGroup, type CheckRow, type Review } from "@/lib/booking-check";
 import { formatRupiah } from "@/lib/currency";
 import { matchesNameOrPhone } from "@/lib/customers";
+import { groupBy } from "@/lib/group-by";
 import { toast } from "@/lib/toast";
 
 const GROUP_COLOR: Record<CheckGroup, string> = { fake: "red", ask: "orange", ok: "green", unchecked: "default" };
@@ -97,8 +98,8 @@ export function BookingCheckView() {
     else if (!stopped.current) toast.success(t("finished"));
   };
 
-  const byStaff: StaffRow[] = [...new Set(all.map((r) => r.staff_id ?? ""))]
-    .map((id) => ({ id, ...countGroups(all.filter((r) => (r.staff_id ?? "") === id)) }))
+  const byStaff: StaffRow[] = [...groupBy(all, (r) => r.staff_id ?? "")]
+    .map(([id, own]) => ({ id, ...countGroups(own) }))
     .sort((a, b) => b.fake - a.fake || b.ask - a.ask || b.total - a.total);
 
   // Trạng thái chính (Ảo / Cần hỏi lại / Ổn / Chưa kiểm tra) + nguyên nhân; leader đã kết luận thì ghi rõ.

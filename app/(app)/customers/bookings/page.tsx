@@ -1,6 +1,7 @@
 import type { AppointmentStaff } from "@/types/appointment";
 import { BookingsManager, type BookingCustomer } from "@/components/appointments/bookings-manager";
 import { instagramUsername } from "@/lib/customer-options";
+import { openPage } from "@/lib/auth";
 import { showSheetData } from "@/lib/sheet-data-server";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllResult, fetchByIds } from "@/lib/supabase/fetch-all";
@@ -21,6 +22,7 @@ export default async function BookingsPage() {
     }),
     db.from("profiles").select("id,user_name,avatar_url,status,department").order("user_name"),
     db.from("services").select("*").order("sort_order"),
+    openPage("/customers/bookings"),
   ]);
   // Chỉ khách mà lịch hẹn đang tải tham chiếu — cột của bảng. Ô chọn khách ở form Tạo lịch hẹn tự tải danh sách đủ khi mở.
   // Chỉ rút link / username, không kéo jsonb lớn.

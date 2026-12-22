@@ -46,14 +46,16 @@ export type CardMe = { id: string; isAdmin: boolean; canEdit: boolean; canCancel
 const CARD_DRAWER_WIDTH = 600;
 
 /** Số tour (buổi đã tạo, chưa xoá) theo dòng dịch vụ của thẻ — bỏ tour dự kiến (chưa chốt lịch). */
-export const usageOf = (tours: Pick<Tour, "card_item_id" | "planned">[]) => (itemId: string) =>
-  tours.filter((t) => t.card_item_id === itemId && !t.planned).length;
+export const usageOf = (tours: Pick<Tour, "card_item_id" | "planned">[]) => {
+  const n = new Map<string | null, number>();
+  for (const t of tours) if (!t.planned) n.set(t.card_item_id, (n.get(t.card_item_id) ?? 0) + 1);
+  return (itemId: string) => n.get(itemId) ?? 0;
+};
 
-export function CardStatusTag({ card, tours }: {
-  card: Parameters<typeof cardStatus>[0]; tours: Pick<Tour, "card_item_id" | "planned">[];
-}) {
+/** `used` = `usageOf(tours)` — bảng tính 1 lần cho mọi dòng. */
+export function CardStatusTag({ card, used }: { card: Parameters<typeof cardStatus>[0]; used: (itemId: string) => number }) {
   const t = useTranslations("cards");
-  const status = cardStatus(card, usageOf(tours));
+  const status = cardStatus(card, used);
   return <StatusTag color={{ cancelled: "red", refunded: "orange", refundPending: "gold", done: "green", active: "blue", sheet: "purple" }[status]} label={t(`status.${status}`)} />;
 }
 
@@ -127,7 +129,7 @@ export function CardDrawer({ card, tours, services, staff, me, journeyOpen, onOp
       : upsellFooter ? <Button type="primary" size="large" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("addService")}</Button>
       : null}
     title={<div className="min-w-0">
-      <div className="flex items-center gap-2 text-lg font-semibold">{card.code} <CardStatusTag card={card} tours={tours} /></div>
+      <div className="flex items-center gap-2 text-lg font-semibold">{card.code} <CardStatusTag card={card} used={usageOf(tours)} /></div>
       <div className="mt-0.5 text-sm font-normal text-muted-foreground">
         {onOpenCustomer ? <button type="button" title={t("openProfile")} onClick={() => onOpenCustomer(card.customer_id)}
           className="hover:text-primary hover:underline">{card.customer?.full_name}</button> : card.customer?.full_name}
@@ -163,7 +165,7 @@ export function CardPanel({ card, tours, services, staff, me, beside, journeyOpe
     <div className="flex items-center justify-between gap-2">
       <span className="flex min-w-0 items-center gap-2">
         <span className="font-semibold">{card.code}</span>
-        <CardStatusTag card={card} tours={tours} />
+        <CardStatusTag card={card} used={usageOf(tours)} />
       </span>
       {canAdd ? <Button size="small" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("addService")}</Button> : null}
     </div>

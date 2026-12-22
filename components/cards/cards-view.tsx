@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { Popover, Select, type TableProps } from "antd";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
@@ -20,6 +20,7 @@ import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { cardMoney, cardStatus, isTourable } from "@/lib/cards";
 import { formatRupiah } from "@/lib/currency";
 import { matchesNameOrPhone } from "@/lib/customers";
+import { formatISODate } from "@/lib/date";
 import type { CardItem, TreatmentCard } from "@/types/card";
 import type { Service } from "@/types/service";
 import type { Tour } from "@/types/tour";
@@ -45,14 +46,14 @@ export function CardsView({ cards, cardTours, services, staff, me }: {
   const [creator, setCreator] = useState("");
   const [page, setPage] = useState(1);
   const [openId, setOpenId] = useState<string | null>(null);
-  const used = usageOf(cardTours);
+  const used = useMemo(() => usageOf(cardTours), [cardTours]);
   const serviceName = (id: string) => services.find((s) => s.id === id)?.name ?? "—";
   const itemText = (i: CardItem) => <span key={i.id} className={i.refunded_at ? "line-through opacity-60" : undefined}>
     {serviceName(i.service_id)}
     {isTourable(i) ? <span className="text-muted-foreground tabular-nums"> {used(i.id)}/{i.sessions}</span> : null}
   </span>;
 
-  const rows = cards.map((card) => ({ ...card, money: cardMoney(card) }));
+  const rows = useMemo(() => cards.map((card) => ({ ...card, money: cardMoney(card) })), [cards]);
   const matches = (c: (typeof rows)[number]) => {
     if (status === "cancelled") return !!c.cancelled_at;
     if (c.cancelled_at) return false; // thẻ huỷ chỉ hiện khi lọc "Đã huỷ"
@@ -61,7 +62,7 @@ export function CardsView({ cards, cardTours, services, staff, me }: {
     if (status === "debt") return c.money.due > 0;
     return !status || cardStatus(c, used) === status;
   };
-  const day = (iso: string) => dayjs(iso).format("YYYY-MM-DD");
+  const day = (iso: string) => formatISODate(new Date(iso));
   const q = search.trim().toLowerCase();
   const filtered = rows.filter((c) => matches(c)
     && (!creator || c.created_by === creator)
@@ -109,7 +110,7 @@ export function CardsView({ cards, cardTours, services, staff, me }: {
     { title: t("collected"), width: 140, align: "right", render: (_, c) => <span className="tabular-nums text-success">{formatRupiah(c.money.collected)}</span> },
     { title: t("due"), width: 140, align: "right", render: (_, c) => <DueText due={c.money.due} /> },
     { title: t("createdBy"), width: 170, render: (_, c) => staffName(staff, c.created_by) },
-    { title: t("statusLabel"), width: 120, render: (_, c) => <CardStatusTag card={c} tours={cardTours} /> },
+    { title: t("statusLabel"), width: 120, render: (_, c) => <CardStatusTag card={c} used={used} /> },
   ];
 
   return <Page>

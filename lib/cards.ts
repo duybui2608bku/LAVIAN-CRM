@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { isCustomerFile } from "./customer-files.ts";
 import { addDays } from "./date-presets.ts";
+import { groupBy } from "./group-by.ts";
 import { TOUR_TIME } from "./tours.ts";
 
 // Thẻ liệu trình — tiền + quy tắc dùng chung client/server. Literal (không import "@/…") để node --test chạy được.
@@ -174,7 +175,9 @@ export type JourneyDue<C, T> = {
 export function journeyDue<C extends DueCard, T extends DueTour>(cards: C[], tours: T[]): JourneyDue<C, T>[] {
   const out: JourneyDue<C, T>[] = [];
   const real = tours.filter((t) => !t.planned); // tour dự kiến chưa chốt với khách → vẫn nhắc
-  const ofItem = (id: string) => real.filter((t) => t.card_item_id === id).sort(tourOrder);
+  const byItem = groupBy(real, (t) => t.card_item_id);
+  for (const list of byItem.values()) list.sort(tourOrder);
+  const ofItem = (id: string) => byItem.get(id) ?? [];
   for (const card of cards) {
     if (card.cancelled_at || card.refunded_at) continue;
     const areas = new Map<string, DueItem[]>();

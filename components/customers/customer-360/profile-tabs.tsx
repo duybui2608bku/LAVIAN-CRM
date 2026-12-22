@@ -332,6 +332,7 @@ function FinanceZones({ data, staff }: { data: Customer360; staff: StaffRef[] })
   const t = useTranslations("c360.finance");
   const tc = useTranslations("cards");
   const cards = moneyCards(data);
+  const used = usageOf(data.tours);
   // Thẻ đã huỷ không tính tiền (khớp Tổng tích luỹ + báo cáo doanh thu).
   const payments = cards.filter((c) => !c.cancelled_at).flatMap((c) => c.payments.map((p) => ({ ...p, code: c.code })))
     .sort((a, b) => b.paid_at.localeCompare(a.paid_at));
@@ -350,7 +351,7 @@ function FinanceZones({ data, staff }: { data: Customer360; staff: StaffRef[] })
           const m = cardMoney(c);
           return <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
             <span className="font-medium">{c.code}</span>
-            <CardStatusTag card={c} tours={data.tours} />
+            <CardStatusTag card={c} used={used} />
             <span className="text-muted-foreground tabular-nums">{fmt(c.created_at, "DD/MM/YYYY")}</span>
             <span className="ms-auto flex flex-wrap items-center gap-x-3 tabular-nums">
               <span><span className="text-muted-foreground">{tc("value")}</span> {formatRupiah(m.value)}</span>

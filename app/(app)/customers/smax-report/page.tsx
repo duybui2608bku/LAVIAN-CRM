@@ -1,13 +1,11 @@
-import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { SmaxReportView } from "@/components/customers/smax-report-view";
 import { Page, PageHeader } from "@/components/layout/page";
-import { getCurrentProfile } from "@/lib/auth";
+import { openPage } from "@/lib/auth";
 
 export default async function SmaxReportPage() {
-  const profile = await getCurrentProfile();
-  if (!profile?.permissions.includes("customers.edit")) redirect("/");
+  await openPage("/customers/smax-report");
   const t = await getTranslations("nav");
 
   return (

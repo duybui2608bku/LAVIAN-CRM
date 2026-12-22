@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 
 import { CareCardsTable, type CareRow, type ChatState, type TourInfo } from "@/components/care/care-cards-table";
 import type { AppointmentStaff } from "@/types/appointment";
-import { requirePermission } from "@/lib/auth";
+import { openPage } from "@/lib/auth";
 import { careDeadline, careOwnerCookie, careReminders, careTasks, initialOwner, nextTours, tourState, toursByCustomer, type CareSource } from "@/lib/care";
 import { todayUtc7 } from "@/lib/notifications";
 import { threadSnapshots } from "@/lib/smax-messages";
@@ -18,7 +18,7 @@ import { TELESALES_DEPARTMENTS } from "@/types/user";
  * Cột Liên hệ: tin cuối của hội thoại SMAX (khách hay nhân viên nhắn — `author_id` ↔ `profiles.smax_user_id`).
  */
 export default async function CareCardsPage() {
-  const profile = await requirePermission("care.view");
+  const profile = await openPage("/care/cards");
   const today = todayUtc7();
   const db = await createClient();
   const [source, services, staff] = await Promise.all([

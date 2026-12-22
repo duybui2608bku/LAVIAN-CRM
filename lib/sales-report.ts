@@ -8,6 +8,7 @@
  * Trang chỉ hiện số liệu tổng hợp, không có danh sách khách / thẻ (chủ dự án chốt 2026-12-17).
  */
 import { cardMoney } from "./cards.ts";
+import { groupBy } from "./group-by.ts";
 import { arrivedIn, vnDay } from "./kpi.ts";
 import { salesCommission } from "./reports.ts";
 
@@ -88,11 +89,13 @@ export function buildSalesReport(input: {
     ];
   });
 
+  const cardsOf = groupBy(cards, (c) => c.who?.id ?? null);
+  const visitsOf = groupBy(visits, (v) => v.sales?.id ?? null);
   const rowsOf = (a: string, b: string): SellerRow[] => {
     const within = (iso: string) => { const d = vnDay(iso); return d >= a && d <= b; };
     const paid = new Map(salesCommission(money, a, b).map((r) => [r.seller, r]));
     return [...people].map(([id, p]) => {
-      const own = cards.filter((c) => (c.who?.id ?? null) === id);
+      const own = cardsOf.get(id) ?? [];
       const sold = own.filter((c) => within(c.created_at));
       const owing = own.map((c) => cardMoney(c).due).filter((due) => due > 0);
       const sum = (xs: number[]) => xs.reduce((s, x) => s + x, 0);
@@ -100,7 +103,7 @@ export function buildSalesReport(input: {
         id,
         name: p?.user_name ?? null,
         avatar_url: p?.avatar_url ?? null,
-        arrived: visits.filter((v) => (v.sales?.id ?? null) === id && arrivedIn(v, a, b)).length,
+        arrived: (visitsOf.get(id) ?? []).filter((v) => arrivedIn(v, a, b)).length,
         cards: sold.length,
         value: sum(sold.map((c) => cardMoney(c).value)),
         upsale: sum(own.filter((c) => c.refund_amount == null).flatMap((c) =>

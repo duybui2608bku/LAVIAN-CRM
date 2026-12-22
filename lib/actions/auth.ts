@@ -20,7 +20,7 @@ export async function signIn(input: {
     password: input.password,
   });
 
-  // Lỗi chung để không lộ email nào tồn tại. Proxy sẽ chặn nếu tài khoản banned.
+  // Lỗi chung để không lộ email nào tồn tại. Trang chủ (openPage) đưa tài khoản bị khoá sang /banned.
   if (error) {
     // ponytail: chỉ lộ lỗi thật khi dev để chẩn đoán; prod vẫn dùng câu chung.
     if (process.env.NODE_ENV === "development") {

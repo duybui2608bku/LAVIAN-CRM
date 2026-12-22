@@ -1,6 +1,7 @@
 import type { AppointmentStaff } from "@/types/appointment";
 import { PotentialManager } from "@/components/customers/potential-manager";
 import { CUSTOMER_OPTIONS, FOLLOW_UP_STAGES, instagramUsername } from "@/lib/customer-options";
+import { openPage } from "@/lib/auth";
 import { SHEET_ENABLED, withoutSheetNotes } from "@/lib/sheet-data";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllResult, must } from "@/lib/supabase/fetch-all";
@@ -31,6 +32,7 @@ export default async function PotentialCustomersPage() {
       .select("id", { count: "exact", head: true })
       .gte("converted_at", startOfToday)
       .is("deleted_at", null),
+    openPage("/customers/potential"),
   ]);
 
   must(convertedRes); // head: true → không có data, chỉ kiểm lỗi trước khi đọc count

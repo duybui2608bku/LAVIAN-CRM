@@ -27,6 +27,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **Lỗi:** server action ném lỗi, `normalizeError()` đổi thành câu báo; lỗi DB và lỗi mã tự ghi log dạng `[app] CODE: …` (xem ở Vercel Logs).
 
 ### Đăng nhập và quyền
+- **Trang mới trong `app/(app)` phải gọi `openPage("/đường-dẫn")`** (`lib/auth.ts`; test `lib/open-page.test.ts` bắt trang quên). `proxy.ts` chỉ kiểm phiên, không đọc DB: nó chạy ở Singapore / Hong Kong, mỗi truy vấn tới Sydney ~440 ms.
 - `lib/auth.ts`: `requireActive` (chỉ cần đăng nhập), `requirePermission`, `requireAnyPermission`, `requireAdmin`. Không viết lại trong từng file action.
 - Khoá quyền ở `lib/permissions.ts`; RLS gọi `(select public.has_permission('a.b', …))` với cùng khoá. Bảng mới phải có policy theo khoá, không dùng `using (true)`.
 - Chạy lại migration cũ có policy `*_staff` / `*_all` sẽ mở lại quyền: chạy lại `20261122130000`, rồi `20261212150000` và `20261212160000`.
@@ -64,6 +65,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+
+### 2026-12-22 — Tăng tốc mở trang và lưu dữ liệu (openspec fast-page-gate)
+- **Thay đổi:** bỏ truy vấn hồ sơ trong `proxy.ts` (trung vị ~440 ms, p95 ~1 giây trước mỗi lần mở trang / server action), kiểm khoá tài khoản + quyền chuyển vào từng trang bằng `openPage`; tài khoản không hoạt động có quyền rỗng; trang Tour từ 5 lượt truy vấn nối tiếp còn 2; index lịch hẹn theo khách. Vòng lặp lồng nhau trên thẻ / tour / lịch đổi sang 1 lượt bằng `groupBy` (`lib/group-by.ts`): `journeyDue` 16,6 → 2,4 ms, lọc ngày 9.885 lịch 27 → 4 ms mỗi lần vẽ (ngày của danh sách lớn dùng `formatISODate(new Date(iso))`, không `dayjs().format`).
+- **File ảnh hưởng:** `lib/{group-by,cards,care,referrals,sales-report}.ts`, `components/{appointments,cards,tour,customers}`, `proxy.ts`, `lib/{auth,menu}.ts`, `lib/open-page.test.ts`, mọi `app/(app)/**/page.tsx`, `app/(app)/layout.tsx`, `app/banned/page.tsx`, `supabase/migrations/20261222150000_appointments_customer_index.sql`
+- **Còn dở / ghi chú:** CHƯA chạy migration. Chưa thử bằng tài khoản thật (nhất là Master và tài khoản bị khoá). Số đo: truy vấn CSKH 1.038 ms → 2,6 ms, trigger nhận tour 498 ms → 4 ms (bảng tạm). Ảnh khách còn chậm (~700 ms / ảnh, link tạm 5 phút nên ít dùng lại cache), chưa đổi vì liên quan bảo mật.
 
 ### 2026-12-22 — Chờ tải trang và gọi API mượt hơn (openspec smooth-loading)
 - **Thay đổi:** đổi ngày / bộ lọc thì giữ dữ liệu cũ và mờ dần thay vì đứng hình hoặc trống bảng; ô ngày đổi ngay; menu có chấm "đang mở"; khung xương trang hiện dần, đúng nhịp trang.

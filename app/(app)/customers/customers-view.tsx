@@ -1,3 +1,4 @@
+import { openPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllResult, must } from "@/lib/supabase/fetch-all";
 import { SHEET_ENABLED, withoutSheetNotes } from "@/lib/sheet-data";
@@ -39,6 +40,7 @@ export async function CustomersView() {
         .is("deleted_at", null);
       return (showSheet ? q : q.is("sheet_ref", null)).order("id").range(a, b);
     }),
+    openPage("/customers"),
   ]);
 
   const customers = ((customersRes.data ?? []) as unknown as Customer[]).map((c) => ({

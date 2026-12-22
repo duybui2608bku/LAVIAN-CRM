@@ -1,7 +1,9 @@
+import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import { createClient } from "@/lib/supabase/server";
 import { AppError } from "@/lib/errors";
+import { canEnter } from "@/lib/menu";
 import { effectivePermissions, type Permission } from "@/lib/permissions";
 import { te } from "@/lib/errors/translate";
 import type { Profile } from "@/types/user";
@@ -31,8 +33,21 @@ export const getCurrentProfile = cache(async (): Promise<CurrentProfile | null> 
 
   // Quyền đi kèm cùng query (FK profiles.department → department_permissions).
   const { access, ...profile } = data as Profile & { access: { permissions: string[] } | null };
-  return { ...profile, permissions: effectivePermissions(profile.role, access?.permissions) };
+  // Tài khoản bị khoá không có quyền nào (khớp has_permission trong DB).
+  return { ...profile, permissions: profile.status === "active" ? effectivePermissions(profile.role, access?.permissions) : [] };
 });
+
+/**
+ * Cổng của mỗi trang trong app/(app): gọi đầu trang với đường dẫn của trang (lib/open-page.test.ts bắt trang nào quên).
+ * Kiểm ở đây chứ không ở proxy.ts: proxy chạy xa DB (~440 ms mỗi lượt); cũng không ở layout: layout không chạy lại khi chuyển trang.
+ * Bị khoá / không có hồ sơ → /banned (không về /login: còn phiên nên proxy đẩy ngược lại "/"). Không có quyền → "/".
+ */
+export async function openPage(path: string): Promise<CurrentProfile> {
+  const profile = await getCurrentProfile();
+  if (profile?.status !== "active") redirect("/banned");
+  if (!canEnter(path, profile)) redirect("/");
+  return profile;
+}
 
 const forbidden = async () =>
   new AppError(await te("forbidden"), { code: "FORBIDDEN", status: 403 });

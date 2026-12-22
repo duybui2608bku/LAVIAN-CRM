@@ -1,4 +1,4 @@
-// Phân quyền theo bộ phận — dùng chung server (proxy, action) + client (menu, ẩn nút).
+// Phân quyền theo bộ phận — dùng chung server (trang, action) + client (menu, ẩn nút).
 // Key quyền: `<module>.<action>`. Admin luôn toàn quyền; trang /users chỉ admin (không nằm trong cây).
 
 export const PERMISSION_MODULES = {
