@@ -31,7 +31,7 @@ export function ChatBubbles({ messages, className }: { messages: ChatMessage[]; 
               </div>}
               {m.text && <p className="break-words whitespace-pre-wrap">{m.text}</p>}
               <div className={cn("text-end text-[11px] tabular-nums", m.out ? "opacity-75" : "text-muted-foreground")}>
-                {dayjs(m.at).format("HH:mm")}
+                {m.via && `${m.via} · `}{dayjs(m.at).format("HH:mm")}
               </div>
             </div>
           </div>

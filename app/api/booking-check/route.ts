@@ -9,7 +9,7 @@ import { must } from "@/lib/supabase/fetch-all";
 
 export const maxDuration = 60; // AI miễn phí có lúc trả lời tới 40 giây
 
-type Row = { id: string; created_at: string; scheduled_at: string; customer: { link: string | null } };
+type Row = { id: string; created_at: string; scheduled_at: string; customer: { link: string | null; phone: string } };
 export type CheckResponse = { checks?: (BookingCheck & { appointment_id: string })[]; error?: string };
 
 /**
@@ -22,10 +22,10 @@ export async function POST(request: Request): Promise<Response> {
     const { ids } = z.object({ ids: z.array(z.uuid()).min(1).max(BATCH) }).parse(await request.json().catch(() => null));
     const db = await createClient();
     const rows = must(await db.from("clinic_appointments")
-      .select("id,created_at,scheduled_at,customer:customers!inner(link:thread->>link)")
+      .select("id,created_at,scheduled_at,customer:customers!inner(phone,link:thread->>link)")
       .in("id", ids).is("deleted_at", null)
       .overrideTypes<Row[], { merge: false }>());
-    const answers = await judgeBookings(rows.map((a) => ({ created_at: a.created_at, scheduled_at: a.scheduled_at, link: a.customer.link })));
+    const answers = await judgeBookings(rows.map((a) => ({ created_at: a.created_at, scheduled_at: a.scheduled_at, ...a.customer })));
     const now = new Date().toISOString();
     // Chỉ ghi cột của AI: kết luận của leader (review) giữ nguyên.
     const saves = rows.flatMap((a, i) => {

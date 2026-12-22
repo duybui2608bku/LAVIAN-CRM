@@ -13,7 +13,9 @@ import type { ChatMessage } from "./smax-messages.ts";
 export const VERDICTS = ["agreed", "no_date", "wrong_date", "cancelled", "unclear", "no_chat"] as const;
 export type Verdict = (typeof VERDICTS)[number];
 export type Review = "real" | "fake";
-export type Evidence = Pick<ChatMessage, "id" | "out" | "text" | "at">;
+export type Evidence = Pick<ChatMessage, "id" | "out" | "text" | "at" | "via">;
+/** 1 hội thoại SMAX: `page` = page_pid (`waw<số>` / `ig<id>`). */
+export type ThreadRef = { page: string; tid: string };
 
 export type BookingCheck = {
   verdict: Verdict | null;
@@ -83,12 +85,34 @@ export function localTime(iso: string): string {
   return `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)} ${s.slice(11, 16)}`;
 }
 
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+/** Như `localTime`, thêm thứ đứng trước để AI hiểu "Sabtu", "besok". */
+export const localDayTime = (iso: string): string =>
+  `${DAYS[new Date(Date.parse(iso) + 7 * 3_600_000).getUTCDay()]} ${localTime(iso)}`;
+
+/** `waw…4943` → `WA-4943`, `ig…` → `IG`. */
+export const channelOf = (page: string): string => page.startsWith("waw") ? `WA-${page.slice(-4)}` : "IG";
+
+/** Hội thoại đang gắn với khách đứng đầu, rồi tới các hội thoại tìm theo SĐT; bỏ trùng. */
+export function uniqueRefs(linked: ThreadRef | null, found: readonly ThreadRef[]): ThreadRef[] {
+  const all = linked ? [linked, ...found] : found;
+  return [...new Map(all.map((r) => [`${r.page}|${r.tid}`, r])).values()];
+}
+
+export type Chat = { ref: ThreadRef; messages: ChatMessage[]; incomplete: boolean };
+/** Ghép các hội thoại của 1 khách theo thời gian. Có từ 2 kênh trở lên thì ghi kênh vào từng tin. */
+export function mergeChats(chats: readonly Chat[]): { messages: ChatMessage[]; incomplete: boolean } {
+  const used = chats.filter((c) => c.messages.length);
+  const messages = used.flatMap((c) => used.length > 1 ? c.messages.map((m) => ({ ...m, via: channelOf(c.ref.page) })) : c.messages);
+  return { messages: messages.sort((a, b) => Date.parse(a.at) - Date.parse(b.at)), incomplete: chats.some((c) => c.incomplete) };
+}
+
 /** Hội thoại đánh số dòng từ 1 (= vị trí trong `messages`); AI trả bằng chứng theo số dòng nên không bịa được câu trích. */
 export function numberedChat(messages: readonly ChatMessage[]): string {
   return messages.map((m, i) => {
     const extra = [m.images.length && "[image]", m.files && "[file/voice]"].filter(Boolean).join(" ");
     const text = maskPrivate(m.text.replace(/\s+/g, " ").trim()).slice(0, 600);
-    return `${i + 1}. ${localTime(m.at)} ${m.out ? "L" : "C"}: ${[text, extra].filter(Boolean).join(" ")}`;
+    return `${i + 1}. ${localDayTime(m.at)}${m.via ? ` [${m.via}]` : ""} ${m.out ? "L" : "C"}: ${[text, extra].filter(Boolean).join(" ")}`;
   }).join("\n");
 }
 
@@ -97,6 +121,7 @@ export const BATCH = 5;
 
 const answerSchema = z.object({
   id: z.coerce.number().int(),
+  day: z.string().regex(/^\d{2}\/\d{2}\/\d{4}$/).nullable().catch(null),
   verdict: z.enum(["agreed", "no_date", "wrong_date", "cancelled", "unclear"]),
   reason_vi: z.string().trim().min(1),
   reason_en: z.string().trim().min(1),
@@ -106,28 +131,48 @@ export type Answer = { verdict: Verdict; reason_vi: string; reason_en: string; e
 export type ChatToJudge = { messages: readonly ChatMessage[]; incomplete: boolean };
 
 /**
+ * Đọc từng kết quả riêng: 1 dòng hỏng không làm mất cả lô, chữ thừa quanh JSON bỏ qua.
+ * Model hay viết hỏng đúng 1 kiểu `"verdict":"no_date":"",` (đo 2026-12-22: 6/11 lô) → sửa lại trước khi đọc.
+ */
+function readObjects(raw: string): unknown[] {
+  const fixed = raw.replace(/("verdict"\s*:\s*"\w+")\s*:\s*(?:""\s*,)?/g, "$1,");
+  return (fixed.match(/\{\s*"id"[^{}]*\}/g) ?? []).flatMap((o) => {
+    try { return [JSON.parse(o)]; } catch { return []; }
+  });
+}
+
+/**
  * JSON `{"results":[…]}` của AI → kết quả từng booking theo thứ tự `chats` (id trong JSON đếm từ 1); thiếu / sai định dạng → null.
+ * AI ghi cả ngày khách chốt (`day`); máy tự so với ngày hẹn vì AI hay nêu đúng ngày mà vẫn kết luận "chốt ngày khác".
  * "Đã chốt" phải chỉ ra được tin của khách; chưa đọc tới lúc tạo lịch (`incomplete`) thì không kết luận "chưa chốt ngày"
  * — cả hai hạ xuống "unclear".
  */
-export function parseAnswers(raw: string, chats: readonly ChatToJudge[]): (Answer | null)[] {
-  let results: unknown;
-  try {
-    results = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)).results;
-  } catch { /* results để trống → mọi booking null */ }
-  const answers = (Array.isArray(results) ? results : []).flatMap((r) => answerSchema.safeParse(r).data ?? []);
-  return chats.map(({ messages, incomplete }, i) => {
+export function parseAnswers(raw: string, chats: readonly (ChatToJudge & { scheduled_at: string })[]): (Answer | null)[] {
+  const answers = readObjects(raw).flatMap((r) => answerSchema.safeParse(r).data ?? []);
+  return chats.map(({ messages, incomplete, scheduled_at }, i) => {
     const same = answers.filter((x) => x.id === i + 1);
-    if (same.length !== 1) return null; // trùng id = AI lẫn booking, không đoán
+    if (new Set(same.map((x) => `${x.verdict}|${x.day}`)).size !== 1) return null; // thiếu, hoặc trùng id mà khác kết quả = AI lẫn booking, không đoán
     const a = same[0];
     const evidence = [...new Set(a.evidence)].sort((x, y) => x - y).flatMap((n) => messages[n - 1] ?? []).slice(0, 6)
-      .map(({ id, out, text, at }) => ({ id, out, text, at }));
-    const unproven = a.verdict === "agreed" ? !evidence.some((e) => !e.out) : a.verdict === "no_date" && incomplete;
+      .map(({ id, out, text, at, via }) => ({ id, out, text, at, ...(via && { via }) }));
+    const verdict = !a.day ? a.verdict
+      : a.verdict === "no_date" ? "unclear" // tự mâu thuẫn, thường là khách còn lưỡng lự về ngày đó
+      : a.day === localTime(scheduled_at).slice(0, 10) ? "agreed"
+      : a.verdict === "agreed" ? "wrong_date" : a.verdict;
+    // Kết luận đã đổi thì lý do của AI không còn khớp.
+    const fixed = a.day && verdict !== a.verdict && verdict !== "unclear";
+    const unproven = verdict === "agreed" ? !evidence.some((e) => !e.out) : verdict === "no_date" && incomplete;
     return {
-      verdict: unproven ? "unclear" : a.verdict,
-      reason_vi: a.reason_vi.slice(0, 1000),
-      reason_en: a.reason_en.slice(0, 1000),
+      verdict: unproven ? "unclear" : verdict,
+      reason_vi: fixed ? `Khách chốt ngày ${a.day}.` : a.reason_vi.slice(0, 1000),
+      reason_en: fixed ? `The customer settled on ${a.day}.` : a.reason_en.slice(0, 1000),
       evidence,
     };
   });
+}
+
+/** Kết quả sau lần hỏi thứ 2. Chỉ 1 trong 2 lần nói "chưa chốt ngày" thì chưa đủ để gọi là ảo: theo lần kia; lần 1 hỏng mà lần 2 nói ảo → chưa rõ. */
+export function confirmFake(first: Answer | null, second: Answer | null): Answer | null {
+  if (!second) return null;
+  return !first && second.verdict === "no_date" ? { ...second, verdict: "unclear" } : second;
 }

@@ -1,22 +1,23 @@
 /** Lấy hội thoại SMAX cho Báo cáo Smax — CHỈ server (env `SMAX_TOKEN`). Logic tính ở lib/smax-inbox.ts. */
 import { addDays } from "./date-presets";
 import { fetchMessagesByRef } from "./smax-messages";
-import { igPhoneIndex, igPhones, findPhones, inboxDateRange, POTENTIAL_ALIASES, type IgByPhone, type InboxThread } from "./smax-inbox";
+import { igPhoneIndex, igPhones, findPhones, normPhone, inboxDateRange, POTENTIAL_ALIASES, type IgByPhone, type InboxThread } from "./smax-inbox";
+import type { ThreadRef } from "./booking-check";
 import { memo, ttlCache } from "./ttl-cache.ts";
 import { te } from "@/lib/errors/translate";
 
 const THREADS_API = "https://api.smax.ai/bizs/lavianbeautycenter/threads";
 const IG_PAGE = "ig17841474444790127";
 // 6 số WhatsApp + Instagram (danh sách page SMAX của biz, đã kiểm 2026-11-16).
-const PAGE_PIDS = [
+const WA_PAGES = [
   "waw6285923553637",
   "waw6285923553660",
   "waw6285281304943",
   "waw6281918453455",
   "waw6281188031791",
   "waw6281111858630",
-  IG_PAGE,
 ];
+const PAGE_PIDS = [...WA_PAGES, IG_PAGE];
 const PAGE_SIZE = 500; // SMAX nhận tối đa ~500 (1000 → 400).
 const MAX_PAGES = 50; // mỗi ngày — vượt thì báo lỗi thay vì ra số thiếu.
 const SLICE_MS = 86_400_000; // chia khoảng ngày theo từng ngày để tải song song
@@ -175,3 +176,32 @@ const scanPhones = (page: string, tid: string) =>
     const msgs = await fetchMessagesByRef({ page, tid }, 20).catch(() => []);
     return findPhones(msgs.filter((m) => !m.out).map((m) => m.text).join("\n"));
   });
+
+const IG_PHONE_DAYS = 60;
+const igPhoneCache = ttlCache<InboxThread[]>(10 * 60_000);
+/** Hội thoại IG mà SMAX biết SĐT khách, có tin trong 60 ngày. 1 lượt gọi (đo 2026-12-22: 298 hội thoại / 60 ngày). */
+const igWithPhone = () => memo(igPhoneCache, "", async () => {
+  const token = process.env.SMAX_TOKEN ?? "";
+  if (!token) throw new Error(await te("missingSmaxToken"));
+  const now = Date.now();
+  const res = await post(JSON.stringify({
+    page_pids: [IG_PAGE], phone: true, group_id: null, keyword: null, tags: [], tags_to_exclude: [], sort: "desc",
+    sort_by_created_at: false, types: [], dateRange: [new Date(now - IG_PHONE_DAYS * SLICE_MS).toISOString(), new Date(now).toISOString()],
+    post_ids: null, ad_ids: [], users: [], limit: PAGE_SIZE, after: "", before: "",
+  }), token);
+  const json = (await res.json().catch(() => null)) as ThreadsRes | null;
+  if (!res.ok || !Array.isArray(json?.data))
+    throw new Error(res.status === 401 ? await te("badSmaxToken") : (json?.message ?? `SMAX API ${res.status}`));
+  return json.data;
+});
+
+/**
+ * Mọi hội thoại CÓ THỂ có của 1 SĐT: từng số WA Lavian (mã hội thoại WA = SĐT khách; chưa nhắn số đó → SMAX trả 404) + IG có lưu SĐT này.
+ * Không dùng ô tìm `keyword` của SMAX: tìm theo SĐT bỏ sót phần lớn hội thoại (đo 2026-12-22: 46/55 khách).
+ */
+export async function threadRefsByPhone(phone: string): Promise<ThreadRef[]> {
+  const p = normPhone(phone);
+  if (p.length < 10) return [];
+  const ig = (await igWithPhone()).filter((t) => t.tid && igPhones(t).includes(p));
+  return [...WA_PAGES.map((page) => ({ page, tid: `waw${p}@s.whatsapp.net` })), ...ig.map((t) => ({ page: IG_PAGE, tid: t.tid! }))];
+}
