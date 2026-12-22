@@ -1,7 +1,6 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Empty, type TableProps } from "antd";
 import { ClipboardList, HandCoins, ReceiptText, TrendingUp, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -20,6 +19,7 @@ import { Page, PageToolbar } from "@/components/layout/page";
 import { kindText, TourStatusTag } from "@/components/tour/tour-drawer";
 import { formatIdr, formatRupiah, idrToVnd, toVnd } from "@/lib/currency";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { useRangeNav } from "@/hooks/use-range-nav";
 import type { DateRange } from "@/lib/date-presets";
 import { matchesNameOrPhone } from "@/lib/customers";
 import { tourCommission } from "@/lib/tours";
@@ -66,7 +66,7 @@ export function UpsellsView({ me, range, rows, tours, staff }: {
 }) {
   const t = useTranslations("upsells");
   const tt = useTranslations("tour");
-  const router = useRouter();
+  const { range: shownRange, pending: loading, goRange } = useRangeNav("/upsells", range);
   const [search, setSearch] = useState("");
   const [person, setPerson] = useState("");
   const [detail, setDetail] = useState<Row | null>(null);
@@ -127,7 +127,7 @@ export function UpsellsView({ me, range, rows, tours, staff }: {
   ];
 
   return <Page>
-    <div className={`grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 ${hasTours ? "lg:grid-cols-5" : ""}`}>
+    <div className={`fade-load grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 ${loading ? "is-loading" : ""} ${hasTours ? "lg:grid-cols-5" : ""}`}>
       {hasTours ? <>
         <StatCard label={t("tourCount")} value={shownTours.length} icon={ClipboardList} />
         <StatCard label={t("commissionTotal")} value={money(shownTours.reduce((s, x) => s + commission(x), 0))} icon={ReceiptText} iconTone="info" />
@@ -139,16 +139,18 @@ export function UpsellsView({ me, range, rows, tours, staff }: {
       </div>
     </div>
     <PageToolbar>
-      <DateRangePicker from={range.from} to={range.to} allowClear={false}
-        onChange={(r) => r.from && router.push(`/upsells?from=${r.from}&to=${r.to || r.from}`)} />
+      <DateRangePicker from={shownRange.from} to={shownRange.to} allowClear={false}
+        onChange={goRange} />
       <SearchInput value={search} placeholder={t("search")} onChange={setSearch} />
-      {me.isAdmin ? <ClearableSelect className="min-w-48" value={person} ariaLabel={t("staff")} placeholder={t("allStaff")}
+      {me.isAdmin ? <ClearableSelect value={person} ariaLabel={t("staff")} placeholder={t("allStaff")}
         onChange={setPerson} options={people} /> : null}
       <ClearFilters show={!!(search || person)} onClick={() => { setSearch(""); setPerson(""); }} />
     </PageToolbar>
     {/* Điện thoại: bảng gọn 1 dòng / mục để lướt nhanh, bấm dòng mới xem đủ cột. PC: bảng đầy đủ. */}
-    {mobile ? <CompactTable rows={shown} hasTours={hasTours} vnd={me.vnd} onOpen={setDetail} />
-      : <DataTable<Row> rowKey="key" columns={columns} dataSource={shown} empty={t("empty")} />}
+    {mobile ? <div className={`fade-load ${loading ? "is-loading" : ""}`}>
+        <CompactTable rows={shown} hasTours={hasTours} vnd={me.vnd} onOpen={setDetail} />
+      </div>
+      : <DataTable<Row> rowKey="key" columns={columns} dataSource={shown} loading={loading} empty={t("empty")} />}
     {detail ? <FormDrawer open onClose={() => setDetail(null)}
       title={detail.kind === "tour" ? t("kindTour") : t("kindUpsale")}>
       <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-sm">

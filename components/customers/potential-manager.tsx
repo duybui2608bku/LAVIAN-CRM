@@ -13,6 +13,7 @@ import { MessagesModal, type MessagesCustomer } from "@/components/appointments/
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { DASH, DateTimeCell, StatusTag } from "@/components/common/cells";
 import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
+import { FilterTabs } from "@/components/common/filter-tabs";
 import { useCan } from "@/components/common/permissions";
 import { NamePhone } from "@/components/common/name-phone";
 import { StatCard } from "@/components/common/stat-card";
@@ -245,22 +246,11 @@ export function PotentialManager({
         <StatCard label={t("kpiConverted")} value={convertedToday} icon={CalendarCheck} iconTone="success" />
       </div>
 
+      <FilterTabs<Tab> value={tab} onChange={setTab}
+        items={(["all", "overdue", "today", "upcoming"] as const).map((k) => ({ value: k, label: t(`tab.${k}`) }))} />
       <PageToolbar>
         <SearchInput placeholder={t("searchPlaceholder")} value={search} onChange={setSearch} />
-        {/* Lọc nhanh dạng nút như Booking Management (Tìm → Tab → Trạng thái → Tele); nút đang chọn viền màu chính. */}
-        {(["all", "overdue", "today", "upcoming"] as const).map((k) => (
-          <Button
-            key={k}
-            aria-pressed={tab === k}
-            type={tab === k ? "primary" : "default"}
-            ghost={tab === k}
-            onClick={() => setTab(k)}
-          >
-            {t(`tab.${k}`)}
-          </Button>
-        ))}
         <ClearableSelect
-          className="min-w-40"
           value={status}
           onChange={setStatus}
           options={statusOptions}
@@ -268,7 +258,6 @@ export function PotentialManager({
           ariaLabel={t("colStatus")}
         />
         <ClearableSelect
-          className="min-w-40"
           value={staffId}
           onChange={setStaffId}
           options={staffOptions(staff)}

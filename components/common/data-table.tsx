@@ -1,18 +1,31 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import { Empty, Pagination, Table, type TableColumnType, type TableProps } from "antd";
+import { Empty, Pagination, Skeleton, Table, type TableColumnType, type TableProps } from "antd";
 import { useTranslations } from "next-intl";
 
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { cn } from "@/lib/utils";
 
-type Props<T> = Omit<TableProps<T>, "pagination" | "size" | "bordered" | "locale"> & {
+type Props<T> = Omit<TableProps<T>, "pagination" | "size" | "bordered" | "locale" | "loading"> & {
+  /** Đang tải: có dữ liệu cũ → giữ nguyên và làm mờ; chưa có gì → dòng xương thay cho chữ "trống". */
+  loading?: boolean;
   pageSize?: number;
   page?: number;
   onPageChange?: (page: number) => void;
   empty?: React.ReactNode;
+  /** Nội dung thẻ điện thoại tự viết, thay cho danh sách "tên cột : giá trị" (vd. dòng có nút chữ, nội dung dài). */
+  mobileCard?: (record: T) => React.ReactNode;
 };
+
+/** Các dòng xương khi bảng chưa có dữ liệu. */
+export function RowsSkeleton({ rows = 5 }: { rows?: number }) {
+  return <div className="flex flex-col divide-y divide-border" aria-hidden>
+    {Array.from({ length: rows }, (_, i) => <div key={i} className="py-3.5">
+      <Skeleton active title={false} paragraph={{ rows: 1, width: `${[92, 78, 86, 70][i % 4]}%` }} />
+    </div>)}
+  </div>;
+}
 
 /**
  * Bảng dữ liệu dùng chung cho mọi trang — một kiểu size, viền, cuộn ngang và
@@ -26,6 +39,8 @@ export function DataTable<T extends object>({
   empty,
   className,
   scroll,
+  mobileCard,
+  loading,
   ...props
 }: Props<T>) {
   const t = useTranslations("common");
@@ -33,17 +48,17 @@ export function DataTable<T extends object>({
 
   if (mobile) {
     return <CardList<T> {...props} pageSize={pageSize} page={page} onPageChange={onPageChange}
-      empty={empty} className={className} />;
+      empty={empty} className={className} mobileCard={mobileCard} loading={loading} />;
   }
 
   return (
-    <div className={cn("surface overflow-hidden", className)}>
+    <div className={cn("surface fade-load overflow-hidden", loading && !!props.dataSource?.length && "is-loading", className)} aria-busy={loading}>
       <Table<T>
         rowKey="id"
         size="middle"
         scroll={{ x: "max-content", ...scroll }}
         // Trống: hình minh hoạ nhỏ + chữ, thay vì 1 dòng chữ xám dễ bị bỏ qua.
-        locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={empty} className="py-6" /> }}
+        locale={{ emptyText: loading ? <RowsSkeleton /> : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={empty} className="py-6" /> }}
         pagination={
           pageSize
             ? {
@@ -87,6 +102,8 @@ function CardList<T extends object>({
   onPageChange,
   empty,
   className,
+  mobileCard,
+  loading,
 }: Props<T>) {
   const t = useTranslations("common");
   const [innerPage, setInnerPage] = useState(1);
@@ -102,12 +119,13 @@ function CardList<T extends object>({
   const keyOf = (r: T, i: number) =>
     String(typeof rowKey === "function" ? rowKey(r, i) : (r as Record<string, unknown>)[rowKey as string]);
 
+  if (!total && loading) return <div className={cn("surface px-3", className)} aria-busy><RowsSkeleton /></div>;
   if (!total) {
     return <div className={cn("surface py-10", className)}><Empty description={empty} /></div>;
   }
 
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
+    <div className={cn("fade-load flex flex-col gap-2", loading && "is-loading", className)} aria-busy={loading}>
       {rows.map((record, i) => {
         const index = from + i;
         const row = onRow?.(record, index) ?? {};
@@ -120,6 +138,7 @@ function CardList<T extends object>({
               row.onClick && "cursor-pointer transition-colors active:bg-muted",
             )}
           >
+            {mobileCard ? mobileCard(record) : <>
             {actions.length ? (
               <div className="absolute top-2 right-2 flex items-center gap-1">
                 {actions.map((c, k) => <Fragment key={k}>{cellValue(c, record, index)}</Fragment>)}
@@ -133,6 +152,7 @@ function CardList<T extends object>({
                 </Fragment>
               ))}
             </dl>
+            </>}
           </div>
         );
       })}

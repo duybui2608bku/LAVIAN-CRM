@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import type { TableProps } from "antd";
 import { HandCoins, TicketCheck, TicketPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -17,6 +16,7 @@ import { Page, PageToolbar } from "@/components/layout/page";
 import { voucherAmount } from "@/lib/cards";
 import { formatRupiah } from "@/lib/currency";
 import { matchesNameOrPhone } from "@/lib/customers";
+import { useRangeNav } from "@/hooks/use-range-nav";
 import type { DateRange } from "@/lib/date-presets";
 
 /** 1 dòng view `voucher_log`: voucher + thẻ đã dùng (thẻ chưa huỷ, không có thì thẻ huỷ gần nhất). */
@@ -45,7 +45,7 @@ const STATUS_COLOR: Record<Status, string> = { unused: "blue", used: "green", ca
 /** Log voucher cho admin: ai tạo, lúc nào, cho khách nào; đã dùng ở thẻ nào, ai bán, lúc nào. */
 export function VouchersView({ range, rows, staff }: { range: DateRange; rows: VoucherLogRow[]; staff: StaffRef[] }) {
   const t = useTranslations("vouchers");
-  const router = useRouter();
+  const { range: shownRange, pending: loading, goRange } = useRangeNav("/vouchers", range);
   const [search, setSearch] = useState("");
   const [kind, setKind] = useState("");
   const [status, setStatus] = useState("");
@@ -71,7 +71,7 @@ export function VouchersView({ range, rows, staff }: { range: DateRange; rows: V
   ];
 
   return <Page>
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+    <div className={`fade-load grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 ${loading ? "is-loading" : ""}`}>
       <StatCard label={t("countCreated")} value={shown.length} icon={TicketPlus} />
       <StatCard label={t("countUsed")} value={used.length} icon={TicketCheck} iconTone="info" />
       <div className="col-span-2 sm:col-span-1">
@@ -80,15 +80,15 @@ export function VouchersView({ range, rows, staff }: { range: DateRange; rows: V
       </div>
     </div>
     <PageToolbar>
-      <DateRangePicker from={range.from} to={range.to} allowClear={false}
-        onChange={(r) => r.from && router.push(`/vouchers?from=${r.from}&to=${r.to || r.from}`)} />
+      <DateRangePicker from={shownRange.from} to={shownRange.to} allowClear={false}
+        onChange={goRange} />
       <SearchInput value={search} placeholder={t("search")} onChange={setSearch} />
-      <ClearableSelect className="min-w-36" value={kind} ariaLabel={t("kind")} placeholder={t("allKinds")} onChange={setKind}
+      <ClearableSelect value={kind} ariaLabel={t("kind")} placeholder={t("allKinds")} onChange={setKind}
         options={(["telesales", "sales"] as const).map((k) => ({ value: k, label: t(`kind_${k}`) }))} />
-      <ClearableSelect className="min-w-36" value={status} ariaLabel={t("status")} placeholder={t("allStatus")} onChange={setStatus}
+      <ClearableSelect value={status} ariaLabel={t("status")} placeholder={t("allStatus")} onChange={setStatus}
         options={(["unused", "used", "cancelled"] as const).map((s) => ({ value: s, label: t(`status_${s}`) }))} />
       <ClearFilters show={!!(search || kind || status)} onClick={() => { setSearch(""); setKind(""); setStatus(""); }} />
     </PageToolbar>
-    <DataTable<VoucherLogRow> rowKey="id" columns={columns} dataSource={shown} empty={t("empty")} />
+    <DataTable<VoucherLogRow> rowKey="id" columns={columns} dataSource={shown} loading={loading} empty={t("empty")} />
   </Page>;
 }

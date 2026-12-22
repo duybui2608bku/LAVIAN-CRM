@@ -1,6 +1,9 @@
 import { PageTransition } from "@/components/layout/page-transition";
 import { cn } from "@/lib/utils";
 
+/** Padding + nhịp dọc của trang — khung xương (`app/(app)/loading.tsx`) dùng cùng để không xô lệch khi trang hiện ra. */
+export const PAGE_LAYOUT = "flex w-full flex-1 flex-col gap-4 p-4 sm:px-6 sm:py-5";
+
 /**
  * Shell chung cho mọi trang trong `app/(app)`.
  * Một chỗ duy nhất quy định padding + nhịp dọc của trang — trang con KHÔNG tự
@@ -14,7 +17,7 @@ export function Page({
   children: React.ReactNode;
 }) {
   return (
-    <PageTransition className={cn("flex w-full flex-1 flex-col gap-4 p-4 sm:px-6 sm:py-5", className)}>
+    <PageTransition className={cn(PAGE_LAYOUT, className)}>
       {children}
     </PageTransition>
   );
@@ -47,7 +50,10 @@ export function PageHeader({
   );
 }
 
-/** Hàng bộ lọc — control antd mặc định cao 32px, tự đều nhau. */
+/**
+ * Hàng bộ lọc. Thứ tự: nút chính → khoảng ngày → tìm kiếm → ô chọn → Xoá bộ lọc; lọc nhanh dùng FilterTabs ở hàng trên.
+ * Bề rộng ô chọn / ô ngày và lưới 2 cột trên điện thoại do `.page-toolbar` (globals.css) lo — trang con không tự đặt `w-*`.
+ */
 export function PageToolbar({
   className,
   children,
@@ -56,8 +62,7 @@ export function PageToolbar({
   children: React.ReactNode;
 }) {
   return (
-    // Điện thoại: mỗi control 1 hàng, full width (không ô dài ô ngắn).
-    <div className={cn("flex flex-wrap items-center gap-2 max-sm:flex-col max-sm:items-stretch max-sm:[&>*]:w-full! max-sm:[&>*]:max-w-none!", className)}>
+    <div className={cn("page-toolbar", className)}>
       {children}
     </div>
   );

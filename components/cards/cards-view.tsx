@@ -121,12 +121,12 @@ export function CardsView({ cards, cardTours, services, staff, me }: {
       <StatCard label={t("statDue")} value={formatRupiah(sum((c) => Math.max(c.money.due, 0)))} icon={Wallet} iconTone="warning" />
     </div>
     <PageToolbar>
-      <SearchInput value={search} placeholder={t("search")} onChange={(v) => { setSearch(v); reset(); }} />
       <DateRangePicker from={dates.from} to={dates.to} onChange={(r) => { setDates(r); reset(); }} placeholder={t("allDates")} />
-      <ClearableSelect value={status} ariaLabel={t("statusLabel")} className="min-w-40" placeholder={t("allStatuses")}
+      <SearchInput value={search} placeholder={t("search")} onChange={(v) => { setSearch(v); reset(); }} />
+      <ClearableSelect value={status} ariaLabel={t("statusLabel")} placeholder={t("allStatuses")}
         options={STATUSES.filter((s) => showSheet || s !== "sheet").map((s) => ({ value: s, label: t(`filter.${s}`) }))} onChange={(v) => { setStatus(v); reset(); }} />
       {/* Select thường (không ClearableSelect): cần tìm theo tên (`title`) — label là avatar + tên. */}
-      <Select allowClear value={creator || undefined} aria-label={t("createdBy")} placeholder={t("allCreators")} className="min-w-48"
+      <Select allowClear value={creator || undefined} aria-label={t("createdBy")} placeholder={t("allCreators")}
         showSearch={{ optionFilterProp: "title" }} onChange={(v?: string) => { setCreator(v ?? ""); reset(); }}
         options={creators.map((s) => ({ value: s.id, title: s.user_name, label: staffLabel(s) }))} />
       <ClearFilters show={!!(search || dates.from || status || creator)} onClick={clearFilters} />

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { careDeadline, careDigestCounts, careReminders, careTasks, careWaiting, isTodo, nextTours, tourAt, type CareCustomer, type CareSource, type CareTour } from "./care.ts";
+import { careDeadline, careDigestCounts, careReminders, careTasks, careWaiting, initialOwner, isTodo, nextTours, ownerToCookie, tourAt, type CareCustomer, type CareSource, type CareTour } from "./care.ts";
 
 const ME = "me";
 const laserItem = { id: "i-laser", service_id: "s-laser", sessions: 3, refunded_at: null, service: { group_id: "laser", tourable: true } };
@@ -117,4 +117,13 @@ test("hạn nhắc tour: T−3 ngày, tin từ T−7 ngày mới tính", () => {
   assert.equal(careDeadline(task, null, at - 2 * day)?.state, "overdue");
   assert.equal(careDeadline(task, at - 8 * day, at - 2 * day)?.state, "overdue");
   assert.equal(careDeadline(task, at - 6 * day, at - 2 * day)?.state, "sent");
+});
+
+test("initialOwner: nhớ Tất cả / Chưa phân / nhân viên đang hoạt động, còn lại về mặc định", () => {
+  const open = (saved: string | undefined) => initialOwner(saved, [ME, "an"], ME);
+  assert.equal(open(undefined), ME);
+  assert.equal(open(ownerToCookie("")), "");
+  assert.equal(open(ownerToCookie("none")), "none");
+  assert.equal(open(ownerToCookie("an")), "an");
+  assert.equal(open("da-nghi"), ME);
 });

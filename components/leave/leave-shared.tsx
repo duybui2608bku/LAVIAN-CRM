@@ -52,6 +52,34 @@ export function LeaveRangeText({ r, withDays = true }: {
   return <span className="tabular-nums">{range}{tail && <span className="text-muted-foreground"> · {tail}</span>}</span>;
 }
 
+/** Thẻ đơn nghỉ trên điện thoại: người xin (trang duyệt) hoặc loại nghỉ + trạng thái, ngày, lý do; nút chia đều ở đáy thẻ. */
+export function LeaveCard({ r, person, department, actions }: {
+  r: LeaveRequest;
+  person?: React.ReactNode;
+  department?: string;
+  actions?: React.ReactNode;
+}) {
+  const t = useTranslations("leave");
+  return <div className="flex min-w-0 flex-col gap-2 text-sm">
+    <div className="flex items-start justify-between gap-2">
+      <div className="min-w-0">
+        {person ?? <LeaveKindLabel kind={r.kind} />}
+        {department && <div className="ps-6.5 text-xs text-muted-foreground">{department}</div>}
+      </div>
+      <LeaveStatusTag status={r.status} />
+    </div>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      {person && <LeaveKindLabel kind={r.kind} />}
+      <LeaveRangeText r={r} />
+    </div>
+    <p className="whitespace-pre-wrap break-words">{r.reason}</p>
+    <LeaveFlags r={r} />
+    {r.review_note && <p className="break-words text-xs text-muted-foreground">{t("note")}: {r.review_note}</p>}
+    <span className="text-xs tabular-nums text-muted-foreground">{t("sentAt")}: {dayjs(r.created_at).format("DD/MM/YYYY HH:mm")}</span>
+    {actions && <div className="grid auto-cols-fr grid-flow-col gap-2 border-t border-border pt-3 [&>.ant-btn]:w-full">{actions}</div>}
+  </div>;
+}
+
 type FormValues = { kind: LeaveKind; range: [Dayjs, Dayjs]; period: LeavePeriod; reason: string };
 
 /** Drawer tạo đơn nghỉ: loại, khoảng ngày, buổi (chỉ khi nghỉ 1 ngày), lý do. */

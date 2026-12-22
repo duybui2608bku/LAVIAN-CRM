@@ -88,7 +88,7 @@ export function SalesReportView({ team }: { team: boolean }) {
       {report?.error ? <Alert type="error" showIcon title={report.error} /> : null}
       {data?.overdue ? <Alert type="warning" showIcon title={t("overdue", { n: num(data.overdue) })} /> : null}
 
-      <div className={cn("flex flex-col gap-4 transition-opacity duration-200", pending && report && "opacity-60")}>
+      <div className={cn("fade-load flex flex-col gap-4", pending && report && "is-loading")}>
         {/* Điện thoại: 2 số tiền lớn mỗi số 1 hàng để không bị cắt. */}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 [&>:nth-child(-n+2)]:max-lg:col-span-2">
           <StatCard label={t("value")} icon={ReceiptText} loading={!report} value={value(total?.value)} hint={hint(total?.value, data?.prev.value)} />

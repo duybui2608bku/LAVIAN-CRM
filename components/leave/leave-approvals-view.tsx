@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { Button, Input, Modal, Segmented, Select, type TableProps } from "antd";
+import { Button, Input, Modal, Select, type TableProps } from "antd";
 import { Check, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -11,9 +10,11 @@ import { DateTimeCell } from "@/components/common/cells";
 import { DataTable } from "@/components/common/data-table";
 import { DateRangeFilter } from "@/components/common/date-range-filter";
 import { useCurrentUserId } from "@/components/common/permissions";
+import { FilterTabs } from "@/components/common/filter-tabs";
 import { staffLabel, type StaffRef } from "@/components/common/user-avatar";
-import { LeaveFlags, LeaveKindLabel, LeaveRangeText, LeaveStatusTag } from "@/components/leave/leave-shared";
+import { LeaveCard, LeaveFlags, LeaveKindLabel, LeaveRangeText, LeaveStatusTag } from "@/components/leave/leave-shared";
 import { Page, PageToolbar } from "@/components/layout/page";
+import { useRangeNav } from "@/hooks/use-range-nav";
 import type { DateRange } from "@/lib/date-presets";
 import { toast } from "@/lib/toast";
 import { LEAVE_STATUSES, type LeaveRequest, type LeaveStatus } from "@/types/leave";
@@ -30,7 +31,7 @@ export function LeaveApprovalsView({ rows, staff, range, selfReview }: {
 }) {
   const t = useTranslations();
   const tl = useTranslations("leave");
-  const router = useRouter();
+  const { range: shownRange, pending: loading, goRange } = useRangeNav("/leave/approvals", range);
   const me = useCurrentUserId();
   const [status, setStatus] = useState<LeaveStatus | "all">("pending");
   const [dept, setDept] = useState<string | undefined>();
@@ -41,6 +42,22 @@ export function LeaveApprovalsView({ rows, staff, range, selfReview }: {
   const filtered = rows.filter((r) => (!dept || person(r.user_id)?.department === dept) && (!user || r.user_id === user));
   const shown = status === "all" ? filtered : filtered.filter((r) => r.status === status);
   const count = (s: LeaveStatus) => filtered.filter((r) => r.status === s).length;
+
+  // null = không có nút nào (Leader xem đơn của chính mình, đơn đã từ chối / huỷ).
+  const actionsOf = (r: LeaveRequest, size: "small" | "middle") => {
+    if (!selfReview && r.user_id === me) return null;
+    if (r.status === "pending") return <>
+      <Button size={size} icon={<X className="size-3.5" />} onClick={() => setReviewing({ row: r, decision: "rejected" })}>
+        {tl("reject")}
+      </Button>
+      <Button size={size} type="primary" icon={<Check className="size-3.5" />}
+        onClick={() => setReviewing({ row: r, decision: "approved" })}>{tl("approve")}</Button>
+    </>;
+    if (r.status === "approved") return <Button size={size} danger onClick={() => setReviewing({ row: r, decision: "cancelled" })}>
+      {tl("revoke")}
+    </Button>;
+    return null;
+  };
 
   const columns: TableProps<LeaveRequest>["columns"] = [
     { title: tl("employee"), width: 200, render: (_, r) => {
@@ -59,36 +76,28 @@ export function LeaveApprovalsView({ rows, staff, range, selfReview }: {
       <LeaveFlags r={r} />
       {r.review_note && <span className="max-w-48 text-xs text-muted-foreground">{r.review_note}</span>}
     </div> },
-    { key: "actions", width: 190, align: "right", render: (_, r) => !selfReview && r.user_id === me ? null : <div className="flex justify-end gap-2">
-      {r.status === "pending" && <>
-        <Button size="small" icon={<X className="size-3.5" />} onClick={() => setReviewing({ row: r, decision: "rejected" })}>
-          {tl("reject")}
-        </Button>
-        <Button size="small" type="primary" icon={<Check className="size-3.5" />}
-          onClick={() => setReviewing({ row: r, decision: "approved" })}>{tl("approve")}</Button>
-      </>}
-      {r.status === "approved" && <Button size="small" danger onClick={() => setReviewing({ row: r, decision: "cancelled" })}>
-        {tl("revoke")}
-      </Button>}
-    </div> },
+    { key: "actions", width: 190, align: "right", render: (_, r) => <div className="flex justify-end gap-2">{actionsOf(r, "small")}</div> },
   ];
 
   return <Page>
+    <FilterTabs<LeaveStatus | "all"> value={status} onChange={setStatus} items={[
+      ...LEAVE_STATUSES.map((s) => ({ value: s, label: tl(`status_${s}`), count: count(s) })),
+      { value: "all", label: tl("all"), count: filtered.length },
+    ]} />
     <PageToolbar>
-      <DateRangeFilter value={range} onChange={(r) => router.push(`/leave/approvals?from=${r.from}&to=${r.to}`)} />
-      <Select allowClear placeholder={tl("allDepartments")} value={dept} onChange={setDept} className="w-48"
+      <DateRangeFilter value={shownRange} onChange={goRange} />
+      <Select allowClear placeholder={tl("allDepartments")} value={dept} onChange={setDept}
         options={DEPARTMENTS.map((d) => ({ value: d, label: t(`users.dept_${d}`) }))} />
       <Select allowClear showSearch={{ optionFilterProp: "title" }} placeholder={tl("allStaff")} value={user} onChange={setUser}
-        className="w-52" options={staff.filter((s) => rows.some((r) => r.user_id === s.id))
+        options={staff.filter((s) => rows.some((r) => r.user_id === s.id))
           .map((s) => ({ value: s.id, label: staffLabel(s), title: s.user_name }))} />
     </PageToolbar>
-    <div className="max-w-full overflow-x-auto">
-      <Segmented<LeaveStatus | "all"> value={status} onChange={setStatus} options={[
-        ...LEAVE_STATUSES.map((s) => ({ value: s, label: `${tl(`status_${s}`)} (${count(s)})` })),
-        { value: "all", label: `${tl("all")} (${filtered.length})` },
-      ]} />
-    </div>
-    <DataTable<LeaveRequest> columns={columns} dataSource={shown} empty={status === "pending" ? tl("emptyPending") : tl("empty")} />
+    <DataTable<LeaveRequest> columns={columns} dataSource={shown} loading={loading} empty={status === "pending" ? tl("emptyPending") : tl("empty")}
+      mobileCard={(r) => {
+        const p = person(r.user_id);
+        return <LeaveCard r={r} person={staffLabel(p)} department={p?.department ? t(`users.dept_${p.department}`) : undefined}
+          actions={actionsOf(r, "middle")} />;
+      }} />
     {reviewing && <ReviewModal {...reviewing} staff={staff} onClose={() => setReviewing(null)} />}
   </Page>;
 }

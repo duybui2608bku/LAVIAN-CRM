@@ -57,22 +57,20 @@ export function LeaveCalendar({ rows, staff, today, me }: { rows: LeaveRequest[]
 
   return <Page>
     <PageToolbar>
+      <Button type="primary" icon={<Plus className="size-4" />} onClick={() => setCreating(true)}>{tl("create")}</Button>
       <div className="flex items-center gap-2">
         <Button icon={<ChevronLeft className="size-4" />} aria-label={tl("prevMonth")} onClick={() => goMonth(-1)} />
         <Button icon={<ChevronRight className="size-4" />} aria-label={tl("nextMonth")} onClick={() => goMonth(1)} />
         <Button onClick={goToday}>{tl("today")}</Button>
-        <h2 className="ms-2 min-w-36 text-lg font-semibold tracking-tight first-letter:uppercase" aria-live="polite">
+        <h2 className="ms-2 min-w-36 text-lg max-sm:order-first max-sm:ms-0 max-sm:me-auto max-sm:min-w-0 font-semibold tracking-tight first-letter:uppercase" aria-live="polite">
           {dayjs(monthStart).format("MMMM YYYY")}
         </h2>
       </div>
-      <Select allowClear placeholder={tl("allDepartments")} value={dept} onChange={setDept} className="w-48"
+      <Select allowClear placeholder={tl("allDepartments")} value={dept} onChange={setDept}
         options={DEPARTMENTS.map((d) => ({ value: d, label: t(`users.dept_${d}`) }))} />
       <Select allowClear showSearch={{ optionFilterProp: "title" }} placeholder={tl("allStaff")} value={user} onChange={setUser}
-        className="w-52" options={staff.filter((s) => s.status !== "banned" || rows.some((r) => r.user_id === s.id))
+        options={staff.filter((s) => s.status !== "banned" || rows.some((r) => r.user_id === s.id))
           .map((s) => ({ value: s.id, label: staffLabel(s), title: s.user_name }))} />
-      <Button type="primary" icon={<Plus className="size-4" />} onClick={() => setCreating(true)} className="sm:ms-auto">
-        {tl("create")}
-      </Button>
     </PageToolbar>
 
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
@@ -91,7 +89,7 @@ export function LeaveCalendar({ rows, staff, today, me }: { rows: LeaveRequest[]
               i >= 5 && "text-muted-foreground/70")}>{w}</div>)}
         </div>
         {weeks.map((week) => <Week key={week[0]} week={week} rows={filtered} month={month} today={today} selected={selected}
-          mobile={mobile} onSelect={select} name={name} avatar={(id) => byId.get(id)?.avatar_url ?? null} />)}
+          mobile={mobile} onSelect={select} name={name} />)}
       </div>
 
       <section className="surface flex flex-col gap-3 p-4 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto">
@@ -128,7 +126,7 @@ export function LeaveCalendar({ rows, staff, today, me }: { rows: LeaveRequest[]
 }
 
 /** 1 hàng tuần: 7 ô ngày (bấm chọn) + lớp thanh nghỉ phép xếp làn phía trên. */
-function Week({ week, rows, month, today, selected, mobile, onSelect, name, avatar }: {
+function Week({ week, rows, month, today, selected, mobile, onSelect, name }: {
   week: string[];
   rows: LeaveRequest[];
   month: string;
@@ -137,7 +135,6 @@ function Week({ week, rows, month, today, selected, mobile, onSelect, name, avat
   mobile: boolean;
   onSelect: (d: string) => void;
   name: (id: string) => string;
-  avatar: (id: string) => string | null;
 }) {
   const tl = useTranslations("leave");
   const placed = weekLanes(rows, week);
@@ -159,9 +156,9 @@ function Week({ week, rows, month, today, selected, mobile, onSelect, name, avat
           isSelected && "bg-primary/6 hover:bg-primary/10",
         )}>
         <span className={cn(
-          "flex size-7 items-center justify-center rounded-full text-sm tabular-nums",
+          "flex size-6 max-sm:size-7 items-center justify-center rounded-full text-sm tabular-nums",
           !d.startsWith(month) && "text-muted-foreground/50",
-          isToday && "bg-primary font-semibold text-white",
+          isToday && "bg-primary font-semibold text-primary-foreground",
           isSelected && !isToday && "font-semibold text-primary ring-1 ring-primary",
         )}>{Number(d.slice(8))}</span>
         {mobile && items.length > 0 && <span className="flex items-center gap-0.5" aria-hidden>
@@ -172,7 +169,7 @@ function Week({ week, rows, month, today, selected, mobile, onSelect, name, avat
       </button>;
     })}
 
-    {!mobile && <div className="pointer-events-none absolute inset-x-0 top-10 grid grid-cols-7 gap-y-1"
+    {!mobile && <div className="pointer-events-none absolute inset-x-0 top-8 grid grid-cols-7 gap-y-1"
       style={{ gridAutoRows: `${LANE_H}px` }}>
       {placed.filter((p) => p.lane < MAX_LANES).map((p) => {
         const r = p.item;
@@ -184,17 +181,16 @@ function Week({ week, rows, month, today, selected, mobile, onSelect, name, avat
           style={{
             gridColumn: `${p.col + 1} / span ${p.span}`,
             gridRow: p.lane + 1,
-            background: pending ? "var(--background)" : `color-mix(in oklab, ${color} 15%, transparent)`,
-            border: pending ? `1px dashed ${color}` : undefined,
-            borderLeft: !pending && !p.clipStart ? `3px solid ${color}` : undefined,
+            background: pending ? "var(--card)" : `color-mix(in oklab, ${color} 12%, var(--card))`,
+            border: `1px ${pending ? `dashed ${color}` : "solid transparent"}`,
           }}
           className={cn(
-            "pointer-events-auto flex min-w-0 items-center gap-1 overflow-hidden px-1.5 text-xs transition-[filter] hover:brightness-95",
-            !p.clipStart && "ms-1 rounded-s-md",
-            !p.clipEnd && "me-1 rounded-e-md",
+            "pointer-events-auto flex min-w-0 items-center gap-1.5 overflow-hidden px-1.5 text-xs transition-[filter] hover:brightness-95",
+            !p.clipStart && "ms-1.5 rounded-s-sm",
+            !p.clipEnd && "me-1.5 rounded-e-sm",
           )}>
-          <UserAvatar src={avatar(r.user_id)} size={16} />
-          <span className="truncate font-medium">{name(r.user_id)}</span>
+          <span className="size-1.5 shrink-0 rounded-full" style={{ background: color }} aria-hidden />
+          <span className="truncate">{name(r.user_id)}</span>
           {r.period !== "full" && <span className="shrink-0 text-muted-foreground">· {tl(`period_${r.period}`)}</span>}
         </button>;
       })}

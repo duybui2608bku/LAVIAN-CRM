@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Button, type TableProps } from "antd";
 import { CalendarDays, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -12,8 +11,9 @@ import { DateTimeCell } from "@/components/common/cells";
 import { ConfirmAction } from "@/components/common/confirm-action";
 import { DataTable } from "@/components/common/data-table";
 import { DateRangeFilter } from "@/components/common/date-range-filter";
-import { CreateLeaveDrawer, LeaveFlags, LeaveKindLabel, LeaveRangeText, LeaveStatusTag } from "@/components/leave/leave-shared";
+import { CreateLeaveDrawer, LeaveCard, LeaveFlags, LeaveKindLabel, LeaveRangeText, LeaveStatusTag } from "@/components/leave/leave-shared";
 import { Page, PageToolbar } from "@/components/layout/page";
+import { useRangeNav } from "@/hooks/use-range-nav";
 import type { DateRange } from "@/lib/date-presets";
 import { daysInYear } from "@/lib/leave";
 import { toast } from "@/lib/toast";
@@ -23,7 +23,7 @@ type Span = Pick<LeaveRequest, "start_date" | "end_date" | "period">;
 
 /** Ô số liệu nhỏ đầu trang. */
 function Stat({ label, value }: { label: string; value: React.ReactNode }) {
-  return <div className="surface flex min-w-40 flex-col gap-0.5 px-4 py-3">
+  return <div className="surface flex min-w-0 flex-col gap-0.5 px-4 py-3 sm:min-w-40">
     <span className="text-xs text-muted-foreground">{label}</span>
     <span className="text-xl font-semibold tabular-nums">{value}</span>
   </div>;
@@ -38,7 +38,7 @@ export function MyLeaveView({ rows, range, year, approved, pendingCount }: {
   pendingCount: number;
 }) {
   const t = useTranslations("leave");
-  const router = useRouter();
+  const { range: shownRange, pending: loading, goRange } = useRangeNav("/leave", range);
   const [creating, setCreating] = useState(false);
   const [pending, start] = useTransition();
 
@@ -47,6 +47,11 @@ export function MyLeaveView({ rows, range, year, approved, pendingCount }: {
     if (res.error) return void toast.error(res.error);
     toast.success(t("cancelled"));
   });
+
+  const cancelButton = (r: LeaveRequest, size: "small" | "middle") => r.status === "pending" &&
+    <ConfirmAction title={t("cancelConfirm")} onConfirm={() => cancel(r.id)}>
+      <Button size={size} danger disabled={pending}>{t("cancel")}</Button>
+    </ConfirmAction>;
 
   const columns: TableProps<LeaveRequest>["columns"] = [
     { title: t("kind"), width: 140, render: (_, r) => <LeaveKindLabel kind={r.kind} /> },
@@ -58,25 +63,23 @@ export function MyLeaveView({ rows, range, year, approved, pendingCount }: {
       {r.review_note && <span className="max-w-56 text-xs text-muted-foreground">{r.review_note}</span>}
     </div> },
     { title: t("sentAt"), width: 110, render: (_, r) => <DateTimeCell value={r.created_at} /> },
-    { key: "actions", width: 90, align: "right", render: (_, r) => r.status === "pending" &&
-      <ConfirmAction title={t("cancelConfirm")} onConfirm={() => cancel(r.id)}>
-        <Button size="small" danger disabled={pending}>{t("cancel")}</Button>
-      </ConfirmAction> },
+    { key: "actions", width: 90, align: "right", render: (_, r) => cancelButton(r, "small") },
   ];
 
   return <Page>
     <PageToolbar>
-      <Button type="primary" icon={<Plus className="size-4" />} onClick={() => setCreating(true)}>{t("create")}</Button>
-      <DateRangeFilter value={range} onChange={(r) => router.push(`/leave?from=${r.from}&to=${r.to}`)} />
-      <Link href="/leave/calendar" prefetch={false}>
-        <Button icon={<CalendarDays className="size-4" />}>{t("viewCalendar")}</Button>
+      <Button type="primary" className="max-sm:col-span-1" icon={<Plus className="size-4" />} onClick={() => setCreating(true)}>{t("create")}</Button>
+      <DateRangeFilter className="max-sm:order-last" value={shownRange} onChange={goRange} />
+      <Link href="/leave/calendar" prefetch={false} className="max-sm:col-span-1">
+        <Button className="max-sm:w-full" icon={<CalendarDays className="size-4" />}>{t("viewCalendar")}</Button>
       </Link>
     </PageToolbar>
-    <div className="flex flex-wrap gap-3">
+    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
       <Stat label={t("usedThisYear", { year })} value={t("days", { n: daysInYear(approved, year) })} />
       <Stat label={t("status_pending")} value={pendingCount} />
     </div>
-    <DataTable<LeaveRequest> columns={columns} dataSource={rows} empty={t("emptyMine")} />
+    <DataTable<LeaveRequest> columns={columns} dataSource={rows} loading={loading} empty={t("emptyMine")}
+      mobileCard={(r) => <LeaveCard r={r} actions={cancelButton(r, "middle")} />} />
     {creating && <CreateLeaveDrawer onClose={() => setCreating(false)} />}
   </Page>;
 }

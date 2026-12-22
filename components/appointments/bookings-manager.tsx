@@ -20,6 +20,7 @@ import { DataTable } from "@/components/common/data-table";
 import { MessagesModal, type MessagesCustomer } from "@/components/appointments/messages-modal";
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
+import { FilterTabs } from "@/components/common/filter-tabs";
 import { FormDrawer } from "@/components/common/form-drawer";
 import { NamePhone } from "@/components/common/name-phone";
 import { NoteCell, NotesPanel } from "@/components/common/notes";
@@ -316,6 +317,8 @@ export function BookingsManager({
         <StatCard label={t("kpiShowUp")} value={counts.showUp} icon={CircleCheck} iconTone="success" />
       </div>
 
+      <FilterTabs<Tab> value={tab} onChange={setTab}
+        items={(["today", "tomorrow", "action", "all"] as const).map((k) => ({ value: k, label: t(`tab.${k}`) }))} />
       <PageToolbar>
         {canEdit && (
           <Button type="primary" icon={<CalendarPlus className="size-4" />} onClick={() => setCreating(true)}>
@@ -323,20 +326,7 @@ export function BookingsManager({
           </Button>
         )}
         <SearchInput placeholder={t("searchPlaceholder")} value={search} onChange={setSearch} />
-        {/* Lọc nhanh dạng nút như Sales Management; nút đang chọn viền màu chính. */}
-        {(["today", "tomorrow", "action", "all"] as const).map((k) => (
-          <Button
-            key={k}
-            aria-pressed={tab === k}
-            type={tab === k ? "primary" : "default"}
-            ghost={tab === k}
-            onClick={() => setTab(k)}
-          >
-            {t(`tab.${k}`)}
-          </Button>
-        ))}
         <ClearableSelect
-          className="min-w-40"
           value={status}
           onChange={setStatus}
           options={[...BOOKING_STATUSES, "show_up" as const].map((s) => ({ value: s, label: statusLabel(s) }))}
@@ -344,7 +334,6 @@ export function BookingsManager({
           ariaLabel={t("colStatus")}
         />
         <ClearableSelect
-          className="min-w-40"
           value={staffId}
           onChange={setStaffId}
           options={staffOptions(staff)}

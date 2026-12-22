@@ -7,6 +7,18 @@ import { addDays } from "./date-presets.ts";
 // - Đến hạn liệu trình: journeyDue (kiểm tra Laser / Plasma, Dặm).
 // Literal import (./cards.ts) để node --test chạy được.
 
+/** Cookie nhớ lựa chọn lọc nhân viên ở /care/cards — riêng từng tài khoản (máy dùng chung không lẫn nhau). */
+export const careOwnerCookie = (me: string) => `care_owner_${me}`;
+/** Giá trị lọc: "" = tất cả, "none" = chưa phân Telesales, còn lại = id nhân viên. */
+export const UNASSIGNED_OWNER = "none";
+const ALL_OWNERS = "all";
+export const ownerToCookie = (owner: string) => owner || ALL_OWNERS;
+/** Lọc lúc mở trang: lựa chọn đã nhớ; chưa có hoặc nhân viên không còn hoạt động → mặc định. */
+export function initialOwner(saved: string | undefined, activeIds: readonly string[], fallback: string): string {
+  if (saved === ALL_OWNERS) return "";
+  return saved && (saved === UNASSIGNED_OWNER || activeIds.includes(saved)) ? saved : fallback;
+}
+
 type Item = Parameters<typeof journeyDue>[0][number]["items"][number];
 export type CareCard = {
   id: string; customer_id: string; cancelled_at: string | null; refunded_at?: string | null;
