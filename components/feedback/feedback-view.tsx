@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { Button, Form, Image, Input, Segmented, Select, type TableProps } from "antd";
 import { ImageIcon, MessageSquare, Plus, Send, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -16,8 +15,10 @@ import { DateRangeFilter } from "@/components/common/date-range-filter";
 import { FormDrawer } from "@/components/common/form-drawer";
 import { ImageUpload } from "@/components/common/image-upload";
 import { Section } from "@/components/common/section";
+import { FilterTabs } from "@/components/common/filter-tabs";
 import { staffLabel, staffName, type StaffRef } from "@/components/common/user-avatar";
 import { Page, PageToolbar } from "@/components/layout/page";
+import { useRangeNav } from "@/hooks/use-range-nav";
 import type { DateRange } from "@/lib/date-presets";
 import { toast } from "@/lib/toast";
 import {
@@ -47,7 +48,7 @@ export function FeedbackView({ rows, staff, range, openId, me }: {
 }) {
   const t = useTranslations();
   const tf = useTranslations("feedback");
-  const router = useRouter();
+  const { range: shownRange, pending: loading, goRange } = useRangeNav("/feedback", range);
   const [status, setStatus] = useState<FeedbackStatus | "all">("all");
   const [kind, setKind] = useState<FeedbackKind | undefined>();
   const [dept, setDept] = useState<string | undefined>();
@@ -87,21 +88,34 @@ export function FeedbackView({ rows, staff, range, openId, me }: {
   ];
 
   return <Page>
+    <FilterTabs<FeedbackStatus | "all"> value={status} onChange={setStatus} items={[
+      { value: "all", label: tf("all"), count: filtered.length },
+      ...FEEDBACK_STATUSES.map((s) => ({ value: s, label: tf(`status_${s}`), count: count(s) })),
+    ]} />
     <PageToolbar>
       <Button type="primary" icon={<Plus className="size-4" />} onClick={() => setCreating(true)}>{tf("create")}</Button>
-      <DateRangeFilter value={range} onChange={(r) => router.push(`/feedback?from=${r.from}&to=${r.to}`)} />
-      <Select allowClear placeholder={tf("allKinds")} value={kind} onChange={setKind} className="w-36"
+      <DateRangeFilter value={shownRange} onChange={goRange} />
+      <Select allowClear placeholder={tf("allKinds")} value={kind} onChange={setKind}
         options={FEEDBACK_KINDS.map((k) => ({ value: k, label: tf(`kind_${k}`) }))} />
-      {me.isAdmin && <Select allowClear placeholder={tf("allDepartments")} value={dept} onChange={setDept} className="w-48"
+      {me.isAdmin && <Select allowClear placeholder={tf("allDepartments")} value={dept} onChange={setDept}
         options={DEPARTMENTS.map((d) => ({ value: d, label: t(`users.dept_${d}`) }))} />}
     </PageToolbar>
-    <div className="max-w-full overflow-x-auto">
-      <Segmented<FeedbackStatus | "all"> value={status} onChange={setStatus} options={[
-        { value: "all", label: `${tf("all")} (${filtered.length})` },
-        ...FEEDBACK_STATUSES.map((s) => ({ value: s, label: `${tf(`status_${s}`)} (${count(s)})` })),
-      ]} />
-    </div>
-    <DataTable<Feedback> columns={columns} dataSource={shown} empty={tf("empty")}
+    <DataTable<Feedback> columns={columns} dataSource={shown} loading={loading} empty={tf("empty")}
+      mobileCard={(r) => <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex items-start justify-between gap-2">
+          <span className="line-clamp-2 min-w-0 break-words font-medium">{r.title}</span>
+          <StatusBadge status={r.status} />
+        </div>
+        <p className="line-clamp-2 break-words text-sm text-muted-foreground">{r.body}</p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          <span>{tf(`kind_${r.kind}`)}</span>
+          {me.isAdmin && <span>{staffName(staff, r.created_by)}</span>}
+          {me.isAdmin && r.department && <span>{t(`users.dept_${r.department}`)}</span>}
+          <span className="tabular-nums">{dayjs(r.created_at).format("DD/MM/YYYY HH:mm")}</span>
+          {r.images.length > 0 && <span className="flex items-center gap-1"><ImageIcon className="size-3.5" aria-hidden />{r.images.length}</span>}
+          {r.comments.length > 0 && <span className="flex items-center gap-1"><MessageSquare className="size-3.5" aria-hidden />{r.comments.length}</span>}
+        </div>
+      </div>}
       onRow={(r) => ({ onClick: () => setOpenIdState(r.id), className: "cursor-pointer" })} />
     {creating && <CreateDrawer onClose={() => setCreating(false)} />}
     {open && <FeedbackDrawer key={open.id} row={open} staff={staff} me={me} onClose={() => setOpenIdState(null)} />}
@@ -125,7 +139,7 @@ function CreateDrawer({ onClose }: { onClose: () => void }) {
   return <FormDrawer open onClose={onClose} pending={pending} submitText={tf("send")} onSubmit={() => form.submit()}>
     <Form form={form} layout="vertical" requiredMark={false} onFinish={submit} initialValues={{ kind: "feedback" }}>
       <Form.Item name="kind" label={tf("kind")}>
-        <Segmented<FeedbackKind> options={FEEDBACK_KINDS.map((k) => ({ value: k, label: tf(`kind_${k}`) }))} />
+        <Segmented<FeedbackKind> block options={FEEDBACK_KINDS.map((k) => ({ value: k, label: tf(`kind_${k}`) }))} />
       </Form.Item>
       <Form.Item name="title" label={tf("titleLabel")} rules={[{ required: true, whitespace: true, message: tf("titleRequired") }, { max: 200 }]}>
         <Input placeholder={tf("titlePlaceholder")} maxLength={200} />

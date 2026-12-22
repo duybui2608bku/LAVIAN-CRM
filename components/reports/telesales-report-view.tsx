@@ -130,7 +130,7 @@ export function TelesalesReportView() {
         />
       ) : null}
 
-      <div className={cn("flex flex-col gap-4 transition-opacity duration-200", pending && report && "opacity-60")}>
+      <div className={cn("fade-load flex flex-col gap-4", pending && report && "is-loading")}>
         {/* 6 thẻ số liệu */}
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
           {CARDS.map(({ key, icon, tone, lowerIsBetter }) => {

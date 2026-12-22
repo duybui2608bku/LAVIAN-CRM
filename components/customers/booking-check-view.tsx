@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Progress, Segmented, type TableProps } from "antd";
 import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
@@ -17,6 +17,7 @@ import { ClearableSelect } from "@/components/common/clearable-select";
 import { DataTable } from "@/components/common/data-table";
 import { DateRangeFilter, initialRange } from "@/components/common/date-range-filter";
 import { SearchInput } from "@/components/common/filter-controls";
+import { FilterTabs } from "@/components/common/filter-tabs";
 import { NamePhone } from "@/components/common/name-phone";
 import { Section } from "@/components/common/section";
 import { staffLabel, staffOptions } from "@/components/common/user-avatar";
@@ -49,8 +50,9 @@ export function BookingCheckView() {
   useEffect(() => () => { stopped.current = true; }, []); // rời trang → thôi gửi lịch mới
 
   const queryKey = ["booking-checks", by, range.from, range.to];
-  const { data, error, isPending } = useQuery({
+  const { data, error, isPending, isPlaceholderData } = useQuery({
     queryKey,
+    placeholderData: keepPreviousData, // đổi ngày: giữ bảng cũ (mờ) tới khi có dữ liệu mới
     queryFn: async () => {
       const res = await getBookingChecks(by, range.from, range.to);
       if (!res.data) throw new Error(res.error);
@@ -158,17 +160,21 @@ export function BookingCheckView() {
 
   return (
     <>
+      <FilterTabs<CheckGroup | ""> value={group} onChange={setGroup} ariaLabel={t("result")}
+        items={(["", ...GROUPS] as const).map((g) => ({
+          value: g, label: t(`groups.${g || "all"}`), count: g ? counts[g] : counts.total, title: t(`groupHint.${g || "all"}`),
+        }))} />
       <PageToolbar>
+        {run ? <Button onClick={() => { stopped.current = true; }}>{t("stop")}</Button>
+          : <Button type="primary" icon={<Sparkles className="size-4" />} disabled={!todo.length || isPlaceholderData} onClick={() => start(todo)}>
+            {t("run", { n: todo.length })}
+          </Button>}
         <Segmented<DateField> aria-label={t("dateBy")} value={by} onChange={setBy}
           options={[{ value: "scheduled_at", label: t("bySchedule") }, { value: "created_at", label: t("byCreated") }]} />
         <DateRangeFilter value={range} onChange={setRange} />
         <SearchInput placeholder={t("search")} value={search} onChange={setSearch} />
-        <ClearableSelect className="min-w-40" value={staffId} onChange={setStaffId} options={staffOptions(staff)}
+        <ClearableSelect value={staffId} onChange={setStaffId} options={staffOptions(staff)}
           placeholder={t("allStaff")} ariaLabel={t("staff")} />
-        {run ? <Button onClick={() => { stopped.current = true; }}>{t("stop")}</Button>
-          : <Button type="primary" icon={<Sparkles className="size-4" />} disabled={!todo.length} onClick={() => start(todo)}>
-            {t("run", { n: todo.length })}
-          </Button>}
       </PageToolbar>
 
       {run && <div aria-live="polite" className="surface p-3 text-sm">
@@ -178,18 +184,9 @@ export function BookingCheckView() {
       {error && <Alert type="error" showIcon title={error.message} />}
       {failed && <Alert type="warning" showIcon closable title={t("failed", failed)} />}
 
-      {/* Lọc nhanh theo trạng thái kèm số lượng — thay cho thẻ số liệu. */}
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("result")}>
-        {(["", ...GROUPS] as const).map((g) => (
-          <Button key={g} aria-pressed={group === g} type={group === g ? "primary" : "default"} ghost={group === g}
-            title={t(`groupHint.${g || "all"}`)} onClick={() => setGroup(g)}>
-            {t(`groups.${g || "all"}`)} <span className="font-semibold tabular-nums">{g ? counts[g] : counts.total}</span>
-          </Button>
-        ))}
-      </div>
       {group && <p className="text-sm text-muted-foreground">{t(`groupHint.${group}`)}</p>}
 
-      <DataTable columns={columns} dataSource={rows} loading={isPending} empty={t("empty")} rowClassName="group" />
+      <DataTable columns={columns} dataSource={rows} loading={isPending || isPlaceholderData} empty={t("empty")} rowClassName="group" />
 
       {byStaff.length > 0 && <Section title={t("byStaff")}>
         <DataTable columns={staffColumns} dataSource={byStaff} pageSize={0} />

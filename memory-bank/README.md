@@ -35,6 +35,8 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **Ngôn ngữ:** next-intl, cookie `NEXT_LOCALE`, 3 bản `vi` / `en` / `id` ở `messages/`. Tiếng Việt: giữ 3 tên **Telesales · Sales · Master**, "quản trị viên" (không "admin").
 - **Trang** = `Page` / `PageHeader` / `PageToolbar`; **bảng** = `DataTable`, 20 dòng, chỉ xem. Sửa trong `AppDrawer` / `FormDrawer`, mặc định 1 cột, mở bằng icon ở cột tên.
 - **Có ngày thì có lọc ngày** (`DateRangePicker`, URL `?from=&to=`). Số dư cộng dồn thì không cần.
+- **Tab và bộ lọc:** đổi trang = `Tabs` gạch chân; lọc nhanh = `FilterTabs`, ngay trên `PageToolbar`; hàng lọc: nút chính → ngày → tìm → ô chọn → Xoá bộ lọc, không tự đặt `w-*`. Tím đặc chỉ cho nút chính.
+- **Trạng thái chờ:** giữ dữ liệu cũ và làm mờ (`fade-load` + `is-loading`, hoặc `DataTable loading`), lần đầu thì dòng xương. Lọc ngày qua URL dùng `useRangeNav`.
 - Trạng thái luôn là `StatusTag`. Xoá / cấm / đăng xuất luôn hỏi lại, không `window.confirm()`.
 - Server action đã `revalidatePath` thì không gọi thêm `router.refresh()`.
 - **Master chỉ dùng điện thoại:** thiết kế mobile trước, tiền hiện VND. Người khác hiện Rupiah.
@@ -63,6 +65,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-22 — Chờ tải trang và gọi API mượt hơn (openspec smooth-loading)
+- **Thay đổi:** đổi ngày / bộ lọc thì giữ dữ liệu cũ và mờ dần thay vì đứng hình hoặc trống bảng; ô ngày đổi ngay; menu có chấm "đang mở"; khung xương trang hiện dần, đúng nhịp trang.
+- **File ảnh hưởng:** `hooks/use-range-nav.ts`, `components/layout/{link-pending,app-shell,page}.tsx`, `components/common/data-table.tsx`, `app/globals.css`, `app/(app)/loading.tsx`, các trang lọc ngày và báo cáo
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Prefetch menu vẫn tắt vì hạn mức Vercel, nên bấm menu vẫn chờ 1 lượt gọi server mới thấy khung xương.
+
+### 2026-12-22 — Một kiểu tab, bộ lọc cho mọi trang; gọn Góp ý và Lịch nghỉ (openspec calm-filters-calendar)
+- **Thay đổi:** lọc nhanh mọi trang dùng `FilterTabs` nằm trên hàng lọc; `Segmented` toàn app từ nền tím sang trung tính; hàng lọc cùng thứ tự và bề rộng (`.page-toolbar` ở `globals.css`); thanh nghỉ trên lịch bỏ vạch trái + ảnh, còn nền nhạt + chấm màu + tên; vòng tròn ngày nhỏ lại. Điện thoại: hàng lọc 2 cột, thẻ riêng cho góp ý và đơn nghỉ qua `DataTable.mobileCard`, nút ở đáy thẻ (nút chữ ở cột "actions" mặc định nằm góc phải, đè nội dung).
+- **File ảnh hưởng:** `app/globals.css`, `components/layout/page.tsx`, `components/common/{filter-tabs,antd-provider,data-table,date-range-filter}.tsx`, các trang danh sách, `components/feedback/feedback-view.tsx`, `components/leave/*.tsx`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt.
+
 ### 2026-12-22 — Kiểm tra booking: gộp tin WA + IG của cùng khách (openspec booking-check)
 - **Thay đổi:** trước đây AI chỉ đọc 1 hội thoại gắn với khách, nên khách hỏi IG rồi chốt ở WA bị báo ảo. Nay đọc thêm 6 số WA và IG có cùng SĐT (tin kênh khác tối đa 30 ngày trước lúc tạo lịch), ghi kênh ở bằng chứng. AI trả ngày khách chốt, mã tự so với ngày hẹn; "Ảo" phải được AI kết luận 2 lần; đọc được JSON hỏng của model.
 - **File ảnh hưởng:** `lib/booking-check{,-server}.ts` (+ test), `lib/smax-{threads,messages,inbox}.ts`, `app/api/booking-check/route.ts`, `components/appointments/chat-bubbles.tsx`, `supabase/migrations/20261222110000_booking_checks_recheck.sql`
@@ -78,6 +90,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **File ảnh hưởng:** `supabase/migrations/20261221150000_booking_checks.sql`, `lib/booking-check{,-server}.ts`, `app/api/booking-check/`, `app/(app)/customers/bookings/check/`, `components/appointments/booking-tabs.tsx`, `components/customers/booking-check-view.tsx`, `lib/{menu,smax-messages}.ts`, `messages/*.json`
 - **Còn dở / ghi chú:** Migration ĐÃ chạy trên DB thật 21/12. PR #265, #266 đã merge. Người dùng chốt 21/12: lọc được cả ngày hẹn (mặc định) lẫn ngày tạo; khách chưa chốt ngày = Ảo. Migration `20261221170000_booking_checks_verdicts.sql` ĐÃ chạy trên DB thật 21/12. Chưa xem trên trình duyệt, chưa thử hội thoại thật. Cần thêm `BEEKNOEE_API_KEY` vào Vercel. SMAX chỉ trả tối đa 20 tin mỗi lần dù xin 30; lấy tin cũ hơn bằng `before=<giờ>`.
 
+### 2026-12-21 — Xoá mềm 1 lịch hẹn trùng (sửa tay dữ liệu, không đổi mã)
+- **Thay đổi:** khách có 2 lịch cùng ngày 21/12 (11:27 và 15:50, đều Confirmed, Chưa đến). Người dùng chọn xoá lịch 11:27: đặt `deleted_at` bằng SQL trên DB thật.
+- **File ảnh hưởng:** không có mã nguồn.
+- **Còn dở / ghi chú:** khôi phục: đặt `deleted_at = null` cho `clinic_appointments` id `0865172d-8677-41a6-a1f4-7ab7b4dc8dce`.
+
+### 2026-12-21 — Sửa dữ liệu thẻ ALIS0028 / 0162 / 0163 (một hoá đơn chung)
+- **Thay đổi:** sửa thẳng trên DB thật, người dùng đã duyệt. ALIS0028: dòng VIP thành Natural Soft Brow 4,95tr (đã trừ 5% giới thiệu = 550k), thêm Nano Lip 5tr và Laser 0đ, thu 9,45tr quẹt thẻ ngày 5/12, công nợ 0; tour 5/12 = laser + môi, tour mày dự kiến 28/12. ALIS0162, 0163: ngày thu 17/12 về 5/12.
+- **File ảnh hưởng:** không có mã nguồn.
+- **Còn dở / ghi chú:** không gán người giới thiệu cho ALIS0028 vì 5% đã trừ vào giá (gán thêm là trả hai lần). Còn thiếu: ảnh thanh toán, Master nhận 2 tour 5/12, kết quả kiểm tra 28/12 (phun hay laser tiếp).
+
 ### 2026-12-21 — Thẻ VIP mày + môi tự chia đôi giá khi tính công Master (openspec vip-card-auto-split)
 - **Thay đổi:** Hàm `net_price`: thẻ CRM có VIP mày + DV môi (nhóm `bibir`), đúng 1 dòng giá 0 → giá sau voucher của cặp chia đôi; cả 2 dòng có giá thì giữ nguyên. Kèm sửa voucher bị bỏ qua khi mọi dòng gốc giá 0. Giá ghi trên thẻ, tổng thẻ, công nợ không đổi.
 - **File ảnh hưởng:** `supabase/migrations/20261221100000_vip_net_price_split.sql`, `openspec/changes/vip-card-auto-split/`
@@ -87,6 +109,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **Thay đổi:** Trên DB thật, theo yêu cầu người dùng: huỷ 2 thẻ (`cancelled_at`) và xoá mềm 5 tour của thẻ. Cả hai chưa thu tiền, chưa có tour xác nhận. Làm thẳng trên DB vì ALIS0033 có tour đã có Master nhận, nút huỷ trên app chặn.
 - **File ảnh hưởng:** không có (chỉ dữ liệu).
 - **Còn dở / ghi chú:** Người dùng chọn chỉ xoá thẻ: 2 khách, lịch hẹn và voucher demo vẫn còn. `cancelled_by` để trống.
+
+### 2026-12-19 — Chăm sóc khách hàng: nhớ bộ lọc nhân viên
+- **Thay đổi:** `/care/cards` nhớ lựa chọn lọc nhân viên gần nhất của từng tài khoản (cookie `care_owner_<id>`, theo trình duyệt). Telesales chưa chọn gì vẫn mặc định thấy khách của mình. Lý do: Angel vừa Telesales vừa CSKH, mỗi tài khoản chỉ 1 bộ phận; Telesales đã đủ quyền CSKH nên giữ nguyên bộ phận.
+- **File ảnh hưởng:** `lib/care.ts` (+ test), `components/care/care-cards-table.tsx`, `app/(app)/care/cards/page.tsx`
+- **Còn dở / ghi chú:** Chưa xem trên trình duyệt. "Hoàn thành treatment" đang tính theo từng buổi; chưa có mục riêng cho khách xong cả liệu trình.
 
 ### 2026-12-19 — Sales Management: mặc định Hôm nay, chấm khách lên đầu tên
 - **Thay đổi:** Máy tính cũng mặc định lọc Hôm nay như tablet / điện thoại (mở theo `?customer=` vẫn hiện mọi ngày). Chấm chuyển ra trước tên, canh giữa theo dòng tên: xanh = khách mới, cam = khách cũ (đã đến trước lịch đó); áp cho cả bảng và thẻ điện thoại.

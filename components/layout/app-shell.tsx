@@ -48,6 +48,7 @@ import { SheetDataProvider, useSheetData } from "@/components/common/sheet-data"
 import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { LocaleFlag } from "@/components/common/locale-flag";
 import { UserAvatar } from "@/components/common/user-avatar";
+import { LinkPending } from "@/components/layout/link-pending";
 import { Logo } from "@/components/layout/logo";
 import { NotificationBell, useNotifications } from "@/components/layout/notification-bell";
 import { ProfileDialog } from "@/components/layout/profile-dialog";
@@ -154,7 +155,7 @@ export function AppShell({
   const link = ({ key, href, label }: MenuLink) => ({
     key: href,
     icon: icon(key),
-    label: <Link href={href} prefetch={false}>{t(`nav.${label ?? key}`)}</Link>,
+    label: <Link href={href} prefetch={false}>{t(`nav.${label ?? key}`)}<LinkPending /></Link>,
   });
   // Mở rộng: cha rồi các con thụt lề (`.nav-child` ở globals.css).
   // Thu gọn: chỉ icon cha; cha có con → submenu, rê chuột hiện popup gồm trang cha + các con.
@@ -321,7 +322,7 @@ function BottomTabs({
   );
   const cls = (active: boolean) =>
     cn(
-      "flex flex-1 flex-col items-center justify-center gap-1 select-none transition-colors",
+      "relative flex flex-1 flex-col items-center justify-center gap-1 select-none transition-colors",
       active ? "text-primary" : "text-muted-foreground active:text-foreground",
     );
 
@@ -336,6 +337,7 @@ function BottomTabs({
           return (
             <Link key={href} href={href} prefetch={false} aria-current={active ? "page" : undefined} className={cls(active)}>
               {tab(active, ICONS[key], t(label ?? key))}
+              <LinkPending className="absolute top-2 right-[calc(50%-24px)] ms-0!" />
             </Link>
           );
         })}

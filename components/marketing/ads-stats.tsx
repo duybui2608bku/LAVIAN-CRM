@@ -341,8 +341,8 @@ export function AdsStatsView({ isAdmin }: { isAdmin: boolean }) {
 
       <div
         className={cn(
-          "grid grid-cols-2 gap-3 transition-opacity duration-200 lg:grid-cols-4 2xl:grid-cols-7 max-sm:[&>*:last-child]:col-span-2",
-          stats && pending && "opacity-60",
+          "grid grid-cols-2 fade-load gap-3 lg:grid-cols-4 2xl:grid-cols-7 max-sm:[&>*:last-child]:col-span-2",
+          stats && pending && "is-loading",
         )}
       >
         {cards.map((card) => (
@@ -362,8 +362,8 @@ export function AdsStatsView({ isAdmin }: { isAdmin: boolean }) {
           <div
             className={cn(
               // Màn lớn: mọi số WA (kể cả "Chưa gắn WA") chia đều trên 1 hàng.
-              "grid grid-cols-2 gap-3 transition-opacity duration-200 sm:grid-cols-3 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none",
-              pending && "opacity-60",
+              "grid grid-cols-2 fade-load gap-3 sm:grid-cols-3 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none",
+              pending && "is-loading",
             )}
           >
             {byWa.map((g) => {
@@ -411,9 +411,9 @@ export function AdsStatsView({ isAdmin }: { isAdmin: boolean }) {
 
       <Section title={t("campaigns")}>
         {mobile ? (
-          <div className="surface overflow-hidden">
+          <div className={cn("surface fade-load overflow-hidden", stats && pending && "is-loading")}>
             <MetricList
-              loading={!stats || pending}
+              loading={!stats}
               empty={stats?.errors.campaigns ?? t("noCampaigns")}
               rows={campaigns.slice(0, mobileLimit).map((r, i) => {
                 const cell = (key: string) => {
@@ -450,12 +450,12 @@ export function AdsStatsView({ isAdmin }: { isAdmin: boolean }) {
             ) : null}
           </div>
         ) : (
-        <div className="surface overflow-hidden">
+        <div className={cn("surface fade-load overflow-hidden", stats && pending && "is-loading")}>
           <Table
             rowKey="id"
             columns={columns}
             dataSource={campaigns}
-            loading={!stats || pending}
+            loading={!stats}
             pagination={{
               defaultPageSize: 20,
               showSizeChanger: true,

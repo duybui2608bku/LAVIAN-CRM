@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { App, Button, Input, Popover, Segmented, Select, Tag, Tooltip, type TableProps } from "antd";
-import { BellRing, CalendarClock, CalendarDays, CalendarPlus, Check, CheckCheck, Clock, FileText, HeartHandshake, Image as ImageIcon, LayoutList, ListTodo, MessageCircle, TrendingUp, TriangleAlert, Undo2, UserRound, Users, type LucideIcon } from "lucide-react";
+import { App, Button, Input, Popover, Select, Tag, Tooltip, type TableProps } from "antd";
+import { BellRing, CalendarClock, CalendarDays, CalendarPlus, Check, CheckCheck, Clock, FileText, HeartHandshake, Image as ImageIcon, ListTodo, MessageCircle, TrendingUp, TriangleAlert, Undo2, UserRound, Users, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { checkinCare, undoCareCheckin } from "@/app/(app)/care/cards/actions";
@@ -14,6 +14,7 @@ import { ClearableSelect } from "@/components/common/clearable-select";
 import { DateRangePicker } from "@/components/common/date-picker";
 import { DataTable } from "@/components/common/data-table";
 import { ClearFilters } from "@/components/common/filter-controls";
+import { FilterTabs } from "@/components/common/filter-tabs";
 import { NamePhone } from "@/components/common/name-phone";
 import { useCan } from "@/components/common/permissions";
 import { Section } from "@/components/common/section";
@@ -22,7 +23,7 @@ import { staffLabel, staffOptions } from "@/components/common/user-avatar";
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { kindText } from "@/components/tour/tour-drawer";
-import type { CareCheckin, CareCustomer, CareDeadline, CareTaskKind, TourState } from "@/lib/care";
+import { careOwnerCookie, ownerToCookie, UNASSIGNED_OWNER, type CareCheckin, type CareCustomer, type CareDeadline, type CareTaskKind, type TourState } from "@/lib/care";
 import { C360_OPEN } from "@/lib/customer-360";
 import { toast } from "@/lib/toast";
 import { latestMaster, type ServiceDetail } from "@/lib/tours";
@@ -50,12 +51,12 @@ export type CareRow = {
 export type LastChat = { out: boolean; text: string; at: number; by: string | null; images: number; files: number };
 /** Theo khách: thiếu khoá = không có hội thoại SMAX; "empty" = chưa có tin; "error" = không đọc được. */
 export type ChatState = LastChat | "empty" | "error";
-type Me = { id: string; admin: boolean; telesales: boolean; canEdit: boolean };
+type Me = { id: string; admin: boolean; canEdit: boolean };
 
 const TYPES = ["all", "aftercare", "reminder", "journey"] as const;
 const RANGES = ["todo", "soon", "booked", "done", "all"] as const;
 const SOON_DAYS = 7;
-const UNASSIGNED = "none";
+const UNASSIGNED = UNASSIGNED_OWNER;
 const UNDO_SECONDS = 8;
 const STATE_COLOR: Record<TourState, string> = { done: "green", claimed: "blue", pending: "gold", planned: "default" };
 
@@ -84,11 +85,11 @@ const waLink = (phone: string) => `https://wa.me/${phone.replace(/\D/g, "").repl
  * - Đến hạn liệu trình: kiểm tra Laser / Dặm — đặt lịch hẹn → "Đã hẹn"; tạo tour kế tiếp → tự hết.
  * 3 nhóm việc phân biệt bằng tag màu + icon + chữ, lọc bằng thanh Loại việc (openspec care-table-clarity).
  * Cột Trạng thái trả lời "đã làm chưa": Đã / Chưa hỏi thăm · Đã / Chưa nhắc · Đã hẹn / Chưa đặt lịch (+ hạn); nút "Hoàn tất" ghi nhận hỏi thăm.
- * Mọi dòng có "Tour tiếp theo" (dự kiến / đã lên lịch). Cột Nhân viên: Telesales · Sales · Master; Telesales mặc định thấy khách của mình.
+ * Mọi dòng có "Tour tiếp theo" (dự kiến / đã lên lịch). Cột Nhân viên: Telesales · Sales · Master; Telesales mặc định thấy khách của mình; đổi bộ lọc thì nhớ cho lần sau.
  * Cột Liên hệ (cuối): tin cuối hội thoại SMAX — Khách nhắn (nền cam, "Chờ trả lời") hay nhân viên / Lavian nhắn.
  * Bấm tên khách → drawer CSKH: việc + trạng thái, nhân viên phụ trách, lịch trình tour; từ đó mở Hồ sơ 360° nếu có quyền.
  */
-export function CareCardsTable({ rows, journeys, chats, checkins, today, now, staff, me }: {
+export function CareCardsTable({ rows, journeys, chats, checkins, today, now, staff, me, savedOwner }: {
   rows: CareRow[];
   chats: Record<string, ChatState>; // tin cuối hội thoại SMAX theo khách (cột Liên hệ)
   journeys: Record<string, TourInfo[]>; // lịch trình tour theo khách (cũ → mới)
@@ -97,13 +98,19 @@ export function CareCardsTable({ rows, journeys, chats, checkins, today, now, st
   now: number; // giờ server tính hạn (ms)
   staff: AppointmentStaff[];
   me: Me;
+  savedOwner: string; // lọc nhân viên lúc mở trang (đã nhớ từ lần trước)
 }) {
   const t = useTranslations("care");
   const tt = useTranslations("tour");
   const tc = useTranslations("cards");
   const [type, setType] = useState<(typeof TYPES)[number]>("all");
   const [range, setRange] = useState<(typeof RANGES)[number]>("todo");
-  const [owner, setOwner] = useState(me.telesales ? me.id : ""); // "" = tất cả
+  const [owner, setOwnerState] = useState(savedOwner); // "" = tất cả
+  // Nhớ lựa chọn cho lần mở sau (server đọc cookie → không nháy danh sách).
+  const setOwner = (v: string) => {
+    setOwnerState(v);
+    document.cookie = `${careOwnerCookie(me.id)}=${ownerToCookie(v)}; path=/; max-age=31536000; samesite=lax`;
+  };
   const [dates, setDates] = useState({ from: "", to: "" }); // "" = mọi ngày
   const [page, setPage] = useState(1);
   const [drawerId, setDrawerId] = useState<string | null>(null);
@@ -326,21 +333,15 @@ export function CareCardsTable({ rows, journeys, chats, checkins, today, now, st
       {stats.map((x) => <StatCard key={x.key} label={t(`stats.${x.key}`)} value={x.value} icon={x.icon} iconTone={x.tone}
         tone={x.key === "overdue" && x.value ? "destructive" : "muted"} />)}
     </div>
-    {done ? null : <Segmented value={type} aria-label={t("type")} className="self-start max-sm:w-full max-sm:overflow-x-auto"
-      onChange={(v) => { setType(v); setPage(1); }}
-      options={TYPES.map((v) => {
-        const Icon = v === "all" ? LayoutList : GROUP[v].icon;
-        return { value: v, label: <span className="inline-flex items-center gap-1.5">
-          <Icon className="size-4" aria-hidden />{t(`types.${v}`)}<span className="text-muted-foreground tabular-nums">{typeCount(v)}</span>
-        </span> };
-      })} />}
+    {done ? null : <FilterTabs value={type} ariaLabel={t("type")} onChange={(v) => { setType(v); setPage(1); }}
+      items={TYPES.map((v) => ({ value: v, label: t(`types.${v}`), count: typeCount(v) }))} />}
     <PageToolbar>
-      <Select value={range} aria-label={t("range")} className="min-w-44" onChange={(v) => { setRange(v); setPage(1); }}
+      <DateRangePicker from={dates.from} to={dates.to} placeholder={t("allDates")} onChange={(r) => { setDates(r); setPage(1); }} />
+      <Select value={range} aria-label={t("range")} onChange={(v) => { setRange(v); setPage(1); }}
         options={RANGES.map((v) => ({ value: v, label: `${t(`ranges.${v}`)} (${count(v)})` }))} />
-      <ClearableSelect value={owner} ariaLabel={t("staff")} className="min-w-48" placeholder={t("allStaff")}
+      <ClearableSelect value={owner} ariaLabel={t("staff")} placeholder={t("allStaff")}
         onChange={(v) => { setOwner(v); setPage(1); }}
         options={[...staffOptions(staff, owner), { value: UNASSIGNED, label: t("unassigned") }]} />
-      <DateRangePicker from={dates.from} to={dates.to} placeholder={t("allDates")} onChange={(r) => { setDates(r); setPage(1); }} />
       <ClearFilters show={!!owner || type !== "all" || !!dates.from}
         onClick={() => { setOwner(""); setType("all"); setDates({ from: "", to: "" }); setPage(1); }} />
     </PageToolbar>

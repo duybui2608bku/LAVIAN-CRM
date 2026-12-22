@@ -178,7 +178,6 @@ export function UsersManager({
         <SearchInput placeholder={t("searchPlaceholder")} value={query} onChange={setQuery} />
 
         <ClearableSelect
-          className="min-w-32"
           value={role}
           onChange={setRole}
           options={(["admin", "user"] as const).map((r) => ({ value: r, label: t(`role_${r}`) }))}
@@ -186,7 +185,6 @@ export function UsersManager({
           ariaLabel={t("colRole")}
         />
         <ClearableSelect
-          className="min-w-44"
           value={department}
           onChange={setDepartment}
           options={[...departmentOptions, { value: NO_DEPT, label: t("noDepartment") }]}

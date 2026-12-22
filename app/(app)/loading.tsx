@@ -2,28 +2,25 @@
 
 import { Skeleton } from "antd";
 
-import { Page } from "@/components/layout/page";
+import { RowsSkeleton } from "@/components/common/data-table";
+import { PAGE_LAYOUT } from "@/components/layout/page";
+import { cn } from "@/lib/utils";
 
 /**
- * Khung xương cho mọi trang trong shell — hiện NGAY khi bấm điều hướng, thay vì
- * đứng hình chờ query server xong.
+ * Khung xương cho mọi trang trong shell, xếp đúng nhịp trang danh sách: tiêu đề → hàng lọc → bảng.
+ * Hiện dần sau một nhịp ngắn (`page-loading`) nên trang tải nhanh không bị nháy.
  * ponytail: một khung dùng chung; tách riêng theo route nếu bố cục lệch hẳn.
  */
 export default function Loading() {
   return (
-    <Page>
-      <div className="flex items-start justify-between gap-3">
-        <Skeleton.Input active />
-        <Skeleton.Button active />
+    <div className={cn(PAGE_LAYOUT, "page-loading")} aria-busy="true">
+      <Skeleton.Input active size="small" />
+      <div className="flex flex-wrap gap-2 max-sm:flex-col">
+        <Skeleton.Button active style={{ width: 120 }} />
+        <Skeleton.Input active style={{ width: 240 }} />
+        <Skeleton.Input active className="max-sm:hidden" style={{ width: 176 }} />
       </div>
-      <div className="flex flex-wrap gap-2">
-        {[220, 140, 140, 240].map((w, i) => (
-          <Skeleton.Input key={i} active size="small" style={{ width: w }} />
-        ))}
-      </div>
-      <div className="surface p-4">
-        <Skeleton active paragraph={{ rows: 8 }} title={false} />
-      </div>
-    </Page>
+      <div className="surface px-3.5"><RowsSkeleton rows={8} /></div>
+    </div>
   );
 }

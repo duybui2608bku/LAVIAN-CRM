@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { Button, Empty, Segmented, Select, type TableProps } from "antd";
+import { Button, Empty, Select, type TableProps } from "antd";
 import {
   CalendarClock, CheckCircle2, CircleDashed, ClipboardList, FileSpreadsheet, HandCoins, Hourglass, Printer, ReceiptText, Trash2,
 } from "lucide-react";
@@ -16,6 +15,7 @@ import { DateRangePicker } from "@/components/common/date-picker";
 import { useConfirm } from "@/components/common/confirm-action";
 import { DataTable } from "@/components/common/data-table";
 import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
+import { FilterTabs } from "@/components/common/filter-tabs";
 import { NameButton, NamePhone } from "@/components/common/name-phone";
 import { RowActions } from "@/components/common/row-actions";
 import { StatCard } from "@/components/common/stat-card";
@@ -27,6 +27,7 @@ import { groupByTechnician } from "@/components/tour/tour-data";
 import { PhotoCountButton, TourPhotosModal } from "@/components/tour/tour-photos";
 import { TourSlips } from "@/components/tour/tour-slips";
 import { formatRupiah, toVnd } from "@/lib/currency";
+import { useRangeNav } from "@/hooks/use-range-nav";
 import type { DateRange } from "@/lib/date-presets";
 import { matchesNameOrPhone } from "@/lib/customers";
 import { useIsMobile } from "@/hooks/use-is-mobile";
@@ -51,7 +52,7 @@ type Props = {
 
 /** Menu Tour: KTV → danh sách thẻ (điện thoại); CSKH/admin → bảng. Bấm tour mở drawer chi tiết. */
 export function TourView(props: Props) {
-  const router = useRouter();
+  const { range: shownRange, pending: loading, goRange } = useRangeNav("/tour", props.range);
   const [openId, setOpenId] = useState<string | null>(null);
   const [photosId, setPhotosId] = useState<string | null>(null);
   const [cardId, setCardId] = useState<string | null>(null);
@@ -60,13 +61,12 @@ export function TourView(props: Props) {
   const openTourCard = open ? props.cards.find((c) => c.items.some((i) => i.id === open.card_item_id)) : undefined;
   const openCard = props.cards.find((c) => c.id === cardId);
   const cardOf = (tour: Tour) => props.cards.find((c) => c.items.some((i) => i.id === tour.card_item_id));
-  const goRange = ({ from, to }: DateRange) => router.push(`/tour?from=${from}&to=${to}`);
   // Tên khách → hồ sơ 360° (chỉ CSKH/admin; Master không xem hồ sơ khách).
   const c360 = useCustomer360({ ids: [...props.pending, ...props.tours].map((t) => t.customer_id), staff: props.staff });
   // Master chỉ bán thêm ở thẻ có tour mình đã nhận (tour Chờ nhận → Xem thẻ chỉ xem). Server cũng chặn (addCardItems).
   const meFor = (card: TreatmentCard): CardMe => props.me.isTechnician && !props.cardTours.some((x) => x.technician_id === props.me.id
     && card.items.some((i) => i.id === x.card_item_id)) ? { ...props.cardMe, canUpsell: false } : props.cardMe;
-  const shared = { ...props, onOpen: setOpenId, onPhotos: setPhotosId, goRange, cardOf, onOpenCard: setCardId,
+  const shared = { ...props, onOpen: setOpenId, onPhotos: setPhotosId, shownRange, loading, goRange, cardOf, onOpenCard: setCardId,
     onProfile: props.me.isTechnician ? undefined : c360.open };
 
   return <Page>
@@ -85,6 +85,7 @@ export function TourView(props: Props) {
 
 type ViewProps = Props & {
   onOpen: (id: string) => void; onPhotos: (id: string) => void; goRange: (range: DateRange) => void;
+  shownRange: DateRange; loading: boolean; // ngày vừa chọn (hiện ngay) + đang chờ dữ liệu của ngày đó
   cardOf: (tour: Tour) => TreatmentCard | undefined; onOpenCard: (cardId: string) => void;
   onProfile?: (customerId: string) => void; // mở hồ sơ 360° (Master: không có → tên chỉ là chữ)
 };
@@ -113,7 +114,7 @@ function CardCode({ card }: { card?: TreatmentCard }) {
 
 function RangePicker({ range, goRange }: { range: DateRange; goRange: (r: DateRange) => void }) {
   return <DateRangePicker from={range.from} to={range.to} allowClear={false}
-    onChange={(r) => r.from && goRange({ from: r.from, to: r.to || r.from })} />;
+    onChange={goRange} />;
 }
 
 function useServiceLabel(services: Service[]) {
@@ -126,7 +127,7 @@ function useServiceLabel(services: Service[]) {
 // ───────────────────────── KTV ─────────────────────────
 
 /** KTV: điện thoại → danh sách thẻ, PC (≥ sm) → bảng. Lọc ngày: Tour của tôi qua URL, Chờ nhận lọc tại chỗ; tìm khách dùng chung 2 tab. */
-function TechnicianTours({ me, range, tours, pending, services, staff, cardTours, onOpen, onPhotos, goRange, cardOf, onOpenCard, onProfile }: ViewProps) {
+function TechnicianTours({ me, shownRange, loading, tours, pending, services, staff, cardTours, onOpen, onPhotos, goRange, cardOf, onOpenCard, onProfile }: ViewProps) {
   const t = useTranslations("tour");
   const mobile = useIsMobile();
   const serviceLabel = useServiceLabel(services);
@@ -183,13 +184,13 @@ function TechnicianTours({ me, range, tours, pending, services, staff, cardTours
   ];
 
   return <>
-    <Segmented block={mobile} value={tab} onChange={(v) => setTab(v as typeof tab)} options={[
-      { value: "pending", label: `${t("tabPending")} (${pending.length})` },
+    <FilterTabs value={tab} onChange={setTab} items={[
+      { value: "pending", label: t("tabPending"), count: pending.length },
       { value: "mine", label: t("tabMine") },
     ]} />
     {tab === "mine" ? <>
       {/* 3 thẻ 1 hàng; điện thoại bỏ icon + chữ số tiền nhỏ lại cho vừa ô. Master xem tiền VND (quy đổi). */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+      <div className={`fade-load grid grid-cols-3 gap-2 sm:gap-3 ${loading ? "is-loading" : ""}`}>
         <StatCard label={t("count")} value={items.length} icon={mobile ? undefined : ClipboardList} />
         <StatCard label={t("status_claimed")} value={unconfirmed} icon={mobile ? undefined : CircleDashed} iconTone="info" />
         <StatCard label={t("commission")} value={<span className="text-sm sm:text-2xl">{toVnd(total)}</span>}
@@ -198,11 +199,11 @@ function TechnicianTours({ me, range, tours, pending, services, staff, cardTours
       </div>
     </> : null}
     <PageToolbar>
-      {tab === "mine" ? <RangePicker range={range} goRange={goRange} />
+      {tab === "mine" ? <RangePicker range={shownRange} goRange={goRange} />
         : <DateRangePicker from={pendingRange.from} to={pendingRange.to} onChange={setPendingRange} />}
       <SearchInput value={search} placeholder={t("search")} onChange={setSearch} />
     </PageToolbar>
-    {!mobile ? <DataTable<Tour> columns={tab === "pending" ? pendingColumns : mineColumns} dataSource={shown} pageSize={50}
+    {!mobile ? <DataTable<Tour> columns={tab === "pending" ? pendingColumns : mineColumns} dataSource={shown} loading={loading && tab === "mine"} pageSize={50}
       empty={t(tab === "pending" ? "noPending" : "empty")} rowClassName="group" />
     : tab === "pending" ? <div className="flex flex-col gap-2">
       {shown.length ? shown.map((tour) => {
@@ -215,7 +216,7 @@ function TechnicianTours({ me, range, tours, pending, services, staff, cardTours
           {me.canEdit ? <CardActionsRow>{claimButton(tour, "middle")}</CardActionsRow> : null}
         </TourCardShell>;
       }) : <div className="surface py-10"><Empty description={t("noPending")} /></div>}
-    </div> : <div className="flex flex-col gap-2">
+    </div> : <div className={`fade-load flex flex-col gap-2 ${loading ? "is-loading" : ""}`}>
       {shown.length ? shown.map((tour) => {
         const card = cardOf(tour);
         return <TourCardShell key={tour.id} card={card} onOpenCard={onOpenCard}>
@@ -288,7 +289,7 @@ function CardActionsRow({ children }: { children: React.ReactNode }) {
 
 // ───────────────────────── CSKH / admin ─────────────────────────
 
-function TourTable({ me, range, tours, services, staff, onOpen, onPhotos, goRange, cardOf, onProfile }: ViewProps) {
+function TourTable({ me, range, shownRange, loading, tours, services, staff, onOpen, onPhotos, goRange, cardOf, onProfile }: ViewProps) {
   const t = useTranslations("tour");
   const confirm = useConfirm();
   const serviceLabel = useServiceLabel(services);
@@ -357,15 +358,15 @@ function TourTable({ me, range, tours, services, staff, onOpen, onPhotos, goRang
   return <>
     <PageHeader title={t("title")} actions={<>
       {me.isAdmin ? <>
-        <Button icon={<FileSpreadsheet className="size-4" />} loading={exporting} disabled={!groups.length} onClick={exportExcel}>
+        <Button icon={<FileSpreadsheet className="size-4" />} loading={exporting} disabled={!groups.length || loading} onClick={exportExcel}>
           {t("exportExcel")}
         </Button>
-        <Button icon={<Printer className="size-4" />} disabled={!groups.length} onClick={() => window.print()}>
+        <Button icon={<Printer className="size-4" />} disabled={!groups.length || loading} onClick={() => window.print()}>
           {t("exportSlip")}
         </Button>
       </> : null}
     </>} />
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
+    <div className={`fade-load grid grid-cols-2 gap-3 lg:grid-cols-6 ${loading ? "is-loading" : ""}`}>
       <StatCard label={t("count")} value={all.length - count("planned")} icon={ClipboardList} />
       <StatCard label={t("status_planned")} value={count("planned")} icon={CalendarClock} iconTone="info" />
       <StatCard label={t("status_pending")} value={count("pending")} icon={Hourglass} iconTone="warning" />
@@ -374,17 +375,17 @@ function TourTable({ me, range, tours, services, staff, onOpen, onPhotos, goRang
       <StatCard label={t("commission")} value={formatRupiah(commission)} icon={HandCoins} iconTone="success" />
     </div>
     <PageToolbar>
-      <RangePicker range={range} goRange={goRange} />
+      <RangePicker range={shownRange} goRange={goRange} />
       <SearchInput value={search} placeholder={t("search")} onChange={setSearch} />
-      <ClearableSelect className="min-w-40" value={status} ariaLabel={t("status")} placeholder={t("allStatuses")} onChange={setStatus}
+      <ClearableSelect value={status} ariaLabel={t("status")} placeholder={t("allStatuses")} onChange={setStatus}
         options={(["planned", "pending", "claimed", "confirmed"] as const).map((s) => ({ value: s, label: t(`status_${s}`) }))} />
       {/* Select thường (không ClearableSelect): cần tìm theo tên (`title`) — label là avatar + tên. */}
-      <Select allowClear className="min-w-52" value={technician || undefined} aria-label={t("technician")} placeholder={t("allTechnicians")}
+      <Select allowClear value={technician || undefined} aria-label={t("technician")} placeholder={t("allTechnicians")}
         onChange={(v?: string) => setTechnician(v ?? "")} showSearch={{ optionFilterProp: "title" }}
         options={technicians.map((s) => ({ value: s.id, title: s.user_name, label: staffLabel(s) }))} />
       <ClearFilters show={!!(search || status || technician)} onClick={() => { setSearch(""); setStatus(""); setTechnician(""); }} />
     </PageToolbar>
-    <DataTable<Tour> columns={columns} dataSource={items} pageSize={50} empty={t("empty")} rowClassName="group" />
+    <DataTable<Tour> columns={columns} dataSource={items} loading={loading} pageSize={50} empty={t("empty")} rowClassName="group" />
     {me.isAdmin ? <TourSlips groups={groups} range={range} /> : null}
   </>;
 }

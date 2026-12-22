@@ -167,8 +167,8 @@ export function ReportsView() {
       {/* 10 chỉ số */}
       <div
         className={cn(
-          "grid grid-cols-2 gap-3 transition-opacity duration-200 lg:grid-cols-5",
-          pending && report && "opacity-60",
+          "fade-load grid grid-cols-2 gap-3 lg:grid-cols-5",
+          pending && report && "is-loading",
         )}
       >
         {METRICS.map((m) => {
@@ -261,9 +261,9 @@ export function ReportsView() {
 
       <Section title={t("daily")}>
         {mobile ? (
-          <div className="surface overflow-hidden">
+          <div className={cn("surface fade-load overflow-hidden", pending && report && "is-loading")}>
             <MetricList
-              loading={pending && !report}
+              loading={!report}
               rows={[
                 ...(cur && rows.length > 1
                   ? [{ key: "total", title: t("total"), strong: true, metrics: METRICS.map((m) => ({ label: t(`metric.${m}`), value: fmt(m, cur[m]) })) }]
@@ -283,7 +283,7 @@ export function ReportsView() {
         ) : (
         <DataTable<DayRow>
           rowKey="date"
-          loading={pending && !report}
+          loading={pending || !report}
           dataSource={[...rows].reverse()}
           pageSize={31}
           columns={[
@@ -329,7 +329,7 @@ export function ReportsView() {
       <Section title={t("salesCommission", { rate: SALES_RATE * 100 })}>
         <DataTable<NonNullable<Report["sales"]>[number]>
           rowKey="seller"
-          loading={pending && !report}
+          loading={pending || !report}
           dataSource={report?.sales ?? []}
           empty={t("salesEmpty")}
           columns={[

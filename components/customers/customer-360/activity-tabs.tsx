@@ -8,6 +8,7 @@ import dayjs from "dayjs";
 import { addQuickNote, summarizeCustomerChat } from "@/app/(app)/customers/customer-360-actions";
 import { ChatBubbles } from "@/components/appointments/chat-bubbles";
 import { StatusTag } from "@/components/common/cells";
+import { FilterTabs } from "@/components/common/filter-tabs";
 import { NoteComposer, NoteItem } from "@/components/common/notes";
 import { Section } from "@/components/common/section";
 import { UserAvatar, type StaffRef } from "@/components/common/user-avatar";
@@ -196,8 +197,8 @@ export function TimelineTab({ data, staff, composing, onSaved }: {
       if (!res.error) onSaved();
       return res;
     }} />}
-    <Segmented value={filter} onChange={(v) => setFilter(v as Kind | "all")} className="self-start max-sm:w-full max-sm:overflow-x-auto"
-      options={[{ value: "all", label: t("timeline.all") }, ...KINDS.map((k) => ({ value: k, label: t(`timeline.${k}`) }))]} />
+    <FilterTabs<Kind | "all"> value={filter} onChange={setFilter}
+      items={[{ value: "all", label: t("timeline.all") }, ...KINDS.map((k) => ({ value: k, label: t(`timeline.${k}`) }))]} />
     {shown.length ? <Timeline items={shown.map((i) => ({
       key: `${i.kind}-${i.key}`,
       icon: <UserAvatar src={staff.find((s) => s.id === i.by_id)?.avatar_url} size={22} />,

@@ -11,7 +11,7 @@ export function BookingTabs({ active }: { active: "list" | "check" }) {
   const t = useTranslations("bookings.view");
   if (!useCan()("telesales.view")) return null;
   return <Tabs activeKey={active} tabBarStyle={{ margin: 0 }} items={[
-    { key: "list", label: <Link href="/customers/bookings">{t("list")}</Link> },
-    { key: "check", label: <Link href="/customers/bookings/check">{t("check")}</Link> },
+    { key: "list", label: <Link href="/customers/bookings" className="text-inherit!">{t("list")}</Link> },
+    { key: "check", label: <Link href="/customers/bookings/check" className="text-inherit!">{t("check")}</Link> },
   ]} />;
 }

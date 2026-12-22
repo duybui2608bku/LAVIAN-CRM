@@ -31,6 +31,7 @@ import { staffName, type StaffRef } from "@/components/common/user-avatar";
 import { DASH } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
+import { FilterTabs } from "@/components/common/filter-tabs";
 import { formatIdr, formatRupiah } from "@/lib/currency";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { appointmentStats, newCustomerAppointmentIds } from "@/lib/appointments";
@@ -147,10 +148,11 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
     const d = dayOf(offset);
     setDates({ from: d, to: d }); resetPage();
   };
-  // Nút Hôm nay / Ngày mai sáng lên khi đang lọc đúng ngày đó.
-  const dayButton = (offset: number, label: string) => {
-    const on = singleDay && dates.from === dayOf(offset);
-    return <Button aria-pressed={on} type={on ? "primary" : "default"} ghost={on} onClick={() => pickDay(offset)}>{label}</Button>;
+  // Mục sáng lên khi đang lọc đúng ngày đó; khoảng ngày tự chọn = không mục nào sáng.
+  const day = !dates.from ? "all" : !singleDay ? null : dates.from === dayOf(0) ? "today" : dates.from === dayOf(1) ? "tomorrow" : null;
+  const setDay = (v: "today" | "tomorrow" | "all") => {
+    if (v !== "all") return pickDay(v === "today" ? 0 : 1);
+    setDates({ from: "", to: "" }); resetPage();
   };
   const columns: TableProps<Appointment>["columns"] = [
     // Giờ to ở trên, ngày nhỏ bên dưới — giống cột lịch ở Booking management.
@@ -261,35 +263,27 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
       <StatCard label={t("statCollected")} value={formatRupiah(stats.collected)} icon={HandCoins} iconTone="success" />
       <StatCard label={t("statDue")} value={formatRupiah(stats.due)} icon={Wallet} iconTone="warning" />
     </div>
+    <FilterTabs value={day} onChange={setDay} ariaLabel={t("date")}
+      items={[{ value: "today", label: t("today") }, { value: "tomorrow", label: t("tomorrow") }, { value: "all", label: t("allDates") }]} />
     <PageToolbar>
       {canEdit && <Button type="primary" icon={<CalendarPlus className="size-4" />}
         onClick={() => setCreating(true)}>{t("create")}</Button>}
-      <SearchInput value={search} placeholder={t("search")} onChange={(v) => { setSearch(v); resetPage(); }} />
       <DateRangePicker from={dates.from} to={dates.to} onChange={(r) => { setDates(r); resetPage(); }} placeholder={t("allDates")} />
-      {dayButton(0, t("today"))}
-      {dayButton(1, t("tomorrow"))}
-      {board ? null : <ClearableSelect value={visit} ariaLabel={t("confirmation")} className="min-w-40" placeholder={t("allArrivals")}
+      <SearchInput value={search} placeholder={t("search")} onChange={(v) => { setSearch(v); resetPage(); }} />
+      {board ? null : <ClearableSelect value={visit} ariaLabel={t("confirmation")} placeholder={t("allArrivals")}
         options={visitOptions} onChange={(v) => { setVisit(v); resetPage(); }} />}
-      <ClearableSelect value={booking} ariaLabel={t("bookingConfirm")} className="min-w-40" placeholder={t("allBookingConfirms")}
+      <ClearableSelect value={booking} ariaLabel={t("bookingConfirm")} placeholder={t("allBookingConfirms")}
         options={statusOptions} onChange={(v) => { setBooking(v); resetPage(); }} />
       {board ? null : <Button aria-pressed={grouped} type={grouped ? "primary" : "default"} ghost={grouped}
         icon={<Rows3 className="size-4" />} onClick={() => setGrouped(!grouped)}>{t("groupByConfirm")}</Button>}
       {customerFilter ? <Button onClick={() => { setCustomerFilter(""); resetPage(); }}>{t("allCustomers")}</Button> : null}
       <ClearFilters show={!!(search || dates.from || visit || booking || customerFilter)} onClick={clearFilters} />
     </PageToolbar>
-    {/* Cảm ứng: chip Trạng thái có số đếm (chạm 1 lần, tự xuống dòng) thay ô chọn. */}
-    {board ? <div role="group" aria-label={t("confirmation")} className="flex flex-wrap gap-2">
-      {[{ value: "", label: t("all"), count: beforeVisit.length },
-        ...VISIT_STATUSES.map((s) => ({ value: s, label: t(`visitStatus.${s}`), count: beforeVisit.filter((r) => r.visit_status === s).length }))]
-        .filter((c) => !c.value || c.count || c.value === visit)
-        .map((c) => {
-          const on = visit === c.value;
-          return <Button key={c.value || "all"} shape="round" aria-pressed={on} type={on ? "primary" : "default"}
-            onClick={() => { setVisit(c.value); resetPage(); }}>
-            {c.label}<span className={on ? "opacity-80" : "text-muted-foreground"}>{c.count}</span>
-          </Button>;
-        })}
-    </div> : null}
+    {/* Điện thoại: lọc Trạng thái có số đếm (chạm 1 lần) thay ô chọn. */}
+    {board ? <FilterTabs value={visit} ariaLabel={t("confirmation")} onChange={(v) => { setVisit(v); resetPage(); }}
+      items={[{ value: "", label: t("all"), count: beforeVisit.length },
+        ...VISIT_STATUSES.map((s) => ({ value: s as string, label: t(`visitStatus.${s}`), count: beforeVisit.filter((r) => r.visit_status === s).length }))]
+        .filter((c) => !c.value || c.count || c.value === visit)} /> : null}
     {board ? <AppointmentBoard rows={queue} customerMap={customerMap} staff={staff} newIds={newIds}
       cardByAppointment={cardByAppointment} depositLeft={depositLeft} canEdit={canEdit} canSell={cardMe.canEdit}
       empty={t("empty")} page={page} onPageChange={setPage} onProfile={c360.open} onEdit={setEditingId}

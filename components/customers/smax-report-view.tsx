@@ -114,7 +114,6 @@ export function SmaxReportView() {
           options={staffOptions}
           placeholder={t("allStaff")}
           ariaLabel={t("staff")}
-          className="w-48 max-sm:w-full"
           searchable
         />
         <ClearableSelect
@@ -123,7 +122,6 @@ export function SmaxReportView() {
           options={INBOX_CHANNELS.map((c) => ({ value: c, label: CHANNEL_LABEL[c] }))}
           placeholder={t("allSources")}
           ariaLabel={t("source")}
-          className="w-40 max-sm:w-full"
         />
         <Button icon={<RefreshCw className={cn("size-4", pending && "animate-spin")} />} onClick={() => load(true)}>
           {t("refresh")}
@@ -132,7 +130,7 @@ export function SmaxReportView() {
 
       {result?.error ? <Alert type="error" showIcon title={result.error} /> : null}
 
-      <div className={cn("flex flex-col gap-4 transition-opacity duration-200", pending && result && "opacity-60")}>
+      <div className={cn("fade-load flex flex-col gap-4", pending && result && "is-loading")}>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
           {cards.map((c) => (
             <StatCard

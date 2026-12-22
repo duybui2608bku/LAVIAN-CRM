@@ -2,17 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app"; // có thanh tiến trình khi chuyển trang bằng code
 import { useTranslations } from "next-intl";
-import { Button, Empty, Input } from "antd";
+import { Button, Empty } from "antd";
 import dayjs from "dayjs";
-import { Clapperboard, FileText, Heart, MessageSquare, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Clapperboard, FileText, Heart, MessageSquare, Pencil, Plus, Trash2 } from "lucide-react";
 
 import { StatusTag } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { useConfirm } from "@/components/common/confirm-action";
 import { DateRangePicker } from "@/components/common/date-picker";
-import { ClearFilters } from "@/components/common/filter-controls";
+import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
 import { RowActions } from "@/components/common/row-actions";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
@@ -62,24 +62,15 @@ export function DocumentsList({ documents, isAdmin }: { documents: DocumentListI
         }
       />
       <PageToolbar>
-        <Input
-          allowClear
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder={t("search")}
-          aria-label={t("search")}
-          prefix={<Search className="size-4 text-muted-foreground" />}
-          className="sm:max-w-80"
-        />
+        <DateRangePicker from={dates.from} to={dates.to} onChange={setDates} placeholder={t("allDates")} />
+        <SearchInput placeholder={t("search")} value={q} onChange={setQ} />
         <ClearableSelect
           value={category}
           onChange={setCategory}
           placeholder={t("allCategories")}
           ariaLabel={t("category")}
           options={DOCUMENT_CATEGORIES.map((c) => ({ value: c.value, label: t(`cat_${c.value}`) }))}
-          className="sm:w-48"
         />
-        <DateRangePicker from={dates.from} to={dates.to} onChange={setDates} placeholder={t("allDates")} />
         <ClearFilters
           show={filtered}
           onClick={() => {

@@ -185,6 +185,31 @@
   .ant-menu-item.nav-child { padding-inline-start: 48px !important; }
 }
 
+/* Hàng bộ lọc (PageToolbar): mọi ô chọn, ô ngày cùng bề rộng ở mọi trang. */
+@layer components {
+  .page-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .page-toolbar > .ant-select { width: 176px; }
+  .page-toolbar > .ant-picker-range { width: 240px; }
+  /* Điện thoại: lưới 2 cột, mỗi control 1 hàng; ô chọn đi từng cặp, ô chọn lẻ cuối cùng rộng cả hàng. */
+  @media (max-width: 639px) {
+    .page-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .page-toolbar > * { grid-column: 1 / -1; width: 100%; min-width: 0; }
+    .page-toolbar > .ant-select { grid-column: auto; width: 100%; }
+    .page-toolbar > .ant-select:nth-last-child(1 of .ant-select):nth-child(odd of .ant-select) { grid-column: 1 / -1; }
+  }
+}
+
+/* Trạng thái chờ dùng chung: giữ dữ liệu cũ, mờ dần sau 120ms (gọi API nhanh hơn thì không thấy gì), rồi rõ lại khi có dữ liệu mới. */
+@layer components {
+  .fade-load { transition: opacity 180ms ease; }
+  .fade-load.is-loading { opacity: 0.5; pointer-events: none; transition-delay: 120ms; }
+  .link-pending {
+    display: inline-block; width: 6px; height: 6px; margin-inline-start: 8px; border-radius: 50%; vertical-align: middle;
+    background: var(--primary); opacity: 0; transition: opacity 150ms ease;
+  }
+  .link-pending.is-pending { opacity: 1; transition-delay: 100ms; }
+}
+
 /* React remounts the page on navigation and tags when their value changes. */
 @keyframes page-enter {
   from { opacity: 0; transform: translateY(4px); }
@@ -194,7 +219,15 @@
   from { opacity: 0.4; transform: scale(0.96); }
   to { opacity: 1; transform: scale(1); }
 }
+@keyframes loading-enter {
+  from { opacity: 0; }
+}
+@keyframes link-pulse {
+  50% { opacity: 0.3; }
+}
 @media (prefers-reduced-motion: no-preference) {
+  .page-loading { animation: loading-enter 200ms ease-out 120ms backwards; }
+  .link-pending.is-pending { animation: link-pulse 900ms ease-in-out 250ms infinite; }
   .page-motion > :not(.ant-modal-root):not(.ant-drawer) {
     animation: page-enter 240ms ease-out backwards;
   }

@@ -367,13 +367,17 @@ export function CustomersManager({
             {t("create")}
           </Button>
         )}
+        <DateRangePicker
+          from={filters.from}
+          to={filters.to}
+          onChange={(r) => setFilters((f) => ({ ...f, ...r }))}
+        />
         <SearchInput
           placeholder={t("searchPlaceholder")}
           value={filters.search}
           onChange={(v) => setFilter("search", v)}
         />
         <ClearableSelect
-          className="min-w-36"
           value={filters.stage}
           onChange={(v) => setFilter("stage", v)}
           options={kindOptions("stage")}
@@ -381,7 +385,6 @@ export function CustomersManager({
           ariaLabel={t("colStage")}
         />
         <ClearableSelect
-          className="min-w-36"
           value={filters.source}
           onChange={(v) => setFilter("source", v)}
           options={SOURCE_OPTIONS}
@@ -389,7 +392,6 @@ export function CustomersManager({
           ariaLabel={t("colSource")}
         />
         <ClearableSelect
-          className="min-w-36"
           value={filters.staffId}
           onChange={(v) => setFilter("staffId", v)}
           options={staffOptions(staff)}
@@ -397,18 +399,12 @@ export function CustomersManager({
           ariaLabel={t("colStaff")}
         />
         <ClearableSelect
-          className="min-w-36"
           value={filters.province}
           onChange={(v) => setFilter("province", v)}
           options={PROVINCES}
           placeholder={t("allProvince")}
           ariaLabel={t("province")}
           searchable
-        />
-        <DateRangePicker
-          from={filters.from}
-          to={filters.to}
-          onChange={(r) => setFilters((f) => ({ ...f, ...r }))}
         />
         <ClearFilters show={activeCount > 0} onClick={() => setFilters(EMPTY_FILTERS)} />
       </PageToolbar>

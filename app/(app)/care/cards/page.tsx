@@ -1,7 +1,9 @@
+import { cookies } from "next/headers";
+
 import { CareCardsTable, type CareRow, type ChatState, type TourInfo } from "@/components/care/care-cards-table";
 import type { AppointmentStaff } from "@/types/appointment";
 import { requirePermission } from "@/lib/auth";
-import { careDeadline, careReminders, careTasks, nextTours, tourState, toursByCustomer, type CareSource } from "@/lib/care";
+import { careDeadline, careOwnerCookie, careReminders, careTasks, initialOwner, nextTours, tourState, toursByCustomer, type CareSource } from "@/lib/care";
 import { todayUtc7 } from "@/lib/notifications";
 import { threadSnapshots } from "@/lib/smax-messages";
 import { createClient } from "@/lib/supabase/server";
@@ -31,9 +33,13 @@ export default async function CareCardsPage() {
   const bySmax = new Map(profiles.filter((p) => p.smax_user_id).map((p) => [p.smax_user_id as string, p.id]));
   const { rows, journeys, chats, now } = await careRows(src, services.data ?? [], today, bySmax);
 
-  return <CareCardsTable rows={rows} journeys={journeys} chats={chats} checkins={src.checkins ?? []} today={today} now={now}
+  const telesales = TELESALES_DEPARTMENTS.includes(profile.department ?? "");
+  const savedOwner = initialOwner((await cookies()).get(careOwnerCookie(profile.id))?.value,
+    profiles.filter((p) => p.status !== "banned").map((p) => p.id), telesales ? profile.id : "");
+
+  return <CareCardsTable savedOwner={savedOwner} rows={rows} journeys={journeys} chats={chats} checkins={src.checkins ?? []} today={today} now={now}
     staff={profiles.map(({ id, user_name, avatar_url, status, department }) => ({ id, user_name, avatar_url, status, department })) as AppointmentStaff[]}
-    me={{ id: profile.id, admin: profile.role === "admin", telesales: TELESALES_DEPARTMENTS.includes(profile.department ?? ""),
+    me={{ id: profile.id, admin: profile.role === "admin",
       canEdit: profile.permissions.includes("care.edit") }} />;
 }
 
