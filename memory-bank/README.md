@@ -66,6 +66,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-22 — Bớt truy vấn lặp, bỏ cột tải thừa (openspec lean-queries)
+- **Thay đổi:** hàm giá `net_price` đổi sang plpgsql (285 tour ~98 → ~36 ms, kết quả y hệt); đổi trạng thái lịch đọc lịch 1 lần thay vì 3; báo cáo Telesales 1 truy vấn lịch thay vì 2; gửi lại sự kiện Meta không đọc từng khách; `fetchAll` 1.005 dòng còn 3 request (trước 6); bỏ cột không dùng ở danh sách lịch hẹn, khách, thẻ.
+- **File ảnh hưởng:** `app/(app)/{appointments,tour,marketing,customers,reports/telesales}`, `lib/supabase/fetch-all.ts`, `lib/fetch-all.test.ts`, `types/{appointment,card,customer,customer-360}.ts`, `supabase/migrations/20261222200000_net_price_plpgsql.sql`
+- **Còn dở / ghi chú:** Migration ĐÃ chạy trên DB thật 22/12. Chưa thử bằng tài khoản thật. Hiện lại cột Người tạo ở Lịch hẹn thì phải thêm `created_by` vào select của trang.
+
 ### 2026-12-22 — Tăng tốc mở trang và lưu dữ liệu (openspec fast-page-gate)
 - **Thay đổi:** bỏ truy vấn hồ sơ trong `proxy.ts` (trung vị ~440 ms, p95 ~1 giây trước mỗi lần mở trang / server action), kiểm khoá tài khoản + quyền chuyển vào từng trang bằng `openPage`; tài khoản không hoạt động có quyền rỗng; trang Tour từ 5 lượt truy vấn nối tiếp còn 2; index lịch hẹn theo khách. Vòng lặp lồng nhau trên thẻ / tour / lịch đổi sang 1 lượt bằng `groupBy` (`lib/group-by.ts`): `journeyDue` 16,6 → 2,4 ms, lọc ngày 9.885 lịch 27 → 4 ms mỗi lần vẽ (ngày của danh sách lớn dùng `formatISODate(new Date(iso))`, không `dayjs().format`).
 - **File ảnh hưởng:** `lib/{group-by,cards,care,referrals,sales-report}.ts`, `components/{appointments,cards,tour,customers}`, `proxy.ts`, `lib/{auth,menu}.ts`, `lib/open-page.test.ts`, mọi `app/(app)/**/page.tsx`, `app/(app)/layout.tsx`, `app/banned/page.tsx`, `supabase/migrations/20261222150000_appointments_customer_index.sql`

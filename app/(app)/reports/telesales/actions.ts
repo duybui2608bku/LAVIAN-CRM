@@ -43,8 +43,10 @@ export async function getTelesalesReport(from: string, to: string, source: Repor
   const supabase = await createClient();
   const range = supaRange(previous.from, to);
   const current = supaRange(from, to);
-  // Lịch tạo trong 2 kỳ (booking) + lịch hẹn trong 2 kỳ (khách đến); khách đã xoá thì bỏ (giống /appointments).
-  const appts = (column: "created_at" | "scheduled_at") =>
+  // Lịch tạo trong 2 kỳ (booking) hoặc hẹn trong 2 kỳ (khách đến) — 1 truy vấn, phần lớn lịch thuộc cả hai;
+  // khách đã xoá thì bỏ (giống /appointments).
+  const inRange = (column: string) => `and(${column}.gte.${range.start},${column}.lt.${range.end})`;
+  const appts = () =>
     fetchAll<TelesalesAppointment>((a, b) => {
       const q = supabase
         .from("clinic_appointments")
@@ -52,16 +54,14 @@ export async function getTelesalesReport(from: string, to: string, source: Repor
         .is("deleted_at", null)
         .is("customer.deleted_at", null);
       return bySource(q, source)
-        .gte(column, range.start)
-        .lt(column, range.end)
+        .or(`${inRange("created_at")},${inRange("scheduled_at")}`)
         .order("id")
         .range(a, b)
         .overrideTypes<TelesalesAppointment[], { merge: false }>();
     });
 
-  const [byCreated, byScheduled, profiles, hidden, fb, smax] = await Promise.allSettled([
-    appts("created_at"),
-    appts("scheduled_at"),
+  const [appointments, profiles, hidden, fb, smax] = await Promise.allSettled([
+    appts(),
     supabase
       .from("profiles")
       .select("id, user_name, avatar_url, smax_user_id, department, status")
@@ -79,7 +79,7 @@ export async function getTelesalesReport(from: string, to: string, source: Repor
     fetchSmaxHandledConversations(from, to),
   ]);
 
-  const dbError = [byCreated, byScheduled, profiles, hidden].find((r) => r.status === "rejected");
+  const dbError = [appointments, profiles, hidden].find((r) => r.status === "rejected");
   if (dbError) return { ...out, error: normalizeError(dbError.reason).message };
   if (hidden.status === "fulfilled") out.hidden = hidden.value;
   if (fb.status === "rejected") out.errors.fb = normalizeError(fb.reason).message;
@@ -94,10 +94,7 @@ export async function getTelesalesReport(from: string, to: string, source: Repor
     from,
     to,
     prev: previous,
-    appointments: [
-      ...(byCreated as PromiseFulfilledResult<TelesalesAppointment[]>).value,
-      ...(byScheduled as PromiseFulfilledResult<TelesalesAppointment[]>).value,
-    ],
+    appointments: (appointments as PromiseFulfilledResult<TelesalesAppointment[]>).value,
     fb: fb.status === "fulfilled" ? new Map([...fb.value.days].map(([d, v]) => [d, v.messages])) : null,
     handled: smax.status === "fulfilled" ? smax.value : null,
     staff,

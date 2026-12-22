@@ -254,7 +254,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
           <span key={role} title={t(role)} className="flex max-w-36 min-w-0">{staffName(staff, id)}</span>)}</div>
         : DASH;
     } },
-    // Cột Người tạo tạm ẩn — dữ liệu created_by vẫn ghi + vẫn tải.
+    // Cột Người tạo tạm ẩn — created_by vẫn ghi trong DB, không tải (hiện lại cột thì thêm vào select của trang).
     // Note Sales: ghi chú Sales gần nhất (tiêu đề + người ghi · nội dung), bấm mở drawer Ghi chú Sales.
     { title: t("salesNotesColumn"), width: 300, render: (_, row) => <NoteCell notes={row.sales_notes} staff={staff}
       label={t("salesNotesColumn")} emptyText={canEdit ? `+ ${t("addNote")}` : "—"} onOpen={() => setNotesOpen({ id: row.id, field: "sales_notes" })} /> },

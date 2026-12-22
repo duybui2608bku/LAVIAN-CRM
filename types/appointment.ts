@@ -1,6 +1,5 @@
 import type { StaffRef } from "@/components/common/user-avatar";
 import type { CustomerNote, OtherChannel } from "./customer";
-import type { AppointmentPerformer } from "./customer-360";
 import type { TimelineNote } from "./note";
 
 // Lịch hẹn chỉ lưu lịch đến của khách (tính doanh số Telesales). Tour KTV ở bảng `tours` (types/tour.ts).
@@ -45,8 +44,6 @@ export interface Appointment {
   technician_id: string | null; // Master / KTV làm lịch (bộ phận technician)
   notes: TimelineNote[]; // ghi chú lịch hẹn (Telesales) dạng timeline
   sales_notes: TimelineNote[]; // ghi chú Sales dạng timeline
-  created_by: string | null; // người tạo lịch (lịch cũ không truy được → null)
-  performers?: AppointmentPerformer[]; // người thực hiện thêm (ngoài Master) — chỉ trang /appointments nạp
 }
 
 /** Nhân viên cho ô chọn (kèm trạng thái + bộ phận để lọc). */

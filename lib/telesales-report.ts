@@ -119,7 +119,7 @@ export function buildTelesalesReport(input: {
   staff: readonly TelesalesStaff[];
 }): TelesalesReportData {
   const { from, to, appointments } = input;
-  // Lịch trùng id (2 truy vấn created/scheduled gộp lại) chỉ đếm 1 lần.
+  // Lịch trùng id (có lịch mới chen vào giữa 2 lô đang đọc) chỉ đếm 1 lần.
   const appts = [...new Map(appointments.map((a) => [a.id, a])).values()];
 
   const days: DayStat[] = [];

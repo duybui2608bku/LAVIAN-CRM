@@ -58,30 +58,17 @@ const NEW_ROW: RuleRow = { visit_status: "waiting", technician_id: null, sales_i
  * Cột Xác nhận lịch (4 trạng thái) → giá trị DB: Huỷ / Đổi lịch ghi visit_status (nguồn duy nhất, `confirmPatch`) — Telesales
  * được làm khi khách chưa đến; Chờ / Đã xác nhận ghi booking_confirm. visit_status gửi kèm (Sales) thắng.
  */
-async function resolveConfirm(db: Awaited<ReturnType<typeof client>>, id: string | null, patch: AppointmentPatch) {
+async function resolveConfirm(patch: AppointmentPatch, current: RuleRow = NEW_ROW) {
   const { booking_confirm, ...rest } = patch;
   if (!booking_confirm) return rest;
-  let visit = "waiting";
-  if (id) {
-    const { data, error } = await db.from("clinic_appointments").select("visit_status").eq("id", id).is("deleted_at", null).single();
-    if (error) throw error;
-    visit = data.visit_status;
-  }
-  const mapped = confirmPatch(booking_confirm, visit);
+  const mapped = confirmPatch(booking_confirm, current.visit_status);
   if (!mapped) throw new AppError(await te("alreadyShowedUp"), { code: "VALIDATION", status: 400 });
   return { ...mapped, ...rest };
 }
 
 /** Quy tắc E3 (Master/Sales theo trạng thái) — báo lỗi dễ hiểu trước khi DB chặn. */
-async function checkRules(db: Awaited<ReturnType<typeof client>>, id: string | null, patch: AppointmentPatch) {
+async function checkRules(patch: AppointmentPatch, current: RuleRow = NEW_ROW) {
   if (!RULE_FIELDS.some((f) => f in patch)) return;
-  let current = NEW_ROW;
-  if (id) {
-    const { data, error } = await db.from("clinic_appointments")
-      .select("visit_status,technician_id,sales_id").eq("id", id).is("deleted_at", null).single();
-    if (error) throw error;
-    current = data;
-  }
   const rule = validateVisitStatus(patch, current);
   if (rule) throw new AppError((await getTranslations("appointments.rule"))(rule.code), { code: "VALIDATION", status: 400 });
 }
@@ -129,8 +116,8 @@ export async function createAppointment(
     if (!parsed.scheduled_at) throw new Error(await te("dateRequired"));
     if (parsed.visit_status && parsed.visit_status !== "waiting" && !canSetVisitStatus(profile, parsed.visit_status)) throw await onlySales();
     const db = await client();
-    const patch = await resolveConfirm(db, null, parsed);
-    await Promise.all([validateReferences(db, patch), checkRules(db, null, patch)]);
+    const patch = await resolveConfirm(parsed);
+    await Promise.all([validateReferences(db, patch), checkRules(patch)]);
 
     // Khách có sẵn: Telesales mặc định = Telesales đang phụ trách khách.
     // Khách mới: chặn trùng SĐT (DB không unique) rồi tạo với stage Booking.
@@ -202,17 +189,18 @@ export async function patchAppointment(id: string, input: AppointmentPatch): Pro
     const parsed = appointmentPatchSchema.parse(input);
     if (parsed.visit_status !== undefined && !canSetVisitStatus(profile, parsed.visit_status)) throw await onlySales();
     const db = await client();
-    const patch = await resolveConfirm(db, id, parsed);
-    await Promise.all([validateReferences(db, patch), checkRules(db, id, patch)]);
-    // Chuyển sang trạng thái đến → cần trạng thái cũ để chỉ gửi ShowUp 1 lần (chưa đến → đến).
+    // Đọc lịch hiện tại 1 lần cho cả xác nhận lịch, quy tắc trạng thái và ShowUp; sửa ngày / nhóm DV… thì không cần đọc.
+    const current: RuleRow | undefined = parsed.booking_confirm || RULE_FIELDS.some((f) => f in parsed)
+      ? must(await db.from("clinic_appointments").select("visit_status,technician_id,sales_id").eq("id", id).is("deleted_at", null).single())
+      : undefined;
+    const patch = await resolveConfirm(parsed, current);
+    await Promise.all([validateReferences(db, patch), checkRules(patch, current)]);
+    // Chỉ gửi ShowUp 1 lần: chưa đến → đến.
     const arriving = patch.visit_status !== undefined && ARRIVED_STATUSES.includes(patch.visit_status);
-    const before = arriving
-      ? must(await db.from("clinic_appointments").select("visit_status").eq("id", id).is("deleted_at", null).single())
-      : null;
     const { data: saved, error } = await db.from("clinic_appointments").update(patch)
       .eq("id", id).is("deleted_at", null).select("id, customer_id").single();
     if (error) throw error;
-    if (before && !ARRIVED_STATUSES.includes(before.visit_status)) {
+    if (arriving && current && !ARRIVED_STATUSES.includes(current.visit_status)) {
       after(() => sendCustomerMetaEvent(db, "ShowUp", id, saved.customer_id)); // Meta: khách đến (chạy nền)
     }
     refresh();

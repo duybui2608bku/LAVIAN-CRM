@@ -16,7 +16,7 @@ export default async function BookingsPage() {
     // fetchAllResult: đọc đủ mọi trang (PostgREST trả tối đa 1000 dòng/lần), id làm khoá phụ để phân trang ổn định.
     fetchAllResult((a, b) => {
       const q = db.from("clinic_appointments")
-        .select("id,customer_id,scheduled_at,booking_confirm,checked_in,visit_status,service_categories,service_ids,staff_id,sales_id,created_by,notes")
+        .select("id,customer_id,scheduled_at,booking_confirm,checked_in,visit_status,service_categories,service_ids,staff_id,sales_id,notes")
         .is("deleted_at", null);
       return (showSheet ? q : q.is("sheet_ref", null)).order("id").range(a, b); // lịch hẹn sheet cũ: chỉ khi bật switch
     }),

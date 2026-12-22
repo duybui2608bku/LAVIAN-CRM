@@ -69,7 +69,7 @@ export interface AppointmentPhoto {
 }
 
 /** Lịch hẹn trong hồ sơ: kèm người thực hiện thêm. Tiền đã chuyển sang thẻ liệu trình. */
-export type Customer360Appointment = Omit<Appointment, "created_by"> & {
+export type Customer360Appointment = Appointment & {
   performers: AppointmentPerformer[];
 };
 
@@ -82,7 +82,7 @@ export type Customer360Card = Pick<TreatmentCard, "id" | "code" | "cancelled_at"
   voucher_amount?: number;
   refund_amount?: number | null;
   items: (Pick<CardItem, "id" | "service_id" | "sessions" | "refunded_at" | "is_upsale" | "service"> & Partial<Pick<CardItem, "price" | "refund_amount">>)[];
-  payments?: Omit<CardPayment, "card_id">[];
+  payments?: CardPayment[];
 };
 
 /** Tour (buổi làm) của khách. Ảnh (`?`) chỉ có khi được xem ảnh B/A — URL CDN công khai. */

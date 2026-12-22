@@ -11,7 +11,7 @@ import { CUSTOMER_OPTIONS, instagramUsername } from "@/lib/customer-options";
 
 export const CUSTOMER_LIST_FIELDS =
   "id, full_name, phone, social_name, thread_link:thread->>link, source, stage, " +
-  "staff_id, sales_id, first_contact, notes, created_at, updated_at, deleted_at, deposit_amount, payment_confirm_url, region_code, address_detail, rating, follow_up_at, service_categories, " +
+  "staff_id, sales_id, first_contact, notes, created_at, deposit_amount, payment_confirm_url, region_code, address_detail, rating, follow_up_at, service_categories, " +
   "other_channel, referrer_id, sheet_ref, instagram_username:smax_data->customer->instagram->>username";
 
 // Trang Khách hàng (/customers).
