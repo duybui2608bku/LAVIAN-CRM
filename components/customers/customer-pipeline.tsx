@@ -21,6 +21,7 @@ import { getAdMessages } from "@/app/(app)/customers/actions";
 import { DASH } from "@/components/common/cells";
 import { formatRupiah } from "@/lib/currency";
 import { matchesCustomerFilters } from "@/lib/customers";
+import { formatISODate } from "@/lib/date";
 import { arrivedIn, bookedIn, hasDeposit } from "@/lib/kpi";
 import { cn } from "@/lib/utils";
 import type { VisitStatus } from "@/types/appointment";
@@ -92,7 +93,7 @@ export function CustomerPipeline({
   }, [rangeFrom, rangeTo]);
 
   const data = customers.filter((c) => matchesCustomerFilters(c, { from: rangeFrom, to: rangeTo }));
-  const dayOf = (a: PipelineAppointment) => dayjs(a.scheduled_at).format("YYYY-MM-DD");
+  const dayOf = (a: PipelineAppointment) => formatISODate(new Date(a.scheduled_at));
   const countDay = (from: string, to: string) =>
     appointments.filter((a) => {
       const d = dayOf(a);

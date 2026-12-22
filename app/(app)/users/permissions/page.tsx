@@ -1,11 +1,11 @@
 import { PermissionsEditor } from "@/components/users/permissions-editor";
-import { requireAdmin } from "@/lib/auth";
+import { openPage } from "@/lib/auth";
 import { must } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 
-// Phân quyền theo bộ phận (menu con của Người dùng). Proxy đã chặn non-admin; requireAdmin là lớp thứ hai.
+// Phân quyền theo bộ phận (menu con của Người dùng). Chỉ quản trị viên (openPage).
 export default async function PermissionsPage() {
-  await requireAdmin();
+  await openPage("/users/permissions");
   const db = await createClient();
   const [access, profiles] = await Promise.all([
     db.from("department_permissions").select("department, permissions"),

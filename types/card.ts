@@ -3,7 +3,6 @@ import type { CardPaymentMethod } from "@/lib/cards";
 /** Dòng dịch vụ trong thẻ — bảng `treatment_card_items`. Giá bán là snapshot lúc bán (IDR). */
 export interface CardItem {
   id: string;
-  card_id: string;
   service_id: string;
   price: number;
   sessions: number; // số buổi của liệu trình
@@ -24,7 +23,6 @@ export interface CardItem {
 /** 1 lần thu tiền — bảng `treatment_card_payments`. amount âm = hoàn tiền khách. */
 export interface CardPayment {
   id: string;
-  card_id: string;
   amount: number;
   method: CardPaymentMethod;
   paid_at: string;
@@ -68,6 +66,6 @@ export interface TreatmentCard {
 
 export const CARD_FIELDS = "id,code,customer_id,appointment_id,deposit_used,voucher_code,voucher_amount,note,cancelled_at,refunded_at,refund_amount,refund_method,refund_note,refunded_by,"
   + "refund_requested_at,refund_requested_by,refund_request_amount,refund_request_method,refund_request_note,created_by,created_at,sheet_ref,"
-  + "items:treatment_card_items(id,card_id,service_id,price,sessions,refunded_at,refund_amount,refund_note,is_upsale,created_by,shared_sales_id,created_at,service:services(group_id,tourable)),"
-  + "payments:treatment_card_payments(id,card_id,amount,method,paid_at,note,images,created_by),"
+  + "items:treatment_card_items(id,service_id,price,sessions,refunded_at,refund_amount,refund_note,is_upsale,created_by,shared_sales_id,created_at,service:services(group_id,tourable)),"
+  + "payments:treatment_card_payments(id,amount,method,paid_at,note,images,created_by),"
   + "customer:customers(full_name,phone,address_detail)";

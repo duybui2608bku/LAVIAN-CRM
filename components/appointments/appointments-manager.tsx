@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, type TableProps } from "antd";
 import {
@@ -39,6 +39,7 @@ import { confirmStatus, isArrived } from "@/lib/kpi";
 import { cardMoney } from "@/lib/cards";
 import { StatCard } from "@/components/common/stat-card";
 import { matchesNameOrPhone } from "@/lib/customers";
+import { formatISODate } from "@/lib/date";
 import { withoutSheetNotes } from "@/lib/sheet-data";
 import { toast } from "@/lib/toast";
 import {
@@ -106,14 +107,14 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const inRange = (day: string) => !dates.from || (day >= dates.from && day <= (dates.to || dates.from));
   const statusOptions = BOOKING_STATUSES.map((value) => ({ value, label: t(`bookingStatus.${value}`) }));
   const visitOptions = VISIT_STATUSES.map((value) => ({ value, label: t(`visitStatus.${value}`) }));
-  const customerMap = new Map(customers.map((customer) => [customer.id, customer]));
+  const customerMap = useMemo(() => new Map(customers.map((customer) => [customer.id, customer])), [customers]);
   // Tính trên mọi lịch (không theo bộ lọc) — lọc ngày không làm khách cũ thành khách mới.
-  const newIds = newCustomerAppointmentIds(rows);
+  const newIds = useMemo(() => newCustomerAppointmentIds(rows), [rows]);
   // Lọc mọi điều kiện trừ Trạng thái → đếm số lịch từng trạng thái cho chip lọc (cảm ứng).
   const beforeVisit = rows.filter((row) => {
     const customer = customerMap.get(row.customer_id);
     return customer && (!customerFilter || row.customer_id === customerFilter)
-      && inRange(dayjs(row.scheduled_at).format("YYYY-MM-DD"))
+      && inRange(formatISODate(new Date(row.scheduled_at)))
       && (!booking || confirmStatus(row) === booking)
       && matchesNameOrPhone(customer.full_name, customer.phone, search);
   });
@@ -122,10 +123,18 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const singleDay = !!dates.from && (!dates.to || dates.to === dates.from);
   const queue = board && singleDay ? [...filtered].sort((a, b) => Date.parse(a.scheduled_at) - Date.parse(b.scheduled_at)) : filtered;
   // Thẻ đang hiệu lực theo lịch bán; cọc chưa trừ vào thẻ nào của khách (thẻ mới sẽ trừ phần này).
-  const activeCards = cards.filter((c) => !c.cancelled_at);
-  const cardByAppointment = new Map(activeCards.filter((c) => c.appointment_id).map((c) => [c.appointment_id!, c]));
-  const depositLeft = (customerId: string) => Math.max((customerMap.get(customerId)?.deposit_amount ?? 0)
-    - activeCards.filter((c) => c.customer_id === customerId).reduce((s, c) => s + c.deposit_used, 0), 0);
+  const { cardByAppointment, depositUsed } = useMemo(() => {
+    const cardByAppointment = new Map<string, TreatmentCard>();
+    const depositUsed = new Map<string, number>();
+    for (const c of cards) {
+      if (c.cancelled_at) continue;
+      if (c.appointment_id) cardByAppointment.set(c.appointment_id, c);
+      depositUsed.set(c.customer_id, (depositUsed.get(c.customer_id) ?? 0) + c.deposit_used);
+    }
+    return { cardByAppointment, depositUsed };
+  }, [cards]);
+  const depositLeft = (customerId: string) =>
+    Math.max((customerMap.get(customerId)?.deposit_amount ?? 0) - (depositUsed.get(customerId) ?? 0), 0);
   const openCard = cardId ? cards.find((c) => c.id === cardId) ?? (sheetCard?.id === cardId ? sheetCard : undefined) : undefined;
   const stats = appointmentStats(filtered, (row) => {
     const card = cardByAppointment.get(row.id);
@@ -245,7 +254,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
           <span key={role} title={t(role)} className="flex max-w-36 min-w-0">{staffName(staff, id)}</span>)}</div>
         : DASH;
     } },
-    // Cột Người tạo tạm ẩn — dữ liệu created_by vẫn ghi + vẫn tải.
+    // Cột Người tạo tạm ẩn — created_by vẫn ghi trong DB, không tải (hiện lại cột thì thêm vào select của trang).
     // Note Sales: ghi chú Sales gần nhất (tiêu đề + người ghi · nội dung), bấm mở drawer Ghi chú Sales.
     { title: t("salesNotesColumn"), width: 300, render: (_, row) => <NoteCell notes={row.sales_notes} staff={staff}
       label={t("salesNotesColumn")} emptyText={canEdit ? `+ ${t("addNote")}` : "—"} onOpen={() => setNotesOpen({ id: row.id, field: "sales_notes" })} /> },

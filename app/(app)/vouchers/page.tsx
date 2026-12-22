@@ -1,17 +1,14 @@
-import { redirect } from "next/navigation";
-
 import type { StaffRef } from "@/components/common/user-avatar";
 import { VouchersView, type VoucherLogRow } from "@/components/vouchers/vouchers-view";
-import { getCurrentProfile } from "@/lib/auth";
+import { openPage } from "@/lib/auth";
 import { addDays, rangeParam } from "@/lib/date-presets";
 import { vnDay } from "@/lib/reports";
 import { createClient } from "@/lib/supabase/server";
 
-// Log voucher (openspec `voucher-sales-log-leadform-auth`) — chỉ admin (proxy chặn + RLS bảng vouchers).
+// Log voucher (openspec `voucher-sales-log-leadform-auth`) — chỉ admin (openPage chặn + RLS bảng vouchers).
 // Voucher tạo HOẶC dùng trong khoảng ?from=&to= (mặc định cả tháng này, giờ +07).
 export default async function VouchersPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
-  const [profile, params] = await Promise.all([getCurrentProfile(), searchParams]);
-  if (profile?.role !== "admin") redirect("/");
+  const [params] = await Promise.all([searchParams, openPage("/vouchers")]);
   const range = rangeParam(params, vnDay(new Date().toISOString()));
   const from = `${range.from}T00:00:00+07:00`;
   const to = `${addDays(range.to, 1)}T00:00:00+07:00`;

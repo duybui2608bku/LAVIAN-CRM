@@ -1,14 +1,14 @@
 import { notFound, redirect } from "next/navigation";
 
 import { DocumentEditor } from "@/components/documents/document-editor";
-import { getCurrentProfile } from "@/lib/auth";
+import { openPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { DOCUMENT_AUTHOR, DOCUMENT_TITLES, type DocumentRecord } from "@/types/document";
 
 export default async function EditDocumentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const profile = await getCurrentProfile();
-  if (profile?.role !== "admin") redirect(`/documents/${id}`);
+  const profile = await openPage("/documents");
+  if (profile.role !== "admin") redirect(`/documents/${id}`);
 
   const supabase = await createClient();
   const { data, error } = await supabase

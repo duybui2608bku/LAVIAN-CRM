@@ -1,6 +1,7 @@
 import type { AppointmentStaff } from "@/types/appointment";
 import { BookingsManager, type BookingCustomer } from "@/components/appointments/bookings-manager";
 import { instagramUsername } from "@/lib/customer-options";
+import { openPage } from "@/lib/auth";
 import { showSheetData } from "@/lib/sheet-data-server";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllResult, fetchByIds } from "@/lib/supabase/fetch-all";
@@ -15,12 +16,13 @@ export default async function BookingsPage() {
     // fetchAllResult: đọc đủ mọi trang (PostgREST trả tối đa 1000 dòng/lần), id làm khoá phụ để phân trang ổn định.
     fetchAllResult((a, b) => {
       const q = db.from("clinic_appointments")
-        .select("id,customer_id,scheduled_at,booking_confirm,checked_in,visit_status,service_categories,service_ids,staff_id,sales_id,created_by,notes")
+        .select("id,customer_id,scheduled_at,booking_confirm,checked_in,visit_status,service_categories,service_ids,staff_id,sales_id,notes")
         .is("deleted_at", null);
       return (showSheet ? q : q.is("sheet_ref", null)).order("id").range(a, b); // lịch hẹn sheet cũ: chỉ khi bật switch
     }),
     db.from("profiles").select("id,user_name,avatar_url,status,department").order("user_name"),
     db.from("services").select("*").order("sort_order"),
+    openPage("/customers/bookings"),
   ]);
   // Chỉ khách mà lịch hẹn đang tải tham chiếu — cột của bảng. Ô chọn khách ở form Tạo lịch hẹn tự tải danh sách đủ khi mở.
   // Chỉ rút link / username, không kéo jsonb lớn.

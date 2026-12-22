@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { ServiceGroupsProvider } from "@/components/common/service-groups";
@@ -17,21 +18,22 @@ export default async function AppLayout({
   const collapsed = cookieStore.get("sidebar_state")?.value === "false";
   const showSheet = await showSheetData();
 
-  // Proxy đã đảm bảo đã đăng nhập; lấy hồ sơ để hiện tên + link admin.
+  // Proxy đã đảm bảo đã đăng nhập; lấy hồ sơ để hiện tên + menu. Quyền mở trang kiểm ở từng trang (openPage).
   const [profile, groups] = await Promise.all([
     getCurrentProfile(),
     getServiceGroups().catch(() => []), // cache 10 phút (lib/service-groups.ts)
   ]);
+  if (profile?.status !== "active") redirect("/banned"); // không dựng khung app cho tài khoản bị khoá
 
   return (
     <AppShell
       defaultCollapsed={collapsed}
       showSheet={showSheet}
-      menu={visibleMenu(profile ?? { permissions: [] })}
-      permissions={profile?.permissions ?? []}
-      userId={profile?.id ?? null}
-      userName={profile?.user_name || profile?.email}
-      avatarUrl={profile?.avatar_url}
+      menu={visibleMenu(profile)}
+      permissions={profile.permissions}
+      userId={profile.id}
+      userName={profile.user_name || profile.email}
+      avatarUrl={profile.avatar_url}
     >
       <ServiceGroupsProvider groups={groups}>{children}</ServiceGroupsProvider>
     </AppShell>

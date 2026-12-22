@@ -1,6 +1,6 @@
 import { cardMe, loadCards } from "@/app/(app)/cards/data";
 import { AppointmentsManager } from "@/components/appointments/appointments-manager";
-import { getCurrentProfile } from "@/lib/auth";
+import { openPage } from "@/lib/auth";
 import { canSetVisitStatus } from "@/lib/appointments";
 import { instagramUsername } from "@/lib/customer-options";
 import { SHEET_ENABLED, withoutSheetNotes } from "@/lib/sheet-data";
@@ -9,7 +9,6 @@ import { createClient } from "@/lib/supabase/server";
 import { fetchAllResult, fetchByIds } from "@/lib/supabase/fetch-all";
 import { VISIT_STATUSES, type Appointment, type AppointmentCustomer, type AppointmentStaff } from "@/types/appointment";
 import type { Service } from "@/types/service";
-import { te } from "@/lib/errors/translate";
 
 export default async function AppointmentsPage({ searchParams }: {
   searchParams: Promise<{ customer?: string }>;
@@ -19,7 +18,7 @@ export default async function AppointmentsPage({ searchParams }: {
   const [appointments, staff, services, params, profile, cardData] = await Promise.all([
     // fetchAllResult: đọc đủ mọi trang (PostgREST trả tối đa 1000 dòng/lần), id làm khoá phụ để phân trang ổn định.
     fetchAllResult((a, b) => {
-      const q = db.from("clinic_appointments").select("id,customer_id,scheduled_at,booking_confirm,checked_in,visit_status,service_categories,service_ids,staff_id,sales_id,technician_id,created_by,notes,sales_notes,performers:appointment_performers(profile_id,role)")
+      const q = db.from("clinic_appointments").select("id,customer_id,scheduled_at,booking_confirm,checked_in,visit_status,service_categories,service_ids,staff_id,sales_id,technician_id,notes,sales_notes")
         .is("deleted_at", null);
       // Lịch hẹn nhập từ sheet cũ chỉ hiện khi bật "Hiện dữ liệu sheet cũ" (luôn xem được ở hồ sơ 360°).
       return (showSheet ? q : q.is("sheet_ref", null)).order("scheduled_at").order("id").range(a, b);
@@ -27,10 +26,9 @@ export default async function AppointmentsPage({ searchParams }: {
     db.from("profiles").select("id,user_name,avatar_url,status,department").order("user_name"),
     db.from("services").select("*").order("sort_order"),
     searchParams,
-    getCurrentProfile(),
+    openPage("/appointments"),
     loadCards(db, showSheet), // thẻ liệu trình: cột Thẻ + Tài chính
   ]);
-  if (!profile) throw new Error(await te("login"));
   // Chỉ khách mà lịch hẹn đang tải tham chiếu (+ khách ở ?customer=) — không kéo cả bảng khách (~4.000 dòng, sheet cũ chiếm 85%).
   // Ô chọn khách ở form Tạo lịch hẹn tự tải danh sách đủ khi mở (loadPickCustomers).
   const ids = (appointments.data as { customer_id: string }[]).map((a) => a.customer_id);

@@ -113,7 +113,7 @@ export async function setPlannedTourDate(id: string, date: string) {
     await requireAnyPermission("tour.edit", "cards.edit");
     const db = await createClient();
     // Giữ thứ tự bước: ngày ghim nằm giữa bước trước và bước đã ghim kế sau, không vào quá khứ.
-    const { data: self, error: selfErr } = await db.from("tours").select("card_item_id").eq("id", id).single();
+    const { data: self, error: selfErr } = await db.from("tours").select("card_item_id,item:treatment_card_items(card_id)").eq("id", id).single();
     if (selfErr) throw selfErr;
     if (self.card_item_id) {
       const { data: siblings, error: sibErr } = await db.from("tours").select("id,tour_date,planned,date_pinned")
@@ -127,7 +127,7 @@ export async function setPlannedTourDate(id: string, date: string) {
       .eq("id", id).eq("planned", true).is("deleted_at", null).select("id");
     if (error) throw error;
     if (!data.length) return t("forbidden");
-    const cardId = await cardIdOfTour(db, id);
+    const cardId = (self.item as unknown as { card_id: string } | null)?.card_id;
     if (cardId) await syncRoadmap(db, cardId);
   });
 }

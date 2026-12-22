@@ -110,6 +110,4 @@ export interface Customer {
   /** Khách nhập từ Google Sheet cũ (đợt import) — ẩn khỏi danh sách trừ khi tìm kiếm. */
   sheet_ref?: string | null;
   created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
 }

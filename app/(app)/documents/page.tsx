@@ -4,14 +4,14 @@ import { userAgentFromString } from "next/server";
 import { getLocale } from "next-intl/server";
 
 import { DocumentsList } from "@/components/documents/documents-list";
-import { getCurrentProfile } from "@/lib/auth";
+import { openPage } from "@/lib/auth";
 import { firstInTree, localizeDoc } from "@/lib/document-categories";
 import { createClient } from "@/lib/supabase/server";
 import { DOCUMENT_AUTHOR, DOCUMENT_TITLES, type DocumentListItem } from "@/types/document";
 
 // Mọi user đăng nhập vào được; RLS (can_view_document) chỉ trả tài liệu thuộc bộ phận của user.
 export default async function DocumentsPage() {
-  const [profile, supabase, h, locale] = await Promise.all([getCurrentProfile(), createClient(), headers(), getLocale()]);
+  const [profile, supabase, h, locale] = await Promise.all([openPage("/documents"), createClient(), headers(), getLocale()]);
 
   // Máy tính: vào thẳng tài liệu đầu cây (kiểu Lark — cây bên trái trang xem là chỗ duyệt tài liệu).
   // Điện thoại / tablet không có cây (ẩn < lg) → giữ lưới thẻ để chọn tài liệu.
@@ -37,7 +37,7 @@ export default async function DocumentsPage() {
   return (
     <DocumentsList
       documents={((data as unknown as DocumentListItem[]) ?? []).map((d) => localizeDoc(d, locale))}
-      isAdmin={profile?.role === "admin"}
+      isAdmin={profile.role === "admin"}
     />
   );
 }

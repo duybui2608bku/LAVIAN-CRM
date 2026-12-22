@@ -1,9 +1,9 @@
 /**
- * Menu theo vai trò (openspec `menu-by-role`) — nguồn duy nhất cho cả sidebar / menu điện thoại (layout) lẫn chặn đường dẫn (proxy.ts):
+ * Menu theo vai trò (openspec `menu-by-role`) — nguồn duy nhất cho cả sidebar / menu điện thoại (layout) lẫn chặn đường dẫn (`openPage` ở lib/auth.ts):
  * không thấy trong menu thì gõ địa chỉ cũng không vào được. Thuần, có test theo từng bộ phận (lib/menu.test.ts).
  */
 import { canReviewLeave } from "./leave.ts";
-import { salesReportScope, type Permission } from "./permissions.ts";
+import { moduleOfPath, salesReportScope, type Permission } from "./permissions.ts";
 
 export type Viewer = { role?: string | null; department?: string | null; permissions: readonly Permission[] };
 /** "all" = mọi người đã đăng nhập (RLS lọc dòng); "admin" = chỉ quản trị viên. */
@@ -61,7 +61,7 @@ const ADMIN: readonly Entry[] = [
     key: "reports", href: "/reports", rule: "reports.view",
     children: [
       { key: "telesales", href: "/reports/telesales", rule: "telesales.view" },
-      // Nằm dưới /cards vì proxy còn chặn theo module của đường dẫn (Sales có cards.view, không có reports.view).
+      // Nằm dưới /cards vì `canEnter` còn chặn theo module của đường dẫn (Sales có cards.view, không có reports.view).
       { key: "salesReport", href: "/cards/report",
         rule: (v) => !SALES_REPORT_HIDDEN && v.permissions.includes("cards.view") && !!salesReportScope(v) },
     ],
@@ -107,4 +107,11 @@ const ENTRIES = [...MAIN, ...ADMIN].flatMap((i) => [i, ...(i.children ?? [])]).s
 export function canOpenPath(path: string, v: Viewer): boolean {
   const entry = ENTRIES.find((e) => path === e.href || path.startsWith(`${e.href}/`));
   return !entry || allowed(entry, v);
+}
+
+/** Mở được trang không: quản trị viên vào mọi trang; còn lại theo luật menu + quyền "<module>.view" của đường dẫn. */
+export function canEnter(path: string, v: Viewer): boolean {
+  if (v.role === "admin") return true;
+  const mod = moduleOfPath(path);
+  return canOpenPath(path, v) && (mod === null || v.permissions.includes(`${mod}.view`));
 }

@@ -33,6 +33,7 @@ import { SourceCell } from "@/components/customers/customer-cells";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { formatRupiah } from "@/lib/currency";
 import { matchesNameOrPhone } from "@/lib/customers";
+import { formatISODate } from "@/lib/date";
 import { confirmStatus, isArrived, type ConfirmStatus } from "@/lib/kpi";
 import { toast } from "@/lib/toast";
 import {
@@ -58,11 +59,13 @@ type Status = (typeof BOOKING_STATUSES)[number] | "show_up";
 
 /** Trạng thái hiển thị: đã check-in → Đã đến, còn lại theo xác nhận lịch (Huỷ / Đổi lịch đọc từ visit_status). */
 const statusOf = (a: Appointment): Status => (isArrived(a.visit_status) ? "show_up" : confirmStatus(a));
+/** Ngày hẹn YYYY-MM-DD giờ máy (Date thuần: dayjs().format chậm rõ trên ~10.000 lịch). */
+const dayOf = (a: Appointment) => formatISODate(new Date(a.scheduled_at));
 /** Cần xử lý: lịch từ hôm nay trở đi, chưa đến, còn chờ xác nhận hoặc cần đổi lịch. */
 const needsAction = (a: Appointment, today: string) =>
   !isArrived(a.visit_status) &&
   (confirmStatus(a) === "pending" || confirmStatus(a) === "rescheduled") &&
-  dayjs(a.scheduled_at).format("YYYY-MM-DD") >= today;
+  dayOf(a) >= today;
 
 export function BookingsManager({
   appointments,
@@ -122,7 +125,7 @@ export function BookingsManager({
   const counts = useMemo(() => {
     const c = { today: 0, pending: 0, action: 0, showUp: 0 };
     for (const a of visible) {
-      const isToday = dayjs(a.scheduled_at).format("YYYY-MM-DD") === today;
+      const isToday = dayOf(a) === today;
       if (isToday) {
         c.today++;
         if (isArrived(a.visit_status)) c.showUp++;
@@ -136,7 +139,7 @@ export function BookingsManager({
   const q = search.trim().toLowerCase();
   const filtered = visible
     .filter((a) => {
-      const day = dayjs(a.scheduled_at).format("YYYY-MM-DD");
+      const day = dayOf(a);
       const c = customerMap.get(a.customer_id)!;
       return (
         (tab === "all" ||

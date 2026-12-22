@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { canOpenPath, SALES_REPORT_HIDDEN, visibleMenu, type Viewer } from "./menu.ts";
+import { canEnter, canOpenPath, SALES_REPORT_HIDDEN, visibleMenu, type Viewer } from "./menu.ts";
 import { ALL_PERMISSIONS, homePath, type Permission } from "./permissions.ts";
 
 // Quyền đang cấp trên DB thật (department_permissions, 17/12/2026).
@@ -58,4 +58,18 @@ test("gõ thẳng địa chỉ: cùng luật với menu", () => {
 test("trang chủ luôn mở được (không chuyển hướng vòng)", () => {
   for (const d of Object.keys(DEPTS)) assert.equal(canOpenPath(homePath(DEPTS[d])!, viewer(d)), true);
   assert.equal(canOpenPath("/", viewer("sales")), true);
+});
+
+test("cổng của trang: luật menu + quyền xem module, quản trị viên vào mọi trang", () => {
+  const admin: Viewer = { role: "admin", department: null, permissions: ALL_PERMISSIONS };
+  for (const p of ["/", "/users/permissions", "/cards/report", "/care/cards"]) assert.equal(canEnter(p, admin), true, p);
+  // Trang con của module không có quyền xem: đủ luật menu vẫn bị chặn.
+  assert.equal(canEnter("/customers/bookings", { role: "user", department: "telesales", permissions: ["customers.edit"] }), false);
+  for (const p of ["/customers", "/tour", "/users", "/vouchers"]) assert.equal(canEnter(p, viewer("sales")), false, p);
+  for (const p of ["/", "/cards", "/upsells", "/documents", "/leave"]) assert.equal(canEnter(p, viewer("sales")), true, p);
+  // Trang chủ và mọi mục đang thấy trong menu đều mở được (không chuyển hướng vòng).
+  for (const d of Object.keys(DEPTS)) {
+    assert.equal(canEnter(homePath(DEPTS[d])!, viewer(d)), true, d);
+    for (const i of visibleMenu(viewer(d)).main.flatMap((x) => [x, ...x.children])) assert.equal(canEnter(i.href, viewer(d)), true, `${d} ${i.href}`);
+  }
 });

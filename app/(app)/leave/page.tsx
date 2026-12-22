@@ -1,16 +1,14 @@
 import { MyLeaveView } from "@/components/leave/my-leave-view";
-import { getCurrentProfile } from "@/lib/auth";
+import { openPage } from "@/lib/auth";
 import { rangeParam } from "@/lib/date-presets";
 import { vnDay } from "@/lib/reports";
 import { createClient } from "@/lib/supabase/server";
 import { LEAVE_FIELDS, type LeaveRequest } from "@/types/leave";
-import { te } from "@/lib/errors/translate";
 
 // Đơn nghỉ phép của tôi (openspec `staff-leave-requests`): mọi user đăng nhập (không thuộc cây phân quyền).
 // ?from=&to= lọc đơn có ngày nghỉ trong khoảng (mặc định cả tháng này); tóm tắt năm nay lấy riêng.
 export default async function LeavePage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
-  const [profile, params, db] = await Promise.all([getCurrentProfile(), searchParams, createClient()]);
-  if (!profile) throw new Error(await te("login"));
+  const [profile, params, db] = await Promise.all([openPage("/leave"), searchParams, createClient()]);
   const today = vnDay(new Date().toISOString());
   const range = rangeParam(params, today);
   const year = Number(today.slice(0, 4));

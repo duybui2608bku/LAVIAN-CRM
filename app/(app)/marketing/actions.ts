@@ -2,6 +2,7 @@
 
 import { requireAdmin, requirePermission } from "@/lib/auth";
 import { normalizeError } from "@/lib/errors";
+import { regionNames } from "@/lib/id-regions";
 import {
   fbTokenDaysLeft,
   fetchFbAdCampaigns,
@@ -12,7 +13,7 @@ import {
   type FbCampaign,
 } from "@/lib/marketing";
 import type { MetaEventName } from "@/lib/meta-capi";
-import { sendCustomerMetaEvent } from "@/lib/meta-customer";
+import { sendMetaEvent } from "@/lib/meta-customer";
 import { fetchWaAdIds, PANCAKE_PAGES } from "@/lib/pancake";
 import { rangeError } from "@/lib/reports";
 import {
@@ -144,16 +145,16 @@ export interface AdsHealth {
   error?: string;
 }
 
-const unsentEvents = (db: Awaited<ReturnType<typeof createClient>>) =>
-  db.from("meta_events").select("event_id, event, customer_id, value, error", { count: "exact" }).neq("status", "sent")
+const unsentEvents = (db: Awaited<ReturnType<typeof createClient>>, limit: number) =>
+  db.from("meta_events").select("event_id, event, customer_id, value, error, customer:customers(phone, full_name, region_code)", { count: "exact" }).neq("status", "sent")
     .gte("event_time", new Date(Date.now() - META_KEEP_DAYS * 86_400_000).toISOString())
-    .order("updated_at", { ascending: false }).limit(100);
+    .order("updated_at", { ascending: false }).limit(limit);
 
 /** Quản trị viên: token sắp hết hạn + sự kiện Meta lỗi. */
 export async function getAdsHealth(): Promise<AdsHealth> {
   try {
     await requireAdmin();
-    const [fb, events] = await Promise.all([fbTokenDaysLeft(), unsentEvents(await createClient())]);
+    const [fb, events] = await Promise.all([fbTokenDaysLeft(), unsentEvents(await createClient(), 1)]);
     const tokens = [
       { name: "SMAX", env: "SMAX_TOKEN", days: jwtDaysLeft(process.env.SMAX_TOKEN) },
       { name: "Pancake", env: "PANCAKE_JWT", days: jwtDaysLeft(process.env.PANCAKE_JWT) },
@@ -175,12 +176,15 @@ export async function resendMetaEvents(): Promise<{ sent?: number; left?: number
   try {
     await requireAdmin();
     const db = await createClient();
-    const { data, count, error } = await unsentEvents(db);
+    const { data, count, error } = await unsentEvents(db, 100);
     if (error) throw error;
     let sent = 0;
     for (let i = 0; i < data.length; i += 5) {
-      const results = await Promise.all(data.slice(i, i + 5).map((e) => sendCustomerMetaEvent(
-        db, e.event as MetaEventName, e.event_id.slice(e.event.length + 1), e.customer_id, e.value ?? undefined)));
+      const results = await Promise.all(data.slice(i, i + 5).map((e) => {
+        const c = e.customer as unknown as { phone: string; full_name: string; region_code: string | null } | null;
+        return c && sendMetaEvent(e.event as MetaEventName, e.event_id.slice(e.event.length + 1),
+          { id: e.customer_id, phone: c.phone, full_name: c.full_name, ...regionNames(c.region_code) }, e.value ?? undefined);
+      }));
       sent += results.filter((r) => r === "sent").length;
     }
     return { sent, left: (count ?? data.length) - sent };

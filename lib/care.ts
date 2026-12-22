@@ -71,7 +71,10 @@ export function toursByCustomer(src: Pick<CareSource, "cards" | "tours">) {
   const out = new Map<string, CareTour[]>();
   for (const t of src.tours) {
     const customer = t.card_item_id ? owner.get(t.card_item_id) : undefined;
-    if (customer) out.set(customer, [...(out.get(customer) ?? []), t]);
+    if (!customer) continue;
+    const list = out.get(customer);
+    if (list) list.push(t);
+    else out.set(customer, [t]);
   }
   return out;
 }

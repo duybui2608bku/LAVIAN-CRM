@@ -1,20 +1,16 @@
 import { addDays, rangeParam } from "@/lib/date-presets";
 import { vnDay } from "@/lib/reports";
-import { redirect } from "next/navigation";
 import type { StaffRef } from "@/components/common/user-avatar";
 import { UpsellsView, type HistoryTour, type UpsellRow } from "@/components/upsells/upsells-view";
-import { getCurrentProfile } from "@/lib/auth";
+import { openPage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { te } from "@/lib/errors/translate";
 
 // Lịch sử tour & upsale (openspec `upsell-sales-split`, `history-tours-upsells`): DV bán thêm vào thẻ mà mình là người bán
 // hoặc Sales chia tour + tour mình làm Master.
 // Admin thấy tất cả. Ai có cards.edit (Sales) / tour.upsell (Master) mới vào được. Khoảng ngày qua ?from=&to= (mặc định cả tháng này).
 export default async function UpsellsPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
-  const [profile, params] = await Promise.all([getCurrentProfile(), searchParams]);
-  if (!profile) throw new Error(await te("login"));
+  const [profile, params] = await Promise.all([openPage("/upsells"), searchParams]);
   const isAdmin = profile.role === "admin";
-  if (!isAdmin && !profile.permissions.some((p) => p === "cards.edit" || p === "tour.upsell")) redirect("/");
   const db = await createClient();
 
   const range = rangeParam(params, vnDay(new Date().toISOString()));
