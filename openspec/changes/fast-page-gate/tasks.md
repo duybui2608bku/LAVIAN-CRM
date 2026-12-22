@@ -8,5 +8,5 @@
 - [x] 2.2 Trang Tour: thẻ, tour của thẻ và tour đầu chạy cùng lúc
 - [x] 2.3 Vòng lặp lồng nhau trên thẻ / tour / lịch hẹn đổi sang bảng tra 1 lượt (`lib/group-by.ts`)
 - [x] 3.1 typecheck, eslint, test, build
-- [ ] 3.2 **Chủ dự án:** chạy `20261222150000_appointments_customer_index.sql` ở SQL Editor
+- [x] 3.2 Chạy `20261222150000_appointments_customer_index.sql` trên DB thật (22/12)
 - [ ] 3.3 **Sau khi lên bản:** thử tài khoản Telesales / Master / bị khoá; đo lại log
