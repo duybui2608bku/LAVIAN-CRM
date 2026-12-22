@@ -14,7 +14,16 @@
 
 8. **Khách chưa chốt ngày = Ảo** (người dùng chốt 21/12). Các trường hợp còn lại không đủ căn cứ gọi là ảo thì vào Cần hỏi lại, kèm nguyên nhân cụ thể. Kết quả kiểu cũ `not_agreed` coi là chưa kiểm tra.
 
+9. **Ghép hội thoại theo SĐT** (22/12, nhân viên báo khách chốt ở WA bị coi là ảo). Mã hội thoại WA chính là SĐT nên hỏi thẳng 6 số WA, số nào không có thì SMAX trả 404. IG lấy danh sách hội thoại có SĐT trong 60 ngày (1 lượt gọi, nhớ 10 phút). Không dùng ô tìm `keyword` của SMAX: thử 55 khách thì sót 46.
+10. **AI ghi ngày khách chốt, máy so với ngày hẹn.** AI hay nêu đúng ngày hẹn mà vẫn kết luận "chốt ngày khác". Mỗi dòng chat có thêm thứ trong tuần để AI hiểu "Sabtu", "besok".
+11. **"Ảo" phải được AI kết luận 2 lần.** Cùng một đoạn chat, model miễn phí có lúc trả lời khác nhau. Hai lần khác nhau thì theo lần sau. Tốn thêm tối đa 1 request mỗi lô.
+12. **Đọc từng dòng kết quả riêng, sửa lỗi JSON `"no_date":"",`.** Trước đó một dòng hỏng làm lỗi cả 5 booking.
+
 ## Risks
+
+- Model miễn phí không ổn định: có lúc tự nhận là GPT, có lúc là DeepSeek; các ca khó vẫn đổi kết quả giữa các lần chạy.
+
+- Khách nhắn bằng số khác với SĐT trong CRM, hoặc IG chưa từng gửi SĐT, thì không ghép được.
 
 - Bên thứ ba miễn phí có thể lưu nội dung chat. Đã che số và link, tên khách trong câu chat thì không che được hết.
 - Model miễn phí có thể đổi hoặc ngừng: model nằm ở một hằng số.

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { countGroups, groupOf, localTime, maskPrivate, numberedChat, parseAnswers, resultOf, type BookingCheck } from "./booking-check.ts";
+import { confirmFake, countGroups, groupOf, localTime, maskPrivate, mergeChats, numberedChat, parseAnswers, resultOf, uniqueRefs, type BookingCheck } from "./booking-check.ts";
 import type { ChatMessage } from "./smax-messages.ts";
 
 const msg = (id: string, out: boolean, text: string): ChatMessage => ({ id, out, text, at: "2026-12-20T18:30:00Z", images: [], files: 0 });
@@ -19,12 +19,26 @@ test("che SĐT, email, link, dãy số dài; giữ giá tiền, ngày giờ", ()
 
 test("giờ theo UTC+7, đánh số dòng", () => {
   assert.equal(localTime("2026-12-20T18:30:00Z"), "21/12/2026 01:30");
-  assert.equal(numberedChat(chat).split("\n")[1], "2. 21/12/2026 01:30 C: Oke kak");
+  assert.equal(numberedChat(chat).split("\n")[1], "2. Mon 21/12/2026 01:30 C: Oke kak");
 });
 
 const res = (id: number, verdict: string, evidence: unknown) => ({ id, verdict, reason_vi: "vì", reason_en: "why", evidence });
 const one = (verdict: string, evidence: unknown, incomplete = false) =>
-  parseAnswers(JSON.stringify({ results: [res(1, verdict, evidence)] }), [{ messages: chat, incomplete }])[0];
+  parseAnswers(JSON.stringify({ results: [res(1, verdict, evidence)] }), [{ messages: chat, incomplete, scheduled_at: at }])[0];
+
+test("khách nhắn cả IG và WA: ghép theo giờ, ghi kênh, bằng chứng giữ kênh", () => {
+  const ig = { page: "ig1", tid: "ig2" }, wa = { page: "waw6285281304943", tid: "waw62812@s.whatsapp.net" };
+  assert.deepEqual(uniqueRefs(wa, [{ ...wa }, ig]), [wa, ig]);
+  assert.deepEqual(uniqueRefs(null, [wa]), [wa]);
+  const late = { ...msg("w", false, "Oke Sabtu"), at: "2026-12-20T19:00:00Z" };
+  const merged = mergeChats([{ ref: wa, messages: [late], incomplete: false }, { ref: ig, messages: chat, incomplete: false }]);
+  assert.deepEqual(merged.messages.map((m) => [m.id, m.via]), [["a", "IG"], ["b", "IG"], ["w", "WA-4943"]]);
+  assert.equal(numberedChat(merged.messages).split("\n")[2], "3. Mon 21/12/2026 02:00 [WA-4943] C: Oke Sabtu");
+  const [a] = parseAnswers(JSON.stringify({ results: [res(1, "agreed", [3])] }), [{ ...merged, scheduled_at: at }]);
+  assert.equal(a?.evidence[0].via, "WA-4943");
+  const single = mergeChats([{ ref: ig, messages: [], incomplete: false }, { ref: wa, messages: [late], incomplete: true }]);
+  assert.deepEqual([single.messages[0].via, single.incomplete], [undefined, true]);
+});
 
 test("bằng chứng lấy từ tin gốc, bỏ số dòng không có", () => {
   const a = one("agreed", [2, 1, 2, 99]);
@@ -37,12 +51,32 @@ test("thiếu căn cứ → chưa rõ; sai định dạng → null", () => {
   assert.equal(one("no_date", [2], true)?.verdict, "unclear");
   assert.equal(one("no_date", [])?.verdict, "no_date");
   assert.equal(one("fake", [1]), null);
-  assert.deepEqual(parseAnswers("xin lỗi", [{ messages: chat, incomplete: false }]), [null]);
+  assert.deepEqual(parseAnswers("xin lỗi", [{ messages: chat, incomplete: false, scheduled_at: at }]), [null]);
+});
+
+test("JSON hỏng 1 dòng vẫn đọc được các dòng khác", () => {
+  const chats = [1, 2, 3].map(() => ({ messages: chat, incomplete: false, scheduled_at: at }));
+  const tail = '"evidence":[2],"reason_vi":"vì","reason_en":"why"}';
+  const raw = `I am a model.\n{"results":[{"id":1,"day":null,"verdict":"no_date":"",${tail},{"id":2,"day":null,"verdict":"no_date":${tail},{"id":3,"day" oops ${tail}]}`;
+  assert.deepEqual(parseAnswers(raw, chats).map((a) => a?.verdict), ["no_date", "no_date", undefined]);
+  const twice = JSON.stringify(res(1, "agreed", [2]));
+  assert.equal(parseAnswers(twice + twice, chats)[0]?.verdict, "agreed");
+});
+
+test("ngày khách chốt do máy so với ngày hẹn", () => {
+  const by = (verdict: string, day: unknown) =>
+    parseAnswers(JSON.stringify({ results: [{ ...res(1, verdict, [2]), day }] }), [{ messages: chat, incomplete: false, scheduled_at: "2026-12-22T17:00:00Z" }])[0]?.verdict;
+  assert.equal(by("wrong_date", "23/12/2026"), "agreed"); // 17:00 UTC = 00:00 ngày 23 giờ Indonesia
+  assert.equal(by("cancelled", "23/12/2026"), "agreed"); // dời sang đúng ngày này
+  assert.equal(by("agreed", "22/12/2026"), "wrong_date");
+  assert.equal(by("no_date", "23/12/2026"), "unclear");
+  assert.equal(by("cancelled", "22/12/2026"), "cancelled");
+  assert.equal(by("no_date", "null"), "no_date");
 });
 
 test("gộp nhiều booking: ghép theo id, thiếu hoặc trùng id → null", () => {
   const other = [msg("x", false, "mahal"), msg("y", false, "ga jadi")];
-  const chats = [chat, other, chat, chat].map((messages) => ({ messages, incomplete: false }));
+  const chats = [chat, other, chat, chat].map((messages) => ({ messages, incomplete: false, scheduled_at: at }));
   const raw = "```json\n" + JSON.stringify({ results: [res(2, "no_date", [2]), res(1, "agreed", [2]), res(4, "agreed", [2]), res(4, "no_date", [2])] }) + "\n```";
   const [a, b, c, d] = parseAnswers(raw, chats);
   assert.deepEqual([a?.verdict, a?.evidence[0].id, b?.verdict, b?.evidence[0].id, c, d], ["agreed", "b", "no_date", "y", null, null]);
@@ -62,4 +96,12 @@ test("chưa chốt ngày = ảo; leader kết luận thì theo leader; mỗi l�
   for (const verdict of ["wrong_date", "cancelled", "unclear", "no_chat"] as const) assert.equal(groupOf(row("waiting", check({ verdict }))), "ask");
   assert.deepEqual(countGroups([row("waiting", null), row("waiting", check({ verdict: "no_date" })), row("arrived", null), row("waiting", check({ verdict: "no_chat" }))]),
     { total: 4, fake: 1, ask: 1, ok: 1, unchecked: 1 });
+});
+
+test("ảo phải được kết luận 2 lần", () => {
+  const a = (verdict: "no_date" | "agreed") => ({ verdict, reason_vi: "", reason_en: "", evidence: [] });
+  assert.equal(confirmFake(a("no_date"), a("no_date"))?.verdict, "no_date");
+  assert.equal(confirmFake(a("no_date"), a("agreed"))?.verdict, "agreed");
+  assert.equal(confirmFake(null, a("no_date"))?.verdict, "unclear");
+  assert.equal(confirmFake(a("no_date"), null), null);
 });

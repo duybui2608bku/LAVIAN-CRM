@@ -16,6 +16,8 @@ export type ChatMessage = {
   files: number;
   /** Tin gửi từ SMAX: id tài khoản SMAX của nhân viên (khớp `profiles.smax_user_id`); gửi từ điện thoại / tự động → không có. */
   author?: string;
+  /** Kênh của tin (`IG` / `WA-4943`), chỉ có khi ghép nhiều hội thoại của 1 khách. */
+  via?: string;
 };
 
 type RawAttachment = { url?: string; thumbnail?: string; url_preview?: string; type?: string; mime_type?: string };
@@ -82,7 +84,7 @@ export async function fetchMessagesByRef(ref: { page: string; tid: string }, lim
   );
   const json = (await res.json().catch(() => null)) as { message?: string; data?: RawMessage[] } | null;
   if (!res.ok || !Array.isArray(json?.data))
-    throw new Error(res.status === 401 ? await te("badSmaxToken") : (json?.message ?? `SMAX API ${res.status}`));
+    throw new Error(res.status === 401 ? await te("badSmaxToken") : (json?.message ?? `SMAX API ${res.status}`), { cause: res.status }); // 404 = không có hội thoại này
   return toChatMessages(json.data);
 }
 

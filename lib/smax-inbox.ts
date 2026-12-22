@@ -83,7 +83,7 @@ export type InboxThread = {
 export type IgByPhone = Map<string, InboxThread>;
 
 /** SĐT chuẩn `62…`: chỉ giữ chữ số, `0…` → `62…`. */
-function normPhone(p: string | null | undefined): string {
+export function normPhone(p: string | null | undefined): string {
   const d = String(p ?? "").replace(/\D/g, "");
   return d.startsWith("0") ? `62${d.slice(1)}` : d;
 }

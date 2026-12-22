@@ -63,6 +63,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-22 — Kiểm tra booking: gộp tin WA + IG của cùng khách (openspec booking-check)
+- **Thay đổi:** trước đây AI chỉ đọc 1 hội thoại gắn với khách, nên khách hỏi IG rồi chốt ở WA bị báo ảo. Nay đọc thêm 6 số WA và IG có cùng SĐT (tin kênh khác tối đa 30 ngày trước lúc tạo lịch), ghi kênh ở bằng chứng. AI trả ngày khách chốt, mã tự so với ngày hẹn; "Ảo" phải được AI kết luận 2 lần; đọc được JSON hỏng của model.
+- **File ảnh hưởng:** `lib/booking-check{,-server}.ts` (+ test), `lib/smax-{threads,messages,inbox}.ts`, `app/api/booking-check/route.ts`, `components/appointments/chat-bubbles.tsx`, `supabase/migrations/20261222110000_booking_checks_recheck.sql`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. SAU khi deploy mới chạy migration (đưa kết quả cũ chưa "Ổn" về "Chưa kiểm tra"). Đã chấm thử 55 booking thật, không ghi DB. Nút "Xem tin nhắn" vẫn chỉ mở hội thoại đang gắn. Ô tìm `keyword` của SMAX sót phần lớn khi tìm theo SĐT, đừng dùng. Model Beeknoee miễn phí không ổn định, ca khó vẫn đổi kết quả giữa các lần chạy.
+
 ### 2026-12-22 — Lịch OFF tự động duyệt (openspec leave-auto-approve)
 - **Thay đổi:** đơn nghỉ đủ 3 điều kiện thì trigger DB duyệt ngay khi gửi: báo trước ≥ 3 ngày; không ai cùng bộ phận (gộp Leader) đã được duyệt nghỉ trùng ngày; tối đa 1 ngày T6 / T7 / CN mỗi tháng (T2–T5 không giới hạn). Không đủ → Chờ duyệt, ghi điều kiện chưa đạt (`review_flags`). Người duyệt nhận tin `leave_auto_approved` để biết. Đơn cũ giữ nguyên.
 - **File ảnh hưởng:** `supabase/migrations/20261222100000_leave_auto_approve.sql`, `supabase/migrations/20261222100100_seed_leave_guide.sql` (hướng dẫn 3 thứ tiếng), `app/(app)/leave/actions.ts`, `components/leave/{leave-shared,my-leave-view,leave-approvals-view}.tsx`, `lib/notifications.ts` (+ test), `types/leave.ts`, `messages/*.json`, `docs/user-guide/leave-guide.*.md`

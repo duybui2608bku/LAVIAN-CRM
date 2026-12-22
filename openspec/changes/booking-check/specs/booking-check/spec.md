@@ -41,6 +41,28 @@ Hệ thống SHALL đọc tin nhắn quanh lúc tạo lịch và xếp mỗi l�
 - **WHEN** hội thoại quá dài, tin cũ nhất đọc được vẫn sau lúc tạo lịch
 - **THEN** không xếp "Khách chưa chốt ngày"
 
+### Requirement: Gộp mọi kênh của một khách
+Hệ thống SHALL đọc hội thoại đang gắn với khách cùng mọi hội thoại WhatsApp và Instagram khác có cùng SĐT, ghép theo thời gian rồi mới xếp loại. Tin ở kênh khác cũ hơn 30 ngày trước lúc tạo lịch SHALL NOT được tính. Tin làm bằng chứng SHALL ghi rõ kênh khi khách nhắn từ 2 kênh trở lên. Đọc lỗi một kênh thì SHALL báo lỗi, không kết luận.
+
+#### Scenario: Khách hỏi ở IG, chốt lịch ở WA
+- **WHEN** khách gắn với hội thoại IG nhưng chốt ngày hẹn ở số WA của Lavian
+- **THEN** trạng thái Ổn, bằng chứng là tin WA có ghi số WA
+
+#### Scenario: Khách chưa gắn hội thoại
+- **WHEN** khách không có link SMAX nhưng SĐT của khách có nhắn vào một số WA của Lavian
+- **THEN** hệ thống đọc hội thoại đó thay vì báo chưa nhắn tin
+
+### Requirement: So ngày khách chốt với ngày hẹn
+AI SHALL trả ngày cuối cùng khách chốt; hệ thống SHALL tự so với ngày hẹn (UTC+7), chỉ so ngày, không so giờ hay dịch vụ.
+
+#### Scenario: AI không nhất quán
+- **WHEN** lần đầu AI nói khách chưa chốt ngày, lần hỏi lại nói khách đã chốt
+- **THEN** không xếp Ảo
+
+#### Scenario: Khách dời sang đúng ngày hẹn
+- **WHEN** khách chốt ngày 22, xin dời sang ngày 24 và lịch ghi ngày 24
+- **THEN** trạng thái Ổn
+
 ### Requirement: Leader kết luận
 Leader SHALL đánh dấu booking Thật hoặc Ảo, đổi lại được; trạng thái và số đếm SHALL theo kết luận của leader khi có; kiểm tra lại bằng AI SHALL NOT xoá kết luận. Kết luận SHALL NOT đổi trạng thái lịch hay KPI.
 
