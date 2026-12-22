@@ -83,6 +83,7 @@ export function notificationParts(n: Pick<AppNotification, "kind" | "data">): Pa
       return [[n.kind, { by: str(d.by), title: str(d.title) }]];
     // Nghỉ phép (migration 20261208100000 + 20261210170000): đơn mới → admin + Leader Telesales; duyệt / từ chối / huỷ → người xin.
     case "leave_requested":
+    case "leave_auto_approved": // đủ điều kiện, hệ thống tự duyệt (20261222100000) → báo người duyệt để biết
     case "leave_approved":
     case "leave_rejected":
     case "leave_cancelled": {

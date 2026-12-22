@@ -12,7 +12,7 @@ import { DataTable } from "@/components/common/data-table";
 import { DateRangeFilter } from "@/components/common/date-range-filter";
 import { useCurrentUserId } from "@/components/common/permissions";
 import { staffLabel, type StaffRef } from "@/components/common/user-avatar";
-import { LeaveKindLabel, LeaveRangeText, LeaveStatusTag } from "@/components/leave/leave-shared";
+import { LeaveFlags, LeaveKindLabel, LeaveRangeText, LeaveStatusTag } from "@/components/leave/leave-shared";
 import { Page, PageToolbar } from "@/components/layout/page";
 import type { DateRange } from "@/lib/date-presets";
 import { toast } from "@/lib/toast";
@@ -56,6 +56,7 @@ export function LeaveApprovalsView({ rows, staff, range, selfReview }: {
     { title: tl("sentAt"), width: 110, render: (_, r) => <DateTimeCell value={r.created_at} /> },
     { title: tl("status"), width: 200, render: (_, r) => <div className="flex flex-col items-start gap-1">
       <LeaveStatusTag status={r.status} />
+      <LeaveFlags r={r} />
       {r.review_note && <span className="max-w-48 text-xs text-muted-foreground">{r.review_note}</span>}
     </div> },
     { key: "actions", width: 190, align: "right", render: (_, r) => !selfReview && r.user_id === me ? null : <div className="flex justify-end gap-2">
@@ -120,6 +121,7 @@ function ReviewModal({ row, decision, staff, onClose }: {
           <LeaveRangeText r={row} />
         </div>
         <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{row.reason}</p>
+        <LeaveFlags r={row} />
       </div>
       <Input.TextArea value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} autoSize={{ minRows: 2, maxRows: 5 }}
         placeholder={tl("notePlaceholder")} aria-label={tl("note")} />

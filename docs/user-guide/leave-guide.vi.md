@@ -2,7 +2,7 @@ Tài liệu này dành cho **mọi nhân viên** (xin nghỉ, xem lịch nghỉ)
 
 > **Tóm tắt nhanh**
 > 1. Xin nghỉ: **Nghỉ phép** → **Xin nghỉ** → chọn loại, ngày, buổi, ghi lý do → **Gửi đơn**.
-> 2. Chờ thông báo ở **chuông** góc trên: đơn **Đã duyệt** hoặc **Từ chối** (kèm ghi chú nếu có).
+> 2. Đơn đúng quy định được **duyệt ngay**; đơn khác chờ quản lý, kết quả báo ở **chuông** góc trên.
 > 3. Xem ai nghỉ ngày nào: **Nghỉ phép** → **Lịch nghỉ**.
 
 ---
@@ -11,7 +11,7 @@ Tài liệu này dành cho **mọi nhân viên** (xin nghỉ, xem lịch nghỉ)
 
 - **Nghỉ phép** — đơn nghỉ của bạn: gửi đơn mới, xem trạng thái, huỷ đơn còn chờ.
 - **Lịch nghỉ** — lịch tháng, thấy cả nhóm ai nghỉ ngày nào.
-- **Duyệt đơn nghỉ** — chỉ **Quản trị viên** thấy mục này.
+- **Duyệt đơn nghỉ** — chỉ **Quản trị viên** và **Trưởng nhóm Telesales** thấy mục này.
 
 Mục Nghỉ phép không thuộc phân quyền bộ phận: tài khoản nào đăng nhập cũng dùng được.
 
@@ -22,7 +22,17 @@ Mục Nghỉ phép không thuộc phân quyền bộ phận: tài khoản nào �
 3. **Thời gian nghỉ** — chọn ngày bắt đầu và ngày kết thúc. Nghỉ 1 ngày thì bấm cùng một ngày hai lần. Dưới ô hiện **Tổng: N ngày**.
 4. **Buổi** — chỉ hiện khi nghỉ **1 ngày**: **Cả ngày**, **Buổi sáng** hoặc **Buổi chiều** (nửa ngày tính 0,5 ngày).
 5. **Lý do** — bắt buộc, tối đa 1000 ký tự (ví dụ: về quê, khám bệnh…).
-6. Bấm **Gửi đơn** → hiện "Đã gửi đơn — chờ quản lý duyệt". Đơn mới luôn ở trạng thái **Chờ duyệt**.
+6. Bấm **Gửi đơn** → đơn đúng quy định thành **Đã duyệt** ngay; đơn chưa đúng ở **Chờ duyệt** và ghi rõ điều kiện chưa đạt.
+
+### Khi nào đơn được duyệt tự động
+
+Đơn phải đạt **đủ cả 3 điều kiện**:
+
+1. **Báo trước ít nhất 3 ngày** — ngày 22 gửi thì sớm nhất nghỉ ngày 25.
+2. **Không trùng ngày với người cùng bộ phận** đã được duyệt nghỉ (Leader tính chung với nhóm, nghỉ nửa ngày cũng tính).
+3. **Tối đa 1 ngày Thứ 6, Thứ 7 hoặc Chủ nhật mỗi tháng**. Thứ 2 đến Thứ 5 không giới hạn số lần.
+
+Nghỉ ốm hoặc việc gấp vẫn gửi đơn được: đơn sẽ chờ quản lý duyệt.
 
 > **Lưu ý khi chọn ngày**
 > - Được chọn ngày **đã qua tối đa 30 ngày** — dùng khi nghỉ đột xuất rồi xin bù.
@@ -41,7 +51,7 @@ Bảng mặc định lọc **tháng hiện tại**; đổi **khoảng ngày** �
 
 ### Ý nghĩa trạng thái
 
-- **Chờ duyệt** (vàng) — đã gửi, chưa ai xử lý.
+- **Chờ duyệt** (vàng) — chưa đạt điều kiện tự duyệt, đang chờ quản lý; lý do ghi ngay bên dưới.
 - **Đã duyệt** (xanh) — được nghỉ; hiện trên Lịch nghỉ cho cả nhóm.
 - **Từ chối** (đỏ) — không được duyệt; xem ghi chú để biết lý do.
 - **Đã huỷ** (xám) — bạn tự huỷ, hoặc quản trị viên huỷ phép đã duyệt.
@@ -74,9 +84,9 @@ Chuông góc trên báo cho bạn khi đơn **được duyệt**, **bị từ ch
 
 Trên **điện thoại**, mỗi ngày chỉ hiện các **chấm màu** (chấm nhạt = chờ duyệt) — bấm vào ngày để xem danh sách bên dưới.
 
-## 5. Duyệt đơn nghỉ (Quản trị viên)
+## 5. Duyệt đơn nghỉ (Quản trị viên, Trưởng nhóm Telesales)
 
-**Nghỉ phép** → **Duyệt đơn nghỉ**. Chỉ tài khoản **Quản trị viên** vào được; Leader bộ phận hiện chưa duyệt đơn.
+**Nghỉ phép** → **Duyệt đơn nghỉ**. Chỉ **Quản trị viên** và **Trưởng nhóm Telesales** vào được. Đơn đúng quy định đã tự duyệt, ở đây chỉ còn đơn **chưa đạt điều kiện**, có ghi rõ điều kiện nào.
 
 - Các tab trạng thái kèm số đơn: **Chờ duyệt** (mặc định), **Đã duyệt**, **Từ chối**, **Đã huỷ**, **Tất cả**.
 - Đơn **Chờ duyệt** **luôn hiện**, dù nằm ngoài khoảng ngày đang lọc — không sót đơn nào.
@@ -95,7 +105,7 @@ Khi nhân viên đổi kế hoạch sau khi đơn đã duyệt: ở dòng **Đã
 
 ### Thông báo cho quản trị viên
 
-Mỗi khi có người gửi đơn, chuông báo "**{tên} xin nghỉ {ngày}**" — bấm vào để mở trang duyệt.
+Đơn cần duyệt: chuông báo "**{tên} xin nghỉ {ngày}**" — bấm vào để mở trang duyệt. Đơn tự duyệt: chuông báo "**{tên} nghỉ {ngày} (tự động duyệt)**" để biết, không cần làm gì.
 
 > **Quy tắc hệ thống tự giữ**
 > - Đơn đã **Duyệt / Từ chối / Huỷ** thì không đổi lại được (chỉ đơn **Đã duyệt** còn **Huỷ phép** được).

@@ -7,7 +7,7 @@ import { requireActive } from "@/lib/auth";
 import { canReviewLeave } from "@/lib/leave";
 import { normalizeError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
-import { LEAVE_KINDS, LEAVE_PERIODS, type LeaveInput } from "@/types/leave";
+import { LEAVE_KINDS, LEAVE_PERIODS, type LeaveInput, type LeaveStatus } from "@/types/leave";
 
 type Result = { error?: string };
 
@@ -27,8 +27,8 @@ const isYmd = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2
 
 const refresh = () => revalidatePath("/leave", "layout");
 
-/** Tạo đơn nghỉ. Người xin + trạng thái Chờ duyệt do trigger DB điền; DB chặn trùng ngày. */
-export async function createLeave(input: LeaveInput): Promise<Result> {
+/** Tạo đơn nghỉ. Trigger DB điền người xin, chặn trùng ngày và quyết định trạng thái: đủ điều kiện → Đã duyệt, không → Chờ duyệt. */
+export async function createLeave(input: LeaveInput): Promise<Result & { status?: LeaveStatus }> {
   try {
     await requireActive();
     const reason = input.reason?.trim() ?? "";
@@ -43,12 +43,12 @@ export async function createLeave(input: LeaveInput): Promise<Result> {
     if (!reason || reason.length > 1000) return err("reason");
 
     const db = await createClient();
-    const { error } = await db.from("leave_requests").insert({
+    const { data, error } = await db.from("leave_requests").insert({
       kind: input.kind, start_date: input.start_date, end_date: input.end_date, period: input.period, reason,
-    });
+    }).select("status").single();
     if (error) throw error;
     refresh();
-    return {};
+    return { status: data.status as LeaveStatus };
   } catch (e) {
     return fail(e);
   }
