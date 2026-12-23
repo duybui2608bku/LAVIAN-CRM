@@ -7,7 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { getCurrentProfile, requireAnyPermission, requirePermission } from "@/lib/auth";
 import { appointmentPatchSchema, canSetVisitStatus, validateVisitStatus } from "@/lib/appointments";
 import { ARRIVED_STATUSES, confirmPatch, vnDay } from "@/lib/kpi";
-import { BOOKED_STAGE } from "@/lib/customer-options";
+import { BOOKED_STAGE, MANUAL_SOURCES, sourceValue, type ManualSource } from "@/lib/customer-options";
 import { phoneOwner } from "@/lib/customers";
 import { crmOnly } from "@/lib/sheet-data";
 import { AppError, normalizeError } from "@/lib/errors";
@@ -98,15 +98,16 @@ async function validateReferences(db: Awaited<ReturnType<typeof client>>, patch:
   await Promise.all(checks);
 }
 
-/** Khách tạo nhanh từ drawer Thêm lịch hẹn — tên + SĐT (+ người giới thiệu), stage mặc định Booking. */
+/** Khách tạo nhanh từ drawer Thêm lịch hẹn — tên + SĐT + nguồn (+ người giới thiệu), stage mặc định Booking. */
 const newCustomerSchema = z.object({
   full_name: z.string().trim().min(1).max(200),
   phone: z.string().refine(isValidPhone).transform(formatPhone),
+  source: z.enum(MANUAL_SOURCES).transform(sourceValue),
   referrer_id: z.uuid().nullish(),
 }).strict();
 
 export async function createAppointment(
-  customerRef: string | { full_name: string; phone: string; referrer_id?: string | null },
+  customerRef: string | { full_name: string; phone: string; source: ManualSource; referrer_id?: string | null },
   { note, note_title, ...input }: AppointmentPatch & { scheduled_at: string; note?: string; note_title?: string },
   allowSameDay = false,
 ): Promise<{ error?: string; sameDay?: string[] }> {

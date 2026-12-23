@@ -44,6 +44,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ### Dữ liệu
 - **Khách:** SĐT không trùng giữa các khách chưa xoá (so nguyên văn: `customers_phone_active_uidx`; so theo chữ số: `customers_phone_digits_uidx`). Danh sách chỉ lấy `thread_link`, không tải `thread` / `picture`.
+- **Nguồn khách:** có hội thoại SMAX thì theo hội thoại (`leadSource`), không sửa tay; tạo tay thì bắt buộc chọn ở `SourceField` (WhatsApp / Instagram / Khác, Khác lưu `null`).
 - **Danh sách chọn khách** dùng `usePickCustomers` (`components/customers/use-pick-customers.ts`): chỉ tải khi mở ô chọn, dùng lại 60 giây.
 - **Tiền** chỉ ở thẻ liệu trình và tiền cọc của khách; lịch hẹn và tour không có cột tiền.
 - **Dữ liệu nhập từ Google Sheet** có `sheet_ref`; mặc định ẩn, bật ở công tắc "Hiện dữ liệu sheet cũ". Chủ dự án chốt 16/12/2026 tạm tắt hẳn, coi như chưa nhập: cờ `SHEET_ENABLED` ở `lib/sheet-data.ts` (change `hide-sheet-data`, PR #253). Bật lại phải gộp khách trùng số trước, xem `design.md` của change.
@@ -65,6 +66,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+
+### 2026-12-23 — Ô Nguồn khi tạo khách tay (openspec manual-customer-source)
+- **Thay đổi:** form Thêm khách và phần tạo nhanh khách ở Thêm lịch hẹn bắt buộc chọn Nguồn (WhatsApp / Instagram / Khác); trước đây khách tạo tay luôn bị ghi Instagram. Khách chưa có hội thoại SMAX thì sửa được nguồn; đã có hội thoại thì server chặn. Không đổi DB.
+- **File ảnh hưởng:** `components/customers/{source-field,customer-dialog}.tsx`, `components/appointments/create-appointment-drawer.tsx`, `app/(app)/{customers,appointments}/actions.ts`, `lib/customer-options.ts` (+ test), `types/customer.ts`, `messages/*.json`
+- **Còn dở / ghi chú:** Chưa thử trên trình duyệt. 75 khách không có hội thoại SMAX vẫn ghi Instagram, nhân viên phải tự sửa khách nào thật ra từ WhatsApp. WA 3637 không có khách nào vào CRM qua SMAX; muốn khỏi nhập tay thì nối lại số này với SMAX.
 
 ### 2026-12-22 — Bớt truy vấn lặp, bỏ cột tải thừa (openspec lean-queries)
 - **Thay đổi:** hàm giá `net_price` đổi sang plpgsql (285 tour ~98 → ~36 ms, kết quả y hệt); đổi trạng thái lịch đọc lịch 1 lần thay vì 3; báo cáo Telesales 1 truy vấn lịch thay vì 2; gửi lại sự kiện Meta không đọc từng khách; `fetchAll` 1.005 dòng còn 3 request (trước 6); bỏ cột không dùng ở danh sách lịch hẹn, khách, thẻ.

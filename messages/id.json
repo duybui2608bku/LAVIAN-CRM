@@ -477,6 +477,8 @@
       }
     },
     "colSource": "Sumber",
+    "sourceOther": "Lainnya",
+    "chooseSource": "Pilih sumber",
     "colStaff": "Staf",
     "colSales": "Sales",
     "colTechnician": "Teknisi",
@@ -1705,6 +1707,7 @@
     "badStage": "Tahap tidak valid.",
     "badPhone": "Nomor telepon tidak valid.",
     "badServiceGroup": "Grup layanan tidak valid.",
+    "sourceLocked": "Pelanggan sudah terhubung ke chat SMAX, jadi sumbernya mengikuti chat itu. Muat ulang halaman.",
     "serviceGroupRequired": "Pilih grup layanan.",
     "customerNotFound": "Pelanggan tidak ditemukan.",
     "titleRequired": "Masukkan judul.",

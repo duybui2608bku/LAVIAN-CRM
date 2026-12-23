@@ -69,6 +69,7 @@ export interface CustomerInput {
   service_categories?: string[]; // nhóm dịch vụ — bắt buộc khi needsServiceGroup(stage)
   potential_status?: string | null; // chỉ gửi từ Quản lý khách hàng; không gửi = giữ nguyên
   referrer_id?: string | null; // người giới thiệu; không gửi = giữ nguyên
+  source?: string; // MANUAL_SOURCES — tạo mới bắt buộc; sửa: chỉ gửi khi đổi, khách chưa có hội thoại SMAX
 }
 
 /** Khách hàng — ánh xạ bảng `public.customers`. */
