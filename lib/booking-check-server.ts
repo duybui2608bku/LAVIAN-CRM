@@ -1,14 +1,14 @@
 import "server-only";
 
+import { BEEKNOEE_API, BEEKNOEE_MODEL } from "@/lib/beeknoee";
 import { AppError, normalizeError } from "@/lib/errors";
 import { te } from "@/lib/errors/translate";
 import { confirmFake, localDayTime, mergeChats, numberedChat, parseAnswers, uniqueRefs, type Answer, type ChatToJudge, type ThreadRef } from "@/lib/booking-check";
 import { fetchMessagesByRef, threadRef, type ChatMessage } from "@/lib/smax-messages";
 import { threadRefsByPhone } from "@/lib/smax-threads";
 
-/** Beeknoee (chuẩn OpenAI), model miễn phí: tối đa 30 request / phút, thời gian chủ yếu là chờ tới lượt → gộp nhiều booking 1 request. */
-const API = "https://platform.beeknoee.com/api/v1/chat/completions";
-export const CHECK_MODEL = "bee-tok/deepseek-v4.1-flash-1214";
+/** Gộp nhiều booking 1 request: đỡ gửi lại phần hướng dẫn, đỡ chạm hạn mức request / phút. */
+export const CHECK_MODEL = BEEKNOEE_MODEL;
 const AI_TIMEOUT = 35_000;
 const RECHECK_TIMEOUT = 15_000; // hỏi lần 2, tổng phải dưới maxDuration 60 giây của route
 
@@ -65,7 +65,7 @@ async function bookingMessages({ link, phone, created_at }: Booking): Promise<Ch
 async function askAi(content: string, timeout = AI_TIMEOUT): Promise<string> {
   const key = process.env.BEEKNOEE_API_KEY;
   if (!key) throw new AppError(await te("missingBeeknoeeKey"));
-  const res = await fetch(API, {
+  const res = await fetch(BEEKNOEE_API, {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     cache: "no-store",

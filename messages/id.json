@@ -1821,8 +1821,8 @@
   },
   "assistant": {
     "title": "Asisten CRM",
-    "intro": "Tanya cara memakai CRM: klik di mana, kenapa diblokir, bagaimana aturannya. Asisten tidak bisa melihat data dan tidak bekerja menggantikan kamu.",
-    "placeholder": "Tanya cara memakai CRM…",
+    "intro": "Tanya cara memakai CRM, aturan, dan prosedur di halaman Dokumen. Asisten tidak bisa melihat data dan tidak bekerja menggantikan kamu.",
+    "placeholder": "Ketik pertanyaan…",
     "send": "Kirim pertanyaan",
     "clear": "Hapus percakapan",
     "thinking": "Mencari jawaban…",
@@ -1830,10 +1830,10 @@
     "open": "Buka {page}",
     "failed": "Belum bisa menjawab. Silakan coba lagi.",
     "reply": {
-      "greeting": "Halo! Saya menjawab cara memakai LAVIAN CRM: halaman, langkah kerja, aturan, dan masalah umum. Mau tanya apa?",
+      "greeting": "Halo! Saya menjawab soal LAVIAN CRM dan dokumen internal: halaman, langkah kerja, aturan, dan masalah umum. Mau tanya apa?",
       "restricted": "Bagian ini milik departemen lain, jadi saya tidak bisa menjelaskan detailnya. Silakan tanya leader atau admin.",
       "unknown": "Saya belum punya informasi tentang ini. Tanya admin, atau kirim lewat halaman Masukan supaya ditambahkan.",
-      "off_topic": "Saya hanya menjawab cara memakai LAVIAN CRM. Coba tanya tentang halaman atau langkah kerja di CRM."
+      "off_topic": "Saya hanya menjawab soal LAVIAN CRM dan dokumen internal. Coba tanya tentang halaman, langkah kerja, atau aturan."
     },
     "suggest": {
       "customers": "Kapan status pelanggan berubah otomatis?",
@@ -1853,7 +1853,7 @@
     "clearConfirm": "Hapus percakapan ini dari chat?",
     "clearNote": "Admin tetap bisa melihat pertanyaan Anda.",
     "close": "Tutup chat",
-    "subtitle": "Tanya cara memakai CRM",
+    "subtitle": "Tanya soal CRM dan dokumen internal",
     "hello": "Halo! Butuh bantuan apa?"
   },
   "assistantLog": {

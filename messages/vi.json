@@ -1821,8 +1821,8 @@
   },
   "assistant": {
     "title": "Trợ lý CRM",
-    "intro": "Hỏi cách dùng CRM: bấm ở đâu, vì sao bị chặn, quy định thế nào. Trợ lý không xem được số liệu và không thao tác thay bạn.",
-    "placeholder": "Hỏi cách dùng CRM…",
+    "intro": "Hỏi cách dùng CRM, quy định, quy trình trong trang Tài liệu. Trợ lý không xem được số liệu và không thao tác thay bạn.",
+    "placeholder": "Nhập câu hỏi…",
     "send": "Gửi câu hỏi",
     "clear": "Xoá hội thoại",
     "thinking": "Đang tìm câu trả lời…",
@@ -1830,10 +1830,10 @@
     "open": "Mở {page}",
     "failed": "Chưa trả lời được. Vui lòng thử lại.",
     "reply": {
-      "greeting": "Chào bạn, tôi trả lời cách dùng LAVIAN CRM: các trang, các bước làm, quy định, lỗi thường gặp. Bạn cần hỏi gì?",
+      "greeting": "Chào bạn, tôi trả lời về LAVIAN CRM và tài liệu nội bộ: các trang, các bước làm, quy định, lỗi thường gặp. Bạn cần hỏi gì?",
       "restricted": "Phần này thuộc bộ phận khác nên tôi không trả lời chi tiết. Bạn hỏi trưởng nhóm hoặc quản trị viên nhé.",
       "unknown": "Tôi chưa có thông tin về việc này. Bạn hỏi quản trị viên, hoặc gửi ở trang Góp ý & Đề xuất để được bổ sung.",
-      "off_topic": "Tôi chỉ trả lời cách dùng LAVIAN CRM. Bạn thử hỏi về một trang hoặc một bước làm việc trên CRM."
+      "off_topic": "Tôi chỉ trả lời về LAVIAN CRM và tài liệu nội bộ. Bạn thử hỏi về một trang, một bước làm việc hoặc một quy định."
     },
     "suggest": {
       "customers": "Khi nào khách tự đổi trạng thái?",
@@ -1853,7 +1853,7 @@
     "clearConfirm": "Xoá hội thoại khỏi khung chat?",
     "clearNote": "Quản trị viên vẫn xem được các câu đã hỏi.",
     "close": "Đóng khung chat",
-    "subtitle": "Hỏi cách dùng CRM, trả lời ngay",
+    "subtitle": "Hỏi về CRM và tài liệu nội bộ",
     "hello": "Chào bạn! Bạn cần giúp gì?"
   },
   "assistantLog": {

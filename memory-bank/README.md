@@ -58,7 +58,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 ### Kết nối ngoài
 - **Facebook Ads:** 3 tài khoản ở `FB_AD_ACCOUNTS` (`lib/marketing.ts`). `FB_TOKEN` có hạn; hết hạn hoặc thiếu quyền ở 1 tài khoản là cả số quảng cáo báo lỗi.
 - **SMAX** (`SMAX_TOKEN`), **Pancake** (`PANCAKE_JWT`, khách WhatsApp đến từ quảng cáo nào), **Meta CAPI** (gửi sự kiện Lead / Schedule / Purchase).
-- **Beeknoee** (`BEEKNOEE_API_KEY`, chuẩn OpenAI, model miễn phí): Kiểm tra booking và Trợ lý CRM.
+- **Beeknoee** (`BEEKNOEE_API_KEY`, chuẩn OpenAI, **trả phí theo token từ 24/12/2026**): Kiểm tra booking và Trợ lý CRM. Model ở `lib/beeknoee.ts`. Hết số dư thì cả hai ngừng chạy.
 - **`/lead-form`** nhúng trong SMAX, có đăng nhập riêng vì iframe không gửi cookie.
 
 ### Việc thật còn dở
@@ -72,10 +72,20 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-24 — Trợ lý CRM: đọc trang Tài liệu, trả lời theo ngôn ngữ câu hỏi
+- **Thay đổi:** trợ lý trả lời theo phần chữ của các tài liệu mà người hỏi xem được (RLS), kèm link tài liệu; thêm / sửa tài liệu là biết ngay. Trả lời bằng ngôn ngữ của câu hỏi thay vì ngôn ngữ giao diện, kể cả câu cố định. Không đổi DB.
+- **File ảnh hưởng:** `lib/assistant-docs.ts` (mới), `lib/assistant{,-server}.ts` (+ test), `components/layout/assistant.tsx`, `messages/*.json`, `openspec/changes/crm-assistant/*`
+- **Còn dở / ghi chú:** không đọc được PDF, video, ảnh: quy định chỉ có file PDF thì phải dán chữ vào nội dung tài liệu. Tài liệu trái với `lib/assistant-knowledge.ts` thì trợ lý theo file này. Mỗi câu khoảng 90–100đ (gửi 18.000–20.000 token). Chấm bằng AI thật 64/64 câu; chưa thử trong CRM bằng tài khoản thật. Key Beeknoee chặn khi gọi quá khoảng 30 request / phút, chung với Kiểm tra booking.
+
+### 2026-12-24 — Đổi model AI trước khi hết miễn phí
+- **Thay đổi:** Kiểm tra booking và Trợ lý CRM chuyển từ `bee-tok/deepseek-v4.1-flash-1214` (miễn phí đến hết 25/12) sang `deepseek/deepseek-v4.1-flash-1214`: cùng model, nhà cung cấp khác, nhanh hơn, 5.033đ / 1 triệu token vào và 20.130đ / 1 triệu token ra (gói Free). Tên model gom về một chỗ. Không đổi DB.
+- **File ảnh hưởng:** `lib/beeknoee.ts` (mới), `lib/{assistant,booking-check}-server.ts`, `app/api/booking-check/route.ts`
+- **Còn dở / ghi chú:** chấm bằng AI thật: trợ lý 21/21 câu, booking giả lập 5/5; chưa chấm lại trên booking thật. `deepseek/deepseek-v4-flash-0731` rẻ hơn khoảng 1/4, cũng đạt 21/21 và 5/5, nhưng là model khác nên phải chấm lại Kiểm tra booking nếu đổi. Chưa biết số dư Beeknoee.
+
 ### 2026-12-24 — Trợ lý CRM thành nút nổi góc phải dưới (openspec crm-assistant)
 - **Thay đổi:** bỏ nút ở thanh đầu trang, thay bằng nút nổi mở hộp chat (điện thoại: toàn màn hình). Hộp chat không che thao tác của trang, chuyển trang vẫn mở. Khung `Page` chừa thêm chỗ cuối trang cho nút. Bỏ dòng ghi chú dưới ô nhập theo yêu cầu. Không đổi DB.
 - **File ảnh hưởng:** `components/layout/{assistant,app-shell,page}.tsx`, `messages/*.json`
-- **Còn dở / ghi chú:** đã xem ảnh chụp với dữ liệu giả (máy tính, tablet, điện thoại, nền tối), chưa xem với tài khoản thật. **Beeknoee chỉ miễn phí `deepseek-v4.1-flash-1214` đến hết 25/12/2026**: sau đó Trợ lý CRM và Kiểm tra booking có thể bị tính tiền hoặc ngừng chạy, cần chủ dự án xem giá và chọn model.
+- **Còn dở / ghi chú:** đã xem ảnh chụp với dữ liệu giả (máy tính, tablet, điện thoại, nền tối), chưa xem với tài khoản thật.
 
 ### 2026-12-24 — Trợ lý CRM: chatbot trả lời cách dùng hệ thống (openspec crm-assistant)
 - **Thay đổi:** nút dấu hỏi trên thanh đầu trang mở khung chat ở mọi trang, 3 ngôn ngữ. Kiến thức chia 27 chủ đề, mỗi chủ đề có phần tổng quan (ai cũng hỏi được) và phần chi tiết (chỉ người mở được trang đó). Phần không được xem không gửi cho AI. AI (Beeknoee) không đọc DB, không có công cụ; ngoài lề / bẻ lệnh thì hiện câu cố định. Không thêm thư viện. Hội thoại lưu DB: tải lại hay đổi thiết bị vẫn còn; quản trị viên xem mọi câu hỏi ở trang Câu hỏi trợ lý.
