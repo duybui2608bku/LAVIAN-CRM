@@ -37,7 +37,9 @@ export const TOPICS: readonly Topic[] = [
 - Dán ảnh: bấm vào ô ảnh rồi Ctrl + V. Ghi chú: Ctrl + Enter để lưu nhanh.
 - Điện thoại: mở menu của trình duyệt, chọn "Thêm vào màn hình chính" để dùng CRM như một ứng dụng.
 - Ngày giờ trong CRM theo giờ Việt Nam / Jakarta (UTC+7). Tiền là Rupiah; riêng công và giá tour của Master hiện VND.
-- Trang báo lỗi: bấm {errors.retry} hoặc tải lại. Vẫn lỗi thì chụp màn hình gửi qua {nav.feedback}.`,
+- Trang báo lỗi: bấm {errors.retry} hoặc tải lại. Vẫn lỗi thì chụp màn hình gửi qua {nav.feedback}.
+- Báo {serverErrors.forbidden}: việc đó thuộc bộ phận khác hoặc chỉ quản trị viên làm; nếu là việc của bạn thì nhờ quản trị viên kiểm tra quyền của bộ phận.
+- Báo {serverErrors.sessionExpired}: đăng nhập đã lâu, tải lại trang rồi đăng nhập lại.`,
   },
   {
     id: "workflow",
@@ -74,7 +76,7 @@ Ai làm việc gì:
     overview: "{nav.customers}: danh sách khách và trạng thái tư vấn. Đây là trang làm việc của Telesales.",
     detail: `
 - Thêm khách: bấm {customers.create}, nhập họ tên, SĐT, {customers.colSource}, trạng thái. Phần lớn khách vào CRM từ form lead trong SMAX, nên tìm trước khi tạo tay.
-- Một SĐT chỉ thuộc một khách. Báo SĐT đã thuộc khách khác: tìm số đó và dùng khách có sẵn. Số Indonesia đầu 62 tự đổi thành 0.
+- Một SĐT chỉ thuộc một khách. Báo SĐT đã thuộc khách khác: tìm số đó và dùng khách có sẵn. Số Indonesia đầu 62 tự đổi thành 0. Báo {appointments.smaxTaken}: hội thoại đó đã có khách trong CRM, tìm khách đó để dùng.
 - Khách WhatsApp bắt buộc có SĐT; khách Instagram để trống được.
 - {customers.colSource}: có hội thoại SMAX thì lấy theo hội thoại, không sửa tay; khách tạo tay thì bắt buộc chọn.
 - Trạng thái khách từ thấp đến cao: {stage.consulting}, {stage.potential}, {stage.consider}, {stage.booked}, {stage.deposited}, {stage.show_up}, {stage.purchase}.
@@ -113,7 +115,7 @@ Ai làm việc gì:
     overview: "{nav.bookings}: nơi Telesales tạo và xác nhận lịch hẹn.",
     detail: `
 - Tạo lịch: bấm {bookings.create}, chọn khách (hoặc {appointments.quickCustomer}), chọn ngày giờ, nhóm dịch vụ, Telesales, ghi chú, rồi lưu.
-- Một khách không có 2 lịch cùng giờ. Khách đã có lịch trong ngày thì form hỏi lại; khách chỉ đổi giờ thì mở lịch cũ để sửa.
+- Một khách không có 2 lịch cùng giờ: báo {appointments.duplicate} thì mở lịch cũ, hoặc chọn giờ khác. Khách đã có lịch trong ngày thì form hỏi lại; khách chỉ đổi giờ thì mở lịch cũ để sửa.
 - Tab: {bookings.tab.today}, {bookings.tab.tomorrow}, {bookings.tab.action}, {bookings.tab.all}. Có ô lọc khoảng ngày hẹn; 4 ô số liệu đầu trang luôn tính trên toàn bộ lịch.
 - {bookings.tab.action} = lịch từ hôm nay trở đi, khách chưa đến, còn {appointments.bookingStatus.pending} hoặc {appointments.bookingStatus.rescheduled}.
 - {appointments.bookingConfirm} do Telesales chọn: {appointments.bookingStatus.pending}, {appointments.bookingStatus.confirmed}, {appointments.bookingStatus.rescheduled}, {appointments.bookingStatus.cancelled}. Khách đã đến thì tự tính là {appointments.bookingStatus.confirmed} và không huỷ / đổi lịch ở cột này.
@@ -175,6 +177,8 @@ Tiền:
 - Thu nhầm: chỉ quản trị viên xoá được khoản thu, báo mã thẻ cho họ. Thiếu ảnh thì bổ sung ảnh vào khoản thu sau được.
 Voucher:
 - Dùng trong ngày phát giảm 500.000 Rupiah, từ hôm sau giảm 300.000 Rupiah, không hết hạn. Mỗi khách một voucher cho các thẻ chưa huỷ.
+- Báo {cards.error.voucherInvalid}: gõ sai mã, hoặc mã phát cho khách khác. Xem lại từng ký tự và đúng khách trên thẻ. Mất mã thì tạo lại bằng {cards.voucherIssue}.
+- Báo {cards.error.voucherUsed}: khách đã có một thẻ chưa huỷ dùng voucher, nên thẻ này không giảm được nữa.
 - Sales tự tạo bằng nút {cards.voucherIssue}, tối đa 30 mã mỗi người mỗi tháng.
 Sửa thẻ:
 - Khách đổi kỹ thuật (ví dụ Ombre sang Hairstroke) hoặc sai giá: bấm {cards.editItem} ở dòng dịch vụ của thẻ. Chỉ đổi trong cùng nhóm, và chỉ khi chưa Master nào nhận tour của dịch vụ đó. Giá trị thẻ không được thấp hơn số đã thu.
@@ -208,6 +212,8 @@ Hoàn và huỷ:
 - Trước khi làm: đọc ghi chú của Sales, chân dung khách, ảnh buổi trước (bấm tên khách).
 - Trong {tour.tourDetail}: chụp {tour.beforePhotos}, làm xong chụp {tour.afterPhotos} cùng góc; ảnh tự lưu, không có nút lưu. {tour.extraPhotos} chọn được nhiều ảnh.
 - Ghi chú: tình trạng da, màu mực, phản ứng của khách, lời dặn. Chỉ người viết xoá được ghi chú của mình.
+- Không nhận được tour: tour còn {tour.status_planned} thì chờ Sales chốt lịch với khách; báo {tour.alreadyClaimed} thì Master khác đã nhận trước; báo {tour.cardClosed} thì thẻ không còn hiệu lực, hỏi Sales.
+- Báo {tour.forbidden}: tour của Master khác, hoặc vừa có người đổi. Tải lại trang để xem bản mới.
 - Nhận nhầm: bấm {tour.release}, chỉ khi tour còn {tour.status_claimed}.
 - Bán thêm: mở thẻ của tour bạn đã nhận, bấm {cards.addService}, chọn dịch vụ, số buổi, giá; có thể chọn {cards.sharedSales}. Sales thu tiền phần bán thêm. Master không xem được tiền đã thu và công nợ của khách, cần thì hỏi Sales.
 - Tour đã xác nhận bị khoá: muốn sửa ảnh, ghi chú hay loại thì báo quản trị viên.

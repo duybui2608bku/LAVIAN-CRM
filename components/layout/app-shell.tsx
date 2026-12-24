@@ -286,7 +286,7 @@ export function AppShell({
           avatarUrl={avatarUrl}
           onProfile={openProfile}
         />
-        <AssistantWidget pages={pages.map((p) => p.key)} />
+        <AssistantWidget pages={pages.map((p) => p.key)} name={userName} />
         <ProfileDialog
           open={profileOpen}
           onClose={() => setProfileOpen(false)}

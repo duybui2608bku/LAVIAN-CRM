@@ -11,6 +11,8 @@ Chủ dự án phải tự trả lời nhân viên cách CRM vận hành (bấm 
 - **Chống prompt injection và câu ngoài lề**: AI không có công cụ, không đọc DB; câu trả lời phải dẫn chủ đề hợp lệ, không thì thay bằng câu cố định.
 - **Lưu hội thoại** (chủ dự án chốt 2026-12-24): mỗi lượt hỏi đáp là 1 dòng trong DB. Nhân viên tải lại trang hay đổi thiết bị vẫn thấy hội thoại của mình.
 - **Trang Câu hỏi trợ lý** (chỉ quản trị viên): nhân viên hỏi gì, câu nào trợ lý chưa có thông tin, để bổ sung kho kiến thức.
+- **Giọng "em" và giải thích nguyên nhân** (chủ dự án yêu cầu 2026-12-24): "Dạ em chào anh, vấn đề này là do ...", nguyên nhân trước, cách xử lý sau.
+- **Hiểu "trang này", "lỗi này"**: mỗi câu hỏi kèm trang đang mở và thông báo lỗi vừa hiện; có nút "Giải thích lỗi vừa hiện". Dưới câu trả lời có tối đa 2 câu gợi ý hỏi tiếp.
 
 **Không làm:** tra số liệu / dữ liệu khách; AI tự thao tác trong CRM; thư viện vector (kho kiến thức đủ nhỏ để gửi thẳng); trợ lý trong `/lead-form`.
 

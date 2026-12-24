@@ -21,7 +21,7 @@ export const GET = () => handle(recentTurns);
 
 /** Hỏi trợ lý. Route Handler chứ không phải server action: chờ AI vài giây không được chặn thao tác khác của trang. */
 export const POST = (request: Request) =>
-  handle(async (profile) => [await askAssistant(profile, askSchema.parse(await request.json().catch(() => null)).question)]);
+  handle(async (profile) => [await askAssistant(profile, askSchema.parse(await request.json().catch(() => null)))]);
 
 /** Xoá hội thoại khỏi khung chat của mình. */
 export const DELETE = () => handle(async (profile) => {

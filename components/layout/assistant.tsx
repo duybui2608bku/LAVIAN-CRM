@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Button, Input } from "antd";
-import { ArrowRight, ArrowUp, BotMessageSquare, ChevronDown, Trash2, X } from "lucide-react";
+import { ArrowRight, ArrowUp, BotMessageSquare, ChevronDown, CircleHelp, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import type { AssistantResponse } from "@/app/api/assistant/route";
 import { ConfirmAction } from "@/components/common/confirm-action";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { AssistantReply } from "@/lib/assistant";
-import { toast } from "@/lib/toast";
+import { lastErrorStore, toast } from "@/lib/toast";
 
 const MAX_QUESTION = 500; // khớp lib/assistant.ts (không import giá trị: file đó kéo theo cả kho kiến thức)
 const SUGGESTIONS = ["appointments", "customers", "bookings", "potential", "cards", "tour", "care", "reports", "users", "leave", "feedback"] as const;
@@ -19,6 +20,17 @@ type Turn = { id: string; question: string; reply?: AssistantReply; error?: stri
 
 const GRADIENT = "bg-linear-to-br from-primary to-[color-mix(in_oklab,var(--primary)_70%,#c026d3)] text-primary-foreground";
 const HEAD_BUTTON = "flex size-9 max-lg:size-12 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-primary-foreground/15 active:bg-primary-foreground/15 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary-foreground";
+
+/** Câu hỏi bấm là gửi: gợi ý lúc mở khung và gợi ý hỏi tiếp dưới câu trả lời. */
+function Suggestion({ text, onAsk }: { text: string; onAsk: (text: string) => void }) {
+  return (
+    <button type="button" onClick={() => onAsk(text)}
+      className="group flex min-h-11 items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 text-left text-sm transition-colors hover:border-primary/50 hover:bg-primary/5 active:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary">
+      {text}
+      <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" aria-hidden />
+    </button>
+  );
+}
 
 /** Ba chấm nhấp nháy lúc chờ; người dùng trình đọc màn hình nghe `label`. */
 function Dots({ label }: { label: string }) {
@@ -64,10 +76,13 @@ async function call(method: "GET" | "POST" | "DELETE", body?: object): Promise<A
 /**
  * Trợ lý CRM (openspec `crm-assistant`): nút nổi góc phải dưới + hộp chat, không che thao tác của trang; điện thoại thì toàn màn hình. Hội thoại lưu trong DB, tải lần đầu mở khung.
  * `pages`: khoá các trang trong menu của người dùng → gợi ý câu hỏi đúng việc của họ.
+ * Mỗi câu hỏi gửi kèm trang đang mở và thông báo lỗi vừa hiện, để trợ lý hiểu "trang này", "lỗi này".
  */
-export function AssistantWidget({ pages }: { pages: readonly string[] }) {
+export function AssistantWidget({ pages, name = "" }: { pages: readonly string[]; name?: string }) {
   const t = useTranslations("assistant");
   const mobile = useIsMobile();
+  const pathname = usePathname();
+  const lastError = useSyncExternalStore(lastErrorStore.subscribe, lastErrorStore.get, () => null);
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
@@ -99,8 +114,14 @@ export function AssistantWidget({ pages }: { pages: readonly string[] }) {
     const id = crypto.randomUUID();
     setDraft("");
     setTurns([...before, { id, question }]);
-    const { turns: [turn] = [], error } = await call("POST", { question });
+    const { turns: [turn] = [], error } = await call("POST", { question, page: pathname, error: lastError?.slice(0, 500) });
     setTurns((list) => list.map((x) => (x.id === id ? (turn ?? { ...x, error: error || t("failed") }) : x)));
+    return !!turn;
+  };
+
+  const explain = async () => {
+    // Trả lời được rồi mới quên lỗi: hỏi hỏng thì bấm Thử lại vẫn gửi kèm.
+    if (await ask(t("explainAsk"))) lastErrorStore.clear();
   };
 
   const close = () => {
@@ -158,6 +179,11 @@ export function AssistantWidget({ pages }: { pages: readonly string[] }) {
                         {i === turns.length - 1 ? <Button size="small" onClick={() => void ask(x.question, turns.slice(0, -1))}>{t("retry")}</Button> : null}
                       </Bubble>
                     ) : <Bubble><Dots label={t("thinking")} /></Bubble>}
+                    {i === turns.length - 1 && x.reply?.next?.length ? (
+                      <div className="flex flex-col gap-2 pl-9">
+                        {x.reply.next.map((q) => <Suggestion key={q} text={q} onAsk={(text) => void ask(text)} />)}
+                      </div>
+                    ) : null}
                   </li>
                 ))}
               </ol>
@@ -173,22 +199,25 @@ export function AssistantWidget({ pages }: { pages: readonly string[] }) {
                 ) : null}
                 <div className="flex flex-col items-center gap-2 px-2 pt-4 pb-2 text-center">
                   <span className={`flex size-14 items-center justify-center rounded-full shadow-lg shadow-primary/25 ${GRADIENT}`}><BotMessageSquare className="size-7" aria-hidden /></span>
-                  <p className="m-0 mt-1 text-base font-semibold">{t("hello")}</p>
+                  <p className="m-0 mt-1 text-base font-semibold">{t("hello", { name })}</p>
                   <p className="m-0 text-sm text-muted-foreground">{t("intro")}</p>
                 </div>
                 <div className="flex flex-col gap-2">
                   {SUGGESTIONS.filter((k) => pages.includes(k)).slice(0, 4).map((k) => (
-                    <button key={k} type="button" onClick={() => void ask(t(`suggest.${k}`))}
-                      className="group flex min-h-11 items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 text-left text-sm transition-colors hover:border-primary/50 hover:bg-primary/5 active:bg-primary/10">
-                      {t(`suggest.${k}`)}
-                      <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" aria-hidden />
-                    </button>
+                    <Suggestion key={k} text={t(`suggest.${k}`)} onAsk={(text) => void ask(text)} />
                   ))}
                 </div>
               </div>
             )}
           </div>
           <footer className="shrink-0 px-3 pt-1 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-3">
+            {lastError && loaded && !busy ? (
+              <button type="button" onClick={() => void explain()}
+                className="mb-2 flex min-h-11 w-full items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-left text-sm transition-colors hover:bg-destructive/10 active:bg-destructive/10 focus-visible:outline-2 focus-visible:outline-primary">
+                <CircleHelp className="size-4 shrink-0 text-destructive" aria-hidden />
+                <span className="min-w-0"><span className="block font-medium">{t("explain")}</span><span className="block truncate text-xs text-muted-foreground">{lastError}</span></span>
+              </button>
+            ) : null}
             <div className="flex items-end gap-1 rounded-3xl border border-border bg-card p-1 pl-2 transition-colors focus-within:border-primary">
               <Input.TextArea
                 value={draft}

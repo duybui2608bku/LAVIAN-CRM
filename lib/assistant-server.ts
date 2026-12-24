@@ -3,7 +3,7 @@ import "server-only";
 import { getLocale, getMessages } from "next-intl/server";
 
 import {
-  buildQuestion, buildSystem, docIds, HISTORY_TURNS, parseReply, rateLimiter, replyLinks, withFixed, type AssistantTurn, type ReplyStatus,
+  buildQuestion, buildSystem, docIds, HISTORY_TURNS, parseReply, rateLimiter, replyLinks, screenOf, withFixed, type Ask, type AssistantTurn, type ReplyStatus,
 } from "@/lib/assistant";
 import { docSections, pickDocs, type AssistantDoc } from "@/lib/assistant-docs";
 import { BEEKNOEE_API, BEEKNOEE_MODEL } from "@/lib/beeknoee";
@@ -47,11 +47,15 @@ async function askModel(key: string, { model, timeout }: (typeof MODELS)[number]
 type Asker = Viewer & { id: string };
 type Row = { id: string; question: string; status: ReplyStatus; answer: string; sources: string[] };
 
-/** Các lượt gần nhất chưa xoá của một người, cũ → mới. Lọc user_id vì RLS cho quản trị viên đọc của mọi người. */
-async function ownRows(userId: string, limit: number): Promise<Row[]> {
+/** Cuộc trò chuyện: sau 6 tiếng không hỏi thì coi là cuộc mới, chào lại và không gửi câu cũ cho AI. */
+const SESSION = 6 * 3_600_000;
+
+/** Các lượt gần nhất chưa xoá của một người, cũ → mới, trong `within` ms. Lọc user_id vì RLS cho quản trị viên đọc của mọi người. */
+async function ownRows(userId: string, limit: number, within = Infinity): Promise<Row[]> {
   const db = await createClient();
+  const since = new Date(within === Infinity ? 0 : Date.now() - within).toISOString();
   const rows = must(await db.from("assistant_messages").select("id,question,status,answer,sources")
-    .eq("user_id", userId).is("cleared_at", null).order("created_at", { ascending: false }).limit(limit)
+    .eq("user_id", userId).is("cleared_at", null).gte("created_at", since).order("created_at", { ascending: false }).limit(limit)
     .overrideTypes<Row[], { merge: false }>());
   return rows.reverse();
 }
@@ -83,7 +87,7 @@ export async function clearTurns(userId: string): Promise<void> {
   if (error) throw new AppError(error.message, { code: error.code, cause: error });
 }
 
-export async function askAssistant(viewer: Asker, question: string): Promise<AssistantTurn> {
+export async function askAssistant(viewer: Asker, { question, ...screen }: Ask): Promise<AssistantTurn> {
   const key = process.env.BEEKNOEE_API_KEY;
   if (!key) throw new AppError(await te("missingBeeknoeeKey"));
   if (!allow(viewer.id)) throw new AppError(await te("assistantTooFast"), { code: "RATE_LIMIT", status: 429 });
@@ -91,22 +95,23 @@ export async function askAssistant(viewer: Asker, question: string): Promise<Ass
   const warn = (e: unknown) => console.warn("[app] ASSISTANT: DB", e);
   const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
   const [history, all] = await Promise.all([
-    ownRows(viewer.id, HISTORY_TURNS).catch((e): Row[] => (warn(e), [])),
+    ownRows(viewer.id, HISTORY_TURNS, SESSION).catch((e): Row[] => (warn(e), [])),
     readableDocs(locale).catch((e): AssistantDoc[] => (warn(e), [])),
   ]);
   // Kèm câu trước để câu nối tiếp ("còn nửa ngày thì sao") vẫn chọn đúng đoạn.
   const docs = pickDocs(all, `${history.at(-1)?.question ?? ""} ${question}`);
   const system = buildSystem(viewer, messages, locale, docs);
-  const content = buildQuestion(question, history);
+  const content = buildQuestion(question, history, screenOf(screen, messages, docs));
   for (const m of MODELS) {
     const reply = await askModel(key, m, system, content, docs);
     if (!reply) continue;
     const { status, sources, lang } = reply;
     const replyMessages = lang && lang !== locale ? (await import(`@/messages/${lang}.json`)).default : messages;
-    const row: Row = { id: crypto.randomUUID(), question: maskPrivate(question), status, sources, answer: withFixed(reply, replyMessages) };
+    const row: Row = { id: crypto.randomUUID(), question: maskPrivate(question), status, sources, answer: withFixed(reply, replyMessages, question) };
     const { error } = await createAdminClient().from("assistant_messages").insert({ ...row, user_id: viewer.id });
     if (error) warn(error.message);
-    return toTurn(row, viewer, messages, new Map(docs.map((d) => [d.id, d.title])));
+    const turn = toTurn(row, viewer, messages, new Map(docs.map((d) => [d.id, d.title])));
+    return { ...turn, reply: { ...turn.reply, next: reply.next } };
   }
   throw new AppError(await te("aiOverloaded"), { code: "AI_BUSY", status: 503 });
 }
