@@ -1829,7 +1829,6 @@
     "retry": "Try again",
     "open": "Open {page}",
     "failed": "Could not answer. Please try again.",
-    "note": "AI can be wrong. Admins can see questions to improve the guidance. Do not enter customer names or phone numbers.",
     "reply": {
       "greeting": "Hi! I answer questions about using LAVIAN CRM: pages, steps, rules and common errors. What do you need?",
       "restricted": "This belongs to another department, so I can’t go into detail. Please ask your leader or an admin.",
@@ -1852,7 +1851,10 @@
     "loading": "Loading conversation…",
     "historyFailed": "Could not load your earlier conversation.",
     "clearConfirm": "Clear this conversation from the chat?",
-    "clearNote": "Admins can still see the questions you asked."
+    "clearNote": "Admins can still see the questions you asked.",
+    "close": "Close chat",
+    "subtitle": "Ask how to use the CRM",
+    "hello": "Hi! What do you need help with?"
   },
   "assistantLog": {
     "all": "All",

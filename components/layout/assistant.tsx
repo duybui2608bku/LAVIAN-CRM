@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Button, Input, Spin } from "antd";
-import { ArrowRight, MessageCircleQuestion, SendHorizontal, Trash2 } from "lucide-react";
+import { Button, Input } from "antd";
+import { ArrowRight, ArrowUp, BotMessageSquare, ChevronDown, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import type { AssistantResponse } from "@/app/api/assistant/route";
-import { AppDrawer } from "@/components/common/app-drawer";
 import { ConfirmAction } from "@/components/common/confirm-action";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { AssistantReply } from "@/lib/assistant";
 import { toast } from "@/lib/toast";
 
@@ -17,10 +17,29 @@ const SUGGESTIONS = ["appointments", "customers", "bookings", "potential", "card
 
 type Turn = { id: string; question: string; reply?: AssistantReply; error?: string };
 
-/** Nút mở trợ lý trên thanh đầu trang (máy tính + điện thoại). */
-export function AssistantButton({ onClick }: { onClick: () => void }) {
-  const t = useTranslations("assistant");
-  return <Button type="text" aria-label={t("title")} title={t("title")} icon={<MessageCircleQuestion className="size-4" />} onClick={onClick} />;
+const GRADIENT = "bg-linear-to-br from-primary to-[color-mix(in_oklab,var(--primary)_70%,#c026d3)] text-primary-foreground";
+const HEAD_BUTTON = "flex size-9 max-lg:size-12 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-primary-foreground/15 active:bg-primary-foreground/15 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary-foreground";
+
+/** Ba chấm nhấp nháy lúc chờ; người dùng trình đọc màn hình nghe `label`. */
+function Dots({ label }: { label: string }) {
+  return (
+    <span role="status" className="flex h-5 items-center gap-1">
+      <span className="sr-only">{label}</span>
+      {[0, 150, 300].map((ms) => (
+        <span key={ms} aria-hidden style={{ animationDelay: `${ms}ms` }} className="size-1.5 animate-pulse rounded-full bg-muted-foreground motion-reduce:animate-none" />
+      ))}
+    </span>
+  );
+}
+
+/** Bong bóng của trợ lý: hình nhỏ bên trái, chữ trên nền thẻ. */
+function Bubble({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex items-start gap-2">
+      <span className={`mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full ${GRADIENT}`}><BotMessageSquare className="size-4" aria-hidden /></span>
+      <div className="flex min-w-0 flex-col items-start gap-2 rounded-2xl rounded-tl-sm border border-border bg-card px-3 py-2 text-sm leading-relaxed">{children}</div>
+    </div>
+  );
 }
 
 /** Chữ của AI: chỉ hiểu **đậm** và xuống dòng, còn lại là chữ thường (không HTML, không link). */
@@ -44,21 +63,26 @@ async function call(method: "GET" | "POST" | "DELETE", body?: object): Promise<A
 }
 
 /**
- * Khung chat Trợ lý CRM (openspec `crm-assistant`). Hội thoại lưu trong DB, tải lần đầu mở khung.
+ * Trợ lý CRM (openspec `crm-assistant`): nút nổi góc phải dưới + hộp chat, không che thao tác của trang; điện thoại thì toàn màn hình. Hội thoại lưu trong DB, tải lần đầu mở khung.
  * `pages`: khoá các trang trong menu của người dùng → gợi ý câu hỏi đúng việc của họ.
  */
-export function AssistantDrawer({ open, onClose, pages }: { open: boolean; onClose: () => void; pages: readonly string[] }) {
+export function AssistantWidget({ pages }: { pages: readonly string[] }) {
   const t = useTranslations("assistant");
+  const mobile = useIsMobile();
+  const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
   const [loaded, setLoaded] = useState<boolean | "failed">(false);
   const last = useRef<HTMLLIElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const fab = useRef<HTMLButtonElement>(null);
   const current = turns.at(-1);
   const busy = !!current && !current.reply && !current.error;
 
   useEffect(() => {
-    last.current?.scrollIntoView({ block: "start", behavior: "smooth" });
-  }, [turns]);
+    // Câu mới nhất lên đầu khung. Không dùng scrollIntoView: nó có thể cuộn cả trang phía sau.
+    if (last.current) box.current?.scrollTo({ top: last.current.offsetTop - 16 });
+  }, [turns, open]);
   useEffect(() => {
     if (!open || loaded) return;
     let stale = false;
@@ -80,6 +104,11 @@ export function AssistantDrawer({ open, onClose, pages }: { open: boolean; onClo
     setTurns((list) => list.map((x) => (x.id === id ? (turn ?? { ...x, error: error || t("failed") }) : x)));
   };
 
+  const close = () => {
+    setOpen(false);
+    fab.current?.focus();
+  };
+
   const clear = async () => {
     const { turns: left, error } = await call("DELETE");
     if (left) setTurns(left);
@@ -87,86 +116,104 @@ export function AssistantDrawer({ open, onClose, pages }: { open: boolean; onClo
   };
 
   return (
-    <AppDrawer
-      open={open}
-      onClose={onClose}
-      size={420}
-      title={t("title")}
-      extra={turns.length ? (
-        <ConfirmAction title={t("clearConfirm")} description={t("clearNote")} onConfirm={clear}>
-          <Button type="text" disabled={busy} aria-label={t("clear")} title={t("clear")} icon={<Trash2 className="size-4" />} />
-        </ConfirmAction>
-      ) : null}
-      footer={
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-end gap-2">
-            <Input.TextArea
-              value={draft}
-              autoSize={{ minRows: 1, maxRows: 5 }}
-              maxLength={MAX_QUESTION}
-              aria-label={t("placeholder")}
-              placeholder={t("placeholder")}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                // isComposing: đang gõ dấu (Unikey, bàn phím điện thoại) thì Enter là chốt chữ, không phải gửi.
-                if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
-                e.preventDefault();
-                void ask(draft);
-              }}
-            />
-            <Button type="primary" aria-label={t("send")} title={t("send")} disabled={!draft.trim() || busy || !loaded}
-              icon={<SendHorizontal className="size-4" />} onClick={() => void ask(draft)} />
-          </div>
-          <p className="m-0 text-xs text-muted-foreground">{t("note")}</p>
-        </div>
-      }
-    >
-      {turns.length ? (
-        <ol className="m-0 flex list-none flex-col gap-5 p-0" aria-live="polite">
-          {turns.map((x, i) => (
-            <li key={x.id} ref={i === turns.length - 1 ? last : undefined} className="flex flex-col gap-2.5">
-              <p className="m-0 max-w-[85%] self-end rounded-2xl rounded-br-sm bg-primary/10 px-3 py-2 text-sm wrap-break-word whitespace-pre-line">{x.question}</p>
-              {x.reply ? (
-                <div className="flex flex-col items-start gap-2 text-sm leading-relaxed">
-                  <AnswerText status={x.reply.status} answer={x.reply.answer} />
-                  {x.reply.links.map((l) => (
-                    <Link key={l.href} href={l.href} prefetch={false} onClick={onClose} className="inline-flex min-h-8 items-center gap-1 font-medium text-primary">
-                      {t("open", { page: l.label })}<ArrowRight className="size-3.5" aria-hidden />
-                    </Link>
+    <>
+      <button ref={fab} type="button" aria-label={open ? t("close") : t("title")} title={open ? t("close") : t("title")} aria-expanded={open}
+        onClick={() => (open ? close() : setOpen(true))}
+        className={`fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 flex size-13 items-center justify-center rounded-full ${GRADIENT} shadow-lg shadow-primary/30 transition-transform hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none lg:right-6 lg:bottom-5`}>
+        {open ? <ChevronDown className="size-6" aria-hidden /> : <BotMessageSquare className="size-6" aria-hidden />}
+      </button>
+      {open ? (
+        <section role="dialog" aria-label={t("title")} onKeyDown={(e) => { if (e.key === "Escape") close(); }}
+          className="fixed inset-0 z-40 flex flex-col overflow-hidden bg-background transition duration-200 starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none sm:inset-auto sm:right-4 sm:bottom-[calc(9rem+env(safe-area-inset-bottom))] sm:h-[min(640px,calc(100dvh-13rem))] sm:w-96 sm:rounded-2xl sm:border sm:border-border sm:shadow-2xl lg:right-6 lg:bottom-[5.5rem] lg:h-[min(640px,calc(100dvh-9.5rem))]">
+          <header className={`flex shrink-0 items-center gap-1 py-3 pr-2 pl-4 pt-[calc(0.75rem+env(safe-area-inset-top))] sm:pt-3 ${GRADIENT}`}>
+            <span className="me-2 flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15"><BotMessageSquare className="size-5" aria-hidden /></span>
+            <div className="min-w-0 flex-1">
+              <h2 className="m-0 truncate text-base leading-tight font-semibold">{t("title")}</h2>
+              <p className="m-0 truncate text-xs">{t("subtitle")}</p>
+            </div>
+            {turns.length ? (
+              <ConfirmAction title={t("clearConfirm")} description={t("clearNote")} onConfirm={clear}>
+                <button type="button" disabled={busy} aria-label={t("clear")} title={t("clear")} className={HEAD_BUTTON}><Trash2 className="size-4" aria-hidden /></button>
+              </ConfirmAction>
+            ) : null}
+            <button type="button" aria-label={t("close")} title={t("close")} onClick={close} className={HEAD_BUTTON}><X className="size-5" aria-hidden /></button>
+          </header>
+          <div ref={box} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+            {turns.length ? (
+              <ol className="m-0 flex list-none flex-col gap-5 p-0" aria-live="polite">
+                {turns.map((x, i) => (
+                  <li key={x.id} ref={i === turns.length - 1 ? last : undefined} className="flex flex-col gap-2.5">
+                    <p className="m-0 max-w-[85%] self-end rounded-2xl rounded-br-sm bg-primary px-3 py-2 text-sm text-primary-foreground wrap-break-word whitespace-pre-line">{x.question}</p>
+                    {x.reply ? (
+                      <Bubble>
+                        <AnswerText status={x.reply.status} answer={x.reply.answer} />
+                        {x.reply.links.map((l) => (
+                          <Link key={l.href} href={l.href} prefetch={false} onClick={mobile ? close : undefined} className="inline-flex min-h-8 items-center gap-1 rounded-full bg-primary/10 px-3 text-xs font-medium text-primary transition-colors hover:bg-primary/20">
+                            {t("open", { page: l.label })}<ArrowRight className="size-3.5" aria-hidden />
+                          </Link>
+                        ))}
+                      </Bubble>
+                    ) : x.error ? (
+                      <Bubble>
+                        <p className="m-0 text-destructive">{x.error}</p>
+                        {i === turns.length - 1 ? <Button size="small" onClick={() => void ask(x.question, turns.slice(0, -1))}>{t("retry")}</Button> : null}
+                      </Bubble>
+                    ) : <Bubble><Dots label={t("thinking")} /></Bubble>}
+                  </li>
+                ))}
+              </ol>
+            ) : !loaded ? (
+              <Bubble><Dots label={t("loading")} /></Bubble>
+            ) : (
+              <div className="flex flex-col gap-4">
+                {loaded === "failed" ? (
+                  <div className="flex items-center justify-between gap-2 text-sm">
+                    <p className="m-0 text-destructive">{t("historyFailed")}</p>
+                    <Button size="small" onClick={() => setLoaded(false)}>{t("retry")}</Button>
+                  </div>
+                ) : null}
+                <div className="flex flex-col items-center gap-2 px-2 pt-4 pb-2 text-center">
+                  <span className={`flex size-14 items-center justify-center rounded-full shadow-lg shadow-primary/25 ${GRADIENT}`}><BotMessageSquare className="size-7" aria-hidden /></span>
+                  <p className="m-0 mt-1 text-base font-semibold">{t("hello")}</p>
+                  <p className="m-0 text-sm text-muted-foreground">{t("intro")}</p>
+                </div>
+                <div className="flex flex-col gap-2">
+                  {SUGGESTIONS.filter((k) => pages.includes(k)).slice(0, 4).map((k) => (
+                    <button key={k} type="button" onClick={() => void ask(t(`suggest.${k}`))}
+                      className="group flex min-h-11 items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 text-left text-sm transition-colors hover:border-primary/50 hover:bg-primary/5 active:bg-primary/10">
+                      {t(`suggest.${k}`)}
+                      <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" aria-hidden />
+                    </button>
                   ))}
                 </div>
-              ) : x.error ? (
-                <div className="flex flex-col items-start gap-2 text-sm">
-                  <p className="m-0 text-destructive">{x.error}</p>
-                  {i === turns.length - 1 ? <Button size="small" onClick={() => void ask(x.question, turns.slice(0, -1))}>{t("retry")}</Button> : null}
-                </div>
-              ) : (
-                <p className="m-0 flex items-center gap-2 text-sm text-muted-foreground"><Spin size="small" />{t("thinking")}</p>
-              )}
-            </li>
-          ))}
-        </ol>
-      ) : !loaded ? (
-        <p className="m-0 flex items-center gap-2 text-sm text-muted-foreground"><Spin size="small" />{t("loading")}</p>
-      ) : (
-        <div className="flex flex-col gap-4">
-          {loaded === "failed" ? (
-            <div className="flex items-center justify-between gap-2 text-sm">
-              <p className="m-0 text-destructive">{t("historyFailed")}</p>
-              <Button size="small" onClick={() => setLoaded(false)}>{t("retry")}</Button>
-            </div>
-          ) : null}
-          <p className="m-0 text-sm text-muted-foreground">{t("intro")}</p>
-          <div className="flex flex-col gap-2">
-            {SUGGESTIONS.filter((k) => pages.includes(k)).slice(0, 4).map((k) => (
-              <button key={k} type="button" onClick={() => void ask(t(`suggest.${k}`))}
-                className="min-h-11 rounded-lg border border-border px-3 py-2 text-left text-sm transition-colors hover:bg-muted active:bg-muted">
-                {t(`suggest.${k}`)}
-              </button>
-            ))}
+              </div>
+            )}
           </div>
-        </div>
-      )}
-    </AppDrawer>
+          <footer className="shrink-0 px-3 pt-1 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-3">
+            <div className="flex items-end gap-1 rounded-3xl border border-border bg-card p-1 pl-2 transition-colors focus-within:border-primary">
+              <Input.TextArea
+                value={draft}
+                variant="borderless"
+                className="outline-none!" // viền sáng nằm ở khung bo tròn bên ngoài
+                autoFocus={!mobile} // điện thoại: đừng tự bật bàn phím
+                autoSize={{ minRows: 1, maxRows: 5 }}
+                maxLength={MAX_QUESTION}
+                aria-label={t("placeholder")}
+                placeholder={t("placeholder")}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  // isComposing: đang gõ dấu (Unikey, bàn phím điện thoại) thì Enter là chốt chữ, không phải gửi.
+                  if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+                  e.preventDefault();
+                  void ask(draft);
+                }}
+              />
+              <Button type="primary" shape="circle" aria-label={t("send")} title={t("send")} disabled={!draft.trim() || busy || !loaded}
+                icon={<ArrowUp className="size-4" />} onClick={() => void ask(draft)} className="shrink-0" />
+            </div>
+          </footer>
+        </section>
+      ) : null}
+    </>
   );
 }

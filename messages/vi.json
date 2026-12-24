@@ -1829,7 +1829,6 @@
     "retry": "Thử lại",
     "open": "Mở {page}",
     "failed": "Chưa trả lời được. Vui lòng thử lại.",
-    "note": "AI có thể sai. Quản trị viên xem được câu hỏi để bổ sung hướng dẫn. Đừng nhập tên, SĐT khách.",
     "reply": {
       "greeting": "Chào bạn, tôi trả lời cách dùng LAVIAN CRM: các trang, các bước làm, quy định, lỗi thường gặp. Bạn cần hỏi gì?",
       "restricted": "Phần này thuộc bộ phận khác nên tôi không trả lời chi tiết. Bạn hỏi trưởng nhóm hoặc quản trị viên nhé.",
@@ -1852,7 +1851,10 @@
     "loading": "Đang tải hội thoại…",
     "historyFailed": "Chưa tải được hội thoại cũ.",
     "clearConfirm": "Xoá hội thoại khỏi khung chat?",
-    "clearNote": "Quản trị viên vẫn xem được các câu đã hỏi."
+    "clearNote": "Quản trị viên vẫn xem được các câu đã hỏi.",
+    "close": "Đóng khung chat",
+    "subtitle": "Hỏi cách dùng CRM, trả lời ngay",
+    "hello": "Chào bạn! Bạn cần giúp gì?"
   },
   "assistantLog": {
     "all": "Tất cả",

@@ -33,7 +33,7 @@ API SHALL cần tài khoản đang hoạt động, giới hạn độ dài câu 
 - **THEN** bị chặn (proxy đưa về đăng nhập, route trả 401), không gọi AI
 
 ### Requirement: Lưu hội thoại
-Mỗi lượt hỏi đáp SHALL được lưu cùng người hỏi và loại câu trả lời, với SĐT, email, link đã che. Người dùng SHALL chỉ đọc được hội thoại của mình và không tự ghi, sửa được. Khung chat SHALL báo rằng quản trị viên xem được câu hỏi.
+Mỗi lượt hỏi đáp SHALL được lưu cùng người hỏi và loại câu trả lời, với SĐT, email, link đã che. Người dùng SHALL chỉ đọc được hội thoại của mình và không tự ghi, sửa được. Hộp xác nhận khi xoá hội thoại SHALL nói rõ quản trị viên vẫn xem được câu hỏi.
 
 #### Scenario: Tải lại trang
 - **WHEN** nhân viên tải lại trang hoặc mở CRM trên máy khác
@@ -53,3 +53,14 @@ Quản trị viên SHALL xem được câu hỏi của mọi người theo kho�
 #### Scenario: Tìm chỗ thiếu kiến thức
 - **WHEN** quản trị viên chọn "Chưa có thông tin"
 - **THEN** thấy các câu trợ lý không trả lời được trong khoảng ngày đang chọn
+
+### Requirement: Nút nổi góc phải dưới
+Trợ lý SHALL mở bằng một nút nổi ở góc phải dưới của mọi trang. Trên máy tính, hộp chat SHALL không chặn thao tác của trang và vẫn mở khi chuyển trang; trên điện thoại SHALL toàn màn hình.
+
+#### Scenario: Vừa đọc vừa làm
+- **WHEN** nhân viên mở hộp chat trên máy tính rồi bấm vào trang
+- **THEN** trang phản hồi bình thường, hộp chat vẫn mở
+
+#### Scenario: Cuối danh sách
+- **WHEN** cuộn hết trang có phân trang
+- **THEN** nút trợ lý không che phân trang
