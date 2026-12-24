@@ -67,6 +67,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-24 — Khách đã đến tự tính là Đã xác nhận (openspec arrived-is-confirmed)
+- **Thay đổi:** `confirmStatus` trả Đã xác nhận khi khách đã đến, dù Telesales chưa bấm xác nhận. Áp dụng ở Sales Management (cột, lọc, nhóm), drawer lịch hẹn và Báo cáo Telesales: số Đã xác nhận tăng, kể cả kỳ trước. Không đổi DB.
+- **File ảnh hưởng:** `lib/kpi.ts`, `lib/telesales-report.test.ts`, `openspec/specs/appointments-status/spec.md`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt.
+
+### 2026-12-24 — Xoá mềm 3 lịch hẹn theo yêu cầu (sửa tay dữ liệu, không đổi mã)
+- **Thay đổi:** đặt `deleted_at` bằng SQL trên DB thật: 2 lịch Chưa đến (24/11 và 24/12) của một khách đã đến ngày 23/12; 1 lịch Đổi lịch 02/01/2027 11:05 trùng với lịch 11:00 cùng khách. Telesales phụ trách nhận thông báo huỷ lịch.
+- **File ảnh hưởng:** không có mã nguồn.
+- **Còn dở / ghi chú:** khôi phục: đặt `deleted_at = null` cho `clinic_appointments` id `edce58f1-da50-424f-bd3b-195faa549c0b`, `71bae959-cf21-4009-b453-06cb688919df`, `c4024e37-708a-43d4-9772-29826f193693`.
+
 ### 2026-12-24 — Lịch nghỉ hiện ngày lễ Indonesia 2027 (openspec leave-holidays)
 - **Thay đổi:** 18 ngày lễ + 8 ngày nghỉ chung năm 2027 hiện trên Lịch nghỉ: số ngày đỏ, tên lễ cạnh số ngày và ở panel ngày đang chọn; đủ 3 ngôn ngữ. Danh sách của chủ dự án, đã khớp SKB 3 Menteri. Không đổi cách đếm ngày nghỉ và luật duyệt đơn. Không đổi DB.
 - **File ảnh hưởng:** `lib/holidays.ts` (+ test), `components/leave/leave-calendar.tsx`, `messages/*.json`

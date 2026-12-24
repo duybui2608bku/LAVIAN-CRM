@@ -1,0 +1,4 @@
+- [x] `confirmStatus`: khách đã đến = Đã xác nhận
+- [x] Test, spec `appointments-status`
+- [x] tsc + eslint + test
+- [ ] Xem trên trình duyệt
