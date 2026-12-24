@@ -32,7 +32,7 @@ It must meet **all 3 rules**:
 2. **Nobody in your department** already has approved leave on the same day (Leaders count with their team; half days count too).
 3. **At most 1 Friday, Saturday or Sunday per month**. Monday to Thursday has no limit.
 
-You can still submit for sick leave or emergencies: a manager will review the request.
+You can still submit for sick leave or emergencies: a manager will review the request. If someone in your department already has approved leave that day, the manager cannot approve a second person unless that leave is revoked.
 
 > **About picking dates**
 > - You may pick dates **up to 30 days in the past** — for when you were off unexpectedly and file the request afterwards.
@@ -108,12 +108,14 @@ When an employee's plans change after approval: on an **Approved** row press **R
 Needs a decision: the bell shows "**{name} requested leave {dates}**" — click it to open the approvals page. Approved automatically: the bell shows "**{name} is off {dates} (approved automatically)**" for your information only.
 
 > **Rules the system enforces**
+> - **Only 1 person per department can be off on a given day**, even when a manager approves by hand. To approve a second person, **Revoke** the first one's leave.
 > - A request that is **Approved / Rejected / Cancelled** cannot be changed back (only **Approved** requests can still be **Revoked**).
 > - Staff cannot approve their own requests; requests are never deleted — every request keeps its history.
 
 ## 6. FAQ
 
 - **Error saying the dates overlap an existing request** — you have a pending or approved request on overlapping days; cancel the old one (if still pending) or pick other dates.
+- **"Not approved: … in the same department already has approved leave"** — that department already has someone off; **Revoke** the named person's leave and approve again, or reject this request.
 - **No Session field** — Session only appears for a one-day request; multi-day requests always count full days.
 - **Cannot pick an older date** — you can only file afterwards within 30 days before today; beyond that, contact an Admin.
 - **Last month's request is missing** — change the date range in the toolbar.
