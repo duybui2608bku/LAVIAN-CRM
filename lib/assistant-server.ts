@@ -3,28 +3,31 @@ import "server-only";
 import { getLocale, getMessages } from "next-intl/server";
 
 import {
-  buildQuestion, buildSystem, HISTORY_TURNS, parseReply, rateLimiter, replyLinks, type AssistantTurn, type ReplyStatus,
+  buildQuestion, buildSystem, docIds, HISTORY_TURNS, parseReply, rateLimiter, replyLinks, withFixed, type AssistantTurn, type ReplyStatus,
 } from "@/lib/assistant";
+import { docSections, pickDocs, type AssistantDoc } from "@/lib/assistant-docs";
+import { BEEKNOEE_API, BEEKNOEE_MODEL } from "@/lib/beeknoee";
 import { maskPrivate } from "@/lib/booking-check";
+import { localizeDoc } from "@/lib/document-categories";
 import { AppError } from "@/lib/errors";
 import { te } from "@/lib/errors/translate";
 import type { Viewer } from "@/lib/menu";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { must } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
+import { DOCUMENT_TITLES, type DocumentRecord } from "@/types/document";
 
-/** Beeknoee (chuẩn OpenAI). Model đầu lỗi, chậm hoặc trả sai định dạng thì hỏi model sau. */
-const API = "https://platform.beeknoee.com/api/v1/chat/completions";
+/** Model đầu lỗi, chậm hoặc trả sai định dạng thì hỏi model sau (nhà cung cấp khác). */
 const MODELS = [
-  { model: "bee-tok/deepseek-v4.1-flash-1214", timeout: 20_000 },
+  { model: BEEKNOEE_MODEL, timeout: 20_000 },
   { model: "bee-tok/deepseek-v4.1-flash", timeout: 25_000 },
 ] as const; // tổng dưới maxDuration 60 giây của route
 
-/** Hạn mức chung của key là 30 request / phút, dùng cả cho Kiểm tra booking. */
+/** Chặn một người hỏi dồn dập: mỗi câu đều tốn tiền, và key có hạn mức request / phút dùng chung với Kiểm tra booking. */
 const allow = rateLimiter(8, 60_000);
 
-async function askModel(key: string, { model, timeout }: (typeof MODELS)[number], system: string, content: string) {
-  const res = await fetch(API, {
+async function askModel(key: string, { model, timeout }: (typeof MODELS)[number], system: string, content: string, docs: readonly AssistantDoc[]) {
+  const res = await fetch(BEEKNOEE_API, {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     cache: "no-store",
@@ -36,7 +39,7 @@ async function askModel(key: string, { model, timeout }: (typeof MODELS)[number]
   }).catch(() => null); // hết giờ chờ / rớt mạng
   if (res?.status === 401 || res?.status === 403) throw new AppError(await te("badBeeknoeeKey"));
   const json = res?.ok ? ((await res.json().catch(() => null)) as { choices?: { message?: { content?: string } }[] } | null) : null;
-  const reply = parseReply(json?.choices?.[0]?.message?.content ?? "");
+  const reply = parseReply(json?.choices?.[0]?.message?.content ?? "", docs);
   if (!reply) console.warn(`[app] ASSISTANT: ${model} ${res ? `HTTP ${res.status}` : "không trả lời"}`);
   return reply;
 }
@@ -53,12 +56,24 @@ async function ownRows(userId: string, limit: number): Promise<Row[]> {
   return rows.reverse();
 }
 
-const toTurn = ({ id, question, status, answer, sources }: Row, viewer: Viewer, messages: Parameters<typeof replyLinks>[2]): AssistantTurn =>
-  ({ id, question, reply: { status, answer, links: replyLinks(sources, viewer, messages) } });
+type Titles = Map<string, string>;
+const toTurn = ({ id, question, status, answer, sources }: Row, viewer: Viewer, messages: Parameters<typeof replyLinks>[2], titles: Titles): AssistantTurn =>
+  ({ id, question, reply: { status, answer, links: replyLinks(sources, viewer, messages, titles) } });
+
+/** Mọi tài liệu người đang đăng nhập xem được (RLS), theo ngôn ngữ giao diện như trang Tài liệu. Đọc lại mỗi câu: vừa sửa là trợ lý biết ngay. */
+async function readableDocs(locale: string): Promise<AssistantDoc[]> {
+  const db = await createClient();
+  const rows = must(await db.from("documents").select(`id,title,content,video_path,${DOCUMENT_TITLES},content_en,content_id`).order("title"));
+  return (rows as unknown as DocumentRecord[]).map((r) => localizeDoc(r, locale)).map((d) => ({ id: d.id, title: d.title, sections: docSections(d.content) }));
+}
 
 export async function recentTurns(viewer: Asker): Promise<AssistantTurn[]> {
-  const [rows, messages] = await Promise.all([ownRows(viewer.id, 30), getMessages()]);
-  return rows.map((r) => toTurn(r, viewer, messages));
+  const [rows, messages, locale, db] = await Promise.all([ownRows(viewer.id, 30), getMessages(), getLocale(), createClient()]);
+  const ids = [...new Set(rows.flatMap((r) => docIds(r.sources)))];
+  // Qua RLS: tài liệu đã xoá hoặc không còn được xem thì không hiện link.
+  const docs = ids.length ? must(await db.from("documents").select(`id,title,video_path,${DOCUMENT_TITLES}`).in("id", ids)) : [];
+  const titles: Titles = new Map(docs.map((d) => [d.id, localizeDoc(d, locale).title]));
+  return rows.map((r) => toTurn(r, viewer, messages, titles));
 }
 
 /** Ẩn khỏi khung chat và khỏi ngữ cảnh gửi AI; quản trị viên vẫn thấy ở trang Câu hỏi trợ lý. */
@@ -72,20 +87,26 @@ export async function askAssistant(viewer: Asker, question: string): Promise<Ass
   const key = process.env.BEEKNOEE_API_KEY;
   if (!key) throw new AppError(await te("missingBeeknoeeKey"));
   if (!allow(viewer.id)) throw new AppError(await te("assistantTooFast"), { code: "RATE_LIMIT", status: 429 });
-  // DB lỗi lúc đọc hoặc lưu lịch sử thì vẫn trả lời, chỉ ghi log.
-  const warn = (e: unknown) => console.warn("[app] ASSISTANT: lịch sử", e);
-  const [locale, messages, history] = await Promise.all([
-    getLocale(), getMessages(), ownRows(viewer.id, HISTORY_TURNS).catch((e): Row[] => (warn(e), [])),
+  // DB lỗi lúc đọc lịch sử, tài liệu hoặc lúc lưu thì vẫn trả lời, chỉ ghi log.
+  const warn = (e: unknown) => console.warn("[app] ASSISTANT: DB", e);
+  const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
+  const [history, all] = await Promise.all([
+    ownRows(viewer.id, HISTORY_TURNS).catch((e): Row[] => (warn(e), [])),
+    readableDocs(locale).catch((e): AssistantDoc[] => (warn(e), [])),
   ]);
-  const system = buildSystem(viewer, messages, locale);
+  // Kèm câu trước để câu nối tiếp ("còn nửa ngày thì sao") vẫn chọn đúng đoạn.
+  const docs = pickDocs(all, `${history.at(-1)?.question ?? ""} ${question}`);
+  const system = buildSystem(viewer, messages, locale, docs);
   const content = buildQuestion(question, history);
   for (const m of MODELS) {
-    const reply = await askModel(key, m, system, content);
+    const reply = await askModel(key, m, system, content, docs);
     if (!reply) continue;
-    const row: Row = { id: crypto.randomUUID(), question: maskPrivate(question), ...reply };
+    const { status, sources, lang } = reply;
+    const replyMessages = lang && lang !== locale ? (await import(`@/messages/${lang}.json`)).default : messages;
+    const row: Row = { id: crypto.randomUUID(), question: maskPrivate(question), status, sources, answer: withFixed(reply, replyMessages) };
     const { error } = await createAdminClient().from("assistant_messages").insert({ ...row, user_id: viewer.id });
     if (error) warn(error.message);
-    return toTurn(row, viewer, messages);
+    return toTurn(row, viewer, messages, new Map(docs.map((d) => [d.id, d.title])));
   }
   throw new AppError(await te("aiOverloaded"), { code: "AI_BUSY", status: 503 });
 }

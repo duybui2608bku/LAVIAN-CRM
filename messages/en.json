@@ -1821,8 +1821,8 @@
   },
   "assistant": {
     "title": "CRM assistant",
-    "intro": "Ask how to use the CRM: where to click, why something is blocked, what the rules are. The assistant cannot see your data or act for you.",
-    "placeholder": "Ask how to use the CRM…",
+    "intro": "Ask how to use the CRM, or about rules and processes in Documents. The assistant cannot see your data or do things for you.",
+    "placeholder": "Type your question…",
     "send": "Send question",
     "clear": "Clear chat",
     "thinking": "Finding the answer…",
@@ -1830,10 +1830,10 @@
     "open": "Open {page}",
     "failed": "Could not answer. Please try again.",
     "reply": {
-      "greeting": "Hi! I answer questions about using LAVIAN CRM: pages, steps, rules and common errors. What do you need?",
+      "greeting": "Hi, I answer questions about LAVIAN CRM and internal documents: pages, steps, rules and common problems. What would you like to know?",
       "restricted": "This belongs to another department, so I can’t go into detail. Please ask your leader or an admin.",
       "unknown": "I don’t have information about this yet. Ask an admin, or send it as feedback so it can be added.",
-      "off_topic": "I only answer questions about using LAVIAN CRM. Try asking about a page or a step in the CRM."
+      "off_topic": "I only answer questions about LAVIAN CRM and internal documents. Try asking about a page, a work step or a rule."
     },
     "suggest": {
       "customers": "When does a customer status change by itself?",
@@ -1853,7 +1853,7 @@
     "clearConfirm": "Clear this conversation from the chat?",
     "clearNote": "Admins can still see the questions you asked.",
     "close": "Close chat",
-    "subtitle": "Ask how to use the CRM",
+    "subtitle": "Ask about the CRM and internal documents",
     "hello": "Hi! What do you need help with?"
   },
   "assistantLog": {

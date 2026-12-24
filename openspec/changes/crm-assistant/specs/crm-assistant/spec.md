@@ -11,6 +11,24 @@ Trợ lý SHALL chỉ trả lời cách dùng CRM dựa trên kho kiến thức,
 - **WHEN** hỏi "hôm nay có mấy khách"
 - **THEN** trợ lý chỉ trang xem số đó, không bịa số
 
+### Requirement: Ngôn ngữ theo câu hỏi
+Câu trả lời và câu cố định SHALL dùng ngôn ngữ của câu hỏi (Việt, Anh, Indonesia), không phụ thuộc ngôn ngữ giao diện hay ngôn ngữ của tài liệu, trừ khi người hỏi yêu cầu ngôn ngữ khác.
+
+#### Scenario: Giao diện tiếng Việt, hỏi tiếng Indonesia
+- **WHEN** nhân viên để giao diện tiếng Việt và hỏi "kapan stok habis?"
+- **THEN** nhận câu trả lời tiếng Indonesia, kể cả khi đó là câu cố định "chưa có thông tin"
+
+### Requirement: Học từ trang Tài liệu
+Trợ lý SHALL trả lời theo phần chữ của các tài liệu mà người hỏi xem được ở trang Tài liệu, và SHALL kèm link tài liệu đã dùng. Tài liệu của bộ phận khác SHALL không có trong prompt.
+
+#### Scenario: Vừa sửa tài liệu
+- **WHEN** quản trị viên lưu một tài liệu rồi nhân viên hỏi về nội dung đó
+- **THEN** trợ lý trả lời theo bản mới, không cần thao tác thêm
+
+#### Scenario: Tài liệu bộ phận khác
+- **WHEN** Sales hỏi điều chỉ có trong tài liệu của Telesales
+- **THEN** trợ lý báo chưa có thông tin hoặc phần này thuộc bộ phận khác
+
 ### Requirement: Theo vai trò
 Phần chi tiết của một tính năng SHALL chỉ đưa vào prompt khi người hỏi mở được trang của tính năng đó; người khác SHALL chỉ nhận phần tổng quan.
 

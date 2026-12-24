@@ -46,11 +46,10 @@ function Bubble({ children }: { children: React.ReactNode }) {
 const rich = (text: string) =>
   text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i} className="font-semibold">{part}</strong> : part));
 
-/** Chữ trả lời: "answer" là chữ của AI; "restricted" = câu giới thiệu của AI (nếu có) + câu cố định; còn lại chỉ có câu cố định. */
+/** Chữ trả lời, server đã ghép câu cố định đúng ngôn ngữ câu hỏi. Trống: lượt lưu trước 24/12/2026. */
 export function AnswerText({ status, answer }: Pick<AssistantReply, "status" | "answer">) {
   const t = useTranslations("assistant");
-  const text = status === "answer" ? answer : [answer, t(`reply.${status}`)].filter(Boolean).join("\n\n");
-  return <p className="m-0 wrap-break-word whitespace-pre-line">{rich(text)}</p>;
+  return <p className="m-0 wrap-break-word whitespace-pre-line">{rich(answer || t(`reply.${status}`))}</p>;
 }
 
 async function call(method: "GET" | "POST" | "DELETE", body?: object): Promise<AssistantResponse> {

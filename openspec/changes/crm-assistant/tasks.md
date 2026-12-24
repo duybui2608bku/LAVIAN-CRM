@@ -5,6 +5,7 @@
 - [x] 1.3 Gọi Beeknoee, model dự phòng, giới hạn lượt; route `/api/assistant`
 - [x] 1.4 Khung chat, nút ở thanh đầu trang, 3 ngôn ngữ
 - [x] 1.5 Bảng `assistant_messages`, lưu và tải lại hội thoại, trang Câu hỏi trợ lý
+- [x] 1.6 Đọc trang Tài liệu theo quyền `lib/assistant-docs.ts` + test; nhận ngôn ngữ câu hỏi
 
 ## 2. Kiểm tra
 

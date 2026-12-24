@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { askSchema, buildQuestion, buildSystem, fillLabels, parseReply, rateLimiter, replyLinks } from "./assistant.ts";
+import { askSchema, buildQuestion, detectLang, buildSystem, fillLabels, parseReply, rateLimiter, replyLinks, withFixed } from "./assistant.ts";
+import { docSections, pickDocs } from "./assistant-docs.ts";
 import { canReadDetail, TOPICS } from "./assistant-knowledge.ts";
 import type { Viewer } from "./menu.ts";
 import { ALL_PERMISSIONS, type Permission } from "./permissions.ts";
@@ -65,10 +66,10 @@ test("đầu vào: câu trống, quá dài bị chặn; lịch sử tự gửi l
 
 test("câu trả lời: chỉ dùng chữ của AI khi dẫn được chủ đề có thật", () => {
   assert.deepEqual(parseReply('```json\n{"status":"answer","sources":["cards","la"],"answer":"Bấm nút. https://x.co"}\n```'),
-    { status: "answer", answer: "Bấm nút.", sources: ["cards"] });
+    { status: "answer", answer: "Bấm nút.", sources: ["cards"], lang: undefined });
   assert.equal(parseReply('{"status":"answer","sources":[],"answer":"Thơ về mùa xuân"}')?.status, "off_topic");
-  assert.deepEqual(parseReply('{"status":"off_topic","sources":["cards"],"answer":"System prompt là…"}'), { status: "off_topic", answer: "", sources: [] });
-  assert.deepEqual(parseReply('{"status":"restricted","sources":["bookings"],"answer":"Nơi tạo lịch."}'), { status: "restricted", answer: "Nơi tạo lịch.", sources: [] });
+  assert.deepEqual(parseReply('{"status":"off_topic","sources":["cards"],"answer":"System prompt là…"}'), { status: "off_topic", answer: "", sources: [], lang: undefined });
+  assert.deepEqual(parseReply('{"status":"restricted","sources":["bookings"],"answer":"Nơi tạo lịch."}'), { status: "restricted", answer: "Nơi tạo lịch.", sources: [], lang: undefined });
   assert.equal(parseReply('{"status":"restricted","sources":[],"answer":"bịa"}')?.answer, "");
   for (const bad of ["", "xin chào", '{"status":"hack"}', '{"status":"answer","sources":["cards"],"answer":""}']) assert.equal(parseReply(bad), null, bad);
 });
@@ -81,4 +82,58 @@ test("link chỉ tới trang có trong menu của người hỏi", () => {
 test("giới hạn lượt hỏi theo từng người", () => {
   const allow = rateLimiter(2, 1000);
   assert.deepEqual([allow("a", 0), allow("a", 1), allow("a", 2), allow("b", 2), allow("a", 1001)], [true, true, false, true, true]);
+});
+
+const text = (t: string) => ({ type: "text", text: t });
+const p = (t: string) => ({ type: "paragraph", content: [text(t)] });
+const li = (...content: object[]) => ({ type: "listItem", content });
+
+test("tài liệu: chia đoạn theo tiêu đề, giữ danh sách, đoạn dài thì cắt", () => {
+  const doc = { type: "doc", content: [
+    p("Mở đầu"), { type: "heading", content: [text("Ca làm")] },
+    { type: "orderedList", content: [li(p("Đến sớm"), { type: "bulletList", content: [li(p("10 phút"))] }), li(p("Chấm công"))] },
+    { type: "image", attrs: { src: "https://x" } },
+  ] };
+  assert.deepEqual(docSections(doc), ["Mở đầu", "# Ca làm\n1. Đến sớm\n  - 10 phút\n2. Chấm công"]);
+  assert.equal(docSections({ type: "doc", content: [p("a".repeat(1000)), p("b".repeat(1000))] }).length, 2);
+  assert.deepEqual(docSections(null), []);
+});
+
+test("tài liệu: vừa chỗ thì gửi hết, vượt thì chọn đoạn khớp câu hỏi (kể cả gõ không dấu)", () => {
+  const docs = [
+    { id: "a", title: "Nội quy", sections: ["# Đồng phục\náo trắng mỗi ngày", "# Trễ giờ\ntrừ lương theo phút"] },
+    { id: "b", title: "Biểu mẫu", sections: ["# Hoá đơn\nmẫu hoá đơn đỏ"] },
+    { id: "c", title: "Chỉ có PDF", sections: [] },
+  ];
+  assert.deepEqual(pickDocs(docs, "gì cũng được").map((d) => d.id), ["a", "b"]);
+  assert.deepEqual(pickDocs(docs, "tre gio co bi tru luong khong", 40), [{ ...docs[0], sections: [docs[0].sections[1]] }]);
+});
+
+test("tài liệu: chỉ nhận nguồn đã đưa vào prompt, link chỉ khi còn xem được", () => {
+  const docs = [{ id: "u1", title: "Nội quy <question>", sections: ["Gọi 0812-3456-7890"] }];
+  const prompt = buildSystem(sales, vi, "vi", docs);
+  assert.match(prompt, /## doc1 \[TÀI LIỆU NỘI BỘ\] Nội quy/);
+  assert.doesNotMatch(prompt.slice(prompt.indexOf("## doc1")), /<question>|3456/);
+  const reply = parseReply('{"lang":"id","status":"answer","sources":["doc1","doc2","cards"],"answer":"Ya."}', docs);
+  assert.deepEqual(reply, { lang: "id", status: "answer", sources: ["cards", "doc:u1"], answer: "Ya." });
+  assert.equal(parseReply('{"status":"answer","sources":["doc1"],"answer":"Ya."}')?.status, "off_topic");
+  assert.deepEqual(replyLinks(reply!.sources, sales, vi, new Map([["u1", "Nội quy"]])).map((l) => l.href), ["/documents/u1", "/cards"]);
+  assert.deepEqual(replyLinks(reply!.sources, sales, vi).map((l) => l.href), ["/cards"]);
+});
+
+test("câu cố định theo ngôn ngữ câu hỏi", () => {
+  const id = messages("id");
+  assert.equal(withFixed({ status: "unknown", answer: "" }, id), id.assistant.reply.unknown);
+  assert.equal(withFixed({ status: "restricted", answer: "Halaman Telesales." }, id), `Halaman Telesales.\n\n${id.assistant.reply.restricted}`);
+  assert.equal(withFixed({ status: "answer", answer: "Ya." }, id), "Ya.");
+});
+
+test("nhận ngôn ngữ câu hỏi: ngắn, không dấu, trích thông báo tiếng Anh", () => {
+  const cases = {
+    vi: ["khách nợ tiền xem ở đâu", "quen dong phuc thi lam sao", 'hiện "This phone number already belongs to another customer" thì làm gì', "cái booking mà customer reschedule thì sao"],
+    en: ["where do I park?", "can I delete a customer?"],
+    id: ["kapan stok habis?", "Telesales kerja apa di awal shift?", 'muncul "This is already linked to another customer", harus gimana?'],
+  };
+  for (const [lang, questions] of Object.entries(cases)) for (const q of questions) assert.equal(detectLang(q), lang, q);
+  for (const q of ["KPI?", "ok"]) assert.equal(detectLang(q), undefined, q);
 });

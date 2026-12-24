@@ -7,7 +7,7 @@ import { AppError, normalizeError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import { must } from "@/lib/supabase/fetch-all";
 
-export const maxDuration = 60; // AI miễn phí có lúc trả lời tới 40 giây
+export const maxDuration = 60; // AI có lúc trả lời tới 40 giây
 
 type Row = { id: string; created_at: string; scheduled_at: string; customer: { link: string | null; phone: string } };
 export type CheckResponse = { checks?: (BookingCheck & { appointment_id: string })[]; error?: string };
