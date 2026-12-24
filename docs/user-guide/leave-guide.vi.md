@@ -32,7 +32,7 @@ Mục Nghỉ phép không thuộc phân quyền bộ phận: tài khoản nào �
 2. **Không trùng ngày với người cùng bộ phận** đã được duyệt nghỉ (Leader tính chung với nhóm, nghỉ nửa ngày cũng tính).
 3. **Tối đa 1 ngày Thứ 6, Thứ 7 hoặc Chủ nhật mỗi tháng**. Thứ 2 đến Thứ 5 không giới hạn số lần.
 
-Nghỉ ốm hoặc việc gấp vẫn gửi đơn được: đơn sẽ chờ quản lý duyệt.
+Nghỉ ốm hoặc việc gấp vẫn gửi đơn được: đơn sẽ chờ quản lý duyệt. Riêng ngày đã có người cùng bộ phận được duyệt nghỉ thì quản lý cũng không duyệt thêm được, trừ khi huỷ phép người đó.
 
 > **Lưu ý khi chọn ngày**
 > - Được chọn ngày **đã qua tối đa 30 ngày** — dùng khi nghỉ đột xuất rồi xin bù.
@@ -108,12 +108,14 @@ Khi nhân viên đổi kế hoạch sau khi đơn đã duyệt: ở dòng **Đã
 Đơn cần duyệt: chuông báo "**{tên} xin nghỉ {ngày}**" — bấm vào để mở trang duyệt. Đơn tự duyệt: chuông báo "**{tên} nghỉ {ngày} (tự động duyệt)**" để biết, không cần làm gì.
 
 > **Quy tắc hệ thống tự giữ**
+> - **Mỗi bộ phận chỉ 1 người nghỉ một ngày**, kể cả khi quản lý duyệt tay. Muốn duyệt người thứ hai thì **Huỷ phép** người trước.
 > - Đơn đã **Duyệt / Từ chối / Huỷ** thì không đổi lại được (chỉ đơn **Đã duyệt** còn **Huỷ phép** được).
 > - Nhân viên không tự duyệt được đơn của mình; đơn không bị xoá — mọi đơn đều còn lịch sử.
 
 ## 6. Câu hỏi thường gặp
 
 - **"Bạn đã có đơn nghỉ trùng ngày này"** — bạn đang có đơn chờ hoặc đã duyệt trùng ngày; huỷ đơn cũ (nếu còn chờ) hoặc chọn ngày khác.
+- **"Chưa duyệt được: … cùng bộ phận đã được duyệt nghỉ trùng ngày"** — bộ phận đó đã có người nghỉ; **Huỷ phép** người được nêu tên rồi duyệt lại, hoặc từ chối đơn này.
 - **Không thấy ô Buổi** — ô Buổi chỉ hiện khi nghỉ 1 ngày; nghỉ nhiều ngày luôn tính cả ngày.
 - **Không chọn được ngày cũ** — chỉ xin bù được trong vòng 30 ngày trước hôm nay; quá hạn thì báo quản trị viên.
 - **Không thấy đơn tháng trước** — đổi khoảng ngày ở thanh công cụ.

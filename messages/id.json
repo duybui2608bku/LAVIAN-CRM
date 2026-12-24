@@ -1631,7 +1631,8 @@
     "err_note": "Catatan maksimal 1000 karakter.",
     "err_notFound": "Pengajuan tidak ditemukan.",
     "err_overlap": "Anda sudah punya pengajuan cuti di tanggal ini (menunggu atau disetujui).",
-    "err_bad_transition": "Pengajuan sudah diproses, statusnya tidak bisa diubah seperti ini."
+    "err_bad_transition": "Pengajuan sudah diproses, statusnya tidak bisa diubah seperti ini.",
+    "err_team_conflict": "Belum bisa disetujui: cuti {name} dari divisi yang sama sudah disetujui di tanggal ini. Batalkan cuti tersebut dulu untuk menyetujui pengajuan ini."
   },
   "feedback": {
     "create": "Kirim masukan",

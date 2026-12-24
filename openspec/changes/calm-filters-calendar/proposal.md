@@ -16,6 +16,7 @@ chính, các ô lọc rộng hẹp khác nhau, thanh nghỉ có vạch màu dày
   Báo cáo SMAX, Bán thêm, Voucher, Người dùng, Góp ý, Nghỉ phép.
 - Tab ở Quản lý đặt lịch hết bị màu xanh của link.
 - Thanh nghỉ trên lịch: bỏ vạch trái và ảnh, còn nền nhạt + chấm màu loại nghỉ (giống chú thích) + tên. Chờ duyệt vẫn viền đứt.
+  **24/12/2026, chủ dự án yêu cầu có ảnh lại:** ảnh 18px + tên, chấm màu loại nghỉ dời sang cuối thanh; vạch trái vẫn bỏ.
 - Vòng tròn ngày nhỏ lại, thanh nghỉ sát số ngày hơn.
 - Điện thoại (cả Đơn nghỉ phép): hàng lọc 2 cột thay vì mỗi ô 1 hàng; Góp ý và đơn nghỉ có thẻ riêng (`DataTable.mobileCard`),
   nút Duyệt / Từ chối / Huỷ chia đều ở đáy thẻ (trước đây nút chữ đặt ở góc phải, đè lên nội dung).

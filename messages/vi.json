@@ -1631,7 +1631,8 @@
     "err_note": "Ghi chú tối đa 1000 ký tự.",
     "err_notFound": "Không tìm thấy đơn.",
     "err_overlap": "Bạn đã có đơn nghỉ trùng ngày này (đang chờ hoặc đã duyệt).",
-    "err_bad_transition": "Đơn đã được xử lý, không đổi được trạng thái này."
+    "err_bad_transition": "Đơn đã được xử lý, không đổi được trạng thái này.",
+    "err_team_conflict": "Chưa duyệt được: {name} cùng bộ phận đã được duyệt nghỉ trùng ngày. Huỷ phép người đó trước nếu muốn duyệt đơn này."
   },
   "feedback": {
     "create": "Gửi góp ý",

@@ -16,14 +16,14 @@ import { LEAVE_KIND_COLOR, LEAVE_KINDS, type LeaveRequest } from "@/types/leave"
 import { DEPARTMENTS } from "@/types/user";
 
 const MAX_LANES = 3; // số thanh tối đa mỗi tuần (desktop), còn lại gom "+N"
-const LANE_H = 22;
+const LANE_H = 24;
 const MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0];
 
 type Me = { id: string; reviewer: boolean }; // reviewer: admin / Leader Telesales — xem lý do mọi đơn
 
 /**
- * Lịch nghỉ của nhân viên: lưới tháng (Thứ 2 → CN) — mỗi đơn là 1 thanh liền các ngày (màu theo loại nghỉ, viền đứt =
- * chờ duyệt), điện thoại thu thành chấm màu; panel bên phải liệt kê người nghỉ ngày đang chọn. Lọc bộ phận / nhân viên.
+ * Lịch nghỉ của nhân viên: lưới tháng (Thứ 2 → CN) — mỗi đơn là 1 thanh liền các ngày: ảnh + tên + chấm màu loại nghỉ
+ * (viền đứt = chờ duyệt), điện thoại thu thành chấm màu; panel bên phải liệt kê người nghỉ ngày đang chọn. Lọc bộ phận / nhân viên.
  */
 export function LeaveCalendar({ rows, staff, today, me }: { rows: LeaveRequest[]; staff: StaffRef[]; today: string; me: Me }) {
   const t = useTranslations();
@@ -89,7 +89,7 @@ export function LeaveCalendar({ rows, staff, today, me }: { rows: LeaveRequest[]
               i >= 5 && "text-muted-foreground/70")}>{w}</div>)}
         </div>
         {weeks.map((week) => <Week key={week[0]} week={week} rows={filtered} month={month} today={today} selected={selected}
-          mobile={mobile} onSelect={select} name={name} />)}
+          mobile={mobile} onSelect={select} name={name} avatar={(id) => byId.get(id)?.avatar_url} />)}
       </div>
 
       <section className="surface flex flex-col gap-3 p-4 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto">
@@ -126,7 +126,7 @@ export function LeaveCalendar({ rows, staff, today, me }: { rows: LeaveRequest[]
 }
 
 /** 1 hàng tuần: 7 ô ngày (bấm chọn) + lớp thanh nghỉ phép xếp làn phía trên. */
-function Week({ week, rows, month, today, selected, mobile, onSelect, name }: {
+function Week({ week, rows, month, today, selected, mobile, onSelect, name, avatar }: {
   week: string[];
   rows: LeaveRequest[];
   month: string;
@@ -135,6 +135,7 @@ function Week({ week, rows, month, today, selected, mobile, onSelect, name }: {
   mobile: boolean;
   onSelect: (d: string) => void;
   name: (id: string) => string;
+  avatar: (id: string) => string | null | undefined;
 }) {
   const tl = useTranslations("leave");
   const placed = weekLanes(rows, week);
@@ -189,12 +190,13 @@ function Week({ week, rows, month, today, selected, mobile, onSelect, name }: {
             !p.clipStart && "ms-1.5 rounded-s-sm",
             !p.clipEnd && "me-1.5 rounded-e-sm",
           )}>
-          <span className="size-1.5 shrink-0 rounded-full" style={{ background: color }} aria-hidden />
+          <UserAvatar src={avatar(r.user_id)} size={18} />
           <span className="truncate">{name(r.user_id)}</span>
           {r.period !== "full" && <span className="shrink-0 text-muted-foreground">· {tl(`period_${r.period}`)}</span>}
+          <span className="ms-auto size-1.5 shrink-0 rounded-full" style={{ background: color }} aria-hidden />
         </button>;
       })}
-      {hidden.map((n, i) => n > 0 && <span key={i} className="px-2 text-xs leading-[22px] text-muted-foreground"
+      {hidden.map((n, i) => n > 0 && <span key={i} className="px-2 text-xs leading-6 text-muted-foreground"
         style={{ gridColumn: i + 1, gridRow: MAX_LANES + 1 }}>{tl("more", { n })}</span>)}
     </div>}
   </div>;

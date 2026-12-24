@@ -12,15 +12,18 @@ import { LEAVE_KINDS, LEAVE_PERIODS, type LeaveInput, type LeaveStatus } from "@
 type Result = { error?: string };
 
 // Lỗi theo ngôn ngữ người dùng: `leave.err_<key>` trong messages/{vi,en,id}.json.
-const err = async (key: string): Promise<Result> => ({ error: (await getTranslations("leave"))(`err_${key}`) });
+const err = async (key: string, values?: Record<string, string>): Promise<Result> =>
+  ({ error: (await getTranslations("leave"))(`err_${key}`, values) });
 
-// Lỗi do trigger DB raise (migration 20261208100000) → câu dễ hiểu.
-const DB_ERRORS = ["leave_overlap", "leave_bad_transition"];
+// Lỗi do trigger DB raise (migration 20261208100000, 20261224100000) → câu dễ hiểu.
+const DB_ERRORS = ["leave_overlap", "leave_bad_transition", "leave_team_conflict"];
 
 const fail = async (e: unknown): Promise<Result> => {
   const message = normalizeError(e).message;
   const known = DB_ERRORS.find((k) => message.includes(k));
-  return known ? err(known.replace("leave_", "")) : { error: message };
+  // leave_team_conflict: DB gửi tên người đang nghỉ ở `details`.
+  const name = (e as { details?: string | null } | null)?.details ?? "";
+  return known ? err(known.replace("leave_", ""), { name }) : { error: message };
 };
 
 const isYmd = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
@@ -69,7 +72,7 @@ export async function cancelLeave(id: string): Promise<Result> {
   }
 }
 
-/** Admin / Leader Telesales: duyệt / từ chối đơn chờ, hoặc huỷ đơn đã duyệt — kèm ghi chú tuỳ chọn. */
+/** Admin / Leader Telesales: duyệt / từ chối đơn chờ, hoặc huỷ đơn đã duyệt — kèm ghi chú tuỳ chọn. Trigger DB chặn duyệt trùng ngày cùng bộ phận. */
 export async function reviewLeave(
   id: string,
   status: "approved" | "rejected" | "cancelled",

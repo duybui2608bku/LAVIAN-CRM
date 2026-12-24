@@ -1631,7 +1631,8 @@
     "err_note": "Note can be at most 1000 characters.",
     "err_notFound": "Request not found.",
     "err_overlap": "You already have a leave request on these dates (pending or approved).",
-    "err_bad_transition": "This request has already been processed; its status can't be changed this way."
+    "err_bad_transition": "This request has already been processed; its status can't be changed this way.",
+    "err_team_conflict": "Not approved: {name} in the same department already has approved leave on these dates. Revoke that leave first to approve this request."
   },
   "feedback": {
     "create": "Send feedback",

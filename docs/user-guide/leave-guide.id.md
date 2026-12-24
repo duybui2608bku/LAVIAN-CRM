@@ -32,7 +32,7 @@ Harus memenuhi **ketiga syarat**:
 2. **Tidak ada rekan satu divisi** yang cutinya sudah disetujui di hari yang sama (Leader dihitung bersama timnya, setengah hari juga dihitung).
 3. **Maksimal 1 hari Jumat, Sabtu atau Minggu per bulan**. Senin sampai Kamis tidak dibatasi.
 
-Sakit atau keperluan mendadak tetap bisa diajukan: pengajuan akan menunggu persetujuan manajer.
+Sakit atau keperluan mendadak tetap bisa diajukan: pengajuan akan menunggu persetujuan manajer. Jika di hari itu sudah ada rekan satu divisi yang cutinya disetujui, manajer tidak bisa menyetujui orang kedua kecuali cuti rekan tersebut dibatalkan.
 
 > **Catatan memilih tanggal**
 > - Boleh memilih tanggal **yang sudah lewat paling lama 30 hari** — untuk cuti mendadak yang diajukan belakangan.
@@ -108,12 +108,14 @@ Jika rencana karyawan berubah setelah disetujui: di baris **Disetujui** tekan **
 Perlu keputusan: lonceng menampilkan "**{nama} mengajukan cuti {tanggal}**" — klik untuk membuka halaman persetujuan. Disetujui otomatis: lonceng menampilkan "**{nama} cuti {tanggal} (disetujui otomatis)**" sekadar info.
 
 > **Aturan yang dijaga sistem**
+> - **Hanya 1 orang per divisi yang boleh cuti di hari yang sama**, termasuk saat manajer menyetujui secara manual. Untuk menyetujui orang kedua, tekan **Batalkan cuti** pada orang pertama.
 > - Pengajuan yang sudah **Disetujui / Ditolak / Dibatalkan** tidak bisa diubah kembali (hanya yang **Disetujui** masih bisa **Batalkan cuti**).
 > - Karyawan tidak bisa menyetujui pengajuannya sendiri; pengajuan tidak pernah dihapus — semua tetap tersimpan riwayatnya.
 
 ## 6. Pertanyaan umum
 
 - **Muncul pesan tanggal bentrok dengan pengajuan lain** — Anda punya pengajuan menunggu atau disetujui yang bentrok tanggal; batalkan yang lama (jika masih menunggu) atau pilih tanggal lain.
+- **"Belum bisa disetujui: cuti … dari divisi yang sama sudah disetujui"** — divisi itu sudah ada yang cuti; tekan **Batalkan cuti** pada orang yang disebut lalu setujui lagi, atau tolak pengajuan ini.
 - **Kolom Sesi tidak muncul** — Sesi hanya muncul untuk cuti 1 hari; cuti beberapa hari selalu dihitung seharian.
 - **Tidak bisa memilih tanggal lama** — pengajuan susulan hanya dalam 30 hari sebelum hari ini; lebih dari itu, hubungi Admin.
 - **Pengajuan bulan lalu tidak terlihat** — ubah rentang tanggal di bilah alat.
