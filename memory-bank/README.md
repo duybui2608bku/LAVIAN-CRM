@@ -66,6 +66,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-24 — Lịch nghỉ có ảnh nhân viên trên thanh nghỉ (openspec calm-filters-calendar)
+- **Thay đổi:** thanh nghỉ trên máy tính hiện ảnh 18px + tên, chấm màu loại nghỉ dời sang cuối thanh; thanh cao 24px (trước 22px). Điện thoại vẫn là chấm màu vì ô ngày quá hẹp, ảnh có ở danh sách bên dưới.
+- **File ảnh hưởng:** `components/leave/leave-calendar.tsx`
+- **Còn dở / ghi chú:** tsc, eslint, test sạch. Mới xem bằng bản mô phỏng tĩnh (sáng, tối), chưa xem trên app thật.
+
+### 2026-12-24 — Chặn duyệt 2 người cùng bộ phận nghỉ một ngày (openspec leave-block-team-conflict)
+- **Thay đổi:** luật 22/12 chỉ quyết định đơn nào tự duyệt, quản lý vẫn duyệt tay được đơn trùng ngày. Nay trigger DB từ chối duyệt (kể cả admin) nếu đã có người cùng bộ phận (gộp Leader) được duyệt nghỉ trùng ngày; câu báo nêu tên người đó. Muốn duyệt thì huỷ phép người trước. Không có ngoại lệ cho nghỉ ốm (người dùng chốt). Khác bộ phận vẫn nghỉ cùng ngày được.
+- **File ảnh hưởng:** `supabase/migrations/20261224100000_leave_block_team_conflict.sql`, `supabase/migrations/20261224100100_seed_leave_guide.sql` (hướng dẫn 3 thứ tiếng), `app/(app)/leave/actions.ts`, `messages/*.json`, `docs/user-guide/leave-guide.*.md`, `docs/user-guide/tools/make_seed.py`
+- **Còn dở / ghi chú:** 2 migration ĐÃ chạy trên DB thật 24/12 (luật qua MCP, hướng dẫn qua REST; bản hướng dẫn cũ ở `~/lavian-backup/leave-guide-20261224.json`), đã thử lại trong transaction hoàn tác, đều đúng. Câu báo có tên người nghỉ có từ khi PR này lên production. Ngày trùng 01/01/2027 đã được huỷ phép một người (24/12), không còn ngày sắp tới nào trùng. Chưa thử trên trình duyệt.
+
 ### 2026-12-22 — Bớt truy vấn lặp, bỏ cột tải thừa (openspec lean-queries)
 - **Thay đổi:** hàm giá `net_price` đổi sang plpgsql (285 tour ~98 → ~36 ms, kết quả y hệt); đổi trạng thái lịch đọc lịch 1 lần thay vì 3; báo cáo Telesales 1 truy vấn lịch thay vì 2; gửi lại sự kiện Meta không đọc từng khách; `fetchAll` 1.005 dòng còn 3 request (trước 6); bỏ cột không dùng ở danh sách lịch hẹn, khách, thẻ.
 - **File ảnh hưởng:** `app/(app)/{appointments,tour,marketing,customers,reports/telesales}`, `lib/supabase/fetch-all.ts`, `lib/fetch-all.test.ts`, `types/{appointment,card,customer,customer-360}.ts`, `supabase/migrations/20261222200000_net_price_plpgsql.sql`

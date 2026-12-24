@@ -3,7 +3,7 @@
 #   mặc định -> supabase/migrations/20261204150100_seed_user_guides.sql (Telesales, Sales)
 #   master   -> supabase/migrations/20261205120000_seed_master_guide.sql (Master, có PDF)
 #   master-id -> supabase/migrations/20261210120000_seed_master_guide_id.sql (Master tiếng Indonesia, có PDF)
-#   leave    -> supabase/migrations/20261222100100_seed_leave_guide.sql (Nghỉ phép & duyệt đơn, không video, mọi bộ phận)
+#   leave    -> supabase/migrations/20261224100100_seed_leave_guide.sql (Nghỉ phép & duyệt đơn, không video, mọi bộ phận)
 import json
 import pathlib
 import sys
@@ -58,7 +58,7 @@ begin;
 """
 elif sys.argv[1:] == ["leave"]:
     GUIDES = [("Hướng dẫn Nghỉ phép & Duyệt đơn nghỉ", "leave-guide.vi.md", None, None, "")]
-    OUT = "20261222100100_seed_leave_guide.sql"
+    OUT = "20261224100100_seed_leave_guide.sql"
     HEAD = """-- Seed: tài liệu "Hướng dẫn Nghỉ phép & Duyệt đơn nghỉ" (chỉ nội dung, không video/PDF) — danh mục Đào tạo, mọi bộ phận.
 --
 -- Thứ tự: SAU 20261204150000_document_video.sql (cần cột documents.video_path) và 20261208100000_leave_requests.sql.
