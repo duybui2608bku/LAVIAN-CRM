@@ -67,6 +67,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-24 — Lịch nghỉ hiện ngày lễ Indonesia 2027 (openspec leave-holidays)
+- **Thay đổi:** 18 ngày lễ + 8 ngày nghỉ chung năm 2027 hiện trên Lịch nghỉ: số ngày đỏ, tên lễ cạnh số ngày và ở panel ngày đang chọn; đủ 3 ngôn ngữ. Danh sách của chủ dự án, đã khớp SKB 3 Menteri. Không đổi cách đếm ngày nghỉ và luật duyệt đơn. Không đổi DB.
+- **File ảnh hưởng:** `lib/holidays.ts` (+ test), `components/leave/leave-calendar.tsx`, `messages/*.json`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Mỗi năm, khoảng tháng 9 có SKB mới thì thêm ngày lễ năm sau vào `lib/holidays.ts`.
+
 ### 2026-12-24 — Booking Management: lọc theo khoảng ngày hẹn (openspec bookings-date-filter)
 - **Thay đổi:** tab Danh sách có ô khoảng ngày hẹn trước ô tìm kiếm. Ô ngày luôn khớp với tab: Hôm nay / Ngày mai hiện đúng ngày đó, đổi hoặc xoá ngày thì sang Tất cả; Cần xử lý lọc kết hợp với khoảng ngày. Đang chọn ngày thì xếp theo giờ hẹn tăng dần. Xoá bộ lọc xoá cả ngày. 4 thẻ số liệu vẫn tính trên toàn bộ lịch.
 - **File ảnh hưởng:** `components/appointments/bookings-manager.tsx`

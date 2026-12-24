@@ -10,6 +10,7 @@ import { UserAvatar, staffLabel, type StaffRef } from "@/components/common/user-
 import { CreateLeaveDrawer, LeaveKindLabel, LeaveRangeText, LeaveStatusTag } from "@/components/leave/leave-shared";
 import { Page, PageToolbar } from "@/components/layout/page";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { HOLIDAYS } from "@/lib/holidays";
 import { monthWeeks, overlaps, weekLanes, type Placed } from "@/lib/leave";
 import { cn } from "@/lib/utils";
 import { LEAVE_KIND_COLOR, LEAVE_KINDS, type LeaveRequest } from "@/types/leave";
@@ -23,7 +24,7 @@ type Me = { id: string; reviewer: boolean }; // reviewer: admin / Leader Telesal
 
 /**
  * Lịch nghỉ của nhân viên: lưới tháng (Thứ 2 → CN) — mỗi đơn là 1 thanh liền các ngày: ảnh + tên + chấm màu loại nghỉ
- * (viền đứt = chờ duyệt), điện thoại thu thành chấm màu; panel bên phải liệt kê người nghỉ ngày đang chọn. Lọc bộ phận / nhân viên.
+ * (viền đứt = chờ duyệt), ngày lễ số đỏ kèm tên; điện thoại thu thành chấm màu; panel bên phải liệt kê người nghỉ ngày đang chọn. Lọc bộ phận / nhân viên.
  */
 export function LeaveCalendar({ rows, staff, today, me }: { rows: LeaveRequest[]; staff: StaffRef[]; today: string; me: Me }) {
   const t = useTranslations();
@@ -44,6 +45,7 @@ export function LeaveCalendar({ rows, staff, today, me }: { rows: LeaveRequest[]
   const dayRows = filtered
     .filter((r) => overlaps(r, selected, selected))
     .sort((a, b) => (byId.get(a.user_id)?.user_name ?? "").localeCompare(byId.get(b.user_id)?.user_name ?? ""));
+  const holiday = HOLIDAYS[selected];
   const monthStart = `${month}-01`;
   const weekdays = MONDAY_FIRST.map((d) => dayjs().day(d).format(mobile ? "dd" : "ddd"));
 
@@ -97,6 +99,9 @@ export function LeaveCalendar({ rows, staff, today, me }: { rows: LeaveRequest[]
           <h2 className="text-base font-semibold first-letter:uppercase">{dayjs(selected).format("dddd, DD/MM/YYYY")}</h2>
           <span className="shrink-0 text-sm text-muted-foreground">{tl("offCount", { n: dayRows.length })}</span>
         </header>
+        {holiday && <p className="text-sm font-medium text-destructive">
+          {holiday.joint && `${tl("holiday_joint")} · `}{tl(`holiday_${holiday.name}`)}
+        </p>}
         {dayRows.length ? <ul className="flex flex-col divide-y divide-border">
           {dayRows.map((r) => {
             const p = byId.get(r.user_id);
@@ -147,8 +152,10 @@ function Week({ week, rows, month, today, selected, mobile, onSelect, name, avat
       const isToday = d === today;
       const isSelected = d === selected;
       const items = placed.filter((p) => covers(p, i));
+      const holiday = HOLIDAYS[d];
+      const holidayName = holiday && `${holiday.joint ? `${tl("holiday_joint")} · ` : ""}${tl(`holiday_${holiday.name}`)}`;
       return <button key={d} type="button" onClick={() => onSelect(d)} aria-pressed={isSelected}
-        aria-label={`${dayjs(d).format("dddd DD/MM/YYYY")} — ${tl("offCount", { n: items.length })}`}
+        aria-label={`${dayjs(d).format("dddd DD/MM/YYYY")}${holidayName ? ` — ${holidayName}` : ""} — ${tl("offCount", { n: items.length })}`}
         className={cn(
           "flex flex-col gap-1 border-r border-border p-1.5 text-left transition-colors last:border-r-0 hover:bg-muted/60",
           "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary",
@@ -156,12 +163,20 @@ function Week({ week, rows, month, today, selected, mobile, onSelect, name, avat
           i >= 5 && "bg-muted/25",
           isSelected && "bg-primary/6 hover:bg-primary/10",
         )}>
-        <span className={cn(
-          "flex size-6 max-sm:size-7 items-center justify-center rounded-full text-sm tabular-nums",
-          !d.startsWith(month) && "text-muted-foreground/50",
-          isToday && "bg-primary font-semibold text-primary-foreground",
-          isSelected && !isToday && "font-semibold text-primary ring-1 ring-primary",
-        )}>{Number(d.slice(8))}</span>
+        <span className="flex max-w-full items-center gap-1">
+          <span className={cn(
+            "flex size-6 max-sm:size-7 shrink-0 items-center justify-center rounded-full text-sm tabular-nums",
+            holiday && "font-semibold text-destructive",
+            !d.startsWith(month) && (holiday ? "text-destructive/50" : "text-muted-foreground/50"),
+            isToday && "bg-primary font-semibold text-primary-foreground",
+            isSelected && !isToday && "font-semibold text-primary ring-1 ring-primary",
+          )}>{Number(d.slice(8))}</span>
+          {/* Ô hẹp: ngày nghỉ chung chỉ ghi "Nghỉ chung", tên lễ đầy đủ ở tooltip và panel bên phải. */}
+          {!mobile && holiday && <span title={holidayName}
+            className={cn("truncate text-xs text-destructive", !d.startsWith(month) && "opacity-50")}>
+            {tl(holiday.joint ? "holiday_joint" : `holiday_${holiday.name}`)}
+          </span>}
+        </span>
         {mobile && items.length > 0 && <span className="flex items-center gap-0.5" aria-hidden>
           {items.slice(0, 3).map((p) => <span key={p.item.id} className="size-1.5 rounded-full"
             style={{ background: LEAVE_KIND_COLOR[p.item.kind], opacity: p.item.status === "pending" ? 0.45 : 1 }} />)}
