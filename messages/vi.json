@@ -673,6 +673,7 @@
       "newBookings": "Lượt đặt lịch mới",
       "confirmed": "Đã xác nhận",
       "arrived": "Đã đến",
+      "arrivedSameDay": "Đến trong ngày",
       "cancelled": "Khách hủy / Đổi lịch"
     },
     "hint": {
@@ -683,13 +684,11 @@
     "staffTitle": "Hiệu suất nhân viên Telesales",
     "col": {
       "staff": "Nhân viên",
-      "conversations": "Hội thoại",
       "bookings": "Lượt đặt lịch",
+      "oldBookings": "Lượt đặt lịch cũ",
       "bookingRate": "Tỉ lệ đặt lịch",
-      "showUp": "Đã đến",
-      "kpi": "Hoàn thành KPI ({kpi})"
+      "showUp": "Đã đến"
     },
-    "other": "Khác / chưa gán",
     "total": "Tổng",
     "notMapped": "Chưa ghép ID SMAX — quản trị viên nhập ở trang Người dùng",
     "noStaff": "Chưa có nhân viên bộ phận Telesales",

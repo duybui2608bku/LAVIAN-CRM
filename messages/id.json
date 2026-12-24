@@ -673,6 +673,7 @@
       "newBookings": "Booking baru",
       "confirmed": "Terkonfirmasi",
       "arrived": "Sudah datang",
+      "arrivedSameDay": "Datang di hari sama",
       "cancelled": "Dibatalkan / Dijadwal ulang"
     },
     "hint": {
@@ -683,13 +684,11 @@
     "staffTitle": "Kinerja staf Telesales",
     "col": {
       "staff": "Staf",
-      "conversations": "Percakapan",
       "bookings": "Booking",
+      "oldBookings": "Booking lama",
       "bookingRate": "Rasio booking",
-      "showUp": "Sudah datang",
-      "kpi": "Pencapaian KPI ({kpi})"
+      "showUp": "Sudah datang"
     },
-    "other": "Lainnya / belum ditugaskan",
     "total": "Total",
     "notMapped": "Belum ada SMAX ID — admin bisa mengaturnya di halaman Pengguna",
     "noStaff": "Belum ada staf Telesales",

@@ -1,13 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { Alert, Button, Progress, Segmented, Table, Tooltip, type TableProps } from "antd";
+import { Alert, Button, Segmented, Table, Tooltip, type TableProps } from "antd";
 import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowDownRight,
   ArrowUpRight,
   CalendarCheck,
+  CalendarClock,
   CalendarPlus,
   CalendarX2,
   Filter,
@@ -34,8 +35,6 @@ import { FunnelChart, TrendChart } from "@/components/reports/telesales-charts";
 import { change, ratio, REPORT_SOURCES, type ReportSource } from "@/lib/reports";
 import {
   BOOKING_SOURCES,
-  KPI_BOOKING_RATE,
-  kpiCompletion,
   staffTotals,
   type BookingSource,
   type PeriodStats,
@@ -51,13 +50,14 @@ const SOURCE_COLOR: Record<BookingSource, string> = {
   other: "var(--muted-foreground)",
 };
 
-type CardKey = "messages" | "bookings" | "newBookings" | "confirmed" | "arrived" | "cancelled";
+type CardKey = "messages" | "bookings" | "newBookings" | "confirmed" | "arrived" | "arrivedSameDay" | "cancelled";
 const CARDS: { key: CardKey; icon: React.ElementType; tone: IconTone; lowerIsBetter?: boolean }[] = [
   { key: "messages", icon: MessageCircle, tone: "info" },
   { key: "bookings", icon: CalendarPlus, tone: "primary" },
   { key: "newBookings", icon: UserPlus, tone: "primary" },
   { key: "confirmed", icon: CalendarCheck, tone: "success" },
   { key: "arrived", icon: UserCheck, tone: "success" },
+  { key: "arrivedSameDay", icon: CalendarClock, tone: "success" },
   { key: "cancelled", icon: CalendarX2, tone: "warning", lowerIsBetter: true },
 ];
 
@@ -118,8 +118,8 @@ export function TelesalesReportView() {
       ) : null}
 
       <div className={cn("fade-load flex flex-col gap-4", pending && report && "is-loading")}>
-        {/* 6 thẻ số liệu */}
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
+        {/* 7 thẻ số liệu: thẻ cuối rộng 2 ô để hàng không hở; màn rất rộng thì 1 hàng */}
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 min-[112.5rem]:grid-cols-7 max-[112.5rem]:[&>*:last-child]:col-span-2">
           {CARDS.map(({ key, icon, tone, lowerIsBetter }) => {
             const value = cur ? cardValue(cur, key) : null;
             const delta = cur && prev ? change(value, cardValue(prev, key)) : null;
@@ -183,7 +183,7 @@ export function TelesalesReportView() {
         {/* Hiệu suất NV · Nguồn */}
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
           <Section className="surface p-4" icon={UsersRound} title={t("staffTitle")}>
-            <StaffTable staff={data?.staff ?? []} other={data?.other ?? null} loading={!report} num={num} pct={pct} />
+            <StaffTable staff={data?.staff ?? []} loading={!report} num={num} pct={pct} />
           </Section>
           <Section className="surface p-4" icon={PieChart} title={t("sources")}>
             <Donut ariaLabel={t("sources")} label={t("card.bookings")}
@@ -199,45 +199,21 @@ function ChartSkeleton() {
   return <div className="h-60 animate-pulse rounded-lg bg-muted/60" />;
 }
 
-type StaffRow = (StaffPerf | (StaffCounts & { id: "__other"; conversations: null })) & { key: string };
-
 function StaffTable({
   staff,
-  other,
   loading,
   num,
   pct,
 }: {
   staff: StaffPerf[];
-  other: StaffCounts | null;
   loading: boolean;
   num: (v: number | null) => string;
   pct: (v: number | null) => string;
 }) {
   const t = useTranslations("telesales");
   const mobile = useIsMobile();
-  const rows: StaffRow[] = [
-    ...staff.map((s) => ({ ...s, key: s.id })),
-    ...(other ? [{ ...other, id: "__other" as const, conversations: null, key: "__other" }] : []),
-  ];
-  const total = staffTotals(staff, other);
+  const total = staffTotals(staff);
 
-  const kpiCell = (bookings: number, conversations: number | null) => {
-    const k = kpiCompletion(bookings, conversations);
-    if (k == null) return <span className="text-muted-foreground">-</span>;
-    return (
-      <div className="flex min-w-28 items-center gap-2">
-        <Progress
-          percent={Math.min(k * 100, 100)}
-          showInfo={false}
-          size="small"
-          strokeColor={k >= 1 ? "var(--success)" : k >= 0.8 ? "var(--warning)" : "var(--destructive)"}
-          className="m-0! flex-1"
-        />
-        <span className="w-12 text-right text-xs font-medium tabular-nums">{pct(k)}</span>
-      </div>
-    );
-  };
   // Không có lịch hẹn trong kỳ → chỉ "-" (không "0 (-)").
   const showUp = (r: StaffCounts) =>
     r.scheduled ? (
@@ -250,27 +226,22 @@ function StaffTable({
     );
 
   if (mobile) {
-    // `convBookings`: booking dùng cho tỉ lệ/KPI (dòng Tổng chỉ tính NV đã ghép SMAX — giống bảng desktop).
+    // `convBookings`: booking dùng cho tỉ lệ (dòng Tổng chỉ tính NV đã ghép SMAX — giống bảng desktop).
     const card = (r: StaffCounts & { conversations: number | null }, key: string, title: React.ReactNode, strong = false, convBookings = r.bookings) => ({
       key,
       title,
       strong,
       metrics: [
-        { label: t("col.conversations"), value: r.conversations != null ? num(r.conversations) : "-" },
         { label: t("col.bookings"), value: num(r.bookings) },
+        { label: t("card.newBookings"), value: num(r.newBookings) },
+        { label: t("col.oldBookings"), value: num(r.bookings - r.newBookings) },
         { label: t("col.bookingRate"), value: pct(ratio(convBookings, r.conversations)) },
         // Không có lịch hẹn → chỉ "-" (giống bảng desktop).
         r.scheduled
           ? { label: t("col.showUp"), value: num(r.arrived), sub: `(${pct(ratio(r.arrived, r.scheduled))})` }
           : { label: t("col.showUp"), value: "-" },
+        { label: t("card.arrivedSameDay"), value: num(r.arrivedSameDay) },
       ],
-      footer:
-        r.conversations != null ? (
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="shrink-0">{t("col.kpi", { kpi: pct(KPI_BOOKING_RATE) })}</span>
-            <div className="min-w-0 flex-1">{kpiCell(convBookings, r.conversations)}</div>
-          </div>
-        ) : undefined,
     });
     return (
       <MetricList
@@ -278,95 +249,86 @@ function StaffTable({
         loading={loading}
         empty={t("noStaff")}
         rows={[
-          ...rows.map((r) =>
+          ...staff.map((r) =>
             card(
               r,
-              r.key,
-              "name" in r ? (
-                <span className="flex min-w-0 items-center gap-2">
-                  <UserAvatar src={r.avatar_url} size={22} />
-                  <span className="truncate">{r.name || "-"}</span>
-                </span>
-              ) : (
-                <span className="text-muted-foreground">{t("other")}</span>
-              ),
+              r.id,
+              <span className="flex min-w-0 items-center gap-2">
+                <UserAvatar src={r.avatar_url} size={22} />
+                <span className="truncate">{r.name || "-"}</span>
+              </span>,
             ),
           ),
-          ...(rows.length ? [card(total, "__total", t("total"), true, total.convBookings)] : []),
+          ...(staff.length ? [card(total, "__total", t("total"), true, total.convBookings)] : []),
         ]}
       />
     );
   }
 
-  const columns: TableProps<StaffRow>["columns"] = [
+  const columns: TableProps<StaffPerf>["columns"] = [
     {
       key: "name",
       title: t("col.staff"),
       fixed: "left",
-      render: (_, r) =>
-        "name" in r ? (
-          <span className="flex items-center gap-2 whitespace-nowrap">
-            <UserAvatar src={r.avatar_url} size={22} />
-            <span className="font-medium">{r.name || "-"}</span>
-          </span>
-        ) : (
-          <span className="whitespace-nowrap text-muted-foreground">{t("other")}</span>
-        ),
-    },
-    {
-      key: "conversations",
-      title: t("col.conversations"),
-
-      align: "right",
-      render: (_, r) =>
-        r.conversations != null ? (
-          <span className="tabular-nums">{num(r.conversations)}</span>
-        ) : "name" in r ? (
-          <Tooltip title={t("notMapped")}>
-            <span className="cursor-help text-muted-foreground">-</span>
-          </Tooltip>
-        ) : (
-          <span className="text-muted-foreground">-</span>
-        ),
+      render: (_, r) => (
+        <span className="flex items-center gap-2 whitespace-nowrap">
+          <UserAvatar src={r.avatar_url} size={22} />
+          <span className="font-medium">{r.name || "-"}</span>
+        </span>
+      ),
     },
     { key: "bookings", title: t("col.bookings"), align: "right", render: (_, r) => <span className="tabular-nums">{num(r.bookings)}</span> },
+    { key: "newBookings", title: t("card.newBookings"), align: "right", render: (_, r) => <span className="tabular-nums">{num(r.newBookings)}</span> },
+    { key: "oldBookings", title: t("col.oldBookings"), align: "right", render: (_, r) => <span className="tabular-nums">{num(r.bookings - r.newBookings)}</span> },
     {
       key: "rate",
       title: t("col.bookingRate"),
       align: "right",
-      render: (_, r) => <span className="tabular-nums">{pct(ratio(r.bookings, r.conversations))}</span>,
+      render: (_, r) =>
+        r.conversations == null ? (
+          <Tooltip title={t("notMapped")}>
+            <span className="cursor-help text-muted-foreground">-</span>
+          </Tooltip>
+        ) : (
+          <span className="tabular-nums">{pct(ratio(r.bookings, r.conversations))}</span>
+        ),
     },
     { key: "showUp", title: t("col.showUp"), align: "right", render: (_, r) => showUp(r) },
-    { key: "kpi", title: t("col.kpi", { kpi: pct(KPI_BOOKING_RATE) }), render: (_, r) => kpiCell(r.bookings, r.conversations) },
+    { key: "arrivedSameDay", title: t("card.arrivedSameDay"), align: "right", render: (_, r) => <span className="tabular-nums">{num(r.arrivedSameDay)}</span> },
   ];
 
   return (
-    <Table<StaffRow>
-      rowKey="key"
+    <Table<StaffPerf>
+      rowKey="id"
       size="small"
       loading={loading}
       columns={columns}
-      dataSource={rows}
+      dataSource={staff}
       pagination={false}
       scroll={{ x: "max-content" }}
       locale={{ emptyText: t("noStaff") }}
       summary={() =>
-        rows.length ? (
+        staff.length ? (
           <Table.Summary.Row className="bg-muted/40 font-semibold">
             <Table.Summary.Cell index={0}>{t("total")}</Table.Summary.Cell>
             <Table.Summary.Cell index={1} align="right">
-              <span className="tabular-nums">{num(total.conversations)}</span>
-            </Table.Summary.Cell>
-            <Table.Summary.Cell index={2} align="right">
               <span className="tabular-nums">{num(total.bookings)}</span>
             </Table.Summary.Cell>
+            <Table.Summary.Cell index={2} align="right">
+              <span className="tabular-nums">{num(total.newBookings)}</span>
+            </Table.Summary.Cell>
             <Table.Summary.Cell index={3} align="right">
-              <span className="tabular-nums">{pct(ratio(total.convBookings, total.conversations))}</span>
+              <span className="tabular-nums">{num(total.bookings - total.newBookings)}</span>
             </Table.Summary.Cell>
             <Table.Summary.Cell index={4} align="right">
+              <span className="tabular-nums">{pct(ratio(total.convBookings, total.conversations))}</span>
+            </Table.Summary.Cell>
+            <Table.Summary.Cell index={5} align="right">
               {showUp(total)}
             </Table.Summary.Cell>
-            <Table.Summary.Cell index={5}>{kpiCell(total.convBookings, total.conversations)}</Table.Summary.Cell>
+            <Table.Summary.Cell index={6} align="right">
+              <span className="tabular-nums">{num(total.arrivedSameDay)}</span>
+            </Table.Summary.Cell>
           </Table.Summary.Row>
         ) : null
       }
