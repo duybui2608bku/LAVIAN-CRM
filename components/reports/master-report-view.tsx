@@ -1,21 +1,21 @@
 "use client";
 
 import * as React from "react";
-import { Alert, Button, Table, type TableProps } from "antd";
+import { Alert, Table, type TableProps } from "antd";
 import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
-import { ClipboardCheck, PieChart, ReceiptText, RefreshCw, Sparkles, TrendingUp, UsersRound, Wallet } from "lucide-react";
+import { ClipboardCheck, PieChart, ReceiptText, Sparkles, TrendingUp, UsersRound, Wallet } from "lucide-react";
 
 import { getMasterReport } from "@/app/(app)/tour/report/actions";
 import { DASH } from "@/components/common/cells";
 import { DataTable } from "@/components/common/data-table";
-import { DateRangeFilter, initialRange } from "@/components/common/date-range-filter";
+import { initialRange } from "@/components/common/date-range-filter";
 import { Section } from "@/components/common/section";
 import { StatCard } from "@/components/common/stat-card";
 import { UserAvatar } from "@/components/common/user-avatar";
-import { PageHeader, PageToolbar } from "@/components/layout/page";
 import { DeltaHint } from "@/components/reports/delta-hint";
 import { Donut } from "@/components/reports/donut";
+import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { TrendChart } from "@/components/reports/telesales-charts";
 import { formatRupiah } from "@/lib/currency";
 import type { MasterRow, MasterStats } from "@/lib/master-report";
@@ -85,10 +85,7 @@ export function MasterReportView() {
 
   return (
     <>
-      <PageHeader title={t("title")} actions={
-        <Button icon={<RefreshCw className={cn("size-4", pending && "animate-spin")} />} onClick={load}>{t("refresh")}</Button>
-      } />
-      <PageToolbar><DateRangeFilter value={range} onChange={setRange} /></PageToolbar>
+      <ReportToolbar range={range} onRangeChange={setRange} pending={pending} onReload={load} />
 
       {report?.error ? <Alert type="error" showIcon title={report.error} /> : null}
       {data?.unclaimed ? <Alert type="warning" showIcon title={t("unclaimed", { n: num(data.unclaimed) })} /> : null}

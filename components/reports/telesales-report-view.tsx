@@ -13,7 +13,6 @@ import {
   Filter,
   MessageCircle,
   PieChart,
-  RefreshCw,
   TrendingUp,
   UserCheck,
   UserPlus,
@@ -21,7 +20,7 @@ import {
 } from "lucide-react";
 
 import { getTelesalesReport, type TelesalesReport } from "@/app/(app)/reports/telesales/actions";
-import { DateRangeFilter, initialRange } from "@/components/common/date-range-filter";
+import { initialRange } from "@/components/common/date-range-filter";
 import { MetricList } from "@/components/common/metric-list";
 import { Section } from "@/components/common/section";
 import { StatCard, type IconTone } from "@/components/common/stat-card";
@@ -30,6 +29,7 @@ import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { Donut } from "@/components/reports/donut";
+import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { FunnelChart, TrendChart } from "@/components/reports/telesales-charts";
 import { change, ratio, REPORT_SOURCES, type ReportSource } from "@/lib/reports";
 import {
@@ -68,7 +68,6 @@ export function TelesalesReportView() {
   const t = useTranslations("telesales");
   const tr = useTranslations("reports");
   const locale = useLocale();
-  const mobile = useIsMobile();
   const [range, setRange] = React.useState(() => initialRange("today"));
   // Mặc định theo switch "Hiện dữ liệu sheet cũ", như trang Báo cáo.
   const [source, setSource] = React.useState<ReportSource>(useSheetData().show ? "all" : "crm");
@@ -96,23 +95,10 @@ export function TelesalesReportView() {
 
   return (
     <>
-      {/* Bộ lọc + Làm mới cùng 1 hàng (cả điện thoại: ô ngày giãn hết chỗ, nút chỉ còn icon). */}
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="min-w-0 flex-1 sm:flex-none max-sm:[&>*]:w-full!">
-          <DateRangeFilter value={range} onChange={setRange} />
-        </div>
+      <ReportToolbar range={range} onRangeChange={setRange} pending={pending} onReload={load}>
         {SHEET_ENABLED && <Segmented<ReportSource> aria-label={tr("dataSource")} value={source} onChange={setSource}
           options={REPORT_SOURCES.map((s) => ({ value: s, label: tr(`dataSources.${s}`) }))} />}
-        <Button
-          icon={<RefreshCw className={cn("size-4", pending && "animate-spin")} />}
-          onClick={load}
-          aria-label={t("refresh")}
-          title={t("refresh")}
-          className="shrink-0"
-        >
-          {mobile ? null : t("refresh")}
-        </Button>
-      </div>
+      </ReportToolbar>
 
       {report?.hidden ? (
         <Alert type="info" showIcon title={t("hidden", { n: report.hidden.toLocaleString(locale) })}

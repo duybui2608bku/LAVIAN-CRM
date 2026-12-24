@@ -15,7 +15,6 @@ import {
   MessageCircle,
   Phone,
   ReceiptText,
-  RefreshCw,
   TrendingUp,
   Wallet,
 } from "lucide-react";
@@ -28,8 +27,8 @@ import { MetricList } from "@/components/common/metric-list";
 import { Section } from "@/components/common/section";
 import { StatCard, type IconTone } from "@/components/common/stat-card";
 import { useIsMobile } from "@/hooks/use-is-mobile";
-import { DateRangeFilter, initialRange } from "@/components/common/date-range-filter";
-import { PageHeader, PageToolbar } from "@/components/layout/page";
+import { initialRange } from "@/components/common/date-range-filter";
+import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { adSpendToIdr, formatRupiah, IDR_CURRENCY, IDR_TO_VND } from "@/lib/currency";
 import {
   AD_MONEY,
@@ -119,21 +118,11 @@ export function ReportsView() {
 
   return (
     <>
-      <PageHeader
-        title={t("title")}
-        actions={
-          <Button icon={<RefreshCw className={cn("size-4", pending && "animate-spin")} />} onClick={load}>
-            {t("refresh")}
-          </Button>
-        }
-      />
-
-      <PageToolbar>
-        <DateRangeFilter value={{ from: range.from, to }} onChange={setRange} />
+      <ReportToolbar range={{ from: range.from, to }} onRangeChange={setRange} pending={pending} onReload={load}>
         {/* Nguồn: CRM / dữ liệu cũ import từ Google Sheet (khách, lịch hẹn, thẻ có sheet_ref). */}
         {SHEET_ENABLED && <Segmented<ReportSource> aria-label={t("dataSource")} value={source} onChange={setSource}
           options={REPORT_SOURCES.map((s) => ({ value: s, label: t(`dataSources.${s}`) }))} />}
-      </PageToolbar>
+      </ReportToolbar>
 
       {report?.error ? <Alert type="error" showIcon title={report.error} /> : null}
       {report && (report.errors.fb || report.errors.db) ? (
