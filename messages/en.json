@@ -285,7 +285,8 @@
     "vouchers": "Voucher log",
     "salesReport": "Sales report",
     "upsellHistory": "Upsell history",
-    "assistantLog": "Assistant questions"
+    "assistantLog": "Assistant questions",
+    "masterReport": "Master report"
   },
   "errors": {
     "notFoundTitle": "Page not found",
@@ -1818,6 +1819,28 @@
     "note": "A card counts for the Sales on its appointment, or its creator if there is none. Collected and Upsell count on the day they happen, including on earlier cards. Outstanding is the current balance.",
     "mine": "Commission this period {commission}. Voucher discounts {discount} ({n} cards).",
     "overdue": "{n} past appointments across the team are still marked Not arrived. Update them for a correct close rate."
+  },
+  "masterReport": {
+    "title": "Master report",
+    "refresh": "Refresh",
+    "master": "Master",
+    "tours": "Tours done",
+    "bill": "Bill",
+    "commission": "Tour commission",
+    "customers": "Customers served",
+    "upsale": "Upsell",
+    "upsales": "{n} services",
+    "unconfirmed": "Unconfirmed",
+    "unconfirmedHint": "Tours waiting for admin confirmation",
+    "rates": "New {fresh}% · Retouch {retouch}%",
+    "byDay": "Tours by day",
+    "byKind": "Tours by type",
+    "unit": "Tours",
+    "byMaster": "By Master",
+    "total": "Total",
+    "empty": "No data in this period",
+    "note": "Bill is the package price, counted only on the first tour of each service. Commission is based on the service price after voucher: New {fresh}%, Retouch {retouch}%, Laser and Plasma 0%, including unconfirmed tours. Upsell only counts services the Master added to a card.",
+    "unclaimed": "{n} past tours have no Master. Assign one on the Tours page to complete the tour and commission figures."
   },
   "assistant": {
     "title": "CRM assistant",

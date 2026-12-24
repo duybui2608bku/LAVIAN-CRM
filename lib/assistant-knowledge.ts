@@ -318,8 +318,28 @@ Hoàn và huỷ:
 - {reports.metric.revenue}: tiền thực thu của thẻ trong kỳ, gồm cọc trừ vào thẻ, hoàn tiền trừ ngược.
 - Tỉ lệ chốt = Mua chia Đã đến. Đếm theo sự kiện trong kỳ nên kỳ ngắn có thể hơn 100%.
 - Hoa hồng Sales = 5% tiền thực thu. Thẻ tính cho Sales trên lịch hẹn; không có thì tính cho người tạo thẻ.
-- Chi tiêu và tin nhắn lấy từ Facebook Ads. Ô hiện gạch ngang là nguồn đó đang lỗi, thường do token hết hạn.
-- {nav.salesReport} đang tạm ẩn.`,
+- Chi tiêu và tin nhắn lấy từ Facebook Ads. Ô hiện gạch ngang là nguồn đó đang lỗi, thường do token hết hạn.`,
+  },
+  {
+    id: "sales_report",
+    href: "/cards/report",
+    overview: "{nav.salesReport}: kết quả bán hàng theo từng Sales, dành cho Sales, Sales Leader và quản trị viên.",
+    detail: `
+- Sales chỉ thấy số của mình; Sales Leader và quản trị viên thấy cả team.
+- {salesReport.value} và {salesReport.cards}: thẻ chưa huỷ tạo trong kỳ. {salesReport.collected}: tiền thu trong kỳ, kể cả của thẻ kỳ trước, trừ tiền hoàn.
+- {salesReport.closeRate} = {salesReport.cards} chia {salesReport.arrived}. Lịch quá ngày còn Chưa đến làm tỉ lệ cao hơn thật, cần cập nhật trạng thái lịch.
+- Hoa hồng Sales là 5% tiền đã thu. Thẻ tính cho Sales trên lịch hẹn; không có thì tính cho người tạo thẻ.
+- {salesReport.dueNow}: số khách còn nợ lúc này, không theo khoảng ngày.`,
+  },
+  {
+    id: "master_report",
+    href: "/tour/report",
+    overview: "{nav.masterReport}: số tour, hoá đơn, công và bán thêm theo từng Master, dành cho Master Leader và quản trị viên.",
+    detail: `
+- {masterReport.tours}: tour có Master nhận, ngày tour trong kỳ và không quá hôm nay, gồm cả tour chưa xác nhận.
+- {masterReport.bill}: giá trọn gói, chỉ ghi ở tour đầu tiên của mỗi dịch vụ. {masterReport.commission}: tính từng tour, cùng cách với trang {nav.tour}.
+- {masterReport.upsale}: dịch vụ do chính Master thêm vào thẻ, không gồm dịch vụ Sales bán thêm.
+- Báo có tour đã qua ngày chưa Master nào nhận: quản trị viên gán Master ở trang {nav.tour}.`,
   },
   {
     id: "telesales_report",

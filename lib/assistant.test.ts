@@ -32,7 +32,7 @@ test("mỗi chủ đề có id riêng và có cách quyết định ai được 
 
 test("mỗi bộ phận chỉ được xem chi tiết việc của mình", () => {
   const shared = ["general", "workflow", "profile360"];
-  assert.deepEqual(full(sales), [...shared, "sales_management", "cards", "tour_sales", "upsells", "documents", "leave", "feedback"]);
+  assert.deepEqual(full(sales), [...shared, "sales_management", "cards", "tour_sales", "upsells", "documents", "leave", "feedback", "sales_report"]);
   assert.deepEqual(full(telesales), [...shared, "customers", "lead_form", "potential", "bookings", "smax_report", "care", "documents", "leave", "feedback", "services"]);
   assert.deepEqual(full(master), [...shared, "tour", "master_pay", "upsells", "documents", "leave", "feedback"]);
   assert.equal(full(admin).length, TOPICS.length);

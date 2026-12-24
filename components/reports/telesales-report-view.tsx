@@ -29,6 +29,7 @@ import { useSheetData } from "@/components/common/sheet-data";
 import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { Donut } from "@/components/reports/donut";
 import { FunnelChart, TrendChart } from "@/components/reports/telesales-charts";
 import { change, ratio, REPORT_SOURCES, type ReportSource } from "@/lib/reports";
 import {
@@ -199,7 +200,8 @@ export function TelesalesReportView() {
             <StaffTable staff={data?.staff ?? []} other={data?.other ?? null} loading={!report} num={num} pct={pct} />
           </Section>
           <Section className="surface p-4" icon={PieChart} title={t("sources")}>
-            <Donut sources={data?.sources ?? null} num={num} pct={pct} />
+            <Donut ariaLabel={t("sources")} label={t("card.bookings")}
+              slices={data && BOOKING_SOURCES.map((s) => ({ key: s, label: t(`source.${s}`), value: data.sources[s], color: SOURCE_COLOR[s] }))} />
           </Section>
         </div>
       </div>
@@ -209,80 +211,6 @@ export function TelesalesReportView() {
 
 function ChartSkeleton() {
   return <div className="h-60 animate-pulse rounded-lg bg-muted/60" />;
-}
-
-function Donut({
-  sources,
-  num,
-  pct,
-}: {
-  sources: Record<BookingSource, number> | null;
-  num: (v: number | null) => string;
-  pct: (v: number | null) => string;
-}) {
-  const t = useTranslations("telesales");
-  const total = sources ? BOOKING_SOURCES.reduce((n, s) => n + sources[s], 0) : 0;
-  const R = 40;
-  const C = 2 * Math.PI * R;
-  const GAP = total && BOOKING_SOURCES.filter((s) => sources![s]).length > 1 ? 1.5 : 0; // khe 2px giữa lát
-  let offset = 0;
-  return (
-    <div className="flex flex-1 flex-wrap items-center justify-center gap-x-8 gap-y-4 py-2">
-      <div className="relative size-48 shrink-0 sm:size-52">
-        <svg viewBox="0 0 100 100" className="size-full -rotate-90" role="img" aria-label={t("sources")}>
-          <circle cx="50" cy="50" r={R} fill="none" stroke="var(--muted)" strokeWidth="14" />
-          {sources &&
-            total > 0 &&
-            BOOKING_SOURCES.map((s) => {
-              const len = (sources[s] / total) * C;
-              const el = len ? (
-                <circle
-                  key={s}
-                  cx="50"
-                  cy="50"
-                  r={R}
-                  fill="none"
-                  stroke={SOURCE_COLOR[s]}
-                  strokeWidth="14"
-                  strokeDasharray={`${Math.max(len - GAP, 0.5)} ${C}`}
-                  strokeDashoffset={-offset}
-                >
-                  <title>{`${t(`source.${s}`)}: ${num(sources[s])} (${pct(sources[s] / total)})`}</title>
-                </circle>
-              ) : null;
-              offset += len;
-              return el;
-            })}
-        </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-3xl font-semibold tabular-nums">{total ? num(total) : "-"}</span>
-          <span className="text-sm text-muted-foreground">{t("card.bookings")}</span>
-        </div>
-      </div>
-      <ul className="flex min-w-44 flex-col gap-2.5 text-sm">
-        {BOOKING_SOURCES.map((s) => {
-          const n = sources?.[s] ?? 0;
-          return (
-            <li key={s} className="flex items-center gap-2">
-              <span className="size-3 shrink-0 rounded-sm" style={{ background: SOURCE_COLOR[s] }} />
-              <span className="flex-1 truncate">{t(`source.${s}`)}</span>
-              {/* Không có booking → chỉ "-" (không "0 (-)"). */}
-              <span className="tabular-nums">
-                {n ? (
-                  <>
-                    <span className="font-medium">{num(n)}</span>
-                    <span className="text-xs text-muted-foreground"> ({pct(n / total)})</span>
-                  </>
-                ) : (
-                  <span className="text-muted-foreground">-</span>
-                )}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
 }
 
 type StaffRow = (StaffPerf | (StaffCounts & { id: "__other"; conversations: null })) & { key: string };

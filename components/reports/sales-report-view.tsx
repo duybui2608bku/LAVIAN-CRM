@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Alert, Button, Table, type TableProps } from "antd";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowDownRight, ArrowUpRight, CreditCard, HandCoins, ReceiptText, RefreshCw, Target, TrendingUp, Wallet } from "lucide-react";
+import { CreditCard, HandCoins, ReceiptText, RefreshCw, Target, TrendingUp, Wallet } from "lucide-react";
 
 import { getSalesReport } from "@/app/(app)/cards/report/actions";
 import { DASH } from "@/components/common/cells";
@@ -13,8 +13,9 @@ import { Section } from "@/components/common/section";
 import { StatCard } from "@/components/common/stat-card";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { PageHeader, PageToolbar } from "@/components/layout/page";
+import { DeltaHint } from "@/components/reports/delta-hint";
 import { formatRupiah } from "@/lib/currency";
-import { change, ratio, SALES_RATE } from "@/lib/reports";
+import { ratio, SALES_RATE } from "@/lib/reports";
 import type { SellerRow } from "@/lib/sales-report";
 import { cn } from "@/lib/utils";
 
@@ -43,22 +44,6 @@ export function SalesReportView({ team }: { team: boolean }) {
   const num = (v: number) => v.toLocaleString(locale);
   const pct = (v: number | null) => (v == null ? "—" : `${(v * 100).toLocaleString(locale, { maximumFractionDigits: 1 })}%`);
 
-  /** Dòng phụ của thẻ số: tăng / giảm so với kỳ trước, kèm chú thích. */
-  const hint = (cur?: number, prev?: number, note?: React.ReactNode) => {
-    const delta = change(cur ?? null, prev ?? null);
-    return delta == null && !note ? null : (
-      <span className="flex flex-wrap items-center gap-x-2">
-        {delta == null ? null : (
-          <span className={cn("inline-flex items-center gap-0.5 font-medium tabular-nums", delta >= 0 ? "text-success" : "text-destructive")}
-            title={t("previous")}>
-            {delta >= 0 ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}
-            {pct(Math.abs(delta))}
-          </span>
-        )}
-        {note}
-      </span>
-    );
-  };
   const value = (v?: number) => (v == null ? "—" : formatRupiah(v));
   const avg = total ? ratio(total.value, total.cards) : null;
 
@@ -91,15 +76,15 @@ export function SalesReportView({ team }: { team: boolean }) {
       <div className={cn("fade-load flex flex-col gap-4", pending && report && "is-loading")}>
         {/* Điện thoại: 2 số tiền lớn mỗi số 1 hàng để không bị cắt. */}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 [&>:nth-child(-n+2)]:max-lg:col-span-2">
-          <StatCard label={t("value")} icon={ReceiptText} loading={!report} value={value(total?.value)} hint={hint(total?.value, data?.prev.value)} />
+          <StatCard label={t("value")} icon={ReceiptText} loading={!report} value={value(total?.value)} hint={<DeltaHint cur={total?.value} prev={data?.prev.value} />} />
           <StatCard label={t("collected")} icon={Wallet} iconTone="success" loading={!report} value={value(total?.collected)}
-            hint={hint(total?.collected, data?.prev.collected)} />
+            hint={<DeltaHint cur={total?.collected} prev={data?.prev.collected} />} />
           <StatCard label={t("cards")} icon={CreditCard} loading={!report} value={total ? num(total.cards) : "—"}
-            hint={hint(total?.cards, data?.prev.cards, avg == null ? null : t("average", { value: formatRupiah(Math.round(avg)) }))} />
+            hint={<DeltaHint cur={total?.cards} prev={data?.prev.cards} note={avg == null ? null : t("average", { value: formatRupiah(Math.round(avg)) })} />} />
           <StatCard label={t("closeRate")} icon={Target} iconTone="info" loading={!report} value={pct(total ? ratio(total.cards, total.arrived) : null)}
             hint={total ? t("ofArrived", { n: num(total.arrived) }) : null} />
           <StatCard label={t("upsale")} icon={TrendingUp} iconTone="info" loading={!report} value={value(total?.upsale)}
-            hint={hint(total?.upsale, data?.prev.upsale)} />
+            hint={<DeltaHint cur={total?.upsale} prev={data?.prev.upsale} />} />
           <StatCard label={t("dueNow")} icon={HandCoins} iconTone="warning" loading={!report} value={value(total?.due)}
             hint={total ? t("dueCards", { n: num(total.dueCards) }) : null} />
         </div>
