@@ -477,6 +477,8 @@
       }
     },
     "colSource": "Nguồn",
+    "sourceOther": "Khác",
+    "chooseSource": "Chọn nguồn khách",
     "colStaff": "Nhân viên",
     "colSales": "Sales",
     "colTechnician": "Master",
@@ -1706,6 +1708,7 @@
     "badStage": "Giai đoạn không hợp lệ.",
     "badPhone": "Số điện thoại không hợp lệ.",
     "badServiceGroup": "Nhóm dịch vụ không hợp lệ.",
+    "sourceLocked": "Khách đã có hội thoại SMAX nên nguồn lấy theo hội thoại. Hãy tải lại trang.",
     "serviceGroupRequired": "Vui lòng chọn nhóm dịch vụ.",
     "customerNotFound": "Không tìm thấy khách.",
     "titleRequired": "Vui lòng nhập tiêu đề.",

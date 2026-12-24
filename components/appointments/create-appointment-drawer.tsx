@@ -11,8 +11,10 @@ import { FormDrawer } from "@/components/common/form-drawer";
 import { NoteTitleChips } from "@/components/common/notes";
 import { useServiceGroups } from "@/components/common/service-groups";
 import { staffOptions } from "@/components/common/user-avatar";
+import { SourceField } from "@/components/customers/source-field";
 import { clearPickCustomers, usePickCustomers } from "@/components/customers/use-pick-customers";
 import { ReferrerSelect } from "@/components/referrals/referrer-select";
+import type { ManualSource } from "@/lib/customer-options";
 import { isValidPhone, normalizePhone, phoneQuery } from "@/lib/phone";
 import { toast } from "@/lib/toast";
 import type { AppointmentCustomer, AppointmentPatch, AppointmentStaff } from "@/types/appointment";
@@ -22,6 +24,7 @@ type CreateValues = Required<Pick<AppointmentPatch, "scheduled_at">> & Omit<Appo
   /** Tạo nhanh khách mới (stage Booking) — thay cho customer_id. */
   new_name?: string;
   new_phone?: string;
+  source?: ManualSource;
   /** Người giới thiệu của khách tạo nhanh (chọn có sẵn hoặc "+ Thêm" ngay trong ô). */
   new_referrer?: string | null;
   /** Ghi chú lúc tạo (nhãn chọn nhanh + nội dung) → ghi chú đầu tiên trên timeline của lịch. */
@@ -45,7 +48,7 @@ export function CreateAppointmentDrawer({ open, onClose, onCreated, initialCusto
   const { modal } = App.useApp();
   const [form] = Form.useForm<CreateValues>();
   const [pending, start] = useTransition();
-  const [quick, setQuick] = useState(false); // khách chưa có trong CRM → nhập tên + SĐT
+  const [quick, setQuick] = useState(false); // khách chưa có trong CRM → nhập tên + SĐT + nguồn
   const [search, setSearch] = useState("");
   const staffId = Form.useWatch("staff_id", form);
   // Trang chỉ gửi khách đang hiển thị → gộp thêm danh sách chọn đầy đủ (tải khi mở form).
@@ -66,9 +69,9 @@ export function CreateAppointmentDrawer({ open, onClose, onCreated, initialCusto
   };
   const close = () => { setQuick(false); onClose(); };
 
-  const onFinish = ({ customer_id, new_name, new_phone, new_referrer, ...values }: CreateValues) => {
+  const onFinish = ({ customer_id, new_name, new_phone, source, new_referrer, ...values }: CreateValues) => {
     const customer = quick
-      ? { full_name: new_name ?? "", phone: new_phone ?? "", referrer_id: new_referrer || null }
+      ? { full_name: new_name ?? "", phone: new_phone ?? "", source: source!, referrer_id: new_referrer || null }
       : customer_id ?? "";
     const save = async (allowSameDay: boolean) => {
       try {
@@ -112,6 +115,7 @@ export function CreateAppointmentDrawer({ open, onClose, onCreated, initialCusto
           <Input inputMode="tel" autoComplete="off" />
         </Form.Item>
         <div className="-mt-3 mb-4">{toggle(t("pickExisting"), () => setQuick(false))}</div>
+        <SourceField />
         {/* Người giới thiệu (1 hàng): chọn có sẵn hoặc "+ Thêm người giới thiệu" ngay trong ô. */}
         <Form.Item name="new_referrer" label={tr("referrer")}>
           <ReferrerSelect />

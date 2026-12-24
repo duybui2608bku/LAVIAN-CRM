@@ -2,10 +2,12 @@
 
 import {
   isFollowUpStage,
+  isManualSource,
   isStage,
   instagramUsername,
   needsServiceGroup,
   phoneOptional,
+  sourceValue,
   validPotentialStatus,
   validRating,
 } from "@/lib/customer-options";
@@ -95,7 +97,7 @@ async function stampNote(text: string): Promise<CustomerNote> {
   };
 }
 
-// Không gửi source: nguồn tự tính từ số WA (lead form), tạo tay → default DB 'instagrams'.
+// Nguồn (source) không nằm trong clean(): tạo tay bắt buộc chọn, sửa thì qua manualSource().
 // "" -> null. KHÔNG đụng cột notes
 // (create dựa default '[]' của DB; note quản lý riêng qua addCustomerNote).
 // 1 SĐT = 1 khách: thông báo khi SĐT đã thuộc khách khác (cùng câu với drawer tạo lịch).
@@ -146,11 +148,21 @@ async function clean(input: CustomerInput, noPhoneOk = false) {
   };
 }
 
+/** Nguồn sửa tay → giá trị ghi DB. Khách đã có hội thoại SMAX thì nguồn theo hội thoại, không cho sửa. */
+async function manualSource(db: Awaited<ReturnType<typeof createClient>>, id: string, source: string) {
+  if (!isManualSource(source)) throw new Error(await te("badData"));
+  const { data, error } = await db.from("customers").select("link:thread->>link").eq("id", id).single();
+  if (error) throw error;
+  if (data.link) throw new Error(await te("sourceLocked"));
+  return sourceValue(source);
+}
+
 export async function createCustomer(input: CustomerInput): Promise<Result> {
   try {
     await requirePermission("customers.edit");
+    if (!isManualSource(input.source)) throw new Error(await te("badData"));
     const supabase = await createClient();
-    const row = await clean(input);
+    const row = { ...(await clean(input)), source: sourceValue(input.source) };
     const taken = await phoneTaken(supabase, row.phone);
     if (taken) return { error: taken };
     const { data, error } = await supabase.from("customers").insert(row).select("id").single();
@@ -172,7 +184,8 @@ export async function updateCustomer(
     await requirePermission("customers.edit");
     const supabase = await createClient();
     const cur = await leadState(supabase, id);
-    const row = await clean(input, phoneOptional(cur.source));
+    const source = input.source === undefined ? cur.source : await manualSource(supabase, id, input.source);
+    const row = { ...(await clean(input, phoneOptional(source))), ...(input.source === undefined ? {} : { source }) };
     const taken = await phoneTaken(supabase, row.phone, id);
     if (taken) return { error: taken };
     const { error } = await supabase

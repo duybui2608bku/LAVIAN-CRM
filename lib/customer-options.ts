@@ -88,6 +88,15 @@ export function leadSource(threadLink: string | null | undefined): "whatsapp" | 
   return threadLink && /\/chats\/waw\d/.test(threadLink) ? "whatsapp" : "instagrams";
 }
 
+/** Khách tự đến, người quen giới thiệu… — DB lưu null (báo cáo gom vào nhóm Khác). */
+export const OTHER_SOURCE = "other";
+/** Nguồn chọn tay khi khách chưa có hội thoại SMAX; có hội thoại thì theo `leadSource`. */
+export const MANUAL_SOURCES = ["whatsapp", "instagrams", OTHER_SOURCE] as const;
+export type ManualSource = (typeof MANUAL_SOURCES)[number];
+export const isManualSource = (v: unknown): v is ManualSource => MANUAL_SOURCES.includes(v as ManualSource);
+/** Lựa chọn ở form → giá trị cột `customers.source`. */
+export const sourceValue = (v: ManualSource) => (v === OTHER_SOURCE ? null : v);
+
 /** Stage tính là khách tiềm năng với Meta khi khách nhắn WhatsApp (Tiềm năng trở lên; show_up do trigger tự đặt). */
 const WA_LEAD_STAGES: readonly string[] = [POTENTIAL_STAGE, BOOKED_STAGE, "deposited", SHOW_UP_STAGE, "purchase"];
 

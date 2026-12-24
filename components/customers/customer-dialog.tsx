@@ -19,8 +19,9 @@ import { RegionSelect } from "@/components/common/region-select";
 import { Section } from "@/components/common/section";
 import { useServiceGroups } from "@/components/common/service-groups";
 import { staffOptions } from "@/components/common/user-avatar";
+import { SourceField } from "@/components/customers/source-field";
 import { ReferrerSelect } from "@/components/referrals/referrer-select";
-import { CONVERTED_STATUS, isFollowUpStage, MANUAL_STAGES, needsServiceGroup, phoneOptional } from "@/lib/customer-options";
+import { CONVERTED_STATUS, isFollowUpStage, MANUAL_STAGES, needsServiceGroup, OTHER_SOURCE, phoneOptional } from "@/lib/customer-options";
 import { optionLabel } from "@/lib/customers";
 import { formatPhone, isValidPhone, normalizePhone } from "@/lib/phone";
 import { toast } from "@/lib/toast";
@@ -31,6 +32,7 @@ type Values = {
   full_name: string;
   phone: string;
   social_name?: string;
+  source?: string;
   stage: string;
   rating?: string;
   staff_id?: string;
@@ -80,6 +82,10 @@ export function CustomerDialog({
   // Sửa ở trang lọc theo stage (Quản lý khách hàng / Đặt lịch): tên, SĐT, tên MXH, stage chỉ xem
   // (hiện 1 hàng trên tiêu đề) — muốn sửa vào trang Khách hàng.
   const locked = lockStage && !!editing;
+  // Khách có hội thoại SMAX: nguồn theo hội thoại, không sửa tay.
+  const editSource = !locked && !editing?.thread_link;
+  const oldSource = editing ? editing.source ?? OTHER_SOURCE : undefined; // khách mới: bắt buộc chọn, không mặc định
+  const source = Form.useWatch("source", form);
   const stageOpt = options.find((o) => o.kind === "stage" && o.value === editing?.stage);
 
   // Option cho Select trong form: active + giá trị hiện tại (kể cả inactive).
@@ -98,6 +104,7 @@ export function CustomerDialog({
         ...(locked
           ? { full_name: editing.full_name, phone: editing.phone, social_name: editing.social_name, stage: editing.stage }
           : { full_name: v.full_name.trim(), phone: formatPhone(v.phone), social_name: v.social_name || null, stage: v.stage }),
+        ...(editSource && v.source !== oldSource ? { source: v.source } : {}),
         rating: v.rating || null,
         staff_id: v.staff_id || null,
         // Sales đã ẩn khỏi form → giữ nguyên giá trị đang có. Master lấy từ tour.
@@ -163,6 +170,7 @@ export function CustomerDialog({
           full_name: editing?.full_name ?? "",
           phone: editing?.phone ?? "",
           social_name: editing?.social_name ?? "",
+          source: oldSource,
           stage: editing?.stage ?? "", // khách mới: bắt buộc chọn, không mặc định
           rating: editing?.rating ?? "",
           staff_id: editing?.staff_id ?? "",
@@ -191,7 +199,7 @@ export function CustomerDialog({
           label={t("colPhone")}
           rules={[
             // Sửa khách Instagram: được để trống (khách chưa cho SĐT). Tạo tay vẫn bắt buộc.
-            ...(phoneOptional(editing?.source) ? [] : required),
+            ...(editing && phoneOptional(editSource ? source : editing.source) ? [] : required),
             { validator: (_, v?: string) => (!v || isValidPhone(v) ? Promise.resolve() : Promise.reject(new Error(t("phoneInvalid")))) },
           ]}
           normalize={normalizePhone}
@@ -201,6 +209,7 @@ export function CustomerDialog({
         <Form.Item name="social_name" label={t("socialName")}>
           <Input />
         </Form.Item>
+        {editSource && <SourceField />}
         <Form.Item name="stage" label={t("colStage")} rules={required} extra={t("stageAutoHint")}>
           <ClearableSelect
             clearable={false}

@@ -477,6 +477,8 @@
       }
     },
     "colSource": "Source",
+    "sourceOther": "Other",
+    "chooseSource": "Choose a source",
     "colStaff": "Staff",
     "colSales": "Sales",
     "colTechnician": "Technician",
@@ -1706,6 +1708,7 @@
     "badStage": "Invalid stage.",
     "badPhone": "Invalid phone number.",
     "badServiceGroup": "Invalid service group.",
+    "sourceLocked": "This customer is linked to an SMAX chat, so the source follows that chat. Please reload the page.",
     "serviceGroupRequired": "Please choose a service group.",
     "customerNotFound": "Customer not found.",
     "titleRequired": "Please enter a title.",
