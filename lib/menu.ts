@@ -3,7 +3,7 @@
  * không thấy trong menu thì gõ địa chỉ cũng không vào được. Thuần, có test theo từng bộ phận (lib/menu.test.ts).
  */
 import { canReviewLeave } from "./leave.ts";
-import { moduleOfPath, salesReportScope, type Permission } from "./permissions.ts";
+import { canViewMasterReport, moduleOfPath, salesReportScope, type Permission } from "./permissions.ts";
 
 export type Viewer = { role?: string | null; department?: string | null; permissions: readonly Permission[] };
 /** "all" = mọi người đã đăng nhập (RLS lọc dòng); "admin" = chỉ quản trị viên. */
@@ -57,9 +57,6 @@ const MAIN: readonly Entry[] = [
   },
 ];
 
-/** Tạm ẩn Báo cáo Sales với mọi người, kể cả quản trị viên (chốt 2026-12-17): ẩn khỏi menu và chặn gõ thẳng /cards/report. Đổi về false để mở lại. */
-export const SALES_REPORT_HIDDEN = true;
-
 const ADMIN: readonly Entry[] = [
   {
     key: "reports", href: "/reports", rule: "reports.view",
@@ -67,7 +64,9 @@ const ADMIN: readonly Entry[] = [
       { key: "telesales", href: "/reports/telesales", rule: "telesales.view" },
       // Nằm dưới /cards vì `canEnter` còn chặn theo module của đường dẫn (Sales có cards.view, không có reports.view).
       { key: "salesReport", href: "/cards/report",
-        rule: (v) => !SALES_REPORT_HIDDEN && v.permissions.includes("cards.view") && !!salesReportScope(v) },
+        rule: (v) => v.permissions.includes("cards.view") && !!salesReportScope(v) },
+      // Cùng lý do, nằm dưới /tour (Master Leader có tour.view).
+      { key: "masterReport", href: "/tour/report", rule: (v) => v.permissions.includes("tour.view") && canViewMasterReport(v) },
     ],
   },
   { key: "marketing", href: "/marketing", rule: "marketing.view" },

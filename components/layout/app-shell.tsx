@@ -86,6 +86,7 @@ const ICONS: Record<string, typeof Users> = {
   reports: ChartColumn,
   telesales: Headset,
   salesReport: Trophy,
+  masterReport: Sparkles,
   marketing: Megaphone,
   users: UserCog,
   permissions: LockKeyhole,

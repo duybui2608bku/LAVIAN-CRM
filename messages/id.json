@@ -285,7 +285,8 @@
     "vouchers": "Log voucher",
     "salesReport": "Laporan Sales",
     "upsellHistory": "Riwayat upsell",
-    "assistantLog": "Pertanyaan asisten"
+    "assistantLog": "Pertanyaan asisten",
+    "masterReport": "Laporan Master"
   },
   "errors": {
     "notFoundTitle": "Halaman tidak ditemukan",
@@ -1818,6 +1819,28 @@
     "note": "Kartu dihitung untuk Sales pada janji temu, atau pembuat kartu jika tidak ada. Diterima dan Upsell dihitung pada tanggal terjadinya, termasuk di kartu periode sebelumnya. Piutang adalah saldo saat ini.",
     "mine": "Komisi periode ini {commission}. Diskon voucher {discount} ({n} kartu).",
     "overdue": "{n} janji temu tim sudah lewat tetapi masih Belum datang. Perbarui statusnya agar tingkat closing benar."
+  },
+  "masterReport": {
+    "title": "Laporan Master",
+    "refresh": "Muat ulang",
+    "master": "Master",
+    "tours": "Tour selesai",
+    "bill": "Tagihan",
+    "commission": "Komisi tour",
+    "customers": "Pelanggan ditangani",
+    "upsale": "Upsell",
+    "upsales": "{n} layanan",
+    "unconfirmed": "Belum dikonfirmasi",
+    "unconfirmedHint": "Tour menunggu konfirmasi admin",
+    "rates": "Baru {fresh}% · Retouch {retouch}%",
+    "byDay": "Tour per hari",
+    "byKind": "Tour per jenis",
+    "unit": "Tour",
+    "byMaster": "Per Master",
+    "total": "Total",
+    "empty": "Belum ada data pada periode ini",
+    "note": "Tagihan adalah harga paket, hanya dicatat pada tour pertama setiap layanan. Komisi dihitung dari harga layanan setelah voucher: Baru {fresh}%, Retouch {retouch}%, Laser dan Plasma 0%, termasuk tour yang belum dikonfirmasi. Upsell hanya menghitung layanan yang ditambahkan Master ke kartu.",
+    "unclaimed": "{n} tour sudah lewat tetapi belum ada Master. Tetapkan Master di halaman Tour agar jumlah tour dan komisi lengkap."
   },
   "assistant": {
     "title": "Asisten CRM",

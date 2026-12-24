@@ -1,0 +1,111 @@
+/**
+ * Báo cáo Master (/tour/report, openspec `department-reports`) — hàm thuần, có test.
+ * Ngày là `YYYY-MM-DD` theo UTC+7, kỳ = [from, to]. Hoá đơn / Công theo lib/tours.ts nên khớp trang Tour.
+ *  - Tour đã làm = tour thật có Master, ngày tour trong kỳ và không quá hôm nay (gồm tour chưa xác nhận).
+ *  - Hoá đơn     = giá trọn gói, chỉ ở tour thật đầu tiên của dòng dịch vụ (kể cả khi tour đầu thuộc kỳ khác / chưa ai nhận).
+ *  - Bán thêm    = dịch vụ chính Master thêm vào thẻ trong kỳ (Báo cáo Sales tính mọi dịch vụ bán thêm cho Sales của thẻ).
+ */
+import { addDays } from "./date-presets.ts";
+import { vnDay } from "./kpi.ts";
+import { firstTourIds, SERVICE_DETAILS, tourBill, tourCommission, type ServiceDetail } from "./tours.ts";
+
+export type MasterPerson = { id: string; user_name: string | null; avatar_url: string | null };
+
+export type MasterTour = {
+  id: string;
+  tour_date: string;
+  created_at: string;
+  technician_id: string | null;
+  customer_id: string;
+  card_item_id: string | null;
+  service_detail: ServiceDetail;
+  confirmed_at: string | null;
+  bill_amount: number | null;
+};
+
+export type MasterUpsale = { created_by: string | null; price: number; created_at: string };
+
+export type MasterStats = {
+  tours: number;
+  customers: number;
+  kinds: Record<ServiceDetail, number>;
+  bill: number;
+  commission: number;
+  upsale: number;
+  upsales: number;
+  unconfirmed: number;
+};
+export type MasterRow = MasterStats & { id: string; name: string | null; avatar_url: string | null };
+
+export type MasterReportData = {
+  cur: MasterStats;
+  prev: MasterStats;
+  days: { date: string; tours: number; fresh: number }[];
+  masters: MasterRow[];
+  /** Tour trong kỳ đã qua ngày mà chưa Master nào nhận → số tour và công đang thiếu. */
+  unclaimed: number;
+};
+
+export function buildMasterReport(input: {
+  from: string;
+  to: string;
+  prev: { from: string; to: string };
+  today: string;
+  /** Mọi tour thật chưa xoá tới cuối kỳ (cần tour cũ để biết tour nào ghi hoá đơn). */
+  tours: readonly MasterTour[];
+  /** Dịch vụ bán thêm còn hiệu lực trong 2 kỳ, của mọi người. */
+  upsells: readonly MasterUpsale[];
+  /** `master`: đang làm Master → luôn có dòng dù kỳ này chưa có tour. */
+  staff: readonly (MasterPerson & { master: boolean })[];
+}): MasterReportData {
+  const { from, to, today } = input;
+  const first = firstTourIds([...input.tours]);
+  const done = input.tours.filter((t) => t.technician_id && t.tour_date <= today);
+  const working = new Set(input.staff.filter((p) => p.master).map((p) => p.id));
+  const masters = new Set([...working, ...done.map((t) => t.technician_id!)]);
+  const upsells = input.upsells.filter((u) => u.created_by && masters.has(u.created_by));
+
+  const statsOf = (a: string, b: string, id?: string): MasterStats => {
+    const within = (day: string) => day >= a && day <= b;
+    const s: MasterStats = {
+      tours: 0, customers: 0, kinds: Object.fromEntries(SERVICE_DETAILS.map((k) => [k, 0])) as MasterStats["kinds"],
+      bill: 0, commission: 0, upsale: 0, upsales: 0, unconfirmed: 0,
+    };
+    const customers = new Set<string>();
+    for (const t of done) {
+      if (!within(t.tour_date) || (id && t.technician_id !== id)) continue;
+      s.tours++;
+      s.kinds[t.service_detail]++;
+      s.bill += tourBill({ bill_amount: t.bill_amount, billed: !t.card_item_id || first.has(t.id) }) ?? 0;
+      s.commission += tourCommission(t);
+      if (!t.confirmed_at) s.unconfirmed++;
+      customers.add(t.customer_id);
+    }
+    for (const u of upsells) {
+      if (!within(vnDay(u.created_at)) || (id && u.created_by !== id)) continue;
+      s.upsale += u.price;
+      s.upsales++;
+    }
+    return { ...s, customers: customers.size };
+  };
+
+  const days = new Map<string, MasterReportData["days"][number]>();
+  for (let d = from; d <= to; d = addDays(d, 1)) days.set(d, { date: d, tours: 0, fresh: 0 });
+  for (const t of done) {
+    const day = days.get(t.tour_date);
+    if (!day) continue;
+    day.tours++;
+    if (t.service_detail === "new") day.fresh++;
+  }
+
+  return {
+    cur: statsOf(from, to),
+    prev: statsOf(input.prev.from, input.prev.to),
+    days: [...days.values()],
+    masters: input.staff.filter((p) => masters.has(p.id))
+      .map((p) => ({ id: p.id, name: p.user_name, avatar_url: p.avatar_url, ...statsOf(from, to, p.id) }))
+      .filter((r) => working.has(r.id) || r.tours || r.upsales)
+      .sort((x, y) => y.tours - x.tours || y.commission - x.commission),
+    unclaimed: input.tours.filter((t) => !t.technician_id && t.tour_date >= from && t.tour_date <= to && t.tour_date < today).length,
+  };
+}

@@ -285,7 +285,8 @@
     "vouchers": "Log voucher",
     "salesReport": "Báo cáo Sales",
     "upsellHistory": "Lịch sử bán thêm",
-    "assistantLog": "Câu hỏi trợ lý"
+    "assistantLog": "Câu hỏi trợ lý",
+    "masterReport": "Báo cáo Master"
   },
   "errors": {
     "notFoundTitle": "Không tìm thấy trang",
@@ -1818,6 +1819,28 @@
     "note": "Thẻ tính cho Sales trên lịch hẹn; không có thì tính cho người tạo thẻ. Đã thu và Bán thêm theo ngày phát sinh, kể cả trên thẻ kỳ trước. Công nợ là số hiện tại.",
     "mine": "Hoa hồng trong kỳ {commission}. Voucher đã giảm {discount} ({n} thẻ).",
     "overdue": "{n} lịch hẹn của cả team đã qua ngày mà còn Chưa đến. Cập nhật trạng thái thì tỉ lệ chốt mới đúng."
+  },
+  "masterReport": {
+    "title": "Báo cáo Master",
+    "refresh": "Tải lại",
+    "master": "Master",
+    "tours": "Tour đã làm",
+    "bill": "Hoá đơn",
+    "commission": "Công tour",
+    "customers": "Khách đã làm",
+    "upsale": "Bán thêm",
+    "upsales": "{n} dịch vụ",
+    "unconfirmed": "Chưa xác nhận",
+    "unconfirmedHint": "Tour chờ quản trị viên xác nhận",
+    "rates": "Làm mới {fresh}% · Dặm {retouch}%",
+    "byDay": "Tour theo ngày",
+    "byKind": "Tour theo loại",
+    "unit": "Tour",
+    "byMaster": "Theo từng Master",
+    "total": "Tổng",
+    "empty": "Chưa có số liệu trong kỳ",
+    "note": "Hoá đơn là giá trọn gói, chỉ ghi ở tour đầu tiên của mỗi dịch vụ. Công tính trên giá dịch vụ sau voucher: Làm mới {fresh}%, Dặm {retouch}%, Laser và Plasma 0%, gồm cả tour chưa xác nhận. Bán thêm chỉ tính dịch vụ do Master tự thêm vào thẻ.",
+    "unclaimed": "{n} tour đã qua ngày mà chưa Master nào nhận. Gán Master ở trang Tour thì số tour và công mới đủ."
   },
   "assistant": {
     "title": "Trợ lý CRM",

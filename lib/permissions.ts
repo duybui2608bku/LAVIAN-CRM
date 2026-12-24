@@ -79,3 +79,7 @@ export function normalizePermissions(prev: readonly string[], next: readonly str
 /** Ai xem được Báo cáo Sales (/cards/report): "team" = cả team, "own" = số của mình, null = không được vào. */
 export const salesReportScope = (p: { role?: string | null; department?: string | null } | null | undefined): "team" | "own" | null =>
   p?.role === "admin" || p?.department === "sales_leader" ? "team" : p?.department === "sales" ? "own" : null;
+
+/** Ai xem được Báo cáo Master (/tour/report): quản trị viên + Master Leader (Telesales Leader có tour.view nhưng không xem công Master). */
+export const canViewMasterReport = (p: { role?: string | null; department?: string | null } | null | undefined): boolean =>
+  p?.role === "admin" || p?.department === "technician_leader";

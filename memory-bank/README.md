@@ -72,6 +72,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-24 — 3 báo cáo theo bộ phận: thêm Báo cáo Master, mở lại Báo cáo Sales (openspec department-reports)
+- **Thay đổi:** làm thật theo bản demo 19/12 (`docs/demo-bao-cao/`). Trang mới **Báo cáo Master** (`/tour/report`, menu Báo cáo; quản trị viên và Master Leader): tour đã làm, hoá đơn, công, khách, bán thêm, chưa xác nhận, biểu đồ theo ngày / loại, bảng từng Master, cảnh báo tour quá ngày chưa ai nhận. **Mở lại Báo cáo Sales**, bỏ cờ `SALES_REPORT_HIDDEN`: quản trị viên, Sales Leader xem cả team, Sales xem số của mình. Báo cáo Telesales giữ nguyên số liệu, chỉ tách biểu đồ tròn dùng chung. Trợ lý CRM biết 2 báo cáo này. Không đổi DB.
+- **File ảnh hưởng:** `lib/master-report.ts` (+ test), `app/(app)/tour/report/`, `components/reports/{master-report-view,donut,delta-hint,sales-report-view,telesales-report-view}.tsx`, `lib/{menu,permissions,assistant-knowledge}.ts` (+ test), `components/layout/app-shell.tsx`, `messages/*.json`
+- **Còn dở / ghi chú:** đã đối chiếu số 1 Master với SQL trên DB thật và xem giao diện bằng dữ liệu mẫu; chưa mở bằng tài khoản thật. Số thật 01–24/12: 178 tour có Master, 0 tour được xác nhận; 74 tour quá ngày chưa ai nhận; Master chưa bán thêm; 146 lịch quá ngày còn Chưa đến nên tỉ lệ chốt Sales cao giả (~95%); 7/9 Telesales chưa ghép ID SMAX nên cột KPI trống.
+
+### 2026-12-24 — Xoá mềm 1 lịch hẹn trùng (sửa tay dữ liệu, không đổi mã)
+- **Thay đổi:** khách có 2 lịch Chờ xác nhận, Chưa đến (23/12 16:00 và 24/12 12:00). Người dùng chọn xoá lịch 23/12 16:00: đặt `deleted_at` bằng SQL trên DB thật.
+- **File ảnh hưởng:** không có mã nguồn.
+- **Còn dở / ghi chú:** khôi phục: đặt `deleted_at = null` cho `clinic_appointments` id `a7d63945-cad5-462e-b760-b4cd78e664f2`.
+
 ### 2026-12-24 — Trợ lý CRM: đọc trang Tài liệu, trả lời theo ngôn ngữ câu hỏi
 - **Thay đổi:** trợ lý trả lời theo phần chữ của các tài liệu mà người hỏi xem được (RLS), kèm link tài liệu; thêm / sửa tài liệu là biết ngay. Trả lời bằng ngôn ngữ của câu hỏi thay vì ngôn ngữ giao diện, kể cả câu cố định. Không đổi DB.
 - **File ảnh hưởng:** `lib/assistant-docs.ts` (mới), `lib/assistant{,-server}.ts` (+ test), `components/layout/assistant.tsx`, `messages/*.json`, `openspec/changes/crm-assistant/*`
