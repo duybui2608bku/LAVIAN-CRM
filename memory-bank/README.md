@@ -66,6 +66,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-24 — Booking Management: lọc theo khoảng ngày hẹn (openspec bookings-date-filter)
+- **Thay đổi:** tab Danh sách có ô khoảng ngày hẹn trước ô tìm kiếm. Ô ngày luôn khớp với tab: Hôm nay / Ngày mai hiện đúng ngày đó, đổi hoặc xoá ngày thì sang Tất cả; Cần xử lý lọc kết hợp với khoảng ngày. Đang chọn ngày thì xếp theo giờ hẹn tăng dần. Xoá bộ lọc xoá cả ngày. 4 thẻ số liệu vẫn tính trên toàn bộ lịch.
+- **File ảnh hưởng:** `components/appointments/bookings-manager.tsx`
+- **Còn dở / ghi chú:** tsc, eslint, test sạch; không đổi DB. Chưa xem trên trình duyệt.
+
 ### 2026-12-24 — Lịch nghỉ có ảnh nhân viên trên thanh nghỉ (openspec calm-filters-calendar)
 - **Thay đổi:** thanh nghỉ trên máy tính hiện ảnh 18px + tên, chấm màu loại nghỉ dời sang cuối thanh; thanh cao 24px (trước 22px). Điện thoại vẫn là chấm màu vì ô ngày quá hẹp, ảnh có ở danh sách bên dưới.
 - **File ảnh hưởng:** `components/leave/leave-calendar.tsx`
