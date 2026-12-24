@@ -17,6 +17,7 @@ import { BookingStatusTag } from "@/components/appointments/status-tags";
 import { DASH, DateTimeCell, StatusTag } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { DataTable } from "@/components/common/data-table";
+import { DateRangePicker } from "@/components/common/date-picker";
 import { MessagesModal, type MessagesCustomer } from "@/components/appointments/messages-modal";
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
@@ -86,6 +87,7 @@ export function BookingsManager({
   const canEdit = can("appointments.edit");
 
   const [tab, setTab] = useState<Tab>("today");
+  const [dates, setDates] = useState({ from: "", to: "" }); // khoảng ngày hẹn tự chọn (tab Cần xử lý / Tất cả)
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [staffId, setStaffId] = useState("");
@@ -95,6 +97,13 @@ export function BookingsManager({
   const [notesId, setNotesId] = useState<string | null>(null); // drawer ghi chú (id → nhận note mới sau revalidate)
   const [today] = useState(() => dayjs().format("YYYY-MM-DD"));
   const tomorrow = dayjs(today).add(1, "day").format("YYYY-MM-DD");
+  // Tab Hôm nay / Ngày mai = đúng ngày đó → ô ngày luôn hiện khoảng đang lọc.
+  const dayTab = tab === "today" ? today : tab === "tomorrow" ? tomorrow : "";
+  const range = dayTab ? { from: dayTab, to: dayTab } : dates;
+  const pickTab = (v: Tab) => {
+    setTab(v);
+    if (v === "today" || v === "tomorrow") setDates({ from: "", to: "" });
+  };
 
   const rows = appointments;
 
@@ -142,20 +151,18 @@ export function BookingsManager({
       const day = dayOf(a);
       const c = customerMap.get(a.customer_id)!;
       return (
-        (tab === "all" ||
-          (tab === "today" && day === today) ||
-          (tab === "tomorrow" && day === tomorrow) ||
-          (tab === "action" && needsAction(a, today))) &&
+        (!range.from || (day >= range.from && day <= (range.to || range.from))) &&
+        (tab !== "action" || needsAction(a, today)) &&
         (!status || statusOf(a) === status) &&
         (!staffId || a.staff_id === staffId) &&
         (!q || matchesNameOrPhone(c.full_name, c.phone, q) || serviceText(a).toLowerCase().includes(q))
       );
     })
-    // Tất cả: lịch mới nhất trước; các tab khác theo giờ hẹn tăng dần.
-    .sort((a, b) => (tab === "all" ? -1 : 1) * (Date.parse(a.scheduled_at) - Date.parse(b.scheduled_at)));
+    // Tất cả (không chọn ngày): lịch mới nhất trước; còn lại theo giờ hẹn tăng dần.
+    .sort((a, b) => (tab === "all" && !range.from ? -1 : 1) * (Date.parse(a.scheduled_at) - Date.parse(b.scheduled_at)));
 
   // Lọc đổi → về trang 1 (điều chỉnh ngay trong render, không effect).
-  const filterKey = `${tab}|${search}|${status}|${staffId}`;
+  const filterKey = `${tab}|${dates.from}|${dates.to}|${search}|${status}|${staffId}`;
   const [seenKey, setSeenKey] = useState(filterKey);
   if (seenKey !== filterKey) {
     setSeenKey(filterKey);
@@ -305,7 +312,7 @@ export function BookingsManager({
     },
   ];
 
-  const activeFilters = [search, status, staffId].filter(Boolean).length;
+  const activeFilters = [dates.from, search, status, staffId].filter(Boolean).length;
   const editing = editId ? rows.find((a) => a.id === editId) ?? null : null;
 
   return (
@@ -320,7 +327,7 @@ export function BookingsManager({
         <StatCard label={t("kpiShowUp")} value={counts.showUp} icon={CircleCheck} iconTone="success" />
       </div>
 
-      <FilterTabs<Tab> value={tab} onChange={setTab}
+      <FilterTabs<Tab> value={tab} onChange={pickTab}
         items={(["today", "tomorrow", "action", "all"] as const).map((k) => ({ value: k, label: t(`tab.${k}`) }))} />
       <PageToolbar>
         {canEdit && (
@@ -328,6 +335,15 @@ export function BookingsManager({
             {t("create")}
           </Button>
         )}
+        <DateRangePicker
+          from={range.from}
+          to={range.to}
+          onChange={(r) => {
+            setDates(r);
+            if (dayTab) setTab("all");
+          }}
+          placeholder={ta("allDates")}
+        />
         <SearchInput placeholder={t("searchPlaceholder")} value={search} onChange={setSearch} />
         <ClearableSelect
           value={status}
@@ -346,6 +362,7 @@ export function BookingsManager({
         <ClearFilters
           show={activeFilters > 0}
           onClick={() => {
+            setDates({ from: "", to: "" });
             setSearch("");
             setStatus("");
             setStaffId("");
