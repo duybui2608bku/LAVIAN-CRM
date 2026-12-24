@@ -673,6 +673,7 @@
       "newBookings": "New bookings",
       "confirmed": "Confirmed",
       "arrived": "Showed up",
+      "arrivedSameDay": "Same-day show-up",
       "cancelled": "Cancelled / Rescheduled"
     },
     "hint": {
@@ -683,13 +684,11 @@
     "staffTitle": "Telesales staff performance",
     "col": {
       "staff": "Staff",
-      "conversations": "Conversations",
       "bookings": "Bookings",
+      "oldBookings": "Returning bookings",
       "bookingRate": "Booking rate",
-      "showUp": "Showed up",
-      "kpi": "KPI completion ({kpi})"
+      "showUp": "Showed up"
     },
-    "other": "Other / unassigned",
     "total": "Total",
     "notMapped": "No SMAX ID — admin can set it on the Users page",
     "noStaff": "No Telesales staff yet",

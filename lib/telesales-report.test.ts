@@ -4,7 +4,6 @@ import { test } from "node:test";
 import { confirmStatus } from "./kpi.ts";
 import {
   buildTelesalesReport,
-  kpiCompletion,
   staffTotals,
   vnDay,
   type TelesalesAppointment,
@@ -66,10 +65,10 @@ test("thẻ số liệu: booking theo ngày tạo, khách đến theo ngày hẹ
   const r = buildTelesalesReport({ ...RANGE, appointments, fb, handled: new Map(), staff: STAFF });
 
   assert.deepEqual(r.cur, {
-    messages: 30, bookings: 3, newBookings: 1, confirmed: 1, cancelled: 1, rescheduled: 1, scheduled: 2, arrived: 1,
+    messages: 30, bookings: 3, newBookings: 1, confirmed: 1, cancelled: 1, rescheduled: 1, scheduled: 2, arrived: 1, arrivedSameDay: 0,
   });
   assert.deepEqual(r.prev, {
-    messages: 12, bookings: 1, newBookings: 0, confirmed: 1, cancelled: 0, rescheduled: 0, scheduled: 0, arrived: 0,
+    messages: 12, bookings: 1, newBookings: 0, confirmed: 1, cancelled: 0, rescheduled: 0, scheduled: 0, arrived: 0, arrivedSameDay: 0,
   });
   assert.deepEqual(r.days, [
     { date: "2026-11-13", bookings: 2, newBookings: 1, arrived: 0 },
@@ -88,10 +87,12 @@ test("FB lỗi → tin nhắn null; lịch trùng id chỉ đếm 1 lần", () =
   assert.equal(r.staff[0].bookings, 1);
 });
 
-test("hiệu suất nhân viên: ghép SMAX, dòng Khác, tổng và KPI", () => {
+test("hiệu suất nhân viên: ghép SMAX, đặt lịch mới, tổng; bỏ lịch chưa gán / người ngoài", () => {
   const appointments = [
     appt({ created_at: "2026-11-13T02:00:00Z", scheduled_at: "2026-11-13T05:00:00Z", visit_status: "arrived" }),
-    appt({ created_at: "2026-11-13T03:00:00Z", scheduled_at: "2026-11-20T05:00:00Z" }),
+    // Khách tạo trong kỳ → đặt lịch mới của A.
+    appt({ created_at: "2026-11-13T03:00:00Z", scheduled_at: "2026-11-20T05:00:00Z",
+      customer: { created_at: "2026-11-13T02:30:00Z", source: "whatsapp" } }),
     appt({ created_at: "2026-11-14T03:00:00Z", scheduled_at: "2026-11-14T05:00:00Z", staff_id: B }),
     appt({ created_at: "2026-11-14T04:00:00Z", scheduled_at: "2026-11-14T06:00:00Z", staff_id: null, visit_status: "arrived" }),
     appt({ created_at: "2026-11-14T05:00:00Z", scheduled_at: "2026-11-30T06:00:00Z", staff_id: OUTSIDER }),
@@ -100,26 +101,39 @@ test("hiệu suất nhân viên: ghép SMAX, dòng Khác, tổng và KPI", () =>
   const r = buildTelesalesReport({ ...RANGE, appointments, fb: null, handled, staff: STAFF });
 
   assert.deepEqual(r.staff, [
-    { id: A, name: "Bulan", avatar_url: null, conversations: 20, bookings: 2, scheduled: 1, arrived: 1 },
+    { id: A, name: "Bulan", avatar_url: null, conversations: 20, bookings: 2, newBookings: 1, scheduled: 1, arrived: 1, arrivedSameDay: 1 },
     // Chưa ghép ID SMAX → hội thoại null (không phải 0).
-    { id: B, name: "Ratih", avatar_url: null, conversations: null, bookings: 1, scheduled: 1, arrived: 0 },
+    { id: B, name: "Ratih", avatar_url: null, conversations: null, bookings: 1, newBookings: 0, scheduled: 1, arrived: 0, arrivedSameDay: 0 },
   ]);
-  assert.deepEqual(r.other, { bookings: 2, scheduled: 1, arrived: 1 });
 
-  const total = staffTotals(r.staff, r.other);
-  assert.deepEqual(total, { conversations: 20, convBookings: 2, bookings: 5, scheduled: 3, arrived: 2 });
-  // Tổng booking bảng = thẻ Booking.
-  assert.equal(total.bookings, r.cur.bookings);
-  assert.equal(total.arrived, r.cur.arrived);
-
-  // 2 booking / 20 hội thoại = 10% → 83,3% KPI 12%.
-  assert.ok(Math.abs(kpiCompletion(2, 20)! - 0.8333) < 0.001);
-  assert.equal(kpiCompletion(3, 25), 1);
-  assert.equal(kpiCompletion(5, 0), null);
-  assert.equal(kpiCompletion(5, null), null);
+  // 2 lịch chưa gán / người ngoài vẫn tính ở thẻ Booking, không vào tổng bảng.
+  assert.deepEqual(staffTotals(r.staff), { conversations: 20, convBookings: 2, bookings: 3, newBookings: 1, scheduled: 2, arrived: 1, arrivedSameDay: 1 });
+  assert.equal(r.cur.bookings, 5);
+  assert.equal(r.cur.arrived, 2);
 });
 
-test("SMAX lỗi → mọi NV hội thoại null; không có lịch ngoài danh sách → other null", () => {
+test("đến trong ngày: lịch tạo đúng ngày hẹn theo giờ VN và khách đã đến", () => {
+  const day13 = "2026-11-13T05:00:00Z";
+  const r = buildTelesalesReport({
+    ...RANGE,
+    appointments: [
+      // 17:00 UTC ngày 12 = 00:00 VN ngày 13 → cùng ngày.
+      appt({ created_at: "2026-11-12T17:00:00Z", scheduled_at: day13, visit_status: "done" }),
+      // 16:59 UTC ngày 12 = 23:59 VN ngày 12 → đặt từ hôm trước.
+      appt({ created_at: "2026-11-12T16:59:00Z", scheduled_at: day13, visit_status: "arrived" }),
+      // Đặt cùng ngày nhưng chưa đến.
+      appt({ created_at: "2026-11-13T02:00:00Z", scheduled_at: day13 }),
+      // Cùng ngày, chưa gán nhân viên → chỉ vào thẻ số liệu.
+      appt({ created_at: "2026-11-13T02:00:00Z", scheduled_at: day13, visit_status: "arrived", staff_id: null }),
+    ],
+    fb: null, handled: null, staff: STAFF,
+  });
+  assert.equal(r.cur.arrived, 3);
+  assert.equal(r.cur.arrivedSameDay, 2);
+  assert.equal(r.staff[0].arrivedSameDay, 1);
+});
+
+test("SMAX lỗi → mọi NV hội thoại null", () => {
   const r = buildTelesalesReport({
     ...RANGE,
     appointments: [appt({ created_at: "2026-11-13T02:00:00Z", scheduled_at: "2026-11-13T05:00:00Z" })],
@@ -128,9 +142,8 @@ test("SMAX lỗi → mọi NV hội thoại null; không có lịch ngoài danh 
     staff: STAFF,
   });
   assert.deepEqual(r.staff.map((s) => s.conversations), [null, null]);
-  assert.equal(r.other, null);
   assert.equal(r.cur.messages, 0);
-  assert.equal(staffTotals(r.staff, r.other).conversations, null);
+  assert.equal(staffTotals(r.staff).conversations, null);
 });
 
 test("kỳ dài: đủ ngày, qua tháng", () => {

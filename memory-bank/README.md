@@ -72,6 +72,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-24 — Báo cáo Telesales: bỏ cột Hội thoại, KPI (12%), dòng Khác; thêm đặt lịch mới / cũ, đến trong ngày
+- **Thay đổi:** bảng Hiệu suất nhân viên (cả bản điện thoại) gồm Nhân viên, Lượt đặt lịch, Lượt đặt lịch mới (khách tạo trong kỳ), Lượt đặt lịch cũ (phần còn lại), Tỉ lệ đặt lịch, Đã đến, Đến trong ngày. Bỏ dòng "Khác / chưa gán": lịch chưa gán hoặc của người ngoài Telesales vẫn tính ở thẻ số liệu, nên dòng Tổng có thể thấp hơn thẻ. Thêm thẻ số liệu **Đến trong ngày** = khách đã đến mà lịch tạo đúng ngày hẹn (nằm trong Đã đến); 7 thẻ: 4 cột, màn từ 1800px 1 hàng. Tỉ lệ đặt lịch vẫn chia cho số hội thoại SMAX nên vẫn tải SMAX; chú thích "Chưa ghép ID SMAX" chuyển sang cột này. Xoá mốc KPI 12% khỏi mã, khoá dịch và Trợ lý CRM. Không đổi DB.
+- **File ảnh hưởng:** `components/reports/telesales-report-view.tsx`, `lib/telesales-report.ts` (+ test), `lib/assistant-knowledge.ts`, `messages/*.json`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Số thật 01–24/12: 257 lịch đã đến, 119 đến trong ngày; 34 lịch được nhập sau ngày khách đến nên không tính là đến trong ngày.
+
 ### 2026-12-24 — 4 trang báo cáo: bỏ tiêu đề, ô ngày + Tải lại cùng 1 hàng
 - **Thay đổi:** `/reports`, Báo cáo Sales, Báo cáo Master bỏ `PageHeader`; ô chọn ngày và nút Tải lại chung 1 hàng như Báo cáo Telesales (điện thoại: ô ngày giãn hết chỗ, nút chỉ còn icon). Cả 4 trang dùng chung `ReportToolbar`; nhãn nút lấy từ `reports.refresh` nên bản tiếng Anh của 3 trang kia đổi "Refresh" thành "Reload". Xoá khoá dịch không còn dùng.
 - **File ảnh hưởng:** `components/reports/{report-toolbar,reports-view,sales-report-view,master-report-view,telesales-report-view}.tsx`, `messages/*.json`

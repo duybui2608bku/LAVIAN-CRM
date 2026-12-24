@@ -7,15 +7,13 @@
  *  - Booking mới   = booking mà khách được TẠO trong kỳ.
  *  - Đã xác nhận / Khách hủy / Đổi lịch = booking theo `confirmStatus` (Huỷ / Đổi lịch = visit_status) — lib/kpi.ts.
  *  - Lịch hẹn      = lịch có NGÀY HẸN trong kỳ; Khách đến = trong số đó đã đến (`isArrived`).
+ *  - Đến trong ngày = khách đến mà lịch được TẠO đúng ngày hẹn (đặt và đến cùng ngày) — nằm trong Khách đến.
  *  - Show-up       = Khách đến / Lịch hẹn.
  */
 import { addDays } from "./date-presets.ts";
 import { confirmStatus, isArrived, vnDay } from "./kpi.ts";
 
 export { vnDay };
-
-/** KPI tỉ lệ booking / hội thoại của Telesales. */
-export const KPI_BOOKING_RATE = 0.12;
 
 export type TelesalesAppointment = {
   id: string;
@@ -39,6 +37,7 @@ export type PeriodStats = {
   rescheduled: number;
   scheduled: number;
   arrived: number;
+  arrivedSameDay: number;
 };
 
 export type DayStat = { date: string; bookings: number; newBookings: number; arrived: number };
@@ -46,7 +45,7 @@ export type DayStat = { date: string; bookings: number; newBookings: number; arr
 export const BOOKING_SOURCES = ["instagrams", "whatsapp", "other"] as const;
 export type BookingSource = (typeof BOOKING_SOURCES)[number];
 
-export type StaffCounts = { bookings: number; scheduled: number; arrived: number };
+export type StaffCounts = { bookings: number; newBookings: number; scheduled: number; arrived: number; arrivedSameDay: number };
 export type StaffPerf = StaffCounts & {
   id: string;
   name: string;
@@ -60,10 +59,13 @@ export type TelesalesReportData = {
   prev: PeriodStats;
   days: DayStat[];
   sources: Record<BookingSource, number>;
+  /** Chỉ người trong danh sách Telesales: lịch chưa gán / của người khác không vào bảng, nên tổng có thể thấp hơn thẻ số liệu. */
   staff: StaffPerf[];
-  /** Booking/lịch hẹn của người ngoài danh sách Telesales hoặc chưa gán; null = không có. */
-  other: StaffCounts | null;
 };
+
+/** Khách đã đến và lịch được tạo đúng ngày hẹn. */
+const isSameDayArrival = (a: TelesalesAppointment) =>
+  isArrived(a.visit_status) && vnDay(a.created_at) === vnDay(a.scheduled_at);
 
 const inPeriod = (day: string, from: string, to: string) => day >= from && day <= to;
 
@@ -82,6 +84,7 @@ function periodStats(
     rescheduled: 0,
     scheduled: 0,
     arrived: 0,
+    arrivedSameDay: 0,
   };
   if (fb) {
     s.messages = 0;
@@ -99,6 +102,7 @@ function periodStats(
     if (inPeriod(vnDay(a.scheduled_at), from, to)) {
       s.scheduled++;
       if (isArrived(a.visit_status)) s.arrived++;
+      if (isSameDayArrival(a)) s.arrivedSameDay++;
     }
   }
   return s;
@@ -131,25 +135,30 @@ export function buildTelesalesReport(input: {
   }
 
   const sources: Record<BookingSource, number> = { instagrams: 0, whatsapp: 0, other: 0 };
-  const counts = new Map<string, StaffCounts>(input.staff.map((s) => [s.id, { bookings: 0, scheduled: 0, arrived: 0 }]));
-  const other: StaffCounts = { bookings: 0, scheduled: 0, arrived: 0 };
-  const bucket = (staffId: string | null) => (staffId && counts.get(staffId)) || other;
+  const counts = new Map<string, StaffCounts>(input.staff.map((s) => [s.id, { bookings: 0, newBookings: 0, scheduled: 0, arrived: 0, arrivedSameDay: 0 }]));
 
   for (const a of appts) {
+    const perf = a.staff_id ? counts.get(a.staff_id) : undefined;
     const created = vnDay(a.created_at);
     if (inPeriod(created, from, to)) {
       const day = dayIndex.get(created)!;
+      const isNew = inPeriod(vnDay(a.customer.created_at), from, to);
       day.bookings++;
-      if (inPeriod(vnDay(a.customer.created_at), from, to)) day.newBookings++;
+      if (isNew) day.newBookings++;
       sources[sourceOf(a.customer.source)]++;
-      bucket(a.staff_id).bookings++;
+      if (perf) {
+        perf.bookings++;
+        if (isNew) perf.newBookings++;
+      }
     }
     const scheduled = vnDay(a.scheduled_at);
     if (inPeriod(scheduled, from, to)) {
-      const b = bucket(a.staff_id);
-      b.scheduled++;
+      if (perf) perf.scheduled++;
       if (isArrived(a.visit_status)) {
-        b.arrived++;
+        if (perf) {
+          perf.arrived++;
+          if (isSameDayArrival(a)) perf.arrivedSameDay++;
+        }
         dayIndex.get(scheduled)!.arrived++;
       }
     }
@@ -167,27 +176,22 @@ export function buildTelesalesReport(input: {
       conversations: s.smax_user_id && input.handled ? (input.handled.get(s.smax_user_id) ?? 0) : null,
       ...counts.get(s.id)!,
     })),
-    other: other.bookings || other.scheduled ? other : null,
   };
 }
 
 /**
- * Tổng bảng nhân viên (gồm dòng "Khác"). Hội thoại = tổng các NV đã ghép SMAX (null nếu không ai có số);
- * `convBookings` = booking của chính các NV đó → tỉ lệ booking/KPI dòng Tổng không bị booking "Khác" làm lệch.
+ * Tổng bảng nhân viên. Hội thoại = tổng các NV đã ghép SMAX (null nếu không ai có số);
+ * `convBookings` = booking của chính các NV đó → tỉ lệ đặt lịch dòng Tổng không bị NV chưa ghép làm lệch.
  */
-export function staffTotals(staff: readonly StaffPerf[], other: StaffCounts | null) {
-  const rows: StaffCounts[] = [...staff, ...(other ? [other] : [])];
+export function staffTotals(staff: readonly StaffPerf[]) {
   const withConv = staff.filter((s) => s.conversations != null);
   return {
     conversations: withConv.length ? withConv.reduce((n, s) => n + s.conversations!, 0) : null,
     convBookings: withConv.reduce((n, s) => n + s.bookings, 0),
-    bookings: rows.reduce((n, r) => n + r.bookings, 0),
-    scheduled: rows.reduce((n, r) => n + r.scheduled, 0),
-    arrived: rows.reduce((n, r) => n + r.arrived, 0),
+    bookings: staff.reduce((n, s) => n + s.bookings, 0),
+    newBookings: staff.reduce((n, s) => n + s.newBookings, 0),
+    scheduled: staff.reduce((n, s) => n + s.scheduled, 0),
+    arrived: staff.reduce((n, s) => n + s.arrived, 0),
+    arrivedSameDay: staff.reduce((n, s) => n + s.arrivedSameDay, 0),
   };
-}
-
-/** Tỉ lệ hoàn thành KPI = tỉ lệ booking / KPI (null khi chưa có hội thoại). */
-export function kpiCompletion(bookings: number, conversations: number | null): number | null {
-  return conversations ? bookings / conversations / KPI_BOOKING_RATE : null;
 }

@@ -346,9 +346,10 @@ Hoàn và huỷ:
     href: "/reports/telesales",
     overview: "{nav.telesales}: hiệu suất nhóm Telesales, dành cho Trưởng nhóm Telesales và quản trị viên.",
     detail: `
-- {telesales.card.bookings}: lịch tạo trong kỳ. {telesales.card.newBookings}: lịch của khách cũng được tạo trong kỳ. {telesales.card.arrived}: lịch có ngày hẹn trong kỳ và khách đã đến.
+- {telesales.card.bookings}: lịch tạo trong kỳ. {telesales.card.newBookings}: lịch của khách cũng được tạo trong kỳ. {telesales.col.oldBookings}: phần còn lại, khách đã có từ trước kỳ. {telesales.card.arrived}: lịch có ngày hẹn trong kỳ và khách đã đến. {telesales.card.arrivedSameDay}: trong số đó, lịch được tạo đúng ngày hẹn (đặt và đến cùng ngày).
 - {telesales.card.confirmed} gồm cả lịch khách đã đến mà Telesales chưa bấm xác nhận.
-- KPI: tỉ lệ đặt lịch trên hội thoại là 12%. Hoàn thành KPI = tỉ lệ của nhân viên chia 12%.
+- {telesales.col.bookingRate}: lượt đặt lịch chia số hội thoại nhân viên xử lý trên SMAX.
+- Bảng nhân viên không gồm lịch chưa gán hoặc của người ngoài nhóm Telesales, nên dòng {telesales.total} có thể thấp hơn thẻ {telesales.card.bookings}.
 - Nhân viên báo chưa ghép SMAX: quản trị viên nhập ID SMAX ở trang {nav.users}.`,
   },
   {
