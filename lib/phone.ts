@@ -29,3 +29,12 @@ export function formatPhone(value: string): string {
   const mid = Math.min(4, Math.ceil((d.length - 4) / 2));
   return `${d.slice(0, 4)}-${d.slice(4, 4 + mid)}-${d.slice(4 + mid)}`;
 }
+
+/**
+ * SĐT điền sẵn ở lead form: hội thoại WhatsApp riêng → số đang chat. `phone` của SMAX lấy từ số khách gõ trong tin
+ * (có khi là số của Lavian) nên chỉ dùng cho Instagram, nhóm, tài khoản ẩn số (`@lid`).
+ */
+export function smaxPhone(customer: { phone?: unknown; whatsappweb?: { id?: unknown } | null }): string {
+  const wa = /^(\d+)@s\.whatsapp\.net$/.exec(String(customer.whatsappweb?.id ?? ""))?.[1];
+  return formatPhone(wa ?? String(customer.phone ?? ""));
+}

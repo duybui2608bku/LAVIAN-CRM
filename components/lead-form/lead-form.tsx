@@ -23,7 +23,7 @@ import { UserAvatar } from "@/components/common/user-avatar";
 import { IDR_CURRENCY, sanitizeCurrencyInput } from "@/lib/currency";
 import { optionLabel } from "@/lib/customers";
 import { BOOKED_STAGE, DEPOSITED_STAGE, isFollowUpStage, leadSource, needsAppointment, needsDeposit, needsServiceGroup, phoneOptional, raiseStage, SYSTEM_STAGES } from "@/lib/customer-options";
-import { formatPhone, isValidPhone, normalizePhone } from "@/lib/phone";
+import { formatPhone, isValidPhone, normalizePhone, smaxPhone } from "@/lib/phone";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { EnumOption } from "@/types/customer";
@@ -183,6 +183,9 @@ function LeadFormInner({ stages, user, uploadToken, onSignOut }: LeadFormProps &
   useEffect(() => {
     if (!embedded) return;
 
+    // touched: false — setFieldValue / setFieldsValue đánh dấu ô "đã chạm", SĐT ở CRM về sau sẽ không điền được.
+    const fillPhone = (value: string) => form.setFields([{ name: "phone", value, touched: false, errors: [] }]);
+
     const onMessage = (event: MessageEvent) => {
       if (event.source !== window.parent) return; // chỉ nhận tin từ trang đang nhúng form
       const msg = event.data;
@@ -205,7 +208,7 @@ function LeadFormInner({ stages, user, uploadToken, onSignOut }: LeadFormProps &
       );
 
       const id = c.id ? String(c.id) : "";
-      const phone = c.phone ?? (Array.isArray(c.phones) ? c.phones[0] : "");
+      const phone = smaxPhone(c);
       const prev = smaxIdRef.current;
       smaxIdRef.current = id;
       setCustomerId(id);
@@ -218,7 +221,7 @@ function LeadFormInner({ stages, user, uploadToken, onSignOut }: LeadFormProps &
         setCheckingCustomer(true);
         // Kèm SĐT: khách đổi kênh (IG → WA) có SMAX id mới vẫn nhận ra khách cũ.
         void leadToken()
-          .then((token) => checkLeadCustomer(token, id, phone ? formatPhone(String(phone)) : ""))
+          .then((token) => checkLeadCustomer(token, id, phone))
           .then((found) => {
             if (smaxIdRef.current !== id) return;
             setExisting(found);
@@ -227,6 +230,7 @@ function LeadFormInner({ stages, user, uploadToken, onSignOut }: LeadFormProps &
               for (const f of CRM_FIELDS) {
                 if (!form.isFieldTouched(f)) form.setFieldValue(f, found[f]);
               }
+              if (found.phone && !form.isFieldTouched("phone")) form.setFieldValue("phone", found.phone);
             }
           })
           .catch(() => {
@@ -244,15 +248,13 @@ function LeadFormInner({ stages, user, uploadToken, onSignOut }: LeadFormProps &
           form.setFieldValue("full_name", String(c.name));
         }
         if (phone && !form.getFieldValue("phone")) {
-          form.setFieldValue("phone", formatPhone(String(phone)));
+          fillPhone(phone);
         }
       } else if (id !== prev) {
         // Đổi sang khách khác: reset luôn giai đoạn/CSKH/lịch hẹn đang nhập của khách trước.
         form.resetFields([...CRM_FIELDS, "scheduled_at"]);
-        form.setFieldsValue({
-          full_name: c.name ? String(c.name) : "",
-          phone: phone ? formatPhone(String(phone)) : "",
-        });
+        form.setFieldsValue({ full_name: c.name ? String(c.name) : "" });
+        fillPhone(phone);
       }
     };
 

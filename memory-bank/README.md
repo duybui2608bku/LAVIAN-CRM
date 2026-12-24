@@ -73,6 +73,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-24 — Lead form điền số WhatsApp đang chat (openspec lead-form-wa-phone)
+- **Thay đổi:** hội thoại WhatsApp riêng thì ô SĐT điền sẵn số đang chat, không lấy số khách gõ trong tin nhắn; Instagram, nhóm, tài khoản ẩn số (`@lid`) vẫn theo số SMAX lưu. Khách đã có số trong CRM thì hiện số CRM, nên Cập nhật không ghi đè số đã sửa. Không đổi DB.
+- **File ảnh hưởng:** `lib/phone.ts` (+ test), `components/lead-form/lead-form.tsx`, `app/lead-form/actions.ts`, `openspec/changes/lead-form-wa-phone/*`
+- **Còn dở / ghi chú:** `setFieldValue` / `setFieldsValue` của antd 6 đánh dấu ô "đã chạm"; muốn giá trị về sau còn điền được thì dùng `setFields` với `touched: false`. Đã chạy form thật với dữ liệu SMAX giả (12 tình huống đều đúng); chưa thử trong SMAX bằng tài khoản Telesales.
+
+### 2026-12-24 — Sửa SĐT 1 khách, xoá mềm khách + lịch hẹn trùng (sửa tay dữ liệu, không đổi mã)
+- **Thay đổi:** khách `581ed286` bị lưu nhầm số WhatsApp của Lavian, đổi về đúng số khách đang chat trên SMAX. Khách trùng `f42af4d1` và lịch hẹn `2122bfbc` (không thẻ, không khoản thu, không tour) xoá mềm trước vì SĐT không được trùng.
+- **File ảnh hưởng:** không có (chỉ dữ liệu DB thật). Khôi phục: đặt lại `deleted_at = null` cho 2 dòng trên, nhưng phải đổi SĐT một bên trước.
+- **Còn dở / ghi chú:** nguyên nhân ở `components/lead-form/lead-form.tsx` (`c.phone ?? c.phones[0]`): SMAX ghi `phone` theo số khách gõ trong tin nhắn, kể cả khi đó là số của Lavian. Đã sửa mã ở mục trên (change `lead-form-wa-phone`). Còn 16 khách có SĐT khác số WhatsApp đang chat, chưa rà.
+
 ### 2026-12-24 — Trợ lý CRM: giọng "em", giải thích nguyên nhân, hiểu trang và lỗi đang gặp
 - **Thay đổi:** trả lời kiểu "Dạ em chào anh, vấn đề này là do ...": chào ở câu đầu (sau 6 tiếng không hỏi thì chào lại), nguyên nhân trước, cách xử lý sau. Mỗi câu hỏi gửi kèm trang đang mở và lỗi vừa hiện, nên hỏi "trang này", "lỗi này" là hiểu; khung chat có nút "Giải thích lỗi vừa hiện" và tối đa 2 câu gợi ý hỏi tiếp. Thêm các thông báo hay gặp (voucher, nhận tour, trùng lịch, thiếu quyền, hết phiên) vào kho kiến thức. Đã xem repo GitHub năm 2026, không thêm thư viện (lý do ở `design.md` mục 13). Không đổi DB.
 - **File ảnh hưởng:** `lib/assistant{,-server,-knowledge}.ts` (+ test), `lib/toast.ts`, `app/api/assistant/route.ts`, `components/layout/{assistant,app-shell}.tsx`, `messages/*.json`, `openspec/changes/crm-assistant/*`

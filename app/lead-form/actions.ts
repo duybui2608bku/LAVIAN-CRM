@@ -88,6 +88,7 @@ export type LeadInput = z.input<typeof schema>;
 export type LeadMode = "create" | "update";
 
 export type LeadCustomer = {
+  phone: string;
   stage: string;
   staff_id: string;
   staff_name: string;
@@ -193,6 +194,7 @@ export async function checkLeadCustomer(
     | { user_name: string; avatar_url: string | null }
     | null;
   return {
+    phone: data.phone ?? "",
     stage: data.stage ?? "",
     staff_id: data.staff_id ?? "",
     staff_name: staff?.user_name ?? "",
@@ -335,7 +337,7 @@ export async function submitLead(
     const meta = { full_name: d.full_name, ...regionNames(d.region_code) };
     const customer = {
       full_name: d.full_name,
-      // Cập nhật mà để trống SĐT → giữ SĐT đang có (form không điền sẵn SĐT từ CRM).
+      // Cập nhật mà để trống SĐT → giữ SĐT đang có (form có thể mở trước khi SĐT ở CRM kịp điền).
       ...(d.phone || mode === "create" ? { phone: d.phone } : {}),
       stage,
       staff_id: staffId,
