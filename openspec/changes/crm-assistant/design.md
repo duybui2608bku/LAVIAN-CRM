@@ -18,9 +18,10 @@ Beeknoee theo chuẩn OpenAI, model miễn phí giới hạn 30 request / phút,
 7. **Lưu câu hỏi đã che SĐT, email, link**, đúng bản đã gửi cho AI.
 8. **"Xoá hội thoại" chỉ ẩn khỏi khung chat** (`cleared_at`), quản trị viên vẫn thấy; hộp xác nhận nói rõ điều này.
 9. **Lưu hỏng không làm hỏng câu trả lời**: ghi log, vẫn trả lời.
+10. **Hộp chat không phải Drawer**: không có lớp phủ nên vừa đọc hướng dẫn vừa bấm trang được. Nằm dưới mọi drawer / modal (z-40 < 1000). Khung `Page` chừa `pb-20` để nút không che phân trang.
 
 ## Risks / Trade-offs
 
 - Luật đổi mà quên sửa kho kiến thức → trợ lý trả lời sai. Memory bank ghi quy ước: đổi luật thì sửa `lib/assistant-knowledge.ts`.
 - Giới hạn lượt hỏi nằm trong bộ nhớ từng máy chủ Vercel, chỉ chặn tương đối.
-- SĐT, email, link trong câu hỏi được che trước khi gửi; tên khách thì không che được, khung chat nhắc đừng nhập.
+- SĐT, email, link trong câu hỏi được che trước khi gửi; tên khách thì không che được. Dòng nhắc "đừng nhập tên, SĐT khách" trong khung chat đã bỏ theo yêu cầu chủ dự án (2026-12-24).

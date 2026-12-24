@@ -4,7 +4,7 @@ Chủ dự án phải tự trả lời nhân viên cách CRM vận hành (bấm 
 
 ## What Changes
 
-- **Trợ lý CRM**: nút trên thanh đầu trang (máy tính và điện thoại) mở khung chat, có ở mọi trang, đủ 3 ngôn ngữ.
+- **Trợ lý CRM**: nút nổi góc phải dưới (chủ dự án chốt 2026-12-24, thay nút ở thanh đầu trang) mở hộp chat, có ở mọi trang, đủ 3 ngôn ngữ. Điện thoại: hộp chat toàn màn hình.
 - **Kho kiến thức có cấu trúc**: mỗi tính năng là một chủ đề gồm phần tổng quan và phần chi tiết. Tên nút / menu lấy từ `messages/*.json`, nên luôn đúng chữ người dùng đang thấy.
 - **Theo vai trò**: chi tiết chỉ gửi cho AI khi người hỏi mở được trang đó (cùng luật với menu). Bộ phận khác chỉ có phần tổng quan. Đổi quyền ở trang Phân quyền thì trợ lý đổi theo.
 - **Beeknoee** (`BEEKNOEE_API_KEY` đã có), model chính lỗi thì gọi model dự phòng.

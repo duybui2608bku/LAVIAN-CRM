@@ -72,6 +72,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-24 — Trợ lý CRM thành nút nổi góc phải dưới (openspec crm-assistant)
+- **Thay đổi:** bỏ nút ở thanh đầu trang, thay bằng nút nổi mở hộp chat (điện thoại: toàn màn hình). Hộp chat không che thao tác của trang, chuyển trang vẫn mở. Khung `Page` chừa thêm chỗ cuối trang cho nút. Bỏ dòng ghi chú dưới ô nhập theo yêu cầu. Không đổi DB.
+- **File ảnh hưởng:** `components/layout/{assistant,app-shell,page}.tsx`, `messages/*.json`
+- **Còn dở / ghi chú:** đã xem ảnh chụp với dữ liệu giả (máy tính, tablet, điện thoại, nền tối), chưa xem với tài khoản thật. **Beeknoee chỉ miễn phí `deepseek-v4.1-flash-1214` đến hết 25/12/2026**: sau đó Trợ lý CRM và Kiểm tra booking có thể bị tính tiền hoặc ngừng chạy, cần chủ dự án xem giá và chọn model.
+
 ### 2026-12-24 — Trợ lý CRM: chatbot trả lời cách dùng hệ thống (openspec crm-assistant)
 - **Thay đổi:** nút dấu hỏi trên thanh đầu trang mở khung chat ở mọi trang, 3 ngôn ngữ. Kiến thức chia 27 chủ đề, mỗi chủ đề có phần tổng quan (ai cũng hỏi được) và phần chi tiết (chỉ người mở được trang đó). Phần không được xem không gửi cho AI. AI (Beeknoee) không đọc DB, không có công cụ; ngoài lề / bẻ lệnh thì hiện câu cố định. Không thêm thư viện. Hội thoại lưu DB: tải lại hay đổi thiết bị vẫn còn; quản trị viên xem mọi câu hỏi ở trang Câu hỏi trợ lý.
 - **File ảnh hưởng:** `lib/assistant{,-knowledge,-server}.ts` (+ test), `app/api/assistant/route.ts`, `app/(app)/feedback/assistant/page.tsx`, `components/feedback/assistant-log-view.tsx`, `components/layout/{assistant,app-shell}.tsx`, `lib/menu.ts`, `messages/*.json`, `.env.example`, migration `20261224150000_assistant_messages.sql`

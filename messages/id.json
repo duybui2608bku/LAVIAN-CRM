@@ -1829,7 +1829,6 @@
     "retry": "Coba lagi",
     "open": "Buka {page}",
     "failed": "Belum bisa menjawab. Silakan coba lagi.",
-    "note": "AI bisa salah. Admin bisa melihat pertanyaan untuk melengkapi panduan. Jangan masukkan nama atau nomor HP pelanggan.",
     "reply": {
       "greeting": "Halo! Saya menjawab cara memakai LAVIAN CRM: halaman, langkah kerja, aturan, dan masalah umum. Mau tanya apa?",
       "restricted": "Bagian ini milik departemen lain, jadi saya tidak bisa menjelaskan detailnya. Silakan tanya leader atau admin.",
@@ -1852,7 +1851,10 @@
     "loading": "Memuat percakapan…",
     "historyFailed": "Percakapan sebelumnya belum bisa dimuat.",
     "clearConfirm": "Hapus percakapan ini dari chat?",
-    "clearNote": "Admin tetap bisa melihat pertanyaan Anda."
+    "clearNote": "Admin tetap bisa melihat pertanyaan Anda.",
+    "close": "Tutup chat",
+    "subtitle": "Tanya cara memakai CRM",
+    "hello": "Halo! Butuh bantuan apa?"
   },
   "assistantLog": {
     "all": "Semua",

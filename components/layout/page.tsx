@@ -1,8 +1,8 @@
 import { PageTransition } from "@/components/layout/page-transition";
 import { cn } from "@/lib/utils";
 
-/** Padding + nhịp dọc của trang — khung xương (`app/(app)/loading.tsx`) dùng cùng để không xô lệch khi trang hiện ra. */
-export const PAGE_LAYOUT = "flex w-full flex-1 flex-col gap-4 p-4 sm:px-6 sm:py-5";
+/** Padding + nhịp dọc của trang — khung xương (`app/(app)/loading.tsx`) dùng cùng để không xô lệch khi trang hiện ra. `pb-20`: chỗ cho nút Trợ lý CRM, không che phân trang. */
+export const PAGE_LAYOUT = "flex w-full flex-1 flex-col gap-4 p-4 pb-20 sm:px-6 sm:pt-5";
 
 /**
  * Shell chung cho mọi trang trong `app/(app)`.
