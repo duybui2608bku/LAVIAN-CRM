@@ -622,7 +622,6 @@
     }
   },
   "reports": {
-    "title": "Reports",
     "refresh": "Reload",
     "metric": {
       "spend": "Spend",
@@ -667,7 +666,6 @@
   },
   "telesales": {
     "title": "Leader Telesales",
-    "refresh": "Refresh",
     "sourceError": "Some data sources failed — related figures show “-”",
     "card": {
       "messages": "Messages (FB)",
@@ -1795,8 +1793,6 @@
     "mixedCurrency": "The ad accounts use different currencies ({list}) and cannot be added together."
   },
   "salesReport": {
-    "title": "Sales report",
-    "refresh": "Refresh",
     "previous": "Compared with the previous period",
     "seller": "Sales",
     "unassigned": "Unassigned",
@@ -1821,8 +1817,6 @@
     "overdue": "{n} past appointments across the team are still marked Not arrived. Update them for a correct close rate."
   },
   "masterReport": {
-    "title": "Master report",
-    "refresh": "Refresh",
     "master": "Master",
     "tours": "Tours done",
     "bill": "Bill",

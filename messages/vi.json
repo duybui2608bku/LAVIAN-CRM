@@ -622,7 +622,6 @@
     }
   },
   "reports": {
-    "title": "Báo cáo",
     "refresh": "Tải lại",
     "metric": {
       "spend": "Chi tiêu",
@@ -667,7 +666,6 @@
   },
   "telesales": {
     "title": "Báo cáo Telesales",
-    "refresh": "Tải lại",
     "sourceError": "Một số nguồn dữ liệu lỗi — phần liên quan hiện “-”",
     "card": {
       "messages": "Tin nhắn (FB)",
@@ -1795,8 +1793,6 @@
     "mixedCurrency": "Các tài khoản quảng cáo dùng khác loại tiền ({list}) nên không cộng được."
   },
   "salesReport": {
-    "title": "Báo cáo Sales",
-    "refresh": "Tải lại",
     "previous": "So với kỳ trước",
     "seller": "Sales",
     "unassigned": "Chưa gán",
@@ -1821,8 +1817,6 @@
     "overdue": "{n} lịch hẹn của cả team đã qua ngày mà còn Chưa đến. Cập nhật trạng thái thì tỉ lệ chốt mới đúng."
   },
   "masterReport": {
-    "title": "Báo cáo Master",
-    "refresh": "Tải lại",
     "master": "Master",
     "tours": "Tour đã làm",
     "bill": "Hoá đơn",

@@ -1,19 +1,19 @@
 "use client";
 
 import * as React from "react";
-import { Alert, Button, Table, type TableProps } from "antd";
+import { Alert, Table, type TableProps } from "antd";
 import { useLocale, useTranslations } from "next-intl";
-import { CreditCard, HandCoins, ReceiptText, RefreshCw, Target, TrendingUp, Wallet } from "lucide-react";
+import { CreditCard, HandCoins, ReceiptText, Target, TrendingUp, Wallet } from "lucide-react";
 
 import { getSalesReport } from "@/app/(app)/cards/report/actions";
 import { DASH } from "@/components/common/cells";
 import { DataTable } from "@/components/common/data-table";
-import { DateRangeFilter, initialRange } from "@/components/common/date-range-filter";
+import { initialRange } from "@/components/common/date-range-filter";
 import { Section } from "@/components/common/section";
 import { StatCard } from "@/components/common/stat-card";
 import { UserAvatar } from "@/components/common/user-avatar";
-import { PageHeader, PageToolbar } from "@/components/layout/page";
 import { DeltaHint } from "@/components/reports/delta-hint";
+import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { formatRupiah } from "@/lib/currency";
 import { ratio, SALES_RATE } from "@/lib/reports";
 import type { SellerRow } from "@/lib/sales-report";
@@ -65,10 +65,7 @@ export function SalesReportView({ team }: { team: boolean }) {
 
   return (
     <>
-      <PageHeader title={t("title")} actions={
-        <Button icon={<RefreshCw className={cn("size-4", pending && "animate-spin")} />} onClick={load}>{t("refresh")}</Button>
-      } />
-      <PageToolbar><DateRangeFilter value={range} onChange={setRange} /></PageToolbar>
+      <ReportToolbar range={range} onRangeChange={setRange} pending={pending} onReload={load} />
 
       {report?.error ? <Alert type="error" showIcon title={report.error} /> : null}
       {data?.overdue ? <Alert type="warning" showIcon title={t("overdue", { n: num(data.overdue) })} /> : null}

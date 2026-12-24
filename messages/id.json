@@ -622,7 +622,6 @@
     }
   },
   "reports": {
-    "title": "Laporan",
     "refresh": "Muat ulang",
     "metric": {
       "spend": "Biaya iklan",
@@ -667,7 +666,6 @@
   },
   "telesales": {
     "title": "Leader Telesales",
-    "refresh": "Muat ulang",
     "sourceError": "Beberapa sumber data gagal — angka terkait ditampilkan “-”",
     "card": {
       "messages": "Pesan (FB)",
@@ -1795,8 +1793,6 @@
     "mixedCurrency": "Akun iklan memakai mata uang berbeda ({list}) sehingga tidak bisa dijumlahkan."
   },
   "salesReport": {
-    "title": "Laporan Sales",
-    "refresh": "Muat ulang",
     "previous": "Dibanding periode sebelumnya",
     "seller": "Sales",
     "unassigned": "Belum ditetapkan",
@@ -1821,8 +1817,6 @@
     "overdue": "{n} janji temu tim sudah lewat tetapi masih Belum datang. Perbarui statusnya agar tingkat closing benar."
   },
   "masterReport": {
-    "title": "Laporan Master",
-    "refresh": "Muat ulang",
     "master": "Master",
     "tours": "Tour selesai",
     "bill": "Tagihan",

@@ -34,7 +34,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ### Quy ước giao diện
 - **Ngôn ngữ:** next-intl, cookie `NEXT_LOCALE`, 3 bản `vi` / `en` / `id` ở `messages/`. Tiếng Việt: giữ 3 tên **Telesales · Sales · Master**, "quản trị viên" (không "admin").
-- **Trang** = `Page` / `PageHeader` / `PageToolbar`; **bảng** = `DataTable`, 20 dòng, chỉ xem. Sửa trong `AppDrawer` / `FormDrawer`, mặc định 1 cột, mở bằng icon ở cột tên.
+- **Trang** = `Page` / `PageHeader` / `PageToolbar` (trang báo cáo: `ReportToolbar`, không tiêu đề); **bảng** = `DataTable`, 20 dòng, chỉ xem. Sửa trong `AppDrawer` / `FormDrawer`, mặc định 1 cột, mở bằng icon ở cột tên.
 - **Có ngày thì có lọc ngày** (`DateRangePicker`, URL `?from=&to=`). Số dư cộng dồn thì không cần.
 - **Tab và bộ lọc:** đổi trang = `Tabs` gạch chân; lọc nhanh = `FilterTabs`, ngay trên `PageToolbar`; hàng lọc: nút chính → ngày → tìm → ô chọn → Xoá bộ lọc, không tự đặt `w-*`. Tím đặc chỉ cho nút chính.
 - **Trạng thái chờ:** giữ dữ liệu cũ và làm mờ (`fade-load` + `is-loading`, hoặc `DataTable loading`), lần đầu thì dòng xương. Lọc ngày qua URL dùng `useRangeNav`.
@@ -71,6 +71,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+
+### 2026-12-24 — 4 trang báo cáo: bỏ tiêu đề, ô ngày + Tải lại cùng 1 hàng
+- **Thay đổi:** `/reports`, Báo cáo Sales, Báo cáo Master bỏ `PageHeader`; ô chọn ngày và nút Tải lại chung 1 hàng như Báo cáo Telesales (điện thoại: ô ngày giãn hết chỗ, nút chỉ còn icon). Cả 4 trang dùng chung `ReportToolbar`; nhãn nút lấy từ `reports.refresh` nên bản tiếng Anh của 3 trang kia đổi "Refresh" thành "Reload". Xoá khoá dịch không còn dùng.
+- **File ảnh hưởng:** `components/reports/{report-toolbar,reports-view,sales-report-view,master-report-view,telesales-report-view}.tsx`, `messages/*.json`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt.
 
 ### 2026-12-24 — 3 báo cáo theo bộ phận: thêm Báo cáo Master, mở lại Báo cáo Sales (openspec department-reports)
 - **Thay đổi:** làm thật theo bản demo 19/12 (`docs/demo-bao-cao/`). Trang mới **Báo cáo Master** (`/tour/report`, menu Báo cáo; quản trị viên và Master Leader): tour đã làm, hoá đơn, công, khách, bán thêm, chưa xác nhận, biểu đồ theo ngày / loại, bảng từng Master, cảnh báo tour quá ngày chưa ai nhận. **Mở lại Báo cáo Sales**, bỏ cờ `SALES_REPORT_HIDDEN`: quản trị viên, Sales Leader xem cả team, Sales xem số của mình. Báo cáo Telesales giữ nguyên số liệu, chỉ tách biểu đồ tròn dùng chung. Trợ lý CRM biết 2 báo cáo này. Không đổi DB.
