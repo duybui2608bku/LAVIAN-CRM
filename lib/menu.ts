@@ -50,7 +50,11 @@ const MAIN: readonly Entry[] = [
       { key: "leaveApprovals", href: "/leave/approvals", rule: canReviewLeave },
     ],
   },
-  { key: "feedback", href: "/feedback", rule: "all" },
+  {
+    key: "feedback", href: "/feedback", rule: "all",
+    // Nhân viên hỏi trợ lý những gì (openspec `crm-assistant`).
+    children: [{ key: "assistantLog", href: "/feedback/assistant", rule: "admin" }],
+  },
 ];
 
 /** Tạm ẩn Báo cáo Sales với mọi người, kể cả quản trị viên (chốt 2026-12-17): ẩn khỏi menu và chặn gõ thẳng /cards/report. Đổi về false để mở lại. */

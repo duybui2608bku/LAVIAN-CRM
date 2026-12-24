@@ -1,0 +1,367 @@
+/**
+ * Kho kiến thức của Trợ lý CRM (openspec `crm-assistant`). ĐỔI LUẬT NGHIỆP VỤ HAY GIAO DIỆN THÌ SỬA Ở ĐÂY.
+ *
+ * - `overview`: ai cũng được gửi cho AI. Chỉ ghi tính năng làm gì, thuộc bộ phận nào; không ghi công thức, tỷ lệ, chỉ tiêu.
+ * - `detail`: chỉ gửi khi người hỏi mở được trang `href` (cùng luật với menu) hoặc `open` trả true.
+ * - `{nav.customers}` = khoá trong messages/*.json, `{stage.booked}` = trạng thái khách: thay bằng đúng chữ trên màn hình của người hỏi.
+ * - Repo công khai: không ghi tên, SĐT, giá bán, khoá.
+ */
+import { canReviewLeave } from "./leave.ts";
+import { canEnter, type Viewer } from "./menu.ts";
+
+export type Topic = {
+  id: string;
+  /** Trang của tính năng: vừa là link dưới câu trả lời, vừa là điều kiện xem `detail` khi không có `open`. */
+  href?: string;
+  open?: (v: Viewer) => boolean;
+  overview: string;
+  detail: string;
+};
+
+const everyone = () => true;
+const can = (...keys: Viewer["permissions"]) => (v: Viewer) => keys.some((k) => v.permissions.includes(k));
+const dept = (...list: string[]) => (v: Viewer) => v.role === "admin" || list.includes(v.department ?? "");
+
+export const TOPICS: readonly Topic[] = [
+  {
+    id: "general",
+    open: everyone,
+    overview: "Đăng nhập, tài khoản, chuông thông báo, ngôn ngữ, cách dùng chung của mọi trang.",
+    detail: `
+- Menu chỉ hiện trang mà bộ phận của bạn được cấp quyền. Thiếu menu hoặc thấy "{common.noAccessTitle}": nhờ quản trị viên kiểm tra bộ phận và quyền của tài khoản.
+- Bấm ảnh đại diện (góc trên bên phải) để mở {auth.myProfile} (đổi tên hiển thị, ảnh), {common.darkMode}, {common.language} (Việt, Anh, Indonesia), {auth.signOut}. Trên điện thoại các mục này nằm trong {nav.more}.
+- Quên hoặc muốn đổi mật khẩu: nhờ quản trị viên đặt lại; nhân viên không tự đổi được trong CRM.
+- Chuông: hiện 20 thông báo mới nhất, bấm vào một thông báo để mở đúng trang.
+- Mọi bảng có 20 dòng mỗi trang, có ô tìm, bộ lọc và nút {common.clearFilters}. Không thấy dữ liệu thì kiểm tra khoảng ngày đang lọc trước.
+- Dữ liệu người khác vừa sửa có thể trễ tối đa 30 giây; tải lại trang là thấy bản mới.
+- Dán ảnh: bấm vào ô ảnh rồi Ctrl + V. Ghi chú: Ctrl + Enter để lưu nhanh.
+- Điện thoại: mở menu của trình duyệt, chọn "Thêm vào màn hình chính" để dùng CRM như một ứng dụng.
+- Ngày giờ trong CRM theo giờ Việt Nam / Jakarta (UTC+7). Tiền là Rupiah; riêng công và giá tour của Master hiện VND.
+- Trang báo lỗi: bấm {errors.retry} hoặc tải lại. Vẫn lỗi thì chụp màn hình gửi qua {nav.feedback}.`,
+  },
+  {
+    id: "workflow",
+    open: everyone,
+    overview: "Luồng làm việc chung giữa Telesales, Sales, Master và chăm sóc khách hàng.",
+    detail: `
+Luồng của một khách:
+1. Telesales nhắn tin với khách trên SMAX, đưa khách vào CRM, theo dõi và tạo lịch hẹn.
+2. Khách tới cơ sở: Sales đổi lịch sang {appointments.visitStatus.arrived}, tư vấn, bán thẻ liệu trình, thu tiền.
+3. Mỗi buổi làm là một tour. Sales tạo hoặc chốt lịch tour, Master nhận tour, chụp ảnh trước / sau và ghi chú.
+4. Quản trị viên kiểm tra ảnh rồi xác nhận tour.
+5. Telesales / chăm sóc khách hàng hỏi thăm sau buổi làm và nhắc buổi tiếp theo.
+Ai làm việc gì:
+- Telesales: khách, lịch hẹn, xác nhận lịch, chăm sóc. Không đánh dấu khách đã đến, không bán thẻ.
+- Sales: trạng thái khách đến, thẻ, thu tiền, tour.
+- Master: nhận tour, ảnh, ghi chú, bán thêm dịch vụ. Không thu tiền.
+- Chỉ quản trị viên: huỷ thẻ, duyệt hoàn tiền, xoá khoản thu, xác nhận tour, gán Master cho người khác, quản lý tài khoản và quyền.`,
+  },
+  {
+    id: "profile360",
+    open: everyone,
+    overview: "Hồ sơ khách 360°: bấm tên khách ở bất kỳ trang nào để xem tổng quan một khách.",
+    detail: `
+- Bấm tên khách để mở {c360.title}. Các tab: {c360.tabs.overview}, {c360.tabs.portrait}, {c360.tabs.services}, {c360.tabs.photos}, {c360.tabs.messages}, {c360.tabs.timeline}. Mỗi bộ phận thấy khác nhau.
+- Quản trị viên, Trưởng nhóm Telesales, Sales, Sales Leader: xem đủ, kể cả tài chính.
+- Telesales và chăm sóc khách hàng: xem tin nhắn và sửa được, không xem tiền và ảnh trước / sau.
+- Master và Master Leader: chỉ xem; có ảnh trước / sau, không có tiền và tin nhắn. Master chỉ thấy lịch hẹn của mình.
+- {c360.messages.ai.run} (tab {c360.tabs.messages}): AI đọc 30 tin gần nhất, viết tóm tắt và điền chân dung.
+- {c360.portrait.add} (tab {c360.tabs.portrait}): gõ điều khách nói hoặc bạn nhận thấy, AI tự xếp vào đúng mục. Nội dung người nhập luôn được giữ, AI không ghi đè.`,
+  },
+  {
+    id: "customers",
+    href: "/customers",
+    overview: "{nav.customers}: danh sách khách và trạng thái tư vấn. Đây là trang làm việc của Telesales.",
+    detail: `
+- Thêm khách: bấm {customers.create}, nhập họ tên, SĐT, {customers.colSource}, trạng thái. Phần lớn khách vào CRM từ form lead trong SMAX, nên tìm trước khi tạo tay.
+- Một SĐT chỉ thuộc một khách. Báo SĐT đã thuộc khách khác: tìm số đó và dùng khách có sẵn. Số Indonesia đầu 62 tự đổi thành 0.
+- Khách WhatsApp bắt buộc có SĐT; khách Instagram để trống được.
+- {customers.colSource}: có hội thoại SMAX thì lấy theo hội thoại, không sửa tay; khách tạo tay thì bắt buộc chọn.
+- Trạng thái khách từ thấp đến cao: {stage.consulting}, {stage.potential}, {stage.consider}, {stage.booked}, {stage.deposited}, {stage.show_up}, {stage.purchase}.
+- Chỉ chọn tay được {stage.consulting}, {stage.potential}, {stage.consider}. Còn lại hệ thống tự chuyển: có lịch hẹn chờ thì {stage.booked}; có tiền cọc thì {stage.deposited}; Sales ghi khách đến thì {stage.show_up}; mua thẻ thì {stage.purchase}. Hệ thống chỉ nâng lên, không kéo lùi. Huỷ thẻ không đổi trạng thái khách.
+- {stage.potential} và {stage.consider} bắt buộc có {customers.followUpAt} và {customers.serviceCategories}.
+- Tiền cọc: nhập số tiền và ảnh chuyển khoản. Không giảm cọc xuống dưới phần đã trừ vào thẻ.
+- Xoá khách cần quyền xoá khách (Trưởng nhóm Telesales hoặc quản trị viên).
+- Người giới thiệu: chọn trong form khách. Khách đã mua thẻ thì chỉ quản trị viên đổi được.`,
+  },
+  {
+    id: "lead_form",
+    open: can("customers.edit"),
+    overview: "Form lead trong SMAX: Telesales dùng để đưa khách đang chat vào CRM.",
+    detail: `
+- Form nằm trong khung bên cạnh hội thoại SMAX, đăng nhập bằng tài khoản CRM. Chỉ Telesales, Trưởng nhóm Telesales và quản trị viên dùng được.
+- Form tự nhận ra khách cũ theo hội thoại, sau đó theo SĐT, rồi điền sẵn dữ liệu. Khách mới do người đang đăng nhập phụ trách; khách cũ giữ người phụ trách.
+- Chọn ngày hẹn thì trạng thái tự sang {stage.booked}; nhập tiền cọc thì tự sang {stage.deposited}. Vừa chọn {stage.booked} thì bắt buộc có lịch hẹn; vừa chọn {stage.deposited} thì bắt buộc có số tiền.
+- {leadForm.voucherGenerate}: lưu khách trước rồi mới tạo. Bấm {leadForm.voucherCopyImage} để dán vào tin nhắn, hoặc {leadForm.voucherDownload}.
+- Voucher dùng trong ngày phát giảm 500.000 Rupiah, từ hôm sau giảm 300.000 Rupiah, không hết hạn. Mỗi khách dùng một voucher.
+- Báo sai tài khoản hoặc không dùng được form: kiểm tra tài khoản có thuộc bộ phận Telesales không.`,
+  },
+  {
+    id: "potential",
+    href: "/customers/potential",
+    overview: "{nav.potential}: danh sách khách tiềm năng mà Telesales cần gọi lại.",
+    detail: `
+- Trang gồm mọi khách {stage.potential} và {stage.consider}, xếp theo giờ hẹn liên hệ lại. Tab: {potential.tab.overdue}, {potential.tab.today}, {potential.tab.upcoming}, {potential.tab.all}.
+- Cách làm: xử lý tab {potential.tab.overdue} trước, rồi {potential.tab.today}. Đọc tin nhắn, liên hệ khách, chọn tình trạng ở cột {potential.colStatus}.
+- Khách còn quan tâm hoặc chưa phản hồi: đặt {potential.colFollowUp} mới. Khách đồng ý hẹn: chọn chuyển đổi đặt lịch, form tạo lịch mở ra, lưu xong khách tự rời danh sách.
+- Khách sang {stage.booked} trở lên thì lịch nhắc tự xoá.
+- Mục tiêu hằng ngày: không còn khách ở {potential.tab.overdue}.`,
+  },
+  {
+    id: "bookings",
+    href: "/customers/bookings",
+    overview: "{nav.bookings}: nơi Telesales tạo và xác nhận lịch hẹn.",
+    detail: `
+- Tạo lịch: bấm {bookings.create}, chọn khách (hoặc {appointments.quickCustomer}), chọn ngày giờ, nhóm dịch vụ, Telesales, ghi chú, rồi lưu.
+- Một khách không có 2 lịch cùng giờ. Khách đã có lịch trong ngày thì form hỏi lại; khách chỉ đổi giờ thì mở lịch cũ để sửa.
+- Tab: {bookings.tab.today}, {bookings.tab.tomorrow}, {bookings.tab.action}, {bookings.tab.all}. Có ô lọc khoảng ngày hẹn; 4 ô số liệu đầu trang luôn tính trên toàn bộ lịch.
+- {bookings.tab.action} = lịch từ hôm nay trở đi, khách chưa đến, còn {appointments.bookingStatus.pending} hoặc {appointments.bookingStatus.rescheduled}.
+- {appointments.bookingConfirm} do Telesales chọn: {appointments.bookingStatus.pending}, {appointments.bookingStatus.confirmed}, {appointments.bookingStatus.rescheduled}, {appointments.bookingStatus.cancelled}. Khách đã đến thì tự tính là {appointments.bookingStatus.confirmed} và không huỷ / đổi lịch ở cột này.
+- Telesales không chọn được {appointments.visitStatus.arrived}: việc đó của Sales tại cơ sở.
+- Nên gọi xác nhận lịch ngày mai vào buổi chiều hôm trước.`,
+  },
+  {
+    id: "booking_check",
+    href: "/customers/bookings/check",
+    open: can("telesales.view"),
+    overview: "{bookings.view.check}: công cụ của Trưởng nhóm Telesales để rà lại lịch hẹn.",
+    detail: `
+- Tab {bookings.view.check} trong {nav.bookings}. AI đọc tin nhắn SMAX quanh lúc tạo lịch để xem khách đã chốt ngày chưa.
+- Kết quả: {bookingCheck.groups.fake} (khách chưa chốt ngày nào mà vẫn có lịch), {bookingCheck.groups.ask} (tin nhắn chưa đủ, khách chốt ngày khác, khách huỷ hoặc xin dời), {bookingCheck.groups.ok}, {bookingCheck.groups.unchecked}.
+- Lọc theo ngày khách hẹn đến hoặc ngày tạo booking. Bấm nút kiểm tra để chạy cả danh sách.
+- AI có thể sai: xem tin nhắn làm căn cứ, rồi Leader tự kết luận {bookingCheck.reviews.real} hoặc {bookingCheck.reviews.fake}. Kết luận của Leader được ưu tiên.
+- Kết quả không đổi trạng thái lịch và không đổi số liệu báo cáo. Đổi giờ lịch thì phải kiểm tra lại.`,
+  },
+  {
+    id: "smax_report",
+    href: "/customers/smax-report",
+    overview: "{nav.smaxReport}: số liệu chuyển đổi hội thoại SMAX của Telesales.",
+    detail: `
+- Chọn khoảng ngày, lọc Telesales / nguồn, bấm {smaxReport.refresh}. Số liệu tính theo tag trên hội thoại SMAX.
+- {smaxReport.card.newCustomers}: hội thoại lần đầu. {smaxReport.card.reEngaged}: khách cũ nhắn lại.
+- Tỉ lệ tổng: {smaxReport.rate.bookingTotal}. Khách mới: {smaxReport.rate.bookingNew}. Khách cũ: {smaxReport.rate.bookingOld}.
+- Nhân viên không có số liệu riêng: có thể tài khoản chưa ghép ID SMAX, nhờ quản trị viên nhập ở trang {nav.users}.`,
+  },
+  {
+    id: "sales_management",
+    href: "/appointments",
+    overview: "{nav.appointments}: nơi Sales đón khách, theo dõi lịch hẹn trong ngày, tiền và nhân sự của từng lịch.",
+    detail: `
+- Đầu ca: bấm {appointments.today} để xem khách hẹn hôm nay. Mở lịch bằng biểu tượng ở cột tên khách.
+- Khách tới: mở lịch, đổi trạng thái sang {appointments.visitStatus.arrived}, chọn tên bạn ở ô Sales (bắt buộc), bấm {appointments.saveUpdate}.
+- Trạng thái: {appointments.visitStatus.waiting}, {appointments.visitStatus.arrived}, {appointments.visitStatus.in_progress} (cần Master hoặc Sales), {appointments.visitStatus.done} (bắt buộc có Master), {appointments.visitStatus.rescheduled}, {appointments.visitStatus.cancelled}.
+- Sales, Sales Leader, quản trị viên đổi được mọi trạng thái. Master chỉ chọn được {appointments.visitStatus.done}. Telesales chỉ đổi giữa {appointments.visitStatus.waiting}, {appointments.visitStatus.rescheduled}, {appointments.visitStatus.cancelled}.
+- Hệ thống tự đổi: bán thẻ thì lịch hôm đó thành {appointments.visitStatus.arrived}; quản trị viên xác nhận tour thì lịch cùng ngày thành {appointments.visitStatus.done}.
+- Khách tự tới không có lịch: bấm {appointments.create}, chọn khách hoặc {appointments.quickCustomer}.
+- Lịch đã có Sales thì đổi sang người khác được, không để trống lại được.
+- {appointments.bookingConfirm} là việc của Telesales.
+- {appointments.statCollected} là tiền đã thu ở thẻ; lịch hẹn không lưu tiền riêng.`,
+  },
+  {
+    id: "cards",
+    href: "/cards",
+    overview: "{nav.cards}: gói dịch vụ khách mua, gồm số buổi, giá, tiền đã thu và công nợ. Sales bán thẻ và thu tiền.",
+    detail: `
+Bán thẻ:
+1. Khách phải đã đến ({appointments.visitStatus.arrived}) thì nút {appointments.sellCard} mới dùng được.
+2. Chọn dịch vụ, chỉnh {cards.sessions} và {cards.price}, nhập {cards.voucher} nếu có rồi bấm {cards.voucherApply}.
+3. Xem lại lộ trình tour dự kiến, bấm {cards.confirmSell}. Tiền cọc chưa dùng của khách tự trừ vào thẻ.
+- Một lịch hẹn có tối đa một thẻ; bán thêm thì vào thẻ đó bấm {cards.addService}.
+- Một thẻ bán được cả mày và môi. Mỗi nhóm dịch vụ chỉ 1 dịch vụ chính; mực, phí Master, sản phẩm không giới hạn.
+- {cards.sendMeta}: giữ tích với khách thật, chỉ bỏ tích khi tạo thẻ thử.
+Tiền:
+- {cards.value} = tổng giá dịch vụ trừ voucher. {cards.collected} = cọc trừ vào thẻ + các khoản thu. {cards.due} = {cards.value} trừ {cards.collected}.
+- Thu tiền: mở thẻ, mục {cards.payments}, nhập số tiền, chọn {cards.method.cash} / {cards.method.bank} / {cards.method.card}, dán ảnh hoá đơn, bấm {cards.addPayment}. Không thu quá công nợ.
+- Thu nhầm: chỉ quản trị viên xoá được khoản thu, báo mã thẻ cho họ. Thiếu ảnh thì bổ sung ảnh vào khoản thu sau được.
+Voucher:
+- Dùng trong ngày phát giảm 500.000 Rupiah, từ hôm sau giảm 300.000 Rupiah, không hết hạn. Mỗi khách một voucher cho các thẻ chưa huỷ.
+- Sales tự tạo bằng nút {cards.voucherIssue}, tối đa 30 mã mỗi người mỗi tháng.
+Sửa thẻ:
+- Khách đổi kỹ thuật (ví dụ Ombre sang Hairstroke) hoặc sai giá: bấm {cards.editItem} ở dòng dịch vụ của thẻ. Chỉ đổi trong cùng nhóm, và chỉ khi chưa Master nào nhận tour của dịch vụ đó. Giá trị thẻ không được thấp hơn số đã thu.
+- Sửa số buổi: nhấp đúp vào số buổi; không nhỏ hơn số buổi đã làm.
+- {cards.deleteItem}: chỉ khi dịch vụ chưa có tour thật và thẻ còn dịch vụ khác.
+Hoàn và huỷ:
+- Hoàn tiền: bấm {cards.refundRequest}, nhập số tiền và lý do, quản trị viên duyệt. Số hoàn không quá số đã thu. Duyệt xong thẻ khoá, công nợ về 0, tour chưa ai nhận bị xoá, không hoàn tác được.
+- Huỷ thẻ: chỉ quản trị viên, khi thẻ chưa có tiền thu và chưa có tour Master nhận.
+- Mọi thao tác được ghi ở {cards.history.title}. In thẻ: {cards.print}.`,
+  },
+  {
+    id: "tour_sales",
+    href: "/cards",
+    open: can("cards.edit"),
+    overview: "Tạo tour: Sales lên buổi làm từ thẻ liệu trình để Master nhận.",
+    detail: `
+- Tour luôn thuộc một thẻ. Mở thẻ, mục {cards.journey}, bấm {cards.createTour}, chọn ngày, giờ, dịch vụ. Master nhận được thông báo.
+- Hết số buổi thì chỉ quản trị viên tạo thêm được; hoặc tăng số buổi của thẻ trước.
+- Bán thẻ mày / môi xong hệ thống tự lập các tour {tour.status_planned}. Mày: sau Laser 20 ngày, sau Làm mới hoặc Dặm 45 ngày. Môi: mỗi bước 60 ngày. Mí chưa có lộ trình tự động.
+- Sửa ngày một tour dự kiến thì các tour dự kiến sau tự dời theo. Tour dự kiến chưa chốt với khách nên Master chưa nhận được.
+- {tour.schedule}: gọi khách, chọn ngày rồi chốt; tour chuyển sang {tour.status_pending} cho Master. Phải chốt tour dự kiến sớm nhất của thẻ trước.
+- Loại tour (Làm mới, Dặm, Laser, Plasma) chỉ chọn lúc tạo; sai loại thì nhờ quản trị viên sửa.`,
+  },
+  {
+    id: "tour",
+    href: "/tour",
+    overview: "{nav.tour}: trang làm việc của Master, mỗi tour là một buổi làm dịch vụ. Master nhận tour, chụp ảnh, ghi chú.",
+    detail: `
+- Trạng thái: {tour.status_planned} (chưa chốt với khách), {tour.status_pending} (chờ Master nhận), {tour.status_claimed} (đã có Master, chờ duyệt), {tour.status_confirmed} (quản trị viên đã duyệt, khoá).
+- Nhận tour: tab {tour.tabPending}, bấm {tour.claim}. Ai nhận trước được trước. Chỉ Master nhận được, và không nhận hộ người khác.
+- Trước khi làm: đọc ghi chú của Sales, chân dung khách, ảnh buổi trước (bấm tên khách).
+- Trong {tour.tourDetail}: chụp {tour.beforePhotos}, làm xong chụp {tour.afterPhotos} cùng góc; ảnh tự lưu, không có nút lưu. {tour.extraPhotos} chọn được nhiều ảnh.
+- Ghi chú: tình trạng da, màu mực, phản ứng của khách, lời dặn. Chỉ người viết xoá được ghi chú của mình.
+- Nhận nhầm: bấm {tour.release}, chỉ khi tour còn {tour.status_claimed}.
+- Bán thêm: mở thẻ của tour bạn đã nhận, bấm {cards.addService}, chọn dịch vụ, số buổi, giá; có thể chọn {cards.sharedSales}. Sales thu tiền phần bán thêm. Master không xem được tiền đã thu và công nợ của khách, cần thì hỏi Sales.
+- Tour đã xác nhận bị khoá: muốn sửa ảnh, ghi chú hay loại thì báo quản trị viên.
+- Không mở được camera: cho phép trình duyệt dùng camera trong cài đặt điện thoại.
+- {tour.tabMine} mặc định hiện tháng này; đổi khoảng ngày để xem tháng khác.`,
+  },
+  {
+    id: "master_pay",
+    href: "/tour",
+    open: dept("technician", "technician_leader"),
+    overview: "Công của Master: tính theo từng tour. Cách tính chỉ Master và quản trị viên xem.",
+    detail: `
+- Công = giá dịch vụ trong thẻ (sau khi trừ phần voucher) nhân tỷ lệ theo loại tour: {tour.detail_new} 7%, {tour.detail_retouch} 3% mỗi lần, {tour.detail_laser} và {tour.detail_plasma} 0%.
+- Ví dụ: dịch vụ 5.000.000 Rupiah không voucher: Làm mới được 350.000, mỗi lần Dặm được 150.000 Rupiah. Màn hình Master hiện số quy đổi VND.
+- Thẻ VIP mày + môi mà một dòng ghi giá 0: tiền tự chia đôi cho hai dịch vụ khi tính công.
+- Công hiện ngay khi nhận tour, nhưng chỉ phần {tour.status_confirmed} mới được duyệt. Thiếu ảnh trước / sau có thể bị duyệt chậm.
+- Đối chiếu cuối tháng ở trang {nav.upsells}. Thấy sai loại, sai người, thiếu tour thì báo quản trị viên.`,
+  },
+  {
+    id: "upsells",
+    href: "/upsells",
+    overview: "{nav.upsells}: lịch sử tour đã làm và dịch vụ bán thêm của từng người.",
+    detail: `
+- Mặc định hiện tháng này, đổi khoảng ngày để xem kỳ khác. Mỗi người chỉ thấy phần của mình; quản trị viên thấy tất cả.
+- Dịch vụ bán thêm vào thẻ có sẵn được gắn nhãn Upsale, ghi tên người bán và {upsells.sharedSales} nếu có.
+- Trạng thái dòng bán thêm: {upsells.valid}, {upsells.refunded}, {upsells.cardRefunded}, {upsells.cancelled}.`,
+  },
+  {
+    id: "care",
+    href: "/care/cards",
+    overview: "{nav.care}: danh sách khách có thẻ cần hỏi thăm sau buổi làm hoặc nhắc buổi tiếp theo. Telesales và chăm sóc khách hàng làm.",
+    detail: `
+- Ba loại việc: {care.types.aftercare} (khách vừa làm tour), {care.types.reminder} (sắp tới tour đã chốt lịch), {care.types.journey} (đã tới lúc làm buổi tiếp theo mà chưa hẹn).
+- Hạn: hỏi thăm trong 48 giờ sau giờ tour. Nhắc tour: nhắn chậm nhất 3 ngày trước tour; việc hiện ra khi tour còn 7 ngày.
+- Hệ thống đọc SMAX để biết đã nhắn chưa: có tin Lavian gửi trong khoảng đó thì tính là đã nhắn và rời {care.ranges.todo}. Khách không có hội thoại SMAX thì tính là chưa nhắn.
+- Cách làm: mở {care.ranges.todo}, liên hệ bằng {care.chat} hoặc {care.whatsapp}, rồi bấm {care.checkin} và ghi khách thấy thế nào (không bắt buộc). Ghi chú lưu vào hồ sơ khách.
+- Bấm nhầm: {care.undo}, chỉ người ghi hoặc quản trị viên làm được.
+- Khách đồng ý buổi tiếp theo thì tạo lịch hẹn, việc chuyển sang {care.ranges.booked}.
+- Lọc theo nhân viên; trang nhớ lựa chọn lần trước.`,
+  },
+  {
+    id: "referrals",
+    href: "/referrals",
+    overview: "{nav.referrals}: theo dõi người giới thiệu khách. Cách tính hoa hồng do quản trị viên quản lý.",
+    detail: `
+- Hoa hồng = 5% tiền đã thu của mọi thẻ chưa huỷ của khách được giới thiệu, cộng dồn không giới hạn thời gian, trừ số đã chi. Khách hoàn tiền sau khi đã chi thì số còn phải trả thành âm.
+- Gắn người giới thiệu ở form khách. Khách đã có thẻ thì chỉ quản trị viên đổi được.
+- Ghi chi: mở người giới thiệu, nhập số tiền, bấm {referrals.addPayout}. Chỉ quản trị viên xoá được lần chi.`,
+  },
+  {
+    id: "documents",
+    href: "/documents",
+    overview: "{nav.documents}: quy định, quy trình, biểu mẫu, video đào tạo.",
+    detail: `
+- Mỗi người chỉ thấy tài liệu dành cho bộ phận mình hoặc cho mọi bộ phận. Có thích, bình luận và trả lời bình luận để hỏi.
+- Hướng dẫn chi tiết kèm video theo từng bộ phận nằm ở danh mục {documents.cat_training}.
+- Chỉ quản trị viên thêm, sửa, xoá tài liệu; tài liệu có thể có bản Việt, Anh, Indonesia, tệp PDF và video.`,
+  },
+  {
+    id: "leave",
+    href: "/leave",
+    overview: "{nav.leave}: gửi đơn xin nghỉ và xem lịch nghỉ.",
+    detail: `
+- Gửi đơn: vào {nav.leave}, bấm {leave.create}, chọn loại nghỉ, ngày, buổi (chỉ khi nghỉ 1 ngày), lý do, rồi {leave.send}.
+- Tự duyệt khi đủ 3 điều kiện: báo trước ít nhất 3 ngày; không trùng ngày với người cùng bộ phận đã được duyệt (Leader tính chung nhóm, nghỉ nửa ngày cũng tính); tối đa 1 ngày Thứ 6, Thứ 7 hoặc Chủ nhật mỗi tháng.
+- Thiếu điều kiện thì đơn ở {leave.status_pending}, có ghi điều kiện chưa đạt. Nghỉ ốm hay việc gấp vẫn gửi được.
+- Mỗi bộ phận chỉ 1 người nghỉ một ngày; quản lý cũng không duyệt người thứ hai được nếu chưa huỷ phép người trước.
+- Số ngày tính cả hai đầu, gồm cả cuối tuần và ngày lễ. Xin bù được cho ngày đã qua tối đa 30 ngày. Nửa ngày tính 0,5.
+- Tự huỷ được đơn còn {leave.status_pending}. Đơn đã duyệt thì nhờ người duyệt bấm {leave.revoke}.
+- {nav.leaveCalendar}: mọi người thấy đơn đã duyệt và ngày lễ Indonesia. Lý do nghỉ chỉ người gửi và người duyệt đọc được.
+- CRM chỉ đếm số ngày đã nghỉ, chưa trừ quỹ phép năm.`,
+  },
+  {
+    id: "leave_approvals",
+    href: "/leave/approvals",
+    open: canReviewLeave,
+    overview: "{nav.leaveApprovals}: quản trị viên và Trưởng nhóm Telesales duyệt đơn nghỉ chưa đủ điều kiện tự duyệt.",
+    detail: `
+- Tab {leave.status_pending} luôn hiện mọi đơn chờ, kể cả ngoài khoảng ngày đang lọc. Bấm {leave.approve} hoặc {leave.reject}, có thể kèm ghi chú gửi nhân viên.
+- Báo người cùng bộ phận đã được duyệt nghỉ trùng ngày: {leave.revoke} người đó trước, hoặc từ chối đơn này.
+- Đơn đã duyệt chỉ còn {leave.revoke}; đơn đã từ chối hoặc đã huỷ không đổi lại được. Không ai tự duyệt đơn của mình.`,
+  },
+  {
+    id: "feedback",
+    href: "/feedback",
+    overview: "{nav.feedback}: gửi góp ý, báo lỗi, đề xuất cho quản lý.",
+    detail: `
+- Bấm {feedback.create}, chọn loại, nhập tiêu đề, nội dung, dán ảnh chụp màn hình nếu có, rồi {feedback.send}.
+- Nhân viên chỉ thấy góp ý của mình; quản trị viên thấy tất cả, phản hồi và đổi trạng thái. Có phản hồi thì chuông báo.
+- Chỉ xoá được góp ý còn trạng thái {feedback.status_new}.
+- Câu hỏi gửi {assistant.title} được lưu lại; quản trị viên xem ở {nav.assistantLog} để bổ sung hướng dẫn.`,
+  },
+  {
+    id: "services",
+    href: "/services",
+    overview: "{nav.services}: bảng nhóm dịch vụ và giá niêm yết.",
+    detail: `
+- Xem nhóm dịch vụ, tên, giá Rupiah. Người chỉ có quyền xem thì không sửa được.
+- Người có quyền sửa: thêm, đổi giá, bật / tắt {services.colActive}. {services.tourableLabel}: bật thì dịch vụ sinh tour và tính công Master; tắt cho mực, phí, sản phẩm.
+- Dịch vụ đã dùng trong lịch, tour hoặc thẻ thì không xoá được, hãy tắt {services.colActive}. Đổi giá niêm yết không đổi thẻ đã bán.`,
+  },
+  {
+    id: "reports",
+    href: "/reports",
+    overview: "{nav.reports}: số liệu kinh doanh tổng, dành cho quản trị viên.",
+    detail: `
+- {reports.metric.data}: khách tạo trong kỳ. {reports.metric.bookings}: lịch có ngày tạo trong kỳ. {reports.metric.arrivals}: lịch có ngày hẹn trong kỳ và khách đã đến. {reports.metric.purchases}: thẻ chưa huỷ tạo trong kỳ.
+- {reports.metric.revenue}: tiền thực thu của thẻ trong kỳ, gồm cọc trừ vào thẻ, hoàn tiền trừ ngược.
+- Tỉ lệ chốt = Mua chia Đã đến. Đếm theo sự kiện trong kỳ nên kỳ ngắn có thể hơn 100%.
+- Hoa hồng Sales = 5% tiền thực thu. Thẻ tính cho Sales trên lịch hẹn; không có thì tính cho người tạo thẻ.
+- Chi tiêu và tin nhắn lấy từ Facebook Ads. Ô hiện gạch ngang là nguồn đó đang lỗi, thường do token hết hạn.
+- {nav.salesReport} đang tạm ẩn.`,
+  },
+  {
+    id: "telesales_report",
+    href: "/reports/telesales",
+    overview: "{nav.telesales}: hiệu suất nhóm Telesales, dành cho Trưởng nhóm Telesales và quản trị viên.",
+    detail: `
+- {telesales.card.bookings}: lịch tạo trong kỳ. {telesales.card.newBookings}: lịch của khách cũng được tạo trong kỳ. {telesales.card.arrived}: lịch có ngày hẹn trong kỳ và khách đã đến.
+- {telesales.card.confirmed} gồm cả lịch khách đã đến mà Telesales chưa bấm xác nhận.
+- KPI: tỉ lệ đặt lịch trên hội thoại là 12%. Hoàn thành KPI = tỉ lệ của nhân viên chia 12%.
+- Nhân viên báo chưa ghép SMAX: quản trị viên nhập ID SMAX ở trang {nav.users}.`,
+  },
+  {
+    id: "marketing",
+    href: "/marketing",
+    overview: "{nav.marketing}: theo dõi quảng cáo, dành cho quản trị viên.",
+    detail: `
+- Chi tiêu, tin nhắn, khách tiềm năng, đặt lịch, đến cơ sở theo chiến dịch và theo số WhatsApp, cộng từ các tài khoản quảng cáo Facebook của Lavian.
+- Bật / tạm dừng chiến dịch ngay trong bảng, có hỏi lại trước khi đổi.
+- Trang báo token sắp hết hạn hoặc đã hết hạn: cập nhật biến môi trường được nêu tên trên máy chủ.
+- Sự kiện chưa gửi được lên Meta: bấm {marketing.health.resend}.
+- Số WhatsApp chưa nối Pancake thì chưa biết khách đến từ quảng cáo nào.`,
+  },
+  {
+    id: "users",
+    href: "/users",
+    overview: "{nav.users} và {nav.permissions}: quản trị viên quản lý tài khoản và quyền.",
+    detail: `
+- Tạo tài khoản: {users.create}, nhập email, tên, mật khẩu, vai trò, bộ phận. Chưa gán bộ phận thì tài khoản chưa có quyền nào.
+- {users.resetPassword}: đặt mật khẩu mới cho nhân viên. {users.ban}: khoá tài khoản, mất mọi quyền; {users.unban} để mở lại. Không tự khoá chính mình.
+- {users.colSmaxId}: 24 ký tự, cần cho báo cáo Telesales.
+- {nav.permissions}: tích quyền theo bộ phận rồi bấm {users.saveChanges}, có hiệu lực ngay. Tích Thêm / Sửa hoặc Xoá thì tự có Xem, trừ lịch hẹn: Telesales sửa lịch được mà không cần xem {nav.appointments}.
+- Trợ lý CRM trả lời theo quyền này: bộ phận mở được trang nào thì hỏi sâu được trang đó.`,
+  },
+  {
+    id: "vouchers",
+    href: "/vouchers",
+    overview: "{nav.vouchers}: nhật ký voucher, dành cho quản trị viên.",
+    detail: `
+- Mỗi voucher một dòng: mã, khách, loại Telesales hay Sales, người tạo, thẻ đã dùng, trạng thái {vouchers.status_unused} / {vouchers.status_used} / {vouchers.status_cancelled}.
+- Huỷ thẻ thì khách dùng voucher lại được cho thẻ khác.`,
+  },
+];
+
+/** Người này xem được phần chi tiết của chủ đề không. */
+export const canReadDetail = (t: Topic, v: Viewer) => (t.open ? t.open(v) : canEnter(t.href!, v));

@@ -284,7 +284,8 @@
     "leaveApprovals": "Leave approvals",
     "vouchers": "Voucher log",
     "salesReport": "Sales report",
-    "upsellHistory": "Upsell history"
+    "upsellHistory": "Upsell history",
+    "assistantLog": "Assistant questions"
   },
   "errors": {
     "notFoundTitle": "Page not found",
@@ -1760,6 +1761,7 @@
     "badSmaxToken": "SMAX_TOKEN is expired or wrong — update the environment variable.",
     "missingBeeknoeeKey": "BEEKNOEE_API_KEY is missing.",
     "badBeeknoeeKey": "BEEKNOEE_API_KEY is wrong or blocked.",
+    "assistantTooFast": "You are asking too fast. Wait about a minute and try again.",
     "aiBadAnswer": "The AI answered in the wrong format. Try again.",
     "smaxPaging": "Couldn't page through SMAX conversations.",
     "tooManyThreads": "Too many conversations — choose a shorter date range.",
@@ -1816,5 +1818,55 @@
     "note": "A card counts for the Sales on its appointment, or its creator if there is none. Collected and Upsell count on the day they happen, including on earlier cards. Outstanding is the current balance.",
     "mine": "Commission this period {commission}. Voucher discounts {discount} ({n} cards).",
     "overdue": "{n} past appointments across the team are still marked Not arrived. Update them for a correct close rate."
+  },
+  "assistant": {
+    "title": "CRM assistant",
+    "intro": "Ask how to use the CRM: where to click, why something is blocked, what the rules are. The assistant cannot see your data or act for you.",
+    "placeholder": "Ask how to use the CRM…",
+    "send": "Send question",
+    "clear": "Clear chat",
+    "thinking": "Finding the answer…",
+    "retry": "Try again",
+    "open": "Open {page}",
+    "failed": "Could not answer. Please try again.",
+    "note": "AI can be wrong. Admins can see questions to improve the guidance. Do not enter customer names or phone numbers.",
+    "reply": {
+      "greeting": "Hi! I answer questions about using LAVIAN CRM: pages, steps, rules and common errors. What do you need?",
+      "restricted": "This belongs to another department, so I can’t go into detail. Please ask your leader or an admin.",
+      "unknown": "I don’t have information about this yet. Ask an admin, or send it as feedback so it can be added.",
+      "off_topic": "I only answer questions about using LAVIAN CRM. Try asking about a page or a step in the CRM."
+    },
+    "suggest": {
+      "customers": "When does a customer status change by itself?",
+      "potential": "In what order should I follow up potential customers?",
+      "bookings": "What if a customer changes the appointment time?",
+      "care": "How soon must I check in after a tour?",
+      "appointments": "What do I click when a customer arrives?",
+      "cards": "How do I fix a wrong payment?",
+      "tour": "How do I return a tour I claimed by mistake?",
+      "leave": "When is a leave request approved automatically?",
+      "reports": "How is the close rate calculated?",
+      "users": "How do I create an account for new staff?",
+      "feedback": "Where do I report a CRM problem?"
+    },
+    "loading": "Loading conversation…",
+    "historyFailed": "Could not load your earlier conversation.",
+    "clearConfirm": "Clear this conversation from the chat?",
+    "clearNote": "Admins can still see the questions you asked."
+  },
+  "assistantLog": {
+    "all": "All",
+    "status_unknown": "No information yet",
+    "status_restricted": "Another department",
+    "status_off_topic": "Off topic",
+    "status_answer": "Answered",
+    "status_greeting": "Greeting",
+    "colQuestion": "Question",
+    "colUser": "Asked by",
+    "colTime": "Asked at",
+    "colStatus": "Result",
+    "allUsers": "Everyone",
+    "empty": "No questions in this date range",
+    "detail": "Question details"
   }
 }

@@ -284,7 +284,8 @@
     "leaveApprovals": "Duyệt đơn nghỉ",
     "vouchers": "Log voucher",
     "salesReport": "Báo cáo Sales",
-    "upsellHistory": "Lịch sử bán thêm"
+    "upsellHistory": "Lịch sử bán thêm",
+    "assistantLog": "Câu hỏi trợ lý"
   },
   "errors": {
     "notFoundTitle": "Không tìm thấy trang",
@@ -1760,6 +1761,7 @@
     "badSmaxToken": "SMAX_TOKEN hết hạn hoặc sai — cập nhật biến môi trường.",
     "missingBeeknoeeKey": "Thiếu BEEKNOEE_API_KEY.",
     "badBeeknoeeKey": "BEEKNOEE_API_KEY sai hoặc đã bị khoá.",
+    "assistantTooFast": "Bạn hỏi hơi nhanh. Chờ khoảng 1 phút rồi hỏi tiếp.",
     "aiBadAnswer": "AI trả lời sai định dạng, hãy thử lại.",
     "smaxPaging": "Không phân trang được hội thoại SMAX.",
     "tooManyThreads": "Quá nhiều hội thoại — chọn khoảng ngày ngắn hơn.",
@@ -1816,5 +1818,55 @@
     "note": "Thẻ tính cho Sales trên lịch hẹn; không có thì tính cho người tạo thẻ. Đã thu và Bán thêm theo ngày phát sinh, kể cả trên thẻ kỳ trước. Công nợ là số hiện tại.",
     "mine": "Hoa hồng trong kỳ {commission}. Voucher đã giảm {discount} ({n} thẻ).",
     "overdue": "{n} lịch hẹn của cả team đã qua ngày mà còn Chưa đến. Cập nhật trạng thái thì tỉ lệ chốt mới đúng."
+  },
+  "assistant": {
+    "title": "Trợ lý CRM",
+    "intro": "Hỏi cách dùng CRM: bấm ở đâu, vì sao bị chặn, quy định thế nào. Trợ lý không xem được số liệu và không thao tác thay bạn.",
+    "placeholder": "Hỏi cách dùng CRM…",
+    "send": "Gửi câu hỏi",
+    "clear": "Xoá hội thoại",
+    "thinking": "Đang tìm câu trả lời…",
+    "retry": "Thử lại",
+    "open": "Mở {page}",
+    "failed": "Chưa trả lời được. Vui lòng thử lại.",
+    "note": "AI có thể sai. Quản trị viên xem được câu hỏi để bổ sung hướng dẫn. Đừng nhập tên, SĐT khách.",
+    "reply": {
+      "greeting": "Chào bạn, tôi trả lời cách dùng LAVIAN CRM: các trang, các bước làm, quy định, lỗi thường gặp. Bạn cần hỏi gì?",
+      "restricted": "Phần này thuộc bộ phận khác nên tôi không trả lời chi tiết. Bạn hỏi trưởng nhóm hoặc quản trị viên nhé.",
+      "unknown": "Tôi chưa có thông tin về việc này. Bạn hỏi quản trị viên, hoặc gửi ở trang Góp ý & Đề xuất để được bổ sung.",
+      "off_topic": "Tôi chỉ trả lời cách dùng LAVIAN CRM. Bạn thử hỏi về một trang hoặc một bước làm việc trên CRM."
+    },
+    "suggest": {
+      "customers": "Khi nào khách tự đổi trạng thái?",
+      "potential": "Gọi lại khách tiềm năng theo thứ tự nào?",
+      "bookings": "Khách đổi giờ hẹn thì làm sao?",
+      "care": "Hạn hỏi thăm khách sau tour là bao lâu?",
+      "appointments": "Khách tới cơ sở thì tôi bấm gì?",
+      "cards": "Thu nhầm tiền thì sửa thế nào?",
+      "tour": "Nhận nhầm tour thì trả lại thế nào?",
+      "leave": "Khi nào đơn nghỉ được tự duyệt?",
+      "reports": "Tỉ lệ chốt tính thế nào?",
+      "users": "Cách tạo tài khoản cho nhân viên mới?",
+      "feedback": "Báo lỗi CRM ở đâu?"
+    },
+    "loading": "Đang tải hội thoại…",
+    "historyFailed": "Chưa tải được hội thoại cũ.",
+    "clearConfirm": "Xoá hội thoại khỏi khung chat?",
+    "clearNote": "Quản trị viên vẫn xem được các câu đã hỏi."
+  },
+  "assistantLog": {
+    "all": "Tất cả",
+    "status_unknown": "Chưa có thông tin",
+    "status_restricted": "Thuộc bộ phận khác",
+    "status_off_topic": "Ngoài lề",
+    "status_answer": "Đã trả lời",
+    "status_greeting": "Chào hỏi",
+    "colQuestion": "Câu hỏi",
+    "colUser": "Người hỏi",
+    "colTime": "Lúc hỏi",
+    "colStatus": "Kết quả",
+    "allUsers": "Mọi người hỏi",
+    "empty": "Không có câu hỏi nào trong khoảng ngày này",
+    "detail": "Chi tiết câu hỏi"
   }
 }

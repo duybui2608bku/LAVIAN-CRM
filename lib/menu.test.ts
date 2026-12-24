@@ -42,13 +42,14 @@ test("quản trị viên thấy đủ 2 nhóm", () => {
   assert.equal(main.length, 7);
   assert.deepEqual(admin.map((i) => i.key), ["reports", "marketing", "users", "services", "vouchers"]);
   assert.deepEqual(admin[0].children.map((c) => c.key), ["telesales", ...SR]);
+  assert.deepEqual(main.at(-1)?.children.map((c) => c.key), ["assistantLog"]);
 });
 
 test("gõ thẳng địa chỉ: cùng luật với menu", () => {
   const sales = viewer("sales");
   for (const p of ["/cards", "/upsells", "/documents/abc"]) assert.equal(canOpenPath(p, sales), true, p);
   assert.equal(canOpenPath("/cards/report", sales), !SALES_REPORT_HIDDEN);
-  for (const p of ["/customers", "/tour", "/reports", "/reports/telesales", "/users", "/users/permissions", "/vouchers", "/leave/approvals", "/care/cards"])
+  for (const p of ["/customers", "/tour", "/reports", "/reports/telesales", "/users", "/users/permissions", "/vouchers", "/leave/approvals", "/care/cards", "/feedback/assistant"])
     assert.equal(canOpenPath(p, sales), false, p);
   for (const p of ["/customers/bookings", "/customers/potential", "/customers/smax-report"]) assert.equal(canOpenPath(p, viewer("sales_leader")), false, p);
   for (const p of ["/cards/report", "/reports"]) assert.equal(canOpenPath(p, viewer("telesales_leader")), false, p);

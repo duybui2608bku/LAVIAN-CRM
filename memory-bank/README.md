@@ -51,9 +51,14 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **Ảnh khách** ở bucket riêng tư, mở qua `/api/files`. Tài liệu và video hướng dẫn ở bucket `documents`.
 - **Bảng / cột có trong DB nhưng chưa dùng** (chưa xoá, 14/12/2026): `appointment_performers`, `appointment_photos`, `customer_reminders` 0 dòng (giao diện nhắc hẹn đã gỡ 12/12); `customers.rating` 0 khách có giá trị và đã ẩn khỏi giao diện.
 
+### Trợ lý CRM
+- **Đổi luật nghiệp vụ, tên nút hay cách làm thì sửa luôn `lib/assistant-knowledge.ts`**, không thì trợ lý trả lời sai. Tên nút viết bằng khoá dịch `{nav.customers}`; `overview` không ghi công thức, tỷ lệ.
+- Mỗi lượt hỏi đáp lưu ở `assistant_messages` (đã che SĐT, email; chỉ server ghi). Trang **Câu hỏi trợ lý** (`/feedback/assistant`, quản trị viên): lọc "Chưa có thông tin" để biết cần bổ sung gì.
+
 ### Kết nối ngoài
 - **Facebook Ads:** 3 tài khoản ở `FB_AD_ACCOUNTS` (`lib/marketing.ts`). `FB_TOKEN` có hạn; hết hạn hoặc thiếu quyền ở 1 tài khoản là cả số quảng cáo báo lỗi.
 - **SMAX** (`SMAX_TOKEN`), **Pancake** (`PANCAKE_JWT`, khách WhatsApp đến từ quảng cáo nào), **Meta CAPI** (gửi sự kiện Lead / Schedule / Purchase).
+- **Beeknoee** (`BEEKNOEE_API_KEY`, chuẩn OpenAI, model miễn phí): Kiểm tra booking và Trợ lý CRM.
 - **`/lead-form`** nhúng trong SMAX, có đăng nhập riêng vì iframe không gửi cookie.
 
 ### Việc thật còn dở
@@ -66,6 +71,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+
+### 2026-12-24 — Trợ lý CRM: chatbot trả lời cách dùng hệ thống (openspec crm-assistant)
+- **Thay đổi:** nút dấu hỏi trên thanh đầu trang mở khung chat ở mọi trang, 3 ngôn ngữ. Kiến thức chia 27 chủ đề, mỗi chủ đề có phần tổng quan (ai cũng hỏi được) và phần chi tiết (chỉ người mở được trang đó). Phần không được xem không gửi cho AI. AI (Beeknoee) không đọc DB, không có công cụ; ngoài lề / bẻ lệnh thì hiện câu cố định. Không thêm thư viện. Hội thoại lưu DB: tải lại hay đổi thiết bị vẫn còn; quản trị viên xem mọi câu hỏi ở trang Câu hỏi trợ lý.
+- **File ảnh hưởng:** `lib/assistant{,-knowledge,-server}.ts` (+ test), `app/api/assistant/route.ts`, `app/(app)/feedback/assistant/page.tsx`, `components/feedback/assistant-log-view.tsx`, `components/layout/{assistant,app-shell}.tsx`, `lib/menu.ts`, `messages/*.json`, `.env.example`, migration `20261224150000_assistant_messages.sql`
+- **Còn dở / ghi chú:** chấm bằng AI thật 48 câu (nhiều vai trò, bẻ lệnh, ngoài lề): 47 đúng loại, câu còn lại không lộ gì. Chưa xem trên trình duyệt, chưa gọi thử route `/api/assistant`. Cần `BEEKNOEE_API_KEY` trên Vercel. Hạn mức 30 request / phút dùng chung với Kiểm tra booking. Migration `20261224150000` đã chạy trên DB thật 24/12. Hoa hồng Sales chỉ quản trị viên hỏi được, vì Báo cáo Sales đang ẩn.
 
 ### 2026-12-24 — Khách đã đến tự tính là Đã xác nhận (openspec arrived-is-confirmed)
 - **Thay đổi:** `confirmStatus` trả Đã xác nhận khi khách đã đến, dù Telesales chưa bấm xác nhận. Áp dụng ở Sales Management (cột, lọc, nhóm), drawer lịch hẹn và Báo cáo Telesales: số Đã xác nhận tăng, kể cả kỳ trước. Không đổi DB.
