@@ -1837,19 +1837,20 @@
   },
   "assistant": {
     "title": "Trợ lý CRM",
-    "intro": "Hỏi cách dùng CRM, quy định, quy trình trong trang Tài liệu. Trợ lý không xem được số liệu và không thao tác thay bạn.",
+    "intro": "Em giúp anh/chị cách dùng CRM, tìm nguyên nhân khi gặp lỗi, tra quy định trong trang Tài liệu. Em chưa xem được số liệu và không thao tác thay được ạ.",
     "placeholder": "Nhập câu hỏi…",
     "send": "Gửi câu hỏi",
     "clear": "Xoá hội thoại",
     "thinking": "Đang tìm câu trả lời…",
     "retry": "Thử lại",
     "open": "Mở {page}",
-    "failed": "Chưa trả lời được. Vui lòng thử lại.",
+    "failed": "Dạ em chưa trả lời được. Anh/chị thử lại giúp em nhé.",
     "reply": {
-      "greeting": "Chào bạn, tôi trả lời về LAVIAN CRM và tài liệu nội bộ: các trang, các bước làm, quy định, lỗi thường gặp. Bạn cần hỏi gì?",
-      "restricted": "Phần này thuộc bộ phận khác nên tôi không trả lời chi tiết. Bạn hỏi trưởng nhóm hoặc quản trị viên nhé.",
-      "unknown": "Tôi chưa có thông tin về việc này. Bạn hỏi quản trị viên, hoặc gửi ở trang Góp ý & Đề xuất để được bổ sung.",
-      "off_topic": "Tôi chỉ trả lời về LAVIAN CRM và tài liệu nội bộ. Bạn thử hỏi về một trang, một bước làm việc hoặc một quy định."
+      "greeting": "Dạ em chào anh/chị! Em trả lời về LAVIAN CRM và tài liệu nội bộ: cách làm từng việc, lỗi thường gặp, quy định. Anh/chị đang cần em giúp gì ạ?",
+      "thanks": "Dạ không có gì ạ! Anh/chị cần gì cứ hỏi em nhé.",
+      "restricted": "Phần chi tiết thuộc bộ phận khác nên em không chia sẻ được ạ. Anh/chị hỏi trưởng nhóm hoặc quản trị viên giúp em nhé.",
+      "unknown": "Dạ việc này em chưa có thông tin ạ. Anh/chị hỏi quản trị viên, hoặc gửi ở trang Góp ý & Đề xuất để em được bổ sung nhé.",
+      "off_topic": "Dạ em chỉ trả lời về LAVIAN CRM và tài liệu nội bộ thôi ạ. Anh/chị thử hỏi em về một trang, một bước làm việc hoặc một lỗi đang gặp nhé."
     },
     "suggest": {
       "customers": "Khi nào khách tự đổi trạng thái?",
@@ -1869,8 +1870,10 @@
     "clearConfirm": "Xoá hội thoại khỏi khung chat?",
     "clearNote": "Quản trị viên vẫn xem được các câu đã hỏi.",
     "close": "Đóng khung chat",
-    "subtitle": "Hỏi về CRM và tài liệu nội bộ",
-    "hello": "Chào bạn! Bạn cần giúp gì?"
+    "subtitle": "Trợ lý AI · cách dùng CRM, lỗi, quy định",
+    "hello": "Em chào anh/chị {name}",
+    "explain": "Giải thích lỗi vừa hiện",
+    "explainAsk": "Lỗi vừa hiện là do đâu, xử lý thế nào?"
   },
   "assistantLog": {
     "all": "Tất cả",

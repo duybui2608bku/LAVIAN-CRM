@@ -53,6 +53,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ### Trợ lý CRM
 - **Đổi luật nghiệp vụ, tên nút hay cách làm thì sửa luôn `lib/assistant-knowledge.ts`**, không thì trợ lý trả lời sai. Tên nút viết bằng khoá dịch `{nav.customers}`; `overview` không ghi công thức, tỷ lệ.
+- Trợ lý xưng "em", gọi "anh/chị", nói nguyên nhân trước. Hiểu "lỗi này" nhờ `toast.error` ghi lại lỗi gần nhất, và chỉ nhận câu có trong `messages/*.json`: **báo lỗi mới phải là khoá dịch và qua `toast.error`** thì trợ lý mới giải thích được.
 - Mỗi lượt hỏi đáp lưu ở `assistant_messages` (đã che SĐT, email; chỉ server ghi). Trang **Câu hỏi trợ lý** (`/feedback/assistant`, quản trị viên): lọc "Chưa có thông tin" để biết cần bổ sung gì.
 
 ### Kết nối ngoài
@@ -71,6 +72,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+
+### 2026-12-24 — Trợ lý CRM: giọng "em", giải thích nguyên nhân, hiểu trang và lỗi đang gặp
+- **Thay đổi:** trả lời kiểu "Dạ em chào anh, vấn đề này là do ...": chào ở câu đầu (sau 6 tiếng không hỏi thì chào lại), nguyên nhân trước, cách xử lý sau. Mỗi câu hỏi gửi kèm trang đang mở và lỗi vừa hiện, nên hỏi "trang này", "lỗi này" là hiểu; khung chat có nút "Giải thích lỗi vừa hiện" và tối đa 2 câu gợi ý hỏi tiếp. Thêm các thông báo hay gặp (voucher, nhận tour, trùng lịch, thiếu quyền, hết phiên) vào kho kiến thức. Đã xem repo GitHub năm 2026, không thêm thư viện (lý do ở `design.md` mục 13). Không đổi DB.
+- **File ảnh hưởng:** `lib/assistant{,-server,-knowledge}.ts` (+ test), `lib/toast.ts`, `app/api/assistant/route.ts`, `components/layout/{assistant,app-shell}.tsx`, `messages/*.json`, `openspec/changes/crm-assistant/*`
+- **Còn dở / ghi chú:** Chấm bằng AI thật 25/26 câu; câu còn lại đúng nội dung nhưng xin lỗi thay cho lời chào vì người hỏi đang bực. Mỗi câu tốn thêm khoảng 900 token (5đ). Đã xem ảnh chụp khung chat với dữ liệu giả (máy tính, điện thoại, nền tối, tiếng Indonesia); chưa thử trong CRM bằng tài khoản thật. Lỗi hiện ngay trong form (không qua toast) thì trợ lý chưa biết.
 
 ### 2026-12-24 — Báo cáo Telesales: bỏ cột Hội thoại, KPI (12%), dòng Khác; thêm đặt lịch mới / cũ, đến trong ngày
 - **Thay đổi:** bảng Hiệu suất nhân viên (cả bản điện thoại) gồm Nhân viên, Lượt đặt lịch, Lượt đặt lịch mới (khách tạo trong kỳ), Lượt đặt lịch cũ (phần còn lại), Tỉ lệ đặt lịch, Đã đến, Đến trong ngày. Bỏ dòng "Khác / chưa gán": lịch chưa gán hoặc của người ngoài Telesales vẫn tính ở thẻ số liệu, nên dòng Tổng có thể thấp hơn thẻ. Thêm thẻ số liệu **Đến trong ngày** = khách đã đến mà lịch tạo đúng ngày hẹn (nằm trong Đã đến); 7 thẻ: 4 cột, màn từ 1800px 1 hàng. Tỉ lệ đặt lịch vẫn chia cho số hội thoại SMAX nên vẫn tải SMAX; chú thích "Chưa ghép ID SMAX" chuyển sang cột này. Xoá mốc KPI 12% khỏi mã, khoá dịch và Trợ lý CRM. Không đổi DB.

@@ -1837,19 +1837,20 @@
   },
   "assistant": {
     "title": "CRM assistant",
-    "intro": "Ask how to use the CRM, or about rules and processes in Documents. The assistant cannot see your data or do things for you.",
+    "intro": "I can show you how to use the CRM, find out why something went wrong, and look up rules in Documents. I can’t see your data or do things for you.",
     "placeholder": "Type your question…",
     "send": "Send question",
     "clear": "Clear chat",
     "thinking": "Finding the answer…",
     "retry": "Try again",
     "open": "Open {page}",
-    "failed": "Could not answer. Please try again.",
+    "failed": "Sorry, I couldn’t answer that. Please try again.",
     "reply": {
-      "greeting": "Hi, I answer questions about LAVIAN CRM and internal documents: pages, steps, rules and common problems. What would you like to know?",
-      "restricted": "This belongs to another department, so I can’t go into detail. Please ask your leader or an admin.",
-      "unknown": "I don’t have information about this yet. Ask an admin, or send it as feedback so it can be added.",
-      "off_topic": "I only answer questions about LAVIAN CRM and internal documents. Try asking about a page, a work step or a rule."
+      "greeting": "Hi there! I answer questions about LAVIAN CRM and internal documents: how to do things, common errors, rules. What can I help you with?",
+      "thanks": "You’re welcome! Ask me anytime.",
+      "restricted": "The details belong to another department, so I can’t share them. Please ask your leader or an admin.",
+      "unknown": "Sorry, I don’t have information about this yet. Please ask an admin, or send it as feedback so it can be added.",
+      "off_topic": "Sorry, I only answer questions about LAVIAN CRM and internal documents. Try asking me about a page, a work step or an error you’re seeing."
     },
     "suggest": {
       "customers": "When does a customer status change by itself?",
@@ -1869,8 +1870,10 @@
     "clearConfirm": "Clear this conversation from the chat?",
     "clearNote": "Admins can still see the questions you asked.",
     "close": "Close chat",
-    "subtitle": "Ask about the CRM and internal documents",
-    "hello": "Hi! What do you need help with?"
+    "subtitle": "AI assistant · CRM how-to, errors, rules",
+    "hello": "Hi {name}",
+    "explain": "Explain the last error",
+    "explainAsk": "What caused the last error and how do I fix it?"
   },
   "assistantLog": {
     "all": "All",

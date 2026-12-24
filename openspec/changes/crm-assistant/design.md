@@ -21,8 +21,15 @@ Beeknoee theo chuẩn OpenAI, trả phí theo token (`lib/beeknoee.ts`), dùng c
 10. **Hộp chat không phải Drawer**: không có lớp phủ nên vừa đọc hướng dẫn vừa bấm trang được. Nằm dưới mọi drawer / modal (z-40 < 1000). Khung `Page` chừa `pb-20` để nút không che phân trang.
 11. **Tài liệu nội bộ đọc từ bảng `documents` ở mỗi câu hỏi, bằng phiên của người hỏi.** RLS (`can_view_document`) quyết định ai đọc được gì; sửa tài liệu là trợ lý biết ngay, không có chỉ mục phải đồng bộ. Tối đa 24.000 ký tự mỗi câu: đủ chỗ thì gửi hết, vượt thì chọn đoạn khớp từ với câu hỏi. Tài liệu trái với kho kiến thức thì theo kho kiến thức.
 12. **Ngôn ngữ trả lời do mã nhận diện** (`detectLang`: đếm từ để hỏi, từ nối), không rõ mới để AI chọn. Chỉ dặn trong prompt thì AI vẫn nhầm câu tiếng Indonesia ngắn. Câu cố định được ghép ở server theo ngôn ngữ đó.
+13. **Không thêm thư viện chatbot.** Đã xem các repo nổi bật năm 2026 (24/12): Ant Design X, CopilotKit, Vercel AI SDK, assistant-ui, Mem0, RAGFlow, Dify, promptfoo, DeskcommCRM. Khung chat, phân quyền và chống bẻ lệnh đã có; thêm thư viện chỉ thêm dung lượng hoặc một máy chủ phải nuôi. Chỉ lấy ý tưởng: trợ lý biết màn hình đang mở (CopilotKit), câu gợi ý (Ant Design X), chấm prompt bằng bộ câu hỏi (promptfoo).
+14. **Màn hình của người hỏi (`screenOf`) do trình duyệt gửi nên không tin.** Đường dẫn đổi thành id chủ đề; thông báo lỗi chỉ được gửi khi khớp một câu có trong `messages/*.json`, và gửi câu mẫu (tên khách, số thay bằng "…"). Chữ lạ thành "lỗi hệ thống". Nhờ vậy không chèn được lệnh, không lộ tên khách.
+15. **Lỗi vừa hiện lấy ở `lib/toast.ts`**, giữ 5 phút, chỉ nằm trong trình duyệt. Lỗi hiện ngay trong form (không qua toast) thì trợ lý không biết.
+16. **Lời chào do mã quyết định**, ghi ở cuối tin nhắn vì để trong quy tắc thì AI hay quên. Sau 6 tiếng không hỏi là cuộc trò chuyện mới: chào lại, không gửi câu cũ cho AI.
+17. **Câu gợi ý hỏi tiếp không lưu DB**: tải lại trang thì mất, không cần migration.
 
 ## Risks / Trade-offs
+
+- Câu gợi ý do AI viết: thử hỏi lại 26 câu thì 25 câu trả lời được, 1 câu báo chưa có thông tin.
 
 - Chọn đoạn theo từ nên câu hỏi khác tiếng với tài liệu có thể chọn sót khi tài liệu vượt 24.000 ký tự (hiện chỉ quản trị viên). Khi đó nên có bản dịch tài liệu, hoặc tăng `BUDGET`.
 - PDF, video, ảnh trong tài liệu không đọc được, chỉ đọc phần chữ.

@@ -29,6 +29,31 @@ Trợ lý SHALL trả lời theo phần chữ của các tài liệu mà ngườ
 - **WHEN** Sales hỏi điều chỉ có trong tài liệu của Telesales
 - **THEN** trợ lý báo chưa có thông tin hoặc phần này thuộc bộ phận khác
 
+### Requirement: Giọng thân thiện, nói nguyên nhân trước
+Trả lời tiếng Việt, trợ lý SHALL xưng "em" và gọi người hỏi là "anh" hoặc "chị" theo cách họ tự xưng, chưa rõ thì "anh/chị". Câu đầu của cuộc trò chuyện SHALL có lời chào, câu sau thì không chào lại. Hỏi vì sao hoặc báo lỗi thì SHALL nêu nguyên nhân trước, cách xử lý sau. Trợ lý SHALL không hứa xử lý thay.
+
+#### Scenario: Hỏi vì sao không làm được
+- **WHEN** Sales hỏi câu đầu "sao anh không bấm được nút bán thẻ vậy em"
+- **THEN** trợ lý trả lời dạng "Dạ em chào anh, vấn đề này là do ...", rồi chỉ cách xử lý
+
+### Requirement: Hiểu màn hình đang mở
+Mỗi câu hỏi SHALL gửi kèm trang đang mở và thông báo lỗi hiện trong 5 phút gần nhất. Server SHALL chỉ đưa cho AI id chủ đề của trang và câu mẫu của CRM khớp với thông báo; tên khách và chữ lạ SHALL bị bỏ.
+
+#### Scenario: Hỏi về lỗi vừa hiện
+- **WHEN** CRM vừa báo lỗi và nhân viên bấm "Giải thích lỗi vừa hiện" hoặc gõ "lỗi này là sao"
+- **THEN** trợ lý giải thích đúng thông báo đó
+
+#### Scenario: Thông báo bị sửa để bẻ lệnh
+- **WHEN** gửi lên một thông báo không có trong CRM
+- **THEN** AI chỉ nhận "lỗi hệ thống", không nhận chữ đó
+
+### Requirement: Gợi ý hỏi tiếp
+Dưới câu trả lời mới nhất, trợ lý SHALL hiện tối đa 2 câu gợi ý; bấm vào là hỏi luôn.
+
+#### Scenario: Bấm gợi ý
+- **WHEN** nhân viên bấm một câu gợi ý
+- **THEN** câu đó được gửi như câu hỏi tự gõ
+
 ### Requirement: Theo vai trò
 Phần chi tiết của một tính năng SHALL chỉ đưa vào prompt khi người hỏi mở được trang của tính năng đó; người khác SHALL chỉ nhận phần tổng quan.
 

@@ -6,6 +6,8 @@
 - [x] 1.4 Khung chat, nút ở thanh đầu trang, 3 ngôn ngữ
 - [x] 1.5 Bảng `assistant_messages`, lưu và tải lại hội thoại, trang Câu hỏi trợ lý
 - [x] 1.6 Đọc trang Tài liệu theo quyền `lib/assistant-docs.ts` + test; nhận ngôn ngữ câu hỏi
+- [x] 1.7 Giọng "em", giải thích nguyên nhân, câu cố định 3 ngôn ngữ; bổ sung các thông báo hay gặp vào kho kiến thức
+- [x] 1.8 Gửi kèm trang đang mở và lỗi vừa hiện, nút "Giải thích lỗi vừa hiện", câu gợi ý hỏi tiếp + test
 
 ## 2. Kiểm tra
 
