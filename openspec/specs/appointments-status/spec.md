@@ -30,6 +30,12 @@ Sales, Sales Leader và quản trị viên SHALL đổi được mọi trạng t
 ### Requirement: Xác nhận lịch
 Cột Xác nhận lịch SHALL có 4 giá trị; Huỷ và Đổi lịch đọc từ `visit_status`, chỉ Chờ và Đã xác nhận lưu ở `booking_confirm`. Khách đã đến thì SHALL NOT huỷ hay đổi lịch ở cột này.
 
+Khách đã đến SHALL hiện và đếm là Đã xác nhận, kể cả khi `booking_confirm` còn Chờ.
+
+#### Scenario: Khách đến khi Telesales chưa xác nhận
+- **WHEN** lịch có `booking_confirm` = pending và `visit_status` = arrived
+- **THEN** cột Xác nhận lịch hiện Đã xác nhận
+
 #### Scenario: Xác nhận lại lịch đã huỷ
 - **WHEN** chọn Đã xác nhận cho lịch đang Huỷ
 - **THEN** `visit_status` về Chưa đến

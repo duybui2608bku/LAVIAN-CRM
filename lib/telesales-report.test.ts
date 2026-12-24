@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { confirmStatus } from "./kpi.ts";
 import {
   buildTelesalesReport,
   kpiCompletion,
@@ -38,6 +39,14 @@ test("vnDay: ranh giới 17:00 UTC", () => {
   assert.equal(vnDay("2026-11-13T09:00:00+07:00"), "2026-11-13");
 });
 
+test("khách đã đến tính là Đã xác nhận dù Telesales chưa bấm xác nhận", () => {
+  for (const visit_status of ["arrived", "in_progress", "done"]) {
+    assert.equal(confirmStatus({ booking_confirm: "pending", visit_status }), "confirmed");
+  }
+  assert.equal(confirmStatus({ booking_confirm: "pending", visit_status: "waiting" }), "pending");
+  assert.equal(confirmStatus({ booking_confirm: "confirmed", visit_status: "cancelled" }), "cancelled");
+});
+
 test("thẻ số liệu: booking theo ngày tạo, khách đến theo ngày hẹn, trạng thái xác nhận", () => {
   const appointments = [
     // Tạo 00:00 VN ngày 13 → thuộc kỳ; khách mới tạo cùng kỳ → Booking mới; đã xác nhận.
@@ -60,7 +69,7 @@ test("thẻ số liệu: booking theo ngày tạo, khách đến theo ngày hẹ
     messages: 30, bookings: 3, newBookings: 1, confirmed: 1, cancelled: 1, rescheduled: 1, scheduled: 2, arrived: 1,
   });
   assert.deepEqual(r.prev, {
-    messages: 12, bookings: 1, newBookings: 0, confirmed: 0, cancelled: 0, rescheduled: 0, scheduled: 0, arrived: 0,
+    messages: 12, bookings: 1, newBookings: 0, confirmed: 1, cancelled: 0, rescheduled: 0, scheduled: 0, arrived: 0,
   });
   assert.deepEqual(r.days, [
     { date: "2026-11-13", bookings: 2, newBookings: 1, arrived: 0 },

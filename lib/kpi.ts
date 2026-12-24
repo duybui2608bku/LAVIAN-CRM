@@ -7,6 +7,7 @@
  *  - Data           = khách TẠO trong kỳ, theo nguồn đang chọn (CRM / sheet cũ) — không trang nào tự cộng thêm nguồn khác.
  *  Đếm theo sự kiện trong kỳ, không theo nhóm khách → kỳ ngắn có thể > 100% (khách tháng trước đến tháng này).
  *  - Huỷ / Đổi lịch = `visit_status` cancelled / rescheduled — nguồn duy nhất; `booking_confirm` chỉ còn Chờ / Đã xác nhận.
+ *  - Đã xác nhận    = Telesales đã xác nhận, hoặc khách đã đến (chốt 2026-12-24).
  *  - Đặt cọc        = khách có tiền cọc > 0 (`customers.deposit_amount`, `hasDeposit`).
  * Ngày là chuỗi `YYYY-MM-DD` theo giờ VN/WIB (UTC+7). File thuần, không import runtime (node --test).
  */
@@ -32,14 +33,14 @@ export const arrivedIn = (a: { scheduled_at: string; visit_status: string }, fro
   return isArrived(a.visit_status) && day >= from && day <= to;
 };
 
-/** Trạng thái cột "Xác nhận lịch" (Telesales) — 4 giá trị hiển thị, nhưng Huỷ / Đổi lịch đọc từ visit_status. */
+/** Trạng thái cột "Xác nhận lịch" (Telesales) — 4 giá trị hiển thị, nhưng Huỷ / Đổi lịch đọc từ visit_status; khách đã đến = Đã xác nhận. */
 export type ConfirmStatus = "pending" | "confirmed" | "cancelled" | "rescheduled";
 type CancelVisit = "cancelled" | "rescheduled";
 const isCancelVisit = (v: string): v is CancelVisit => v === "cancelled" || v === "rescheduled";
 
 export function confirmStatus(a: { booking_confirm: string; visit_status: string }): ConfirmStatus {
   if (isCancelVisit(a.visit_status)) return a.visit_status;
-  return a.booking_confirm === "confirmed" ? "confirmed" : "pending";
+  return a.booking_confirm === "confirmed" || isArrived(a.visit_status) ? "confirmed" : "pending";
 }
 
 /**
