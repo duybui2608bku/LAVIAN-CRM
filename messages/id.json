@@ -284,7 +284,8 @@
     "leaveApprovals": "Persetujuan cuti",
     "vouchers": "Log voucher",
     "salesReport": "Laporan Sales",
-    "upsellHistory": "Riwayat upsell"
+    "upsellHistory": "Riwayat upsell",
+    "assistantLog": "Pertanyaan asisten"
   },
   "errors": {
     "notFoundTitle": "Halaman tidak ditemukan",
@@ -1760,6 +1761,7 @@
     "badSmaxToken": "SMAX_TOKEN kedaluwarsa atau salah — perbarui variabel lingkungan.",
     "missingBeeknoeeKey": "BEEKNOEE_API_KEY belum diisi.",
     "badBeeknoeeKey": "BEEKNOEE_API_KEY salah atau diblokir.",
+    "assistantTooFast": "Terlalu cepat. Tunggu sekitar 1 menit lalu coba lagi.",
     "aiBadAnswer": "Format jawaban AI salah. Coba lagi.",
     "smaxPaging": "Tidak bisa memuat halaman percakapan SMAX.",
     "tooManyThreads": "Terlalu banyak percakapan — pilih rentang tanggal yang lebih pendek.",
@@ -1816,5 +1818,55 @@
     "note": "Kartu dihitung untuk Sales pada janji temu, atau pembuat kartu jika tidak ada. Diterima dan Upsell dihitung pada tanggal terjadinya, termasuk di kartu periode sebelumnya. Piutang adalah saldo saat ini.",
     "mine": "Komisi periode ini {commission}. Diskon voucher {discount} ({n} kartu).",
     "overdue": "{n} janji temu tim sudah lewat tetapi masih Belum datang. Perbarui statusnya agar tingkat closing benar."
+  },
+  "assistant": {
+    "title": "Asisten CRM",
+    "intro": "Tanya cara memakai CRM: klik di mana, kenapa diblokir, bagaimana aturannya. Asisten tidak bisa melihat data dan tidak bekerja menggantikan kamu.",
+    "placeholder": "Tanya cara memakai CRM…",
+    "send": "Kirim pertanyaan",
+    "clear": "Hapus percakapan",
+    "thinking": "Mencari jawaban…",
+    "retry": "Coba lagi",
+    "open": "Buka {page}",
+    "failed": "Belum bisa menjawab. Silakan coba lagi.",
+    "note": "AI bisa salah. Admin bisa melihat pertanyaan untuk melengkapi panduan. Jangan masukkan nama atau nomor HP pelanggan.",
+    "reply": {
+      "greeting": "Halo! Saya menjawab cara memakai LAVIAN CRM: halaman, langkah kerja, aturan, dan masalah umum. Mau tanya apa?",
+      "restricted": "Bagian ini milik departemen lain, jadi saya tidak bisa menjelaskan detailnya. Silakan tanya leader atau admin.",
+      "unknown": "Saya belum punya informasi tentang ini. Tanya admin, atau kirim lewat halaman Masukan supaya ditambahkan.",
+      "off_topic": "Saya hanya menjawab cara memakai LAVIAN CRM. Coba tanya tentang halaman atau langkah kerja di CRM."
+    },
+    "suggest": {
+      "customers": "Kapan status pelanggan berubah otomatis?",
+      "potential": "Urutan follow-up pelanggan potensial bagaimana?",
+      "bookings": "Kalau pelanggan ganti jam, apa yang dilakukan?",
+      "care": "Berapa lama batas menanyakan kabar setelah tur?",
+      "appointments": "Pelanggan datang, saya klik apa?",
+      "cards": "Salah input pembayaran, bagaimana memperbaikinya?",
+      "tour": "Salah ambil tur, bagaimana mengembalikannya?",
+      "leave": "Kapan cuti disetujui otomatis?",
+      "reports": "Bagaimana menghitung closing rate?",
+      "users": "Cara membuat akun karyawan baru?",
+      "feedback": "Lapor masalah CRM di mana?"
+    },
+    "loading": "Memuat percakapan…",
+    "historyFailed": "Percakapan sebelumnya belum bisa dimuat.",
+    "clearConfirm": "Hapus percakapan ini dari chat?",
+    "clearNote": "Admin tetap bisa melihat pertanyaan Anda."
+  },
+  "assistantLog": {
+    "all": "Semua",
+    "status_unknown": "Belum ada informasi",
+    "status_restricted": "Departemen lain",
+    "status_off_topic": "Di luar topik",
+    "status_answer": "Terjawab",
+    "status_greeting": "Sapaan",
+    "colQuestion": "Pertanyaan",
+    "colUser": "Penanya",
+    "colTime": "Waktu",
+    "colStatus": "Hasil",
+    "allUsers": "Semua penanya",
+    "empty": "Tidak ada pertanyaan pada rentang tanggal ini",
+    "detail": "Detail pertanyaan"
   }
 }

@@ -27,6 +27,7 @@ import {
   LockKeyhole,
   LogOut,
   Megaphone,
+  MessageCircleQuestion,
   MessageSquareText,
   Moon,
   PanelLeftClose,
@@ -48,6 +49,7 @@ import { SheetDataProvider, useSheetData } from "@/components/common/sheet-data"
 import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { LocaleFlag } from "@/components/common/locale-flag";
 import { UserAvatar } from "@/components/common/user-avatar";
+import { AssistantButton, AssistantDrawer } from "@/components/layout/assistant";
 import { LinkPending } from "@/components/layout/link-pending";
 import { Logo } from "@/components/layout/logo";
 import { NotificationBell, useNotifications } from "@/components/layout/notification-bell";
@@ -80,6 +82,7 @@ const ICONS: Record<string, typeof Users> = {
   leaveCalendar: CalendarRange,
   leaveApprovals: ClipboardCheck,
   feedback: MessageSquareText,
+  assistantLog: MessageCircleQuestion,
   reports: ChartColumn,
   telesales: Headset,
   salesReport: Trophy,
@@ -127,6 +130,7 @@ export function AppShell({
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const openProfile = () => setProfileOpen(true);
   const notifications = useNotifications(userId);
 
@@ -233,6 +237,7 @@ export function AppShell({
               onClick={toggle}
             />
             <div className="ms-auto flex items-center gap-1">
+              <AssistantButton onClick={() => setAssistantOpen(true)} />
               <NotificationBell state={notifications} />
               <AccountMenu userName={userName} avatarUrl={avatarUrl} onProfile={openProfile} />
             </div>
@@ -245,7 +250,8 @@ export function AppShell({
                 {logo}
                 {brand}
               </Link>
-              <span className="ms-auto">
+              <span className="ms-auto flex items-center gap-1">
+                <AssistantButton onClick={() => setAssistantOpen(true)} />
                 <NotificationBell state={notifications} />
               </span>
               <button
@@ -282,6 +288,7 @@ export function AppShell({
           avatarUrl={avatarUrl}
           onProfile={openProfile}
         />
+        <AssistantDrawer open={assistantOpen} onClose={() => setAssistantOpen(false)} pages={pages.map((p) => p.key)} />
         <ProfileDialog
           open={profileOpen}
           onClose={() => setProfileOpen(false)}
