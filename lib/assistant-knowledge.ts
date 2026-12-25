@@ -169,7 +169,7 @@ Ai làm việc gì:
 - Ô tìm nhận tên, SĐT hoặc mã thẻ (gõ CB0157 hay chỉ 0157), trong khoảng ngày đang lọc. Tìm thẻ của ngày khác thì bấm {appointments.allDates} trước.
 - Khách tới: mở lịch, đổi trạng thái sang {appointments.visitStatus.arrived}, chọn tên bạn ở ô Sales (bắt buộc), bấm {appointments.saveUpdate}.
 - Trạng thái: {appointments.visitStatus.waiting}, {appointments.visitStatus.arrived}, {appointments.visitStatus.in_progress} (cần Master hoặc Sales), {appointments.visitStatus.done} (bắt buộc có Master), {appointments.visitStatus.no_purchase} (bắt buộc chọn lý do), {appointments.visitStatus.rescheduled}, {appointments.visitStatus.cancelled}.
-- Khách đến, tư vấn xong mà không mua: chọn {appointments.visitStatus.no_purchase} rồi chọn {appointments.noPurchaseReasonLabel}. Chọn {appointments.noPurchaseReason.other} thì phải ghi {appointments.noPurchaseNote}. Trên máy tính, lý do hiện ở cột {appointments.salesNotesColumn}. Khách vẫn tính là đã đến. Lịch đã có thẻ thì không chọn được trạng thái này. Khách đổi ý mua thì đổi lại {appointments.visitStatus.arrived} rồi bán thẻ.
+- Khách đến, tư vấn xong mà không mua: chọn {appointments.visitStatus.no_purchase} rồi chọn {appointments.noPurchaseReasonLabel}. Chọn {appointments.noPurchaseReason.other} thì phải ghi {appointments.noPurchaseNote}. Lý do hiện như một ghi chú trong {appointments.salesNotesColumn}, kèm người ghi và giờ; muốn sửa thì mở lịch đổi {appointments.noPurchaseReasonLabel}, không xoá riêng ghi chú đó được. Khách vẫn tính là đã đến. Lịch đã có thẻ thì không chọn được trạng thái này. Khách đổi ý mua thì đổi lại {appointments.visitStatus.arrived} rồi bán thẻ.
 - Sales, Sales Leader, quản trị viên đổi được mọi trạng thái. Master chỉ chọn được {appointments.visitStatus.done}. Telesales chỉ đổi giữa {appointments.visitStatus.waiting}, {appointments.visitStatus.rescheduled}, {appointments.visitStatus.cancelled}.
 - Hệ thống tự đổi: bán thẻ thì lịch hôm đó thành {appointments.visitStatus.arrived}; quản trị viên xác nhận tour thì lịch cùng ngày thành {appointments.visitStatus.done}.
 - Khách tự tới không có lịch: bấm {appointments.create}, chọn khách hoặc {appointments.quickCustomer}.
@@ -361,7 +361,7 @@ Hoàn và huỷ:
     overview: "{nav.salesReport}: kết quả bán hàng theo từng Sales, dành cho Sales, Sales Leader và quản trị viên. Trong menu nằm dưới {nav.appointments}.",
     detail: `
 - Sales chỉ thấy số của mình; Sales Leader và quản trị viên thấy cả team.
-- {salesReport.value} và {salesReport.cards}: thẻ chưa huỷ tạo trong kỳ. {salesReport.collected}: tiền thu trong kỳ, kể cả của thẻ kỳ trước, trừ tiền hoàn.
+- {salesReport.value} và {salesReport.cards}: thẻ chưa huỷ tạo trong kỳ. {salesReport.collected}: tiền thu trong kỳ, kể cả của thẻ kỳ trước, trừ tiền hoàn. {salesReport.upsale}: tính theo ngày bán thêm, kể cả trên thẻ kỳ trước.
 - {salesReport.closeRate} = {salesReport.cards} chia {salesReport.arrived}. Lịch quá ngày còn Chưa đến làm tỉ lệ cao hơn thật, cần cập nhật trạng thái lịch.
 - {salesReport.perBuyer} = {salesReport.value} chia số khách mua trong kỳ. Một khách mua nhiều thẻ chỉ đếm một lần, nên số này có thể cao hơn trung bình mỗi thẻ ở ô {salesReport.cards}.
 - {salesReport.noPurchase}: số lịch {appointments.visitStatus.no_purchase} có ngày hẹn trong kỳ, đã nằm trong {salesReport.arrived}. Bảng {salesReport.reasons} đếm theo từng lý do; Sales chỉ thấy khách của mình. Khách đến chưa mua mà Sales còn để {appointments.visitStatus.arrived} thì không được đếm ở đây.

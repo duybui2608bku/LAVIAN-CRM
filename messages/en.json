@@ -106,7 +106,6 @@
     "statCollected": "Total collected",
     "statDue": "Outstanding",
     "statShare": "{pct} of {of}",
-    "statCompare": "Arrows compare with the previous period ({range})",
     "groupByConfirm": "Group by booking confirmation",
     "staffColumn": "Staff",
     "teleNote": "Telesales note",
@@ -1902,7 +1901,6 @@
     "bySeller": "By Sales",
     "total": "Total",
     "empty": "No data in this period",
-    "note": "A card counts for the Sales on its appointment, or its creator if there is none. Collected and Upsell count on the day they happen, including on earlier cards. Outstanding is the current balance.",
     "mine": "Commission this period {commission}. Voucher discounts {discount} ({n} cards).",
     "overdue": "{n} past appointments across the team are still marked Not arrived. Update them for a correct close rate."
   },

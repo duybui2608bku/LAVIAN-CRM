@@ -24,7 +24,7 @@ import { NoteCell, NotesDrawer } from "@/components/common/notes";
 import { useCan, useCurrentUserId } from "@/components/common/permissions";
 import { CustomerNotesDrawer, SourceCell } from "@/components/customers/customer-cells";
 import { CreateAppointmentDrawer } from "@/components/appointments/create-appointment-drawer";
-import { BookingStatusTag, CustomerDot, NoPurchaseReasonText, VisitStatusTag } from "@/components/appointments/status-tags";
+import { BookingStatusTag, CustomerDot, useSalesNotes, VisitStatusTag } from "@/components/appointments/status-tags";
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { useSheetData } from "@/components/common/sheet-data";
 import { staffName, type StaffRef } from "@/components/common/user-avatar";
@@ -106,6 +106,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const [cardId, setCardId] = useState<string | null>(null);
   const [sheetCard, setSheetCard] = useState<TreatmentCard | null>(null); // thẻ sheet mở từ cảnh báo trùng (có thể không nằm trong `cards`)
   const rows = appointments;
+  const salesNotes = useSalesNotes();
 
   // Lọc theo ngày hẹn (giờ máy); chỉ chọn "từ" = đúng 1 ngày.
   const dayIn = (row: Appointment, r: { from: string; to: string }) => {
@@ -273,12 +274,10 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
         : DASH;
     } },
     // Cột Người tạo tạm ẩn — created_by vẫn ghi trong DB, không tải (hiện lại cột thì thêm vào select của trang).
-    // Note Sales: lý do "Đã đến không mua" (nếu có) → ghi chú Sales gần nhất (tiêu đề + người ghi · nội dung), bấm mở drawer Ghi chú Sales.
-    { title: t("salesNotesColumn"), width: 300, render: (_, row) => <>
-      <NoPurchaseReasonText appointment={row} className="mb-1 text-sm text-foreground" />
-      <NoteCell notes={row.sales_notes} staff={staff}
-        label={t("salesNotesColumn")} emptyText={canEdit ? `+ ${t("addNote")}` : "—"} onOpen={() => setNotesOpen({ id: row.id, field: "sales_notes" })} />
-    </> },
+    // Note Sales: ghi chú gần nhất, tính cả lý do "Đã đến không mua"; bấm mở drawer Ghi chú Sales.
+    { title: t("salesNotesColumn"), width: 300, render: (_, row) =>
+      <NoteCell notes={salesNotes(row)} staff={staff}
+        label={t("salesNotesColumn")} emptyText={canEdit ? `+ ${t("addNote")}` : "—"} onOpen={() => setNotesOpen({ id: row.id, field: "sales_notes" })} /> },
   ];
 
   return <Page>
@@ -301,9 +300,6 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
       <StatCard label={t("statDue")} value={<FitRupiah value={stats.due} />} icon={Wallet} iconTone="warning"
         hint={<DeltaHint lowerIsBetter cur={stats.due} prev={prev?.due} note={share(stats.due, stats.bill, t("statBill"))} />} />
     </div>
-    {prev && prevDates ? <p className="text-xs text-muted-foreground">
-      {t("statCompare", { range: [...new Set([prevDates.from, prevDates.to])].map((d) => dayjs(d).format("DD/MM/YYYY")).join(" – ") })}
-    </p> : null}
     <FilterTabs value={day} onChange={setDay} ariaLabel={t("date")}
       items={[{ value: "today", label: t("today") }, { value: "tomorrow", label: t("tomorrow") }, { value: "all", label: t("allDates") }]} />
     <PageToolbar>
@@ -393,8 +389,9 @@ export function AppointmentNotesDrawer({ appointment, field, staff, canEdit, onC
   onClose: () => void;
 }) {
   const me = useCurrentUserId();
+  const salesNotes = useSalesNotes();
   const a = appointment;
-  return <NotesDrawer open={a !== null} staff={staff} notes={a?.[field] ?? []}
+  return <NotesDrawer open={a !== null} staff={staff} notes={!a ? [] : field === "sales_notes" ? salesNotes(a) : a.notes}
     onAdd={canEdit && a ? (input) => addAppointmentNote(a.id, field, input) : undefined}
     canDelete={(n) => canEdit && !!n.id && n.by_id === me}
     onDelete={(n) => a && n.id ? deleteAppointmentNote(a.id, field, n.id) : Promise.resolve({})}

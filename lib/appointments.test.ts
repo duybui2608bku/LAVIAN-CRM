@@ -1,8 +1,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  appointmentStats, canConfirmShowUp, canSetVisitStatus, validateVisitStatus, appointmentPatchSchema, nearestByCustomer, newCustomerAppointmentIds, ARRIVED_STATUSES, BOOKING_STATUS_VALUES, NO_PURCHASE_REASON_VALUES, VISIT_STATUS_VALUES,
+  appointmentStats, canConfirmShowUp, canSetVisitStatus, validateVisitStatus, appointmentPatchSchema, nearestByCustomer, newCustomerAppointmentIds, salesNotesOf, ARRIVED_STATUSES, BOOKING_STATUS_VALUES, NO_PURCHASE_REASON_VALUES, VISIT_STATUS_VALUES,
 } from "./appointments.ts";
+
+test("lý do không mua nằm chung ghi chú Sales, xếp theo giờ ghi", () => {
+  const note = (id: string, at: string) => ({ id, title: null, text: id, at, by: null, by_id: "s1" });
+  const a = {
+    scheduled_at: "2026-12-25T03:00:00+00:00", visit_status: "no_purchase" as const, no_purchase_reason: "thinking" as const, no_purchase_note: "hỏi chồng",
+    no_purchase_log: { at: "2026-12-25T05:00:00+00:00", by_id: "s2" }, sales_notes: [note("cũ", "2026-12-25T04:00:00Z"), note("mới", "2026-12-25T06:00:00Z")],
+  };
+  const notes = salesNotesOf(a, (r) => `[${r}]`);
+  assert.deepEqual(notes.map((n) => n.text), ["cũ", "[thinking] · hỏi chồng", "mới"]);
+  assert.deepEqual([notes[1].id, notes[1].by_id], [undefined, "s2"]);
+  assert.equal(salesNotesOf({ ...a, visit_status: "arrived" }, String), a.sales_notes);
+});
 
 test("appointment edits validate dates, IDs and whitelist; no tour fields", () => {
   for (const patch of [{}, { scheduled_at: "tomorrow" }, { scheduled_at: "2026-10-31" },

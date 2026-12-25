@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import { StatusTag } from "@/components/common/cells";
+import { noPurchaseText, salesNotesOf } from "@/lib/appointments";
 import { cn } from "@/lib/utils";
 import { BOOKING_STATUS_COLORS, VISIT_STATUS_COLORS, type Appointment, type BookingStatus, type VisitStatus } from "@/types/appointment";
 
@@ -17,9 +18,14 @@ export function NoPurchaseReasonText({ appointment: a, className }: {
   appointment: Pick<Appointment, "visit_status" | "no_purchase_reason" | "no_purchase_note">; className?: string;
 }) {
   const t = useTranslations("appointments.noPurchaseReason");
-  if (a.visit_status !== "no_purchase" || !a.no_purchase_reason) return null;
-  const text = [t(a.no_purchase_reason), a.no_purchase_note].filter(Boolean).join(" · ");
-  return <p title={text} className={cn("truncate text-xs text-muted-foreground", className)}>{text}</p>;
+  const text = noPurchaseText(a, t);
+  return text && <p title={text} className={cn("truncate text-xs text-muted-foreground", className)}>{text}</p>;
+}
+
+/** Ghi chú Sales của 1 lịch, gồm cả lý do "Đã đến không mua" — dùng ở mọi chỗ hiện ghi chú Sales. */
+export function useSalesNotes() {
+  const t = useTranslations("appointments.noPurchaseReason");
+  return (a: Appointment) => salesNotesOf(a, t);
 }
 
 /** Chấm trước tên khách: xanh = khách mới, cam = khách cũ (đã đến trước lịch này). */
