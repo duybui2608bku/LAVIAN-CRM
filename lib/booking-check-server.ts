@@ -35,34 +35,37 @@ Reply with JSON only, one result per booking:
 {"results":[{"id":1,"day":"DD/MM/YYYY or null","verdict":"...","evidence":[up to 3 line numbers that prove it],"reason_vi":"one sentence, max 20 words, fully in Vietnamese with diacritics (no Indonesian words), customer = khách","reason_en":"same in English"}]}
 Do not mention line numbers or booking ids in the reasons.`;
 
-/** 20 tin ngay trước lúc tạo lịch + mọi tin sau đó (khách có thể báo huỷ), cũ → mới. `incomplete`: hội thoại quá dài, chưa đọc tới lúc tạo lịch. */
-async function readChat(ref: ThreadRef, createdAt: string) {
-  const created = Date.parse(createdAt);
+/** `want` tin ngay trước mốc `until` + mọi tin sau đó, cũ → mới. `incomplete`: hội thoại quá dài, chưa đọc tới mốc. */
+async function readChat(ref: ThreadRef, until: string, want: number) {
+  const mark = Date.parse(until);
   let messages: ChatMessage[] = [];
-  let before = 0; // số tin trước lúc tạo lịch đã đọc được
-  for (let page = 0; page < MAX_PAGES && before < BEFORE; page++) {
+  let before = 0; // số tin trước mốc đã đọc được
+  for (let page = 0; page < MAX_PAGES && before < want; page++) {
     const load = () => fetchMessagesByRef(ref, SMAX_PAGE, messages[0]?.at);
     // 404 = khách chưa nhắn kênh này. Lỗi khác thì thử lại 1 lần: SMAX hay 502 khi đọc nhiều hội thoại cùng lúc.
     const older = await load().catch((e: Error) => (e.cause === 404 ? [] : load()));
     if (!older.length) return { messages, incomplete: false };
     messages = [...older, ...messages];
-    before = messages.filter((m) => Date.parse(m.at) <= created).length;
+    before = messages.filter((m) => Date.parse(m.at) <= mark).length;
   }
-  return { messages: messages.slice(Math.max(0, before - BEFORE)), incomplete: before === 0 };
+  return { messages: messages.slice(Math.max(0, before - want)), incomplete: before === 0 };
 }
 
-/** Tin ở mọi kênh của khách: hội thoại đang gắn + các số WA, IG khác có cùng SĐT. Đọc lỗi 1 kênh thì ném, không kết luận khi thiếu tin. */
-async function bookingMessages({ link, phone, created_at }: Booking): Promise<ChatToJudge> {
+/**
+ * Tin ở mọi kênh của khách: hội thoại đang gắn + các số WA, IG khác có cùng SĐT. Đọc lỗi 1 kênh thì ném, không kết luận khi thiếu tin.
+ * Mỗi kênh lấy `want` tin trước mốc `until` và mọi tin sau đó; kênh khác bỏ tin cũ hơn 30 ngày trước `created_at`.
+ */
+export async function customerChat({ link, phone, created_at, until }: { link: string | null; phone: string; created_at: string; until: string }, want: number): Promise<ChatToJudge> {
   const linked = threadRef(link);
   const refs = uniqueRefs(linked, await threadRefsByPhone(phone));
   const since = Date.parse(created_at) - OTHER_CHAT_MS;
   return mergeChats(await Promise.all(refs.map(async (ref) => {
-    const chat = await readChat(ref, created_at);
+    const chat = await readChat(ref, until, want);
     return { ref, ...chat, messages: ref === linked ? chat.messages : chat.messages.filter((m) => Date.parse(m.at) >= since) };
   })));
 }
 
-async function askAi(content: string, timeout = AI_TIMEOUT): Promise<string> {
+export async function askAi(system: string, content: string, timeout = AI_TIMEOUT): Promise<string> {
   const key = process.env.BEEKNOEE_API_KEY;
   if (!key) throw new AppError(await te("missingBeeknoeeKey"));
   const res = await fetch(BEEKNOEE_API, {
@@ -76,7 +79,7 @@ async function askAi(content: string, timeout = AI_TIMEOUT): Promise<string> {
       max_tokens: 4000,
       reasoning_effort: "none", // xếp loại ngắn, không cần suy nghĩ dài
       response_format: { type: "json_object" },
-      messages: [{ role: "system", content: SYSTEM }, { role: "user", content }],
+      messages: [{ role: "system", content: system }, { role: "user", content }],
     }),
   }).catch(() => null); // hết giờ chờ / rớt mạng
   if (res?.status === 401 || res?.status === 403) throw new AppError(await te("badBeeknoeeKey"));
@@ -107,14 +110,14 @@ const bookingBlock = (a: Booking, { messages, incomplete }: ChatToJudge, id: num
  */
 export async function judgeBookings(list: readonly Booking[]): Promise<(Answer | AppError)[]> {
   const chats: (ChatToJudge | AppError)[] = [];
-  for (const a of list) chats.push(await bookingMessages(a).catch(normalizeError)); // lần lượt từng khách: mỗi khách đã đọc 6 đến 8 hội thoại cùng lúc
+  for (const a of list) chats.push(await customerChat({ ...a, until: a.created_at }, BEFORE).catch(normalizeError)); // lần lượt từng khách: mỗi khách đã đọc 6 đến 8 hội thoại cùng lúc
   const out = chats.map((c): Answer | AppError | null =>
     c instanceof AppError ? c : c.messages.some((m) => !m.out) ? null : { verdict: "no_chat", reason_vi: "", reason_en: "", evidence: [] });
   const ask = chats.flatMap((chat, i) => (out[i] || chat instanceof AppError ? [] : [{ i, chat }]));
   type Ask = (typeof ask)[number];
   const judge = async (items: Ask[], timeout?: number) => {
     const content = [`Now: ${localDayTime(new Date().toISOString())}.`, ...items.map(({ i, chat }, n) => bookingBlock(list[i], chat, n + 1))].join("\n");
-    return parseAnswers(await askAi(content, timeout), items.map(({ i, chat }) => ({ ...chat, scheduled_at: list[i].scheduled_at })));
+    return parseAnswers(await askAi(SYSTEM, content, timeout), items.map(({ i, chat }) => ({ ...chat, scheduled_at: list[i].scheduled_at })));
   };
   if (ask.length) {
     const bad = new AppError(await te("aiBadAnswer"), { code: "AI_BAD_ANSWER", status: 502 });

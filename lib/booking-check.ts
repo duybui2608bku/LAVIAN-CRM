@@ -134,7 +134,7 @@ export type ChatToJudge = { messages: readonly ChatMessage[]; incomplete: boolea
  * Đọc từng kết quả riêng: 1 dòng hỏng không làm mất cả lô, chữ thừa quanh JSON bỏ qua.
  * Model hay viết hỏng đúng 1 kiểu `"verdict":"no_date":"",` (đo 2026-12-22: 6/11 lô) → sửa lại trước khi đọc.
  */
-function readObjects(raw: string): unknown[] {
+export function readObjects(raw: string): unknown[] {
   const fixed = raw.replace(/("verdict"\s*:\s*"\w+")\s*:\s*(?:""\s*,)?/g, "$1,");
   return (fixed.match(/\{\s*"id"[^{}]*\}/g) ?? []).flatMap((o) => {
     try { return [JSON.parse(o)]; } catch { return []; }

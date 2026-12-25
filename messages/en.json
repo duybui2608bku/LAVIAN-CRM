@@ -908,7 +908,57 @@
     "cat_announcement": "Announcements",
     "cat_other": "Other"
   },
+  "potentialCheck": {
+    "run": "Analyse {n} customers",
+    "running": "Analysing {done}/{total}",
+    "finished": "Analysis finished",
+    "failed": "{n} customers could not be analysed: {error}",
+    "check": "Analyse",
+    "recheck": "Analyse again",
+    "checkedAt": "Analysed at {at}",
+    "group": "Group",
+    "reason": "Why not booked",
+    "detail": "Explanation",
+    "total": "Total customers",
+    "byReason": "Reasons of {n} analysed customers",
+    "groups": {
+      "all": "All",
+      "book": "Book now",
+      "lavian": "On Lavian",
+      "customer": "On customer",
+      "unknown": "Unknown",
+      "unchecked": "Not analysed"
+    },
+    "groupHint": {
+      "all": "All Potential and Consider customers in the filter",
+      "book": "The customer wants to book but has no appointment. Contact them and create it now.",
+      "lavian": "Lavian has not replied, or has not invited the customer to pick a day. Telesales should message again.",
+      "customer": "The customer has their own reason. Read the explanation and advise accordingly.",
+      "unknown": "The messages do not show the reason. Call or message the customer to ask.",
+      "unchecked": "AI has not read this customer's messages."
+    },
+    "reasons": {
+      "ready": "Wants to book, no appointment yet",
+      "unanswered": "Lavian has not replied",
+      "not_invited": "Not invited to pick a day",
+      "price": "Price, waiting for money or promo",
+      "location": "Lives far away",
+      "timing": "No free time yet",
+      "deciding": "Still deciding, asking family",
+      "concern": "Worried about pain, safety or result",
+      "competitor": "Chose another place",
+      "postponed": "Cancelled or postponed, no new day",
+      "not_fit": "Not suitable for the service",
+      "silent": "Customer stopped replying",
+      "unclear": "Not enough information",
+      "no_chat": "No message from customer"
+    }
+  },
   "potential": {
+    "view": {
+      "list": "List",
+      "analysis": "Why not booked"
+    },
     "title": "Customers Management",
     "kpiTotal": "Total potential",
     "kpiOverdue": "Overdue follow-ups",
@@ -927,6 +977,8 @@
     "colTele": "Tele",
     "colStatus": "Status",
     "colFollowUp": "Follow-up at",
+    "dateBy": "Filter by date",
+    "byFollowUp": "Follow-up",
     "empty": "No potential customers"
   },
   "bookings": {

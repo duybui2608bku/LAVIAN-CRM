@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button, type TableProps } from "antd";
+import { Button, Segmented, type TableProps } from "antd";
 import { useLocale, useTranslations } from "next-intl";
 import { CalendarCheck, CircleAlert, MessageCircleMore, PanelRightOpen, PhoneCall, Users } from "lucide-react";
 
@@ -12,6 +12,7 @@ import { DataTable } from "@/components/common/data-table";
 import { MessagesModal, type MessagesCustomer } from "@/components/appointments/messages-modal";
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { DASH, DateTimeCell, StatusTag } from "@/components/common/cells";
+import { DateRangePicker } from "@/components/common/date-picker";
 import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
 import { FilterTabs } from "@/components/common/filter-tabs";
 import { useCan } from "@/components/common/permissions";
@@ -21,15 +22,20 @@ import { staffName, staffOptions } from "@/components/common/user-avatar";
 import { NoteCell } from "@/components/common/notes";
 import { CustomerDialog } from "@/components/customers/customer-dialog";
 import { CustomerNotesDrawer, SourceCell } from "@/components/customers/customer-cells";
+import { PotentialTabs } from "@/components/customers/potential-tabs";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { CONVERTED_STATUS } from "@/lib/customer-options";
 import { matchesNameOrPhone, optionLabel } from "@/lib/customers";
+import { dayInRange } from "@/lib/kpi";
 import { reminderState } from "@/lib/reminders";
 import { cn } from "@/lib/utils";
 import type { Customer, EnumOption } from "@/types/customer";
 import { useServiceGroups } from "@/components/common/service-groups";
 
 type Tab = "all" | "overdue" | "today" | "upcoming";
+type DateField = "follow_up_at" | "created_at";
+
+const NO_RANGE = { from: "", to: "" };
 
 /** Hạn liên hệ lại tô màu ô ngày: quá hạn đỏ, hôm nay cam. */
 const FOLLOW_UP_TONE: Partial<Record<Exclude<Tab, "all">, string>> = {
@@ -63,6 +69,8 @@ export function PotentialManager({
   const [search, setSearch] = useState("");
   const [staffId, setStaffId] = useState("");
   const [status, setStatus] = useState("");
+  const [dateBy, setDateBy] = useState<DateField>("follow_up_at"); // khoảng ngày lọc theo cột nào
+  const [range, setRange] = useState(NO_RANGE);
   const [tab, setTab] = useState<Tab>("all");
   const [page, setPage] = useState(1);
   const [editFor, setEditFor] = useState<string | null>(null); // drawer sửa khách
@@ -101,14 +109,15 @@ export function PotentialManager({
           (!q || matchesNameOrPhone(c.full_name, c.phone, q) || c.notes?.some((n) => n.text.toLowerCase().includes(q))) &&
           (!staffId || c.staff_id === staffId) &&
           (!status || c.potential_status === status) &&
+          dayInRange(c[dateBy], range.from, range.to) &&
           (tab === "all" || followUpState(c.follow_up_at, now) === tab),
       )
       // Hẹn sớm nhất lên đầu; chưa đặt hẹn xuống cuối (giữ thứ tự mới tạo trước).
       .sort((a, b) => (a.follow_up_at ? Date.parse(a.follow_up_at) : Infinity) - (b.follow_up_at ? Date.parse(b.follow_up_at) : Infinity));
-  }, [rows, search, staffId, status, tab, now]);
+  }, [rows, search, staffId, status, dateBy, range, tab, now]);
 
   // Lọc đổi → về trang 1 (điều chỉnh ngay trong render, không effect).
-  const filterKey = `${search}|${staffId}|${status}|${tab}`;
+  const filterKey = `${search}|${staffId}|${status}|${dateBy}|${range.from}|${range.to}|${tab}`;
   const [seenKey, setSeenKey] = useState(filterKey);
   if (seenKey !== filterKey) {
     setSeenKey(filterKey);
@@ -233,11 +242,12 @@ export function PotentialManager({
     },
   ];
 
-  const activeFilters = [search, staffId, status].filter(Boolean).length;
+  const activeFilters = [search, staffId, status, range.from || range.to].filter(Boolean).length;
 
   return (
     <Page>
       <PageHeader title={t("title")} />
+      <PotentialTabs active="list" />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label={t("kpiTotal")} value={rows.length} icon={Users} />
@@ -249,6 +259,13 @@ export function PotentialManager({
       <FilterTabs<Tab> value={tab} onChange={setTab}
         items={(["all", "overdue", "today", "upcoming"] as const).map((k) => ({ value: k, label: t(`tab.${k}`) }))} />
       <PageToolbar>
+        <Segmented<DateField>
+          aria-label={t("dateBy")}
+          value={dateBy}
+          onChange={setDateBy}
+          options={[{ value: "follow_up_at", label: t("byFollowUp") }, { value: "created_at", label: tc("colCreated") }]}
+        />
+        <DateRangePicker from={range.from} to={range.to} onChange={setRange} />
         <SearchInput placeholder={t("searchPlaceholder")} value={search} onChange={setSearch} />
         <ClearableSelect
           value={status}
@@ -270,6 +287,7 @@ export function PotentialManager({
             setSearch("");
             setStaffId("");
             setStatus("");
+            setRange(NO_RANGE);
           }}
         />
       </PageToolbar>

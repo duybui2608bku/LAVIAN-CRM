@@ -908,7 +908,57 @@
     "cat_announcement": "Pengumuman",
     "cat_other": "Lainnya"
   },
+  "potentialCheck": {
+    "run": "Analisis {n} pelanggan",
+    "running": "Menganalisis {done}/{total}",
+    "finished": "Analisis selesai",
+    "failed": "{n} pelanggan belum bisa dianalisis: {error}",
+    "check": "Analisis",
+    "recheck": "Analisis lagi",
+    "checkedAt": "Dianalisis pada {at}",
+    "group": "Kelompok",
+    "reason": "Alasan belum booking",
+    "detail": "Penjelasan",
+    "total": "Total pelanggan",
+    "byReason": "Alasan dari {n} pelanggan yang dianalisis",
+    "groups": {
+      "all": "Semua",
+      "book": "Segera booking",
+      "lavian": "Dari Lavian",
+      "customer": "Dari pelanggan",
+      "unknown": "Belum jelas",
+      "unchecked": "Belum dianalisis"
+    },
+    "groupHint": {
+      "all": "Semua pelanggan Potensial dan Mempertimbangkan sesuai filter",
+      "book": "Pelanggan ingin booking tetapi belum ada jadwal. Hubungi dan buat jadwal sekarang.",
+      "lavian": "Lavian belum membalas, atau belum menawarkan hari. Telesales perlu menghubungi lagi.",
+      "customer": "Pelanggan punya alasan sendiri. Baca penjelasan lalu beri saran yang sesuai.",
+      "unknown": "Pesan tidak menunjukkan alasannya. Telepon atau tanyakan ke pelanggan.",
+      "unchecked": "AI belum membaca pesan pelanggan ini."
+    },
+    "reasons": {
+      "ready": "Ingin booking, belum ada jadwal",
+      "unanswered": "Lavian belum membalas",
+      "not_invited": "Belum ditawari pilih hari",
+      "price": "Harga, menunggu uang atau promo",
+      "location": "Tinggal jauh",
+      "timing": "Belum ada waktu",
+      "deciding": "Masih mempertimbangkan, tanya keluarga",
+      "concern": "Khawatir sakit, aman, atau hasil",
+      "competitor": "Memilih tempat lain",
+      "postponed": "Batal atau undur, belum jadwal ulang",
+      "not_fit": "Tidak cocok untuk layanan",
+      "silent": "Pelanggan berhenti membalas",
+      "unclear": "Informasi belum cukup",
+      "no_chat": "Belum ada pesan pelanggan"
+    }
+  },
   "potential": {
+    "view": {
+      "list": "Daftar",
+      "analysis": "Alasan belum booking"
+    },
     "title": "Manajemen Pelanggan",
     "kpiTotal": "Total potensial",
     "kpiOverdue": "Follow-up terlambat",
@@ -927,6 +977,8 @@
     "colTele": "Tele",
     "colStatus": "Status",
     "colFollowUp": "Follow-up pada",
+    "dateBy": "Filter tanggal",
+    "byFollowUp": "Follow-up",
     "empty": "Tidak ada pelanggan potensial"
   },
   "bookings": {

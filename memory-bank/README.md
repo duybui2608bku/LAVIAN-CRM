@@ -59,7 +59,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 ### Kết nối ngoài
 - **Facebook Ads:** 3 tài khoản ở `FB_AD_ACCOUNTS` (`lib/marketing.ts`). `FB_TOKEN` có hạn; hết hạn hoặc thiếu quyền ở 1 tài khoản là cả số quảng cáo báo lỗi.
 - **SMAX** (`SMAX_TOKEN`), **Pancake** (`PANCAKE_JWT`, khách WhatsApp đến từ quảng cáo nào), **Meta CAPI** (gửi sự kiện Lead / Schedule / Purchase).
-- **Beeknoee** (`BEEKNOEE_API_KEY`, chuẩn OpenAI, **trả phí theo token từ 24/12/2026**): Kiểm tra booking và Trợ lý CRM. Model ở `lib/beeknoee.ts`. Hết số dư thì cả hai ngừng chạy.
+- **Beeknoee** (`BEEKNOEE_API_KEY`, chuẩn OpenAI, **trả phí theo token từ 24/12/2026**): Kiểm tra booking, Lý do chưa đặt lịch và Trợ lý CRM. Model ở `lib/beeknoee.ts`. Hết số dư thì cả ba ngừng chạy.
 - **`/lead-form`** nhúng trong SMAX, có đăng nhập riêng vì iframe không gửi cookie.
 
 ### Việc thật còn dở
@@ -72,6 +72,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+
+### 2026-12-25 — AI tìm lý do khách tiềm năng chưa đặt lịch (openspec potential-reason-check)
+- **Thay đổi:** Quản lý khách hàng có tab **Lý do chưa đặt lịch** (`/customers/potential/analysis`, quyền `telesales.view`). AI đọc 40 tin SMAX gần nhất mỗi khách, chọn 1 trong 14 lý do, gom 4 nhóm: Cần đặt lịch ngay / Do Lavian / Do khách / Chưa rõ. Có bảng đếm theo lý do và theo Telesales. Phần chạy theo lô tách ra `useCheckRun`, Kiểm tra booking dùng chung; `askAi`, `customerChat` ở `lib/booking-check-server.ts` cũng dùng chung.
+- **File ảnh hưởng:** `supabase/migrations/20261225150000_potential_checks.sql`, `lib/potential-check{,-server}.ts` (+ test), `lib/booking-check{,-server}.ts`, `app/api/potential-check/route.ts`, `app/(app)/customers/potential/analysis/page.tsx`, `components/customers/{potential-check-view,potential-tabs,use-check-run,booking-check-view,potential-manager}.tsx`, `lib/assistant-knowledge.ts`, `messages/*.json`, `openspec/changes/potential-reason-check/*`
+- **Còn dở / ghi chú:** migration ĐÃ chạy trên DB thật 25/12 (không sao lưu trước vì chỉ thêm bảng mới). Đã chấm 20 hội thoại giả qua AI thật, 2 lượt đúng 40/40; chưa thử với khách thật, chưa xem trên trình duyệt (cả Kiểm tra booking sau khi tách phần chạy lô).
+
+### 2026-12-25 — Quản lý khách hàng có lọc theo khoảng ngày (openspec potential-date-filter)
+- **Thay đổi:** thanh lọc trang `/customers/potential` thêm khoảng ngày, chọn lọc theo Liên hệ lại (mặc định) hoặc Ngày tạo. Lọc theo Liên hệ lại thì khách chưa đặt ngày không hiện. Các ô số liệu không đổi theo bộ lọc. Không đổi DB.
+- **File ảnh hưởng:** `components/customers/potential-manager.tsx`, `lib/kpi.ts` (+ test), `lib/assistant-knowledge.ts`, `messages/*.json`, `openspec/changes/potential-date-filter/*`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Trang Khách hàng (`matchesCustomerFilters`) vẫn cắt ngày tạo theo UTC: khách tạo trước 7h sáng bị tính vào hôm trước.
 
 ### 2026-12-25 — Báo cáo Telesales ẩn nhân viên không có số liệu (openspec hide-idle-telesales-staff)
 - **Thay đổi:** bảng Hiệu suất nhân viên Telesales không hiện người không có hội thoại, đặt lịch và lịch hẹn nào trong kỳ. Có lịch hẹn mà khách không đến, hoặc có hội thoại mà chưa đặt được lịch, thì vẫn hiện (0%). Dòng Tổng không đổi. Không đổi DB.

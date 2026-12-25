@@ -21,6 +21,14 @@ export const hasDeposit = (amount: number | string | null | undefined) => Number
 /** Timestamp ISO → ngày theo UTC+7. */
 export const vnDay = (iso: string) => new Date(Date.parse(iso) + 7 * 3_600_000).toISOString().slice(0, 10);
 
+/** Timestamp có rơi vào khoảng ngày đang lọc không. Đầu khoảng trống = không giới hạn; đang lọc mà chưa có ngày → không khớp. */
+export const dayInRange = (iso: string | null | undefined, from: string, to: string) => {
+  if (!from && !to) return true;
+  if (!iso) return false;
+  const day = vnDay(iso);
+  return (!from || day >= from) && (!to || day <= to);
+};
+
 /** Lịch được tính "Đặt lịch" trong kỳ [from, to]: tạo trong kỳ. */
 export const bookedIn = (a: { created_at: string }, from: string, to: string) => {
   const day = vnDay(a.created_at);

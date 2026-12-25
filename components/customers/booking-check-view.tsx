@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Progress, Segmented, type TableProps } from "antd";
+import { Alert, Button, Segmented, type TableProps } from "antd";
 import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
 import { MessageCircleMore, Sparkles } from "lucide-react";
@@ -21,18 +21,19 @@ import { FilterTabs } from "@/components/common/filter-tabs";
 import { NamePhone } from "@/components/common/name-phone";
 import { Section } from "@/components/common/section";
 import { staffLabel, staffOptions } from "@/components/common/user-avatar";
+import { requestChecks, RunButton, RunStatus, useCheckRun } from "@/components/customers/use-check-run";
 import { PageToolbar } from "@/components/layout/page";
-import { BATCH, countGroups, groupOf, GROUPS, resultOf, type BookingCheck, type CheckCounts, type CheckGroup, type CheckRow, type Review } from "@/lib/booking-check";
+import { countGroups, groupOf, GROUPS, resultOf, type BookingCheck, type CheckCounts, type CheckGroup, type CheckRow, type Review } from "@/lib/booking-check";
 import { formatRupiah } from "@/lib/currency";
 import { matchesNameOrPhone } from "@/lib/customers";
 import { groupBy } from "@/lib/group-by";
 import { toast } from "@/lib/toast";
 
 const GROUP_COLOR: Record<CheckGroup, string> = { fake: "red", ask: "orange", ok: "green", unchecked: "default" };
-const PARALLEL = 6; // số lô gửi AI cùng lúc
-const MAX_ERRORS = 10; // số lịch lỗi tới mức này thì dừng (AI quá tải / hết token), không gọi tiếp vô ích
+const API = "/api/booking-check";
 
 type StaffRow = CheckCounts & { id: string };
+type Saved = NonNullable<CheckResponse["checks"]>[number];
 
 export function BookingCheckView() {
   const t = useTranslations("bookingCheck");
@@ -45,10 +46,6 @@ export function BookingCheckView() {
   const [search, setSearch] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
   const [chatFor, setChatFor] = useState<MessagesCustomer | null>(null);
-  const [run, setRun] = useState<{ done: number; total: number } | null>(null);
-  const [failed, setFailed] = useState<{ n: number; error: string } | null>(null);
-  const stopped = useRef(false);
-  useEffect(() => () => { stopped.current = true; }, []); // rời trang → thôi gửi lịch mới
 
   const queryKey = ["booking-checks", by, range.from, range.to];
   const { data, error, isPending, isPlaceholderData } = useQuery({
@@ -69,34 +66,15 @@ export function BookingCheckView() {
       rows: d.rows.map((r) => r.id === id ? { ...r, check: { ...(r.check ?? EMPTY_CHECK), ...patch } } : r),
     });
 
+  const { run, failed, start, stop } = useCheckRun<Saved>(API,
+    (checks) => checks.forEach(({ appointment_id, ...c }) => setCheck(appointment_id, c)), () => toast.success(t("finished")));
+
   const q = search.trim().toLowerCase();
   const scoped = all.filter((r) => (!staffId || r.staff_id === staffId)
     && (!q || matchesNameOrPhone(r.customer.full_name, r.customer.phone, q)));
   const rows = scoped.filter((r) => !group || groupOf(r) === group);
   const counts = countGroups(scoped);
   const todo = scoped.filter((r) => resultOf(r) === "unchecked").map((r) => r.id);
-
-  const start = async (ids: string[]) => {
-    stopped.current = false;
-    setFailed(null);
-    setRun({ done: 0, total: ids.length });
-    const queue = Array.from({ length: Math.ceil(ids.length / BATCH) }, (_, i) => ids.slice(i * BATCH, (i + 1) * BATCH));
-    let errors = 0;
-    let lastError = "";
-    const halted = () => stopped.current || errors >= MAX_ERRORS;
-    await Promise.all(Array.from({ length: Math.min(PARALLEL, queue.length) }, async () => {
-      for (let batch = queue.shift(); batch && !halted(); batch = queue.shift()) {
-        const res = await requestChecks(batch, halted);
-        res.checks?.forEach(({ appointment_id, ...c }) => setCheck(appointment_id, c));
-        const missed = batch.length - (res.checks?.length ?? 0);
-        if (missed) { errors += missed; lastError = res.error ?? lastError; }
-        setRun((r) => r && { ...r, done: r.done + batch.length });
-      }
-    }));
-    setRun(null);
-    if (errors) setFailed({ n: errors, error: lastError });
-    else if (!stopped.current) toast.success(t("finished"));
-  };
 
   const byStaff: StaffRow[] = [...groupBy(all, (r) => r.staff_id ?? "")]
     .map(([id, own]) => ({ id, ...countGroups(own) }))
@@ -166,10 +144,7 @@ export function BookingCheckView() {
           value: g, label: t(`groups.${g || "all"}`), count: g ? counts[g] : counts.total, title: t(`groupHint.${g || "all"}`),
         }))} />
       <PageToolbar>
-        {run ? <Button onClick={() => { stopped.current = true; }}>{t("stop")}</Button>
-          : <Button type="primary" icon={<Sparkles className="size-4" />} disabled={!todo.length || isPlaceholderData} onClick={() => start(todo)}>
-            {t("run", { n: todo.length })}
-          </Button>}
+        <RunButton run={run} start={start} stop={stop} todo={todo} disabled={isPlaceholderData} label={t("run", { n: todo.length })} stopLabel={t("stop")} />
         <Segmented<DateField> aria-label={t("dateBy")} value={by} onChange={setBy}
           options={[{ value: "scheduled_at", label: t("bySchedule") }, { value: "created_at", label: t("byCreated") }]} />
         <DateRangeFilter value={range} onChange={setRange} />
@@ -178,12 +153,8 @@ export function BookingCheckView() {
           placeholder={t("allStaff")} ariaLabel={t("staff")} />
       </PageToolbar>
 
-      {run && <div aria-live="polite" className="surface p-3 text-sm">
-        {t("running", run)}
-        <Progress percent={Math.round((run.done / run.total) * 100)} showInfo={false} size="small" />
-      </div>}
+      <RunStatus run={run} failed={failed} running={(r) => t("running", r)} failedText={(f) => t("failed", f)} />
       {error && <Alert type="error" showIcon title={error.message} />}
-      {failed && <Alert type="warning" showIcon closable title={t("failed", failed)} />}
 
       {group && <p className="text-sm text-muted-foreground">{t(`groupHint.${group}`)}</p>}
 
@@ -204,25 +175,6 @@ const EMPTY_CHECK: BookingCheck = {
   verdict: null, reason_vi: null, reason_en: null, evidence: [], checked_for: null, checked_at: null, review: null,
 };
 
-const RATE_WAIT = 20_000; // vượt 30 request / phút → chờ rồi gửi lại lô đó
-const RATE_RETRIES = 3;
-
-/** Gửi 1 lô (≤ BATCH lịch) cho AI. `halted`: người dùng bấm Dừng / rời trang → thôi chờ. */
-async function requestChecks(ids: string[], halted: () => boolean = () => false): Promise<CheckResponse> {
-  try {
-    for (let retry = 0; ; retry++) {
-      const res = await fetch("/api/booking-check", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids }),
-      });
-      if (res.status !== 429 || retry >= RATE_RETRIES || halted()) return await res.json();
-      await new Promise((done) => setTimeout(done, RATE_WAIT));
-      if (halted()) return await res.json();
-    }
-  } catch (error) { // rớt mạng, hoặc máy chủ hết giờ trả về HTML
-    return { error: error instanceof Error ? error.message : String(error) };
-  }
-}
-
 /** Chi tiết 1 lịch: lý do + tin nhắn làm căn cứ, leader kết luận Thật / Ảo, kiểm tra lại. */
 function CheckDrawer({ row, tag, cause, reason, staff, onChecked, onChat, onClose }: {
   row: CheckRow;
@@ -242,7 +194,7 @@ function CheckDrawer({ row, tag, cause, reason, staff, onChecked, onChat, onClos
 
   const recheck = async () => {
     setChecking(true);
-    const res = await requestChecks([row.id]);
+    const res = await requestChecks<Saved>(API, [row.id]);
     setChecking(false);
     if (res.checks?.[0]) onChecked(res.checks[0]);
     else toast.error(res.error);

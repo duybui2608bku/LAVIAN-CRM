@@ -1,0 +1,19 @@
+## 1. DB
+
+- [x] 1.1 Viết migration `20261225150000_potential_checks.sql`
+- [x] 1.2 Chạy trên DB thật (25/12)
+
+## 2. Server
+
+- [x] 2.1 `lib/potential-check.ts` (thuần, có test), `lib/potential-check-server.ts`
+- [x] 2.2 Route `/api/potential-check`
+
+## 3. Giao diện
+
+- [x] 3.1 Tab, trang, `useCheckRun` dùng chung, 3 ngôn ngữ, kiến thức trợ lý
+
+## 4. Kiểm chứng
+
+- [x] 4.1 typecheck, lint, test
+- [x] 4.2 Chấm hội thoại giả qua API thật (20 hội thoại, 2 lượt, đúng 40/40); chưa thử hội thoại khách thật
+- [ ] 4.3 Xem trên trình duyệt sau khi chạy migration
