@@ -2,7 +2,7 @@
 
 import { requirePermission } from "@/lib/auth";
 import { normalizeError } from "@/lib/errors";
-import { fetchFbAdsDaily, fetchSmaxHandledConversations, supaRange } from "@/lib/marketing";
+import { fetchFbAdsDaily, supaRange } from "@/lib/marketing";
 import { bySource, previousRange, rangeError, REPORT_SOURCES, type ReportSource } from "@/lib/reports";
 import { fetchAll } from "@/lib/supabase/fetch-all";
 import { SHEET_ENABLED } from "@/lib/sheet-data";
@@ -17,14 +17,17 @@ import { TELESALES_DEPARTMENTS } from "@/types/user";
 import { te } from "@/lib/errors/translate";
 
 const MAX_DAYS = 366;
+type Profile = TelesalesStaff & { smax_user_id: string | null; department: string | null; status: string };
 const APPT_COLUMNS =
   "id, created_at, scheduled_at, booking_confirm, visit_status, staff_id, customer:customers!inner(created_at, source)";
 
 export interface TelesalesReport {
   data: TelesalesReportData | null;
+  /** Kỳ của số liệu này: bảng nhân viên dùng để tải Data đúng kỳ. */
+  period: { from: string; to: string };
   previous: { from: string; to: string };
   /** Lỗi từng nguồn — nguồn lỗi hiện "—", các phần khác vẫn chạy. */
-  errors: { fb?: string; smax?: string };
+  errors: { fb?: string };
   /** Nguồn "CRM": số lịch sheet cũ tạo trong kỳ không tính (0 = không có). */
   hidden: number;
   error?: string;
@@ -38,7 +41,7 @@ export async function getTelesalesReport(from: string, to: string, source: Repor
 /** Bảng nhân viên trên /reports chỉ cần kỳ hiện tại, không tải lại quảng cáo Facebook. */
 export async function getTelesalesStaff(from: string, to: string, source: ReportSource) {
   const report = await loadTelesales(from, to, source, true);
-  return { staff: report.data?.staff ?? [], error: report.error, smaxError: report.errors.smax };
+  return { staff: report.data?.staff ?? [], period: report.period, error: report.error };
 }
 
 async function loadTelesales(from: string, to: string, source: ReportSource, staffOnly: boolean): Promise<TelesalesReport> {
@@ -47,7 +50,7 @@ async function loadTelesales(from: string, to: string, source: ReportSource, sta
   const badRange = rangeError(from, to, MAX_DAYS);
   const error = badRange ? await te(...badRange) : null;
   const previous = error ? { from, to } : previousRange(from, to);
-  const out: TelesalesReport = { data: null, previous, errors: {}, hidden: 0 };
+  const out: TelesalesReport = { data: null, period: { from, to }, previous, errors: {}, hidden: 0 };
   if (error) return { ...out, error };
 
   const supabase = await createClient();
@@ -70,7 +73,7 @@ async function loadTelesales(from: string, to: string, source: ReportSource, sta
         .overrideTypes<TelesalesAppointment[], { merge: false }>();
     });
 
-  const [appointments, profiles, hidden, fb, smax] = await Promise.allSettled([
+  const [appointments, profiles, hidden, fb] = await Promise.allSettled([
     appts(),
     supabase
       .from("profiles")
@@ -78,7 +81,7 @@ async function loadTelesales(from: string, to: string, source: ReportSource, sta
       .order("user_name")
       .then(({ data, error }) => {
         if (error) throw new Error(error.message);
-        return (data ?? []) as (TelesalesStaff & { department: string | null; status: string })[];
+        return (data ?? []) as Profile[];
       }),
     staffOnly || !SHEET_ENABLED || source !== "crm" ? 0 : supabase.from("clinic_appointments")
       .select("id, customer:customers!inner(id)", { count: "exact", head: true })
@@ -86,19 +89,17 @@ async function loadTelesales(from: string, to: string, source: ReportSource, sta
       .gte("created_at", current.start).lt("created_at", current.end)
       .then(({ count, error }) => { if (error) throw new Error(error.message); return count ?? 0; }),
     staffOnly ? null : fetchFbAdsDaily(previous.from, to),
-    fetchSmaxHandledConversations(from, to),
   ]);
 
   const dbError = [appointments, profiles, hidden].find((r) => r.status === "rejected");
   if (dbError) return { ...out, error: normalizeError(dbError.reason).message };
   if (hidden.status === "fulfilled") out.hidden = hidden.value;
   if (fb.status === "rejected") out.errors.fb = normalizeError(fb.reason).message;
-  if (smax.status === "rejected") out.errors.smax = normalizeError(smax.reason).message;
 
   // Danh sách bảng: Telesales đang hoạt động + bất kỳ ai đã ghép ID SMAX.
-  const staff = (profiles as PromiseFulfilledResult<(TelesalesStaff & { department: string | null; status: string })[]>).value
+  const staff = (profiles as PromiseFulfilledResult<Profile[]>).value
     .filter((p) => p.smax_user_id || (p.status === "active" && TELESALES_DEPARTMENTS.includes(p.department ?? "")))
-    .map(({ id, user_name, avatar_url, smax_user_id }) => ({ id, user_name, avatar_url, smax_user_id }));
+    .map(({ id, user_name, avatar_url }) => ({ id, user_name, avatar_url }));
 
   out.data = buildTelesalesReport({
     from,
@@ -106,7 +107,6 @@ async function loadTelesales(from: string, to: string, source: ReportSource, sta
     prev: previous,
     appointments: (appointments as PromiseFulfilledResult<TelesalesAppointment[]>).value,
     fb: fb.status === "fulfilled" && fb.value ? new Map([...fb.value.days].map(([d, v]) => [d, v.messages])) : null,
-    handled: smax.status === "fulfilled" ? smax.value : null,
     staff,
   });
   return out;

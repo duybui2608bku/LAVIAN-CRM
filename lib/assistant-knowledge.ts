@@ -158,7 +158,7 @@ Ai làm việc gì:
 - {smaxReport.card.newCustomers}: hội thoại lần đầu. {smaxReport.card.reEngaged}: khách cũ nhắn lại.
 - Tỉ lệ tổng: {smaxReport.rate.bookingTotal}. Khách mới: {smaxReport.rate.bookingNew}. Khách cũ: {smaxReport.rate.bookingOld}.
 - {smaxReport.card.showUp} có thể nhiều hơn {smaxReport.card.bookingTotal}: số này gồm cả khách không có tag đặt lịch và khách đặt từ kỳ trước. Tỉ lệ đến / đặt lịch ở bảng {smaxReport.byStaff} chỉ tính khách đặt lịch trong kỳ rồi đến.
-- Nhân viên không có số liệu riêng: có thể tài khoản chưa ghép ID SMAX, nhờ quản trị viên nhập ở trang {nav.users}.`,
+- Nhân viên không có số liệu riêng: hội thoại chưa gắn tag tên người đó trên SMAX, hoặc tag mới chưa được thêm vào CRM.`,
   },
   {
     id: "sales_management",
@@ -351,7 +351,7 @@ Hoàn và huỷ:
 - {reports.metric.revenue}: tiền thực thu của thẻ trong kỳ, gồm cọc trừ vào thẻ, hoàn tiền trừ ngược.
 - Tỉ lệ chốt = Mua chia Đã đến. {reports.funnel}: tỉ lệ mỗi bước tính trên bước liền trước. Đếm theo sự kiện trong kỳ nên kỳ ngắn có thể hơn 100%.
 - Biểu đồ tròn có ô chọn: {reports.breakdown.sources}, {reports.breakdown.sales}, {reports.breakdown.tours}, {reports.breakdown.customers}. {reports.breakdown.sources} và {reports.breakdown.customers} đếm lịch tạo trong kỳ; {reports.breakdown.fresh} là khách cũng được tạo trong kỳ, {reports.breakdown.returning} là khách có từ trước kỳ. {reports.breakdown.sales} là tiền thực thu; có người bị âm do hoàn tiền thì hiện danh sách số tiền thay cho biểu đồ.
-- Cuối trang có bảng từng nhân viên của Telesales, Sales và Master trong cùng khoảng ngày. Cách tính giống trang {nav.telesales}, {nav.salesReport}, {nav.masterReport}.
+- Cuối trang có bảng từng nhân viên của Telesales, Sales và Master trong cùng khoảng ngày. Cách tính giống trang {nav.telesales}, {nav.salesReport}, {nav.masterReport}. Bảng Telesales có huy hiệu hạng 1, 2, 3 cạnh tên, xếp theo {telesales.card.bookings}; bằng nhau thì cùng hạng.
 - Mọi số tiền ở trang này dùng một loại tiền theo ngôn ngữ đang chọn: tiếng Việt là VND, tiếng Indonesia và tiếng Anh là Rupiah. Quy đổi theo tỷ giá cố định 1 IDR = 1,6 VND, không phải tỷ giá trong ngày.
 - ROAS = {reports.metric.revenue} chia {reports.metric.spend}, sau khi đổi về cùng loại tiền; đổi ngôn ngữ không làm ROAS đổi. Ví dụ ROAS 8,85x: chi 1 đồng quảng cáo thu về 8,85 đồng. Doanh thu gồm mọi khách trong kỳ, không chỉ khách từ quảng cáo.
 - Hoa hồng Sales = 0,5% tiền thực thu. Thẻ tính cho Sales trên lịch hẹn; không có thì tính cho người tạo thẻ.
@@ -387,10 +387,11 @@ Hoàn và huỷ:
     detail: `
 - {telesales.card.bookings}: lịch tạo trong kỳ. {telesales.card.newBookings}: lịch của khách cũng được tạo trong kỳ. {telesales.col.oldBookings}: phần còn lại, khách đã có từ trước kỳ. {telesales.card.arrived}: lịch có ngày hẹn trong kỳ và khách đã đến. {telesales.card.arrivedSameDay}: trong số đó, lịch được tạo đúng ngày hẹn (đặt và đến cùng ngày).
 - {telesales.card.confirmed} gồm cả lịch khách đã đến mà Telesales chưa bấm xác nhận.
-- {telesales.col.bookingRate}: lượt đặt lịch chia số hội thoại nhân viên xử lý trên SMAX.
+- {telesales.col.data}: khách mới trong kỳ mang tag tên nhân viên trên SMAX, bằng cột {smaxConversion.newCustomers} ở trang {nav.smaxReport}. Khách chưa gắn tag tên thì không tính cho ai; gắn tag hai người thì tính cho cả hai. Cột này tải sau vài giây, xem tối đa 92 ngày.
+- {telesales.col.bookingRate} = {telesales.card.newBookings} chia {telesales.col.data}. Ví dụ 100 data, 12 lượt đặt lịch mới là 12%.
 - Bảng nhân viên không gồm lịch chưa gán hoặc của người ngoài nhóm Telesales, nên dòng {telesales.total} có thể thấp hơn thẻ {telesales.card.bookings}.
-- Bảng nhân viên ẩn người không có số liệu nào trong kỳ (không hội thoại, không đặt lịch, không lịch hẹn). Không thấy tên một nhân viên: đổi sang kỳ người đó có số liệu.
-- Nhân viên báo chưa ghép SMAX: quản trị viên nhập ID SMAX ở trang {nav.users}.`,
+- Bảng nhân viên ẩn người không có số liệu nào trong kỳ (không data, không đặt lịch, không lịch hẹn). Không thấy tên một nhân viên: đổi sang kỳ người đó có số liệu.
+- {telesales.col.data} hiện "-": tên tài khoản CRM không trùng tag nhân viên nào mà CRM đang nhận từ SMAX. Nhân viên mới thì nhờ người phụ trách CRM thêm tag.`,
   },
   {
     id: "marketing",
@@ -410,7 +411,7 @@ Hoàn và huỷ:
     detail: `
 - Tạo tài khoản: {users.create}, nhập email, tên, mật khẩu, vai trò, bộ phận. Chưa gán bộ phận thì tài khoản chưa có quyền nào.
 - {users.resetPassword}: đặt mật khẩu mới cho nhân viên. {users.ban}: khoá tài khoản, mất mọi quyền; {users.unban} để mở lại. Không tự khoá chính mình.
-- {users.colSmaxId}: 24 ký tự, cần cho báo cáo Telesales.
+- {users.colSmaxId}: 24 ký tự, để trang {nav.care} biết nhân viên nào đã nhắn khách.
 - {nav.permissions}: tích quyền theo bộ phận rồi bấm {users.saveChanges}, có hiệu lực ngay. Tích Thêm / Sửa hoặc Xoá thì tự có Xem, trừ lịch hẹn: Telesales sửa lịch được mà không cần xem {nav.appointments}.
 - Trợ lý CRM trả lời theo quyền này: bộ phận mở được trang nào thì hỏi sâu được trang đó.`,
   },

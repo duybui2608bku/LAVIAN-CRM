@@ -15,8 +15,6 @@ import { memo, ttlCache } from "./ttl-cache.ts";
 // ponytail: account id hardcode — thành config khi có nhu cầu thêm/bớt thường xuyên.
 const FB_AD_ACCOUNTS = ["act_1494701561142295", "act_405282048979489", "act_3723515967967924"];
 const FB_API = "https://graph.facebook.com/v25.0";
-const SMAX_DISTRIBUTION_API =
-  "https://api.smax.ai/bizs/lavianbeautycenter/statistics-v2/supporter-distribution";
 
 /** Cộng tiền nhiều tài khoản chỉ đúng khi cùng loại tiền → khác thì báo lỗi thay vì ra số sai. */
 async function oneCurrency(list: (string | null | undefined)[]): Promise<string | null> {
@@ -47,14 +45,6 @@ export async function fbTokenDaysLeft(): Promise<number | null> {
     console.error("[fb] debug_token:", e instanceof Error ? e.message : e);
     return null;
   });
-}
-
-/** Range cho SMAX: 00:00 ngày VN = 17:00 UTC hôm trước. */
-export function smaxRange(from: string, to: string) {
-  return {
-    from: `${addDays(from, -1)} 17:00:00 +00:00`,
-    to: `${to} 16:59:59 +00:00`,
-  };
 }
 
 /** Range ISO UTC nửa mở [start, end) phủ trọn các ngày VN — dùng cho filter Supabase. */
@@ -439,32 +429,6 @@ export async function fetchFbAdCampaignsByIds(ids: string[]): Promise<Map<string
   for (const id of ids) {
     const c = adCampaignCache.get(id);
     if (c) out.set(id, c);
-  }
-  return out;
-}
-
-type SmaxDistributionRes = {
-  status?: number;
-  message?: string;
-  data?: { data?: { user_id?: string; handled_conversations?: number }[] };
-};
-
-/** Số hội thoại mỗi nhân viên SMAX đã xử lý trong range (mọi trang) → Map user_id → handled_conversations. */
-export async function fetchSmaxHandledConversations(from: string, to: string): Promise<Map<string, number>> {
-  const token = process.env.SMAX_TOKEN;
-  if (!token) throw new Error(await te("missingSmaxToken"));
-  const range = smaxRange(from, to);
-  const res = await fetch(SMAX_DISTRIBUTION_API, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-    cache: "no-store", signal: AbortSignal.timeout(15_000),
-    body: JSON.stringify({ from: range.from, to: range.to, page_pids: [] }),
-  });
-  const json = (await res.json().catch(() => null)) as SmaxDistributionRes | null;
-  if (!res.ok || !json || json.status !== 200) throw new Error(json?.message ?? `SMAX API ${res.status}`);
-  const out = new Map<string, number>();
-  for (const row of json.data?.data ?? []) {
-    if (row.user_id) out.set(row.user_id, (out.get(row.user_id) ?? 0) + Number(row.handled_conversations ?? 0));
   }
   return out;
 }

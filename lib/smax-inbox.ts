@@ -47,6 +47,12 @@ export function staffAvatars(profiles: { user_name: string | null; avatar_url: s
   );
 }
 
+/** Tag tên SMAX của tài khoản CRM (ghép theo tên như `staffAvatars`); không có → undefined. */
+export function staffAlias(userName: string): string | undefined {
+  const name = userName.trim().toLowerCase();
+  return INBOX_STAFF.find((s) => [s.name.toLowerCase(), s.name.split(" ")[0].toLowerCase()].includes(name))?.alias;
+}
+
 export type InboxThread = {
   id: string;
   platform?: string;
@@ -221,6 +227,12 @@ const emptyCounts = (): InboxCounts => ({
   bookingShowUp: 0,
 });
 const emptyChannels = (): ChannelCounts => ({ wa: emptyCounts(), ig: emptyCounts() });
+
+/** Data theo nhân viên: tag tên → số khách mới WA + IG (cột Khách mới của Báo cáo SMAX). */
+export const staffData = (report: InboxReport): Record<string, number> =>
+  Object.fromEntries(
+    report.staff.filter((s) => s.alias !== UNASSIGNED).map((s) => [s.alias, sumChannels(s.counts).conversations]),
+  );
 
 /** Tổng các trạng thái (dùng cho thanh phân bổ). */
 export const statusTotal = (c: InboxCounts) => INBOX_STATUSES.reduce((n, s) => n + c[s], 0);

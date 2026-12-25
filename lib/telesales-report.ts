@@ -9,9 +9,12 @@
  *  - Lịch hẹn      = lịch có NGÀY HẸN trong kỳ; Khách đến = trong số đó đã đến (`isArrived`).
  *  - Đến trong ngày = khách đến mà lịch được TẠO đúng ngày hẹn (đặt và đến cùng ngày) — nằm trong Khách đến.
  *  - Show-up       = Khách đến / Lịch hẹn.
+ *  - Data          = khách mới trong kỳ mang tag tên nhân viên trên SMAX (tải riêng: /api/telesales-data).
+ *  - Tỉ lệ đặt lịch = Booking mới / Data.
  */
 import { addDays } from "./date-presets.ts";
 import { confirmStatus, isArrived, vnDay } from "./kpi.ts";
+import { staffAlias } from "./smax-inbox.ts";
 
 export { vnDay };
 
@@ -25,7 +28,7 @@ export type TelesalesAppointment = {
   customer: { created_at: string; source: string | null };
 };
 
-export type TelesalesStaff = { id: string; user_name: string; avatar_url: string | null; smax_user_id: string | null };
+export type TelesalesStaff = { id: string; user_name: string; avatar_url: string | null };
 
 export type PeriodStats = {
   /** Tin nhắn FB Ads; null = FB lỗi. */
@@ -50,9 +53,9 @@ export type StaffPerf = StaffCounts & {
   id: string;
   name: string;
   avatar_url: string | null;
-  /** Hội thoại xử lý trên SMAX; null = chưa ghép ID SMAX hoặc SMAX lỗi. */
-  conversations: number | null;
 };
+/** `data` null = tên không có tag trên SMAX, hoặc chưa tải được. */
+export type StaffRow = StaffPerf & { data: number | null };
 
 export type TelesalesReportData = {
   cur: PeriodStats;
@@ -133,8 +136,6 @@ export function buildTelesalesReport(input: {
   appointments: readonly TelesalesAppointment[];
   /** Tin nhắn FB theo ngày; null = FB lỗi. */
   fb: ReadonlyMap<string, number> | null;
-  /** Hội thoại SMAX theo user_id; null = SMAX lỗi. */
-  handled: ReadonlyMap<string, number> | null;
   staff: readonly TelesalesStaff[];
 }): TelesalesReportData {
   const { from, to, appointments } = input;
@@ -188,24 +189,31 @@ export function buildTelesalesReport(input: {
       id: s.id,
       name: s.user_name,
       avatar_url: s.avatar_url,
-      conversations: s.smax_user_id && input.handled ? (input.handled.get(s.smax_user_id) ?? 0) : null,
       ...counts.get(s.id)!,
     })),
   };
 }
 
-/** Có số liệu trong kỳ: có đặt lịch, có lịch hẹn (kể cả khách không đến) hoặc có hội thoại. Không có gì thì bảng ẩn nhân viên đó. */
-export const hasActivity = (s: StaffPerf) => s.bookings > 0 || s.scheduled > 0 || (s.conversations ?? 0) > 0;
+/** Gắn Data (tag tên SMAX → số khách) vào từng nhân viên; `data` null = chưa có số SMAX. */
+export const withData = (staff: readonly StaffPerf[], data: Readonly<Record<string, number>> | null): StaffRow[] =>
+  staff.map((s) => ({ ...s, data: data?.[staffAlias(s.name) ?? ""] ?? null }));
+
+/** Có số liệu trong kỳ: có đặt lịch, có lịch hẹn (kể cả khách không đến) hoặc có Data. Không có gì thì bảng ẩn nhân viên đó. */
+export const hasActivity = (s: StaffRow) => s.bookings > 0 || s.scheduled > 0 || (s.data ?? 0) > 0;
+
+/** Hạng theo lượt đặt lịch: 1 + số người có nhiều hơn (bằng nhau thì cùng hạng). */
+export const bookingRank = (staff: readonly StaffCounts[], bookings: number) =>
+  1 + staff.filter((s) => s.bookings > bookings).length;
 
 /**
- * Tổng bảng nhân viên. Hội thoại = tổng các NV đã ghép SMAX (null nếu không ai có số);
- * `convBookings` = booking của chính các NV đó → tỉ lệ đặt lịch dòng Tổng không bị NV chưa ghép làm lệch.
+ * Tổng bảng nhân viên. Data = tổng các NV có tag SMAX (null nếu không ai có số);
+ * `dataBookings` = booking mới của chính các NV đó → tỉ lệ đặt lịch dòng Tổng không bị NV không có tag làm lệch.
  */
-export function staffTotals(staff: readonly StaffPerf[]) {
-  const withConv = staff.filter((s) => s.conversations != null);
+export function staffTotals(staff: readonly StaffRow[]) {
+  const tagged = staff.filter((s) => s.data != null);
   return {
-    conversations: withConv.length ? withConv.reduce((n, s) => n + s.conversations!, 0) : null,
-    convBookings: withConv.reduce((n, s) => n + s.bookings, 0),
+    data: tagged.length ? tagged.reduce((n, s) => n + s.data!, 0) : null,
+    dataBookings: tagged.reduce((n, s) => n + s.newBookings, 0),
     bookings: staff.reduce((n, s) => n + s.bookings, 0),
     newBookings: staff.reduce((n, s) => n + s.newBookings, 0),
     scheduled: staff.reduce((n, s) => n + s.scheduled, 0),

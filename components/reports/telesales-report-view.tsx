@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 
 import { getTelesalesReport, type TelesalesReport } from "@/app/(app)/reports/telesales/actions";
+import type { TelesalesDataResponse } from "@/app/api/telesales-data/route";
 import { initialRange } from "@/components/common/date-range-filter";
 import { MetricList } from "@/components/common/metric-list";
 import { Section } from "@/components/common/section";
@@ -30,17 +31,21 @@ import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { Donut } from "@/components/reports/donut";
+import { RankBadge } from "@/components/reports/rank-badge";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { FunnelChart, TrendChart } from "@/components/reports/telesales-charts";
 import { change, ratio, REPORT_SOURCES, type ReportSource } from "@/lib/reports";
 import {
   BOOKING_SOURCES,
+  bookingRank,
   hasActivity,
   staffTotals,
   type BookingSource,
   type PeriodStats,
   type StaffCounts,
   type StaffPerf,
+  type StaffRow,
+  withData,
 } from "@/lib/telesales-report";
 import { cn } from "@/lib/utils";
 
@@ -107,14 +112,12 @@ export function TelesalesReportView() {
       ) : null}
 
       {report?.error ? <Alert type="error" showIcon title={report.error} /> : null}
-      {report && (report.errors.fb || report.errors.smax) ? (
+      {report?.errors.fb ? (
         <Alert
           type="warning"
           showIcon
           title={t("sourceError")}
-          description={[report.errors.fb && `Facebook Ads: ${report.errors.fb}`, report.errors.smax && `SMAX: ${report.errors.smax}`]
-            .filter(Boolean)
-            .join(" · ")}
+          description={`Facebook Ads: ${report.errors.fb}`}
         />
       ) : null}
 
@@ -184,7 +187,7 @@ export function TelesalesReportView() {
         {/* Hiệu suất NV · Nguồn */}
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
           <Section className="surface p-4" icon={UsersRound} title={t("staffTitle")}>
-            <StaffTable smaxError={report?.errors.smax} staff={data?.staff.filter(hasActivity) ?? []} loading={!report} num={num} pct={pct} />
+            <StaffTable staff={data?.staff ?? []} period={data ? report!.period : undefined} loading={!report} num={num} pct={pct} />
           </Section>
           <Section className="surface p-4" icon={PieChart} title={t("sources")}>
             <Donut ariaLabel={t("sources")} label={t("card.bookings")}
@@ -200,53 +203,69 @@ function ChartSkeleton() {
   return <div className="h-60 animate-pulse rounded-lg bg-muted/60" />;
 }
 
-export function TelesalesSummary({ staff, loading, error, smaxError }: {
+export function TelesalesSummary({ staff, period, loading, error }: {
   staff: StaffPerf[];
+  period: Period;
   loading: boolean;
   error?: string;
-  smaxError?: string;
 }) {
   const t = useTranslations("telesales");
   const locale = useLocale();
-  const rows = staff.filter(hasActivity).sort((a, b) => b.bookings - a.bookings || b.arrived - a.arrived);
   return (
     <Section className="surface p-4" icon={UsersRound} title={t("staffTitle")}>
       {error ? <Alert type="error" showIcon title={error} /> : (
-        <StaffTable staff={rows} loading={loading} overview smaxError={smaxError}
+        <StaffTable staff={staff} period={period} loading={loading} overview
           num={(v) => v == null ? "—" : v.toLocaleString(locale)}
           pct={(v) => v == null ? "—" : v.toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 })} />
       )}
-      {!error && smaxError ? (
-        <p className="text-xs text-muted-foreground">{t("smaxUnavailable")}</p>
-      ) : null}
     </Section>
   );
 }
 
+type Period = { from: string; to: string };
+
+/** Data theo tag tên SMAX của kỳ, tải sau báo cáo; `null` = đang tải. `period` là object mới ở mỗi lần tải báo cáo → bấm Làm mới thì tải lại. */
+function useStaffData(period: Period | undefined): TelesalesDataResponse | null {
+  const [state, setState] = React.useState<{ period: Period; res: TelesalesDataResponse } | null>(null);
+  React.useEffect(() => {
+    if (!period) return;
+    const ctrl = new AbortController();
+    fetch(`/api/telesales-data?${new URLSearchParams(period)}`, { cache: "no-store", signal: ctrl.signal })
+      .then(async (r) => ((await r.json().catch(() => null)) as TelesalesDataResponse | null) ?? { error: `HTTP ${r.status}` })
+      .catch((e: Error) => ({ error: e.message }))
+      .then((res) => {
+        if (!ctrl.signal.aborted) setState({ period, res });
+      });
+    return () => ctrl.abort();
+  }, [period]);
+  return state && state.period === period ? state.res : null;
+}
+
 function StaffTable({
   overview = false,
-  smaxError,
-  staff,
+  staff: people,
+  period,
   loading,
   num,
   pct,
 }: {
   overview?: boolean;
-  smaxError?: string;
   staff: StaffPerf[];
+  period?: Period;
   loading: boolean;
   num: (v: number | null) => string;
   pct: (v: number | null) => string;
 }) {
   const t = useTranslations("telesales");
   const mobile = useIsMobile();
+  const smax = useStaffData(period);
+  const staff = withData(people, smax?.data ?? null).filter(hasActivity);
+  if (overview) staff.sort((a, b) => b.bookings - a.bookings || b.arrived - a.arrived);
   const total = staffTotals(staff);
-  const maxBookings = Math.max(1, ...staff.map((r) => r.bookings));
-  const bookingBar = (n: number) => (
-    <span aria-hidden className="block h-1.5 w-20 overflow-hidden rounded-full bg-muted">
-      <span className="block h-full rounded-full bg-primary/75" style={{ width: (100 * n / maxBookings) + "%" }} />
-    </span>
-  );
+  const rate = (r: StaffRow) => ratio(r.newBookings, r.data);
+  // Hạng theo lượt đặt lịch, bằng nhau thì cùng hạng; bấm sắp xếp cột khác thì hạng giữ nguyên. Chưa có lịch nào thì không xếp hạng.
+  const badge = (r: StaffRow) =>
+    !overview ? null : r.bookings ? <RankBadge rank={bookingRank(staff, r.bookings)} /> : <span className="w-6 shrink-0" />;
 
   // Không có lịch hẹn trong kỳ → chỉ "-" (không "0 (-)").
   const showUp = (r: StaffCounts) =>
@@ -259,18 +278,31 @@ function StaffTable({
       <span className="text-muted-foreground">-</span>
     );
 
+  /** Ô lấy từ SMAX: đang tải → vệt xám; không có số → "-" kèm lý do. */
+  const smaxCell = (data: number | null, text: string) =>
+    !smax ? (
+      <span className="inline-block h-3 w-8 animate-pulse rounded bg-muted align-middle" />
+    ) : data == null ? (
+      <Tooltip title={smax.error ?? t("noTag")}>
+        <span className="cursor-help text-muted-foreground">-</span>
+      </Tooltip>
+    ) : (
+      <span className="tabular-nums">{text}</span>
+    );
+  const smaxError = smax?.error ? <Alert className="mt-3" type="warning" showIcon title={t("smaxUnavailable")} description={smax.error} /> : null;
+
   if (mobile) {
-    // `convBookings`: booking dùng cho tỉ lệ (dòng Tổng chỉ tính NV đã ghép SMAX — giống bảng desktop).
-    const card = (r: StaffCounts & { conversations: number | null }, key: string, title: React.ReactNode, strong = false, convBookings = r.bookings) => ({
+    // `dataBookings`: booking mới dùng cho tỉ lệ (dòng Tổng chỉ tính NV có tag SMAX — giống bảng desktop).
+    const card = (r: StaffCounts & { data: number | null }, key: string, title: React.ReactNode, strong = false, dataBookings = r.newBookings) => ({
       key,
       title,
       strong,
-      aside: overview && !strong ? bookingBar(r.bookings) : undefined,
       metrics: [
+        { label: t("col.data"), value: smaxCell(r.data, num(r.data)) },
         { label: t("col.bookings"), value: num(r.bookings) },
         { label: t("card.newBookings"), value: num(r.newBookings) },
         { label: t("col.oldBookings"), value: num(r.bookings - r.newBookings) },
-        { label: t("col.bookingRate"), value: pct(ratio(convBookings, r.conversations)) },
+        { label: t("col.bookingRate"), value: smaxCell(r.data, pct(ratio(dataBookings, r.data))) },
         // Không có lịch hẹn → chỉ "-" (giống bảng desktop).
         r.scheduled
           ? { label: t("col.showUp"), value: num(r.arrived), sub: `(${pct(ratio(r.arrived, r.scheduled))})` }
@@ -279,103 +311,102 @@ function StaffTable({
       ],
     });
     return (
-      <MetricList
-        className={overview ? "-mx-4 [&_dl]:grid-cols-2" : "-mx-4"}
-        loading={loading}
-        empty={t("noStaff")}
-        rows={[
-          ...staff.map((r) =>
-            card(
-              r,
-              r.id,
-              <span className="flex min-w-0 items-center gap-2">
-                <UserAvatar src={r.avatar_url} size={22} />
-                <span className="truncate">{r.name || "-"}</span>
-              </span>,
+      <>
+        <MetricList
+          className={overview ? "-mx-4 [&_dl]:grid-cols-2" : "-mx-4"}
+          loading={loading}
+          empty={t("noStaff")}
+          rows={[
+            ...staff.map((r) =>
+              card(
+                r,
+                r.id,
+                <span className="flex min-w-0 items-center gap-2">
+                  {badge(r)}
+                  <UserAvatar src={r.avatar_url} size={22} />
+                  <span className="truncate">{r.name || "-"}</span>
+                </span>,
+              ),
             ),
-          ),
-          ...(staff.length ? [card(total, "__total", t("total"), true, total.convBookings)] : []),
-        ]}
-      />
+            ...(staff.length ? [card(total, "__total", t("total"), true, total.dataBookings)] : []),
+          ]}
+        />
+        {smaxError}
+      </>
     );
   }
 
-  const columns: TableProps<StaffPerf>["columns"] = [
+  const columns: TableProps<StaffRow>["columns"] = [
     {
       key: "name",
       title: t("col.staff"),
       fixed: "left",
       render: (_, r) => (
         <span className="flex items-center gap-2 whitespace-nowrap">
+          {badge(r)}
           <UserAvatar src={r.avatar_url} size={22} />
           <span className="font-medium">{r.name || "-"}</span>
         </span>
       ),
     },
+    { key: "data", title: t("col.data"), align: "right", sorter: overview ? (a, b) => (a.data ?? -1) - (b.data ?? -1) : undefined, render: (_, r) => smaxCell(r.data, num(r.data)) },
     {
       key: "bookings", title: t("col.bookings"), align: "right",
       sorter: overview ? (a, b) => a.bookings - b.bookings : undefined,
-      render: (_, r) => overview ? (
-        <span className="inline-flex items-center gap-3 font-semibold tabular-nums">
-          {bookingBar(r.bookings)}<span className="min-w-8">{num(r.bookings)}</span>
-        </span>
-      ) : <span className="tabular-nums">{num(r.bookings)}</span>,
+      render: (_, r) => <span className={cn("tabular-nums", overview && "font-semibold")}>{num(r.bookings)}</span>,
     },
     { key: "newBookings", title: t("card.newBookings"), align: "right", sorter: overview ? (a, b) => a.newBookings - b.newBookings : undefined, render: (_, r) => <span className="tabular-nums">{num(r.newBookings)}</span> },
     { key: "oldBookings", title: t("col.oldBookings"), align: "right", sorter: overview ? (a, b) => (a.bookings - a.newBookings) - (b.bookings - b.newBookings) : undefined, render: (_, r) => <span className="tabular-nums">{num(r.bookings - r.newBookings)}</span> },
     {
       key: "rate",
-      sorter: overview ? (a, b) => (ratio(a.bookings, a.conversations) ?? -1) - (ratio(b.bookings, b.conversations) ?? -1) : undefined,
+      sorter: overview ? (a, b) => (rate(a) ?? -1) - (rate(b) ?? -1) : undefined,
       title: t("col.bookingRate"),
       align: "right",
-      render: (_, r) =>
-        r.conversations == null ? (
-          <Tooltip title={smaxError ? t("smaxUnavailable") : t("notMapped")}>
-            <span className="cursor-help text-muted-foreground">-</span>
-          </Tooltip>
-        ) : (
-          <span className="tabular-nums">{pct(ratio(r.bookings, r.conversations))}</span>
-        ),
+      render: (_, r) => smaxCell(r.data, pct(rate(r))),
     },
     { key: "showUp", sorter: overview ? (a, b) => a.arrived - b.arrived : undefined, title: t("col.showUp"), align: "right", render: (_, r) => showUp(r) },
     { key: "arrivedSameDay", title: t("card.arrivedSameDay"), align: "right", sorter: overview ? (a, b) => a.arrivedSameDay - b.arrivedSameDay : undefined, render: (_, r) => <span className="tabular-nums">{num(r.arrivedSameDay)}</span> },
   ];
 
   return (
-    <Table<StaffPerf>
-      rowKey="id"
-      size="small"
-      loading={loading}
-      columns={columns}
-      dataSource={staff}
-      pagination={false}
-      scroll={{ x: "max-content" }}
-      locale={{ emptyText: t("noStaff") }}
-      summary={() =>
-        staff.length ? (
-          <Table.Summary.Row className="bg-muted/40 font-semibold">
-            <Table.Summary.Cell index={0}>{t("total")}</Table.Summary.Cell>
-            <Table.Summary.Cell index={1} align="right">
-              <span className="tabular-nums">{num(total.bookings)}</span>
-            </Table.Summary.Cell>
-            <Table.Summary.Cell index={2} align="right">
-              <span className="tabular-nums">{num(total.newBookings)}</span>
-            </Table.Summary.Cell>
-            <Table.Summary.Cell index={3} align="right">
-              <span className="tabular-nums">{num(total.bookings - total.newBookings)}</span>
-            </Table.Summary.Cell>
-            <Table.Summary.Cell index={4} align="right">
-              <span className="tabular-nums">{pct(ratio(total.convBookings, total.conversations))}</span>
-            </Table.Summary.Cell>
-            <Table.Summary.Cell index={5} align="right">
-              {showUp(total)}
-            </Table.Summary.Cell>
-            <Table.Summary.Cell index={6} align="right">
-              <span className="tabular-nums">{num(total.arrivedSameDay)}</span>
-            </Table.Summary.Cell>
-          </Table.Summary.Row>
-        ) : null
-      }
-    />
+    <>
+      <Table<StaffRow>
+        rowKey="id"
+        size="small"
+        loading={loading}
+        columns={columns}
+        dataSource={staff}
+        pagination={false}
+        scroll={{ x: "max-content" }}
+        locale={{ emptyText: t("noStaff") }}
+        summary={() =>
+          staff.length ? (
+            <Table.Summary.Row className="bg-muted/40 font-semibold">
+              <Table.Summary.Cell index={0}>{t("total")}</Table.Summary.Cell>
+              <Table.Summary.Cell index={1} align="right">{smaxCell(total.data, num(total.data))}</Table.Summary.Cell>
+              <Table.Summary.Cell index={2} align="right">
+                <span className="tabular-nums">{num(total.bookings)}</span>
+              </Table.Summary.Cell>
+              <Table.Summary.Cell index={3} align="right">
+                <span className="tabular-nums">{num(total.newBookings)}</span>
+              </Table.Summary.Cell>
+              <Table.Summary.Cell index={4} align="right">
+                <span className="tabular-nums">{num(total.bookings - total.newBookings)}</span>
+              </Table.Summary.Cell>
+              <Table.Summary.Cell index={5} align="right">
+                {smaxCell(total.data, pct(ratio(total.dataBookings, total.data)))}
+              </Table.Summary.Cell>
+              <Table.Summary.Cell index={6} align="right">
+                {showUp(total)}
+              </Table.Summary.Cell>
+              <Table.Summary.Cell index={7} align="right">
+                <span className="tabular-nums">{num(total.arrivedSameDay)}</span>
+              </Table.Summary.Cell>
+            </Table.Summary.Row>
+          ) : null
+        }
+      />
+      {smaxError}
+    </>
   );
 }
