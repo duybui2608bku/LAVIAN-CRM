@@ -143,6 +143,25 @@
     "viewCard": "Xem thẻ {code}",
     "details": "Chi tiết"
   },
+  "weather": {
+    "title": "Thời tiết",
+    "today": "Hôm nay",
+    "tomorrow": "Ngày mai",
+    "rainAt": "Có mưa khoảng {time}",
+    "noRain": "Không có mưa",
+    "humidity": "Độ ẩm {value}%",
+    "kind": {
+      "sunny": "Trời nắng",
+      "clearNight": "Trời quang",
+      "partly": "Ít mây",
+      "cloudy": "Nhiều mây",
+      "haze": "Sương mù, khói",
+      "lightRain": "Mưa nhẹ",
+      "rain": "Mưa vừa",
+      "heavyRain": "Mưa to",
+      "storm": "Mưa giông, sấm chớp"
+    }
+  },
   "common": {
     "language": "Ngôn ngữ",
     "pageInfo": "{from}–{to} trên {total}",

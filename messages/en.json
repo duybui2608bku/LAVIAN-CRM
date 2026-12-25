@@ -143,6 +143,25 @@
     "viewCard": "View card {code}",
     "details": "Details"
   },
+  "weather": {
+    "title": "Weather",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "rainAt": "Rain around {time}",
+    "noRain": "No rain",
+    "humidity": "Humidity {value}%",
+    "kind": {
+      "sunny": "Sunny",
+      "clearNight": "Clear",
+      "partly": "Partly cloudy",
+      "cloudy": "Mostly cloudy",
+      "haze": "Fog or haze",
+      "lightRain": "Light rain",
+      "rain": "Moderate rain",
+      "heavyRain": "Heavy rain",
+      "storm": "Thunderstorm"
+    }
+  },
   "common": {
     "language": "Language",
     "pageInfo": "{from}–{to} of {total}",
