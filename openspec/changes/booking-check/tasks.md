@@ -21,6 +21,11 @@
 - [x] 3b.3 Hỏi AI lần 2 trước khi xếp Ảo, đọc được JSON hỏng
 - [ ] 3b.4 Sau khi đưa bản mới lên: chạy `20261222110000_booking_checks_recheck.sql`, leader bấm kiểm tra lại
 
+## 3c. Hồ sơ khách 360° (25/12)
+
+- [x] 3c.1 Bấm tên khách ở bảng và ở ngăn chi tiết để mở hồ sơ 360°
+- [ ] 3c.2 Bấm thử trên trình duyệt
+
 ## 4. Kiểm chứng
 
 - [x] 4.1 Test, typecheck, lint

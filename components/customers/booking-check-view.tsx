@@ -18,9 +18,10 @@ import { DataTable } from "@/components/common/data-table";
 import { DateRangeFilter, initialRange } from "@/components/common/date-range-filter";
 import { SearchInput } from "@/components/common/filter-controls";
 import { FilterTabs } from "@/components/common/filter-tabs";
-import { NamePhone } from "@/components/common/name-phone";
+import { NameButton, NamePhone } from "@/components/common/name-phone";
 import { Section } from "@/components/common/section";
 import { staffLabel, staffOptions } from "@/components/common/user-avatar";
+import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { requestChecks, RunButton, RunStatus, useCheckRun } from "@/components/customers/use-check-run";
 import { PageToolbar } from "@/components/layout/page";
 import { countGroups, groupOf, GROUPS, resultOf, type BookingCheck, type CheckCounts, type CheckGroup, type CheckRow, type Review } from "@/lib/booking-check";
@@ -37,6 +38,7 @@ type Saved = NonNullable<CheckResponse["checks"]>[number];
 
 export function BookingCheckView() {
   const t = useTranslations("bookingCheck");
+  const ta = useTranslations("appointments");
   const locale = useLocale();
   const qc = useQueryClient();
   const [by, setBy] = useState<DateField>("scheduled_at");
@@ -74,6 +76,7 @@ export function BookingCheckView() {
     && (!q || matchesNameOrPhone(r.customer.full_name, r.customer.phone, q)));
   const rows = scoped.filter((r) => !group || groupOf(r) === group);
   const counts = countGroups(scoped);
+  const c360 = useCustomer360({ ids: rows.map((r) => r.customer.id), staff }); // Trước/Tiếp theo danh sách đang lọc
   const todo = scoped.filter((r) => resultOf(r) === "unchecked").map((r) => r.id);
 
   const byStaff: StaffRow[] = [...groupBy(all, (r) => r.staff_id ?? "")]
@@ -92,6 +95,8 @@ export function BookingCheckView() {
     if (k === "no_chat") return t("noChatReason");
     return (locale === "vi" ? r.check?.reason_vi : r.check?.reason_en) ?? "";
   };
+  const nameCell = (r: CheckRow, className?: string) => <NamePhone className={className} title={r.customer.full_name} phone={r.customer.phone}
+    name={<NameButton label={ta("openProfile")} onClick={() => c360.open(r.customer.id)}>{r.customer.full_name}</NameButton>} />;
   const staffCell = (id: string | null) => id ? staffLabel(staff.find((s) => s.id === id)) : t("noStaff");
 
   const dateCol = (field: DateField, title: string) => ({ title, key: field, width: 110, render: (_: unknown, r: CheckRow) => <DateTimeCell value={r[field]} /> });
@@ -102,7 +107,7 @@ export function BookingCheckView() {
     {
       title: t("customer"), key: "customer", width: 230,
       render: (_, r) => <div className="flex items-center gap-1">
-        <NamePhone className="flex-1" name={r.customer.full_name} phone={r.customer.phone} />
+        {nameCell(r, "flex-1")}
         <OpenIcon label={t("open")} onClick={() => setOpenId(r.id)} />
       </div>,
     },
@@ -164,8 +169,9 @@ export function BookingCheckView() {
         <DataTable columns={staffColumns} dataSource={byStaff} pageSize={0} />
       </Section>}
 
-      {opened && <CheckDrawer key={opened.id} row={opened} tag={statusTag(opened)} cause={causeOf(opened)} reason={reasonOf(opened)} staff={staffCell(opened.staff_id)}
+      {opened && <CheckDrawer key={opened.id} row={opened} title={nameCell(opened)} tag={statusTag(opened)} cause={causeOf(opened)} reason={reasonOf(opened)} staff={staffCell(opened.staff_id)}
         onChecked={(c) => setCheck(opened.id, c)} onChat={() => setChatFor(opened.customer)} onClose={() => setOpenId(null)} />}
+      {c360.modal}
       <MessagesModal customer={chatFor} onClose={() => setChatFor(null)} />
     </>
   );
@@ -176,8 +182,9 @@ const EMPTY_CHECK: BookingCheck = {
 };
 
 /** Chi tiết 1 lịch: lý do + tin nhắn làm căn cứ, leader kết luận Thật / Ảo, kiểm tra lại. */
-function CheckDrawer({ row, tag, cause, reason, staff, onChecked, onChat, onClose }: {
+function CheckDrawer({ row, title, tag, cause, reason, staff, onChecked, onChat, onClose }: {
   row: CheckRow;
+  title: React.ReactNode;
   tag: React.ReactNode;
   cause: string;
   reason: string;
@@ -208,8 +215,7 @@ function CheckDrawer({ row, tag, cause, reason, staff, onChecked, onChat, onClos
   });
 
   return (
-    <AppDrawer open onClose={onClose} size={DRAWER_NARROW}
-      title={<NamePhone name={row.customer.full_name} phone={row.customer.phone} />}>
+    <AppDrawer open onClose={onClose} size={DRAWER_NARROW} title={title}>
       <div className="flex flex-col gap-5">
         <dl className="grid grid-cols-[7rem_minmax(0,1fr)] gap-y-2 text-sm">
           <dt className="text-muted-foreground">{t("schedule")}</dt>
