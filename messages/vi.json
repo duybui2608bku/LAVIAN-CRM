@@ -668,9 +668,9 @@
       "purchases": "Mua"
     },
     "hint": {
-      "roas": "ROAS {x}x = Doanh thu / Chi tiêu",
+      "roas": "ROAS {x}x",
       "closeRate": "Tỉ lệ chốt {pct}",
-      "rate": "Quy đổi 1 IDR = {rate} VND"
+      "roasConverted": "ROAS {x}x · quy đổi 1 IDR = {rate} VND"
     },
     "vsPrevious": "Kỳ trước: {value}",
     "sourceError": "Một số nguồn dữ liệu bị lỗi — các ô liên quan hiện “—”.",
