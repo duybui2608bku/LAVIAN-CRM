@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Quản trị viên hỏi về quảng cáo Facebook
-Trợ lý SHALL trả số liệu quảng cáo Facebook cho quản trị viên, khớp trang Marketing cùng kỳ, kèm thẻ kết quả có nhóm chiến dịch. Người khác SHALL NOT hỏi được. Token Facebook và số liệu quảng cáo SHALL NOT gửi cho AI.
+Trợ lý SHALL trả số liệu quảng cáo Facebook cho quản trị viên, khớp trang Marketing cùng kỳ, kèm thẻ kết quả có nhóm chiến dịch. Người khác SHALL NOT hỏi được. Token Facebook SHALL NOT gửi cho AI, và AI SHALL NOT tự viết số quảng cáo.
 
 #### Scenario: Hỏi hôm nay
 - **WHEN** quản trị viên hỏi "nay tiêu bao nhiêu, camp nào ok"

@@ -1,6 +1,6 @@
 ## Decisions
 
-- **AI chỉ chọn kỳ và tên chiến dịch**, trả `{"status":"ads","from","to","campaign"}`. Máy chủ gọi Facebook bằng `FB_TOKEN`, mã viết câu tóm tắt và xếp nhóm. Token và số liệu không gửi cho AI, AI không bịa được số.
+- **AI chỉ chọn kỳ và tên chiến dịch**, trả `{"status":"ads","from","to","campaign"}`. Máy chủ gọi Facebook bằng `FB_TOKEN`, mã viết câu tóm tắt và xếp nhóm. Token không gửi cho AI, AI không bịa được số. Câu trả lời đã hiện (có tổng chi tiêu, tên chiến dịch) vẫn đi kèm làm ngữ cảnh khi hỏi tiếp, như mọi câu khác.
 - **Dùng lại `getAdsStats`** của trang Marketing nên số khớp trang đó và quyền được kiểm lần nữa.
 - **Xếp nhóm bằng luật cố định** (`verdictOf`), so với chi tiêu / tin nhắn trung bình của mọi chiến dịch nhắn tin trong kỳ (TB):
   - Chưa đủ dữ liệu: dưới 5 tin và chi chưa tới 3 lần TB.

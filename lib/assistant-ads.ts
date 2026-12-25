@@ -1,6 +1,6 @@
 /**
  * Trợ lý CRM trả lời về quảng cáo Facebook (openspec `assistant-ads-card`). File thuần, có test.
- * AI chỉ chọn kỳ và tên chiến dịch; câu tóm tắt và xếp nhóm do mã làm nên số không bịa được và không phải gửi cho AI.
+ * AI chỉ chọn kỳ và tên chiến dịch; câu tóm tắt và xếp nhóm do mã làm nên AI không bịa số được.
  */
 import { addDays } from "./date-presets.ts";
 import type { FbCampaign, FbDaily } from "./marketing.ts";
