@@ -72,6 +72,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-25 — Lý do không mua chuyển sang cột Ghi chú Sales (openspec no-purchase-status)
+- **Thay đổi:** bảng Quản lý bán hàng: lý do và chi tiết của lịch Đã đến không mua hiện ở cột Ghi chú Sales, trên ghi chú gần nhất; cột trạng thái chỉ còn nhãn. Thẻ lịch trên điện thoại và hồ sơ 360° giữ nguyên.
+- **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`, `lib/assistant-knowledge.ts`, `openspec/changes/no-purchase-status/`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration.
+
 ### 2026-12-25 — Thẻ combo mày + môi mang mã CB (openspec combo-card-code)
 - **Thay đổi:** thẻ có dịch vụ nhóm Alis và nhóm Bibir có mã CB + số (trước đây theo dịch vụ giá cao nhất: ALIS / BIBIR). Bán thêm hoặc gỡ dịch vụ thì chữ đầu tự đổi, số giữ nguyên. Lịch sử thẻ hiện mã cũ → mã mới.
 - **File ảnh hưởng:** `supabase/migrations/20261225190000_combo_card_code.sql`, `lib/{cards,assistant-knowledge}.ts` (+ test), `types/card.ts`, `messages/*.json`, `openspec/changes/combo-card-code/`

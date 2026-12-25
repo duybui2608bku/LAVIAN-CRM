@@ -8,6 +8,7 @@
 - [x] 2.1 Trạng thái, lý do, quy tắc (+ test)
 - [x] 2.2 Drawer lịch hẹn, bảng, thẻ điện thoại, hồ sơ 360°, nhật ký
 - [x] 2.3 Báo cáo Sales (+ test), 3 ngôn ngữ, kiến thức trợ lý
+- [x] 2.4 Bảng: lý do chuyển từ cột trạng thái sang cột Ghi chú Sales
 
 ## 3. Kiểm chứng
 

@@ -232,7 +232,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
     // Chỉ xem — Xác nhận lịch / Status / Nhân sự sửa trong drawer.
     { title: t("bookingConfirm"), width: 160, render: (_, row) => <BookingStatusTag status={confirmStatus(row)} /> },
     // Status 5 bước (thay Clinic confirmation); Đã đến / Đang thực hiện / Đã thực hiện = khách đã đến (DB tự tính checked_in).
-    { title: t("confirmation"), width: 170, render: (_, row) => <><VisitStatusTag status={row.visit_status} /><NoPurchaseReasonText appointment={row} className="mt-1" /></> },
+    { title: t("confirmation"), width: 170, render: (_, row) => <VisitStatusTag status={row.visit_status} /> },
     // Cột Nhóm dịch vụ đã gộp vào ô Khách hàng (sau SĐT).
     // Thẻ liệu trình: có thẻ → chỉ mã thẻ (bấm mở thẻ xem chi tiết); khách đã đến chưa có thẻ → giỏ hàng bán thẻ.
     { title: tc("column"), width: 140, render: (_, row) => {
@@ -271,9 +271,12 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
         : DASH;
     } },
     // Cột Người tạo tạm ẩn — created_by vẫn ghi trong DB, không tải (hiện lại cột thì thêm vào select của trang).
-    // Note Sales: ghi chú Sales gần nhất (tiêu đề + người ghi · nội dung), bấm mở drawer Ghi chú Sales.
-    { title: t("salesNotesColumn"), width: 300, render: (_, row) => <NoteCell notes={row.sales_notes} staff={staff}
-      label={t("salesNotesColumn")} emptyText={canEdit ? `+ ${t("addNote")}` : "—"} onOpen={() => setNotesOpen({ id: row.id, field: "sales_notes" })} /> },
+    // Note Sales: lý do "Đã đến không mua" (nếu có) → ghi chú Sales gần nhất (tiêu đề + người ghi · nội dung), bấm mở drawer Ghi chú Sales.
+    { title: t("salesNotesColumn"), width: 300, render: (_, row) => <>
+      <NoPurchaseReasonText appointment={row} className="mb-1 text-sm text-foreground" />
+      <NoteCell notes={row.sales_notes} staff={staff}
+        label={t("salesNotesColumn")} emptyText={canEdit ? `+ ${t("addNote")}` : "—"} onOpen={() => setNotesOpen({ id: row.id, field: "sales_notes" })} />
+    </> },
   ];
 
   return <Page>
