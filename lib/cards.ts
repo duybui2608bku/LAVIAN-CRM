@@ -40,6 +40,22 @@ export function cardMoney(card: MoneyCard) {
   return { value, collected: paid, due: value - paid };
 }
 
+/**
+ * Chia lại giá thẻ (sửa giá nhiều dòng + thêm DV còn thiếu của gói đã bán): chỉ kiểm tổng cuối. Giảm tổng thì không thấp hơn số đã thu;
+ * có DV thêm thì tổng không tăng (tăng = bán thêm thật → Thêm dịch vụ). Khớp RPC split_treatment_card_prices.
+ */
+export function splitPrices(card: Omit<MoneyCard, "items"> & { items: (MoneyItem & { id: string })[] },
+  prices: { id: string; price: number | null }[], added: { price: number | null }[]) {
+  const before = cardMoney(card);
+  const next = cardMoney({ ...card, items: [
+    ...card.items.map((i) => { const p = prices.find((x) => x.id === i.id); return p ? { ...i, price: p.price ?? 0 } : i; }),
+    ...added.map((a) => ({ price: a.price ?? 0, refund_amount: null })),
+  ] });
+  const error = next.value < before.value && next.due < 0 ? "valueBelowPaid" as const
+    : added.length && next.value > before.value ? "splitOverTotal" as const : null;
+  return { before, next, error };
+}
+
 /** Hoàn cả thẻ: tối đa = Đã thu (cọc trừ + thanh toán); gợi ý = giá × buổi chưa làm / tổng buổi của từng DV, không quá tối đa. */
 type RefundItem = MoneyItem & { id: string; sessions: number; refunded_at: string | null } & ItemService;
 export function cardRefundRange(card: Omit<MoneyCard, "items"> & { items: RefundItem[] }, used: (itemId: string) => number) {
@@ -298,6 +314,12 @@ export const cardItemsAddSchema = items;
 
 /** Đổi dịch vụ / giá của 1 dòng thẻ. */
 export const cardItemChangeSchema = cardItemInputSchema.omit({ sessions: true });
+
+/** Chia lại giá thẻ: giá mới của dòng có sẵn + DV thêm vào (xem splitPrices). */
+export const cardSplitSchema = z.object({
+  prices: z.array(z.object({ id: z.uuid(), price: money }).strict()).max(100),
+  added: z.array(cardItemChangeSchema).max(30),
+}).strict();
 
 export const cardRefundSchema = z.object({ amount: money, method: z.enum(CARD_PAYMENT_METHODS), note }).strict();
 

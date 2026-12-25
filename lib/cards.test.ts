@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  auditEntries, voucherAmount, cardDone, cardItemSessionsSchema, cardMoney, cardRefundRange, cardStatus, customerCardMoney, cardPaymentSchema, cardTourSchema, groupTaken, journeyDue, paymentRange, planRoadmap, suggestRefund, suggestTourKind, tourKindDetail, swappable,
+  auditEntries, voucherAmount, cardDone, cardItemSessionsSchema, cardMoney, cardRefundRange, cardStatus, customerCardMoney, cardPaymentSchema, cardTourSchema, groupTaken, journeyDue, paymentRange, planRoadmap, splitPrices, suggestRefund, suggestTourKind, tourKindDetail, swappable,
 } from "./cards.ts";
 
 const id = "b102ac72-d890-479b-a51b-126494cf73ac";
@@ -27,6 +27,18 @@ test("mỗi nhóm 1 DV tạo tour: trùng nhóm bị chặn, dòng phụ (mực 
   assert.equal(groupTaken(laser, [ombre]), false);
   assert.equal(groupTaken(laser, [serum]), false); // laser + serum cùng nhóm vẫn được
   assert.equal(groupTaken(serum, [laser]), false);
+});
+
+test("chia lại giá: chỉ kiểm tổng cuối, có DV thêm thì tổng không tăng", () => {
+  const card = { deposit_used: 500_000, items: [{ id, price: 11_000_000, refund_amount: null }], payments: [{ amount: 10_500_000 }] };
+  const half = [{ id, price: 5_500_000 }];
+  assert.deepEqual(splitPrices(card, half, [{ price: 5_500_000 }]).next, { value: 11_000_000, collected: 11_000_000, due: 0 });
+  assert.equal(splitPrices(card, half, [{ price: 5_500_000 }]).error, null);
+  assert.equal(splitPrices(card, half, [{ price: 5_000_000 }]).error, "valueBelowPaid");
+  assert.equal(splitPrices(card, half, [{ price: 6_000_000 }]).error, "splitOverTotal");
+  assert.equal(splitPrices(card, [{ id, price: 12_000_000 }], []).error, null); // chỉ sửa giá: tăng được
+  // Chưa thu đủ: giảm tổng tới số đã thu vẫn được.
+  assert.equal(splitPrices({ ...card, payments: [] }, half, []).error, null);
 });
 
 test("khoảng thu: thu ≤ công nợ, hoàn ≤ Σ đã thu qua thanh toán (không tính cọc)", () => {

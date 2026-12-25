@@ -61,7 +61,7 @@ function EditItemModal({ card, item, service, services, tours, onClose }: Props 
       </label>
       <label className="flex flex-col gap-1 text-sm">{t("colPrice")}
         <MoneyInput value={price} onChange={setPrice} ariaLabel={t("colPrice")} />
-        {below ? <span role="alert" className="text-xs text-destructive">{t("error.valueBelowPaid")}</span> : null}
+        {below ? <span role="alert" className="text-xs text-destructive">{t("error.valueBelowPaid")} {t("useSplitPrice", { button: t("splitPrice") })}</span> : null}
       </label>
       {askDone ? <div className="flex flex-col gap-2 text-sm">
         <span id="edit-item-done">{t("editItemDone", { name: service.name, date: dayjs(tours.filter((x) => !x.planned).map((x) => x.tour_date).sort()[0]).format("DD/MM/YYYY") })}</span>
