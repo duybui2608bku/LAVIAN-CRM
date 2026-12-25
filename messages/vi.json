@@ -1324,6 +1324,7 @@
       "empty": "Chưa có thao tác nào được ghi (nhật ký bắt đầu từ 22/11/2026).",
       "system": "Hệ thống",
       "cardCreated": "Tạo thẻ",
+      "cardCode": "Đổi mã thẻ: {oldCode} → {code}",
       "cardCancelled": "Huỷ thẻ",
       "cardRestored": "Bỏ huỷ thẻ",
       "cardDeleted": "Xoá thẻ",

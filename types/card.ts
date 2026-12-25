@@ -31,7 +31,7 @@ export interface CardPayment {
   created_by: string | null;
 }
 
-/** Thẻ liệu trình — bảng `treatment_cards` (mã = DV chính + số: ALIS0013, BIBIR0014). */
+/** Thẻ liệu trình — bảng `treatment_cards` (mã = DV chính + số: ALIS0013, BIBIR0014; có cả mày lẫn môi = combo: CB0157). */
 export interface TreatmentCard {
   id: string;
   code: string;

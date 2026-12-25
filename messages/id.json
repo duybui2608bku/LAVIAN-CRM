@@ -1324,6 +1324,7 @@
       "empty": "Belum ada aktivitas tercatat (pencatatan dimulai 22/11/2026).",
       "system": "Sistem",
       "cardCreated": "Kartu dibuat",
+      "cardCode": "Kode kartu diubah: {oldCode} → {code}",
       "cardCancelled": "Kartu dibatalkan",
       "cardRestored": "Pembatalan kartu dibatalkan",
       "cardDeleted": "Kartu dihapus",

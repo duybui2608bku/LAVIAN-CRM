@@ -1324,6 +1324,7 @@
       "empty": "No logged activity yet (logging started 22/11/2026).",
       "system": "System",
       "cardCreated": "Card created",
+      "cardCode": "Card code changed: {oldCode} → {code}",
       "cardCancelled": "Card cancelled",
       "cardRestored": "Card un-cancelled",
       "cardDeleted": "Card deleted",

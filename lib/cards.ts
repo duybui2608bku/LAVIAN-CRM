@@ -358,7 +358,8 @@ export function auditEntries(a: CardAudit): AuditEntry[] {
       else if (changed("refund_requested_at")) {
         add(n.refund_requested_at ? "refundRequested" : "refundRejected", { amount: n.refund_requested_at ? n.refund_request_amount : o.refund_request_amount });
       }
-      handled.push("cancelled_at", "cancelled_by", "refunded_at", "refunded_by", "refund_amount", "refund_method", "refund_note",
+      if (changed("code")) add("cardCode", { oldCode: o.code, code: n.code });
+      handled.push("code", "cancelled_at", "cancelled_by", "refunded_at", "refunded_by", "refund_amount", "refund_method", "refund_note",
         "refund_requested_at", "refund_requested_by", "refund_request_amount", "refund_request_method", "refund_request_note");
       break;
     case "treatment_card_items":
