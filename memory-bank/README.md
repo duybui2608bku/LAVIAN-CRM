@@ -73,6 +73,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-25 — Bổ sung kiến thức còn thiếu cho Trợ lý CRM
+- **Thay đổi:** thêm vào kho kiến thức: SĐT điền sẵn ở lead form, biểu đồ Cơ cấu, phễu và bảng từng nhân viên ở Báo cáo; sửa câu về Công nợ và tour chưa ai nhận. Quy tắc từ nay: đổi tính năng hay luật nghiệp vụ thì cập nhật `lib/assistant-knowledge.ts` trong cùng lần sửa.
+- **File ảnh hưởng:** `lib/assistant-knowledge.ts`, `AGENTS.md`
+- **Còn dở / ghi chú:** chưa hỏi thử trợ lý bằng AI thật.
+
 ### 2026-12-25 — Hoa hồng Sales 0,5% thay cho 5% (openspec sales-report)
 - **Thay đổi:** Chủ dự án báo tỷ lệ đúng là 0,5% tiền thực thu. Đổi `SALES_RATE`, áp dụng cho Báo cáo và Báo cáo Sales, mọi kỳ (tính lúc mở trang, không lưu DB). Nhãn hiện 0,5% theo ngôn ngữ. Hoa hồng người giới thiệu vẫn 5%. Cùng ngày: sửa SĐT 1 khách theo yêu cầu (sửa tay dữ liệu).
 - **File ảnh hưởng:** `lib/reports.ts`, `lib/sales-report.ts`, `lib/assistant-knowledge.ts` (+ test), `app/(app)/reports/actions.ts`, `components/reports/reports-view.tsx`, `messages/*.json`, `openspec/changes/sales-report/*`

@@ -93,6 +93,7 @@ Ai làm việc gì:
     detail: `
 - Form nằm trong khung bên cạnh hội thoại SMAX, đăng nhập bằng tài khoản CRM. Chỉ Telesales, Trưởng nhóm Telesales và quản trị viên dùng được.
 - Form tự nhận ra khách cũ theo hội thoại, sau đó theo SĐT, rồi điền sẵn dữ liệu. Khách mới do người đang đăng nhập phụ trách; khách cũ giữ người phụ trách.
+- {leadForm.phone} điền sẵn: hội thoại WhatsApp riêng lấy số đang chat, không lấy số khách gõ trong tin nhắn. Instagram, nhóm WhatsApp, tài khoản ẩn số: lấy số SMAX lưu, cần kiểm tra lại. Khách đã có số trong CRM thì hiện số ở CRM. Khách cho số khác thì vẫn sửa được.
 - Chọn ngày hẹn thì trạng thái tự sang {stage.booked}; nhập tiền cọc thì tự sang {stage.deposited}. Vừa chọn {stage.booked} thì bắt buộc có lịch hẹn; vừa chọn {stage.deposited} thì bắt buộc có số tiền.
 - {leadForm.voucherGenerate}: lưu khách trước rồi mới tạo. Bấm {leadForm.voucherCopyImage} để dán vào tin nhắn, hoặc {leadForm.voucherDownload}.
 - Voucher dùng trong ngày phát giảm 500.000 Rupiah, từ hôm sau giảm 300.000 Rupiah, không hết hạn. Mỗi khách dùng một voucher.
@@ -335,7 +336,9 @@ Hoàn và huỷ:
     detail: `
 - {reports.metric.data}: khách tạo trong kỳ. {reports.metric.bookings}: lịch có ngày tạo trong kỳ. {reports.metric.arrivals}: lịch có ngày hẹn trong kỳ và khách đã đến. {reports.metric.purchases}: thẻ chưa huỷ tạo trong kỳ.
 - {reports.metric.revenue}: tiền thực thu của thẻ trong kỳ, gồm cọc trừ vào thẻ, hoàn tiền trừ ngược.
-- Tỉ lệ chốt = Mua chia Đã đến. Đếm theo sự kiện trong kỳ nên kỳ ngắn có thể hơn 100%.
+- Tỉ lệ chốt = Mua chia Đã đến. {reports.funnel}: tỉ lệ mỗi bước tính trên bước liền trước. Đếm theo sự kiện trong kỳ nên kỳ ngắn có thể hơn 100%.
+- Biểu đồ tròn có ô chọn: {reports.breakdown.sources}, {reports.breakdown.sales}, {reports.breakdown.tours}, {reports.breakdown.customers}. {reports.breakdown.sources} và {reports.breakdown.customers} đếm lịch tạo trong kỳ; {reports.breakdown.fresh} là khách cũng được tạo trong kỳ, {reports.breakdown.returning} là khách có từ trước kỳ. {reports.breakdown.sales} là tiền thực thu; có người bị âm do hoàn tiền thì hiện danh sách số tiền thay cho biểu đồ.
+- Cuối trang có bảng từng nhân viên của Telesales, Sales và Master trong cùng khoảng ngày. Cách tính giống trang {nav.telesales}, {nav.salesReport}, {nav.masterReport}.
 - Hoa hồng Sales = 0,5% tiền thực thu. Thẻ tính cho Sales trên lịch hẹn; không có thì tính cho người tạo thẻ.
 - Chi tiêu và tin nhắn lấy từ Facebook Ads. Ô hiện gạch ngang là nguồn đó đang lỗi, thường do token hết hạn.`,
   },
@@ -348,7 +351,7 @@ Hoàn và huỷ:
 - {salesReport.value} và {salesReport.cards}: thẻ chưa huỷ tạo trong kỳ. {salesReport.collected}: tiền thu trong kỳ, kể cả của thẻ kỳ trước, trừ tiền hoàn.
 - {salesReport.closeRate} = {salesReport.cards} chia {salesReport.arrived}. Lịch quá ngày còn Chưa đến làm tỉ lệ cao hơn thật, cần cập nhật trạng thái lịch.
 - Hoa hồng Sales là 0,5% tiền đã thu. Thẻ tính cho Sales trên lịch hẹn; không có thì tính cho người tạo thẻ.
-- {salesReport.dueNow}: số khách còn nợ lúc này, không theo khoảng ngày.`,
+- {salesReport.dueNow}: số tiền khách còn nợ lúc này, không theo khoảng ngày.`,
   },
   {
     id: "master_report",
@@ -358,7 +361,7 @@ Hoàn và huỷ:
 - {masterReport.tours}: tour có Master nhận, ngày tour trong kỳ và không quá hôm nay, gồm cả tour chưa xác nhận.
 - {masterReport.bill}: giá trọn gói, chỉ ghi ở tour đầu tiên của mỗi dịch vụ. {masterReport.commission}: tính từng tour, cùng cách với trang {nav.tour}.
 - {masterReport.upsale}: dịch vụ do chính Master thêm vào thẻ, không gồm dịch vụ Sales bán thêm.
-- Báo có tour đã qua ngày chưa Master nào nhận: quản trị viên gán Master ở trang {nav.tour}.`,
+- Tour đã qua ngày mà chưa Master nào nhận thì không được tính vào báo cáo: quản trị viên gán Master ở trang {nav.tour}.`,
   },
   {
     id: "telesales_report",
