@@ -106,7 +106,6 @@
     "statCollected": "Tổng thực thu",
     "statDue": "Còn phải thu",
     "statShare": "{pct} của {of}",
-    "statCompare": "Mũi tên tăng, giảm: so với kỳ trước ({range})",
     "groupByConfirm": "Nhóm theo Xác nhận lịch",
     "staffColumn": "Nhân sự",
     "teleNote": "Ghi chú Telesales",
@@ -1902,7 +1901,6 @@
     "bySeller": "Theo từng Sales",
     "total": "Tổng",
     "empty": "Chưa có số liệu trong kỳ",
-    "note": "Thẻ tính cho Sales trên lịch hẹn; không có thì tính cho người tạo thẻ. Đã thu và Bán thêm theo ngày phát sinh, kể cả trên thẻ kỳ trước. Công nợ là số hiện tại.",
     "mine": "Hoa hồng trong kỳ {commission}. Voucher đã giảm {discount} ({n} thẻ).",
     "overdue": "{n} lịch hẹn của cả team đã qua ngày mà còn Chưa đến. Cập nhật trạng thái thì tỉ lệ chốt mới đúng."
   },

@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 
 import { patchAppointment } from "@/app/(app)/appointments/actions";
-import { CustomerDot, NoPurchaseReasonText } from "@/components/appointments/status-tags";
+import { CustomerDot, NoPurchaseReasonText, useSalesNotes } from "@/components/appointments/status-tags";
 import { DueText } from "@/components/cards/card-drawer";
 import { runAction } from "@/components/tour/tour-drawer";
 import { StatusTag } from "@/components/common/cells";
@@ -74,6 +74,7 @@ export function AppointmentBoard({ rows, page, onPageChange, empty, ...props }: 
 function AppointmentCard({ row, customerMap, staff, newIds, cardByAppointment, depositLeft, canEdit, canSell,
   onProfile, onEdit, onSell, onCard, onSalesNotes, onTeleNotes, onChat }: Omit<BoardProps, "rows" | "page" | "onPageChange" | "empty"> & { row: Appointment }) {
   const t = useTranslations("appointments");
+  const salesNotes = useSalesNotes();
   const groups = useServiceGroups();
   const me = useCurrentUserId();
   const [pending, start] = useTransition();
@@ -155,7 +156,7 @@ function AppointmentCard({ row, customerMap, staff, newIds, cardByAppointment, d
 
     <footer className="flex items-center gap-2">
       {primary}
-      <Badge count={row.sales_notes.length} size="small" offset={[-4, 4]}>
+      <Badge count={salesNotes(row).length} size="small" offset={[-4, 4]}>
         <Button size="large" className={iconBtn} aria-label={t("salesNotesColumn")} title={t("salesNotesColumn")}
           icon={<NotebookPen className="size-5" />} onClick={() => onSalesNotes(row.id)} />
       </Badge>

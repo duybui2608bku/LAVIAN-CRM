@@ -12,7 +12,7 @@ Khi có lọc ngày, các ô trừ Chưa đến SHALL hiện mức tăng, giảm
 
 #### Scenario: Xem hôm nay
 - **WHEN** lọc 25/12, có 12 lịch, ngày 24/12 có 10 lịch
-- **THEN** ô Tổng khách hàng hiện tăng 20%, dưới các ô ghi kỳ so sánh 24/12
+- **THEN** ô Tổng khách hàng hiện tăng 20%, không có dòng ghi chú dưới các ô
 
 #### Scenario: Tất cả ngày
 - **WHEN** không lọc ngày

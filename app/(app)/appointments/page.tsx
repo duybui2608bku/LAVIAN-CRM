@@ -33,15 +33,21 @@ export default async function AppointmentsPage({ searchParams }: {
   // Ô chọn khách ở form Tạo lịch hẹn tự tải danh sách đủ khi mở (loadPickCustomers).
   const ids = (appointments.data as { customer_id: string }[]).map((a) => a.customer_id);
   if (params.customer) ids.push(params.customer);
-  const customers = { data: await fetchByIds(ids, (chunk) => db.from("customers")
+  // Lý do "Đã đến không mua" hiện như 1 ghi chú Sales → cần người ghi + giờ, lấy từ nhật ký lịch (mới nhất đè cũ).
+  const noPurchase = (appointments.data as Appointment[]).filter((a) => a.visit_status === "no_purchase").map((a) => a.id);
+  const [customerRows, reasonLogs] = await Promise.all([fetchByIds(ids, (chunk) => db.from("customers")
     .select("id,full_name,phone,source,staff_id,deposit_amount,notes,region_code,address_detail,thread_link:thread->>link,other_channel,instagram_username:smax_data->customer->instagram->>username")
-    .in("id", chunk).is("deleted_at", null)), error: null };
+    .in("id", chunk).is("deleted_at", null)),
+  fetchByIds(noPurchase, (chunk) => db.from("clinic_appointment_logs").select("appointment_id,actor_id,created_at")
+    .in("appointment_id", chunk).or("changes->no_purchase_reason.not.is.null,changes->no_purchase_note.not.is.null").order("created_at"))]);
+  const customers = { data: customerRows, error: null };
+  const reasonLog = new Map(reasonLogs.map((l) => [l.appointment_id as string, { at: l.created_at as string, by_id: l.actor_id as string | null }]));
   for (const result of [appointments, customers, staff, services]) {
     if (result.error) throw new Error(result.error.message);
   }
   return <AppointmentsManager
     key={params.customer ?? ""} // đang ở trang này mà bấm thông báo khách khác → lọc lại theo khách đó
-    appointments={(appointments.data ?? []) as Appointment[]}
+    appointments={((appointments.data ?? []) as Appointment[]).map((a) => reasonLog.has(a.id) ? { ...a, no_purchase_log: reasonLog.get(a.id) } : a)}
     // Chỉ lấy link hội thoại + username IG (không kéo nội dung) — cột Tin nhắn tải tin khi mở modal.
     customers={((customers.data ?? []) as AppointmentCustomer[]).map((c) => ({
       ...c,

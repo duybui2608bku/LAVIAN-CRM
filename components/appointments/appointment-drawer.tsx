@@ -6,6 +6,7 @@ import { ShoppingCart } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { addAppointmentNote, deleteAppointmentNote, patchAppointment, patchCustomerAddress } from "@/app/(app)/appointments/actions";
 import { AppointmentDate } from "@/components/appointments/appointment-date";
+import { useSalesNotes } from "@/components/appointments/status-tags";
 import type { AppointmentStaff } from "@/types/appointment";
 import { CardPanel, type CardMe } from "@/components/cards/card-drawer";
 import { canSellAt, confirmStatus, isArrived } from "@/lib/kpi";
@@ -70,6 +71,7 @@ function AppointmentDrawerBody({
   const t = useTranslations("appointments");
   const tc = useTranslations("customers");
   const me = useCurrentUserId();
+  const salesNotes = useSalesNotes();
   const [form] = Form.useForm<Values>();
   const [pending, start] = useTransition();
   // Trạng thái đang chọn (chưa lưu) — chọn "Đã đến" là bật nút Bán thẻ ngay.
@@ -199,7 +201,7 @@ function AppointmentDrawerBody({
 
     {/* Ghi chú Sales: soạn + timeline ngay trong drawer (ngoài Form → không bị khoá khi đang lưu lịch). */}
     <Section title={t("sectionNote")}>
-      <NotesPanel notes={a.sales_notes} staff={staff} autoFocus={false}
+      <NotesPanel notes={salesNotes(a)} staff={staff} autoFocus={false}
         onAdd={canEdit ? (input) => addAppointmentNote(a.id, "sales_notes", input) : undefined}
         canDelete={(n) => canEdit && !!n.id && n.by_id === me}
         onDelete={(n) => n.id ? deleteAppointmentNote(a.id, "sales_notes", n.id) : Promise.resolve({})} />
