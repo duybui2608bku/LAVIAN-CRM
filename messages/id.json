@@ -668,9 +668,9 @@
       "purchases": "Membeli"
     },
     "hint": {
-      "roas": "ROAS {x}x",
+      "roas": "ROAS {x}x = Pendapatan / Biaya iklan",
       "closeRate": "Rasio closing {pct}",
-      "roasConverted": "ROAS {x}x · kurs 1 IDR = {rate} VND"
+      "rate": "Kurs 1 IDR = {rate} VND"
     },
     "vsPrevious": "Periode sebelumnya: {value}",
     "sourceError": "Beberapa sumber data gagal — angka terkait ditampilkan “—”.",

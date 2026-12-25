@@ -668,9 +668,9 @@
       "purchases": "Purchased"
     },
     "hint": {
-      "roas": "ROAS {x}x",
+      "roas": "ROAS {x}x = Revenue / Spend",
       "closeRate": "Close rate {pct}",
-      "roasConverted": "ROAS {x}x · converted at 1 IDR = {rate} VND"
+      "rate": "Converted at 1 IDR = {rate} VND"
     },
     "vsPrevious": "Previous period: {value}",
     "sourceError": "Some data sources failed — affected figures show “—”.",

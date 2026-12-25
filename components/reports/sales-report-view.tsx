@@ -16,13 +16,11 @@ import { StatCard } from "@/components/common/stat-card";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { DeltaHint } from "@/components/reports/delta-hint";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
-import { formatRupiah } from "@/lib/currency";
+import { formatFromIdr, formatRupiah, type ReportCurrency } from "@/lib/currency";
 import { ratio, SALES_RATE } from "@/lib/reports";
 import type { SalesReportData, SalesTotals, SellerRow } from "@/lib/sales-report";
 import { cn } from "@/lib/utils";
 import type { NoPurchaseReason } from "@/types/appointment";
-
-const money = (v: number) => (v ? <span className="whitespace-nowrap tabular-nums">{formatRupiah(v)}</span> : DASH);
 
 /** Báo cáo Sales: `team` = cả team (quản trị viên, Sales Leader); ngược lại chỉ số của người đang xem. */
 export function SalesReportView({ team }: { team: boolean }) {
@@ -112,10 +110,13 @@ function NoPurchaseTable({ reasons, loading }: { reasons: SalesReportData["reaso
   );
 }
 
-export function SalesTeamTable({ data, loading }: {
+export function SalesTeamTable({ data, loading, currency = "IDR" }: {
   data: Pick<SalesReportData, "cur" | "sellers"> | null;
   loading: boolean;
+  /** Loại tiền hiển thị; số liệu gốc luôn là Rupiah. */
+  currency?: ReportCurrency;
 }) {
+  const money = (v: number) => (v ? <span className="whitespace-nowrap tabular-nums">{formatFromIdr(v, currency)}</span> : DASH);
   const t = useTranslations("salesReport");
   const locale = useLocale();
   const mobile = useIsMobile();
@@ -160,7 +161,7 @@ export function SalesTeamTable({ data, loading }: {
     { key: "closeRate", title: t("closeRate"), align: "right", render: (_, r) => <span className="tabular-nums">{pct(ratio(r.cards, r.arrived))}</span> },
     { key: "upsale", title: t("upsale"), align: "right", render: (_, r) => money(r.upsale) },
     { key: "voucher", title: t("voucher"), align: "right", render: (_, r) => r.vouchers
-      ? <span className="whitespace-nowrap tabular-nums">{formatRupiah(r.discount)} <span className="text-muted-foreground">({num(r.vouchers)})</span></span> : DASH },
+      ? <span className="whitespace-nowrap tabular-nums">{formatFromIdr(r.discount, currency)} <span className="text-muted-foreground">({num(r.vouchers)})</span></span> : DASH },
     { key: "collected", title: t("collected"), align: "right", render: (_, r) => money(r.collected) },
     { key: "commission", title: t("commission", { rate: SALES_RATE * 100 }), align: "right", render: (_, r) => <span className="font-medium">{money(r.commission)}</span> },
     { key: "due", title: t("due"), align: "right", render: (_, r) => money(r.due) },

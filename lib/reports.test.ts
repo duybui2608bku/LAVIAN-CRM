@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { adSpendToIdr } from "./currency.ts";
+import { convertMoney, formatFromIdr, reportCurrency } from "./currency.ts";
 import { arrivedIn } from "./kpi.ts";
 import { buildDays, change, dayCount, previousRange, rangeError, ratio, salesCommission, totals, vnDay } from "./reports.ts";
 
@@ -95,11 +95,21 @@ test("arrivedIn: ngày hẹn trong kỳ (giờ VN) và đã đến", () => {
   assert.equal(arrivedIn({ ...a, visit_status: "waiting" }, "2026-12-01", "2026-12-31"), false);
 });
 
-test("adSpendToIdr: VND đổi sang Rupiah, tiền lạ → null", () => {
-  assert.equal(adSpendToIdr(1_600_000, "VND"), 1_000_000);
-  assert.equal(adSpendToIdr(500, "IDR"), 500);
-  assert.equal(adSpendToIdr(500, "USD"), null);
-  assert.equal(adSpendToIdr(null, "VND"), null);
+test("convertMoney: IDR ↔ VND, tiền lạ → null", () => {
+  assert.equal(convertMoney(1_600_000, "VND", "IDR"), 1_000_000);
+  assert.equal(convertMoney(1_000_000, "IDR", "VND"), 1_600_000);
+  assert.equal(convertMoney(500, "IDR", "IDR"), 500);
+  assert.equal(convertMoney(500, "USD", "VND"), null);
+  assert.equal(convertMoney(null, "VND", "IDR"), null);
+});
+
+test("tiền trang Báo cáo theo ngôn ngữ, ROAS không đổi theo loại tiền", () => {
+  assert.deepEqual(["vi", "id", "en"].map(reportCurrency), ["VND", "IDR", "IDR"]);
+  assert.equal(formatFromIdr(407_925_000, "VND").replace(/\s/g, " "), "652.680.000 ₫");
+  for (const to of ["VND", "IDR"] as const) {
+    const roas = convertMoney(407_925_000, "IDR", to)! / convertMoney(73_718_790, "VND", to)!;
+    assert.equal(roas.toFixed(2), "8.85");
+  }
 });
 
 test("hoa hồng Sales = 0,5% tiền thực thu trong kỳ, hoàn tiền trừ ngược, theo người bán", () => {

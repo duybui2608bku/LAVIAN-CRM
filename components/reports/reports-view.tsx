@@ -38,7 +38,7 @@ import { MasterTable } from "@/components/reports/master-report-view";
 import { ReportBreakdown } from "@/components/reports/report-breakdown";
 import { FunnelChart } from "@/components/reports/telesales-charts";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
-import { adSpendToIdr, formatRupiah, IDR_CURRENCY, IDR_TO_VND } from "@/lib/currency";
+import { convertMoney, formatFromIdr, IDR_CURRENCY, IDR_TO_VND, reportCurrency } from "@/lib/currency";
 import {
   AD_MONEY,
   change,
@@ -97,14 +97,20 @@ export function ReportsView() {
 
   // ---- Định dạng ----
   const currency = report?.currency;
+  // Cả trang dùng 1 loại tiền theo ngôn ngữ; tiền quảng cáo lạ (không có tỷ giá) thì giữ nguyên gốc.
+  const shown = reportCurrency(locale);
+  const money = (idr: number) => formatFromIdr(idr, shown);
   const adMoney = new Intl.NumberFormat(
     locale,
     currency ? { style: "currency", currency, maximumFractionDigits: 0 } : { maximumFractionDigits: 0 },
   );
   const fmt = (m: Metric, v: number | null): string => {
     if (v == null) return "—";
-    if (m === "revenue") return formatRupiah(v);
-    if (AD_MONEY.has(m)) return adMoney.format(Math.round(v));
+    if (m === "revenue") return money(v);
+    if (AD_MONEY.has(m)) {
+      const idr = convertMoney(v, currency, IDR_CURRENCY);
+      return idr == null ? adMoney.format(Math.round(v)) : money(idr);
+    }
     return v.toLocaleString(locale);
   };
   const pct = (v: number | null) =>
@@ -121,14 +127,20 @@ export function ReportsView() {
   const prev = report ? totals(prevRows) : null;
   const errorOf = (m: Metric) => (FB_METRICS.has(m) ? report?.errors.fb : report?.errors.db);
 
-  // ROAS: đổi chi tiêu sang Rupiah trước khi chia (tài khoản quảng cáo tính bằng VND) — ghi rõ tỷ giá đã dùng.
-  const roas = ratio(cur?.revenue ?? null, adSpendToIdr(cur?.spend ?? null, currency));
+  // ROAS = Doanh thu / Chi tiêu, đổi về cùng loại tiền trước khi chia.
+  const roas = ratio(cur?.revenue ?? null, convertMoney(cur?.spend ?? null, currency, IDR_CURRENCY));
+  // Có số nào trên trang đã quy đổi thì ghi tỷ giá.
+  const converted = shown !== IDR_CURRENCY || currency === "VND";
+  const revenueHint = [
+    roas != null && t("hint.roas", { x: roas.toLocaleString(locale, { maximumFractionDigits: 2 }) }),
+    converted && t("hint.rate", { rate: IDR_TO_VND.toLocaleString(locale) }),
+  ].filter(Boolean).join(" · ");
   const chartOptions = (["spend", "messages", "data", "deposits", "bookings", "arrivals", "purchases", "revenue"] as const)
     .map((m) => ({ value: m, label: t(`metric.${m}`) }));
   const sales = report?.sales ?? [];
   const salesMetrics = (row: { collected: number; commission: number }) => [
-    { label: t("collected"), value: formatRupiah(row.collected) },
-    { label: t("commission"), value: formatRupiah(row.commission) },
+    { label: t("collected"), value: money(row.collected) },
+    { label: t("commission"), value: money(row.commission) },
   ];
   const closeRate = ratio(cur?.purchases ?? null, cur?.arrivals ?? null);
 
@@ -163,7 +175,7 @@ export function ReportsView() {
           title={t("hidden", {
             customers: report.hidden.customers.toLocaleString(locale),
             bookings: report.hidden.bookings.toLocaleString(locale),
-            revenue: formatRupiah(report.hidden.revenue),
+            revenue: money(report.hidden.revenue),
           })}
           action={<Button size="small" onClick={() => setSource("all")}>{t("showAllSources")}</Button>}
         />
@@ -211,12 +223,7 @@ export function ReportsView() {
                     </span>
                   ) : null}
                   {/* ROAS hiện 1 chỗ duy nhất: dưới card Doanh thu. */}
-                  {m === "revenue" && roas != null
-                    ? t(currency === IDR_CURRENCY ? "hint.roas" : "hint.roasConverted", {
-                        x: roas.toLocaleString(locale, { maximumFractionDigits: 2 }),
-                        rate: IDR_TO_VND.toLocaleString(locale),
-                      })
-                    : null}
+                  {m === "revenue" && cur ? revenueHint : null}
                   {m === "purchases" && cur ? t("hint.closeRate", { pct: pct(closeRate) }) : null}
                 </span>
               }
@@ -350,7 +357,7 @@ export function ReportsView() {
       <Section title={t("salesCommission", { rate: SALES_RATE * 100 })}>
         {report?.salesError ? <Alert type="error" showIcon title={report.salesError} /> : null}
         {report?.salesTeam ? (
-          <SalesTeamTable data={report.salesTeam} loading={pending} />
+          <SalesTeamTable data={report.salesTeam} loading={pending} currency={shown} />
         ) : mobile ? (
           <MetricList className="surface overflow-hidden [&_dl]:grid-cols-2 [&_dd]:text-[clamp(12px,3.5vw,14px)]" loading={pending || !report} empty={t("salesEmpty")}
             rows={[
@@ -370,19 +377,19 @@ export function ReportsView() {
             columns={[
               { key: "seller", title: t("seller"), render: (_, r) => staffLabel(r.profile, 22) },
               { key: "collected", title: t("collected"), align: "right", render: (_, r) =>
-                <span className="tabular-nums">{formatRupiah(r.collected)}</span> },
+                <span className="tabular-nums">{money(r.collected)}</span> },
               { key: "commission", title: t("commission"), align: "right", render: (_, r) =>
-                <span className="font-medium tabular-nums">{formatRupiah(r.commission)}</span> },
+                <span className="font-medium tabular-nums">{money(r.commission)}</span> },
             ]}
             summary={(data) => data.length > 1 ? (
               <Table.Summary>
                 <Table.Summary.Row className="bg-muted/50 font-semibold">
                   <Table.Summary.Cell index={0}>{t("total")}</Table.Summary.Cell>
                   <Table.Summary.Cell index={1} align="right">
-                    <span className="tabular-nums">{formatRupiah(data.reduce((s, r) => s + r.collected, 0))}</span>
+                    <span className="tabular-nums">{money(data.reduce((s, r) => s + r.collected, 0))}</span>
                   </Table.Summary.Cell>
                   <Table.Summary.Cell index={2} align="right">
-                    <span className="tabular-nums">{formatRupiah(data.reduce((s, r) => s + r.commission, 0))}</span>
+                    <span className="tabular-nums">{money(data.reduce((s, r) => s + r.commission, 0))}</span>
                   </Table.Summary.Cell>
                 </Table.Summary.Row>
               </Table.Summary>
@@ -392,7 +399,7 @@ export function ReportsView() {
       </Section>
 
       {report?.masterError ? <Alert type="error" showIcon title={report.masterError} /> : null}
-      {report?.master ? <MasterTable data={report.master} loading={pending} /> : null}
+      {report?.master ? <MasterTable data={report.master} loading={pending} currency={shown} /> : null}
     </>
   );
 }

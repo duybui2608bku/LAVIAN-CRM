@@ -26,9 +26,17 @@ export function formatIdr(value: number | null | undefined) {
 
 /** Tỷ giá quy đổi tham khảo: 1 IDR ≈ 1,6 VND (12/2026). Đổi số này khi tỷ giá lệch nhiều. */
 export const IDR_TO_VND = 1.6;
-/** Chi tiêu quảng cáo → Rupiah để chia với doanh thu; tiền khác IDR / VND → null (không có tỷ giá). */
-export const adSpendToIdr = (spend: number | null, currency: string | null | undefined) =>
-  spend == null ? null : currency === IDR_CURRENCY ? spend : currency === "VND" ? spend / IDR_TO_VND : null;
+export type ReportCurrency = "IDR" | "VND";
+/** Tiền hiển thị ở trang Báo cáo theo ngôn ngữ: tiếng Việt → VND, còn lại → Rupiah. */
+export const reportCurrency = (locale: string): ReportCurrency => (locale === "vi" ? "VND" : "IDR");
+/** Quy đổi IDR ↔ VND, không làm tròn; tiền khác → null (không có tỷ giá). */
+export const convertMoney = (value: number | null, from: string | null | undefined, to: ReportCurrency) =>
+  value == null ? null : from === to ? value
+    : from === IDR_CURRENCY ? value * IDR_TO_VND
+    : from === "VND" ? value / IDR_TO_VND : null;
+/** Rupiah → chuỗi tiền theo loại tiền đang hiển thị. */
+export const formatFromIdr = (idr: number, to: ReportCurrency) =>
+  to === "VND" ? formatVnd(idr * IDR_TO_VND) : formatRupiah(idr);
 export const idrToVnd = (idr: number) => Math.round((idr * IDR_TO_VND) / 1000) * 1000;
 
 /** Tiền Việt: 1008000 → "1.008.000 ₫". */
