@@ -156,6 +156,7 @@ Ai làm việc gì:
 - Chọn khoảng ngày, lọc Telesales / nguồn, bấm {smaxReport.refresh}. Số liệu tính theo tag trên hội thoại SMAX.
 - {smaxReport.card.newCustomers}: hội thoại lần đầu. {smaxReport.card.reEngaged}: khách cũ nhắn lại.
 - Tỉ lệ tổng: {smaxReport.rate.bookingTotal}. Khách mới: {smaxReport.rate.bookingNew}. Khách cũ: {smaxReport.rate.bookingOld}.
+- {smaxReport.card.showUp} có thể nhiều hơn {smaxReport.card.bookingTotal}: số này gồm cả khách không có tag đặt lịch và khách đặt từ kỳ trước. Tỉ lệ đến / đặt lịch ở bảng {smaxReport.byStaff} chỉ tính khách đặt lịch trong kỳ rồi đến.
 - Nhân viên không có số liệu riêng: có thể tài khoản chưa ghép ID SMAX, nhờ quản trị viên nhập ở trang {nav.users}.`,
   },
   {
@@ -164,6 +165,7 @@ Ai làm việc gì:
     overview: "{nav.appointments}: nơi Sales đón khách, theo dõi lịch hẹn trong ngày, tiền và nhân sự của từng lịch.",
     detail: `
 - Đầu ca: bấm {appointments.today} để xem khách hẹn hôm nay. Mở lịch bằng biểu tượng ở cột tên khách.
+- Trang mặc định lọc hôm nay. Chấm trước tên khách: xanh là khách mới (chưa từng đến trước lịch này), cam là khách cũ (đã đến trước lịch này).
 - Khách tới: mở lịch, đổi trạng thái sang {appointments.visitStatus.arrived}, chọn tên bạn ở ô Sales (bắt buộc), bấm {appointments.saveUpdate}.
 - Trạng thái: {appointments.visitStatus.waiting}, {appointments.visitStatus.arrived}, {appointments.visitStatus.in_progress} (cần Master hoặc Sales), {appointments.visitStatus.done} (bắt buộc có Master), {appointments.visitStatus.rescheduled}, {appointments.visitStatus.cancelled}.
 - Sales, Sales Leader, quản trị viên đổi được mọi trạng thái. Master chỉ chọn được {appointments.visitStatus.done}. Telesales chỉ đổi giữa {appointments.visitStatus.waiting}, {appointments.visitStatus.rescheduled}, {appointments.visitStatus.cancelled}.
@@ -223,6 +225,7 @@ Hoàn và huỷ:
     detail: `
 - Trạng thái: {tour.status_planned} (chưa chốt với khách), {tour.status_pending} (chờ Master nhận), {tour.status_claimed} (đã có Master, chờ duyệt), {tour.status_confirmed} (quản trị viên đã duyệt, khoá).
 - Nhận tour: tab {tour.tabPending}, bấm {tour.claim}. Ai nhận trước được trước. Chỉ Master nhận được, và không nhận hộ người khác.
+- Trên điện thoại, 4 số sau tên khách là 4 số cuối SĐT, để phân biệt khách trùng tên. Bấm cả thẻ tour để mở thẻ liệu trình.
 - Trước khi làm: đọc ghi chú của Sales, chân dung khách, ảnh buổi trước (bấm tên khách).
 - Trong {tour.tourDetail}: chụp {tour.beforePhotos}, làm xong chụp {tour.afterPhotos} cùng góc; ảnh tự lưu, không có nút lưu. {tour.extraPhotos} chọn được nhiều ảnh.
 - Ghi chú: tình trạng da, màu mực, phản ứng của khách, lời dặn. Chỉ người viết xoá được ghi chú của mình.

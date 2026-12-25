@@ -74,7 +74,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 ## Nhật ký session
 
 ### 2026-12-25 — Bổ sung kiến thức còn thiếu cho Trợ lý CRM
-- **Thay đổi:** thêm vào kho kiến thức: SĐT điền sẵn ở lead form, biểu đồ Cơ cấu, phễu và bảng từng nhân viên ở Báo cáo; sửa câu về Công nợ và tour chưa ai nhận. Quy tắc từ nay: đổi tính năng hay luật nghiệp vụ thì cập nhật `lib/assistant-knowledge.ts` trong cùng lần sửa.
+- **Thay đổi:** thêm vào kho kiến thức: SĐT điền sẵn ở lead form, biểu đồ Cơ cấu, phễu và bảng từng nhân viên ở Báo cáo; sửa câu về Công nợ và tour chưa ai nhận. Rà lại mọi thay đổi từ 14/12, thêm: chấm xanh / cam ở Sales Management, Khách đến nhiều hơn đặt lịch ở Báo cáo SMAX, 4 số cuối SĐT trên thẻ tour. Quy tắc từ nay: đổi tính năng hay luật nghiệp vụ thì cập nhật `lib/assistant-knowledge.ts` trong cùng lần sửa.
 - **File ảnh hưởng:** `lib/assistant-knowledge.ts`, `AGENTS.md`
 - **Còn dở / ghi chú:** chưa hỏi thử trợ lý bằng AI thật.
 
