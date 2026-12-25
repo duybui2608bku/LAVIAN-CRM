@@ -111,6 +111,21 @@ function periodStats(
 const sourceOf = (s: string | null): BookingSource =>
   s === "instagrams" || s === "whatsapp" ? s : "other";
 
+export type BookingDetail = { created_at: string; customer: TelesalesAppointment["customer"] | null };
+
+export function bookingBreakdown(rows: readonly BookingDetail[], from: string, to: string) {
+  const sources: Record<BookingSource, number> = { instagrams: 0, whatsapp: 0, other: 0 };
+  const customers = { fresh: 0, returning: 0, unknown: 0 };
+  for (const r of rows) {
+    if (!inPeriod(vnDay(r.created_at), from, to)) continue;
+    sources[sourceOf(r.customer?.source ?? null)]++;
+    if (!r.customer?.created_at) customers.unknown++;
+    else if (inPeriod(vnDay(r.customer.created_at), from, to)) customers.fresh++;
+    else customers.returning++;
+  }
+  return { sources, customers };
+}
+
 export function buildTelesalesReport(input: {
   from: string;
   to: string;

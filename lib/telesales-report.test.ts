@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import { confirmStatus } from "./kpi.ts";
 import {
+  bookingBreakdown,
   buildTelesalesReport,
   hasActivity,
   staffTotals,
@@ -163,4 +164,22 @@ test("kỳ dài: đủ ngày, qua tháng", () => {
     appointments: [], fb: null, handled: null, staff: [],
   });
   assert.deepEqual(r.days.map((d) => d.date), ["2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02"]);
+});
+
+test("cơ cấu đếm theo lượt đặt trong kỳ VN, kể cả khách cũ và lịch thiếu hồ sơ", () => {
+  const at = "2026-11-12T17:00:00Z";
+  const before = "2026-11-12T16:59:59Z";
+  const customer = { created_at: at, source: "instagrams" };
+  const rows = [
+    { created_at: before, customer },
+    { created_at: at, customer },
+    { created_at: at, customer },
+    { created_at: at, customer: { created_at: before, source: "whatsapp" } },
+    { created_at: at, customer: null },
+    { created_at: "2026-11-13T17:00:00Z", customer },
+  ];
+  assert.deepEqual(bookingBreakdown(rows, "2026-11-13", "2026-11-13"), {
+    sources: { instagrams: 2, whatsapp: 1, other: 1 },
+    customers: { fresh: 2, returning: 1, unknown: 1 },
+  });
 });

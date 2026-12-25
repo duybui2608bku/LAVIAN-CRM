@@ -622,6 +622,17 @@
     }
   },
   "reports": {
+    "breakdown": {
+      "title": "Komposisi",
+      "sources": "Sumber booking",
+      "sales": "Pendapatan per Sales",
+      "tours": "Jenis tour",
+      "customers": "Pelanggan baru / lama",
+      "fresh": "Baru",
+      "returning": "Lama",
+      "unknown": "Tidak diketahui",
+      "negative": "Persentase tidak tersedia karena penerimaan bersih salah satu Sales negatif setelah pengembalian dana."
+    },
     "refresh": "Muat ulang",
     "metric": {
       "spend": "Biaya iklan",

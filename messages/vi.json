@@ -622,6 +622,17 @@
     }
   },
   "reports": {
+    "breakdown": {
+      "title": "Cơ cấu",
+      "sources": "Nguồn đặt lịch",
+      "sales": "Doanh thu theo Sales",
+      "tours": "Loại tour",
+      "customers": "Khách mới / Khách cũ",
+      "fresh": "Khách mới",
+      "returning": "Khách cũ",
+      "unknown": "Chưa rõ",
+      "negative": "Có khoản thực thu âm sau hoàn tiền nên không tính tỉ trọng."
+    },
     "refresh": "Tải lại",
     "metric": {
       "spend": "Chi tiêu",
