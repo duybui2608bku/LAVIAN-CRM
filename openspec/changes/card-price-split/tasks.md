@@ -13,5 +13,5 @@
 ## 3. Kiểm chứng
 
 - [x] 3.1 typecheck, lint, test
-- [ ] 3.2 Chạy migration trên DB thật (chủ dự án), trước khi deploy
+- [x] 3.2 Chạy migration trên DB thật, trước khi deploy
 - [ ] 3.3 Thử trên trình duyệt bằng tài khoản Sales, máy tính và điện thoại

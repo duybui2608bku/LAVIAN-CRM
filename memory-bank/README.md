@@ -77,7 +77,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 ### 2026-12-25 — Nút Chia lại giá trên thẻ (openspec card-price-split)
 - **Thay đổi:** gói bán chung một giá bị nhập hết tiền vào một dòng thì sửa được trong một lần lưu: đổi giá nhiều dòng, thêm dịch vụ còn thiếu, chỉ kiểm tổng cuối (không thấp hơn số đã thu). Dịch vụ thêm ở đây không tính Upsale, không gửi Meta, nên tổng không được tăng. Dòng Master đã nhận tour vẫn khoá giá. Ô Đổi dịch vụ / giá báo lỗi thì chỉ sang nút này. Đã sửa tay thẻ ALIS0297 (nay là CB0297): VIP 5.500.000 + Nano Lip 5.500.000.
 - **File ảnh hưởng:** `lib/cards.ts` (+ test), `app/(app)/cards/actions.ts`, `components/cards/{split-price-button,edit-item-button,card-drawer}.tsx`, `messages/*.json`, `lib/assistant-knowledge.ts`, `supabase/migrations/20261226100000_card_price_split.sql`, `openspec/changes/card-price-split/`
-- **Còn dở / ghi chú:** **chưa chạy migration trên DB thật**, phải chạy TRƯỚC khi deploy (đã thử RPC trong giao dịch hoàn tác). Chủ dự án đã xem và duyệt giao diện. Nhãn trong `messages/*.json` và câu trong `lib/assistant-knowledge.ts` đã lên `main` trước, cùng PR #308.
+- **Còn dở / ghi chú:** migration đã chạy trên DB thật 25/12/2026 (chỉ thêm 1 hàm, chưa sao lưu DB trước đó). Chủ dự án đã xem và duyệt giao diện. Nhãn trong `messages/*.json` và câu trong `lib/assistant-knowledge.ts` đã lên `main` trước, cùng PR #308.
 
 ### 2026-12-25 — Trợ lý CRM: hỏi quảng cáo gì trả lời nấy
 - **Thay đổi:** "nay quảng cáo chi bao nhiêu" chỉ còn một câu, không thẻ. Hỏi đặt lịch, khách tiềm năng, so kỳ trước thì thêm thẻ số liệu. Hỏi chiến dịch nào tốt hoặc nhờ đánh giá mới nêu Đang tốt / Nên xem lại. AI chọn mức ở trường `show`.
