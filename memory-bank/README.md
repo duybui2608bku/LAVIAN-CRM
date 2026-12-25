@@ -73,6 +73,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-25 — Hoa hồng Sales 0,5% thay cho 5% (openspec sales-report)
+- **Thay đổi:** Chủ dự án báo tỷ lệ đúng là 0,5% tiền thực thu. Đổi `SALES_RATE`, áp dụng cho Báo cáo và Báo cáo Sales, mọi kỳ (tính lúc mở trang, không lưu DB). Nhãn hiện 0,5% theo ngôn ngữ. Hoa hồng người giới thiệu vẫn 5%. Cùng ngày: sửa SĐT 1 khách theo yêu cầu (sửa tay dữ liệu).
+- **File ảnh hưởng:** `lib/reports.ts`, `lib/sales-report.ts`, `lib/assistant-knowledge.ts` (+ test), `app/(app)/reports/actions.ts`, `components/reports/reports-view.tsx`, `messages/*.json`, `openspec/changes/sales-report/*`
+- **Còn dở / ghi chú:** không có migration; chưa xem trên trình duyệt.
+
 ### 2026-12-25 — AI tìm lý do khách tiềm năng chưa đặt lịch (openspec potential-reason-check)
 - **Thay đổi:** Quản lý khách hàng có tab **Lý do chưa đặt lịch** (`/customers/potential/analysis`, quyền `telesales.view`). AI đọc 40 tin SMAX gần nhất mỗi khách, chọn 1 trong 14 lý do, gom 4 nhóm: Cần đặt lịch ngay / Do Lavian / Do khách / Chưa rõ. Có bảng đếm theo lý do và theo Telesales. Phần chạy theo lô tách ra `useCheckRun`, Kiểm tra booking dùng chung; `askAi`, `customerChat` ở `lib/booking-check-server.ts` cũng dùng chung.
 - **File ảnh hưởng:** `supabase/migrations/20261225150000_potential_checks.sql`, `lib/potential-check{,-server}.ts` (+ test), `lib/booking-check{,-server}.ts`, `app/api/potential-check/route.ts`, `app/(app)/customers/potential/analysis/page.tsx`, `components/customers/{potential-check-view,potential-tabs,use-check-run,booking-check-view,potential-manager}.tsx`, `lib/assistant-knowledge.ts`, `messages/*.json`, `openspec/changes/potential-reason-check/*`

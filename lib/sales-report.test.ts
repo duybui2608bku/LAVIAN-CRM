@@ -30,7 +30,7 @@ test("thẻ quản trị viên tạo hộ tính cho Sales trên lịch: giá tr�
   const row = r.sellers.find((s) => s.id === "an")!;
   assert.equal(row.value, 4_500_000);
   assert.equal(row.collected, 3_000_000);
-  assert.equal(row.commission, 150_000);
+  assert.equal(row.commission, 15_000);
   assert.equal(row.due, 1_500_000);
   assert.deepEqual([row.vouchers, row.discount], [1, 500_000]);
   assert.equal(r.sellers.some((s) => s.id === "boss"), false);

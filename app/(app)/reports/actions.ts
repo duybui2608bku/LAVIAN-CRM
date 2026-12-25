@@ -29,7 +29,7 @@ export interface Report {
   currency: string | null;
   /** Kỳ đang xem + kỳ liền trước cùng số ngày, tăng dần theo ngày. */
   rows: DayRow[];
-  /** Hoa hồng Sales kỳ đang xem (5% tiền thực thu, theo Sales của thẻ — `cardSeller`); null = DB lỗi. */
+  /** Hoa hồng Sales kỳ đang xem (0,5% tiền thực thu, theo Sales của thẻ — `cardSeller`); null = DB lỗi. */
   sales: (ReturnType<typeof salesCommission>[number] & { profile: Seller })[] | null;
   bookings?: ReturnType<typeof bookingBreakdown>;
   salesTeam?: Pick<SalesReportData, "cur" | "sellers">;

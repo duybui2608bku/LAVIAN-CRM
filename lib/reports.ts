@@ -134,8 +134,8 @@ export function buildDays(from: string, to: string, src: ReportSources): DayRow[
   return [...rows.values()];
 }
 
-/** Hoa hồng Sales = 5% tiền thực thu của thẻ; thẻ tính cho ai: `cardSeller` (lib/sales-report.ts). */
-export const SALES_RATE = 0.05;
+/** Hoa hồng Sales = 0,5% tiền thực thu của thẻ (chủ dự án chốt 25/12/2026); thẻ tính cho ai: `cardSeller` (lib/sales-report.ts). */
+export const SALES_RATE = 0.005;
 
 /** Tiền thực thu theo Sales trong kỳ [from, to] (ngày VN): cọc trừ vào thẻ + các lần thu; hoàn tiền (âm) trừ ngược. */
 export function salesCommission(money: { at: string; amount: number; seller: string }[], from: string, to: string) {
