@@ -73,6 +73,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-25 — Báo cáo Telesales ẩn nhân viên không có số liệu (openspec hide-idle-telesales-staff)
+- **Thay đổi:** bảng Hiệu suất nhân viên Telesales không hiện người không có hội thoại, đặt lịch và lịch hẹn nào trong kỳ. Có lịch hẹn mà khách không đến, hoặc có hội thoại mà chưa đặt được lịch, thì vẫn hiện (0%). Dòng Tổng không đổi. Không đổi DB.
+- **File ảnh hưởng:** `lib/telesales-report.ts` (+ test), `components/reports/telesales-report-view.tsx`, `lib/assistant-knowledge.ts`, `messages/*.json`, `openspec/changes/hide-idle-telesales-staff/*`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt với dữ liệu thật.
+
 ### 2026-12-24 — Lead form điền số WhatsApp đang chat (openspec lead-form-wa-phone)
 - **Thay đổi:** hội thoại WhatsApp riêng thì ô SĐT điền sẵn số đang chat, không lấy số khách gõ trong tin nhắn; Instagram, nhóm, tài khoản ẩn số (`@lid`) vẫn theo số SMAX lưu. Khách đã có số trong CRM thì hiện số CRM, nên Cập nhật không ghi đè số đã sửa. Không đổi DB.
 - **File ảnh hưởng:** `lib/phone.ts` (+ test), `components/lead-form/lead-form.tsx`, `app/lead-form/actions.ts`, `openspec/changes/lead-form-wa-phone/*`

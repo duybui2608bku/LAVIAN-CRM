@@ -691,7 +691,7 @@
     },
     "total": "Tổng",
     "notMapped": "Chưa ghép ID SMAX — quản trị viên nhập ở trang Người dùng",
-    "noStaff": "Chưa có nhân viên bộ phận Telesales",
+    "noStaff": "Không có nhân viên Telesales nào có số liệu trong kỳ này",
     "sources": "Đặt lịch theo nguồn",
     "source": {
       "instagrams": "Instagram",
