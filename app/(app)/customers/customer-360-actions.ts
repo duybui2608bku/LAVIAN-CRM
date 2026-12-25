@@ -234,10 +234,10 @@ export async function addQuickNote(customerId: string, input: NoteInput): Promis
   }
 }
 
-// ─────────────────────────── Tóm tắt AI hội thoại SMAX (Claude) ───────────────────────────
+// ─────────────────────────── Tóm tắt AI hội thoại SMAX ───────────────────────────
 
 /**
- * Tóm tắt 30 tin SMAX gần nhất bằng Claude (song ngữ Việt + Anh) rồi lưu (1 dòng / khách, ghi đè) + điền Chân dung nhanh.
+ * Tóm tắt 30 tin SMAX gần nhất bằng AI (song ngữ Việt + Anh) rồi lưu (1 dòng / khách, ghi đè) + điền Chân dung nhanh.
  * SMAX lỗi → dùng bản chụp lúc gửi lead-form.
  */
 export async function summarizeCustomerChat(customerId: string): Promise<{ summary?: ChatSummary; error?: string }> {

@@ -132,7 +132,7 @@ export interface Customer360 {
   now: number;
 }
 
-/** Tóm tắt AI (Claude) hội thoại SMAX — 1 bản / khách, ghi đè khi tóm tắt lại. */
+/** Tóm tắt AI hội thoại SMAX — 1 bản / khách, ghi đè khi tóm tắt lại. */
 export interface ChatSummary {
   /** Bản tiếng Việt. */
   summary: string;

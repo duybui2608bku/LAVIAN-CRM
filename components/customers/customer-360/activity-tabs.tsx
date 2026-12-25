@@ -93,7 +93,7 @@ export function MessagesTab({ data, staff, onSaved }: { data: Customer360; staff
   </div>;
 }
 
-/** Tóm tắt AI (Claude) hội thoại — đọc bản đã lưu; bấm mới gọi AI (ghi đè bản cũ). */
+/** Tóm tắt AI hội thoại — đọc bản đã lưu; bấm mới gọi AI (ghi đè bản cũ). */
 function ChatSummaryBox({ data, staff, latestAt, onSaved }: {
   data: Customer360; staff: StaffRef[]; latestAt: string | undefined; onSaved: () => Promise<void>;
 }) {
