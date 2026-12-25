@@ -55,6 +55,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **Đổi luật nghiệp vụ, tên nút hay cách làm thì sửa luôn `lib/assistant-knowledge.ts`**, không thì trợ lý trả lời sai. Tên nút viết bằng khoá dịch `{nav.customers}`; `overview` không ghi công thức, tỷ lệ.
 - Trợ lý xưng "em", gọi "anh/chị", nói nguyên nhân trước. Hiểu "lỗi này" nhờ `toast.error` ghi lại lỗi gần nhất, và chỉ nhận câu có trong `messages/*.json`: **báo lỗi mới phải là khoá dịch và qua `toast.error`** thì trợ lý mới giải thích được.
 - **Số liệu (chỉ quản trị viên):** view ở schema `assistant` lặp lại công thức tiền, công, KPI của `lib/`; đổi công thức thì sửa cả hai nơi (openspec `assistant-admin-data`).
+- **Quảng cáo (chỉ quản trị viên):** AI chỉ chọn kỳ và tên chiến dịch, số lấy từ `getAdsStats`, luật xếp nhóm ở `verdictOf` (`lib/assistant-ads.ts`; openspec `assistant-ads-card`).
 - Mỗi lượt hỏi đáp lưu ở `assistant_messages` (đã che SĐT, email; chỉ server ghi). Trang **Câu hỏi trợ lý** (`/feedback/assistant`, quản trị viên): lọc "Chưa có thông tin" để biết cần bổ sung gì.
 
 ### Kết nối ngoài
@@ -73,6 +74,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-25 — Trợ lý CRM xem quảng cáo Facebook, có thẻ kết quả
+- **Thay đổi:** quản trị viên hỏi "nay tiêu bao nhiêu, camp nào ok" được 2-3 tin nhắn ngắn và thẻ: chi tiêu, tin nhắn, KH tiềm năng, đặt lịch, biểu đồ theo ngày, chiến dịch chia nhóm. Khung chat có nút mở rộng. `FB_TOKEN` chỉ ở máy chủ, không gửi cho AI.
+- **File ảnh hưởng:** `lib/assistant-ads.ts` (+ test), `lib/assistant{,-data,-server,-knowledge}.ts`, `components/layout/assistant{,-ads-card}.tsx`, `messages/*.json`, `supabase/migrations/20261225230000_assistant_card.sql`, `openspec/changes/assistant-ads-card/`
+- **Còn dở / ghi chú:** migration đã chạy trên DB thật 25/12/2026. `FB_TOKEN` ở `.env.local` hết hạn từ 05/12/2026 nên chưa thử được đường lấy số thật từ đầu tới cuối; thẻ mới xem bằng trang tĩnh.
+
 ### 2026-12-25 — Trợ lý CRM tra số liệu cho quản trị viên (openspec assistant-admin-data)
 - **Thay đổi:** quản trị viên hỏi được số liệu thật (doanh thu, thẻ combo, xếp hạng Sales, lịch hẹn, tour, nghỉ phép…). AI viết câu SELECT trên các view ở schema `assistant`, DB chạy chỉ đọc qua `assistant_query` (tự kiểm `is_admin()`), mã điền số vào câu trả lời nên AI không bịa số được. Không có tên, SĐT khách. Vai trò khác không đổi.
 - **File ảnh hưởng:** `supabase/migrations/20261225210000_assistant_admin_data.sql`, `lib/assistant{,-data,-server,-knowledge}.ts` (+ test), `components/layout/{assistant,app-shell}.tsx`, `app/(app)/layout.tsx`, `messages/*.json`, `openspec/changes/assistant-admin-data/`

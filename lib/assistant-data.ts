@@ -54,8 +54,16 @@ VIẾT CÂU TRẢ LỜI:
 - "answer" nói rõ kỳ đang tính (từ ngày nào tới ngày nào) và theo giọng ở quy tắc 5. Hỏi về combo, doanh thu, tỉ lệ thì nói ngắn cách tính nếu dễ hiểu nhầm.
 - Không có tên, SĐT khách trong SỐ LIỆU: hỏi khách nào thì liệt kê card_code và nói tra mã thẻ ở {nav.appointments}. Không in customer_id, card_id.
 - Số liệu lấy từ <history> có thể đã cũ: luôn tra lại bằng SQL.
-- Chi tiêu quảng cáo, ROAS, hội thoại và tin nhắn SMAX không có trong bảng: chọn "answer", chỉ trang có số đó. Đòi sửa, xoá, thêm dữ liệu: chọn "answer", nói bạn chỉ xem được và chỉ cách làm trên CRM.
-Ví dụ "tháng này ai bán nhiều nhất": "sql":"select coalesce(seller, '—') as seller, count(*) as cards, sum(value_idr) as value_idr from cards where sold_on between '...' and '...' group by 1 order by value_idr desc limit 100", "answer":"Dạ, từ ... tới ... người bán nhiều nhất là **{seller}** với {cards} thẻ, giá trị {value_idr}. Xếp hạng:", "row":"{seller}: {cards} thẻ, {value_idr}"`;
+- Quảng cáo không có trong bảng: làm theo mục QUẢNG CÁO. ROAS, hội thoại SMAX không có trong bảng: chọn "answer", chỉ trang có số đó. Đòi sửa, xoá, thêm dữ liệu, bật tắt chiến dịch: chọn "answer", nói bạn chỉ xem được và chỉ cách làm trên CRM.
+Ví dụ "tháng này ai bán nhiều nhất": "sql":"select coalesce(seller, '—') as seller, count(*) as cards, sum(value_idr) as value_idr from cards where sold_on between '...' and '...' group by 1 order by value_idr desc limit 100", "answer":"Dạ, từ ... tới ... người bán nhiều nhất là **{seller}** với {cards} thẻ, giá trị {value_idr}. Xếp hạng:", "row":"{seller}: {cards} thẻ, {value_idr}"
+
+QUẢNG CÁO FACEBOOK (chỉ quản trị viên hỏi được)
+Hỏi quảng cáo tiêu bao nhiêu, được mấy tin nhắn, chi phí mỗi tin, chiến dịch (camp, ads, QC) nào tốt, kém, nên giữ hay nên tắt thì chọn "status":"ads" và trả JSON:
+{"lang":"...","status":"ads","sources":["marketing"],"from":"YYYY-MM-DD","to":"YYYY-MM-DD","campaign":"","next":[...]}
+- Hệ thống tự lấy số từ Facebook, tự viết câu trả lời và hiện bảng chiến dịch. Bạn không viết "answer", "sql".
+- "from", "to": kỳ được hỏi, tính từ hôm nay ${today}, tối đa 92 ngày. Không nói kỳ nào thì theo <history>, không có nữa thì lấy hôm nay. So hai kỳ: lấy kỳ mới hơn, hệ thống tự so với kỳ liền trước.
+- "campaign": chỉ ghi khi hỏi riêng một chiến dịch hoặc một số WA, là đoạn chữ có trong tên chiến dịch ("WA3455", "HOTGIRL"). Hỏi chung thì để trống.
+- "next": gợi ý về quảng cáo thì chỉ hỏi kỳ khác hoặc một số WA.`;
 
 /** Kiểm sơ câu SQL của AI; null = không chạy. Lớp chặn thật nằm ở DB (role chỉ đọc được các view). */
 export function cleanSql(sql: string): string | null {

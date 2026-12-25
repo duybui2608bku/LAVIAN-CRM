@@ -1,18 +1,22 @@
 import "server-only";
 
+import { createTranslator } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 
+import { getAdsStats } from "@/app/(app)/marketing/actions";
 import {
   buildQuestion, buildSystem, canAskData, docIds, HISTORY_TURNS, parseReply, rateLimiter, replyLinks, screenOf, withFixed, type Ask, type AssistantTurn, type ReplyLang, type ReplyStatus,
 } from "@/lib/assistant";
+import { adsText, buildAdsCard, dailyRange, type AdsCard, type AdsQuery } from "@/lib/assistant-ads";
 import { renderData, type DataQuery, type DataRow } from "@/lib/assistant-data";
 import { docSections, pickDocs, type AssistantDoc } from "@/lib/assistant-docs";
 import { BEEKNOEE_API, BEEKNOEE_MODEL } from "@/lib/beeknoee";
 import { maskPrivate } from "@/lib/booking-check";
 import { vnToday } from "@/lib/cards";
 import { localizeDoc } from "@/lib/document-categories";
-import { AppError } from "@/lib/errors";
+import { AppError, normalizeError } from "@/lib/errors";
 import { te } from "@/lib/errors/translate";
+import { fetchFbAdsDaily } from "@/lib/marketing";
 import type { Viewer } from "@/lib/menu";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { must } from "@/lib/supabase/fetch-all";
@@ -47,7 +51,7 @@ async function askModel(key: string, { model, timeout }: (typeof MODELS)[number]
 }
 
 type Asker = Viewer & { id: string };
-type Row = { id: string; question: string; status: ReplyStatus; answer: string; sources: string[] };
+type Row = { id: string; question: string; status: ReplyStatus; answer: string; sources: string[]; card?: AdsCard | null };
 
 /** Cuộc trò chuyện: sau 6 tiếng không hỏi thì coi là cuộc mới, chào lại và không gửi câu cũ cho AI. */
 const SESSION = 6 * 3_600_000;
@@ -56,15 +60,15 @@ const SESSION = 6 * 3_600_000;
 async function ownRows(userId: string, limit: number, within = Infinity): Promise<Row[]> {
   const db = await createClient();
   const since = new Date(within === Infinity ? 0 : Date.now() - within).toISOString();
-  const rows = must(await db.from("assistant_messages").select("id,question,status,answer,sources")
+  const rows = must(await db.from("assistant_messages").select("*") // không kể tên cột: `card` chưa có trong DB (chưa chạy migration) vẫn đọc được
     .eq("user_id", userId).is("cleared_at", null).gte("created_at", since).order("created_at", { ascending: false }).limit(limit)
     .overrideTypes<Row[], { merge: false }>());
   return rows.reverse();
 }
 
 type Titles = Map<string, string>;
-const toTurn = ({ id, question, status, answer, sources }: Row, viewer: Viewer, messages: Parameters<typeof replyLinks>[2], titles: Titles): AssistantTurn =>
-  ({ id, question, reply: { status, answer, links: replyLinks(sources, viewer, messages, titles) } });
+const toTurn = ({ id, question, status, answer, sources, card }: Row, viewer: Viewer, messages: Parameters<typeof replyLinks>[2], titles: Titles): AssistantTurn =>
+  ({ id, question, reply: { status, answer, links: replyLinks(sources, viewer, messages, titles), ...(card && { card }) } });
 
 /** Mọi tài liệu người đang đăng nhập xem được (RLS), theo ngôn ngữ giao diện như trang Tài liệu. Đọc lại mỗi câu: vừa sửa là trợ lý biết ngay. */
 async function readableDocs(locale: string): Promise<AssistantDoc[]> {
@@ -97,6 +101,19 @@ async function runQuery({ sql }: DataQuery): Promise<DataRow[]> {
   return data as DataRow[];
 }
 
+/** Số quảng cáo như trang Marketing (`getAdsStats` tự kiểm quyền). Facebook lỗi thì ném: thiếu một phần là số sai. */
+async function runAds(q: AdsQuery): Promise<AdsCard> {
+  const today = vnToday();
+  const query = { ...q, to: q.from <= today && q.to > today ? today : q.to };
+  const [stats, daily] = await Promise.all([
+    getAdsStats(query.from, query.to),
+    query.campaign ? null : fetchFbAdsDaily(dailyRange(query).start, query.to),
+  ]);
+  const error = stats.error ?? stats.errors.campaigns ?? (stats.spend == null ? stats.errors.fb : undefined);
+  if (error || !stats.campaigns) throw new Error(error);
+  return buildAdsCard(query, today, { ...stats, campaigns: stats.campaigns, days: daily?.days ?? new Map() });
+}
+
 export async function askAssistant(viewer: Asker, { question, ...screen }: Ask): Promise<AssistantTurn> {
   const key = process.env.BEEKNOEE_API_KEY;
   if (!key) throw new AppError(await te("missingBeeknoeeKey"));
@@ -117,8 +134,20 @@ export async function askAssistant(viewer: Asker, { question, ...screen }: Ask):
   for (const m of MODELS) {
     let reply = await askModel(key, m, system, content + failed, docs, data);
     if (!reply) continue;
-    const { lang, query } = reply;
+    const { lang, query, ads } = reply;
+    let card: AdsCard | undefined;
     const replyMessages = lang && lang !== locale ? (await import(`@/messages/${lang}.json`)).default : messages;
+    if (ads) {
+      const spoken = lang ?? (locale as ReplyLang);
+      const translate = createTranslator({ locale: spoken, messages: replyMessages as Record<string, never>, namespace: "assistant.ads" as never }) as unknown as Parameters<typeof adsText>[1];
+      try {
+        card = await runAds(ads);
+        reply = { ...reply, answer: adsText(card, translate, spoken) };
+        if (!card.groups.length) card = undefined; // không có chiến dịch nào: câu chữ là đủ
+      } catch (e) {
+        reply = { ...reply, answer: translate("failed", { error: normalizeError(e).message }), next: [] };
+      }
+    }
     if (query) {
       try {
         reply = { ...reply, answer: renderData(query, await runQuery(query), replyMessages, lang ?? (locale as ReplyLang)) };
@@ -131,7 +160,7 @@ export async function askAssistant(viewer: Asker, { question, ...screen }: Ask):
       }
     }
     const { status, sources } = reply;
-    const row: Row = { id: crypto.randomUUID(), question: maskPrivate(question), status, sources, answer: withFixed(reply, replyMessages, question) };
+    const row: Row = { id: crypto.randomUUID(), question: maskPrivate(question), status, sources, answer: withFixed(reply, replyMessages, question), ...(card && { card }) };
     const { error } = await createAdminClient().from("assistant_messages").insert({ ...row, user_id: viewer.id });
     if (error) warn(error.message);
     const turn = toTurn(row, viewer, messages, new Map(docs.map((d) => [d.id, d.title])));

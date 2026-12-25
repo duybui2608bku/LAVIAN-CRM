@@ -328,6 +328,7 @@ Hoàn và huỷ:
 - Nhân viên chỉ thấy góp ý của mình; quản trị viên thấy tất cả, phản hồi và đổi trạng thái. Có phản hồi thì chuông báo.
 - Chỉ xoá được góp ý còn trạng thái {feedback.status_new}.
 - {assistant.title} trả lời số liệu thật (doanh thu, thẻ, lịch hẹn, khách, tour, nghỉ phép) cho quản trị viên, chỉ xem, không sửa được dữ liệu. Các vai trò khác xem số ở trang báo cáo của bộ phận mình.
+- Quản trị viên hỏi {assistant.title} về quảng cáo Facebook ("nay tiêu bao nhiêu, camp nào ổn") thì có thẻ kết quả: chi tiêu, tin nhắn, biểu đồ theo ngày, chiến dịch chia nhóm {assistant.ads.good}, {assistant.ads.weak}, {assistant.ads.normal}, {assistant.ads.few}. Nhóm tính theo chi tiêu / tin nhắn so với trung bình cả kỳ: rẻ hơn 15% là tốt, đắt hơn 30% là nên xem lại, có đặt lịch với chi phí hợp lý cũng là tốt. Trên máy tính bấm {assistant.expand} để xem rộng hơn. Bật, tắt chiến dịch vẫn làm ở trang {nav.marketing}.
 - Câu hỏi gửi {assistant.title} được lưu lại; quản trị viên xem ở {nav.assistantLog} để bổ sung hướng dẫn.`,
   },
   {

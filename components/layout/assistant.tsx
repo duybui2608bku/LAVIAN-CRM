@@ -4,18 +4,19 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button, Input } from "antd";
-import { ArrowRight, ArrowUp, BotMessageSquare, ChevronDown, CircleHelp, Trash2, X } from "lucide-react";
+import { ArrowRight, ArrowUp, BotMessageSquare, ChevronDown, CircleHelp, Maximize2, Minimize2, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import type { AssistantResponse } from "@/app/api/assistant/route";
 import { ConfirmAction } from "@/components/common/confirm-action";
+import { AssistantAdsCard } from "@/components/layout/assistant-ads-card";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { AssistantReply } from "@/lib/assistant";
 import { lastErrorStore, toast } from "@/lib/toast";
 
 const MAX_QUESTION = 500; // khớp lib/assistant.ts (không import giá trị: file đó kéo theo cả kho kiến thức)
 const SUGGESTIONS = ["appointments", "customers", "bookings", "potential", "cards", "tour", "care", "reports", "users", "leave", "feedback"] as const;
-const DATA_SUGGESTIONS = ["revenue", "combo", "sellers"] as const;
+const DATA_SUGGESTIONS = ["revenue", "ads", "combo"] as const;
 
 type Turn = { id: string; question: string; reply?: AssistantReply; error?: string };
 
@@ -45,11 +46,11 @@ function Dots({ label }: { label: string }) {
   );
 }
 
-/** Bong bóng của trợ lý: hình nhỏ bên trái, chữ trên nền thẻ. */
-function Bubble({ children }: { children: React.ReactNode }) {
+/** Bong bóng của trợ lý: hình nhỏ bên trái, chữ trên nền thẻ. `more`: tin nối tiếp, không lặp lại hình. */
+function Bubble({ children, more }: { children: React.ReactNode; more?: boolean }) {
   return (
     <div className="flex items-start gap-2">
-      <span className={`mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full ${GRADIENT}`}><BotMessageSquare className="size-4" aria-hidden /></span>
+      <span className={`mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full ${more ? "invisible" : GRADIENT}`}><BotMessageSquare className="size-4" aria-hidden /></span>
       <div className="flex min-w-0 flex-col items-start gap-2 rounded-2xl rounded-tl-sm border border-border bg-card px-3 py-2 text-sm leading-relaxed">{children}</div>
     </div>
   );
@@ -64,6 +65,9 @@ export function AnswerText({ status, answer }: Pick<AssistantReply, "status" | "
   const t = useTranslations("assistant");
   return <p className="m-0 wrap-break-word whitespace-pre-line">{rich(answer || t(`reply.${status}`))}</p>;
 }
+
+/** Câu trả lời có thẻ quảng cáo thì tách mỗi đoạn một tin nhắn cho dễ đọc. */
+const messagesOf = ({ answer, card }: AssistantReply) => (card ? answer.split("\n\n") : [answer]);
 
 async function call(method: "GET" | "POST" | "DELETE", body?: object): Promise<AssistantResponse> {
   try {
@@ -86,6 +90,7 @@ export function AssistantWidget({ pages, name = "", data = false }: { pages: rea
   const pathname = usePathname();
   const lastError = useSyncExternalStore(lastErrorStore.subscribe, lastErrorStore.get, () => null);
   const [open, setOpen] = useState(false);
+  const [wide, setWide] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
   const [loaded, setLoaded] = useState<boolean | "failed">(false);
@@ -131,6 +136,12 @@ export function AssistantWidget({ pages, name = "", data = false }: { pages: rea
     fab.current?.focus();
   };
 
+  const links = (reply: AssistantReply) => reply.links.map((l) => (
+    <Link key={l.href} href={l.href} prefetch={false} onClick={mobile ? close : undefined} className="inline-flex min-h-8 items-center gap-1 rounded-full bg-primary/10 px-3 text-xs font-medium text-primary transition-colors hover:bg-primary/20">
+      {t("open", { page: l.label })}<ArrowRight className="size-3.5" aria-hidden />
+    </Link>
+  ));
+
   const clear = async () => {
     const { turns: left, error } = await call("DELETE");
     if (left) setTurns(left);
@@ -146,7 +157,9 @@ export function AssistantWidget({ pages, name = "", data = false }: { pages: rea
       </button>
       {open ? (
         <section role="dialog" aria-label={t("title")} onKeyDown={(e) => { if (e.key === "Escape") close(); }}
-          className="fixed inset-0 z-40 flex flex-col overflow-hidden bg-background transition duration-200 starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none sm:inset-auto sm:right-4 sm:bottom-[calc(9rem+env(safe-area-inset-bottom))] sm:h-[min(640px,calc(100dvh-13rem))] sm:w-96 sm:rounded-2xl sm:border sm:border-border sm:shadow-2xl lg:right-6 lg:bottom-[5.5rem] lg:h-[min(640px,calc(100dvh-9.5rem))]">
+          className={`fixed inset-0 z-40 flex flex-col overflow-hidden bg-background transition duration-200 starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none sm:inset-auto sm:right-4 sm:bottom-[calc(9rem+env(safe-area-inset-bottom))] sm:rounded-2xl sm:border sm:border-border sm:shadow-2xl lg:right-6 lg:bottom-[5.5rem] ${wide
+            ? "sm:h-[calc(100dvh-13rem)] sm:w-[min(760px,calc(100vw-2rem))] lg:h-[calc(100dvh-9.5rem)]"
+            : "sm:h-[min(640px,calc(100dvh-13rem))] sm:w-96 lg:h-[min(640px,calc(100dvh-9.5rem))]"}`}>
           <header className={`flex shrink-0 items-center gap-1 py-3 pr-2 pl-4 pt-[calc(0.75rem+env(safe-area-inset-top))] sm:pt-3 ${GRADIENT}`}>
             <span className="me-2 flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15"><BotMessageSquare className="size-5" aria-hidden /></span>
             <div className="min-w-0 flex-1">
@@ -158,6 +171,9 @@ export function AssistantWidget({ pages, name = "", data = false }: { pages: rea
                 <button type="button" disabled={busy} aria-label={t("clear")} title={t("clear")} className={HEAD_BUTTON}><Trash2 className="size-4" aria-hidden /></button>
               </ConfirmAction>
             ) : null}
+            <button type="button" aria-label={t(wide ? "collapse" : "expand")} title={t(wide ? "collapse" : "expand")} onClick={() => setWide(!wide)} className={`${HEAD_BUTTON} max-sm:hidden`}>
+              {wide ? <Minimize2 className="size-4" aria-hidden /> : <Maximize2 className="size-4" aria-hidden />}
+            </button>
             <button type="button" aria-label={t("close")} title={t("close")} onClick={close} className={HEAD_BUTTON}><X className="size-5" aria-hidden /></button>
           </header>
           <div ref={box} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
@@ -166,21 +182,18 @@ export function AssistantWidget({ pages, name = "", data = false }: { pages: rea
                 {turns.map((x, i) => (
                   <li key={x.id} ref={i === turns.length - 1 ? last : undefined} className="flex flex-col gap-2.5">
                     <p className="m-0 max-w-[85%] self-end rounded-2xl rounded-br-sm bg-primary px-3 py-2 text-sm text-primary-foreground wrap-break-word whitespace-pre-line">{x.question}</p>
-                    {x.reply ? (
-                      <Bubble>
-                        <AnswerText status={x.reply.status} answer={x.reply.answer} />
-                        {x.reply.links.map((l) => (
-                          <Link key={l.href} href={l.href} prefetch={false} onClick={mobile ? close : undefined} className="inline-flex min-h-8 items-center gap-1 rounded-full bg-primary/10 px-3 text-xs font-medium text-primary transition-colors hover:bg-primary/20">
-                            {t("open", { page: l.label })}<ArrowRight className="size-3.5" aria-hidden />
-                          </Link>
-                        ))}
+                    {x.reply ? messagesOf(x.reply).map((answer, k) => (
+                      <Bubble key={k} more={k > 0}>
+                        <AnswerText status={x.reply!.status} answer={answer} />
+                        {x.reply!.card ? null : links(x.reply!)}
                       </Bubble>
-                    ) : x.error ? (
+                    )) : x.error ? (
                       <Bubble>
                         <p className="m-0 text-destructive">{x.error}</p>
                         {i === turns.length - 1 ? <Button size="small" onClick={() => void ask(x.question, turns.slice(0, -1))}>{t("retry")}</Button> : null}
                       </Bubble>
                     ) : <Bubble><Dots label={t("thinking")} /></Bubble>}
+                    {x.reply?.card ? <><AssistantAdsCard card={x.reply.card} /><div>{links(x.reply)}</div></> : null}
                     {i === turns.length - 1 && x.reply?.next?.length ? (
                       <div className="flex flex-col gap-2 pl-9">
                         {x.reply.next.map((q) => <Suggestion key={q} text={q} onAsk={(text) => void ask(text)} />)}
