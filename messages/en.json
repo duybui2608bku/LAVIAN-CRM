@@ -739,6 +739,7 @@
     "funnel": "Conversion funnel",
     "trend": "Booking trend",
     "staffTitle": "Telesales staff performance",
+    "rank": "Rank {n}",
     "col": {
       "staff": "Staff",
       "data": "Data",

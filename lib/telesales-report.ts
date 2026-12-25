@@ -201,6 +201,10 @@ export const withData = (staff: readonly StaffPerf[], data: Readonly<Record<stri
 /** Có số liệu trong kỳ: có đặt lịch, có lịch hẹn (kể cả khách không đến) hoặc có Data. Không có gì thì bảng ẩn nhân viên đó. */
 export const hasActivity = (s: StaffRow) => s.bookings > 0 || s.scheduled > 0 || (s.data ?? 0) > 0;
 
+/** Hạng theo lượt đặt lịch: 1 + số người có nhiều hơn (bằng nhau thì cùng hạng). */
+export const bookingRank = (staff: readonly StaffCounts[], bookings: number) =>
+  1 + staff.filter((s) => s.bookings > bookings).length;
+
 /**
  * Tổng bảng nhân viên. Data = tổng các NV có tag SMAX (null nếu không ai có số);
  * `dataBookings` = booking mới của chính các NV đó → tỉ lệ đặt lịch dòng Tổng không bị NV không có tag làm lệch.

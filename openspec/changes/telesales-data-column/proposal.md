@@ -8,7 +8,8 @@ Trưởng nhóm cần biết mỗi Telesales nhận bao nhiêu data và đặt �
 - **Tỉ lệ đặt lịch** = Lượt đặt lịch mới / Data. Bỏ mẫu số cũ (hội thoại xử lý theo ID SMAX).
 - Ghép tag với tài khoản CRM theo tên, không cần nhập ID SMAX.
 - Data tải riêng (6–9 giây ở lần đầu vì phải đọc hội thoại SMAX), phần còn lại của trang không phải chờ. Tối đa 92 ngày.
-- Áp dụng ở cả `/reports` và `/reports/telesales`.
+- Trang `/reports`: bỏ thanh ở cột Lượt đặt lịch, thay bằng hạng cạnh tên (huy hiệu cho hạng 1–3, số cho hạng 4 trở đi), xếp theo lượt đặt lịch.
+- Cột Data áp dụng ở cả `/reports` và `/reports/telesales`.
 
 ## Capabilities
 

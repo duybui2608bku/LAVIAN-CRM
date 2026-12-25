@@ -31,11 +31,13 @@ import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { Donut } from "@/components/reports/donut";
+import { RankBadge } from "@/components/reports/rank-badge";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { FunnelChart, TrendChart } from "@/components/reports/telesales-charts";
 import { change, ratio, REPORT_SOURCES, type ReportSource } from "@/lib/reports";
 import {
   BOOKING_SOURCES,
+  bookingRank,
   hasActivity,
   staffTotals,
   type BookingSource,
@@ -261,12 +263,9 @@ function StaffTable({
   if (overview) staff.sort((a, b) => b.bookings - a.bookings || b.arrived - a.arrived);
   const total = staffTotals(staff);
   const rate = (r: StaffRow) => ratio(r.newBookings, r.data);
-  const maxBookings = Math.max(1, ...staff.map((r) => r.bookings));
-  const bookingBar = (n: number) => (
-    <span aria-hidden className="block h-1.5 w-20 overflow-hidden rounded-full bg-muted">
-      <span className="block h-full rounded-full bg-primary/75" style={{ width: (100 * n / maxBookings) + "%" }} />
-    </span>
-  );
+  // Hạng theo lượt đặt lịch, bằng nhau thì cùng hạng; bấm sắp xếp cột khác thì hạng giữ nguyên. Chưa có lịch nào thì không xếp hạng.
+  const badge = (r: StaffRow) =>
+    !overview ? null : r.bookings ? <RankBadge rank={bookingRank(staff, r.bookings)} /> : <span className="w-6 shrink-0" />;
 
   // Không có lịch hẹn trong kỳ → chỉ "-" (không "0 (-)").
   const showUp = (r: StaffCounts) =>
@@ -298,7 +297,6 @@ function StaffTable({
       key,
       title,
       strong,
-      aside: overview && !strong ? bookingBar(r.bookings) : undefined,
       metrics: [
         { label: t("col.data"), value: smaxCell(r.data, num(r.data)) },
         { label: t("col.bookings"), value: num(r.bookings) },
@@ -324,6 +322,7 @@ function StaffTable({
                 r,
                 r.id,
                 <span className="flex min-w-0 items-center gap-2">
+                  {badge(r)}
                   <UserAvatar src={r.avatar_url} size={22} />
                   <span className="truncate">{r.name || "-"}</span>
                 </span>,
@@ -344,6 +343,7 @@ function StaffTable({
       fixed: "left",
       render: (_, r) => (
         <span className="flex items-center gap-2 whitespace-nowrap">
+          {badge(r)}
           <UserAvatar src={r.avatar_url} size={22} />
           <span className="font-medium">{r.name || "-"}</span>
         </span>
@@ -353,11 +353,7 @@ function StaffTable({
     {
       key: "bookings", title: t("col.bookings"), align: "right",
       sorter: overview ? (a, b) => a.bookings - b.bookings : undefined,
-      render: (_, r) => overview ? (
-        <span className="inline-flex items-center gap-3 font-semibold tabular-nums">
-          {bookingBar(r.bookings)}<span className="min-w-8">{num(r.bookings)}</span>
-        </span>
-      ) : <span className="tabular-nums">{num(r.bookings)}</span>,
+      render: (_, r) => <span className={cn("tabular-nums", overview && "font-semibold")}>{num(r.bookings)}</span>,
     },
     { key: "newBookings", title: t("card.newBookings"), align: "right", sorter: overview ? (a, b) => a.newBookings - b.newBookings : undefined, render: (_, r) => <span className="tabular-nums">{num(r.newBookings)}</span> },
     { key: "oldBookings", title: t("col.oldBookings"), align: "right", sorter: overview ? (a, b) => (a.bookings - a.newBookings) - (b.bookings - b.newBookings) : undefined, render: (_, r) => <span className="tabular-nums">{num(r.bookings - r.newBookings)}</span> },

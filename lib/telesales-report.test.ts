@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { confirmStatus } from "./kpi.ts";
 import {
   bookingBreakdown,
+  bookingRank,
   buildTelesalesReport,
   hasActivity,
   staffTotals,
@@ -177,4 +178,9 @@ test("cơ cấu đếm theo lượt đặt trong kỳ VN, kể cả khách cũ v
     sources: { instagrams: 2, whatsapp: 1, other: 1 },
     customers: { fresh: 2, returning: 1, unknown: 1 },
   });
+});
+
+test("hạng theo lượt đặt lịch: bằng nhau cùng hạng, hạng sau nhảy số", () => {
+  const staff = [5, 9, 5, 1].map((bookings) => ({ bookings, newBookings: 0, scheduled: 0, arrived: 0, arrivedSameDay: 0 }));
+  assert.deepEqual(staff.map((s) => bookingRank(staff, s.bookings)), [2, 1, 2, 4]);
 });

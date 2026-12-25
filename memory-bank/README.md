@@ -75,8 +75,8 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 ### 2026-12-25 — Bảng Hiệu suất nhân viên Telesales: cột Data (openspec telesales-data-column)
-- **Thay đổi:** thêm cột Data = khách mới trong kỳ mang tag tên nhân viên trên SMAX (cùng hàm đếm với Khách mới ở Báo cáo SMAX). Tỉ lệ đặt lịch = Lượt đặt lịch mới / Data, thay cho lượt đặt lịch / hội thoại theo ID SMAX (chỉ Zila có ID nên các bạn khác hiện "-"). Data tải riêng qua `/api/telesales-data`, tối đa 92 ngày. ID SMAX giờ chỉ còn dùng ở trang Chăm sóc.
-- **File ảnh hưởng:** `app/api/telesales-data/route.ts`, `lib/{smax-inbox,smax-threads,telesales-report,marketing,assistant-knowledge}.ts` (+ test), `app/(app)/reports/{actions,telesales/actions}.ts`, `app/(app)/customers/smax-report/actions.ts`, `components/reports/telesales-report-view.tsx`, `messages/*.json`, `openspec/changes/telesales-data-column/`
+- **Thay đổi:** thêm cột Data = khách mới trong kỳ mang tag tên nhân viên trên SMAX (cùng hàm đếm với Khách mới ở Báo cáo SMAX). Tỉ lệ đặt lịch = Lượt đặt lịch mới / Data, thay cho lượt đặt lịch / hội thoại theo ID SMAX (chỉ Zila có ID nên các bạn khác hiện "-"). Data tải riêng qua `/api/telesales-data`, tối đa 92 ngày. ID SMAX giờ chỉ còn dùng ở trang Chăm sóc. Ở trang Báo cáo: bỏ thanh tím ở cột Lượt đặt lịch, thay bằng huy hiệu hạng 1–3 (vàng, bạc, đồng) cạnh tên.
+- **File ảnh hưởng:** `app/api/telesales-data/route.ts`, `lib/{smax-inbox,smax-threads,telesales-report,marketing,assistant-knowledge}.ts` (+ test), `app/(app)/reports/{actions,telesales/actions}.ts`, `app/(app)/customers/smax-report/actions.ts`, `components/reports/{telesales-report-view,rank-badge}.tsx`, `messages/*.json`, `openspec/changes/telesales-data-column/`
 - **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration. Telesales mới: thêm tag vào `INBOX_STAFF` (`lib/smax-inbox.ts`), tên phải trùng tên tài khoản CRM.
 
 ### 2026-12-25 — Thời tiết chi nhánh trên header (openspec clinic-weather)

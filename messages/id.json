@@ -739,6 +739,7 @@
     "funnel": "Funnel konversi",
     "trend": "Tren booking",
     "staffTitle": "Kinerja staf Telesales",
+    "rank": "Peringkat {n}",
     "col": {
       "staff": "Staf",
       "data": "Data",
