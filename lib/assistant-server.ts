@@ -3,11 +3,13 @@ import "server-only";
 import { getLocale, getMessages } from "next-intl/server";
 
 import {
-  buildQuestion, buildSystem, docIds, HISTORY_TURNS, parseReply, rateLimiter, replyLinks, screenOf, withFixed, type Ask, type AssistantTurn, type ReplyStatus,
+  buildQuestion, buildSystem, canAskData, docIds, HISTORY_TURNS, parseReply, rateLimiter, replyLinks, screenOf, withFixed, type Ask, type AssistantTurn, type ReplyLang, type ReplyStatus,
 } from "@/lib/assistant";
+import { renderData, type DataQuery, type DataRow } from "@/lib/assistant-data";
 import { docSections, pickDocs, type AssistantDoc } from "@/lib/assistant-docs";
 import { BEEKNOEE_API, BEEKNOEE_MODEL } from "@/lib/beeknoee";
 import { maskPrivate } from "@/lib/booking-check";
+import { vnToday } from "@/lib/cards";
 import { localizeDoc } from "@/lib/document-categories";
 import { AppError } from "@/lib/errors";
 import { te } from "@/lib/errors/translate";
@@ -26,7 +28,7 @@ const MODELS = [
 /** Chặn một người hỏi dồn dập: mỗi câu đều tốn tiền, và key có hạn mức request / phút dùng chung với Kiểm tra booking. */
 const allow = rateLimiter(8, 60_000);
 
-async function askModel(key: string, { model, timeout }: (typeof MODELS)[number], system: string, content: string, docs: readonly AssistantDoc[]) {
+async function askModel(key: string, { model, timeout }: (typeof MODELS)[number], system: string, content: string, docs: readonly AssistantDoc[], data: boolean) {
   const res = await fetch(BEEKNOEE_API, {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
@@ -39,7 +41,7 @@ async function askModel(key: string, { model, timeout }: (typeof MODELS)[number]
   }).catch(() => null); // hết giờ chờ / rớt mạng
   if (res?.status === 401 || res?.status === 403) throw new AppError(await te("badBeeknoeeKey"));
   const json = res?.ok ? ((await res.json().catch(() => null)) as { choices?: { message?: { content?: string } }[] } | null) : null;
-  const reply = parseReply(json?.choices?.[0]?.message?.content ?? "", docs);
+  const reply = parseReply(json?.choices?.[0]?.message?.content ?? "", docs, data);
   if (!reply) console.warn(`[app] ASSISTANT: ${model} ${res ? `HTTP ${res.status}` : "không trả lời"}`);
   return reply;
 }
@@ -87,6 +89,14 @@ export async function clearTurns(userId: string): Promise<void> {
   if (error) throw new AppError(error.message, { code: error.code, cause: error });
 }
 
+/** Chạy câu SELECT của trợ lý bằng phiên của quản trị viên: DB tự kiểm quyền và chỉ cho đọc schema `assistant`. */
+async function runQuery({ sql }: DataQuery): Promise<DataRow[]> {
+  const db = await createClient();
+  const { data, error } = await db.rpc("assistant_query", { p_sql: sql });
+  if (error) throw new Error(error.message);
+  return data as DataRow[];
+}
+
 export async function askAssistant(viewer: Asker, { question, ...screen }: Ask): Promise<AssistantTurn> {
   const key = process.env.BEEKNOEE_API_KEY;
   if (!key) throw new AppError(await te("missingBeeknoeeKey"));
@@ -100,13 +110,27 @@ export async function askAssistant(viewer: Asker, { question, ...screen }: Ask):
   ]);
   // Kèm câu trước để câu nối tiếp ("còn nửa ngày thì sao") vẫn chọn đúng đoạn.
   const docs = pickDocs(all, `${history.at(-1)?.question ?? ""} ${question}`);
-  const system = buildSystem(viewer, messages, locale, docs);
+  const data = canAskData(viewer);
+  const system = buildSystem(viewer, messages, locale, docs, vnToday());
   const content = buildQuestion(question, history, screenOf(screen, messages, docs));
+  let failed = ""; // câu SQL vừa hỏng: gửi kèm cho model sau sửa
   for (const m of MODELS) {
-    const reply = await askModel(key, m, system, content, docs);
+    let reply = await askModel(key, m, system, content + failed, docs, data);
     if (!reply) continue;
-    const { status, sources, lang } = reply;
+    const { lang, query } = reply;
     const replyMessages = lang && lang !== locale ? (await import(`@/messages/${lang}.json`)).default : messages;
+    if (query) {
+      try {
+        reply = { ...reply, answer: renderData(query, await runQuery(query), replyMessages, lang ?? (locale as ReplyLang)) };
+      } catch (e) {
+        const { message } = e as Error;
+        console.warn(`[app] ASSISTANT: SQL ${m.model}: ${message}\n${query.sql}`);
+        failed = `\n<sql_error>\nCâu SQL trước bị lỗi, viết lại cho đúng.\nSQL: ${query.sql}\nLỗi: ${message}\n</sql_error>`;
+        if (m !== MODELS.at(-1)) continue;
+        reply = { status: "unknown", answer: "", sources: [], lang };
+      }
+    }
+    const { status, sources } = reply;
     const row: Row = { id: crypto.randomUUID(), question: maskPrivate(question), status, sources, answer: withFixed(reply, replyMessages, question) };
     const { error } = await createAdminClient().from("assistant_messages").insert({ ...row, user_id: viewer.id });
     if (error) warn(error.message);

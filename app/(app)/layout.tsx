@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { ServiceGroupsProvider } from "@/components/common/service-groups";
+import { canAskData } from "@/lib/assistant";
 import { getCurrentProfile } from "@/lib/auth";
 import { visibleMenu } from "@/lib/menu";
 import { getServiceGroups } from "@/lib/service-groups";
@@ -34,6 +35,7 @@ export default async function AppLayout({
       userId={profile.id}
       userName={profile.user_name || profile.email}
       avatarUrl={profile.avatar_url}
+      askData={canAskData(profile)}
     >
       <ServiceGroupsProvider groups={groups}>{children}</ServiceGroupsProvider>
     </AppShell>

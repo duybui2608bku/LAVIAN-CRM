@@ -327,6 +327,7 @@ Hoàn và huỷ:
 - Bấm {feedback.create}, chọn loại, nhập tiêu đề, nội dung, dán ảnh chụp màn hình nếu có, rồi {feedback.send}.
 - Nhân viên chỉ thấy góp ý của mình; quản trị viên thấy tất cả, phản hồi và đổi trạng thái. Có phản hồi thì chuông báo.
 - Chỉ xoá được góp ý còn trạng thái {feedback.status_new}.
+- {assistant.title} trả lời số liệu thật (doanh thu, thẻ, lịch hẹn, khách, tour, nghỉ phép) cho quản trị viên, chỉ xem, không sửa được dữ liệu. Các vai trò khác xem số ở trang báo cáo của bộ phận mình.
 - Câu hỏi gửi {assistant.title} được lưu lại; quản trị viên xem ở {nav.assistantLog} để bổ sung hướng dẫn.`,
   },
   {

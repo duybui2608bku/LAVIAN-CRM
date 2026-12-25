@@ -21,7 +21,8 @@ const full = (v: Viewer) => TOPICS.filter((t) => canReadDetail(t, v)).map((t) =>
 test("mọi nhãn trong kho kiến thức có thật ở cả 3 ngôn ngữ, không còn chỗ trống", () => {
   for (const l of ["vi", "en", "id"]) {
     const text = buildSystem(admin, messages(l), l);
-    assert.doesNotMatch(text.slice(text.indexOf("TÀI LIỆU\n")), /[{}]/, l);
+    assert.doesNotMatch(text.slice(text.indexOf("TÀI LIỆU\n"), text.indexOf("\nSỐ LIỆU (")), /[{}]/, l);
+    assert.doesNotMatch(text, /\{\w+\.\w/, l);
   }
 });
 
@@ -165,4 +166,16 @@ test("nhận ngôn ngữ câu hỏi: ngắn, không dấu, trích thông báo ti
   };
   for (const [lang, questions] of Object.entries(cases)) for (const q of questions) assert.equal(detectLang(q), lang, q);
   for (const q of ["KPI?", "ok"]) assert.equal(detectLang(q), undefined, q);
+});
+
+test("số liệu: chỉ quản trị viên có bảng trong prompt và được chạy SQL", () => {
+  assert.match(buildSystem(admin, vi, "vi", [], "2026-12-25"), /amount_idr[\s\S]*Hôm nay là 2026-12-25/);
+  assert.doesNotMatch(buildSystem(sales, vi, "vi", [], "2026-12-25"), /amount_idr|"data"/);
+  const reply = (o: object) => JSON.stringify({ status: "data", sources: ["reports"], sql: "select count(*) as n from cards;", answer: "Dạ có {n} thẻ.", empty: "Dạ chưa có.", ...o });
+  assert.deepEqual(parseReply(reply({}), [], true), {
+    status: "answer", lang: undefined, answer: "Dạ có {n} thẻ.", sources: ["reports"], next: [],
+    query: { sql: "select count(*) as n from cards", answer: "Dạ có {n} thẻ.", row: "", empty: "Dạ chưa có." },
+  });
+  assert.equal(parseReply(reply({})), null); // không phải quản trị viên
+  for (const bad of [{ sql: "delete from cards" }, { sql: "select 1; drop table x" }, { sql: "" }, { answer: "Dạ có 22 thẻ." }]) assert.equal(parseReply(reply(bad), [], true), null, JSON.stringify(bad));
 });
