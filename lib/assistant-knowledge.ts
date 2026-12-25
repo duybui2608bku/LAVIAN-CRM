@@ -174,7 +174,10 @@ Ai làm việc gì:
 - Khách tự tới không có lịch: bấm {appointments.create}, chọn khách hoặc {appointments.quickCustomer}.
 - Lịch đã có Sales thì đổi sang người khác được, không để trống lại được.
 - {appointments.bookingConfirm} là việc của Telesales.
-- {appointments.statCollected} là tiền đã thu ở thẻ; lịch hẹn không lưu tiền riêng.`,
+- {appointments.statCollected} là tiền đã thu ở thẻ; lịch hẹn không lưu tiền riêng.
+- Các ô số liệu tính theo bộ lọc đang chọn. {appointments.statArrived}, {appointments.statCancelled}, {appointments.statWaiting} có tỉ lệ trên {appointments.statTotal}; {appointments.statCollected}, {appointments.statDue} có tỉ lệ trên {appointments.statBill}.
+- Mũi tên tăng, giảm so với kỳ liền trước cùng số ngày, cùng các bộ lọc khác (xem hôm nay thì so với hôm qua). Không hiện khi xem {appointments.allDates}, khi số của kỳ trước bằng 0, và ở ô {appointments.statWaiting}.
+- Ô số tiền hẹp thì tiền tự viết gọn (Tr = triệu, T = tỷ); rê chuột vào để xem số đầy đủ.`,
   },
   {
     id: "cards",

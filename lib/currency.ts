@@ -14,6 +14,10 @@ export function sanitizeCurrencyInput(value: string) {
   return digits.replace(/^0+(?=\d)/, "");
 }
 
+/** Rupiah viết gọn theo ngôn ngữ giao diện: 125.350.000 → "Rp 125,35 Tr" (vi), "Rp 125,35 jt" (id), "Rp 125.35M" (en). */
+export const formatRupiahCompact = (value: number, locale: string) =>
+  `Rp ${value.toLocaleString(locale, { notation: "compact", maximumFractionDigits: 2 })}`;
+
 /** Số tiền không ký hiệu tiền tệ: 1500000 → "1.500.000". */
 export function formatIdr(value: number | null | undefined) {
   if (value == null || !Number.isFinite(value)) return "";

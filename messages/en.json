@@ -105,6 +105,8 @@
     "statBill": "Service value",
     "statCollected": "Total collected",
     "statDue": "Outstanding",
+    "statShare": "{pct} of {of}",
+    "statCompare": "Arrows compare with the previous period ({range})",
     "groupByConfirm": "Group by booking confirmation",
     "staffColumn": "Staff",
     "teleNote": "Telesales note",

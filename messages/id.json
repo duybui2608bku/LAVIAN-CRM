@@ -105,6 +105,8 @@
     "statBill": "Nilai layanan",
     "statCollected": "Total terkumpul",
     "statDue": "Belum lunas",
+    "statShare": "{pct} dari {of}",
+    "statCompare": "Panah naik/turun: dibanding periode sebelumnya ({range})",
     "groupByConfirm": "Kelompokkan per konfirmasi booking",
     "staffColumn": "Staf",
     "teleNote": "Catatan Telesales",

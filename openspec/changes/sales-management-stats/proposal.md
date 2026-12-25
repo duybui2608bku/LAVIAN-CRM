@@ -1,0 +1,21 @@
+## Why
+
+Các ô số liệu ở Quản lý bán hàng chỉ có số tuyệt đối: không biết chiếm bao nhiêu phần, tăng hay giảm, và số tiền bị cắt trên màn hình hẹp.
+
+## What Changes
+
+- Đã đến, Hủy / Đổi lịch, Chưa đến hiện tỉ lệ trên Tổng khách hàng; Tổng thực thu, Còn phải thu hiện tỉ lệ trên Giá trị dịch vụ.
+- So với kỳ liền trước cùng số ngày (chủ dự án chốt 25/12), như Báo cáo Sales. Ô Chưa đến không so: lịch hôm nay luôn nhiều khách chưa đến hơn ngày đã qua.
+- Ô số tiền tự viết gọn khi hẹp.
+
+**Không làm:** viết gọn tiền ở bảng và ở trang khác.
+
+## Capabilities
+
+### New Capabilities
+- `sales-management-stats`: các ô số liệu ở Quản lý bán hàng.
+
+## Impact
+
+- `components/appointments/appointments-manager.tsx`, `components/common/fit-rupiah.tsx`, `components/reports/delta-hint.tsx`, `lib/{currency,assistant-knowledge}.ts`, `messages/*.json`
+- Không có migration.

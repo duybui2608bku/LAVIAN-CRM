@@ -105,6 +105,8 @@
     "statBill": "Giá trị dịch vụ",
     "statCollected": "Tổng thực thu",
     "statDue": "Còn phải thu",
+    "statShare": "{pct} của {of}",
+    "statCompare": "Mũi tên tăng, giảm: so với kỳ trước ({range})",
     "groupByConfirm": "Nhóm theo Xác nhận lịch",
     "staffColumn": "Nhân sự",
     "teleNote": "Ghi chú Telesales",
