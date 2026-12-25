@@ -73,6 +73,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-25 — Trang Báo cáo: một loại tiền theo ngôn ngữ, ROAS ghi công thức (openspec report-currency-by-locale)
+- **Thay đổi:** mọi số tiền ở `/reports` theo ngôn ngữ: vi → VND, id / en → Rupiah (tỷ giá cố định `IDR_TO_VND`). Dưới Doanh thu ghi "ROAS = Doanh thu / Chi tiêu" và tỷ giá. Giá trị ROAS không đổi.
+- **File ảnh hưởng:** `lib/{currency,assistant-knowledge}.ts`, `lib/reports.test.ts`, `components/reports/{reports-view,report-breakdown,sales-report-view,master-report-view}.tsx`, `messages/*.json`, `openspec/changes/report-currency-by-locale/`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Trang Marketing, Báo cáo Sales, Báo cáo Master riêng giữ nguyên loại tiền cũ. Không có migration.
+
+### 2026-12-25 — Quản lý bán hàng: tỉ lệ, so kỳ trước, tiền viết gọn ở ô số liệu (openspec sales-management-stats)
+- **Thay đổi:** Đã đến / Hủy, Đổi lịch / Chưa đến có tỉ lệ trên Tổng khách hàng; Tổng thực thu / Còn phải thu có tỉ lệ trên Giá trị dịch vụ. Mũi tên so với kỳ liền trước cùng số ngày (chủ dự án chốt), trừ ô Chưa đến. Ô tiền hẹp hơn 9em thì tự viết gọn (`FitRupiah`, thuần CSS). Màn từ 1536px: 3 ô tiền rộng hơn 4 ô đếm.
+- **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`, `components/common/fit-rupiah.tsx`, `components/reports/delta-hint.tsx`, `lib/{currency,assistant-knowledge}.ts`, `messages/*.json`, `openspec/changes/sales-management-stats/`
+- **Còn dở / ghi chú:** đã đo bố cục bằng trang tĩnh ở 390, 1366, 1920px; chưa xem trang thật với dữ liệu thật. Không có migration.
+
 ### 2026-12-25 — Kiểm tra booking, Lý do chưa đặt lịch: bấm tên khách mở hồ sơ 360° (openspec booking-check, potential-reason-check)
 - **Thay đổi:** tên khách ở bảng và ở ngăn chi tiết của tab Kiểm tra booking và tab Lý do chưa đặt lịch bấm được, mở hồ sơ khách 360°; Trước / Tiếp theo danh sách đang lọc.
 - **File ảnh hưởng:** `components/customers/{booking-check-view,potential-check-view}.tsx`, `lib/assistant-knowledge.ts`, `openspec/changes/{booking-check,potential-reason-check}/`

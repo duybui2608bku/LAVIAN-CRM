@@ -6,7 +6,7 @@ import { Button, type TableProps } from "antd";
 import {
   CalendarPlus, CalendarX2, CircleCheck, Clock, HandCoins, MessageCircleMore, ReceiptText, Rows3, ShoppingCart, PanelRightOpen, Users, Wallet,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { addAppointmentNote, deleteAppointmentNote, patchAppointment } from "@/app/(app)/appointments/actions";
 import { createCard } from "@/app/(app)/cards/actions";
@@ -32,12 +32,15 @@ import { DASH } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
 import { FilterTabs } from "@/components/common/filter-tabs";
-import { formatIdr, formatRupiah } from "@/lib/currency";
+import { formatIdr } from "@/lib/currency";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { appointmentStats, newCustomerAppointmentIds } from "@/lib/appointments";
 import { canSellAt, confirmStatus, isArrived } from "@/lib/kpi";
 import { cardMoney } from "@/lib/cards";
 import { StatCard } from "@/components/common/stat-card";
+import { FitRupiah } from "@/components/common/fit-rupiah";
+import { DeltaHint } from "@/components/reports/delta-hint";
+import { previousRange, ratio } from "@/lib/reports";
 import { matchesNameOrPhone } from "@/lib/customers";
 import { formatISODate } from "@/lib/date";
 import { withoutSheetNotes } from "@/lib/sheet-data";
@@ -73,6 +76,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
 }) {
   const t = useTranslations("appointments");
   const tc = useTranslations("cards");
+  const locale = useLocale();
   const groups = useServiceGroups();
   const can = useCan();
   const canEdit = can("appointments.edit");
@@ -104,20 +108,23 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const rows = appointments;
 
   // Lọc theo ngày hẹn (giờ máy); chỉ chọn "từ" = đúng 1 ngày.
-  const inRange = (day: string) => !dates.from || (day >= dates.from && day <= (dates.to || dates.from));
+  const dayIn = (row: Appointment, r: { from: string; to: string }) => {
+    const day = formatISODate(new Date(row.scheduled_at));
+    return !r.from || (day >= r.from && day <= (r.to || r.from));
+  };
   const statusOptions = BOOKING_STATUSES.map((value) => ({ value, label: t(`bookingStatus.${value}`) }));
   const visitOptions = VISIT_STATUSES.map((value) => ({ value, label: t(`visitStatus.${value}`) }));
   const customerMap = useMemo(() => new Map(customers.map((customer) => [customer.id, customer])), [customers]);
   // Tính trên mọi lịch (không theo bộ lọc) — lọc ngày không làm khách cũ thành khách mới.
   const newIds = useMemo(() => newCustomerAppointmentIds(rows), [rows]);
   // Lọc mọi điều kiện trừ Trạng thái → đếm số lịch từng trạng thái cho chip lọc (cảm ứng).
-  const beforeVisit = rows.filter((row) => {
+  const matches = (row: Appointment) => {
     const customer = customerMap.get(row.customer_id);
     return customer && (!customerFilter || row.customer_id === customerFilter)
-      && inRange(formatISODate(new Date(row.scheduled_at)))
       && (!booking || confirmStatus(row) === booking)
       && matchesNameOrPhone(customer.full_name, customer.phone, search);
-  });
+  };
+  const beforeVisit = rows.filter((row) => dayIn(row, dates) && matches(row));
   const filtered = beforeVisit.filter((row) => !visit || row.visit_status === visit);
   // Hàng đợi 1 ngày: theo giờ hẹn tăng dần (khách sắp tới lên đầu).
   const singleDay = !!dates.from && (!dates.to || dates.to === dates.from);
@@ -136,10 +143,19 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const depositLeft = (customerId: string) =>
     Math.max((customerMap.get(customerId)?.deposit_amount ?? 0) - (depositUsed.get(customerId) ?? 0), 0);
   const openCard = cardId ? cards.find((c) => c.id === cardId) ?? (sheetCard?.id === cardId ? sheetCard : undefined) : undefined;
-  const stats = appointmentStats(filtered, (row) => {
+  const moneyOf = (row: Appointment) => {
     const card = cardByAppointment.get(row.id);
     return card ? cardMoney(card) : null;
-  });
+  };
+  const stats = appointmentStats(filtered, moneyOf);
+  // So với kỳ liền trước cùng số ngày, cùng các bộ lọc khác; đang xem tất cả ngày hoặc kỳ trước không có lịch → không so.
+  const prevDates = dates.from ? previousRange(dates.from, dates.to || dates.from) : null;
+  const prevRows = prevDates ? rows.filter((row) => dayIn(row, prevDates) && (!visit || row.visit_status === visit) && matches(row)) : [];
+  const prev = prevRows.length ? appointmentStats(prevRows, moneyOf) : undefined;
+  const share = (part: number, whole: number, of: string) => {
+    const r = ratio(part, whole);
+    return r == null ? null : t("statShare", { pct: r.toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 }), of });
+  };
   // Popup 360°: Trước/Tiếp theo khách của bảng đang lọc; "Chuyển sang nhập liệu" → Drawer lịch gần nhất của khách.
   const sheet = useSheetData();
   const c360 = useCustomer360({
@@ -263,15 +279,26 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   return <Page>
     <PageHeader title={t("title")} />
     {/* Số liệu theo bộ lọc đang áp (thứ tự khối: Thẻ số liệu → Thanh lọc, như Booking management). */}
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
-      <StatCard label={t("statTotal")} value={stats.total} icon={Users} />
-      <StatCard label={t("statArrived")} value={stats.arrived} icon={CircleCheck} iconTone="success" />
-      <StatCard label={t("statCancelled")} value={stats.cancelled} icon={CalendarX2} iconTone="destructive" />
-      <StatCard label={t("statWaiting")} value={stats.waiting} icon={Clock} iconTone="warning" />
-      <StatCard label={t("statBill")} value={formatRupiah(stats.bill)} icon={ReceiptText} iconTone="info" />
-      <StatCard label={t("statCollected")} value={formatRupiah(stats.collected)} icon={HandCoins} iconTone="success" />
-      <StatCard label={t("statDue")} value={formatRupiah(stats.due)} icon={Wallet} iconTone="warning" />
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7 2xl:grid-cols-[repeat(4,minmax(0,1fr))_repeat(3,minmax(0,1.4fr))]">
+      <StatCard label={t("statTotal")} value={stats.total} icon={Users}
+        hint={prev && <DeltaHint cur={stats.total} prev={prev.total} />} />
+      <StatCard label={t("statArrived")} value={stats.arrived} icon={CircleCheck} iconTone="success"
+        hint={<DeltaHint cur={stats.arrived} prev={prev?.arrived} note={share(stats.arrived, stats.total, t("statTotal"))} />} />
+      <StatCard label={t("statCancelled")} value={stats.cancelled} icon={CalendarX2} iconTone="destructive"
+        hint={<DeltaHint lowerIsBetter cur={stats.cancelled} prev={prev?.cancelled} note={share(stats.cancelled, stats.total, t("statTotal"))} />} />
+      {/* Chưa đến: kỳ đã qua gần như luôn thấp hơn hôm nay → chỉ hiện tỉ lệ, không so. */}
+      <StatCard label={t("statWaiting")} value={stats.waiting} icon={Clock} iconTone="warning"
+        hint={share(stats.waiting, stats.total, t("statTotal"))} />
+      <StatCard label={t("statBill")} value={<FitRupiah value={stats.bill} />} icon={ReceiptText} iconTone="info"
+        hint={prev && <DeltaHint cur={stats.bill} prev={prev.bill} />} />
+      <StatCard label={t("statCollected")} value={<FitRupiah value={stats.collected} />} icon={HandCoins} iconTone="success"
+        hint={<DeltaHint cur={stats.collected} prev={prev?.collected} note={share(stats.collected, stats.bill, t("statBill"))} />} />
+      <StatCard label={t("statDue")} value={<FitRupiah value={stats.due} />} icon={Wallet} iconTone="warning"
+        hint={<DeltaHint lowerIsBetter cur={stats.due} prev={prev?.due} note={share(stats.due, stats.bill, t("statBill"))} />} />
     </div>
+    {prev && prevDates ? <p className="text-xs text-muted-foreground">
+      {t("statCompare", { range: [...new Set([prevDates.from, prevDates.to])].map((d) => dayjs(d).format("DD/MM/YYYY")).join(" – ") })}
+    </p> : null}
     <FilterTabs value={day} onChange={setDay} ariaLabel={t("date")}
       items={[{ value: "today", label: t("today") }, { value: "tomorrow", label: t("tomorrow") }, { value: "all", label: t("allDates") }]} />
     <PageToolbar>

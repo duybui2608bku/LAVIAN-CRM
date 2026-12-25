@@ -174,7 +174,10 @@ Ai làm việc gì:
 - Khách tự tới không có lịch: bấm {appointments.create}, chọn khách hoặc {appointments.quickCustomer}.
 - Lịch đã có Sales thì đổi sang người khác được, không để trống lại được.
 - {appointments.bookingConfirm} là việc của Telesales.
-- {appointments.statCollected} là tiền đã thu ở thẻ; lịch hẹn không lưu tiền riêng.`,
+- {appointments.statCollected} là tiền đã thu ở thẻ; lịch hẹn không lưu tiền riêng.
+- Các ô số liệu tính theo bộ lọc đang chọn. {appointments.statArrived}, {appointments.statCancelled}, {appointments.statWaiting} có tỉ lệ trên {appointments.statTotal}; {appointments.statCollected}, {appointments.statDue} có tỉ lệ trên {appointments.statBill}.
+- Mũi tên tăng, giảm so với kỳ liền trước cùng số ngày, cùng các bộ lọc khác (xem hôm nay thì so với hôm qua). Không hiện khi xem {appointments.allDates}, khi số của kỳ trước bằng 0, và ở ô {appointments.statWaiting}.
+- Ô số tiền hẹp thì tiền tự viết gọn (Tr = triệu, T = tỷ); rê chuột vào để xem số đầy đủ.`,
   },
   {
     id: "cards",
@@ -340,6 +343,8 @@ Hoàn và huỷ:
     detail: `
 - {reports.metric.data}: khách tạo trong kỳ. {reports.metric.bookings}: lịch có ngày tạo trong kỳ. {reports.metric.arrivals}: lịch có ngày hẹn trong kỳ và khách đã đến. {reports.metric.purchases}: thẻ chưa huỷ tạo trong kỳ.
 - {reports.metric.revenue}: tiền thực thu của thẻ trong kỳ, gồm cọc trừ vào thẻ, hoàn tiền trừ ngược.
+- Mọi số tiền ở trang này dùng một loại tiền theo ngôn ngữ đang chọn: tiếng Việt là VND, tiếng Indonesia và tiếng Anh là Rupiah. Quy đổi theo tỷ giá cố định 1 IDR = 1,6 VND, không phải tỷ giá trong ngày.
+- ROAS = {reports.metric.revenue} chia {reports.metric.spend}, sau khi đổi về cùng loại tiền; đổi ngôn ngữ không làm ROAS đổi. Ví dụ ROAS 8,85x: chi 1 đồng quảng cáo thu về 8,85 đồng. Doanh thu gồm mọi khách trong kỳ, không chỉ khách từ quảng cáo.
 - Tỉ lệ chốt = Mua chia Đã đến. {reports.funnel}: tỉ lệ mỗi bước tính trên bước liền trước. Đếm theo sự kiện trong kỳ nên kỳ ngắn có thể hơn 100%.
 - Biểu đồ tròn có ô chọn: {reports.breakdown.sources}, {reports.breakdown.sales}, {reports.breakdown.tours}, {reports.breakdown.customers}. {reports.breakdown.sources} và {reports.breakdown.customers} đếm lịch tạo trong kỳ; {reports.breakdown.fresh} là khách cũng được tạo trong kỳ, {reports.breakdown.returning} là khách có từ trước kỳ. {reports.breakdown.sales} là tiền thực thu; có người bị âm do hoàn tiền thì hiện danh sách số tiền thay cho biểu đồ.
 - Cuối trang có bảng từng nhân viên của Telesales, Sales và Master trong cùng khoảng ngày. Cách tính giống trang {nav.telesales}, {nav.salesReport}, {nav.masterReport}.
