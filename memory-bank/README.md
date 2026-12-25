@@ -77,7 +77,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 ### 2026-12-25 — Trợ lý CRM xem quảng cáo Facebook, có thẻ kết quả
 - **Thay đổi:** quản trị viên hỏi "nay tiêu bao nhiêu, camp nào ok" được 2-3 tin nhắn ngắn và thẻ: chi tiêu, tin nhắn, KH tiềm năng, đặt lịch, biểu đồ theo ngày, chiến dịch chia nhóm. Khung chat có nút mở rộng. `FB_TOKEN` chỉ ở máy chủ, không gửi cho AI.
 - **File ảnh hưởng:** `lib/assistant-ads.ts` (+ test), `lib/assistant{,-data,-server,-knowledge}.ts`, `components/layout/assistant{,-ads-card}.tsx`, `messages/*.json`, `supabase/migrations/20261225230000_assistant_card.sql`, `openspec/changes/assistant-ads-card/`
-- **Còn dở / ghi chú:** chưa chạy migration (chưa chạy thì tải lại trang mất thẻ, chỉ còn chữ). `FB_TOKEN` ở `.env.local` hết hạn từ 05/12/2026 nên chưa thử được đường lấy số thật từ đầu tới cuối; thẻ mới xem bằng trang tĩnh.
+- **Còn dở / ghi chú:** migration đã chạy trên DB thật 25/12/2026. `FB_TOKEN` ở `.env.local` hết hạn từ 05/12/2026 nên chưa thử được đường lấy số thật từ đầu tới cuối; thẻ mới xem bằng trang tĩnh.
 
 ### 2026-12-25 — Trợ lý CRM tra số liệu cho quản trị viên (openspec assistant-admin-data)
 - **Thay đổi:** quản trị viên hỏi được số liệu thật (doanh thu, thẻ combo, xếp hạng Sales, lịch hẹn, tour, nghỉ phép…). AI viết câu SELECT trên các view ở schema `assistant`, DB chạy chỉ đọc qua `assistant_query` (tự kiểm `is_admin()`), mã điền số vào câu trả lời nên AI không bịa số được. Không có tên, SĐT khách. Vai trò khác không đổi.

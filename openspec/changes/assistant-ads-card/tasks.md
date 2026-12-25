@@ -5,5 +5,5 @@
 - [x] 2.2 Kho kiến thức chatbot
 - [x] 3.1 Hỏi thử AI thật
 - [x] 3.2 Xem giao diện sáng / tối, máy tính / điện thoại (trang tĩnh, số mẫu)
-- [ ] 3.3 Chạy migration trên DB thật
+- [x] 3.3 Chạy migration trên DB thật (25/12/2026)
 - [ ] 3.4 Hỏi thử với `FB_TOKEN` còn hạn
