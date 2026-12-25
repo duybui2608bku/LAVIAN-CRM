@@ -184,7 +184,7 @@ export function TelesalesReportView() {
         {/* Hiệu suất NV · Nguồn */}
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
           <Section className="surface p-4" icon={UsersRound} title={t("staffTitle")}>
-            <StaffTable staff={data?.staff.filter(hasActivity) ?? []} loading={!report} num={num} pct={pct} />
+            <StaffTable smaxError={report?.errors.smax} staff={data?.staff.filter(hasActivity) ?? []} loading={!report} num={num} pct={pct} />
           </Section>
           <Section className="surface p-4" icon={PieChart} title={t("sources")}>
             <Donut ariaLabel={t("sources")} label={t("card.bookings")}
@@ -200,12 +200,39 @@ function ChartSkeleton() {
   return <div className="h-60 animate-pulse rounded-lg bg-muted/60" />;
 }
 
+export function TelesalesSummary({ staff, loading, error, smaxError }: {
+  staff: StaffPerf[];
+  loading: boolean;
+  error?: string;
+  smaxError?: string;
+}) {
+  const t = useTranslations("telesales");
+  const locale = useLocale();
+  const rows = staff.filter(hasActivity).sort((a, b) => b.bookings - a.bookings || b.arrived - a.arrived);
+  return (
+    <Section className="surface p-4" icon={UsersRound} title={t("staffTitle")}>
+      {error ? <Alert type="error" showIcon title={error} /> : (
+        <StaffTable staff={rows} loading={loading} overview smaxError={smaxError}
+          num={(v) => v == null ? "—" : v.toLocaleString(locale)}
+          pct={(v) => v == null ? "—" : v.toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 })} />
+      )}
+      {!error && rows.length > 0 ? (
+        <p className="text-xs text-muted-foreground">{t(smaxError ? "smaxUnavailable" : "rateNote")}</p>
+      ) : null}
+    </Section>
+  );
+}
+
 function StaffTable({
+  overview = false,
+  smaxError,
   staff,
   loading,
   num,
   pct,
 }: {
+  overview?: boolean;
+  smaxError?: string;
   staff: StaffPerf[];
   loading: boolean;
   num: (v: number | null) => string;
@@ -214,6 +241,12 @@ function StaffTable({
   const t = useTranslations("telesales");
   const mobile = useIsMobile();
   const total = staffTotals(staff);
+  const maxBookings = Math.max(1, ...staff.map((r) => r.bookings));
+  const bookingBar = (n: number) => (
+    <span aria-hidden className="block h-1.5 w-20 overflow-hidden rounded-full bg-muted">
+      <span className="block h-full rounded-full bg-primary/75" style={{ width: (100 * n / maxBookings) + "%" }} />
+    </span>
+  );
 
   // Không có lịch hẹn trong kỳ → chỉ "-" (không "0 (-)").
   const showUp = (r: StaffCounts) =>
@@ -232,6 +265,7 @@ function StaffTable({
       key,
       title,
       strong,
+      aside: overview && !strong ? bookingBar(r.bookings) : undefined,
       metrics: [
         { label: t("col.bookings"), value: num(r.bookings) },
         { label: t("card.newBookings"), value: num(r.newBookings) },
@@ -246,7 +280,7 @@ function StaffTable({
     });
     return (
       <MetricList
-        className="-mx-4"
+        className={overview ? "-mx-4 [&_dl]:grid-cols-2" : "-mx-4"}
         loading={loading}
         empty={t("noStaff")}
         rows={[
@@ -278,24 +312,33 @@ function StaffTable({
         </span>
       ),
     },
-    { key: "bookings", title: t("col.bookings"), align: "right", render: (_, r) => <span className="tabular-nums">{num(r.bookings)}</span> },
-    { key: "newBookings", title: t("card.newBookings"), align: "right", render: (_, r) => <span className="tabular-nums">{num(r.newBookings)}</span> },
-    { key: "oldBookings", title: t("col.oldBookings"), align: "right", render: (_, r) => <span className="tabular-nums">{num(r.bookings - r.newBookings)}</span> },
+    {
+      key: "bookings", title: t("col.bookings"), align: "right",
+      sorter: overview ? (a, b) => a.bookings - b.bookings : undefined,
+      render: (_, r) => overview ? (
+        <span className="inline-flex items-center gap-3 font-semibold tabular-nums">
+          {bookingBar(r.bookings)}<span className="min-w-8">{num(r.bookings)}</span>
+        </span>
+      ) : <span className="tabular-nums">{num(r.bookings)}</span>,
+    },
+    { key: "newBookings", title: t("card.newBookings"), align: "right", sorter: overview ? (a, b) => a.newBookings - b.newBookings : undefined, render: (_, r) => <span className="tabular-nums">{num(r.newBookings)}</span> },
+    { key: "oldBookings", title: t("col.oldBookings"), align: "right", sorter: overview ? (a, b) => (a.bookings - a.newBookings) - (b.bookings - b.newBookings) : undefined, render: (_, r) => <span className="tabular-nums">{num(r.bookings - r.newBookings)}</span> },
     {
       key: "rate",
+      sorter: overview ? (a, b) => (ratio(a.bookings, a.conversations) ?? -1) - (ratio(b.bookings, b.conversations) ?? -1) : undefined,
       title: t("col.bookingRate"),
       align: "right",
       render: (_, r) =>
         r.conversations == null ? (
-          <Tooltip title={t("notMapped")}>
+          <Tooltip title={smaxError ? t("smaxUnavailable") : t("notMapped")}>
             <span className="cursor-help text-muted-foreground">-</span>
           </Tooltip>
         ) : (
           <span className="tabular-nums">{pct(ratio(r.bookings, r.conversations))}</span>
         ),
     },
-    { key: "showUp", title: t("col.showUp"), align: "right", render: (_, r) => showUp(r) },
-    { key: "arrivedSameDay", title: t("card.arrivedSameDay"), align: "right", render: (_, r) => <span className="tabular-nums">{num(r.arrivedSameDay)}</span> },
+    { key: "showUp", sorter: overview ? (a, b) => a.arrived - b.arrived : undefined, title: t("col.showUp"), align: "right", render: (_, r) => showUp(r) },
+    { key: "arrivedSameDay", title: t("card.arrivedSameDay"), align: "right", sorter: overview ? (a, b) => a.arrivedSameDay - b.arrivedSameDay : undefined, render: (_, r) => <span className="tabular-nums">{num(r.arrivedSameDay)}</span> },
   ];
 
   return (

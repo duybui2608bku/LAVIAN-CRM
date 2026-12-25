@@ -3,7 +3,7 @@
 import { Select } from "antd";
 
 // label là ReactNode để option có thể kèm avatar/icon.
-export type SelectOption = { value: string; label: React.ReactNode; disabled?: boolean };
+export type SelectOption = { value: string; label: React.ReactNode; title?: string; disabled?: boolean };
 
 /**
  * Select antd quy ước chuỗi rỗng = chưa chọn (khớp cột nullable lưu "" ở form).
@@ -32,8 +32,8 @@ export function ClearableSelect({
   disabled?: boolean;
   size?: "small" | "middle";
   variant?: "outlined" | "borderless" | "filled";
-  /** Gõ để lọc — chỉ dùng khi label là chuỗi. */
-  searchable?: boolean;
+  /** Lọc theo label dạng chữ hoặc title khi label có avatar. */
+  searchable?: boolean | "title";
 }) {
   return (
     <Select
@@ -48,7 +48,7 @@ export function ClearableSelect({
       size={size}
       variant={variant}
       popupMatchSelectWidth={false}
-      showSearch={searchable ? { optionFilterProp: "label" } : undefined}
+      showSearch={searchable ? { optionFilterProp: searchable === "title" ? "title" : "label" } : undefined}
     />
   );
 }

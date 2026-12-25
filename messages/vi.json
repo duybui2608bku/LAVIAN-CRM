@@ -617,7 +617,7 @@
       "expired": "{name} đã hết hạn — cập nhật {env} trong biến môi trường máy chủ.",
       "unsent": "{n} sự kiện chưa gửi được lên Meta",
       "lastError": "Lỗi gần nhất: {error}",
-      "resend": "Gửi lại",
+      "resend": "Gửi lại sự kiện Meta",
       "resent": "Đã gửi {sent} sự kiện, còn {left} chưa gửi được"
     }
   },
@@ -660,7 +660,7 @@
     "collected": "Tiền thực thu",
     "commission": "Hoa hồng",
     "salesEmpty": "Chưa có tiền thu ở thẻ trong kỳ.",
-    "funnelNote": "Đếm theo việc xảy ra trong kỳ, nên kỳ ngắn có thể hơn 100% (khách đặt từ kỳ trước, đến kỳ này).",
+    "funnelNote": "Tỉ lệ tính theo bước liền trước. Đếm theo việc xảy ra trong kỳ, nên kỳ ngắn có thể hơn 100% (khách đặt từ kỳ trước, đến kỳ này).",
     "hidden": "Kỳ này còn dữ liệu sheet cũ chưa tính: {customers} khách, {bookings} lịch hẹn, {revenue} tiền thu.",
     "showAllSources": "Xem tất cả nguồn"
   },
@@ -690,6 +690,8 @@
       "showUp": "Đã đến"
     },
     "total": "Tổng",
+    "rateNote": "Tỉ lệ đặt lịch tính trên số hội thoại SMAX đã xử lý. Tỉ lệ đến tính trên số lịch có ngày hẹn trong kỳ.",
+    "smaxUnavailable": "Chưa tải được hội thoại SMAX nên chưa thể tính tỉ lệ đặt lịch.",
     "notMapped": "Chưa ghép ID SMAX — quản trị viên nhập ở trang Người dùng",
     "noStaff": "Không có nhân viên Telesales nào có số liệu trong kỳ này",
     "sources": "Đặt lịch theo nguồn",

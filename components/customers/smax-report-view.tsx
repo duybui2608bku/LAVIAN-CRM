@@ -18,6 +18,7 @@ import {
   ConversionTable,
   pickChannel,
   STATUS_COLOR,
+  StaffName,
   StaffTable,
   useFormat,
 } from "@/components/customers/smax-report-tables";
@@ -95,8 +96,12 @@ export function SmaxReportView() {
   ];
 
   const staffOptions = [
-    ...INBOX_STAFF.map((s) => ({ value: s.alias, label: s.name })),
-    { value: UNASSIGNED, label: t("unassigned") },
+    ...INBOX_STAFF.map((s) => ({
+      value: s.alias,
+      title: s.name,
+      label: <StaffName alias={s.alias} name={s.name} avatars={result?.avatars} />,
+    })),
+    { value: UNASSIGNED, title: t("unassigned"), label: t("unassigned") },
   ];
 
   return (
@@ -114,7 +119,7 @@ export function SmaxReportView() {
           options={staffOptions}
           placeholder={t("allStaff")}
           ariaLabel={t("staff")}
-          searchable
+          searchable="title"
         />
         <ClearableSelect
           value={channel}

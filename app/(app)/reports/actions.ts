@@ -1,5 +1,9 @@
 "use server";
 
+import { getTelesalesStaff } from "@/app/(app)/reports/telesales/actions";
+import { getMasterReport } from "@/app/(app)/tour/report/actions";
+import { canViewMasterReport } from "@/lib/permissions";
+import type { MasterReportData } from "@/lib/master-report";
 import { requirePermission } from "@/lib/auth";
 import { normalizeError } from "@/lib/errors";
 import { fetchFbAdsDaily, supaRange } from "@/lib/marketing";
@@ -12,11 +16,10 @@ import { cardSeller } from "@/lib/sales-report";
 import { te } from "@/lib/errors/translate";
 
 const MAX_DAYS = 366;
-type Seller = { user_name: string } | null;
+type Seller = { id: string; user_name: string; avatar_url: string | null } | null;
 /** Người của thẻ — tính cho ai do `cardSeller` quyết định. */
 type CardPeople = { seller: Seller; appointment: { sales: Seller } | null };
-const PEOPLE = "seller:profiles!created_by(user_name), appointment:clinic_appointments(sales:profiles!sales_id(user_name))";
-const sellerName = (card: CardPeople) => cardSeller(card)?.user_name ?? "—";
+const PEOPLE = "seller:profiles!created_by(id, user_name, avatar_url), appointment:clinic_appointments(sales:profiles!sales_id(id, user_name, avatar_url))";
 
 export interface Report {
   /** Currency tài khoản ads (vd. "IDR"); null khi FB lỗi. */
@@ -24,7 +27,10 @@ export interface Report {
   /** Kỳ đang xem + kỳ liền trước cùng số ngày, tăng dần theo ngày. */
   rows: DayRow[];
   /** Hoa hồng Sales kỳ đang xem (5% tiền thực thu, theo Sales của thẻ — `cardSeller`); null = DB lỗi. */
-  sales: ReturnType<typeof salesCommission> | null;
+  sales: (ReturnType<typeof salesCommission>[number] & { profile: Seller })[] | null;
+  telesales?: Awaited<ReturnType<typeof getTelesalesStaff>>;
+  master?: Pick<MasterReportData, "cur" | "masters">;
+  masterError?: string;
   previous: { from: string; to: string };
   /** Nguồn "CRM": dữ liệu sheet cũ có trong kỳ nhưng không tính; null = nguồn khác / không có gì bị ẩn. */
   hidden: { customers: number; bookings: number; revenue: number } | null;
@@ -53,7 +59,7 @@ async function hiddenSheet(db: Awaited<ReturnType<typeof createClient>>, range: 
 
 /** Báo cáo theo khoảng ngày VN `YYYY-MM-DD` (kèm kỳ trước để so sánh). */
 export async function getReport(from: string, to: string, source: ReportSource = "all"): Promise<Report> {
-  await requirePermission("reports.view");
+  const me = await requirePermission("reports.view");
   if (!REPORT_SOURCES.includes(source)) source = "all";
   const by = <Q,>(q: Q, col?: string) => bySource(q, source, col);
   const badRange = rangeError(from, to, MAX_DAYS);
@@ -66,7 +72,7 @@ export async function getReport(from: string, to: string, source: ReportSource =
   const supabase = await createClient();
   const range = supaRange(start, to);
 
-  const [fb, customers, booked, arrived, cards, payments, refunds, hidden] = await Promise.allSettled([
+  const [fb, customers, booked, arrived, cards, payments, refunds, hidden, master, telesales] = await Promise.allSettled([
     fetchFbAdsDaily(start, to),
     fetchAll<{ id: string; created_at: string; deposit_amount: number | null }>((a, b) =>
       by(supabase
@@ -135,7 +141,19 @@ export async function getReport(from: string, to: string, source: ReportSource =
         .range(a, b),
     ),
     SHEET_ENABLED && source === "crm" ? hiddenSheet(supabase, supaRange(from, to)) : null,
+    source !== "sheet" && canViewMasterReport(me) ? getMasterReport(from, to) : null,
+    me.permissions.includes("telesales.view") ? getTelesalesStaff(from, to, source) : null,
   ]);
+
+  if (telesales.status === "rejected") {
+    report.telesales = { staff: [], error: normalizeError(telesales.reason).message, smaxError: undefined };
+  } else if (telesales.value) report.telesales = telesales.value;
+
+  if (master.status === "rejected") report.masterError = normalizeError(master.reason).message;
+  else if (master.value?.data) {
+    const { cur, masters } = master.value.data;
+    report.master = { cur, masters };
+  } else if (master.value?.error) report.masterError = master.value.error;
 
   if (fb.status === "fulfilled") report.currency = fb.value.currency;
   else report.errors.fb = normalizeError(fb.reason).message;
@@ -145,14 +163,20 @@ export async function getReport(from: string, to: string, source: ReportSource =
   if (hidden.status === "fulfilled") report.hidden = hidden.value;
 
   // Join many-to-one trả object (kiểu suy ra của supabase-js là mảng).
+  const sellers = new Map<string, NonNullable<Seller>>();
+  const sellerId = (card: CardPeople) => {
+    const person = cardSeller(card);
+    if (person) sellers.set(person.id, person);
+    return person?.id ?? "";
+  };
   const money = cards.status === "fulfilled" && payments.status === "fulfilled" && refunds.status === "fulfilled" ? [
     ...(cards.value as unknown as (CardPeople & { created_at: string; deposit_used: number })[])
       .filter((c) => c.deposit_used > 0)
-      .map((c) => ({ at: c.created_at, amount: c.deposit_used, seller: sellerName(c) })),
+      .map((c) => ({ at: c.created_at, amount: c.deposit_used, seller: sellerId(c) })),
     ...(payments.value as unknown as { paid_at: string; amount: number; card: CardPeople & { sheet_ref: string | null } }[])
-      .map((p) => ({ at: p.paid_at, amount: p.amount, seller: sellerName(p.card), sheet: !!p.card.sheet_ref })),
+      .map((p) => ({ at: p.paid_at, amount: p.amount, seller: sellerId(p.card), sheet: !!p.card.sheet_ref })),
     ...(refunds.value as unknown as (CardPeople & { refunded_at: string; refund_amount: number })[])
-      .map((c) => ({ at: c.refunded_at, amount: -c.refund_amount, seller: sellerName(c) })),
+      .map((c) => ({ at: c.refunded_at, amount: -c.refund_amount, seller: sellerId(c) })),
   ] : null;
   report.rows = buildDays(start, to, {
     fb: fb.status === "fulfilled" ? fb.value.days : null,
@@ -163,6 +187,7 @@ export async function getReport(from: string, to: string, source: ReportSource =
     money,
   });
   // Tiền thẻ sheet cũ không có người bán trên CRM → không tính hoa hồng.
-  report.sales = money && salesCommission(money.filter((m) => !("sheet" in m && m.sheet)), from, to);
+  report.sales = money && salesCommission(money.filter((m) => !("sheet" in m && m.sheet)), from, to)
+    .map((row) => ({ ...row, profile: sellers.get(row.seller) ?? null }));
   return report;
 }

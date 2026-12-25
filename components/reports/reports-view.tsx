@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Alert, Button, Empty, Segmented, Table, Tooltip } from "antd";
+import { Alert, Button, Empty, Segmented, Select, Table, Tooltip } from "antd";
 import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -10,8 +10,11 @@ import {
   Calculator,
   CalendarCheck,
   CircleCheck,
+  ChevronDown,
   CreditCard,
+  Filter,
   HandCoins,
+  Info,
   MessageCircle,
   Phone,
   ReceiptText,
@@ -24,10 +27,14 @@ import { useSheetData } from "@/components/common/sheet-data";
 import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { DataTable } from "@/components/common/data-table";
 import { MetricList } from "@/components/common/metric-list";
+import { staffLabel } from "@/components/common/user-avatar";
 import { Section } from "@/components/common/section";
 import { StatCard, type IconTone } from "@/components/common/stat-card";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { initialRange } from "@/components/common/date-range-filter";
+import { TelesalesSummary } from "@/components/reports/telesales-report-view";
+import { MasterTable } from "@/components/reports/master-report-view";
+import { FunnelChart } from "@/components/reports/telesales-charts";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { adSpendToIdr, formatRupiah, IDR_CURRENCY, IDR_TO_VND } from "@/lib/currency";
 import {
@@ -114,6 +121,13 @@ export function ReportsView() {
 
   // ROAS: đổi chi tiêu sang Rupiah trước khi chia (tài khoản quảng cáo tính bằng VND) — ghi rõ tỷ giá đã dùng.
   const roas = ratio(cur?.revenue ?? null, adSpendToIdr(cur?.spend ?? null, currency));
+  const chartOptions = (["spend", "messages", "data", "deposits", "bookings", "arrivals", "purchases", "revenue"] as const)
+    .map((m) => ({ value: m, label: t(`metric.${m}`) }));
+  const sales = report?.sales ?? [];
+  const salesMetrics = (row: { collected: number; commission: number }) => [
+    { label: t("collected"), value: formatRupiah(row.collected) },
+    { label: t("commission"), value: formatRupiah(row.commission) },
+  ];
   const closeRate = ratio(cur?.purchases ?? null, cur?.arrivals ?? null);
 
   return (
@@ -156,7 +170,7 @@ export function ReportsView() {
       {/* 10 chỉ số */}
       <div
         className={cn(
-          "fade-load grid grid-cols-2 gap-3 lg:grid-cols-5",
+          "fade-load grid grid-cols-2 gap-3 md:grid-cols-5 [&>.surface]:@container [&_p.truncate]:whitespace-normal [&_.truncate.tabular-nums]:whitespace-normal",
           pending && report && "is-loading",
         )}
       >
@@ -177,7 +191,7 @@ export function ReportsView() {
                     <span className="text-muted-foreground">—</span>
                   </Tooltip>
                 ) : (
-                  <span title={fmt(m, value)}>{fmt(m, value)}</span>
+                  <span className={AD_MONEY.has(m) || m === "revenue" ? "text-[clamp(12px,11cqw,1em)]" : undefined} title={fmt(m, value)}>{fmt(m, value)}</span>
                 )
               }
               hint={
@@ -186,11 +200,11 @@ export function ReportsView() {
                     <span
                       className={cn(
                         "inline-flex items-center gap-0.5 font-medium tabular-nums",
-                        m !== "spend" && (good ? "text-success" : "text-destructive"),
+                        good != null && m !== "spend" && (good ? "text-success" : "text-destructive"),
                       )}
                       title={t("vsPrevious", { value: fmt(m, prev?.[m] ?? null) })}
                     >
-                      {delta > 0 ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}
+                      {delta === 0 ? null : delta > 0 ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}
                       {pct(Math.abs(delta))}
                     </span>
                   ) : null}
@@ -209,34 +223,40 @@ export function ReportsView() {
         })}
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[2fr_3fr]">
-        <Funnel
+      <div className="grid gap-4 md:grid-cols-[minmax(220px,3fr)_minmax(0,8fr)]">
+        <Section
+          className="surface p-4"
+          icon={Filter}
           title={t("funnel")}
-          steps={FUNNEL.map((m) => ({
-            key: m,
-            label: t(`metric.${m}`),
-            value: cur?.[m] ?? null,
-          }))}
-          format={(m, v) => fmt(m, v)}
-          pct={pct}
-          note={t("funnelNote")}
-        />
+          extra={
+            <Tooltip title={t("funnelNote")}>
+              <button type="button" aria-label={t("funnelNote")} className="text-muted-foreground hover:text-primary">
+                <Info className="size-4" />
+              </button>
+            </Tooltip>
+          }
+        >
+          <FunnelChart
+            ariaLabel={t("funnel")}
+            steps={FUNNEL.map((m, i) => {
+              const value = cur?.[m] ?? null;
+              const rate = ratio(value, cur?.[FUNNEL[Math.max(0, i - 1)]] ?? null);
+              return { label: t(`metric.${m}`), value: fmt(m, value), detail: rate == null ? undefined : pct(rate) };
+            })}
+          />
+        </Section>
 
         <Section
           className="surface p-4"
           icon={TrendingUp}
           title={t("trend")}
           extra={
-            <Segmented<Metric>
-              size="small"
-              className="min-w-0 max-w-full overflow-x-auto"
-              value={chartMetric}
-              onChange={setChartMetric}
-              options={(["spend", "messages", "data", "deposits", "bookings", "arrivals", "purchases", "revenue"] as const).map((m) => ({
-                value: m,
-                label: t(`metric.${m}`),
-              }))}
-            />
+            <>
+              <Select<Metric> aria-label={t("trend")} className="w-36 xl:hidden!" value={chartMetric}
+                onChange={setChartMetric} options={chartOptions} />
+              <Segmented<Metric> size="small" className="hidden! xl:block!" value={chartMetric}
+                onChange={setChartMetric} options={chartOptions} />
+            </>
           }
         >
           <TrendBars
@@ -248,10 +268,15 @@ export function ReportsView() {
         </Section>
       </div>
 
-      <Section title={t("daily")}>
-        {mobile ? (
-          <div className={cn("surface fade-load overflow-hidden", pending && report && "is-loading")}>
+      {mobile ? (
+        <details className="group surface overflow-hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-semibold">
+            {t("daily")}
+            <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
+          </summary>
+          <div className={cn("fade-load", pending && report && "is-loading")}>
             <MetricList
+              className="[&_dl]:grid-cols-2"
               loading={!report}
               rows={[
                 ...(cur && rows.length > 1
@@ -269,128 +294,100 @@ export function ReportsView() {
               ]}
             />
           </div>
-        ) : (
-        <DataTable<DayRow>
-          rowKey="date"
-          loading={pending || !report}
-          dataSource={[...rows].reverse()}
-          pageSize={31}
-          columns={[
-            {
-              key: "date",
-              title: t("date"),
-              dataIndex: "date",
-              fixed: "left",
-              render: (d: string) => (
-                <span className="whitespace-nowrap">
-                  <span className="text-muted-foreground">{weekday(d)}</span> {ddmm(d)}
-                </span>
-              ),
-            },
-            ...METRICS.map((m) => ({
-              key: m,
-              title: t(`metric.${m}`),
-              align: "right" as const,
-              render: (_: unknown, r: DayRow) => (
-                <span className="tabular-nums whitespace-nowrap">{fmt(m, dayTotals(r)[m])}</span>
-              ),
-            })),
-          ]}
-          summary={() =>
-            cur ? (
-              <Table.Summary>
-                <Table.Summary.Row className="bg-muted/50 font-semibold">
-                  <Table.Summary.Cell index={0}>{t("total")}</Table.Summary.Cell>
-                  {METRICS.map((m, i) => (
-                    <Table.Summary.Cell key={m} index={i + 1} align="right">
-                      <span className="tabular-nums whitespace-nowrap">{fmt(m, cur[m])}</span>
-                    </Table.Summary.Cell>
-                  ))}
-                </Table.Summary.Row>
-              </Table.Summary>
-            ) : null
-          }
-        />
-        )}
-      </Section>
+        </details>
+      ) : (
+        <Section title={t("daily")}>
+          <DataTable<DayRow>
+            rowKey="date"
+            loading={pending || !report}
+            dataSource={[...rows].reverse()}
+            pageSize={31}
+            columns={[
+              {
+                key: "date",
+                title: t("date"),
+                dataIndex: "date",
+                fixed: "left",
+                render: (d: string) => (
+                  <span className="whitespace-nowrap">
+                    <span className="text-muted-foreground">{weekday(d)}</span> {ddmm(d)}
+                  </span>
+                ),
+              },
+              ...METRICS.map((m) => ({
+                key: m,
+                title: t(`metric.${m}`),
+                align: "right" as const,
+                render: (_: unknown, r: DayRow) => (
+                  <span className="tabular-nums whitespace-nowrap">{fmt(m, dayTotals(r)[m])}</span>
+                ),
+              })),
+            ]}
+            summary={() =>
+              cur ? (
+                <Table.Summary>
+                  <Table.Summary.Row className="bg-muted/50 font-semibold">
+                    <Table.Summary.Cell index={0}>{t("total")}</Table.Summary.Cell>
+                    {METRICS.map((m, i) => (
+                      <Table.Summary.Cell key={m} index={i + 1} align="right">
+                        <span className="tabular-nums whitespace-nowrap">{fmt(m, cur[m])}</span>
+                      </Table.Summary.Cell>
+                    ))}
+                  </Table.Summary.Row>
+                </Table.Summary>
+              ) : null
+            }
+          />
+        </Section>
+      )}
+
+      {report?.telesales ? <TelesalesSummary {...report.telesales} loading={pending} /> : null}
 
       {/* Hoa hồng Sales = 5% tiền thực thu của thẻ (cọc trừ vào thẻ + các lần thu − hoàn), theo Sales của thẻ. */}
       <Section title={t("salesCommission", { rate: SALES_RATE * 100 })}>
-        <DataTable<NonNullable<Report["sales"]>[number]>
-          rowKey="seller"
-          loading={pending || !report}
-          dataSource={report?.sales ?? []}
-          empty={t("salesEmpty")}
-          columns={[
-            { key: "seller", title: t("seller"), dataIndex: "seller" },
-            { key: "collected", title: t("collected"), align: "right", render: (_, r) =>
-              <span className="tabular-nums">{formatRupiah(r.collected)}</span> },
-            { key: "commission", title: t("commission"), align: "right", render: (_, r) =>
-              <span className="font-medium tabular-nums">{formatRupiah(r.commission)}</span> },
-          ]}
-          summary={(data) => data.length > 1 ? (
-            <Table.Summary>
-              <Table.Summary.Row className="bg-muted/50 font-semibold">
-                <Table.Summary.Cell index={0}>{t("total")}</Table.Summary.Cell>
-                <Table.Summary.Cell index={1} align="right">
-                  <span className="tabular-nums">{formatRupiah(data.reduce((s, r) => s + r.collected, 0))}</span>
-                </Table.Summary.Cell>
-                <Table.Summary.Cell index={2} align="right">
-                  <span className="tabular-nums">{formatRupiah(data.reduce((s, r) => s + r.commission, 0))}</span>
-                </Table.Summary.Cell>
-              </Table.Summary.Row>
-            </Table.Summary>
-          ) : null}
-        />
+        {mobile ? (
+          <MetricList className="surface overflow-hidden [&_dl]:grid-cols-2 [&_dd]:text-[clamp(12px,3.5vw,14px)]" loading={pending || !report} empty={t("salesEmpty")}
+            rows={[
+              ...sales.map((r) => ({ key: r.seller, title: staffLabel(r.profile, 22), metrics: salesMetrics(r) })),
+              ...(sales.length > 1 ? [{ key: "total", title: t("total"), strong: true, metrics: salesMetrics({
+                collected: sales.reduce((sum, r) => sum + r.collected, 0),
+                commission: sales.reduce((sum, r) => sum + r.commission, 0),
+              }) }] : []),
+            ]} />
+        ) : (
+          <DataTable<NonNullable<Report["sales"]>[number]>
+            rowKey="seller"
+            loading={pending || !report}
+            dataSource={sales}
+            pageSize={0}
+            empty={t("salesEmpty")}
+            columns={[
+              { key: "seller", title: t("seller"), render: (_, r) => staffLabel(r.profile, 22) },
+              { key: "collected", title: t("collected"), align: "right", render: (_, r) =>
+                <span className="tabular-nums">{formatRupiah(r.collected)}</span> },
+              { key: "commission", title: t("commission"), align: "right", render: (_, r) =>
+                <span className="font-medium tabular-nums">{formatRupiah(r.commission)}</span> },
+            ]}
+            summary={(data) => data.length > 1 ? (
+              <Table.Summary>
+                <Table.Summary.Row className="bg-muted/50 font-semibold">
+                  <Table.Summary.Cell index={0}>{t("total")}</Table.Summary.Cell>
+                  <Table.Summary.Cell index={1} align="right">
+                    <span className="tabular-nums">{formatRupiah(data.reduce((s, r) => s + r.collected, 0))}</span>
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={2} align="right">
+                    <span className="tabular-nums">{formatRupiah(data.reduce((s, r) => s + r.commission, 0))}</span>
+                  </Table.Summary.Cell>
+                </Table.Summary.Row>
+              </Table.Summary>
+            ) : null}
+          />
+        )}
       </Section>
-    </>
-  );
-}
 
-/** Phễu ngang: thanh dài theo tỷ lệ so với bước đầu, kèm % chuyển đổi từ bước trước. */
-function Funnel({
-  title,
-  steps,
-  format,
-  pct,
-  note,
-}: {
-  title: string;
-  note: string;
-  steps: { key: Metric; label: string; value: number | null }[];
-  format: (m: Metric, v: number | null) => string;
-  pct: (v: number | null) => string;
-}) {
-  const t = useTranslations("reports");
-  const max = Math.max(1, ...steps.map((s) => s.value ?? 0));
-  return (
-    <Section className="surface p-4" title={title}>
-      <ol className="flex flex-col gap-2.5">
-        {steps.map((s, i) => {
-          const conv = i > 0 ? ratio(s.value, steps[i - 1].value) : null;
-          return (
-            <li key={s.key} className="flex flex-col gap-1">
-              <div className="flex items-baseline justify-between gap-2 text-sm">
-                <span className="text-muted-foreground">{s.label}</span>
-                <span className="flex items-baseline gap-2">
-                  {i > 0 ? (
-                    <span className="text-xs text-muted-foreground">{t("conversion", { pct: pct(conv) })}</span>
-                  ) : null}
-                  <span className="font-semibold tabular-nums">{format(s.key, s.value)}</span>
-                </span>
-              </div>
-              <div className="h-2.5 overflow-hidden rounded-full bg-muted">
-                <div
-                  className="h-full rounded-full bg-primary transition-[width] duration-500"
-                  style={{ width: `${((s.value ?? 0) / max) * 100}%` }}
-                />
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-      <p className="mt-3 text-xs text-muted-foreground">{note}</p>
-    </Section>
+      {report?.masterError ? <Alert type="error" showIcon title={report.masterError} /> : null}
+      {report?.master ? <MasterTable data={report.master} loading={pending} /> : null}
+    </>
   );
 }
 
@@ -407,25 +404,30 @@ function TrendBars({
   tick: (d: string) => string;
 }) {
   const t = useTranslations("reports");
+  const mobile = useIsMobile();
   const values = rows.map(value);
   const max = Math.max(0, ...values.map((v) => v ?? 0));
   if (!rows.length || values.every((v) => v == null))
     return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("noData")} />;
 
   // Nhãn trục: tối đa ~8 mốc để không chồng chữ.
-  const step = Math.ceil(rows.length / 8);
+  const step = Math.ceil(rows.length / (mobile ? 7 : 8));
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex h-44 items-end gap-0.5 border-b border-border sm:gap-1">
+      <div className="flex h-44 items-end pt-5 md:h-56 gap-0.5 border-b border-border sm:gap-1">
         {rows.map((r, i) => {
           const v = values[i] ?? 0;
           return (
             <Tooltip key={r.date} title={label(r)}>
               <div className="group flex h-full min-w-0 flex-1 items-end">
                 <div
-                  className="w-full rounded-t-sm bg-primary/70 transition-[height] duration-500 group-hover:bg-primary"
+                  className="relative w-full rounded-t-sm bg-primary/70 transition-[height] duration-500 group-hover:bg-primary"
                   style={{ height: max ? `${Math.max((v / max) * 100, v ? 2 : 0)}%` : 0 }}
-                />
+                >
+                  {rows.length <= (mobile ? 7 : 14) && values[i] != null && v < 10000 ? (
+                    <span className="absolute bottom-full left-1/2 -translate-x-1/2 pb-1 text-xs font-medium tabular-nums">{v}</span>
+                  ) : null}
+                </div>
               </div>
             </Tooltip>
           );

@@ -8,6 +8,8 @@ import { ClipboardCheck, PieChart, ReceiptText, Sparkles, TrendingUp, UsersRound
 
 import { getMasterReport } from "@/app/(app)/tour/report/actions";
 import { DASH } from "@/components/common/cells";
+import { MetricList } from "@/components/common/metric-list";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { DataTable } from "@/components/common/data-table";
 import { initialRange } from "@/components/common/date-range-filter";
 import { Section } from "@/components/common/section";
@@ -18,7 +20,7 @@ import { Donut } from "@/components/reports/donut";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { TrendChart } from "@/components/reports/telesales-charts";
 import { formatRupiah } from "@/lib/currency";
-import type { MasterRow, MasterStats } from "@/lib/master-report";
+import type { MasterReportData, MasterRow, MasterStats } from "@/lib/master-report";
 import { TOUR_RATES, type ServiceDetail } from "@/lib/tours";
 import { cn } from "@/lib/utils";
 
@@ -31,12 +33,15 @@ const KINDS: { key: ServiceDetail; color: string }[] = [
   { key: "debt", color: "var(--muted-foreground)" },
 ];
 
+// Làm tròn: 0.07 * 100 = 7.000000000000001.
+const rates = { fresh: Math.round((TOUR_RATES.new ?? 0) * 100), retouch: Math.round((TOUR_RATES.retouch ?? 0) * 100) };
+
 const money = (v: number) => (v ? <span className="whitespace-nowrap tabular-nums">{formatRupiah(v)}</span> : DASH);
 
 /** Báo cáo Master cho quản trị viên + Master Leader: tour, hoá đơn, công, bán thêm của từng Master. */
 export function MasterReportView() {
-  const t = useTranslations("masterReport");
   const tt = useTranslations("tour");
+  const t = useTranslations("masterReport");
   const locale = useLocale();
   const [range, setRange] = React.useState(() => initialRange("thisMonth"));
   const [report, setReport] = React.useState<Awaited<ReturnType<typeof getMasterReport>> | null>(null);
@@ -56,10 +61,7 @@ export function MasterReportView() {
   const cur = data?.cur;
   const prev = data?.prev;
   const num = (v: number) => v.toLocaleString(locale);
-  const count = (v: number) => (v ? <span className="tabular-nums">{num(v)}</span> : DASH);
   const kinds = KINDS.filter((k) => k.key !== "debt" || cur?.kinds.debt);
-  // Làm tròn: 0.07 * 100 = 7.000000000000001.
-  const rates = { fresh: Math.round((TOUR_RATES.new ?? 0) * 100), retouch: Math.round((TOUR_RATES.retouch ?? 0) * 100) };
   const card = (key: "tours" | "customers" | "bill" | "commission" | "upsale", icon: React.ElementType, isMoney: boolean, note?: React.ReactNode,
     iconTone?: React.ComponentProps<typeof StatCard>["iconTone"]) => (
     <StatCard label={t(key)} icon={icon} iconTone={iconTone} loading={!report}
@@ -67,28 +69,11 @@ export function MasterReportView() {
       hint={cur ? <DeltaHint cur={cur[key]} prev={prev?.[key]} note={note} /> : null} />
   );
 
-  // Cột số của bảng — dùng cho cả dòng Tổng.
-  const cells: { key: string; title: string; render: (s: MasterStats) => React.ReactNode }[] = [
-    { key: "tours", title: t("tours"), render: (s) => count(s.tours) },
-    ...kinds.map(({ key }) => ({ key, title: tt(`detail_${key}`), render: (s: MasterStats) => count(s.kinds[key]) })),
-    { key: "bill", title: t("bill"), render: (s) => money(s.bill) },
-    { key: "upsale", title: t("upsale"), render: (s) => money(s.upsale) },
-    { key: "commission", title: t("commission"), render: (s) => <span className="font-medium">{money(s.commission)}</span> },
-    { key: "unconfirmed", title: t("unconfirmed"), render: (s) => count(s.unconfirmed) },
-  ];
-  const columns: TableProps<MasterRow>["columns"] = [
-    { key: "name", title: t("master"), fixed: "left", render: (_, r) => (
-      <span className="flex items-center gap-2 whitespace-nowrap"><UserAvatar src={r.avatar_url} size={22} /><span className="font-medium">{r.name || "—"}</span></span>
-    ) },
-    ...cells.map((c) => ({ key: c.key, title: c.title, align: "right" as const, render: (_: unknown, r: MasterRow) => c.render(r) })),
-  ];
-
   return (
     <>
       <ReportToolbar range={range} onRangeChange={setRange} pending={pending} onReload={load} />
 
       {report?.error ? <Alert type="error" showIcon title={report.error} /> : null}
-      {data?.unclaimed ? <Alert type="warning" showIcon title={t("unclaimed", { n: num(data.unclaimed) })} /> : null}
 
       <div className={cn("fade-load flex flex-col gap-4", pending && report && "is-loading")}>
         {/* Điện thoại: Hoá đơn, Công mỗi số 1 hàng để không bị cắt; `dense` kéo thẻ nhỏ lên lấp chỗ trống. */}
@@ -118,17 +103,62 @@ export function MasterReportView() {
           </Section>
         </div>
 
-        <Section title={t("byMaster")}>
-          <DataTable<MasterRow> pageSize={0} loading={!report} columns={columns} dataSource={data?.masters ?? []} empty={t("empty")}
-            summary={() => cur && data!.masters.length > 1 ? (
-              <Table.Summary.Row className="bg-muted/50 font-semibold">
-                <Table.Summary.Cell index={0}>{t("total")}</Table.Summary.Cell>
-                {cells.map((c, i) => <Table.Summary.Cell key={c.key} index={i + 1} align="right">{c.render(cur)}</Table.Summary.Cell>)}
-              </Table.Summary.Row>
-            ) : null} />
-          <p className="text-xs text-muted-foreground">{t("note", rates)}</p>
-        </Section>
+        <MasterTable data={data} loading={!report} />
       </div>
     </>
+  );
+}
+
+export function MasterTable({ data, loading }: {
+  data: Pick<MasterReportData, "cur" | "masters"> | null;
+  loading: boolean;
+}) {
+  const t = useTranslations("masterReport");
+  const tt = useTranslations("tour");
+  const locale = useLocale();
+  const mobile = useIsMobile();
+  const cur = data?.cur;
+  const kinds = KINDS.filter((k) => k.key !== "debt" || cur?.kinds.debt);
+  const count = (v: number) => (v ? <span className="tabular-nums">{v.toLocaleString(locale)}</span> : DASH);
+
+  // Cột số của bảng — dùng cho cả dòng Tổng.
+  const cells: { key: string; title: string; render: (s: MasterStats) => React.ReactNode }[] = [
+    { key: "tours", title: t("tours"), render: (s) => count(s.tours) },
+    ...kinds.map(({ key }) => ({ key, title: tt(`detail_${key}`), render: (s: MasterStats) => count(s.kinds[key]) })),
+    { key: "bill", title: t("bill"), render: (s) => money(s.bill) },
+    { key: "upsale", title: t("upsale"), render: (s) => money(s.upsale) },
+    { key: "commission", title: t("commission"), render: (s) => <span className="font-medium">{money(s.commission)}</span> },
+    { key: "unconfirmed", title: t("unconfirmed"), render: (s) => count(s.unconfirmed) },
+  ];
+  const mobileMetrics = (r: MasterStats) => cells.map((c) => ({ label: c.title, value: c.render(r) }));
+  const person = (r: MasterRow) => (
+    <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
+      <UserAvatar src={r.avatar_url} size={22} /><span className="truncate font-medium">{r.name || "—"}</span>
+    </span>
+  );
+  const columns: TableProps<MasterRow>["columns"] = [
+    { key: "name", title: t("master"), fixed: "left", render: (_, r) => person(r) },
+    ...cells.map((c) => ({ key: c.key, title: c.title, align: "right" as const, render: (_: unknown, r: MasterRow) => c.render(r) })),
+  ];
+
+  return (
+    <Section title={t("byMaster")}>
+      {mobile ? (
+        <MetricList className="surface overflow-hidden [&_dl]:grid-cols-2 [&_dd]:text-[clamp(12px,3.5vw,14px)]" loading={loading} empty={t("empty")}
+          rows={[
+            ...(data?.masters ?? []).map((r) => ({ key: r.id, title: person(r), metrics: mobileMetrics(r) })),
+            ...(data && data.masters.length > 1 ? [{ key: "total", title: t("total"), strong: true, metrics: mobileMetrics(data.cur) }] : []),
+          ]} />
+      ) : (
+        <DataTable<MasterRow> pageSize={0} loading={loading} columns={columns} dataSource={data?.masters ?? []} empty={t("empty")}
+          summary={() => data && data.masters.length > 1 ? (
+            <Table.Summary.Row className="bg-muted/50 font-semibold">
+              <Table.Summary.Cell index={0}>{t("total")}</Table.Summary.Cell>
+              {cells.map((c, i) => <Table.Summary.Cell key={c.key} index={i + 1} align="right">{c.render(data.cur)}</Table.Summary.Cell>)}
+            </Table.Summary.Row>
+          ) : null} />
+      )}
+      <p className="text-xs text-muted-foreground">{t("note", rates)}</p>
+    </Section>
   );
 }

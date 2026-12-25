@@ -60,7 +60,7 @@ function StatusLabel({ status }: { status: InboxStatus }) {
 }
 
 /** Tên Telesales + avatar ("Chưa gán" mờ, không avatar). */
-function StaffName({ alias, name, avatars }: { alias: string; name: string; avatars?: Avatars }) {
+export function StaffName({ alias, name, avatars }: { alias: string; name: string; avatars?: Avatars }) {
   return (
     <span className={cn("flex min-w-0 items-center gap-2 whitespace-nowrap font-medium", alias === UNASSIGNED && "text-muted-foreground")}>
       {alias === UNASSIGNED ? null : <UserAvatar src={avatars?.[alias]} size={24} />}

@@ -37,13 +37,9 @@ export function ConnectionHealth() {
         />
       ) : null}
       {data.unsent ? (
-        <Alert
-          type="warning"
-          showIcon
-          title={t("unsent", { n: data.unsent })}
-          description={data.lastError ? t("lastError", { error: data.lastError }) : undefined}
-          action={<Button size="small" loading={pending} onClick={resend}>{t("resend")}</Button>}
-        />
+        <Button className="self-start" size="small" loading={pending} onClick={resend}>
+          {t("resend")}
+        </Button>
       ) : null}
     </>
   );

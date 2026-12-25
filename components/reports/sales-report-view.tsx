@@ -68,7 +68,6 @@ export function SalesReportView({ team }: { team: boolean }) {
       <ReportToolbar range={range} onRangeChange={setRange} pending={pending} onReload={load} />
 
       {report?.error ? <Alert type="error" showIcon title={report.error} /> : null}
-      {data?.overdue ? <Alert type="warning" showIcon title={t("overdue", { n: num(data.overdue) })} /> : null}
 
       <div className={cn("fade-load flex flex-col gap-4", pending && report && "is-loading")}>
         {/* Điện thoại: 2 số tiền lớn mỗi số 1 hàng để không bị cắt. */}
