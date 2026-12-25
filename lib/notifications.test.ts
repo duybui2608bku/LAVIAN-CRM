@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { mergeNotification, notificationIcon, notificationParts, todayUtc7, type AppNotification } from "./notifications.ts";
+import dayjs from "dayjs";
+
+import { groupByDay, mergeNotification, notificationIcon, notificationParts, todayUtc7, type AppNotification } from "./notifications.ts";
 
 const n = (id: string, ref: string | null, read = false): AppNotification => ({
   id, kind: "appointment_rescheduled", data: {}, link: null, ref, read_at: read ? "2026-11-28T00:00:00Z" : null,
@@ -47,4 +49,14 @@ test("thông báo nghỉ phép", () => {
   assert.deepEqual(notificationParts({ kind: "leave_rejected", data: { start_date: "2026-12-10", end_date: "2026-12-10", note: "Thiếu người" } }),
     [["leave_rejected", { by: "—", range: "10-12" }], ["leaveNote", { note: "Thiếu người" }]]);
   assert.equal(notificationIcon("leave_approved"), "leave");
+});
+
+test("nhóm theo ngày: bỏ nhóm rỗng, giữ thứ tự", () => {
+  const at = (id: string, created_at: string) => ({ ...n(id, null), created_at });
+  const now = dayjs("2026-12-25T09:00:00");
+  const list = [at("a", "2026-12-25T00:05:00"), at("b", "2026-12-24T23:59:00"), at("c", "2026-12-23T10:00:00"), at("d", "2026-11-01T10:00:00")];
+  assert.deepEqual(groupByDay(list, now).map(([day, items]) => [day, items.map((x) => x.id)]),
+    [["today", ["a"]], ["yesterday", ["b"]], ["earlier", ["c", "d"]]]);
+  assert.deepEqual(groupByDay(list.slice(2), now).map(([day]) => day), ["earlier"]);
+  assert.deepEqual(groupByDay([], now), []);
 });

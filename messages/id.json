@@ -156,7 +156,14 @@
     "noAccessTitle": "Belum ada akses",
     "noAccessBody": "Akun Anda belum diberi akses ke halaman mana pun. Silakan hubungi administrator.",
     "notifications": "Notifikasi",
-    "noNotifications": "Belum ada notifikasi",
+    "notificationPanel": {
+      "unread": "Belum dibaca",
+      "read": "Sudah dibaca",
+      "markAllRead": "Tandai semua dibaca",
+      "emptyUnread": "Semua notifikasi sudah dibaca",
+      "emptyRead": "Belum ada notifikasi yang dibaca",
+      "earlier": "Sebelumnya"
+    },
     "datePreset": {
       "today": "Hari ini",
       "yesterday": "Kemarin",
@@ -1283,6 +1290,7 @@
       "overSessions": "Semua sesi sudah terpakai — hanya admin yang bisa menambah tour.",
       "itemClaimed": "Master sudah mengambil tour layanan ini — layanan / harga tidak bisa diubah.",
       "valueBelowPaid": "Nilai kartu tidak boleh lebih rendah dari jumlah yang sudah dibayar.",
+      "splitOverTotal": "Total tidak boleh naik saat menambah layanan di sini. Jika pelanggan membeli lagi, gunakan Tambah layanan.",
       "itemHasTours": "Layanan ini sudah punya tour — hapus tour-nya sebelum menghapus layanan.",
       "lastItem": "Hanya tersisa 1 layanan — batalkan atau refund kartu.",
       "refundPending": "Kartu ini sudah punya permintaan refund yang menunggu persetujuan admin.",
@@ -1366,6 +1374,8 @@
     "refundCardHint": "Disarankan dari sesi yang belum dipakai, maks {max} (terkumpul)",
     "cardRefund": "Refund kartu",
     "cardRefunded": "Kartu di-refund",
+    "splitPrice": "Bagi ulang harga",
+    "useSplitPrice": "Untuk memindahkan nilai ke layanan lain, gunakan tombol {button}.",
     "editItem": "Ubah layanan / harga",
     "editItemDone": "Apakah {name} (tour {date}) sudah dikerjakan?",
     "editItemNotDone": "Belum",

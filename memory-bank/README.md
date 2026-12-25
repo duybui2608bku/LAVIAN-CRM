@@ -99,6 +99,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **File ảnh hưởng:** `supabase/migrations/20261225210000_assistant_admin_data.sql`, `lib/assistant{,-data,-server,-knowledge}.ts` (+ test), `components/layout/{assistant,app-shell}.tsx`, `app/(app)/layout.tsx`, `messages/*.json`, `openspec/changes/assistant-admin-data/`
 - **Còn dở / ghi chú:** migration ĐÃ chạy trên DB thật 25/12 (chỉ thêm view, role và hàm; số khớp bảng gốc). Chưa hỏi thử trên trình duyệt. **Đổi công thức tiền / công / KPI thì sửa cả view trong schema `assistant` và `SCHEMA` ở `lib/assistant-data.ts`.**
 
+### 2026-12-25 — Chuông thông báo: 2 tab Chưa đọc / Đã đọc (openspec notification-read-tabs)
+- **Thay đổi:** bảng chuông chia 2 tab, nhóm Hôm nay / Hôm qua / Trước đó. Mở chuông không còn tự đánh dấu đã đọc; bấm tin nào thì tin đó đã đọc, có nút Đọc tất cả. Tải riêng 100 tin chưa đọc + 20 tin đã đọc.
+- **File ảnh hưởng:** `components/layout/notification-bell.tsx`, `lib/notifications.ts` (+ test), `lib/assistant-knowledge.ts`, `messages/*.json`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration.
+
 ### 2026-12-25 — Quản lý bán hàng: ô tìm nhận cả mã thẻ
 - **Thay đổi:** ô tìm khớp thêm mã thẻ ở cột Thẻ liệu trình (cả mã hoặc chỉ phần số), vẫn theo khoảng ngày đang lọc.
 - **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`, `lib/assistant-knowledge.ts`, `messages/*.json`

@@ -156,7 +156,14 @@
     "noAccessTitle": "Chưa được cấp quyền",
     "noAccessBody": "Tài khoản của bạn chưa được cấp quyền vào trang nào. Vui lòng liên hệ quản trị viên.",
     "notifications": "Thông báo",
-    "noNotifications": "Chưa có thông báo nào",
+    "notificationPanel": {
+      "unread": "Chưa đọc",
+      "read": "Đã đọc",
+      "markAllRead": "Đọc tất cả",
+      "emptyUnread": "Bạn đã đọc hết thông báo",
+      "emptyRead": "Chưa có thông báo đã đọc",
+      "earlier": "Trước đó"
+    },
     "datePreset": {
       "today": "Hôm nay",
       "yesterday": "Hôm qua",
@@ -1283,6 +1290,7 @@
       "overSessions": "Dịch vụ đã đủ số buổi — chỉ quản trị viên tạo thêm tour.",
       "itemClaimed": "Master đã nhận tour của dịch vụ này — không đổi được dịch vụ / giá.",
       "valueBelowPaid": "Giá trị thẻ không được thấp hơn số đã thu.",
+      "splitOverTotal": "Tổng không được tăng khi có dịch vụ thêm. Khách mua thêm thì dùng nút Thêm dịch vụ.",
       "itemHasTours": "Dịch vụ đã có tour — xoá tour trước khi xoá dịch vụ.",
       "lastItem": "Thẻ chỉ còn 1 dịch vụ — huỷ hoặc hoàn thẻ thay vì xoá.",
       "refundPending": "Thẻ đang có yêu cầu hoàn chờ quản trị viên duyệt.",
@@ -1366,6 +1374,8 @@
     "refundCardHint": "Gợi ý theo số buổi chưa làm, tối đa {max} (đã thu)",
     "cardRefund": "Hoàn thẻ",
     "cardRefunded": "Đã hoàn thẻ",
+    "splitPrice": "Chia lại giá",
+    "useSplitPrice": "Muốn chuyển tiền sang dịch vụ khác thì dùng nút {button}.",
     "editItem": "Đổi dịch vụ / giá",
     "editItemDone": "Khách đã làm {name} (tour ngày {date}) chưa?",
     "editItemNotDone": "Chưa làm",
