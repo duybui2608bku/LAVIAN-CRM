@@ -1,20 +1,22 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Empty, Modal, Spin } from "antd";
 import dayjs from "dayjs";
 import { ExternalLink, Sparkles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { getChatSummary } from "@/app/(app)/appointments/actions";
+import { summarizeCustomerChat } from "@/app/(app)/customers/customer-360-actions";
 import { ChatBubbles } from "@/components/appointments/chat-bubbles";
 import { StatusTag } from "@/components/common/cells";
 import { useCustomerMessages } from "@/components/customers/customer-360/use-customer-messages";
+import { toast } from "@/lib/toast";
 
 export type MessagesCustomer = { id: string; full_name: string; thread_link?: string | null };
 
 /**
  * Modal xem nhanh các tin SMAX gần nhất với khách (MESSAGE_LIMIT): khách bên trái, Lavian bên phải, cũ → mới.
- * Cột phải: bản tóm tắt AI đã lưu (tạo ở popup 360°); chưa có → empty state.
+ * Cột phải: bản tóm tắt AI đã lưu; chưa có → nút tạo (lưu chung với popup 360°).
  */
 export function MessagesModal({ customer, onClose }: {
   customer: MessagesCustomer | null;
@@ -34,6 +36,21 @@ export function MessagesModal({ customer, onClose }: {
       return res.summary ?? null;
     },
   });
+  const qc = useQueryClient();
+  // Ghi kết quả theo id khách lúc bấm: đang chạy mà mở khách khác thì không lẫn.
+  const create = useMutation({
+    mutationFn: async (id: string) => {
+      const res = await summarizeCustomerChat(id);
+      if (res.error) throw new Error(res.error);
+      return res.summary ?? null;
+    },
+    onSuccess: (saved, id) => {
+      qc.setQueryData(["chat-summary", id], saved);
+      void qc.invalidateQueries({ queryKey: ["customer-360", id] });
+    },
+    onError: (e) => void toast.error(e.message),
+  });
+  const creating = create.isPending && create.variables === customer?.id;
   const s = summary.data;
   const text = locale !== "vi" && s?.summary_en ? s.summary_en : s?.summary;
   // Có tin mới hơn tin cuối đã tóm tắt → bản tóm tắt đã cũ.
@@ -66,7 +83,10 @@ export function MessagesModal({ customer, onClose }: {
               {t("summaryMeta", { at: dayjs(s.created_at).format("DD/MM/YYYY HH:mm"), count: s.message_count })}
             </p>
           </>
-          : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} className="my-auto py-6" description={t("summaryEmpty")} />}
+          : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} className="my-auto py-6" description={ta(creating ? "working" : "empty")}>
+            <Button type="primary" icon={<Sparkles className="size-4" />} loading={creating} disabled={data?.length === 0}
+              onClick={() => create.mutate(customer!.id)}>{ta("run")}</Button>
+          </Empty>}
       </aside>
     </div>
   </Modal>;

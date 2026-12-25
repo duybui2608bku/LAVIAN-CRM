@@ -382,7 +382,7 @@ export async function submitLead(
       // Meta (chạy nền, đọc lại stage DB đã tự nâng): có SĐT → khách tiềm năng (WA: stage từ Tiềm năng trở lên).
       after(() => sendLeadIfNew(supabase, created.id, NEW_LEAD));
       // Khách mới có tin SMAX → tự tóm tắt AI sau khi đã trả kết quả cho form (không bắt Telesales chờ).
-      if ("smax_messages" in snap && snap.smax_messages.length && process.env.ANTHROPIC_API_KEY) {
+      if ("smax_messages" in snap && snap.smax_messages.length && process.env.BEEKNOEE_API_KEY) {
         after(() => autoSummarize(created.id, snap.smax_messages, user.id));
       }
     } else {

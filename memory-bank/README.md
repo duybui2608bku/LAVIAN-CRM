@@ -73,6 +73,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-25 — Nút tạo tóm tắt AI ở cửa sổ Tin nhắn, bỏ Claude dùng Beeknoee (openspec chat-summary-bee)
+- **Thay đổi:** cửa sổ Tin nhắn chưa có bản tóm tắt thì có nút Tóm tắt bằng AI. Cả 3 chỗ còn gọi Claude (nút tóm tắt, tự tóm tắt khi lead-form tạo khách, tách chân dung từ ghi chú) chuyển sang `askAi` của Beeknoee; SĐT, email, link được che trước khi gửi. Gỡ `@anthropic-ai/sdk` và `ANTHROPIC_API_KEY`.
+- **File ảnh hưởng:** `lib/{chat-summary,beeknoee,assistant-knowledge}.ts`, `components/appointments/messages-modal.tsx`, `app/lead-form/actions.ts`, `messages/*.json`, `package.json`, `.env.example`, `openspec/changes/chat-summary-bee/`
+- **Còn dở / ghi chú:** đã gọi thử Beeknoee với hội thoại và ghi chú mẫu, đạt. Chưa bấm thử trên trình duyệt. Không có migration.
+
 ### 2026-12-25 — Trạng thái lịch "Đã đến không mua" kèm lý do (openspec no-purchase-status)
 - **Thay đổi:** lịch hẹn có thêm trạng thái `no_purchase`, bắt buộc chọn 1 trong 9 lý do ("Khác" phải ghi chi tiết). Vẫn tính là khách đã đến, nên Khách đến và Tỉ lệ chốt không đổi. Báo cáo Sales thêm ô và cột Không mua, bảng Lý do không mua, ô và cột TB / khách mua (Giá trị thẻ bán / số khách mua, mỗi khách đếm 1 lần). Lịch đã có thẻ thì không chọn được; bán thẻ trong ngày thì lịch tự về Đã đến.
 - **File ảnh hưởng:** `supabase/migrations/20261225170000_no_purchase_status.sql`, `types/appointment.ts`, `lib/{appointments,kpi,sales-report,assistant-knowledge}.ts` (+ test), `app/(app)/{appointments,cards/report,customers}/`, `components/{appointments,customers,reports}/`, `messages/*.json`, `openspec/changes/no-purchase-status/*`

@@ -67,7 +67,7 @@ Ai làm việc gì:
 - Quản trị viên, Trưởng nhóm Telesales, Sales, Sales Leader: xem đủ, kể cả tài chính.
 - Telesales và chăm sóc khách hàng: xem tin nhắn và sửa được, không xem tiền và ảnh trước / sau.
 - Master và Master Leader: chỉ xem; có ảnh trước / sau, không có tiền và tin nhắn. Master chỉ thấy lịch hẹn của mình.
-- {c360.messages.ai.run} (tab {c360.tabs.messages}): AI đọc 30 tin gần nhất, viết tóm tắt và điền chân dung.
+- {c360.messages.ai.run} (tab {c360.tabs.messages}): AI đọc 30 tin gần nhất, viết tóm tắt và điền chân dung. Khách chưa có bản tóm tắt thì tạo được ngay trong cửa sổ {appointments.messages}, cột {c360.messages.ai.title}.
 - {c360.portrait.add} (tab {c360.tabs.portrait}): gõ điều khách nói hoặc bạn nhận thấy, AI tự xếp vào đúng mục. Nội dung người nhập luôn được giữ, AI không ghi đè.`,
   },
   {
