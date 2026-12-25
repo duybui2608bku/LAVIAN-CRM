@@ -79,6 +79,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **File ảnh hưởng:** `app/api/telesales-data/route.ts`, `lib/{smax-inbox,smax-threads,telesales-report,marketing,assistant-knowledge}.ts` (+ test), `app/(app)/reports/{actions,telesales/actions}.ts`, `app/(app)/customers/smax-report/actions.ts`, `components/reports/telesales-report-view.tsx`, `messages/*.json`, `openspec/changes/telesales-data-column/`
 - **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration. Telesales mới: thêm tag vào `INBOX_STAFF` (`lib/smax-inbox.ts`), tên phải trùng tên tài khoản CRM.
 
+### 2026-12-25 — Thời tiết chi nhánh trên header (openspec clinic-weather)
+- **Thay đổi:** Header máy tính và điện thoại, cạnh chuông, có nút thời tiết: icon động + nhiệt độ hiện tại ở Kramat Pela, Jakarta Selatan. Bấm mở bảng Hôm nay / Ngày mai: cảnh SVG động (nắng, trăng sao, mây, sương, mưa nhẹ / vừa / to, sấm chớp), nhiệt độ, độ ẩm, giờ có mưa, từng mốc 3 giờ. Nguồn BMKG, lưu tạm 30 phút ở server; BMKG lỗi thì nút không hiện.
+- **File ảnh hưởng:** `lib/weather.ts`, `lib/weather-bmkg.ts` (+ test), `app/api/weather/route.ts`, `components/layout/{weather-art,weather-button,app-shell}.tsx`, `app/globals.css`, `messages/*.json`, `lib/assistant-knowledge.ts`.
+- **Còn dở / ghi chú:** Không đổi DB. Đổi địa chỉ chi nhánh: sửa tên khu vực ở `lib/weather.ts` và mã phường ở `lib/weather-bmkg.ts`. BMKG bắt buộc hiện tên nguồn, đừng bỏ chữ "BMKG". Đã xem hình trên trang tĩnh, chưa thử trong CRM bằng tài khoản thật.
+
 ### 2026-12-25 — Nút Chia lại giá trên thẻ (openspec card-price-split)
 - **Thay đổi:** gói bán chung một giá bị nhập hết tiền vào một dòng thì sửa được trong một lần lưu: đổi giá nhiều dòng, thêm dịch vụ còn thiếu, chỉ kiểm tổng cuối (không thấp hơn số đã thu). Dịch vụ thêm ở đây không tính Upsale, không gửi Meta, nên tổng không được tăng. Dòng Master đã nhận tour vẫn khoá giá. Ô Đổi dịch vụ / giá báo lỗi thì chỉ sang nút này. Đã sửa tay thẻ ALIS0297 (nay là CB0297): VIP 5.500.000 + Nano Lip 5.500.000.
 - **File ảnh hưởng:** `lib/cards.ts` (+ test), `app/(app)/cards/actions.ts`, `components/cards/{split-price-button,edit-item-button,card-drawer}.tsx`, `messages/*.json`, `lib/assistant-knowledge.ts`, `supabase/migrations/20261226100000_card_price_split.sql`, `openspec/changes/card-price-split/`

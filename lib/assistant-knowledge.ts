@@ -26,12 +26,13 @@ export const TOPICS: readonly Topic[] = [
   {
     id: "general",
     open: everyone,
-    overview: "Đăng nhập, tài khoản, chuông thông báo, ngôn ngữ, cách dùng chung của mọi trang.",
+    overview: "Đăng nhập, tài khoản, chuông thông báo, thời tiết chi nhánh, ngôn ngữ, cách dùng chung của mọi trang.",
     detail: `
 - Menu chỉ hiện trang mà bộ phận của bạn được cấp quyền. Thiếu menu hoặc thấy "{common.noAccessTitle}": nhờ quản trị viên kiểm tra bộ phận và quyền của tài khoản.
 - Bấm ảnh đại diện (góc trên bên phải) để mở {auth.myProfile} (đổi tên hiển thị, ảnh), {common.darkMode}, {common.language} (Việt, Anh, Indonesia), {auth.signOut}. Trên điện thoại các mục này nằm trong {nav.more}.
 - Quên hoặc muốn đổi mật khẩu: nhờ quản trị viên đặt lại; nhân viên không tự đổi được trong CRM.
 - Chuông: có 2 tab {common.notificationPanel.unread} và {common.notificationPanel.read} (20 thông báo đã đọc mới nhất). Bấm vào một thông báo để mở đúng trang; thông báo đó chuyển sang {common.notificationPanel.read}. Chỉ mở chuông thì chưa tính là đã đọc. Muốn xoá hết số ở chuông: bấm {common.notificationPanel.markAllRead}.
+- {weather.title}: nút cạnh chuông, hiện nhiệt độ hiện tại ở khu vực chi nhánh (Kramat Pela, Jakarta Selatan). Bấm vào để xem {weather.today} hoặc {weather.tomorrow}: nhiệt độ, độ ẩm, giờ có mưa, từng mốc 3 giờ. Nguồn BMKG, cập nhật mỗi 30 phút. Không thấy nút là BMKG đang lỗi, lát sau tải lại trang.
 - Mọi bảng có 20 dòng mỗi trang, có ô tìm, bộ lọc và nút {common.clearFilters}. Không thấy dữ liệu thì kiểm tra khoảng ngày đang lọc trước.
 - Dữ liệu người khác vừa sửa có thể trễ tối đa 30 giây; tải lại trang là thấy bản mới.
 - Dán ảnh: bấm vào ô ảnh rồi Ctrl + V. Ghi chú: Ctrl + Enter để lưu nhanh.

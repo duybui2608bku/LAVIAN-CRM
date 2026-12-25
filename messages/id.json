@@ -143,6 +143,25 @@
     "viewCard": "Lihat kartu {code}",
     "details": "Detail"
   },
+  "weather": {
+    "title": "Cuaca",
+    "today": "Hari ini",
+    "tomorrow": "Besok",
+    "rainAt": "Hujan sekitar {time}",
+    "noRain": "Tidak ada hujan",
+    "humidity": "Kelembapan {value}%",
+    "kind": {
+      "sunny": "Cerah",
+      "clearNight": "Cerah",
+      "partly": "Cerah berawan",
+      "cloudy": "Berawan",
+      "haze": "Kabut atau asap",
+      "lightRain": "Hujan ringan",
+      "rain": "Hujan sedang",
+      "heavyRain": "Hujan lebat",
+      "storm": "Hujan petir"
+    }
+  },
   "common": {
     "language": "Bahasa",
     "pageInfo": "{from}–{to} dari {total}",
