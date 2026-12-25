@@ -103,5 +103,19 @@ export function mergeNotification(list: AppNotification[], n: AppNotification, l
   return [n, ...rest.filter((x) => x.id !== n.id)].slice(0, limit);
 }
 
+export type NotificationDay = "today" | "yesterday" | "earlier";
+
+/** Chia danh sách (mới nhất trước) thành Hôm nay / Hôm qua / Trước đó theo giờ máy, bỏ nhóm rỗng. */
+export function groupByDay(list: AppNotification[], now = dayjs()): [NotificationDay, AppNotification[]][] {
+  const dayOf = (n: AppNotification): NotificationDay => {
+    const at = dayjs(n.created_at);
+    if (!at.isBefore(now, "day")) return "today";
+    return at.isSame(now.subtract(1, "day"), "day") ? "yesterday" : "earlier";
+  };
+  return (["today", "yesterday", "earlier"] as const)
+    .map((day): [NotificationDay, AppNotification[]] => [day, list.filter((n) => dayOf(n) === day)])
+    .filter(([, items]) => items.length > 0);
+}
+
 /** Ngày hôm nay (YYYY-MM-DD) theo UTC+7 — cùng mốc với cron / trang Đến hạn. */
 export const todayUtc7 = (now = Date.now()) => new Date(now + 7 * 3_600_000).toISOString().slice(0, 10);

@@ -156,7 +156,14 @@
     "noAccessTitle": "No access yet",
     "noAccessBody": "Your account has not been granted access to any page. Please contact an administrator.",
     "notifications": "Notifications",
-    "noNotifications": "No notifications yet",
+    "notificationPanel": {
+      "unread": "Unread",
+      "read": "Read",
+      "markAllRead": "Mark all as read",
+      "emptyUnread": "You're all caught up",
+      "emptyRead": "No read notifications yet",
+      "earlier": "Earlier"
+    },
     "datePreset": {
       "today": "Today",
       "yesterday": "Yesterday",
@@ -1283,6 +1290,7 @@
       "overSessions": "All sessions are used — only an admin can add more tours.",
       "itemClaimed": "A Master has claimed this service's tour — service / price can't be changed.",
       "valueBelowPaid": "Card value can't be lower than what has been collected.",
+      "splitOverTotal": "The total can't go up when you add a service here. If the customer is buying more, use Add service.",
       "itemHasTours": "This service already has tours — delete them before removing the service.",
       "lastItem": "Only 1 service left — cancel or refund the card instead.",
       "refundPending": "This card already has a refund request waiting for admin approval.",
@@ -1366,6 +1374,8 @@
     "refundCardHint": "Suggested from unused sessions, max {max} (collected)",
     "cardRefund": "Card refund",
     "cardRefunded": "Card refunded",
+    "splitPrice": "Split price",
+    "useSplitPrice": "To move money to another service, use the {button} button.",
     "editItem": "Change service / price",
     "editItemDone": "Has the customer already had {name} (tour on {date})?",
     "editItemNotDone": "Not yet",

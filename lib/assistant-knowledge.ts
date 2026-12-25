@@ -31,7 +31,7 @@ export const TOPICS: readonly Topic[] = [
 - Menu chỉ hiện trang mà bộ phận của bạn được cấp quyền. Thiếu menu hoặc thấy "{common.noAccessTitle}": nhờ quản trị viên kiểm tra bộ phận và quyền của tài khoản.
 - Bấm ảnh đại diện (góc trên bên phải) để mở {auth.myProfile} (đổi tên hiển thị, ảnh), {common.darkMode}, {common.language} (Việt, Anh, Indonesia), {auth.signOut}. Trên điện thoại các mục này nằm trong {nav.more}.
 - Quên hoặc muốn đổi mật khẩu: nhờ quản trị viên đặt lại; nhân viên không tự đổi được trong CRM.
-- Chuông: hiện 20 thông báo mới nhất, bấm vào một thông báo để mở đúng trang.
+- Chuông: có 2 tab {common.notificationPanel.unread} và {common.notificationPanel.read} (20 thông báo đã đọc mới nhất). Bấm vào một thông báo để mở đúng trang; thông báo đó chuyển sang {common.notificationPanel.read}. Chỉ mở chuông thì chưa tính là đã đọc. Muốn xoá hết số ở chuông: bấm {common.notificationPanel.markAllRead}.
 - Mọi bảng có 20 dòng mỗi trang, có ô tìm, bộ lọc và nút {common.clearFilters}. Không thấy dữ liệu thì kiểm tra khoảng ngày đang lọc trước.
 - Dữ liệu người khác vừa sửa có thể trễ tối đa 30 giây; tải lại trang là thấy bản mới.
 - Dán ảnh: bấm vào ô ảnh rồi Ctrl + V. Ghi chú: Ctrl + Enter để lưu nhanh.
@@ -204,6 +204,7 @@ Voucher:
 - Sales tự tạo bằng nút {cards.voucherIssue}, tối đa 30 mã mỗi người mỗi tháng.
 Sửa thẻ:
 - Khách đổi kỹ thuật (ví dụ Ombre sang Hairstroke) hoặc sai giá: bấm {cards.editItem} ở dòng dịch vụ của thẻ. Chỉ đổi trong cùng nhóm, và chỉ khi chưa Master nào nhận tour của dịch vụ đó. Giá trị thẻ không được thấp hơn số đã thu.
+- Gói bán chung một giá mà nhập hết tiền vào một dòng, hoặc thiếu dịch vụ của gói: bấm {cards.splitPrice} trên thẻ, sửa giá từng dòng, chọn thêm dịch vụ còn thiếu rồi lưu một lần. Chỉ cần tổng cuối không thấp hơn số đã thu. Dịch vụ thêm ở đây không tính Upsale nên tổng không được tăng; khách mua thêm thật thì dùng {cards.addService}. Dòng có tour Master đã nhận thì không đổi giá được.
 - Sửa số buổi: nhấp đúp vào số buổi; không nhỏ hơn số buổi đã làm.
 - {cards.deleteItem}: chỉ khi dịch vụ chưa có tour thật và thẻ còn dịch vụ khác.
 Hoàn và huỷ:
