@@ -104,10 +104,23 @@ Ai làm việc gì:
     overview: "{nav.potential}: danh sách khách tiềm năng mà Telesales cần gọi lại.",
     detail: `
 - Trang gồm mọi khách {stage.potential} và {stage.consider}, xếp theo giờ hẹn liên hệ lại. Tab: {potential.tab.overdue}, {potential.tab.today}, {potential.tab.upcoming}, {potential.tab.all}.
+- Lọc theo khoảng ngày: chọn {potential.byFollowUp} hoặc {customers.colCreated} rồi chọn ngày. Khách chưa đặt {potential.colFollowUp} không hiện khi lọc theo {potential.byFollowUp}. Các ô số liệu phía trên không đổi theo bộ lọc.
 - Cách làm: xử lý tab {potential.tab.overdue} trước, rồi {potential.tab.today}. Đọc tin nhắn, liên hệ khách, chọn tình trạng ở cột {potential.colStatus}.
 - Khách còn quan tâm hoặc chưa phản hồi: đặt {potential.colFollowUp} mới. Khách đồng ý hẹn: chọn chuyển đổi đặt lịch, form tạo lịch mở ra, lưu xong khách tự rời danh sách.
 - Khách sang {stage.booked} trở lên thì lịch nhắc tự xoá.
 - Mục tiêu hằng ngày: không còn khách ở {potential.tab.overdue}.`,
+  },
+  {
+    id: "potential_check",
+    href: "/customers/potential/analysis",
+    open: can("telesales.view"),
+    overview: "{potential.view.analysis}: công cụ của Trưởng nhóm Telesales để biết vì sao khách tiềm năng chưa đặt lịch.",
+    detail: `
+- Tab {potential.view.analysis} trong {nav.potential}. AI đọc 40 tin nhắn SMAX gần nhất của từng khách {stage.potential} và {stage.consider}, chọn một lý do chính.
+- Nhóm: {potentialCheck.groups.book} (khách muốn đặt mà chưa có lịch), {potentialCheck.groups.lavian} (chưa trả lời khách, hoặc chưa mời khách chọn ngày), {potentialCheck.groups.customer} (giá, ở xa, thời gian, còn cân nhắc, lo ngại...), {potentialCheck.groups.unknown}, {potentialCheck.groups.unchecked}.
+- Bấm nút phân tích để chạy cả danh sách đang lọc. Nút chỉ chạy khách chưa phân tích hoặc đã phân tích quá 24 giờ; muốn chạy lại một khách thì mở chi tiết, bấm {potentialCheck.recheck}.
+- Bấm một lý do ở bảng đếm để lọc danh sách. Lọc thêm được theo khoảng ngày, Telesales, tên hoặc SĐT.
+- AI có thể sai: mở chi tiết để xem tin nhắn làm căn cứ. Kết quả không đổi trạng thái khách và không nhắn cho khách.`,
   },
   {
     id: "bookings",

@@ -908,7 +908,57 @@
     "cat_announcement": "Thông báo",
     "cat_other": "Khác"
   },
+  "potentialCheck": {
+    "run": "Phân tích {n} khách",
+    "running": "Đang phân tích {done}/{total}",
+    "finished": "Đã phân tích xong",
+    "failed": "{n} khách chưa phân tích được: {error}",
+    "check": "Phân tích",
+    "recheck": "Phân tích lại",
+    "checkedAt": "Phân tích lúc {at}",
+    "group": "Nhóm",
+    "reason": "Lý do chưa đặt lịch",
+    "detail": "Giải thích",
+    "total": "Tổng khách",
+    "byReason": "Lý do của {n} khách đã phân tích",
+    "groups": {
+      "all": "Tất cả",
+      "book": "Cần đặt lịch ngay",
+      "lavian": "Do Lavian",
+      "customer": "Do khách",
+      "unknown": "Chưa rõ",
+      "unchecked": "Chưa phân tích"
+    },
+    "groupHint": {
+      "all": "Mọi khách Tiềm năng và Cân nhắc trong bộ lọc",
+      "book": "Khách đã muốn đặt mà chưa có lịch. Liên hệ và tạo lịch ngay.",
+      "lavian": "Lavian chưa trả lời khách, hoặc chưa mời khách chọn ngày. Telesales nhắn lại cho khách.",
+      "customer": "Khách có lý do riêng. Xem giải thích rồi chọn cách tư vấn phù hợp.",
+      "unknown": "Tin nhắn không cho biết lý do. Nên gọi hoặc nhắn hỏi khách.",
+      "unchecked": "AI chưa đọc tin nhắn của khách này."
+    },
+    "reasons": {
+      "ready": "Khách muốn đặt, chưa có lịch",
+      "unanswered": "Lavian chưa trả lời khách",
+      "not_invited": "Chưa mời khách chọn ngày",
+      "price": "Giá cao, chờ tiền hoặc khuyến mãi",
+      "location": "Ở xa, khó đi lại",
+      "timing": "Chưa sắp được thời gian",
+      "deciding": "Còn cân nhắc, hỏi người nhà",
+      "concern": "Lo đau, an toàn hoặc kết quả",
+      "competitor": "Chọn nơi khác",
+      "postponed": "Đã huỷ hoặc dời, chưa hẹn lại",
+      "not_fit": "Không phù hợp dịch vụ",
+      "silent": "Khách ngừng trả lời",
+      "unclear": "Chưa đủ thông tin",
+      "no_chat": "Khách chưa nhắn tin nào"
+    }
+  },
   "potential": {
+    "view": {
+      "list": "Danh sách",
+      "analysis": "Lý do chưa đặt lịch"
+    },
     "title": "Quản lý khách hàng",
     "kpiTotal": "Tổng khách tiềm năng",
     "kpiOverdue": "Quá hạn liên hệ",
@@ -927,6 +977,8 @@
     "colTele": "Telesales",
     "colStatus": "Tình trạng",
     "colFollowUp": "Ngày giờ liên hệ lại",
+    "dateBy": "Lọc theo ngày",
+    "byFollowUp": "Liên hệ lại",
     "empty": "Không có khách tiềm năng nào"
   },
   "bookings": {
