@@ -44,6 +44,7 @@ export interface Appointment {
   visit_status: VisitStatus;
   no_purchase_reason?: NoPurchaseReason | null; // chỉ có khi visit_status = no_purchase (trigger DB tự xoá)
   no_purchase_note?: string | null;
+  no_purchase_log?: { at: string; by_id: string | null }; // lần ghi lý do gần nhất (từ nhật ký) — trang Quản lý bán hàng ghép vào
   service_categories: string[]; // nhóm dịch vụ Telesales chọn khi tạo lịch
   service_ids: string[]; // dịch vụ chi tiết — điền sau
   staff_id: string | null; // chăm sóc khách hàng

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import type { BookingStatus, NoPurchaseReason, VisitStatus } from "@/types/appointment";
+import type { Appointment, BookingStatus, NoPurchaseReason, VisitStatus } from "@/types/appointment";
+import type { TimelineNote } from "@/types/note";
 import { ARRIVED_STATUSES } from "./kpi.ts";
 
 // Literal (không import giá trị từ types/ — node --test không hiểu alias "@/"); test đối chiếu BOOKING_STATUSES.
@@ -48,6 +49,23 @@ export function validateVisitStatus(patch: Partial<RuleFields>, current: RuleFie
     if (next.no_purchase_reason === "other" && !next.no_purchase_note?.trim()) return { code: "otherNeedsNote", field: "no_purchase_note" };
   }
   return null;
+}
+
+/** Lý do "Đã đến không mua" + chi tiết trên 1 dòng; lịch trạng thái khác → null. */
+export function noPurchaseText(a: Pick<Appointment, "visit_status" | "no_purchase_reason" | "no_purchase_note">, label: (r: NoPurchaseReason) => string) {
+  if (a.visit_status !== "no_purchase" || !a.no_purchase_reason) return null;
+  return [label(a.no_purchase_reason), a.no_purchase_note].filter(Boolean).join(" · ");
+}
+
+/** Ghi chú Sales của lịch, gồm cả lý do không mua (1 ghi chú không có id → không xoá được, sửa ở trạng thái lịch), cũ → mới. */
+export function salesNotesOf(
+  a: Pick<Appointment, "scheduled_at" | "visit_status" | "no_purchase_reason" | "no_purchase_note" | "no_purchase_log" | "sales_notes">,
+  label: (r: NoPurchaseReason) => string,
+): (Omit<TimelineNote, "id"> & { id?: string })[] {
+  const text = noPurchaseText(a, label);
+  if (!text) return a.sales_notes;
+  const reason = { title: null, text, at: a.no_purchase_log?.at ?? a.scheduled_at, by: null, by_id: a.no_purchase_log?.by_id ?? null };
+  return [...a.sales_notes, reason].sort((x, y) => Date.parse(x.at) - Date.parse(y.at));
 }
 
 export const appointmentPatchSchema = z.object({

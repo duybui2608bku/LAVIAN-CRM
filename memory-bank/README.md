@@ -74,6 +74,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-25 — Lý do không mua nằm chung Ghi chú Sales (openspec no-purchase-status)
+- **Thay đổi:** lý do + chi tiết của lịch Đã đến không mua hiện như 1 ghi chú Sales (avatar, người ghi, giờ), không còn dòng riêng phía trên. Áp dụng ở cột bảng, drawer Ghi chú Sales, drawer lịch hẹn. Chỉ gộp lúc hiện: lý do vẫn lưu ở `no_purchase_reason` / `no_purchase_note` cho báo cáo; người ghi + giờ lấy từ `clinic_appointment_logs`.
+- **File ảnh hưởng:** `lib/appointments.ts` (+ test), `app/(app)/appointments/page.tsx`, `components/appointments/{status-tags,appointments-manager,appointment-drawer,appointment-board}.tsx`, `types/appointment.ts`, `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration. Hồ sơ 360° giữ nguyên.
+
+### 2026-12-25 — Bỏ dòng ghi chú giải thích dưới số liệu
+- **Thay đổi:** chủ dự án không thích dòng chữ giải thích cách tính trên màn hình. Đã bỏ "Mũi tên tăng, giảm: so với kỳ trước (…)" ở Quản lý bán hàng và đoạn giải thích dưới bảng Theo từng Sales ở Báo cáo Sales. Mũi tên và % giữ nguyên; cách tính nằm trong kiến thức trợ lý.
+- **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`, `components/reports/sales-report-view.tsx`, `lib/assistant-knowledge.ts`, `messages/*.json`, `openspec/changes/sales-management-stats/`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration.
+
 ### 2026-12-25 — Trợ lý CRM xem quảng cáo Facebook, có thẻ kết quả
 - **Thay đổi:** quản trị viên hỏi "nay tiêu bao nhiêu, camp nào ok" được 2-3 tin nhắn ngắn và thẻ: chi tiêu, tin nhắn, KH tiềm năng, đặt lịch, biểu đồ theo ngày, chiến dịch chia nhóm. Khung chat có nút mở rộng. `FB_TOKEN` chỉ ở máy chủ, không gửi cho AI.
 - **File ảnh hưởng:** `lib/assistant-ads.ts` (+ test), `lib/assistant{,-data,-server,-knowledge}.ts`, `components/layout/assistant{,-ads-card}.tsx`, `messages/*.json`, `supabase/migrations/20261225230000_assistant_card.sql`, `openspec/changes/assistant-ads-card/`

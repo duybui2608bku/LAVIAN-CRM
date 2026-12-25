@@ -82,7 +82,6 @@ export function SalesReportView({ team }: { team: boolean }) {
 
         {team ? <Section title={t("bySeller")}>
           <SalesTeamTable data={data} loading={!report} />
-          <p className="text-xs text-muted-foreground">{t("note")}</p>
         </Section> : null}
 
         <Section title={t("reasons")}>
