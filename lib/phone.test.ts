@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formatPhone, isValidPhone, normalizePhone, phoneQuery } from "./phone.ts";
+import { formatPhone, isValidPhone, normalizePhone, phoneQuery, smaxPhone } from "./phone.ts";
 
 test("phone stays text, drops plus signs, and has no length limit", () => {
   assert.equal(normalizePhone("+72"), "72");
@@ -45,4 +45,14 @@ test("formatPhone: non-Indonesian-mobile kept as typed", () => {
   assert.equal(formatPhone("+84 912 345 678"), "84 912 345 678");
   assert.equal(formatPhone("021555"), "021555");
   assert.equal(formatPhone(""), "");
+});
+
+test("smaxPhone: số WhatsApp đang chat thắng số khách gõ trong tin", () => {
+  const phone = "+6281200000002";
+  assert.equal(smaxPhone({ phone, whatsappweb: { id: "6281200000001@s.whatsapp.net" } }), "0812-0000-0001");
+  assert.equal(smaxPhone({ whatsappweb: { id: "6281200000001@s.whatsapp.net" } }), "0812-0000-0001");
+  assert.equal(smaxPhone({ phone }), "0812-0000-0002"); // Instagram
+  assert.equal(smaxPhone({ phone, whatsappweb: { id: "120363000000000000@g.us" } }), "0812-0000-0002");
+  assert.equal(smaxPhone({ phone, whatsappweb: { id: "99900000000000@lid" } }), "0812-0000-0002");
+  assert.equal(smaxPhone({}), "");
 });
