@@ -54,6 +54,7 @@ import { LinkPending } from "@/components/layout/link-pending";
 import { Logo } from "@/components/layout/logo";
 import { NotificationBell, useNotifications } from "@/components/layout/notification-bell";
 import { ProfileDialog } from "@/components/layout/profile-dialog";
+import { WeatherButton } from "@/components/layout/weather-button";
 import { CurrentUserProvider, PermissionsProvider } from "@/components/common/permissions";
 import { useMounted } from "@/hooks/use-mounted";
 import { localeLabels, locales, type Locale } from "@/i18n/config";
@@ -103,8 +104,8 @@ const flatten = (items: readonly MenuItem[]): MenuLink[] => items.flatMap((i) =>
 type Account = { userName?: string; avatarUrl?: string | null };
 
 /**
- * Khung app. Desktop + tablet ngang (≥ lg): sidebar kiểu Linear/Attio (logo, menu chia nhóm) + header (thu gọn sidebar, chuông, tài khoản).
- * Điện thoại + tablet dọc (< lg, 1024px): như app — thanh trên (logo + chuông + avatar), thanh tab dưới (3 trang chính + Menu),
+ * Khung app. Desktop + tablet ngang (≥ lg): sidebar kiểu Linear/Attio (logo, menu chia nhóm) + header (thu gọn sidebar, thời tiết, chuông, tài khoản).
+ * Điện thoại + tablet dọc (< lg, 1024px): như app — thanh trên (logo + thời tiết + chuông + avatar), thanh tab dưới (3 trang chính + Menu),
  * "Menu" mở bottom sheet chứa mọi trang còn lại (kể cả trang con, chia nhóm như desktop) + tài khoản.
  */
 export function AppShell({
@@ -230,7 +231,7 @@ export function AppShell({
         </Layout.Sider>
 
         <Layout className="min-w-0">
-          {/* Desktop: header — trái nút thu gọn sidebar, phải chuông thông báo + tài khoản. */}
+          {/* Desktop: header — trái nút thu gọn sidebar, phải thời tiết + chuông thông báo + tài khoản. */}
           <header className="sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-border bg-card/90 px-3 backdrop-blur max-lg:hidden">
             <Button
               type="text"
@@ -240,19 +241,21 @@ export function AppShell({
               onClick={toggle}
             />
             <div className="ms-auto flex items-center gap-1">
+              <WeatherButton />
               <NotificationBell state={notifications} />
               <AccountMenu userName={userName} avatarUrl={avatarUrl} onProfile={openProfile} />
             </div>
           </header>
 
-          {/* Điện thoại: thanh trên kiểu app — logo + tên, chuông, avatar mở Menu. */}
+          {/* Điện thoại: thanh trên kiểu app — logo + tên, thời tiết, chuông, avatar mở Menu. */}
           <header className="sticky top-0 z-30 border-b border-border bg-card/90 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
             <div className="flex h-13 items-center gap-2.5 px-4">
               <Link href="/" prefetch={false} className="flex min-w-0 items-center gap-2.5">
                 {logo}
                 {brand}
               </Link>
-              <span className="ms-auto">
+              <span className="ms-auto flex items-center gap-1">
+                <WeatherButton />
                 <NotificationBell state={notifications} />
               </span>
               <button

@@ -236,6 +236,32 @@
   .tag-motion { animation: tag-enter 160ms ease-out; }
   .page-motion .ant-table-cell { transition: background-color 160ms ease; }
 }
+/* Hoạt ảnh thời tiết ở header (components/layout/weather-art.tsx). Chớp ≤ 2 nháy mỗi 6 giây: an toàn cho người nhạy ánh sáng. */
+@keyframes wx-spin { to { transform: rotate(360deg); } }
+@keyframes wx-glow { 50% { transform: scale(1.14); } }
+@keyframes wx-drift { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
+@keyframes wx-twinkle { 50% { opacity: 0.25; } }
+/* 26 / 132 = SLANT / H của lớp mưa → hết 1 vòng khớp đúng bản chồng phía trên. */
+@keyframes wx-rain { to { transform: translate(-26px, 132px); } }
+@keyframes wx-drip {
+  from { transform: translate(0.6px, -2px); opacity: 0; }
+  40% { opacity: 1; }
+  to { transform: translate(-0.6px, 2px); opacity: 0; }
+}
+@keyframes wx-bolt { 0%, 4%, 13%, 100% { opacity: 1; } 2%, 8.5% { opacity: 0.15; } }
+@keyframes wx-flash { 0%, 9%, 18%, 100% { opacity: 0; } 4% { opacity: 0.4; } 13% { opacity: 0.22; } }
+@media (prefers-reduced-motion: no-preference) {
+  .wx-live :is(.wx-spin, .wx-glow, .wx-drift, .wx-drift-back) { transform-box: fill-box; transform-origin: center; }
+  .wx-live .wx-spin { animation: wx-spin 24s linear infinite; }
+  .wx-live .wx-glow { animation: wx-glow 4s ease-in-out infinite; }
+  .wx-live .wx-drift { animation: wx-drift 7s ease-in-out infinite alternate; }
+  .wx-live .wx-drift-back { animation: wx-drift 9s ease-in-out infinite alternate-reverse; }
+  .wx-live .wx-twinkle { animation: wx-twinkle 3.5s ease-in-out infinite; }
+  .wx-live .wx-rain { animation: wx-rain 1s linear infinite; }
+  .wx-live .wx-drip { animation: wx-drip 1.05s linear infinite; }
+  .wx-live .wx-bolt { animation: wx-bolt 6s linear infinite; }
+  .wx-live .wx-flash { animation: wx-flash 6s linear infinite; }
+}
 /* Drawer form (FormDrawer) không tràn màn hình điện thoại. */
 .ant-drawer-content-wrapper { max-width: 100vw; }
 
