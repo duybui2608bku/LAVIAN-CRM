@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Data theo Telesales
-Data của một Telesales SHALL là số khách xuất hiện lần đầu trên SMAX trong kỳ và mang tag tên người đó, bằng cột Khách mới của người đó ở Báo cáo SMAX. Khách mang tag của hai người SHALL tính cho cả hai.
+Data của một Telesales SHALL là số khách xuất hiện lần đầu trên SMAX trong kỳ và mang tag tên người đó. Số này SHALL lệch không quá 1% so với cột Khách mới của người đó ở Báo cáo SMAX khi người đó có từ 100 khách. Khách mang tag của hai người SHALL tính cho cả hai.
 
 #### Scenario: Khách chưa gắn tag tên
 - **WHEN** khách mới trong kỳ không có tag tên nhân viên nào

@@ -1,7 +1,7 @@
 /** Lấy hội thoại SMAX cho Báo cáo Smax — CHỈ server (env `SMAX_TOKEN`). Logic tính ở lib/smax-inbox.ts. */
 import { addDays } from "./date-presets";
 import { fetchMessagesByRef } from "./smax-messages";
-import { buildInboxReport, createdIn, igPhoneIndex, igPhones, findPhones, normPhone, inboxDateRange, untilToday, POTENTIAL_ALIASES, type IgByPhone, type InboxReport, type InboxThread } from "./smax-inbox";
+import { buildInboxReport, createdIn, igPhoneIndex, igPhones, findPhones, normPhone, inboxDateRange, staffData, untilToday, POTENTIAL_ALIASES, type IgByPhone, type InboxReport, type InboxThread } from "./smax-inbox";
 import type { ThreadRef } from "./booking-check";
 import { memo, ttlCache } from "./ttl-cache.ts";
 import { te } from "@/lib/errors/translate";
@@ -23,11 +23,14 @@ const MAX_PAGES = 50; // mỗi ngày — vượt thì báo lỗi thay vì ra s�
 const SLICE_MS = 86_400_000; // chia khoảng ngày theo từng ngày để tải song song
 // Đo 2026-11-17 (30 ngày ~5000 hội thoại): tuần tự ~20s → 8 luồng ~4s. Cao hơn dễ bị SMAX trả 502.
 const CONCURRENCY = 8;
-const RETRIES = 3;
+// Giờ chờ của từng lượt thử. Bình thường SMAX trả trong ~1 giây nhưng có lúc treo cả loạt 10–20 giây (đo 2026-12-25)
+// → bỏ sớm, gọi lại; lượt sau chờ lâu hơn phòng khi mạng chậm thật. Tệ nhất ~28 giây.
+const TIMEOUTS = [4_000, 8_000, 15_000];
+const RETRIES = TIMEOUTS.length;
 
 type ThreadsRes = { status?: number; message?: string; data?: InboxThread[] };
 
-/** POST có thử lại khi SMAX quá tải (429/5xx) hoặc rớt mạng. */
+/** POST có thử lại khi SMAX quá tải (429/5xx), treo hoặc rớt mạng. */
 async function post(body: string, token: string): Promise<Response> {
   for (let attempt = 1; ; attempt++) {
     const res = await fetch(THREADS_API, {
@@ -35,9 +38,11 @@ async function post(body: string, token: string): Promise<Response> {
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       cache: "no-store",
       body,
-      signal: AbortSignal.timeout(15_000),
-      // Hết giờ chờ thì báo lỗi luôn, không thử lại (3 lần = 45 giây).
-    }).catch((e: Error) => (attempt < RETRIES && e.name !== "TimeoutError" ? null : Promise.reject(e)));
+      signal: AbortSignal.timeout(TIMEOUTS[attempt - 1]),
+    })
+      // Đọc hết nội dung ngay ở đây để đứt giữa chừng cũng được thử lại.
+      .then(async (r) => new Response(await r.arrayBuffer(), { status: r.status }))
+      .catch((e: Error) => (attempt < RETRIES ? null : Promise.reject(e)));
     if (res && (res.ok || attempt >= RETRIES || (res.status !== 429 && res.status < 500))) return res;
     await new Promise((r) => setTimeout(r, 400 * attempt));
   }
@@ -159,13 +164,26 @@ export async function fetchIgByPhone(from: string, loaded: Promise<InboxThread[]
   return igPhoneIndex(ig);
 }
 
-/** Báo cáo khách mới / khách cũ theo kênh và nhân viên — dùng chung Báo cáo SMAX và cột Data của Telesales để số luôn khớp. */
+/** Báo cáo SMAX: khách mới / khách cũ theo kênh và nhân viên. */
 export async function fetchInboxReport(from: string, to: string, fresh = false): Promise<InboxReport> {
   // 1 lượt tải theo tin nhắn; khách mới lọc từ đó theo ngày tạo (`createdIn`).
   const activeP = fetchInboxThreads(from, untilToday(to), {}, fresh);
   // Khách IG chuyển sang WA → gộp theo SĐT (1 người, kênh = bên nhắn trước).
   const [active, igByPhone] = await Promise.all([activeP, fetchIgByPhone(from, [activeP])]);
   return buildInboxReport(createdIn(active, from, to), active, from, to, igByPhone);
+}
+
+/**
+ * Data theo tag tên nhân viên (khách mới trong kỳ) — bản nhẹ cho bảng Telesales: chỉ tải hội thoại TẠO trong kỳ + 1 lượt
+ * IG có SĐT để gộp khách IG ↔ WA. Không tải khách cũ, không đọc tin nhắn như `fetchInboxReport`
+ * → lệch Khách mới ở Báo cáo SMAX khoảng 1% trở xuống (đo 2026-12-25).
+ */
+export async function fetchStaffData(from: string, to: string): Promise<Record<string, number>> {
+  const [created, ig] = await Promise.all([
+    fetchInboxThreads(from, to, { byCreated: true }),
+    igWithPhone().catch(() => []), // thiếu thì chỉ đếm dư vài khách nhắn cả IG lẫn WA
+  ]);
+  return staffData(buildInboxReport(created, [], from, to, igPhoneIndex([...created, ...ig])));
 }
 
 // ponytail: cache trong bộ nhớ tiến trình server (lib/ttl-cache.ts). Dữ liệu quá khứ ít đổi (IG tạo trước kỳ, SĐT tìm trong tin) → 30 phút.

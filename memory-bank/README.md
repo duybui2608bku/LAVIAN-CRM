@@ -74,6 +74,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-25 — Cột Data của Telesales tải nhanh (openspec telesales-data-column)
+- **Thay đổi:** trên trang thật cột Data chờ quá lâu vì kéo cả khách cũ, IG 30 ngày trước và từng tin nhắn. Nay `fetchStaffData` chỉ tải hội thoại tạo trong kỳ + 1 lượt IG có SĐT: 7 ngày ~1 giây, 25 ngày ~2 giây, 86 ngày ~14 giây (đo từ máy, không phải Vercel). Lệch Báo cáo SMAX vài khách. Mọi lượt gọi danh sách hội thoại SMAX: chờ 4 giây rồi gọi lại, tối đa 3 lượt (4, 8, 15 giây), vì SMAX có lúc treo cả loạt 10–20 giây.
+- **File ảnh hưởng:** `lib/{smax-threads,assistant-knowledge}.ts`, `app/api/telesales-data/route.ts`, `openspec/changes/telesales-data-column/`
+- **Còn dở / ghi chú:** chưa đo trên Vercel. Không có migration.
+
 ### 2026-12-25 — Bảng Hiệu suất nhân viên Telesales: cột Data (openspec telesales-data-column)
 - **Thay đổi:** thêm cột Data = khách mới trong kỳ mang tag tên nhân viên trên SMAX (cùng hàm đếm với Khách mới ở Báo cáo SMAX). Tỉ lệ đặt lịch = Lượt đặt lịch mới / Data, thay cho lượt đặt lịch / hội thoại theo ID SMAX (chỉ Zila có ID nên các bạn khác hiện "-"). Data tải riêng qua `/api/telesales-data`, tối đa 92 ngày. ID SMAX giờ chỉ còn dùng ở trang Chăm sóc. Ở trang Báo cáo: bỏ thanh tím ở cột Lượt đặt lịch, thay bằng huy hiệu hạng 1–3 (vàng, bạc, đồng) cạnh tên.
 - **File ảnh hưởng:** `app/api/telesales-data/route.ts`, `lib/{smax-inbox,smax-threads,telesales-report,marketing,assistant-knowledge}.ts` (+ test), `app/(app)/reports/{actions,telesales/actions}.ts`, `app/(app)/customers/smax-report/actions.ts`, `components/reports/{telesales-report-view,rank-badge}.tsx`, `messages/*.json`, `openspec/changes/telesales-data-column/`
