@@ -14,6 +14,7 @@ import { CardItemsDrawer } from "@/components/cards/card-items-drawer";
 import { MoneyInput } from "@/components/common/money-input";
 import { CardPrint } from "@/components/cards/card-print";
 import { EditItemButton } from "@/components/cards/edit-item-button";
+import { SplitPriceButton } from "@/components/cards/split-price-button";
 import { DASH, StatusTag } from "@/components/common/cells";
 import { ConfirmAction } from "@/components/common/confirm-action";
 import { DatePicker, TimePicker } from "@/components/common/date-picker";
@@ -139,7 +140,10 @@ export function CardDrawer({ card, tours, services, staff, me, journeyOpen, onOp
     {card.note ? <p className="mb-4 whitespace-pre-line text-sm text-muted-foreground">{card.note}</p> : null}
 
     <Section title={t("services")} className="mb-4"
-        extra={canAdd && !upsellFooter ? <Button size="small" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("addService")}</Button> : null}>
+        extra={<div className="flex flex-wrap justify-end gap-2">
+          {canEdit ? <SplitPriceButton card={card} services={services} tours={tours} /> : null}
+          {canAdd && !upsellFooter ? <Button size="small" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("addService")}</Button> : null}
+        </div>}>
       <CardServices card={card} tours={tours} services={services} staff={staff} editable={canEdit} money={me.finance} />
     </Section>
     <CardBody card={card} tours={tours} services={services} staff={staff} me={me} beside={CARD_DRAWER_WIDTH} journeyOpen={journeyOpen} />
@@ -162,12 +166,15 @@ export function CardPanel({ card, tours, services, staff, me, beside, journeyOpe
   const canAdd = me.canUpsell && isActive(card);
 
   return <div className="flex flex-col gap-3">
-    <div className="flex items-center justify-between gap-2">
+    <div className="flex flex-wrap items-center justify-between gap-2">
       <span className="flex min-w-0 items-center gap-2">
         <span className="font-semibold">{card.code}</span>
         <CardStatusTag card={card} used={usageOf(tours)} />
       </span>
-      {canAdd ? <Button size="small" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("addService")}</Button> : null}
+      <div className="flex flex-wrap gap-2">
+        {canEdit ? <SplitPriceButton card={card} services={services} tours={tours} /> : null}
+        {canAdd ? <Button size="small" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>{t("addService")}</Button> : null}
+      </div>
     </div>
     {/* Dòng dịch vụ sửa được tại chỗ (số buổi, xoá DV, kết quả laser) như drawer thẻ. */}
     <CardServices card={card} tours={tours} services={services} staff={staff} editable={canEdit} money={me.finance} />

@@ -6,7 +6,7 @@ import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { requireAnyPermission, requirePermission } from "@/lib/auth";
 import {
-  cardCreateSchema, cardItemChangeSchema, cardItemSessionsSchema, cardItemsAddSchema, cardPaymentImagesSchema, cardPaymentSchema, cardRefundSchema, cardTourSchema, isTourable, tourKindDetail,
+  cardCreateSchema, cardItemChangeSchema, cardItemSessionsSchema, cardItemsAddSchema, cardPaymentImagesSchema, cardPaymentSchema, cardRefundSchema, cardSplitSchema, cardTourSchema, isTourable, tourKindDetail,
   vnToday, voucherAmount, type CardAudit,
 } from "@/lib/cards";
 import { normalizeError } from "@/lib/errors";
@@ -32,6 +32,7 @@ const DB_ERRORS: Record<string, string> = {
   voucher_invalid: "voucherInvalid", voucher_expired: "voucherExpired", voucher_used: "voucherUsed",
   voucher_quota: "voucherQuota", sheet_card_readonly: "sheetReadonly",
   item_claimed: "itemClaimed", value_below_paid: "valueBelowPaid", service_not_swappable: "itemUnavailable",
+  split_over_total: "splitOverTotal", service_inactive: "itemUnavailable",
 };
 
 /** Lỗi nghiệp vụ DB (P0001) → câu i18n; null = lỗi khác. */
@@ -308,6 +309,21 @@ export async function updateCardItem(itemId: string, input: z.input<typeof cardI
     await requirePermission("cards.edit");
     const { error } = await db.rpc("update_treatment_card_item", { p_item_id: itemId, p_service_id: service_id, p_price: price });
     if (error) throw error;
+  });
+}
+
+/**
+ * Chia lại giá các dòng thẻ + thêm DV còn thiếu của gói đã bán, trong 1 lần lưu (RPC, chỉ kiểm tổng cuối — xem splitPrices).
+ * DV thêm ở đây không tính upsale, không gửi Meta.
+ */
+export async function splitCardPrices(cardId: string, input: z.input<typeof cardSplitSchema>) {
+  return run(async (_, db) => {
+    z.uuid().parse(cardId);
+    const { prices, added } = cardSplitSchema.parse(input);
+    await requirePermission("cards.edit");
+    const { error } = await db.rpc("split_treatment_card_prices", { p_card_id: cardId, p_prices: prices, p_added: added });
+    if (error) throw error;
+    if (added.length) await syncRoadmap(db, cardId);
   });
 }
 
