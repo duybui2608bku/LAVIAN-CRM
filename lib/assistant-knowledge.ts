@@ -119,7 +119,7 @@ Ai làm việc gì:
     detail: `
 - Tab {potential.view.analysis} trong {nav.potential}. AI đọc 40 tin nhắn SMAX gần nhất của từng khách {stage.potential} và {stage.consider}, chọn một lý do chính.
 - Nhóm: {potentialCheck.groups.book} (khách muốn đặt mà chưa có lịch), {potentialCheck.groups.lavian} (chưa trả lời khách, hoặc chưa mời khách chọn ngày), {potentialCheck.groups.customer} (giá, ở xa, thời gian, còn cân nhắc, lo ngại...), {potentialCheck.groups.unknown}, {potentialCheck.groups.unchecked}.
-- Bấm nút phân tích để chạy cả danh sách đang lọc. Nút chỉ chạy khách chưa phân tích hoặc đã phân tích quá 24 giờ; muốn chạy lại một khách thì mở chi tiết, bấm {potentialCheck.recheck}.
+- Bấm nút phân tích để chạy cả danh sách đang lọc. Nút chỉ chạy khách chưa phân tích hoặc đã phân tích quá 24 giờ; muốn chạy lại một khách thì mở chi tiết (icon cạnh tên), bấm {potentialCheck.recheck}. Bấm tên khách để mở {c360.title}.
 - Bấm một lý do ở bảng đếm để lọc danh sách. Lọc thêm được theo khoảng ngày, Telesales, tên hoặc SĐT.
 - AI có thể sai: mở chi tiết để xem tin nhắn làm căn cứ. Kết quả không đổi trạng thái khách và không nhắn cho khách.`,
   },
@@ -144,7 +144,7 @@ Ai làm việc gì:
     detail: `
 - Tab {bookings.view.check} trong {nav.bookings}. AI đọc tin nhắn SMAX quanh lúc tạo lịch để xem khách đã chốt ngày chưa.
 - Kết quả: {bookingCheck.groups.fake} (khách chưa chốt ngày nào mà vẫn có lịch), {bookingCheck.groups.ask} (tin nhắn chưa đủ, khách chốt ngày khác, khách huỷ hoặc xin dời), {bookingCheck.groups.ok}, {bookingCheck.groups.unchecked}.
-- Lọc theo ngày khách hẹn đến hoặc ngày tạo booking. Bấm nút kiểm tra để chạy cả danh sách.
+- Lọc theo ngày khách hẹn đến hoặc ngày tạo booking. Bấm nút kiểm tra để chạy cả danh sách. Bấm tên khách để mở {c360.title}, bấm icon cạnh tên để xem kết quả kiểm tra.
 - AI có thể sai: xem tin nhắn làm căn cứ, rồi Leader tự kết luận {bookingCheck.reviews.real} hoặc {bookingCheck.reviews.fake}. Kết luận của Leader được ưu tiên.
 - Kết quả không đổi trạng thái lịch và không đổi số liệu báo cáo. Đổi giờ lịch thì phải kiểm tra lại.`,
   },

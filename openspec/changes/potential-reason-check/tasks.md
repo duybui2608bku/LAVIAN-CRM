@@ -11,6 +11,7 @@
 ## 3. Giao diện
 
 - [x] 3.1 Tab, trang, `useCheckRun` dùng chung, 3 ngôn ngữ, kiến thức trợ lý
+- [x] 3.2 Bấm tên khách ở bảng và ở ngăn chi tiết để mở hồ sơ 360° (25/12)
 
 ## 4. Kiểm chứng
 

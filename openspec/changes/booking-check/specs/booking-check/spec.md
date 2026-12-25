@@ -63,6 +63,13 @@ AI SHALL trả ngày cuối cùng khách chốt; hệ thống SHALL tự so vớ
 - **WHEN** khách chốt ngày 22, xin dời sang ngày 24 và lịch ghi ngày 24
 - **THEN** trạng thái Ổn
 
+### Requirement: Mở hồ sơ khách 360° từ tên khách
+Tên khách ở bảng và ở ngăn chi tiết SHALL bấm được để mở hồ sơ khách 360°; nút Trước / Tiếp SHALL đi theo danh sách đang lọc.
+
+#### Scenario: Bấm tên khách
+- **WHEN** leader bấm tên khách trong tab Kiểm tra booking
+- **THEN** hồ sơ 360° của khách mở ra, bộ lọc và bảng phía sau giữ nguyên
+
 ### Requirement: Leader kết luận
 Leader SHALL đánh dấu booking Thật hoặc Ảo, đổi lại được; trạng thái và số đếm SHALL theo kết luận của leader khi có; kiểm tra lại bằng AI SHALL NOT xoá kết luận. Kết luận SHALL NOT đổi trạng thái lịch hay KPI.
 

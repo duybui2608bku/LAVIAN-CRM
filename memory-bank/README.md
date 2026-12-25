@@ -73,6 +73,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-25 — Kiểm tra booking, Lý do chưa đặt lịch: bấm tên khách mở hồ sơ 360° (openspec booking-check, potential-reason-check)
+- **Thay đổi:** tên khách ở bảng và ở ngăn chi tiết của tab Kiểm tra booking và tab Lý do chưa đặt lịch bấm được, mở hồ sơ khách 360°; Trước / Tiếp theo danh sách đang lọc.
+- **File ảnh hưởng:** `components/customers/{booking-check-view,potential-check-view}.tsx`, `lib/assistant-knowledge.ts`, `openspec/changes/{booking-check,potential-reason-check}/`
+- **Còn dở / ghi chú:** chưa bấm thử trên trình duyệt.
+
 ### 2026-12-25 — Nút tạo tóm tắt AI ở cửa sổ Tin nhắn, bỏ Claude dùng Beeknoee (openspec chat-summary-bee)
 - **Thay đổi:** cửa sổ Tin nhắn chưa có bản tóm tắt thì có nút Tóm tắt bằng AI. Cả 3 chỗ còn gọi Claude (nút tóm tắt, tự tóm tắt khi lead-form tạo khách, tách chân dung từ ghi chú) chuyển sang `askAi` của Beeknoee; SĐT, email, link được che trước khi gửi. Gỡ `@anthropic-ai/sdk` và `ANTHROPIC_API_KEY`.
 - **File ảnh hưởng:** `lib/{chat-summary,beeknoee,assistant-knowledge}.ts`, `components/appointments/messages-modal.tsx`, `app/lead-form/actions.ts`, `messages/*.json`, `package.json`, `.env.example`, `openspec/changes/chat-summary-bee/`

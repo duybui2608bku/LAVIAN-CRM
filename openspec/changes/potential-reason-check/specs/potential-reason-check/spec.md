@@ -37,6 +37,13 @@ Nút phân tích SHALL chạy khách chưa có kết quả hoặc có kết qu�
 - **WHEN** leader mở trang sau 3 ngày
 - **THEN** vẫn thấy lý do lần trước, nút báo số khách cần phân tích lại
 
+### Requirement: Mở hồ sơ khách 360° từ tên khách
+Tên khách ở bảng và ở ngăn chi tiết SHALL bấm được để mở hồ sơ khách 360°; nút Trước / Tiếp SHALL đi theo danh sách đang lọc.
+
+#### Scenario: Bấm tên khách
+- **WHEN** người dùng bấm tên khách trong tab Lý do chưa đặt lịch
+- **THEN** hồ sơ 360° của khách mở ra, bộ lọc và bảng phía sau giữ nguyên
+
 ### Requirement: Không đổi dữ liệu khách
 Kết quả phân tích SHALL NOT đổi giai đoạn, tình trạng hay ngày liên hệ lại của khách, và SHALL NOT gửi tin cho khách.
 
