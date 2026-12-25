@@ -158,7 +158,6 @@ export function MasterTable({ data, loading }: {
             </Table.Summary.Row>
           ) : null} />
       )}
-      <p className="text-xs text-muted-foreground">{t("note", rates)}</p>
     </Section>
   );
 }

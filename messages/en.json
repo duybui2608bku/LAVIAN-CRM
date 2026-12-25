@@ -622,6 +622,17 @@
     }
   },
   "reports": {
+    "breakdown": {
+      "title": "Breakdown",
+      "sources": "Booking sources",
+      "sales": "Revenue by Sales",
+      "tours": "Tour types",
+      "customers": "New / returning customers",
+      "fresh": "New",
+      "returning": "Returning",
+      "unknown": "Unknown",
+      "negative": "Shares are unavailable because refunds made net receipts negative for a seller."
+    },
     "refresh": "Reload",
     "metric": {
       "spend": "Spend",

@@ -33,7 +33,9 @@ import { StatCard, type IconTone } from "@/components/common/stat-card";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { initialRange } from "@/components/common/date-range-filter";
 import { TelesalesSummary } from "@/components/reports/telesales-report-view";
+import { SalesTeamTable } from "@/components/reports/sales-report-view";
 import { MasterTable } from "@/components/reports/master-report-view";
+import { ReportBreakdown } from "@/components/reports/report-breakdown";
 import { FunnelChart } from "@/components/reports/telesales-charts";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { adSpendToIdr, formatRupiah, IDR_CURRENCY, IDR_TO_VND } from "@/lib/currency";
@@ -223,7 +225,7 @@ export function ReportsView() {
         })}
       </div>
 
-      <div className="grid gap-4 md:grid-cols-[minmax(220px,3fr)_minmax(0,8fr)]">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,3fr)_minmax(0,6fr)_minmax(0,3fr)]">
         <Section
           className="surface p-4"
           icon={Filter}
@@ -247,14 +249,14 @@ export function ReportsView() {
         </Section>
 
         <Section
-          className="surface p-4"
+          className="surface p-4 md:max-xl:order-last md:max-xl:col-span-2 @container"
           icon={TrendingUp}
           title={t("trend")}
           extra={
             <>
-              <Select<Metric> aria-label={t("trend")} className="w-36 xl:hidden!" value={chartMetric}
+              <Select<Metric> aria-label={t("trend")} className="w-36 @[620px]:hidden!" value={chartMetric}
                 onChange={setChartMetric} options={chartOptions} />
-              <Segmented<Metric> size="small" className="hidden! xl:block!" value={chartMetric}
+              <Segmented<Metric> size="small" className="hidden! @[620px]:block!" value={chartMetric}
                 onChange={setChartMetric} options={chartOptions} />
             </>
           }
@@ -266,6 +268,7 @@ export function ReportsView() {
             tick={ddmm}
           />
         </Section>
+        <ReportBreakdown report={report} />
       </div>
 
       {mobile ? (
@@ -345,7 +348,10 @@ export function ReportsView() {
 
       {/* Hoa hồng Sales = 5% tiền thực thu của thẻ (cọc trừ vào thẻ + các lần thu − hoàn), theo Sales của thẻ. */}
       <Section title={t("salesCommission", { rate: SALES_RATE * 100 })}>
-        {mobile ? (
+        {report?.salesError ? <Alert type="error" showIcon title={report.salesError} /> : null}
+        {report?.salesTeam ? (
+          <SalesTeamTable data={report.salesTeam} loading={pending} />
+        ) : mobile ? (
           <MetricList className="surface overflow-hidden [&_dl]:grid-cols-2 [&_dd]:text-[clamp(12px,3.5vw,14px)]" loading={pending || !report} empty={t("salesEmpty")}
             rows={[
               ...sales.map((r) => ({ key: r.seller, title: staffLabel(r.profile, 22), metrics: salesMetrics(r) })),

@@ -216,8 +216,8 @@ export function TelesalesSummary({ staff, loading, error, smaxError }: {
           num={(v) => v == null ? "—" : v.toLocaleString(locale)}
           pct={(v) => v == null ? "—" : v.toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 })} />
       )}
-      {!error && rows.length > 0 ? (
-        <p className="text-xs text-muted-foreground">{t(smaxError ? "smaxUnavailable" : "rateNote")}</p>
+      {!error && smaxError ? (
+        <p className="text-xs text-muted-foreground">{t("smaxUnavailable")}</p>
       ) : null}
     </Section>
   );

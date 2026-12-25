@@ -1,8 +1,11 @@
 "use server";
 
+import { getSalesReport } from "@/app/(app)/cards/report/actions";
+import type { SalesReportData } from "@/lib/sales-report";
+import { bookingBreakdown, type BookingDetail } from "@/lib/telesales-report";
 import { getTelesalesStaff } from "@/app/(app)/reports/telesales/actions";
 import { getMasterReport } from "@/app/(app)/tour/report/actions";
-import { canViewMasterReport } from "@/lib/permissions";
+import { canViewMasterReport, salesReportScope } from "@/lib/permissions";
 import type { MasterReportData } from "@/lib/master-report";
 import { requirePermission } from "@/lib/auth";
 import { normalizeError } from "@/lib/errors";
@@ -28,6 +31,9 @@ export interface Report {
   rows: DayRow[];
   /** Hoa hồng Sales kỳ đang xem (5% tiền thực thu, theo Sales của thẻ — `cardSeller`); null = DB lỗi. */
   sales: (ReturnType<typeof salesCommission>[number] & { profile: Seller })[] | null;
+  bookings?: ReturnType<typeof bookingBreakdown>;
+  salesTeam?: Pick<SalesReportData, "cur" | "sellers">;
+  salesError?: string;
   telesales?: Awaited<ReturnType<typeof getTelesalesStaff>>;
   master?: Pick<MasterReportData, "cur" | "masters">;
   masterError?: string;
@@ -72,7 +78,7 @@ export async function getReport(from: string, to: string, source: ReportSource =
   const supabase = await createClient();
   const range = supaRange(start, to);
 
-  const [fb, customers, booked, arrived, cards, payments, refunds, hidden, master, telesales] = await Promise.allSettled([
+  const [fb, customers, booked, arrived, cards, payments, refunds, hidden, master, telesales, team] = await Promise.allSettled([
     fetchFbAdsDaily(start, to),
     fetchAll<{ id: string; created_at: string; deposit_amount: number | null }>((a, b) =>
       by(supabase
@@ -85,15 +91,16 @@ export async function getReport(from: string, to: string, source: ReportSource =
         .range(a, b),
     ),
     // Đặt lịch = lịch hẹn tạo trong kỳ (lib/kpi.ts).
-    fetchAll<{ created_at: string }>((a, b) =>
+    fetchAll<BookingDetail>((a, b) =>
       by(supabase
         .from("clinic_appointments")
-        .select("created_at")
+        .select("created_at, customer:customers(created_at, source)")
         .is("deleted_at", null)
         .gte("created_at", range.start)
         .lt("created_at", range.end))
         .order("id")
-        .range(a, b),
+        .range(a, b)
+        .overrideTypes<BookingDetail[], { merge: false }>(),
     ),
     // Đã đến = lịch có ngày hẹn trong kỳ, khách đã đến.
     fetchAll<{ scheduled_at: string }>((a, b) =>
@@ -143,7 +150,16 @@ export async function getReport(from: string, to: string, source: ReportSource =
     SHEET_ENABLED && source === "crm" ? hiddenSheet(supabase, supaRange(from, to)) : null,
     source !== "sheet" && canViewMasterReport(me) ? getMasterReport(from, to) : null,
     me.permissions.includes("telesales.view") ? getTelesalesStaff(from, to, source) : null,
+    source !== "sheet" && me.permissions.includes("cards.view") && salesReportScope(me) === "team"
+      ? getSalesReport(from, to) : null,
   ]);
+
+  if (booked.status === "fulfilled") report.bookings = bookingBreakdown(booked.value, from, to);
+  if (team.status === "rejected") report.salesError = normalizeError(team.reason).message;
+  else if (team.value?.data) {
+    const { cur, sellers } = team.value.data;
+    report.salesTeam = { cur, sellers };
+  } else if (team.value?.error) report.salesError = team.value.error;
 
   if (telesales.status === "rejected") {
     report.telesales = { staff: [], error: normalizeError(telesales.reason).message, smaxError: undefined };
@@ -187,7 +203,7 @@ export async function getReport(from: string, to: string, source: ReportSource =
     money,
   });
   // Tiền thẻ sheet cũ không có người bán trên CRM → không tính hoa hồng.
-  report.sales = money && salesCommission(money.filter((m) => !("sheet" in m && m.sheet)), from, to)
+  if (!report.salesTeam) report.sales = money && salesCommission(money.filter((m) => !("sheet" in m && m.sheet)), from, to)
     .map((row) => ({ ...row, profile: sellers.get(row.seller) ?? null }));
   return report;
 }
