@@ -179,6 +179,9 @@ export function buildTelesalesReport(input: {
   };
 }
 
+/** Có số liệu trong kỳ: có đặt lịch, có lịch hẹn (kể cả khách không đến) hoặc có hội thoại. Không có gì thì bảng ẩn nhân viên đó. */
+export const hasActivity = (s: StaffPerf) => s.bookings > 0 || s.scheduled > 0 || (s.conversations ?? 0) > 0;
+
 /**
  * Tổng bảng nhân viên. Hội thoại = tổng các NV đã ghép SMAX (null nếu không ai có số);
  * `convBookings` = booking của chính các NV đó → tỉ lệ đặt lịch dòng Tổng không bị NV chưa ghép làm lệch.

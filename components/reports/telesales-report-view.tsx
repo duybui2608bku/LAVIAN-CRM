@@ -35,6 +35,7 @@ import { FunnelChart, TrendChart } from "@/components/reports/telesales-charts";
 import { change, ratio, REPORT_SOURCES, type ReportSource } from "@/lib/reports";
 import {
   BOOKING_SOURCES,
+  hasActivity,
   staffTotals,
   type BookingSource,
   type PeriodStats,
@@ -183,7 +184,7 @@ export function TelesalesReportView() {
         {/* Hiệu suất NV · Nguồn */}
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
           <Section className="surface p-4" icon={UsersRound} title={t("staffTitle")}>
-            <StaffTable staff={data?.staff ?? []} loading={!report} num={num} pct={pct} />
+            <StaffTable staff={data?.staff.filter(hasActivity) ?? []} loading={!report} num={num} pct={pct} />
           </Section>
           <Section className="surface p-4" icon={PieChart} title={t("sources")}>
             <Donut ariaLabel={t("sources")} label={t("card.bookings")}

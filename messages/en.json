@@ -691,7 +691,7 @@
     },
     "total": "Total",
     "notMapped": "No SMAX ID — admin can set it on the Users page",
-    "noStaff": "No Telesales staff yet",
+    "noStaff": "No Telesales staff have activity in this period",
     "sources": "Bookings by source",
     "source": {
       "instagrams": "Instagram",

@@ -691,7 +691,7 @@
     },
     "total": "Total",
     "notMapped": "Belum ada SMAX ID — admin bisa mengaturnya di halaman Pengguna",
-    "noStaff": "Belum ada staf Telesales",
+    "noStaff": "Tidak ada staf Telesales dengan data pada periode ini",
     "sources": "Booking per sumber",
     "source": {
       "instagrams": "Instagram",

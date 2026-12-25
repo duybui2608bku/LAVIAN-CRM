@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { confirmStatus } from "./kpi.ts";
 import {
   buildTelesalesReport,
+  hasActivity,
   staffTotals,
   vnDay,
   type TelesalesAppointment,
@@ -131,6 +132,16 @@ test("đến trong ngày: lịch tạo đúng ngày hẹn theo giờ VN và khá
   assert.equal(r.cur.arrived, 3);
   assert.equal(r.cur.arrivedSameDay, 2);
   assert.equal(r.staff[0].arrivedSameDay, 1);
+});
+
+test("bảng nhân viên ẩn người không có số liệu nào trong kỳ", () => {
+  const zero = { id: A, name: "Bulan", avatar_url: null, conversations: null, bookings: 0, newBookings: 0, scheduled: 0, arrived: 0, arrivedSameDay: 0 };
+  assert.equal(hasActivity(zero), false);
+  assert.equal(hasActivity({ ...zero, conversations: 0 }), false);
+  assert.equal(hasActivity({ ...zero, bookings: 1 }), true);
+  // Có lịch hẹn mà khách không đến, hoặc có hội thoại mà chưa đặt được lịch: vẫn hiện (0%).
+  assert.equal(hasActivity({ ...zero, scheduled: 1 }), true);
+  assert.equal(hasActivity({ ...zero, conversations: 5 }), true);
 });
 
 test("SMAX lỗi → mọi NV hội thoại null", () => {

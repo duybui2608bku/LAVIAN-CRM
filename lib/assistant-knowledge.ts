@@ -356,6 +356,7 @@ Hoàn và huỷ:
 - {telesales.card.confirmed} gồm cả lịch khách đã đến mà Telesales chưa bấm xác nhận.
 - {telesales.col.bookingRate}: lượt đặt lịch chia số hội thoại nhân viên xử lý trên SMAX.
 - Bảng nhân viên không gồm lịch chưa gán hoặc của người ngoài nhóm Telesales, nên dòng {telesales.total} có thể thấp hơn thẻ {telesales.card.bookings}.
+- Bảng nhân viên ẩn người không có số liệu nào trong kỳ (không hội thoại, không đặt lịch, không lịch hẹn). Không thấy tên một nhân viên: đổi sang kỳ người đó có số liệu.
 - Nhân viên báo chưa ghép SMAX: quản trị viên nhập ID SMAX ở trang {nav.users}.`,
   },
   {
