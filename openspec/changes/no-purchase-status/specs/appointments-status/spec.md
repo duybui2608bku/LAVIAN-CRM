@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Đã đến không mua
-Lịch hẹn SHALL có trạng thái Đã đến không mua, tính là khách đã đến. Trạng thái này SHALL cần một lý do trong danh sách; lý do Khác SHALL cần ghi chi tiết. Đổi sang trạng thái khác SHALL xoá lý do khỏi lịch, nhật ký vẫn giữ. Chỉ Sales, Sales Leader và quản trị viên được chọn.
+Lịch hẹn SHALL có trạng thái Đã đến không mua, tính là khách đã đến. Trạng thái này SHALL cần một lý do trong danh sách; lý do Khác SHALL cần ghi chi tiết. Đổi sang trạng thái khác SHALL xoá lý do khỏi lịch, nhật ký vẫn giữ. Chỉ Sales, Sales Leader và quản trị viên được chọn. Ở bảng Quản lý bán hàng, lý do SHALL hiện trong cột Ghi chú Sales, trên ghi chú gần nhất.
 
 #### Scenario: Thiếu lý do
 - **WHEN** Sales chọn Đã đến không mua mà chưa chọn lý do
