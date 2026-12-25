@@ -8,7 +8,7 @@ import { addAppointmentNote, deleteAppointmentNote, patchAppointment, patchCusto
 import { AppointmentDate } from "@/components/appointments/appointment-date";
 import type { AppointmentStaff } from "@/types/appointment";
 import { CardPanel, type CardMe } from "@/components/cards/card-drawer";
-import { confirmStatus, isArrived } from "@/lib/kpi";
+import { canSellAt, confirmStatus, isArrived } from "@/lib/kpi";
 import { formatRupiah } from "@/lib/currency";
 import { StatusTag } from "@/components/common/cells";
 import { NotesPanel } from "@/components/common/notes";
@@ -20,7 +20,7 @@ import { SourceIcon } from "@/components/common/source-icon";
 import { staffName, staffOptions } from "@/components/common/user-avatar";
 import { toast } from "@/lib/toast";
 import {
-  BOOKING_STATUS_COLORS, VISIT_STATUSES, type Appointment, type AppointmentCustomer, type AppointmentPatch, type VisitStatus,
+  BOOKING_STATUS_COLORS, NO_PURCHASE_REASONS, VISIT_STATUSES, type Appointment, type AppointmentCustomer, type AppointmentPatch, type VisitStatus,
 } from "@/types/appointment";
 import type { TreatmentCard } from "@/types/card";
 import type { Service } from "@/types/service";
@@ -29,7 +29,7 @@ import { SALES_DEPARTMENTS, TECHNICIAN_DEPARTMENTS } from "@/types/user";
 
 // Trường drawer sửa được (bảng chỉ xem) — gửi lên server chỉ những trường đã đổi. Dịch vụ / tiền nằm ở thẻ liệu trình.
 // Nhóm dịch vụ + Xác nhận lịch do Telesales nhập → không sửa ở đây (theo sếp).
-const FIELDS = ["scheduled_at", "visit_status", "sales_id", "technician_id"] as const satisfies readonly (keyof AppointmentPatch)[];
+const FIELDS = ["scheduled_at", "visit_status", "no_purchase_reason", "no_purchase_note", "sales_id", "technician_id"] as const satisfies readonly (keyof AppointmentPatch)[];
 // Địa chỉ là của khách (customers) — lưu riêng qua patchCustomerAddress.
 type Address = { region_code: string | null; address_detail: string | null };
 type Values = Pick<Appointment, (typeof FIELDS)[number]> & Address;
@@ -74,6 +74,7 @@ function AppointmentDrawerBody({
   const [pending, start] = useTransition();
   // Trạng thái đang chọn (chưa lưu) — chọn "Đã đến" là bật nút Bán thẻ ngay.
   const visitStatus = Form.useWatch("visit_status", form) ?? a.visit_status;
+  const noPurchaseReason = Form.useWatch("no_purchase_reason", form);
   // Chỉ những trường đã đổi so với lịch đã lưu.
   const changes = (values: Values) => Object.fromEntries(FIELDS
     .map((f) => [f, values[f] ?? null] as const)
@@ -138,9 +139,19 @@ function AppointmentDrawerBody({
       {/* Status: Sales/admin đổi mọi trạng thái; Master chỉ chọn được Đã thực hiện. */}
       <Form.Item name="visit_status" label={t("confirmation")}>
         <Select disabled={!visitChoices.length} options={VISIT_STATUSES.map((value) => ({
-          value, label: t(`visitStatus.${value}`), disabled: value !== a.visit_status && !visitChoices.includes(value),
+          value, label: t(`visitStatus.${value}`), disabled: value !== a.visit_status && (!visitChoices.includes(value) || (value === "no_purchase" && !!card)),
         }))} />
       </Form.Item>
+      {visitStatus === "no_purchase" ? <>
+        <Form.Item name="no_purchase_reason" label={t("noPurchaseReasonLabel")} rules={[{ required: true, message: t("rule.noPurchaseNeedsReason") }]}>
+          <Select disabled={!visitChoices.includes("no_purchase")} placeholder={t("choose")}
+            options={NO_PURCHASE_REASONS.map((value) => ({ value, label: t(`noPurchaseReason.${value}`) }))} />
+        </Form.Item>
+        <Form.Item name="no_purchase_note" label={t("noPurchaseNote")} dependencies={["no_purchase_reason"]}
+          rules={[{ max: 500 }, { required: noPurchaseReason === "other", whitespace: true, message: t("rule.otherNeedsNote") }]}>
+          <Input.TextArea disabled={!visitChoices.includes("no_purchase")} autoSize={{ minRows: 1, maxRows: 4 }} />
+        </Form.Item>
+      </> : null}
 
       <Form.Item label={t("staff")}>
         {staffName(staff, a.staff_id)}
@@ -180,8 +191,8 @@ function AppointmentDrawerBody({
               <div className="text-xs text-muted-foreground">{t("deposit")}</div>
               <div className="font-medium tabular-nums">{formatRupiah(deposit)}</div>
             </div>
-            {sellCard ? <Button icon={<ShoppingCart className="size-4" />} disabled={!isArrived(visitStatus)} loading={pending}
-              title={isArrived(visitStatus) ? undefined : t("sellCardNeedsArrival")} onClick={sellCard}>{t("sellCard")}</Button> : null}
+            {sellCard ? <Button icon={<ShoppingCart className="size-4" />} disabled={!canSellAt(visitStatus)} loading={pending}
+              title={canSellAt(visitStatus) ? undefined : t(isArrived(visitStatus) ? "sellCardNoPurchase" : "sellCardNeedsArrival")} onClick={sellCard}>{t("sellCard")}</Button> : null}
           </div>}
       </ConfigProvider></div>
     </Form>

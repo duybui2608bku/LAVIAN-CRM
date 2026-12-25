@@ -9,7 +9,7 @@ const binh = { id: "binh", user_name: "Bình", avatar_url: null };
 const boss = { id: "boss", user_name: "Sếp", avatar_url: null };
 
 const card = (c: Partial<SalesCard> & { id: string }): SalesCard => ({
-  code: c.id, created_at: "2026-12-05T03:00:00Z", deposit_used: 0, voucher_amount: 0, refund_amount: null, refunded_at: null,
+  code: c.id, customer_id: c.id, created_at: "2026-12-05T03:00:00Z", deposit_used: 0, voucher_amount: 0, refund_amount: null, refunded_at: null,
   seller: boss, appointment: { sales: an },
   items: [{ price: 5_000_000, refund_amount: null, is_upsale: false, created_at: "2026-12-05T03:00:00Z" }], payments: [], ...c,
 });
@@ -56,6 +56,23 @@ test("thẻ tháng trước: trả nốt, bán thêm, hoàn trong kỳ chỉ và
 test("khách đến: chỉ lịch đã đến có ngày hẹn trong kỳ", () => {
   const r = run([], [visit(), visit({ scheduled_at: "2026-11-20T03:00:00Z" }), visit({ visit_status: "waiting" })]);
   assert.deepEqual([r.cur.arrived, r.prev.arrived], [1, 1]);
+});
+
+test("khách mua: mỗi khách đếm 1 lần, dòng Tổng không đếm trùng khách mua của 2 Sales", () => {
+  const r = run([card({ id: "a", customer_id: "k1" }), card({ id: "b", customer_id: "k1" }),
+    card({ id: "c", customer_id: "k1", appointment: { sales: binh } }), card({ id: "d", customer_id: "k2" }),
+    card({ id: "e", customer_id: "k3", created_at: "2026-11-10T03:00:00Z" })]);
+  assert.deepEqual(r.sellers.map((s) => [s.id, s.cards, s.buyers]), [["an", 3, 2], ["binh", 1, 1]]);
+  assert.deepEqual([r.cur.cards, r.cur.buyers, r.prev.buyers], [4, 2, 1]);
+});
+
+test("không mua: vẫn là khách đến, đếm theo lý do trong kỳ, đúng người", () => {
+  const no = (no_purchase_reason: string, v: Partial<SalesVisit> = {}) => visit({ visit_status: "no_purchase", no_purchase_reason, ...v });
+  const visits = [visit(), no("fear"), no("price"), no("price", { sales: binh }), no("price", { scheduled_at: "2026-11-20T03:00:00Z" })];
+  const r = run([], visits);
+  assert.deepEqual([r.cur.arrived, r.cur.noPurchase, r.prev.noPurchase], [4, 3, 1]);
+  assert.deepEqual(r.reasons, [{ reason: "price", n: 2 }, { reason: "fear", n: 1 }]);
+  assert.deepEqual(run([], visits, "binh").reasons, [{ reason: "price", n: 1 }]);
 });
 
 test("lịch quá ngày: chỉ đếm Chưa đến trước hôm nay trong kỳ", () => {

@@ -18,7 +18,7 @@ export default async function AppointmentsPage({ searchParams }: {
   const [appointments, staff, services, params, profile, cardData] = await Promise.all([
     // fetchAllResult: đọc đủ mọi trang (PostgREST trả tối đa 1000 dòng/lần), id làm khoá phụ để phân trang ổn định.
     fetchAllResult((a, b) => {
-      const q = db.from("clinic_appointments").select("id,customer_id,scheduled_at,booking_confirm,checked_in,visit_status,service_categories,service_ids,staff_id,sales_id,technician_id,notes,sales_notes")
+      const q = db.from("clinic_appointments").select("id,customer_id,scheduled_at,booking_confirm,checked_in,visit_status,no_purchase_reason,no_purchase_note,service_categories,service_ids,staff_id,sales_id,technician_id,notes,sales_notes")
         .is("deleted_at", null);
       // Lịch hẹn nhập từ sheet cũ chỉ hiện khi bật "Hiện dữ liệu sheet cũ" (luôn xem được ở hồ sơ 360°).
       return (showSheet ? q : q.is("sheet_ref", null)).order("scheduled_at").order("id").range(a, b);

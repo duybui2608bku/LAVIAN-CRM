@@ -28,7 +28,7 @@ const SIGNED_URL_TTL = 3600; // 1 giờ
 /** Xem hồ sơ 360°: user đang hoạt động có quyền xem khách hoặc lịch hẹn. */
 const viewer = () => requireAnyPermission("customers.view", "appointments.view", "appointments.edit");
 
-const APPT_FIELDS = "id,customer_id,scheduled_at,booking_confirm,checked_in,visit_status,service_categories,service_ids,staff_id,sales_id,technician_id,notes,sales_notes,performers:appointment_performers(profile_id,role)";
+const APPT_FIELDS = "id,customer_id,scheduled_at,booking_confirm,checked_in,visit_status,no_purchase_reason,no_purchase_note,service_categories,service_ids,staff_id,sales_id,technician_id,notes,sales_notes,performers:appointment_performers(profile_id,role)";
 const MONEY_LOG_FIELDS = ["bill_amount", "paid_amount"];
 // Thẻ + tour nối theo customer_id (RLS lọc theo quyền cards.* / tour.*). Cột tiền chỉ select khi được xem tài chính,
 // ảnh tour chỉ khi được xem ảnh B/A — server không trả dữ liệu bị ẩn.

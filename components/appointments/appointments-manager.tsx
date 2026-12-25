@@ -24,7 +24,7 @@ import { NoteCell, NotesDrawer } from "@/components/common/notes";
 import { useCan, useCurrentUserId } from "@/components/common/permissions";
 import { CustomerNotesDrawer, SourceCell } from "@/components/customers/customer-cells";
 import { CreateAppointmentDrawer } from "@/components/appointments/create-appointment-drawer";
-import { BookingStatusTag, CustomerDot, VisitStatusTag } from "@/components/appointments/status-tags";
+import { BookingStatusTag, CustomerDot, NoPurchaseReasonText, VisitStatusTag } from "@/components/appointments/status-tags";
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { useSheetData } from "@/components/common/sheet-data";
 import { staffName, type StaffRef } from "@/components/common/user-avatar";
@@ -35,7 +35,7 @@ import { FilterTabs } from "@/components/common/filter-tabs";
 import { formatIdr, formatRupiah } from "@/lib/currency";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { appointmentStats, newCustomerAppointmentIds } from "@/lib/appointments";
-import { confirmStatus, isArrived } from "@/lib/kpi";
+import { canSellAt, confirmStatus, isArrived } from "@/lib/kpi";
 import { cardMoney } from "@/lib/cards";
 import { StatCard } from "@/components/common/stat-card";
 import { matchesNameOrPhone } from "@/lib/customers";
@@ -216,7 +216,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
     // Chỉ xem — Xác nhận lịch / Status / Nhân sự sửa trong drawer.
     { title: t("bookingConfirm"), width: 160, render: (_, row) => <BookingStatusTag status={confirmStatus(row)} /> },
     // Status 5 bước (thay Clinic confirmation); Đã đến / Đang thực hiện / Đã thực hiện = khách đã đến (DB tự tính checked_in).
-    { title: t("confirmation"), width: 170, render: (_, row) => <VisitStatusTag status={row.visit_status} /> },
+    { title: t("confirmation"), width: 170, render: (_, row) => <><VisitStatusTag status={row.visit_status} /><NoPurchaseReasonText appointment={row} className="mt-1" /></> },
     // Cột Nhóm dịch vụ đã gộp vào ô Khách hàng (sau SĐT).
     // Thẻ liệu trình: có thẻ → chỉ mã thẻ (bấm mở thẻ xem chi tiết); khách đã đến chưa có thẻ → giỏ hàng bán thẻ.
     { title: tc("column"), width: 140, render: (_, row) => {
@@ -224,8 +224,8 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
       if (card) return <button type="button" onClick={() => setCardId(card.id)}
         className="cursor-pointer font-medium text-primary hover:underline">{card.code}</button>;
       if (!cardMe.canEdit) return DASH;
-      const arrived = isArrived(row.visit_status);
-      return <Button type="text" aria-label={t("sellCard")} title={arrived ? t("sellCard") : t("sellCardNeedsArrival")} disabled={!arrived}
+      const canSell = canSellAt(row.visit_status);
+      return <Button type="text" aria-label={t("sellCard")} title={t(canSell ? "sellCard" : isArrived(row.visit_status) ? "sellCardNoPurchase" : "sellCardNeedsArrival")} disabled={!canSell}
         icon={<ShoppingCart className="size-4" />} onClick={() => setSellFor(row)} />;
     } },
     // Tài chính (từ thẻ): Giá trị thẻ / Đã thu / Công nợ; chưa có thẻ → cọc chưa trừ của khách.

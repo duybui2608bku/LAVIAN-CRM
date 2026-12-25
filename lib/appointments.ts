@@ -1,11 +1,12 @@
 import { z } from "zod";
 
-import type { BookingStatus, VisitStatus } from "@/types/appointment";
+import type { BookingStatus, NoPurchaseReason, VisitStatus } from "@/types/appointment";
 import { ARRIVED_STATUSES } from "./kpi.ts";
 
 // Literal (không import giá trị từ types/ — node --test không hiểu alias "@/"); test đối chiếu BOOKING_STATUSES.
 export const BOOKING_STATUS_VALUES = ["pending", "confirmed", "cancelled", "rescheduled"] as const satisfies readonly BookingStatus[];
-export const VISIT_STATUS_VALUES = ["waiting", "arrived", "in_progress", "done", "rescheduled", "cancelled"] as const satisfies readonly VisitStatus[];
+export const VISIT_STATUS_VALUES = ["waiting", "arrived", "in_progress", "done", "no_purchase", "rescheduled", "cancelled"] as const satisfies readonly VisitStatus[];
+export const NO_PURCHASE_REASON_VALUES = ["price", "thinking", "family", "fear", "not_suitable", "no_service", "no_time", "competitor", "other"] as const satisfies readonly NoPurchaseReason[];
 
 /** Nhóm dịch vụ (chọn nhiều, mã service_groups.id): bỏ trùng. Dùng chung CRM + lead-form. */
 export const serviceCategoriesSchema = z.array(z.string().regex(/^[a-z0-9_]+$/).max(40)).max(10)
@@ -21,23 +22,31 @@ export function canSetVisitStatus(profile: { role: string; department: string | 
   return canConfirmShowUp(profile) || ((profile?.department === "technician" || profile?.department === "technician_leader") && status === "done");
 }
 
-type RuleFields = { visit_status: string; technician_id: string | null; sales_id: string | null };
+type RuleFields = {
+  visit_status: string; technician_id: string | null; sales_id: string | null;
+  no_purchase_reason?: string | null; no_purchase_note?: string | null;
+};
 /** Mã lỗi quy tắc E3 → i18n `appointments.rule.<code>`; field = ô hiện lỗi ở Drawer. */
-export type AppointmentRuleError = { code: "doneNeedsMaster" | "inProgressNeedsStaff" | "salesRequired"; field: keyof RuleFields };
+export type AppointmentRuleError = { code: "doneNeedsMaster" | "inProgressNeedsStaff" | "salesRequired" | "noPurchaseNeedsReason" | "otherNeedsNote"; field: keyof RuleFields };
 
 /**
  * Quy tắc E3 khi lưu lịch (chỉ xét quy tắc có trường nằm trong `patch`, để lịch cũ vẫn sửa được trường khác):
  * Đang thực hiện cần Master hoặc Sales; Đã thực hiện cần Master. DB có check NOT VALID tương ứng.
+ * Đã đến không mua cần lý do; lý do Khác cần ghi chi tiết.
  * Sales bắt buộc: lịch đã có Sales thì không gỡ về trống (drawer chặn luôn lịch chưa có Sales).
  * Tiền không còn ở lịch hẹn — chỉ ở thẻ liệu trình.
  */
 export function validateVisitStatus(patch: Partial<RuleFields>, current: RuleFields): AppointmentRuleError | null {
-  if (!["visit_status", "technician_id", "sales_id"].some((k) => k in patch)) return null;
+  if (!["visit_status", "technician_id", "sales_id", "no_purchase_reason", "no_purchase_note"].some((k) => k in patch)) return null;
   if ("sales_id" in patch && !patch.sales_id && current.sales_id) return { code: "salesRequired", field: "sales_id" };
   const next = { ...current, ...patch };
   if (next.visit_status === "done" && !next.technician_id) return { code: "doneNeedsMaster", field: "technician_id" };
   if (next.visit_status === "in_progress" && !next.technician_id && !next.sales_id)
     return { code: "inProgressNeedsStaff", field: "technician_id" };
+  if (next.visit_status === "no_purchase") {
+    if (!next.no_purchase_reason) return { code: "noPurchaseNeedsReason", field: "no_purchase_reason" };
+    if (next.no_purchase_reason === "other" && !next.no_purchase_note?.trim()) return { code: "otherNeedsNote", field: "no_purchase_note" };
+  }
   return null;
 }
 
@@ -45,6 +54,8 @@ export const appointmentPatchSchema = z.object({
   scheduled_at: z.iso.datetime({ offset: true }),
   booking_confirm: z.enum(BOOKING_STATUS_VALUES),
   visit_status: z.enum(VISIT_STATUS_VALUES),
+  no_purchase_reason: z.enum(NO_PURCHASE_REASON_VALUES).nullable(),
+  no_purchase_note: z.string().trim().max(500).transform((v) => v || null).nullable(),
   service_categories: serviceCategoriesSchema,
   service_ids: z.array(z.uuid()).max(100).transform((ids) => [...new Set(ids)]),
   staff_id: z.uuid().nullable(),

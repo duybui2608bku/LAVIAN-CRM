@@ -73,6 +73,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-25 — Trạng thái lịch "Đã đến không mua" kèm lý do (openspec no-purchase-status)
+- **Thay đổi:** lịch hẹn có thêm trạng thái `no_purchase`, bắt buộc chọn 1 trong 9 lý do ("Khác" phải ghi chi tiết). Vẫn tính là khách đã đến, nên Khách đến và Tỉ lệ chốt không đổi. Báo cáo Sales thêm ô và cột Không mua, bảng Lý do không mua, ô và cột TB / khách mua (Giá trị thẻ bán / số khách mua, mỗi khách đếm 1 lần). Lịch đã có thẻ thì không chọn được; bán thẻ trong ngày thì lịch tự về Đã đến.
+- **File ảnh hưởng:** `supabase/migrations/20261225170000_no_purchase_status.sql`, `types/appointment.ts`, `lib/{appointments,kpi,sales-report,assistant-knowledge}.ts` (+ test), `app/(app)/{appointments,cards/report,customers}/`, `components/{appointments,customers,reports}/`, `messages/*.json`, `openspec/changes/no-purchase-status/*`
+- **Còn dở / ghi chú:** migration ĐÃ chạy trên DB thật 25/12 (không sao lưu trước: máy chưa có pg_dump; chỉ thêm 2 cột trống và sửa hàm). Lịch cũ Đã đến mà chưa có thẻ giữ nguyên, Sales tự đổi nếu cần. Chưa xem trên trình duyệt.
+
 ### 2026-12-25 — Báo cáo từng bộ phận nằm trong menu của bộ phận đó (openspec reports-in-department-menu)
 - **Thay đổi:** Báo cáo Telesales xuống dưới Khách hàng, Báo cáo Sales dưới Quản lý bán hàng, Báo cáo Master dưới Tour. "Báo cáo" ở nhóm Quản trị chỉ còn trang tổng. Đường dẫn và quyền giữ nguyên.
 - **File ảnh hưởng:** `lib/menu.ts` (+ test), `lib/assistant-knowledge.ts`

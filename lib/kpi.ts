@@ -13,8 +13,10 @@
  */
 
 /** Status tính là khách đã đến — khớp trigger DB `sync_appointment_checked_in` (checked_in). */
-export const ARRIVED_STATUSES: readonly string[] = ["arrived", "in_progress", "done"];
+export const ARRIVED_STATUSES: readonly string[] = ["arrived", "in_progress", "done", "no_purchase"];
 export const isArrived = (visitStatus: string) => ARRIVED_STATUSES.includes(visitStatus);
+/** Bán thẻ được ở lịch này: khách đã đến; lịch "Đã đến không mua" phải đổi lại Đã đến trước (RPC create_treatment_card cũng chặn). */
+export const canSellAt = (visitStatus: string) => isArrived(visitStatus) && visitStatus !== "no_purchase";
 
 export const hasDeposit = (amount: number | string | null | undefined) => Number(amount ?? 0) > 0;
 

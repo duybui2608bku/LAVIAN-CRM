@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  appointmentStats, canConfirmShowUp, canSetVisitStatus, validateVisitStatus, appointmentPatchSchema, nearestByCustomer, newCustomerAppointmentIds, ARRIVED_STATUSES, BOOKING_STATUS_VALUES, VISIT_STATUS_VALUES,
+  appointmentStats, canConfirmShowUp, canSetVisitStatus, validateVisitStatus, appointmentPatchSchema, nearestByCustomer, newCustomerAppointmentIds, ARRIVED_STATUSES, BOOKING_STATUS_VALUES, NO_PURCHASE_REASON_VALUES, VISIT_STATUS_VALUES,
 } from "./appointments.ts";
 
 test("appointment edits validate dates, IDs and whitelist; no tour fields", () => {
@@ -39,9 +39,10 @@ test("trạng thái xác nhận lịch: 4 giá trị, khớp BOOKING_STATUSES, t
   }
 });
 
-test("Status lịch hẹn: 6 giá trị khớp VISIT_STATUSES, từ chối giá trị lạ", async () => {
-  const { VISIT_STATUSES } = await import("../types/appointment.ts");
+test("Status lịch hẹn: 7 giá trị khớp VISIT_STATUSES, từ chối giá trị lạ", async () => {
+  const { NO_PURCHASE_REASONS, VISIT_STATUSES } = await import("../types/appointment.ts");
   assert.deepEqual([...VISIT_STATUS_VALUES], [...VISIT_STATUSES]);
+  assert.deepEqual([...NO_PURCHASE_REASON_VALUES], [...NO_PURCHASE_REASONS]);
   for (const v of VISIT_STATUSES) assert.deepEqual(appointmentPatchSchema.parse({ visit_status: v }), { visit_status: v });
   for (const v of ["show_up", "", null, true]) assert.equal(appointmentPatchSchema.safeParse({ visit_status: v }).success, false);
 });
@@ -120,6 +121,11 @@ test("Quy tắc E3: Master/Sales theo trạng thái", () => {
   assert.equal(validateVisitStatus({ visit_status: "done", technician_id: "m" }, cur), null);
   assert.deepEqual(validateVisitStatus({ visit_status: "in_progress" }, cur), { code: "inProgressNeedsStaff", field: "technician_id" });
   assert.equal(validateVisitStatus({ visit_status: "in_progress", sales_id: "s" }, cur), null);
+  // Đã đến không mua: cần lý do, lý do Khác cần chi tiết.
+  assert.equal(validateVisitStatus({ visit_status: "no_purchase" }, cur)?.code, "noPurchaseNeedsReason");
+  assert.equal(validateVisitStatus({ visit_status: "no_purchase", no_purchase_reason: "price" }, cur), null);
+  assert.equal(validateVisitStatus({ visit_status: "no_purchase", no_purchase_reason: "other", no_purchase_note: " " }, cur)?.code, "otherNeedsNote");
+  assert.equal(validateVisitStatus({ no_purchase_reason: null }, { ...cur, visit_status: "no_purchase", no_purchase_reason: "price" })?.code, "noPurchaseNeedsReason");
   // Lịch cũ vi phạm vẫn sửa được trường không liên quan.
   assert.equal(validateVisitStatus({ scheduled_at: "x" } as never, { ...cur, visit_status: "done" }), null);
   // Gỡ Master khỏi lịch Đã thực hiện → lỗi.
