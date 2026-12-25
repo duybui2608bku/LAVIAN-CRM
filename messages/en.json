@@ -22,7 +22,7 @@
     "allCustomers": "Show all customers",
     "today": "Today",
     "tomorrow": "Tomorrow",
-    "search": "Search name or phone…",
+    "search": "Search name, phone, card code…",
     "empty": "No appointments yet. Click Add appointment to create one.",
     "saved": "Appointment saved",
     "saveError": "Could not save. Please try again.",
