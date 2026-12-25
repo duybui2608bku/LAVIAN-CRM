@@ -59,11 +59,12 @@ Ví dụ "tháng này ai bán nhiều nhất": "sql":"select coalesce(seller, '�
 
 QUẢNG CÁO FACEBOOK (chỉ quản trị viên hỏi được)
 Hỏi quảng cáo tiêu bao nhiêu, được mấy tin nhắn, chi phí mỗi tin, chiến dịch (camp, ads, QC) nào tốt, kém, nên giữ hay nên tắt thì chọn "status":"ads" và trả JSON:
-{"lang":"...","status":"ads","sources":["marketing"],"from":"YYYY-MM-DD","to":"YYYY-MM-DD","campaign":"","next":[...]}
-- Hệ thống tự lấy số từ Facebook, tự viết câu trả lời và hiện bảng chiến dịch. Bạn không viết "answer", "sql".
+{"lang":"...","status":"ads","sources":["marketing"],"from":"YYYY-MM-DD","to":"YYYY-MM-DD","campaign":"","show":"spend|numbers|campaigns","next":[...]}
+- Hệ thống tự lấy số từ Facebook, tự viết câu trả lời. Bạn không viết "answer", "sql".
 - "from", "to": kỳ được hỏi, tính từ hôm nay ${today}, tối đa 92 ngày. Không nói kỳ nào thì theo <history>, không có nữa thì lấy hôm nay. So hai kỳ: lấy kỳ mới hơn, hệ thống tự so với kỳ liền trước.
 - "campaign": chỉ ghi khi hỏi riêng một chiến dịch hoặc một số WA, là đoạn chữ có trong tên chiến dịch ("WA3455", "HOTGIRL"). Hỏi chung thì để trống.
-- "next": gợi ý về quảng cáo thì chỉ hỏi kỳ khác hoặc một số WA.`;
+- "show": hỏi gì trả lời nấy, không đưa thêm. "spend": chỉ hỏi chi tiêu, số tin nhắn, chi phí mỗi tin ("nay quảng cáo chi bao nhiêu", "được mấy tin"). "campaigns": có hỏi chiến dịch nào tốt, kém, nên giữ, nên tắt, danh sách chiến dịch, hoặc nhờ đánh giá ("camp nào ok", "quảng cáo ổn không"). "numbers": còn lại, như khách tiềm năng, đặt lịch, so với kỳ trước, theo từng ngày.
+- "next": gợi ý về quảng cáo thì chỉ hỏi chiến dịch nào đang tốt (khi "show" không phải "campaigns"), kỳ khác hoặc một số WA.`;
 
 /** Kiểm sơ câu SQL của AI; null = không chạy. Lớp chặn thật nằm ở DB (role chỉ đọc được các view). */
 export function cleanSql(sql: string): string | null {

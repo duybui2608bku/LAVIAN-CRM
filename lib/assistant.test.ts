@@ -185,8 +185,9 @@ test("quảng cáo: chỉ quản trị viên hỏi được, kỳ phải hợp l
   assert.doesNotMatch(buildSystem(sales, vi, "vi", [], "2026-12-25"), /QUẢNG CÁO FACEBOOK|"ads"/);
   const reply = (o: object) => JSON.stringify({ status: "ads", from: "2026-12-25", to: "2026-12-25", ...o });
   assert.deepEqual(parseReply(reply({ campaign: "WA3455" }), [], true), {
-    status: "answer", lang: undefined, answer: "", sources: ["marketing"], next: [], ads: { from: "2026-12-25", to: "2026-12-25", campaign: "WA3455" },
+    status: "answer", lang: undefined, answer: "", sources: ["marketing"], next: [], ads: { from: "2026-12-25", to: "2026-12-25", campaign: "WA3455", show: "numbers" },
   });
+  assert.equal(parseReply(reply({ show: "spend" }), [], true)?.ads?.show, "spend");
   assert.equal(parseReply(reply({})), null); // không phải quản trị viên
   for (const bad of [{ from: "" }, { to: "2026-12-01" }, { from: "hôm nay" }]) assert.equal(parseReply(reply(bad), [], true), null, JSON.stringify(bad));
 });

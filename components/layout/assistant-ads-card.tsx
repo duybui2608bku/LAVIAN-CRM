@@ -150,7 +150,7 @@ export function AssistantAdsCard({ card }: { card: AdsCard }) {
       </section>
       {card.days.length ? <DayBars card={card} money={money} /> : null}
       {card.groups.map((g) => <Group key={g.verdict} group={g} card={card} money={money} pct={pct} />)}
-      <p className="m-0 border-t border-border px-4 py-3 text-xs text-muted-foreground">{t("rule")}</p>
+      {card.groups.length ? <p className="m-0 border-t border-border px-4 py-3 text-xs text-muted-foreground">{t("rule")}</p> : null}
     </article>
   );
 }

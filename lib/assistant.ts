@@ -4,7 +4,7 @@
  */
 import { z } from "zod";
 
-import type { AdsCard, AdsQuery } from "./assistant-ads.ts";
+import { ADS_SHOWS, type AdsCard, type AdsQuery, type AdsShow } from "./assistant-ads.ts";
 import { cleanSql, dataPrompt, usesResult, type DataQuery } from "./assistant-data.ts";
 import type { AssistantDoc } from "./assistant-docs.ts";
 import { canReadDetail, TOPICS } from "./assistant-knowledge.ts";
@@ -168,9 +168,10 @@ const replySchema = z.object({
   from: z.string().catch(""),
   to: z.string().catch(""),
   campaign: z.string().catch(""),
+  show: z.enum(ADS_SHOWS).catch("numbers"),
 });
 
-type ParsedReply = { status: ReplyStatus; lang?: ReplyLang; answer: string; sources: string[]; next?: string[]; /** Có thì `answer` còn chỗ trống, phải chạy câu này rồi ghép (`renderData`). */ query?: DataQuery; /** Có thì `answer` trống, phải lấy số từ Facebook rồi viết (`adsText`). */ ads?: AdsQuery };
+type ParsedReply = { status: ReplyStatus; lang?: ReplyLang; answer: string; sources: string[]; next?: string[]; /** Có thì `answer` còn chỗ trống, phải chạy câu này rồi ghép (`renderData`). */ query?: DataQuery; /** Có thì `answer` trống, phải lấy số từ Facebook rồi viết (`adsReply`). */ ads?: AdsQuery & { show: AdsShow } };
 
 /**
  * Kiểm câu trả lời của AI; null = sai định dạng (gọi lại). Chữ của AI chỉ được dùng khi dẫn được chủ đề có thật: "answer", hoặc câu giới thiệu
@@ -197,8 +198,8 @@ export function parseReply(text: string, docs: readonly AssistantDoc[] = [], dat
   const answer = plain(r.data.answer).slice(0, MAX_ANSWER);
   const next = r.data.next.map(plain).filter((q) => q && q.length <= 100).slice(0, 2);
   if (status === "ads") {
-    const { from, to } = r.data;
-    return data && !rangeError(from, to) ? { status: "answer", lang, answer: "", sources: ["marketing"], next, ads: { from, to, campaign: plain(r.data.campaign).slice(0, 80) } } : null;
+    const { from, to, show } = r.data;
+    return data && !rangeError(from, to) ? { status: "answer", lang, answer: "", sources: ["marketing"], next, ads: { from, to, campaign: plain(r.data.campaign).slice(0, 80), show } } : null;
   }
   if (status === "data") {
     const query = { sql: cleanSql(r.data.sql) ?? "", answer, row: plain(r.data.row).slice(0, 500), empty: plain(r.data.empty).slice(0, 500) };

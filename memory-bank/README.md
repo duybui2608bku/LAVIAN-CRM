@@ -74,6 +74,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-25 — Trợ lý CRM: hỏi quảng cáo gì trả lời nấy
+- **Thay đổi:** "nay quảng cáo chi bao nhiêu" chỉ còn một câu, không thẻ. Hỏi đặt lịch, khách tiềm năng, so kỳ trước thì thêm thẻ số liệu. Hỏi chiến dịch nào tốt hoặc nhờ đánh giá mới nêu Đang tốt / Nên xem lại. AI chọn mức ở trường `show`.
+- **File ảnh hưởng:** `lib/assistant-ads.ts`, `lib/assistant{,-data,-server,-knowledge}.ts` (+ test), `components/layout/assistant-ads-card.tsx`, `openspec/changes/assistant-ads-card/`
+- **Còn dở / ghi chú:** câu trả lời cũ đã lưu trong khung chat vẫn giữ thẻ đầy đủ.
+
 ### 2026-12-25 — Lý do không mua nằm chung Ghi chú Sales (openspec no-purchase-status)
 - **Thay đổi:** lý do + chi tiết của lịch Đã đến không mua hiện như 1 ghi chú Sales (avatar, người ghi, giờ), không còn dòng riêng phía trên. Áp dụng ở cột bảng, drawer Ghi chú Sales, drawer lịch hẹn. Chỉ gộp lúc hiện: lý do vẫn lưu ở `no_purchase_reason` / `no_purchase_note` cho báo cáo; người ghi + giờ lấy từ `clinic_appointment_logs`.
 - **File ảnh hưởng:** `lib/appointments.ts` (+ test), `app/(app)/appointments/page.tsx`, `components/appointments/{status-tags,appointments-manager,appointment-drawer,appointment-board}.tsx`, `types/appointment.ts`, `lib/assistant-knowledge.ts`
