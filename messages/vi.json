@@ -405,7 +405,7 @@
     "allDepartment": "Tất cả bộ phận",
     "noDepartment": "Chưa gán bộ phận",
     "colSmaxId": "ID SMAX",
-    "smaxIdHint": "Sửa ID nhân viên SMAX (24 ký tự) — dùng cho báo cáo Telesales",
+    "smaxIdHint": "Sửa ID nhân viên SMAX (24 ký tự) — dùng để biết ai nhắn khách ở trang Chăm sóc khách hàng",
     "smaxIdOk": "Đã cập nhật ID SMAX",
     "editTitle": "Sửa người dùng",
     "save": "Lưu",
@@ -722,15 +722,15 @@
     "staffTitle": "Hiệu suất nhân viên Telesales",
     "col": {
       "staff": "Nhân viên",
+      "data": "Data",
       "bookings": "Lượt đặt lịch",
       "oldBookings": "Lượt đặt lịch cũ",
       "bookingRate": "Tỉ lệ đặt lịch",
       "showUp": "Đã đến"
     },
     "total": "Tổng",
-    "rateNote": "Tỉ lệ đặt lịch tính trên số hội thoại SMAX đã xử lý. Tỉ lệ đến tính trên số lịch có ngày hẹn trong kỳ.",
-    "smaxUnavailable": "Chưa tải được hội thoại SMAX nên chưa thể tính tỉ lệ đặt lịch.",
-    "notMapped": "Chưa ghép ID SMAX — quản trị viên nhập ở trang Người dùng",
+    "smaxUnavailable": "Chưa tải được Data từ SMAX",
+    "noTag": "Tên này chưa có tag nhân viên trên SMAX",
     "noStaff": "Không có nhân viên Telesales nào có số liệu trong kỳ này",
     "sources": "Đặt lịch theo nguồn",
     "source": {

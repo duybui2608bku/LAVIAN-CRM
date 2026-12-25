@@ -19,6 +19,6 @@ export interface Profile {
   role: UserRole;
   status: UserStatus;
   department: UserDepartment | null; // null = chưa gán bộ phận
-  smax_user_id: string | null; // user_id nhân viên trên SMAX (báo cáo Telesales)
+  smax_user_id: string | null; // user_id nhân viên trên SMAX (ai nhắn khách ở trang Chăm sóc)
   created_at: string;
 }

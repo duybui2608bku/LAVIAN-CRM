@@ -162,7 +162,7 @@ export async function getReport(from: string, to: string, source: ReportSource =
   } else if (team.value?.error) report.salesError = team.value.error;
 
   if (telesales.status === "rejected") {
-    report.telesales = { staff: [], error: normalizeError(telesales.reason).message, smaxError: undefined };
+    report.telesales = { staff: [], period: { from, to }, error: normalizeError(telesales.reason).message };
   } else if (telesales.value) report.telesales = telesales.value;
 
   if (master.status === "rejected") report.masterError = normalizeError(master.reason).message;

@@ -1,7 +1,7 @@
 /** Lấy hội thoại SMAX cho Báo cáo Smax — CHỈ server (env `SMAX_TOKEN`). Logic tính ở lib/smax-inbox.ts. */
 import { addDays } from "./date-presets";
 import { fetchMessagesByRef } from "./smax-messages";
-import { igPhoneIndex, igPhones, findPhones, normPhone, inboxDateRange, POTENTIAL_ALIASES, type IgByPhone, type InboxThread } from "./smax-inbox";
+import { buildInboxReport, createdIn, igPhoneIndex, igPhones, findPhones, normPhone, inboxDateRange, untilToday, POTENTIAL_ALIASES, type IgByPhone, type InboxReport, type InboxThread } from "./smax-inbox";
 import type { ThreadRef } from "./booking-check";
 import { memo, ttlCache } from "./ttl-cache.ts";
 import { te } from "@/lib/errors/translate";
@@ -157,6 +157,15 @@ export async function fetchIgByPhone(from: string, loaded: Promise<InboxThread[]
     }),
   );
   return igPhoneIndex(ig);
+}
+
+/** Báo cáo khách mới / khách cũ theo kênh và nhân viên — dùng chung Báo cáo SMAX và cột Data của Telesales để số luôn khớp. */
+export async function fetchInboxReport(from: string, to: string, fresh = false): Promise<InboxReport> {
+  // 1 lượt tải theo tin nhắn; khách mới lọc từ đó theo ngày tạo (`createdIn`).
+  const activeP = fetchInboxThreads(from, untilToday(to), {}, fresh);
+  // Khách IG chuyển sang WA → gộp theo SĐT (1 người, kênh = bên nhắn trước).
+  const [active, igByPhone] = await Promise.all([activeP, fetchIgByPhone(from, [activeP])]);
+  return buildInboxReport(createdIn(active, from, to), active, from, to, igByPhone);
 }
 
 // ponytail: cache trong bộ nhớ tiến trình server (lib/ttl-cache.ts). Dữ liệu quá khứ ít đổi (IG tạo trước kỳ, SĐT tìm trong tin) → 30 phút.

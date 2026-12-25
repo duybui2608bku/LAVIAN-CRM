@@ -8,7 +8,9 @@ import {
   findPhones,
   igPhoneIndex,
   inboxDateRange,
+  staffAlias,
   staffAvatars,
+  staffData,
   statusTotal,
   sumChannels,
   UNASSIGNED,
@@ -363,4 +365,25 @@ test("staffAvatars ghép tag tên SMAX với tài khoản CRM theo tên", () => 
   assert.equal(avatars.bulan, "b.png");
   assert.equal(avatars["tiara-kania"], "t.png");
   assert.equal(avatars.angel, null);
+});
+
+test("staffAlias / staffData: Data = khách mới mang tag tên, WA + IG; khách 2 tag tính cho cả hai", () => {
+  assert.equal(staffAlias("ica"), "ica");
+  assert.equal(staffAlias(" Tiara "), "tiara-kania");
+  assert.equal(staffAlias("Tiara Kania"), "tiara-kania");
+  assert.equal(staffAlias("Tia"), undefined);
+  assert.equal(staffAlias(""), undefined);
+
+  const at = "2026-11-13T03:00:00Z";
+  const thread = (id: string, platform: string, tags: string[], created_at = at) => ({ ...t(id, platform, tags), created_at });
+  const created = [
+    thread("1", "whatsappweb", ["ken"]),
+    thread("2", "instagram", ["ken", "zila"]),
+    thread("3", "instagram", []),
+  ];
+  const data = staffData(buildInboxReport(created, created, "2026-11-13", "2026-11-13"));
+  assert.equal(data.ken, 2);
+  assert.equal(data.zila, 1);
+  assert.equal(data.ica, 0);
+  assert.equal(UNASSIGNED in data, false);
 });

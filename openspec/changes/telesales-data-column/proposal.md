@@ -1,0 +1,22 @@
+# Bảng Hiệu suất nhân viên Telesales: cột Data
+
+## Why
+Trưởng nhóm cần biết mỗi Telesales nhận bao nhiêu data và đặt được bao nhiêu lịch từ số đó. Bảng hiện chỉ có Tỉ lệ đặt lịch, tính trên hội thoại SMAX theo ID tài khoản, mà chỉ Zila đã ghép ID nên các bạn khác đều hiện "-".
+
+## What Changes
+- Thêm cột **Data** sau cột Nhân viên: số khách mới trong kỳ mang tag tên nhân viên trên SMAX. Cùng cách đếm với cột Khách mới ở Báo cáo SMAX.
+- **Tỉ lệ đặt lịch** = Lượt đặt lịch mới / Data. Bỏ mẫu số cũ (hội thoại xử lý theo ID SMAX).
+- Ghép tag với tài khoản CRM theo tên, không cần nhập ID SMAX.
+- Data tải riêng (6–9 giây ở lần đầu vì phải đọc hội thoại SMAX), phần còn lại của trang không phải chờ. Tối đa 92 ngày.
+- Áp dụng ở cả `/reports` và `/reports/telesales`.
+
+## Capabilities
+
+### New Capabilities
+
+### Modified Capabilities
+- `kpi-definitions`: định nghĩa Data và Tỉ lệ đặt lịch theo Telesales.
+
+## Impact
+- `app/api/telesales-data/route.ts` (mới), `lib/{smax-inbox,smax-threads,telesales-report,marketing}.ts`, `app/(app)/reports/`, `components/reports/telesales-report-view.tsx`, `messages/*.json`, `lib/assistant-knowledge.ts`.
+- Không đổi DB.

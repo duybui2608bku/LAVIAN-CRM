@@ -3,8 +3,8 @@
 import { requirePermission } from "@/lib/auth";
 import { normalizeError } from "@/lib/errors";
 import { rangeError } from "@/lib/reports";
-import { buildInboxReport, createdIn, staffAvatars, untilToday, type InboxReport } from "@/lib/smax-inbox";
-import { fetchIgByPhone, fetchInboxThreads } from "@/lib/smax-threads";
+import { staffAvatars, type InboxReport } from "@/lib/smax-inbox";
+import { fetchInboxReport } from "@/lib/smax-threads";
 import { createClient } from "@/lib/supabase/server";
 import { te } from "@/lib/errors/translate";
 
@@ -37,13 +37,5 @@ export type SmaxReport = { inbox: InboxReport };
  * Hội thoại cache 2 phút (dùng chung Marketing); `fresh` (nút Làm mới) tải lại từ SMAX.
  */
 export async function getSmaxReport(from: string, to: string, fresh = false): Promise<Result<SmaxReport>> {
-  return withRange(from, to, async () => {
-    // 1 lượt tải theo tin nhắn; khách mới lọc từ đó theo ngày tạo (`createdIn`).
-    const activeP = fetchInboxThreads(from, untilToday(to), {}, fresh === true);
-    // Khách IG chuyển sang WA → gộp theo SĐT (1 người, kênh = bên nhắn trước).
-    const [active, igByPhone] = await Promise.all([activeP, fetchIgByPhone(from, [activeP])]);
-    return {
-      inbox: buildInboxReport(createdIn(active, from, to), active, from, to, igByPhone),
-    };
-  });
+  return withRange(from, to, async () => ({ inbox: await fetchInboxReport(from, to, fresh === true) }));
 }
