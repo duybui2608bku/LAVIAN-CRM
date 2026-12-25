@@ -3,6 +3,8 @@
  * Ngày là `YYYY-MM-DD` theo UTC+7, kỳ = [from, to]. Đã đến / Mua theo lib/kpi.ts, tiền thẻ theo `cardMoney`.
  *  - Giá trị, Số thẻ, Voucher = thẻ TẠO trong kỳ (giá trị hiện tại của thẻ).
  *  - Bán thêm = dịch vụ bán thêm TRONG kỳ, kể cả trên thẻ kỳ trước; bỏ dịch vụ / thẻ đã hoàn (khớp trang Lịch sử).
+ *  - TB / khách mua = Giá trị / số khách có thẻ tạo trong kỳ (mỗi khách đếm 1 lần dù mua nhiều thẻ, kể cả mua của 2 Sales ở dòng Tổng).
+ *  - Không mua = lịch "Đã đến không mua" có ngày hẹn trong kỳ; vẫn nằm trong Khách đến.
  *  - Đã thu   = cọc trừ vào thẻ + khoản thu − hoàn, theo ngày có tiền. Hoa hồng = 0,5% Đã thu.
  *  - Công nợ  = số dư hiện tại của mọi thẻ, không theo kỳ.
  * Trang chỉ hiện số liệu tổng hợp, không có danh sách khách / thẻ (chủ dự án chốt 2026-12-17).
@@ -24,6 +26,7 @@ export type SalesPerson = { id: string; user_name: string | null; avatar_url: st
 export type SalesCard = {
   id: string;
   code: string;
+  customer_id: string;
   created_at: string;
   deposit_used: number;
   voucher_amount: number;
@@ -38,10 +41,11 @@ export type SalesCard = {
 export type SalesVisit = {
   scheduled_at: string;
   visit_status: string;
+  no_purchase_reason?: string | null;
   sales: SalesPerson | null;
 };
 
-const TOTALS = ["arrived", "cards", "value", "upsale", "vouchers", "discount", "collected", "commission", "due", "dueCards"] as const;
+const TOTALS = ["arrived", "noPurchase", "cards", "buyers", "value", "upsale", "vouchers", "discount", "collected", "commission", "due", "dueCards"] as const;
 export type SalesTotals = Record<(typeof TOTALS)[number], number>;
 export type SellerRow = SalesTotals & {
   /** null = thẻ / lịch chưa gán được cho ai. */
@@ -54,6 +58,8 @@ export type SalesReportData = {
   cur: SalesTotals;
   prev: SalesTotals;
   sellers: SellerRow[];
+  /** Lý do khách không mua trong kỳ, nhiều nhất trước. */
+  reasons: { reason: string; n: number }[];
   /** Lịch trong kỳ đã qua ngày mà còn Chưa đến → tỉ lệ chốt chưa đúng. */
   overdue: number;
 };
@@ -91,20 +97,29 @@ export function buildSalesReport(input: {
 
   const cardsOf = groupBy(cards, (c) => c.who?.id ?? null);
   const visitsOf = groupBy(visits, (v) => v.sales?.id ?? null);
+  const buyers = (xs: readonly SalesCard[]) => new Set(xs.map((c) => c.customer_id)).size;
+  // Khách mua của 2 Sales có mặt ở 2 dòng → dòng Tổng đếm lại, không cộng.
+  const totalsOf = (rows: readonly SellerRow[], a: string, b: string): SalesTotals => ({
+    ...sellerTotals(rows),
+    buyers: buyers(cards.filter((c) => { const d = vnDay(c.created_at); return d >= a && d <= b; })),
+  });
   const rowsOf = (a: string, b: string): SellerRow[] => {
     const within = (iso: string) => { const d = vnDay(iso); return d >= a && d <= b; };
     const paid = new Map(salesCommission(money, a, b).map((r) => [r.seller, r]));
     return [...people].map(([id, p]) => {
       const own = cardsOf.get(id) ?? [];
       const sold = own.filter((c) => within(c.created_at));
+      const came = (visitsOf.get(id) ?? []).filter((v) => arrivedIn(v, a, b));
       const owing = own.map((c) => cardMoney(c).due).filter((due) => due > 0);
       const sum = (xs: number[]) => xs.reduce((s, x) => s + x, 0);
       return {
         id,
         name: p?.user_name ?? null,
         avatar_url: p?.avatar_url ?? null,
-        arrived: (visitsOf.get(id) ?? []).filter((v) => arrivedIn(v, a, b)).length,
+        arrived: came.length,
+        noPurchase: came.filter((v) => v.visit_status === "no_purchase").length,
         cards: sold.length,
+        buyers: buyers(sold),
         value: sum(sold.map((c) => cardMoney(c).value)),
         upsale: sum(own.filter((c) => c.refund_amount == null).flatMap((c) =>
           c.items.filter((i) => i.is_upsale && i.refund_amount == null && within(i.created_at)).map((i) => i.price))),
@@ -124,9 +139,11 @@ export function buildSalesReport(input: {
     .sort((x, y) => y.value - x.value || y.collected - x.collected);
 
   return {
-    cur: sellerTotals(sellers),
-    prev: sellerTotals(rowsOf(input.prev.from, input.prev.to)),
+    cur: totalsOf(sellers, from, to),
+    prev: totalsOf(rowsOf(input.prev.from, input.prev.to), input.prev.from, input.prev.to),
     sellers,
+    reasons: [...groupBy(visits.filter((v) => v.visit_status === "no_purchase" && arrivedIn(v, from, to)), (v) => v.no_purchase_reason ?? "other")]
+      .map(([reason, vs]) => ({ reason, n: vs.length })).sort((x, y) => y.n - x.n),
     // Lịch chưa đến thường chưa có Sales → đếm cả team, kể cả khi Sales xem số của mình.
     overdue: input.visits.filter((v) => {
       const day = vnDay(v.scheduled_at);

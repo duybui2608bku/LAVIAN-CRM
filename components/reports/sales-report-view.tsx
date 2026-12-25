@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Alert, Table, type TableProps } from "antd";
 import { useLocale, useTranslations } from "next-intl";
-import { CreditCard, HandCoins, ReceiptText, Target, TrendingUp, Wallet } from "lucide-react";
+import { CreditCard, HandCoins, ReceiptText, ShoppingBag, Target, TrendingUp, UserX, Wallet } from "lucide-react";
 
 import { getSalesReport } from "@/app/(app)/cards/report/actions";
 import { MetricList } from "@/components/common/metric-list";
@@ -20,6 +20,7 @@ import { formatRupiah } from "@/lib/currency";
 import { ratio, SALES_RATE } from "@/lib/reports";
 import type { SalesReportData, SalesTotals, SellerRow } from "@/lib/sales-report";
 import { cn } from "@/lib/utils";
+import type { NoPurchaseReason } from "@/types/appointment";
 
 const money = (v: number) => (v ? <span className="whitespace-nowrap tabular-nums">{formatRupiah(v)}</span> : DASH);
 
@@ -48,6 +49,8 @@ export function SalesReportView({ team }: { team: boolean }) {
 
   const value = (v?: number) => (v == null ? "—" : formatRupiah(v));
   const avg = total ? ratio(total.value, total.cards) : null;
+  const perBuyer = (s?: SalesTotals) => (s ? ratio(s.value, s.buyers) : null) ?? undefined;
+  const avgBuyer = perBuyer(total ?? undefined);
 
   return (
     <>
@@ -57,14 +60,18 @@ export function SalesReportView({ team }: { team: boolean }) {
 
       <div className={cn("fade-load flex flex-col gap-4", pending && report && "is-loading")}>
         {/* Điện thoại: 2 số tiền lớn mỗi số 1 hàng để không bị cắt. */}
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 [&>:nth-child(-n+2)]:max-lg:col-span-2">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 [&>:nth-child(-n+2)]:max-lg:col-span-2">
           <StatCard label={t("value")} icon={ReceiptText} loading={!report} value={value(total?.value)} hint={<DeltaHint cur={total?.value} prev={data?.prev.value} />} />
           <StatCard label={t("collected")} icon={Wallet} iconTone="success" loading={!report} value={value(total?.collected)}
             hint={<DeltaHint cur={total?.collected} prev={data?.prev.collected} />} />
           <StatCard label={t("cards")} icon={CreditCard} loading={!report} value={total ? num(total.cards) : "—"}
             hint={<DeltaHint cur={total?.cards} prev={data?.prev.cards} note={avg == null ? null : t("average", { value: formatRupiah(Math.round(avg)) })} />} />
+          <StatCard label={t("perBuyer")} icon={ShoppingBag} loading={!report} value={value(avgBuyer == null ? undefined : Math.round(avgBuyer))}
+            hint={<DeltaHint cur={avgBuyer} prev={perBuyer(data?.prev)} note={total ? t("buyers", { n: num(total.buyers) }) : null} />} />
           <StatCard label={t("closeRate")} icon={Target} iconTone="info" loading={!report} value={pct(total ? ratio(total.cards, total.arrived) : null)}
             hint={total ? t("ofArrived", { n: num(total.arrived) }) : null} />
+          <StatCard label={t("noPurchase")} icon={UserX} iconTone="destructive" loading={!report} value={total ? num(total.noPurchase) : "—"}
+            hint={total?.arrived ? t("shareOfArrived", { pct: pct(ratio(total.noPurchase, total.arrived)) }) : null} />
           <StatCard label={t("upsale")} icon={TrendingUp} iconTone="info" loading={!report} value={value(total?.upsale)}
             hint={<DeltaHint cur={total?.upsale} prev={data?.prev.upsale} />} />
           <StatCard label={t("dueNow")} icon={HandCoins} iconTone="warning" loading={!report} value={value(total?.due)}
@@ -79,8 +86,29 @@ export function SalesReportView({ team }: { team: boolean }) {
           <SalesTeamTable data={data} loading={!report} />
           <p className="text-xs text-muted-foreground">{t("note")}</p>
         </Section> : null}
+
+        <Section title={t("reasons")}>
+          <NoPurchaseTable reasons={data?.reasons ?? []} loading={!report} />
+        </Section>
       </div>
     </>
+  );
+}
+
+/** Lý do khách đến không mua: số khách + tỉ trọng trên tổng khách không mua. */
+function NoPurchaseTable({ reasons, loading }: { reasons: SalesReportData["reasons"]; loading: boolean }) {
+  const t = useTranslations("salesReport");
+  const tr = useTranslations("appointments.noPurchaseReason");
+  const locale = useLocale();
+  const total = reasons.reduce((s, r) => s + r.n, 0);
+  return (
+    <DataTable<SalesReportData["reasons"][number]> rowKey="reason" pageSize={0} loading={loading} dataSource={reasons} empty={t("reasonsEmpty")}
+      columns={[
+        { key: "reason", title: t("reason"), render: (_, r) => tr(r.reason as NoPurchaseReason) },
+        { key: "n", title: t("customers"), align: "right", width: 110, render: (_, r) => <span className="tabular-nums">{r.n.toLocaleString(locale)}</span> },
+        { key: "share", title: t("share"), align: "right", width: 90, render: (_, r) => <span className="tabular-nums">
+          {(r.n / total).toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 })}</span> },
+      ]} />
   );
 }
 
@@ -102,9 +130,11 @@ export function SalesTeamTable({ data, loading }: {
     const metrics = (r: SalesTotals) => [
       { label: t("cards"), value: num(r.cards) },
       { label: t("value"), value: money(r.value) },
+      { label: t("perBuyer"), value: money(Math.round(ratio(r.value, r.buyers) ?? 0)) },
       { label: t("collected"), value: money(r.collected) },
       { label: t("commission", { rate: SALES_RATE * 100 }), value: money(r.commission) },
       { label: t("arrived"), value: num(r.arrived) },
+      { label: t("noPurchase"), value: num(r.noPurchase) },
       { label: t("closeRate"), value: pct(ratio(r.cards, r.arrived)) },
       { label: t("upsale"), value: money(r.upsale) },
       { label: t("voucher") + " (" + num(r.vouchers) + ")", value: money(r.discount) },
@@ -124,7 +154,9 @@ export function SalesTeamTable({ data, loading }: {
     { key: "name", title: t("seller"), fixed: "left", render: (_, r) => person(r) },
     { key: "value", title: t("value"), align: "right", render: (_, r) => money(r.value) },
     { key: "cards", title: t("cards"), align: "right", render: (_, r) => <span className="tabular-nums">{num(r.cards)}</span> },
+    { key: "perBuyer", title: t("perBuyer"), align: "right", render: (_, r) => money(Math.round(ratio(r.value, r.buyers) ?? 0)) },
     { key: "arrived", title: t("arrived"), align: "right", render: (_, r) => <span className="tabular-nums">{num(r.arrived)}</span> },
+    { key: "noPurchase", title: t("noPurchase"), align: "right", render: (_, r) => r.noPurchase ? <span className="tabular-nums">{num(r.noPurchase)}</span> : DASH },
     { key: "closeRate", title: t("closeRate"), align: "right", render: (_, r) => <span className="tabular-nums">{pct(ratio(r.cards, r.arrived))}</span> },
     { key: "upsale", title: t("upsale"), align: "right", render: (_, r) => money(r.upsale) },
     { key: "voucher", title: t("voucher"), align: "right", render: (_, r) => r.vouchers
@@ -139,7 +171,7 @@ export function SalesTeamTable({ data, loading }: {
       empty={t("empty")}
       summary={() => total && data!.sellers.length > 1 ? (
         <Table.Summary.Row className="bg-muted/50 font-semibold">
-          {[t("total"), money(total.value), num(total.cards), num(total.arrived), pct(ratio(total.cards, total.arrived)), money(total.upsale),
+          {[t("total"), money(total.value), num(total.cards), money(Math.round(ratio(total.value, total.buyers) ?? 0)), num(total.arrived), num(total.noPurchase), pct(ratio(total.cards, total.arrived)), money(total.upsale),
             <>{money(total.discount)} <span className="text-muted-foreground">({num(total.vouchers)})</span></>,
             money(total.collected), money(total.commission), money(total.due)].map((cell, i) => (
             <Table.Summary.Cell key={i} index={i} align={i ? "right" : undefined}><span className="tabular-nums">{cell}</span></Table.Summary.Cell>

@@ -5,7 +5,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { getCurrentProfile, requireAnyPermission, requirePermission } from "@/lib/auth";
-import { appointmentPatchSchema, canSetVisitStatus, validateVisitStatus } from "@/lib/appointments";
+import { appointmentPatchSchema, canConfirmShowUp, canSetVisitStatus, validateVisitStatus } from "@/lib/appointments";
 import { ARRIVED_STATUSES, confirmPatch, vnDay } from "@/lib/kpi";
 import { BOOKED_STAGE, MANUAL_SOURCES, sourceValue, type ManualSource } from "@/lib/customer-options";
 import { phoneOwner } from "@/lib/customers";
@@ -50,7 +50,7 @@ async function failure(error: unknown) {
 const onlySales = async () =>
   new AppError(await te("salesOnlyStatus"), { code: "FORBIDDEN", status: 403 });
 
-const RULE_FIELDS = ["visit_status", "technician_id", "sales_id"] as const;
+const RULE_FIELDS = ["visit_status", "technician_id", "sales_id", "no_purchase_reason", "no_purchase_note"] as const;
 type RuleRow = Parameters<typeof validateVisitStatus>[1];
 const NEW_ROW: RuleRow = { visit_status: "waiting", technician_id: null, sales_id: null };
 
@@ -189,13 +189,19 @@ export async function patchAppointment(id: string, input: AppointmentPatch): Pro
     z.uuid().parse(id);
     const parsed = appointmentPatchSchema.parse(input);
     if (parsed.visit_status !== undefined && !canSetVisitStatus(profile, parsed.visit_status)) throw await onlySales();
+    if ((parsed.no_purchase_reason || parsed.no_purchase_note) && !canConfirmShowUp(profile)) throw await onlySales();
     const db = await client();
     // Đọc lịch hiện tại 1 lần cho cả xác nhận lịch, quy tắc trạng thái và ShowUp; sửa ngày / nhóm DV… thì không cần đọc.
     const current: RuleRow | undefined = parsed.booking_confirm || RULE_FIELDS.some((f) => f in parsed)
-      ? must(await db.from("clinic_appointments").select("visit_status,technician_id,sales_id").eq("id", id).is("deleted_at", null).single())
+      ? must(await db.from("clinic_appointments").select("visit_status,technician_id,sales_id,no_purchase_reason,no_purchase_note").eq("id", id).is("deleted_at", null).single())
       : undefined;
     const patch = await resolveConfirm(parsed, current);
     await Promise.all([validateReferences(db, patch), checkRules(patch, current)]);
+    // Lịch đã bán thẻ thì không thể là "Đã đến không mua".
+    if (patch.visit_status === "no_purchase") {
+      const sold = must(await db.from("treatment_cards").select("id").eq("appointment_id", id).is("cancelled_at", null).limit(1));
+      if (sold.length) throw new AppError((await getTranslations("appointments.rule"))("noPurchaseHasCard"), { code: "VALIDATION", status: 400 });
+    }
     // Chỉ gửi ShowUp 1 lần: chưa đến → đến.
     const arriving = patch.visit_status !== undefined && ARRIVED_STATUSES.includes(patch.visit_status);
     const { data: saved, error } = await db.from("clinic_appointments").update(patch)

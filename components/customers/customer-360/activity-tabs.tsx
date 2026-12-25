@@ -139,7 +139,7 @@ function ChatSummaryBox({ data, staff, latestAt, onSaved }: {
 
 const KINDS = ["log", "card", "tour", "customer_note", "appointment_note", "sales_note"] as const;
 type Kind = (typeof KINDS)[number];
-const LOG_FIELDS: AppointmentLogField[] = ["scheduled_at", "booking_confirm", "visit_status", "service_categories", "service_ids",
+const LOG_FIELDS: AppointmentLogField[] = ["scheduled_at", "booking_confirm", "visit_status", "no_purchase_reason", "no_purchase_note", "service_categories", "service_ids",
   "staff_id", "sales_id", "technician_id", "bill_amount", "paid_amount", "note", "sales_note"];
 
 export function TimelineTab({ data, staff, composing, onSaved }: {

@@ -6,7 +6,7 @@ import { CalendarDays, CreditCard, History, Lightbulb, Plus, ReceiptText, Route,
 import { useLocale, useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { addCustomerNeed, addPortraitNote, setNeedStatus } from "@/app/(app)/customers/customer-360-actions";
-import { VisitStatusTag } from "@/components/appointments/status-tags";
+import { NoPurchaseReasonText, VisitStatusTag } from "@/components/appointments/status-tags";
 import { CardStatusTag, DueText, usageOf } from "@/components/cards/card-drawer";
 import { DASH, StatusTag } from "@/components/common/cells";
 import { Section } from "@/components/common/section";
@@ -69,6 +69,7 @@ export function OverviewTab({ data, staff }: { data: Customer360; staff: StaffRe
                 <span className="min-w-0 truncate">{services(a) || DASH}</span>
                 <span className="ms-auto"><VisitStatusTag status={a.visit_status} /></span>
               </div>
+              <NoPurchaseReasonText appointment={a} className="mt-1" />
               {/* Người thực hiện: Telesales · Sales · Master + người thực hiện thêm kèm vai trò. */}
               <p className="mt-1 text-xs text-muted-foreground">
                 {t("performers")}: {[

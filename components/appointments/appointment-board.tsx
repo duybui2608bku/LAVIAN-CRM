@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 
 import { patchAppointment } from "@/app/(app)/appointments/actions";
-import { CustomerDot } from "@/components/appointments/status-tags";
+import { CustomerDot, NoPurchaseReasonText } from "@/components/appointments/status-tags";
 import { DueText } from "@/components/cards/card-drawer";
 import { runAction } from "@/components/tour/tour-drawer";
 import { StatusTag } from "@/components/common/cells";
@@ -17,7 +17,7 @@ import { useServiceGroups } from "@/components/common/service-groups";
 import { useSheetData } from "@/components/common/sheet-data";
 import { cardMoney } from "@/lib/cards";
 import { formatIdr } from "@/lib/currency";
-import { confirmStatus, isArrived } from "@/lib/kpi";
+import { canSellAt, confirmStatus } from "@/lib/kpi";
 import { withoutSheetNotes } from "@/lib/sheet-data";
 import { cn } from "@/lib/utils";
 import {
@@ -103,7 +103,7 @@ function AppointmentCard({ row, customerMap, staff, newIds, cardByAppointment, d
 
   // Nút chính = bước tiếp theo của khách: đến → bán thẻ → thu tiền → xem thẻ; không có bước nào → mở chi tiết.
   const step = row.visit_status === "waiting" && canEdit ? "checkIn"
-    : isArrived(row.visit_status) && !card && canSell ? "sell"
+    : canSellAt(row.visit_status) && !card && canSell ? "sell"
       : card ? (money!.due > 0 ? "collect" : "card") : "details";
   const big = "h-11! min-w-0 flex-1";
   const primary = {
@@ -136,6 +136,8 @@ function AppointmentCard({ row, customerMap, staff, newIds, cardByAppointment, d
           label={t(`bookingStatus.${confirmStatus(row)}`)} />}
       </div>
     </header>
+
+    <NoPurchaseReasonText appointment={row} className="text-sm" />
 
     {teleNote ? <button type="button" onClick={() => onTeleNotes(customer)} aria-label={t("teleNote")}
       className="-my-1 line-clamp-2 rounded-md bg-muted/60 px-3 py-2 text-left text-sm text-muted-foreground active:bg-muted">

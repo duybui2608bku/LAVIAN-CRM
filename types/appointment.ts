@@ -18,17 +18,22 @@ export const BOOKING_STATUS_COLORS: Record<BookingStatus, string> = {
   rescheduled: "purple", // cùng màu với Status "Đổi lịch"
 };
 
-/** Status lịch hẹn (cột `visit_status`, Sales đổi). arrived/in_progress/done = đã đến (`checked_in`, trigger DB tính). */
-export const VISIT_STATUSES = ["waiting", "arrived", "in_progress", "done", "rescheduled", "cancelled"] as const;
+/** Status lịch hẹn (cột `visit_status`, Sales đổi). arrived/in_progress/done/no_purchase = đã đến (`checked_in`, trigger DB tính). */
+export const VISIT_STATUSES = ["waiting", "arrived", "in_progress", "done", "no_purchase", "rescheduled", "cancelled"] as const;
 export type VisitStatus = (typeof VISIT_STATUSES)[number];
 export const VISIT_STATUS_COLORS: Record<VisitStatus, string> = {
   waiting: "default",
   arrived: "blue",
   in_progress: "gold",
   done: "green",
+  no_purchase: "volcano",
   rescheduled: "purple",
   cancelled: "red",
 };
+
+/** Lý do "Đã đến không mua" — khớp check DB `clinic_appointments_no_purchase_reason_check`. `other` bắt buộc ghi chi tiết. */
+export const NO_PURCHASE_REASONS = ["price", "thinking", "family", "fear", "not_suitable", "no_service", "no_time", "competitor", "other"] as const;
+export type NoPurchaseReason = (typeof NO_PURCHASE_REASONS)[number];
 
 export interface Appointment {
   id: string;
@@ -37,6 +42,8 @@ export interface Appointment {
   booking_confirm: BookingConfirm; // Telesales gọi lại xác nhận lịch — Huỷ / Đổi lịch xem visit_status
   checked_in: boolean; // chỉ đọc — DB tính từ visit_status
   visit_status: VisitStatus;
+  no_purchase_reason?: NoPurchaseReason | null; // chỉ có khi visit_status = no_purchase (trigger DB tự xoá)
+  no_purchase_note?: string | null;
   service_categories: string[]; // nhóm dịch vụ Telesales chọn khi tạo lịch
   service_ids: string[]; // dịch vụ chi tiết — điền sau
   staff_id: string | null; // chăm sóc khách hàng
@@ -65,8 +72,8 @@ export type AppointmentCustomer = {
 };
 
 /** Trường lịch hẹn được log (khớp trigger `log_clinic_appointment_change`; tiền + note/sales_note chỉ còn ở log cũ). */
-export type AppointmentLogField = "scheduled_at" | "booking_confirm" | "checked_in" | "visit_status" | "service_categories" | "service_ids"
-  | "staff_id" | "sales_id" | "technician_id" | "bill_amount" | "paid_amount" | "note" | "sales_note";
+export type AppointmentLogField = "scheduled_at" | "booking_confirm" | "checked_in" | "visit_status" | "no_purchase_reason" | "no_purchase_note"
+  | "service_categories" | "service_ids" | "staff_id" | "sales_id" | "technician_id" | "bill_amount" | "paid_amount" | "note" | "sales_note";
 
 /** 1 dòng `clinic_appointment_logs` — actor_id null = ghi qua admin client (Form SMAX). */
 export interface AppointmentLog {
@@ -81,5 +88,5 @@ export interface AppointmentLog {
 
 /** Patch gửi server: `booking_confirm` dạng 4 trạng thái của cột Xác nhận lịch — server tự ghi Huỷ / Đổi lịch vào visit_status. */
 export type AppointmentPatch = Partial<Pick<Appointment,
-  "scheduled_at" | "visit_status" | "service_categories" | "service_ids" | "staff_id" | "sales_id" | "technician_id"
+  "scheduled_at" | "visit_status" | "no_purchase_reason" | "no_purchase_note" | "service_categories" | "service_ids" | "staff_id" | "sales_id" | "technician_id"
 >> & { booking_confirm?: BookingStatus };

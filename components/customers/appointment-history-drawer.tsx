@@ -13,13 +13,13 @@ import { staffName, type StaffRef } from "@/components/common/user-avatar";
 import { formatRupiah } from "@/lib/currency";
 import { useServiceGroups } from "@/components/common/service-groups";
 import {
-  BOOKING_STATUSES, VISIT_STATUSES,
-  type Appointment, type AppointmentLog, type AppointmentLogField, type BookingStatus, type VisitStatus,
+  BOOKING_STATUSES, NO_PURCHASE_REASONS, VISIT_STATUSES,
+  type Appointment, type AppointmentLog, type AppointmentLogField, type BookingStatus, type NoPurchaseReason, type VisitStatus,
 } from "@/types/appointment";
 import type { Service } from "@/types/service";
 
 // checked_in: log cũ (trước khi có Status 5 bước) — log mới ghi visit_status.
-const FIELDS: AppointmentLogField[] = ["scheduled_at", "booking_confirm", "visit_status", "checked_in", "service_categories", "service_ids",
+const FIELDS: AppointmentLogField[] = ["scheduled_at", "booking_confirm", "visit_status", "no_purchase_reason", "no_purchase_note", "checked_in", "service_categories", "service_ids",
   "staff_id", "sales_id", "technician_id", "bill_amount", "paid_amount", "note", "sales_note"];
 const ACTION_COLOR = { create: "green", update: "blue", delete: "red" } as const;
 const fmt = (v: string, f = "DD-MM-YYYY HH:mm") => dayjs(v).format(f);
@@ -46,6 +46,7 @@ export function AppointmentLogTimeline({ logs, staff, services }: {
   const t = useTranslations("customers.apptHistory");
   const tStatus = useTranslations("appointments.bookingStatus");
   const tVisit = useTranslations("appointments.visitStatus");
+  const tReason = useTranslations("appointments.noPurchaseReason");
 
   const staffOf = (id: unknown) => staffName(staff, typeof id === "string" ? id : null);
   const valueOf = (field: AppointmentLogField, v: unknown): React.ReactNode => {
@@ -57,6 +58,8 @@ export function AppointmentLogTimeline({ logs, staff, services }: {
         return BOOKING_STATUSES.includes(v as BookingStatus) ? tStatus(v as BookingStatus) : String(v);
       case "visit_status":
         return VISIT_STATUSES.includes(v as VisitStatus) ? tVisit(v as VisitStatus) : String(v);
+      case "no_purchase_reason":
+        return NO_PURCHASE_REASONS.includes(v as NoPurchaseReason) ? tReason(v as NoPurchaseReason) : String(v);
       case "checked_in":
         return v ? t("yes") : t("no");
       case "service_categories":
@@ -72,6 +75,7 @@ export function AppointmentLogTimeline({ logs, staff, services }: {
         return formatRupiah(Number(v));
       case "note":
       case "sales_note":
+      case "no_purchase_note":
         return <span className="whitespace-pre-wrap">{String(v)}</span>;
     }
   };
