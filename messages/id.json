@@ -617,7 +617,7 @@
       "expired": "{name} sudah habis masa berlaku — perbarui {env} di environment variables server.",
       "unsent": "{n} event belum terkirim ke Meta",
       "lastError": "Error terakhir: {error}",
-      "resend": "Kirim ulang",
+      "resend": "Kirim ulang peristiwa Meta",
       "resent": "{sent} event terkirim, {left} belum terkirim"
     }
   },
@@ -660,7 +660,7 @@
     "collected": "Uang masuk",
     "commission": "Komisi",
     "salesEmpty": "Tidak ada pembayaran kartu pada periode ini.",
-    "funnelNote": "Dihitung dari kejadian dalam periode, jadi periode pendek bisa lebih dari 100% (booking periode lalu, datang periode ini).",
+    "funnelNote": "Persentase dihitung dari langkah sebelumnya. Dihitung dari kejadian dalam periode, jadi periode pendek bisa lebih dari 100% (booking periode lalu, datang periode ini).",
     "hidden": "Periode ini masih punya data sheet lama yang belum dihitung: {customers} pelanggan, {bookings} janji temu, {revenue} pembayaran.",
     "showAllSources": "Lihat semua sumber"
   },
@@ -690,6 +690,8 @@
       "showUp": "Sudah datang"
     },
     "total": "Total",
+    "rateNote": "Rasio booking dihitung dari percakapan SMAX yang ditangani. Rasio kedatangan dihitung dari janji yang dijadwalkan pada periode ini.",
+    "smaxUnavailable": "Percakapan SMAX gagal dimuat. Rasio pemesanan belum tersedia.",
     "notMapped": "Belum ada SMAX ID — admin bisa mengaturnya di halaman Pengguna",
     "noStaff": "Tidak ada staf Telesales dengan data pada periode ini",
     "sources": "Booking per sumber",

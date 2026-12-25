@@ -32,6 +32,16 @@ export interface TelesalesReport {
 
 /** Báo cáo Leader Telesales theo khoảng ngày VN `YYYY-MM-DD` (kèm kỳ liền trước để so sánh). */
 export async function getTelesalesReport(from: string, to: string, source: ReportSource = "all"): Promise<TelesalesReport> {
+  return loadTelesales(from, to, source, false);
+}
+
+/** Bảng nhân viên trên /reports chỉ cần kỳ hiện tại, không tải lại quảng cáo Facebook. */
+export async function getTelesalesStaff(from: string, to: string, source: ReportSource) {
+  const report = await loadTelesales(from, to, source, true);
+  return { staff: report.data?.staff ?? [], error: report.error, smaxError: report.errors.smax };
+}
+
+async function loadTelesales(from: string, to: string, source: ReportSource, staffOnly: boolean): Promise<TelesalesReport> {
   await requirePermission("telesales.view");
   if (!REPORT_SOURCES.includes(source)) source = "all";
   const badRange = rangeError(from, to, MAX_DAYS);
@@ -41,7 +51,7 @@ export async function getTelesalesReport(from: string, to: string, source: Repor
   if (error) return { ...out, error };
 
   const supabase = await createClient();
-  const range = supaRange(previous.from, to);
+  const range = supaRange(staffOnly ? from : previous.from, to);
   const current = supaRange(from, to);
   // Lịch tạo trong 2 kỳ (booking) hoặc hẹn trong 2 kỳ (khách đến) — 1 truy vấn, phần lớn lịch thuộc cả hai;
   // khách đã xoá thì bỏ (giống /appointments).
@@ -70,12 +80,12 @@ export async function getTelesalesReport(from: string, to: string, source: Repor
         if (error) throw new Error(error.message);
         return (data ?? []) as (TelesalesStaff & { department: string | null; status: string })[];
       }),
-    !SHEET_ENABLED || source !== "crm" ? 0 : supabase.from("clinic_appointments")
+    staffOnly || !SHEET_ENABLED || source !== "crm" ? 0 : supabase.from("clinic_appointments")
       .select("id, customer:customers!inner(id)", { count: "exact", head: true })
       .is("deleted_at", null).is("customer.deleted_at", null).not("sheet_ref", "is", null)
       .gte("created_at", current.start).lt("created_at", current.end)
       .then(({ count, error }) => { if (error) throw new Error(error.message); return count ?? 0; }),
-    fetchFbAdsDaily(previous.from, to),
+    staffOnly ? null : fetchFbAdsDaily(previous.from, to),
     fetchSmaxHandledConversations(from, to),
   ]);
 
@@ -95,7 +105,7 @@ export async function getTelesalesReport(from: string, to: string, source: Repor
     to,
     prev: previous,
     appointments: (appointments as PromiseFulfilledResult<TelesalesAppointment[]>).value,
-    fb: fb.status === "fulfilled" ? new Map([...fb.value.days].map(([d, v]) => [d, v.messages])) : null,
+    fb: fb.status === "fulfilled" && fb.value ? new Map([...fb.value.days].map(([d, v]) => [d, v.messages])) : null,
     handled: smax.status === "fulfilled" ? smax.value : null,
     staff,
   });

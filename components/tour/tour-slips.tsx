@@ -2,6 +2,7 @@
 
 import { createPortal } from "react-dom";
 import dayjs from "dayjs";
+import { staffLabel } from "@/components/common/user-avatar";
 import { useMounted } from "@/hooks/use-mounted";
 import { detailLabelEn, type TourGroup } from "@/components/tour/tour-data";
 import { formatRupiah } from "@/lib/currency";
@@ -30,7 +31,7 @@ export function TourSlips({ groups, range }: { groups: TourGroup[]; range: DateR
             <h1>TOUR SLIP</h1>
             <table className="tour-slip-meta">
               <tbody>
-                <tr><th>Technician</th><td>{g.technician.user_name}</td></tr>
+                <tr><th>Technician</th><td>{staffLabel(g.technician)}</td></tr>
                 <tr><th>Period</th><td>{period}</td></tr>
                 <tr><th>Printed</th><td>{printed}</td></tr>
               </tbody>

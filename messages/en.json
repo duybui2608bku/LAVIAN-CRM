@@ -617,7 +617,7 @@
       "expired": "{name} has expired — update {env} in the server environment variables.",
       "unsent": "{n} events could not be sent to Meta",
       "lastError": "Latest error: {error}",
-      "resend": "Send again",
+      "resend": "Resend Meta events",
       "resent": "{sent} events sent, {left} still not sent"
     }
   },
@@ -660,7 +660,7 @@
     "collected": "Cash collected",
     "commission": "Commission",
     "salesEmpty": "No card payments in this period.",
-    "funnelNote": "Counts what happened in the period, so short periods can exceed 100% (booked last period, arrived this one).",
+    "funnelNote": "Each rate is relative to the previous step. Counts what happened in the period, so short periods can exceed 100% (booked last period, arrived this one).",
     "hidden": "This period has old sheet data that is not counted: {customers} customers, {bookings} appointments, {revenue} collected.",
     "showAllSources": "Show all sources"
   },
@@ -690,6 +690,8 @@
       "showUp": "Showed up"
     },
     "total": "Total",
+    "rateNote": "Booking rate uses handled SMAX conversations. Show-up rate uses appointments scheduled for this period.",
+    "smaxUnavailable": "SMAX conversations could not be loaded. Booking rates are unavailable.",
     "notMapped": "No SMAX ID — admin can set it on the Users page",
     "noStaff": "No Telesales staff have activity in this period",
     "sources": "Bookings by source",
