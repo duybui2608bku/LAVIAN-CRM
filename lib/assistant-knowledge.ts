@@ -348,7 +348,7 @@ Hoàn và huỷ:
   {
     id: "sales_report",
     href: "/cards/report",
-    overview: "{nav.salesReport}: kết quả bán hàng theo từng Sales, dành cho Sales, Sales Leader và quản trị viên.",
+    overview: "{nav.salesReport}: kết quả bán hàng theo từng Sales, dành cho Sales, Sales Leader và quản trị viên. Trong menu nằm dưới {nav.appointments}.",
     detail: `
 - Sales chỉ thấy số của mình; Sales Leader và quản trị viên thấy cả team.
 - {salesReport.value} và {salesReport.cards}: thẻ chưa huỷ tạo trong kỳ. {salesReport.collected}: tiền thu trong kỳ, kể cả của thẻ kỳ trước, trừ tiền hoàn.
@@ -359,7 +359,7 @@ Hoàn và huỷ:
   {
     id: "master_report",
     href: "/tour/report",
-    overview: "{nav.masterReport}: số tour, hoá đơn, công và bán thêm theo từng Master, dành cho Master Leader và quản trị viên.",
+    overview: "{nav.masterReport}: số tour, hoá đơn, công và bán thêm theo từng Master, dành cho Master Leader và quản trị viên. Trong menu nằm dưới {nav.tour}.",
     detail: `
 - {masterReport.tours}: tour có Master nhận, ngày tour trong kỳ và không quá hôm nay, gồm cả tour chưa xác nhận.
 - {masterReport.bill}: giá trọn gói, chỉ ghi ở tour đầu tiên của mỗi dịch vụ. {masterReport.commission}: tính từng tour, cùng cách với trang {nav.tour}.
@@ -369,7 +369,7 @@ Hoàn và huỷ:
   {
     id: "telesales_report",
     href: "/reports/telesales",
-    overview: "{nav.telesales}: hiệu suất nhóm Telesales, dành cho Trưởng nhóm Telesales và quản trị viên.",
+    overview: "{nav.telesales}: hiệu suất nhóm Telesales, dành cho Trưởng nhóm Telesales và quản trị viên. Trong menu nằm dưới {nav.customers}.",
     detail: `
 - {telesales.card.bookings}: lịch tạo trong kỳ. {telesales.card.newBookings}: lịch của khách cũng được tạo trong kỳ. {telesales.col.oldBookings}: phần còn lại, khách đã có từ trước kỳ. {telesales.card.arrived}: lịch có ngày hẹn trong kỳ và khách đã đến. {telesales.card.arrivedSameDay}: trong số đó, lịch được tạo đúng ngày hẹn (đặt và đến cùng ngày).
 - {telesales.card.confirmed} gồm cả lịch khách đã đến mà Telesales chưa bấm xác nhận.

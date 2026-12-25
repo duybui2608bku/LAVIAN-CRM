@@ -26,6 +26,7 @@ const MAIN: readonly Entry[] = [
       { key: "potential", href: "/customers/potential", rule: "customers.edit" },
       { key: "bookings", href: "/customers/bookings", rule: "customers.edit" },
       { key: "smaxReport", href: "/customers/smax-report", rule: "customers.edit" },
+      { key: "telesales", href: "/reports/telesales", rule: "telesales.view" },
     ],
   },
   {
@@ -33,13 +34,18 @@ const MAIN: readonly Entry[] = [
     children: [
       { key: "cards", href: "/cards", rule: "cards.view" },
       { key: "referrals", href: "/referrals", rule: "referrals.view" },
+      // Đường dẫn dưới /cards vì `canEnter` còn chặn theo module của đường dẫn (Sales có cards.view, không có reports.view).
+      { key: "salesReport", href: "/cards/report", rule: (v) => v.permissions.includes("cards.view") && !!salesReportScope(v) },
     ],
   },
   {
     key: "tour", href: "/tour", rule: "tour.view",
-    // Lịch sử tour & upsale: ai bán thêm được (Sales cards.edit / Master tour.upsell).
-    children: [{ key: "upsells", href: "/upsells", solo: "upsellHistory",
-      rule: (v) => v.permissions.some((p) => p === "cards.edit" || p === "tour.upsell") }],
+    children: [
+      // Lịch sử tour & upsale: ai bán thêm được (Sales cards.edit / Master tour.upsell).
+      { key: "upsells", href: "/upsells", solo: "upsellHistory",
+        rule: (v) => v.permissions.some((p) => p === "cards.edit" || p === "tour.upsell") },
+      { key: "masterReport", href: "/tour/report", rule: (v) => v.permissions.includes("tour.view") && canViewMasterReport(v) },
+    ],
   },
   { key: "care", href: "/care/cards", rule: "care.view" },
   { key: "documents", href: "/documents", rule: "all" },
@@ -58,17 +64,8 @@ const MAIN: readonly Entry[] = [
 ];
 
 const ADMIN: readonly Entry[] = [
-  {
-    key: "reports", href: "/reports", rule: "reports.view",
-    children: [
-      { key: "telesales", href: "/reports/telesales", rule: "telesales.view" },
-      // Nằm dưới /cards vì `canEnter` còn chặn theo module của đường dẫn (Sales có cards.view, không có reports.view).
-      { key: "salesReport", href: "/cards/report",
-        rule: (v) => v.permissions.includes("cards.view") && !!salesReportScope(v) },
-      // Cùng lý do, nằm dưới /tour (Master Leader có tour.view).
-      { key: "masterReport", href: "/tour/report", rule: (v) => v.permissions.includes("tour.view") && canViewMasterReport(v) },
-    ],
-  },
+  // Báo cáo tổng. Báo cáo từng bộ phận nằm ở menu của bộ phận đó (MAIN).
+  { key: "reports", href: "/reports", rule: "reports.view" },
   { key: "marketing", href: "/marketing", rule: "marketing.view" },
   { key: "users", href: "/users", rule: "admin", children: [{ key: "permissions", href: "/users/permissions", rule: "admin" }] },
   { key: "services", href: "/services", rule: "services.view" },

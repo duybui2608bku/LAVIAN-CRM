@@ -73,6 +73,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 
+### 2026-12-25 — Báo cáo từng bộ phận nằm trong menu của bộ phận đó (openspec reports-in-department-menu)
+- **Thay đổi:** Báo cáo Telesales xuống dưới Khách hàng, Báo cáo Sales dưới Quản lý bán hàng, Báo cáo Master dưới Tour. "Báo cáo" ở nhóm Quản trị chỉ còn trang tổng. Đường dẫn và quyền giữ nguyên.
+- **File ảnh hưởng:** `lib/menu.ts` (+ test), `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** không có migration; chưa xem trên trình duyệt.
+
 ### 2026-12-25 — Bổ sung kiến thức còn thiếu cho Trợ lý CRM
 - **Thay đổi:** thêm vào kho kiến thức: SĐT điền sẵn ở lead form, biểu đồ Cơ cấu, phễu và bảng từng nhân viên ở Báo cáo; sửa câu về Công nợ và tour chưa ai nhận. Rà lại mọi thay đổi từ 14/12, thêm: chấm xanh / cam ở Sales Management, Khách đến nhiều hơn đặt lịch ở Báo cáo SMAX, 4 số cuối SĐT trên thẻ tour. Quy tắc từ nay: đổi tính năng hay luật nghiệp vụ thì cập nhật `lib/assistant-knowledge.ts` trong cùng lần sửa.
 - **File ảnh hưởng:** `lib/assistant-knowledge.ts`, `AGENTS.md`

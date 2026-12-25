@@ -21,13 +21,13 @@ const SHARED = ["documents", "leave", "leaveCalendar", "feedback"];
 
 test("mỗi bộ phận chỉ thấy trang của mình", () => {
   assert.deepEqual(keys(viewer("telesales")), ["customers", "potential", "bookings", "smaxReport", "care", "services", ...SHARED]);
-  assert.deepEqual(keys(viewer("sales")), ["appointments", "cards", "upsells", "salesReport", ...SHARED]);
-  assert.deepEqual(keys(viewer("sales_leader")), ["customers", "appointments", "cards", "upsells", "salesReport", "services", ...SHARED]);
+  assert.deepEqual(keys(viewer("sales")), ["appointments", "cards", "salesReport", "upsells", ...SHARED]);
+  assert.deepEqual(keys(viewer("sales_leader")), ["customers", "appointments", "cards", "salesReport", "upsells", "services", ...SHARED]);
   assert.deepEqual(keys(viewer("technician")), ["tour", "upsells", ...SHARED]);
   assert.deepEqual(keys(viewer("technician_leader")), ["tour", "upsells", "masterReport", ...SHARED]);
   assert.deepEqual(keys(viewer("customer_care")), ["care", ...SHARED]);
-  assert.deepEqual(keys(viewer("telesales_leader")), ["customers", "potential", "bookings", "smaxReport", "appointments", "cards", "tour", "upsells",
-    "care", "telesales", "services", "documents", "leave", "leaveCalendar", "leaveApprovals", "feedback"]);
+  assert.deepEqual(keys(viewer("telesales_leader")), ["customers", "potential", "bookings", "smaxReport", "telesales", "appointments", "cards", "tour", "upsells",
+    "care", "services", "documents", "leave", "leaveCalendar", "leaveApprovals", "feedback"]);
 });
 
 test("không phải quản trị viên: không có nhóm Quản trị; mục con đứng riêng có tên rõ", () => {
@@ -39,7 +39,10 @@ test("quản trị viên thấy đủ 2 nhóm", () => {
   const { main, admin } = visibleMenu({ role: "admin", department: null, permissions: ALL_PERMISSIONS });
   assert.equal(main.length, 7);
   assert.deepEqual(admin.map((i) => i.key), ["reports", "marketing", "users", "services", "vouchers"]);
-  assert.deepEqual(admin[0].children.map((c) => c.key), ["telesales", "salesReport", "masterReport"]);
+  // Báo cáo từng bộ phận nằm cuối menu của bộ phận đó; "Báo cáo" chỉ còn trang tổng.
+  assert.deepEqual(admin[0].children, []);
+  for (const [parent, report] of [["customers", "telesales"], ["appointments", "salesReport"], ["tour", "masterReport"]])
+    assert.equal(main.find((i) => i.key === parent)?.children.at(-1)?.key, report);
   assert.deepEqual(main.at(-1)?.children.map((c) => c.key), ["assistantLog"]);
 });
 
