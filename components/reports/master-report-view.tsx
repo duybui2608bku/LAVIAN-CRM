@@ -19,7 +19,7 @@ import { DeltaHint } from "@/components/reports/delta-hint";
 import { Donut } from "@/components/reports/donut";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { TrendChart } from "@/components/reports/telesales-charts";
-import { formatRupiah } from "@/lib/currency";
+import { formatFromIdr, formatRupiah, type ReportCurrency } from "@/lib/currency";
 import type { MasterReportData, MasterRow, MasterStats } from "@/lib/master-report";
 import { TOUR_RATES, type ServiceDetail } from "@/lib/tours";
 import { cn } from "@/lib/utils";
@@ -35,8 +35,6 @@ const KINDS: { key: ServiceDetail; color: string }[] = [
 
 // Làm tròn: 0.07 * 100 = 7.000000000000001.
 const rates = { fresh: Math.round((TOUR_RATES.new ?? 0) * 100), retouch: Math.round((TOUR_RATES.retouch ?? 0) * 100) };
-
-const money = (v: number) => (v ? <span className="whitespace-nowrap tabular-nums">{formatRupiah(v)}</span> : DASH);
 
 /** Báo cáo Master cho quản trị viên + Master Leader: tour, hoá đơn, công, bán thêm của từng Master. */
 export function MasterReportView() {
@@ -109,10 +107,13 @@ export function MasterReportView() {
   );
 }
 
-export function MasterTable({ data, loading }: {
+export function MasterTable({ data, loading, currency = "IDR" }: {
   data: Pick<MasterReportData, "cur" | "masters"> | null;
   loading: boolean;
+  /** Loại tiền hiển thị; số liệu gốc luôn là Rupiah. */
+  currency?: ReportCurrency;
 }) {
+  const money = (v: number) => (v ? <span className="whitespace-nowrap tabular-nums">{formatFromIdr(v, currency)}</span> : DASH);
   const t = useTranslations("masterReport");
   const tt = useTranslations("tour");
   const locale = useLocale();
