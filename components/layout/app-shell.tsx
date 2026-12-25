@@ -115,6 +115,7 @@ export function AppShell({
   userId,
   userName,
   avatarUrl,
+  askData,
   children,
 }: {
   defaultCollapsed: boolean;
@@ -124,6 +125,8 @@ export function AppShell({
   menu: { main: MenuItem[]; admin: MenuItem[] };
   permissions: Permission[];
   userId: string | null;
+  /** Hỏi được số liệu ở Trợ lý CRM (`canAskData`). */
+  askData: boolean;
   children: React.ReactNode;
 } & Account) {
   const t = useTranslations();
@@ -286,7 +289,7 @@ export function AppShell({
           avatarUrl={avatarUrl}
           onProfile={openProfile}
         />
-        <AssistantWidget pages={pages.map((p) => p.key)} name={userName} />
+        <AssistantWidget pages={pages.map((p) => p.key)} name={userName} data={askData} />
         <ProfileDialog
           open={profileOpen}
           onClose={() => setProfileOpen(false)}

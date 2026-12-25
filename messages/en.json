@@ -1929,6 +1929,12 @@
   "assistant": {
     "title": "CRM assistant",
     "intro": "I can show you how to use the CRM, find out why something went wrong, and look up rules in Documents. I can’t see your data or do things for you.",
+    "introData": "I can look up CRM figures (revenue, cards, appointments, customers, tours), explain how things work and why an error appears. I can only read data, not change it.",
+    "suggestData": {
+      "revenue": "What is this month's revenue?",
+      "combo": "How many combo cards did we sell this month?",
+      "sellers": "Which Sales sold the most this month?"
+    },
     "placeholder": "Type your question…",
     "send": "Send question",
     "clear": "Clear chat",

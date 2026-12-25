@@ -1929,6 +1929,12 @@
   "assistant": {
     "title": "Trợ lý CRM",
     "intro": "Em giúp anh/chị cách dùng CRM, tìm nguyên nhân khi gặp lỗi, tra quy định trong trang Tài liệu. Em chưa xem được số liệu và không thao tác thay được ạ.",
+    "introData": "Em tra được số liệu CRM (doanh thu, thẻ, lịch hẹn, khách, tour), hướng dẫn cách dùng và tìm nguyên nhân khi gặp lỗi. Em chỉ xem, không sửa dữ liệu được ạ.",
+    "suggestData": {
+      "revenue": "Doanh thu tháng này bao nhiêu?",
+      "combo": "Tháng này bán được mấy thẻ combo?",
+      "sellers": "Tháng này Sales nào bán nhiều nhất?"
+    },
     "placeholder": "Nhập câu hỏi…",
     "send": "Gửi câu hỏi",
     "clear": "Xoá hội thoại",

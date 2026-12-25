@@ -1929,6 +1929,12 @@
   "assistant": {
     "title": "Asisten CRM",
     "intro": "Saya bantu Kakak soal cara memakai CRM, mencari penyebab error, dan aturan di halaman Dokumen. Saya tidak bisa melihat data dan tidak bisa bekerja menggantikan Kakak.",
+    "introData": "Saya bisa mencari angka di CRM (pendapatan, kartu, jadwal, pelanggan, tour), menjelaskan cara pakai dan penyebab error. Saya hanya bisa melihat data, tidak bisa mengubahnya.",
+    "suggestData": {
+      "revenue": "Berapa pendapatan bulan ini?",
+      "combo": "Berapa kartu combo yang terjual bulan ini?",
+      "sellers": "Sales mana yang paling banyak menjual bulan ini?"
+    },
     "placeholder": "Ketik pertanyaan…",
     "send": "Kirim pertanyaan",
     "clear": "Hapus percakapan",

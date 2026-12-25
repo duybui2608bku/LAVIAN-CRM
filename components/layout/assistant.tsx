@@ -15,6 +15,7 @@ import { lastErrorStore, toast } from "@/lib/toast";
 
 const MAX_QUESTION = 500; // khớp lib/assistant.ts (không import giá trị: file đó kéo theo cả kho kiến thức)
 const SUGGESTIONS = ["appointments", "customers", "bookings", "potential", "cards", "tour", "care", "reports", "users", "leave", "feedback"] as const;
+const DATA_SUGGESTIONS = ["revenue", "combo", "sellers"] as const;
 
 type Turn = { id: string; question: string; reply?: AssistantReply; error?: string };
 
@@ -76,9 +77,10 @@ async function call(method: "GET" | "POST" | "DELETE", body?: object): Promise<A
 /**
  * Trợ lý CRM (openspec `crm-assistant`): nút nổi góc phải dưới + hộp chat, không che thao tác của trang; điện thoại thì toàn màn hình. Hội thoại lưu trong DB, tải lần đầu mở khung.
  * `pages`: khoá các trang trong menu của người dùng → gợi ý câu hỏi đúng việc của họ.
+ * `data`: người dùng hỏi được số liệu (quản trị viên, openspec `assistant-admin-data`).
  * Mỗi câu hỏi gửi kèm trang đang mở và thông báo lỗi vừa hiện, để trợ lý hiểu "trang này", "lỗi này".
  */
-export function AssistantWidget({ pages, name = "" }: { pages: readonly string[]; name?: string }) {
+export function AssistantWidget({ pages, name = "", data = false }: { pages: readonly string[]; name?: string; data?: boolean }) {
   const t = useTranslations("assistant");
   const mobile = useIsMobile();
   const pathname = usePathname();
@@ -200,11 +202,11 @@ export function AssistantWidget({ pages, name = "" }: { pages: readonly string[]
                 <div className="flex flex-col items-center gap-2 px-2 pt-4 pb-2 text-center">
                   <span className={`flex size-14 items-center justify-center rounded-full shadow-lg shadow-primary/25 ${GRADIENT}`}><BotMessageSquare className="size-7" aria-hidden /></span>
                   <p className="m-0 mt-1 text-base font-semibold">{t("hello", { name })}</p>
-                  <p className="m-0 text-sm text-muted-foreground">{t("intro")}</p>
+                  <p className="m-0 text-sm text-muted-foreground">{t(data ? "introData" : "intro")}</p>
                 </div>
                 <div className="flex flex-col gap-2">
-                  {SUGGESTIONS.filter((k) => pages.includes(k)).slice(0, 4).map((k) => (
-                    <Suggestion key={k} text={t(`suggest.${k}`)} onAsk={(text) => void ask(text)} />
+                  {[...(data ? DATA_SUGGESTIONS.map((k) => t(`suggestData.${k}`)) : []), ...SUGGESTIONS.filter((k) => pages.includes(k)).map((k) => t(`suggest.${k}`))].slice(0, 4).map((q) => (
+                    <Suggestion key={q} text={q} onAsk={(text) => void ask(text)} />
                   ))}
                 </div>
               </div>

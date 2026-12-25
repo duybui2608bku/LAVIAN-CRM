@@ -54,6 +54,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 ### Trợ lý CRM
 - **Đổi luật nghiệp vụ, tên nút hay cách làm thì sửa luôn `lib/assistant-knowledge.ts`**, không thì trợ lý trả lời sai. Tên nút viết bằng khoá dịch `{nav.customers}`; `overview` không ghi công thức, tỷ lệ.
 - Trợ lý xưng "em", gọi "anh/chị", nói nguyên nhân trước. Hiểu "lỗi này" nhờ `toast.error` ghi lại lỗi gần nhất, và chỉ nhận câu có trong `messages/*.json`: **báo lỗi mới phải là khoá dịch và qua `toast.error`** thì trợ lý mới giải thích được.
+- **Số liệu (chỉ quản trị viên):** view ở schema `assistant` lặp lại công thức tiền, công, KPI của `lib/`; đổi công thức thì sửa cả hai nơi (openspec `assistant-admin-data`).
 - Mỗi lượt hỏi đáp lưu ở `assistant_messages` (đã che SĐT, email; chỉ server ghi). Trang **Câu hỏi trợ lý** (`/feedback/assistant`, quản trị viên): lọc "Chưa có thông tin" để biết cần bổ sung gì.
 
 ### Kết nối ngoài
@@ -72,6 +73,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-25 — Trợ lý CRM tra số liệu cho quản trị viên (openspec assistant-admin-data)
+- **Thay đổi:** quản trị viên hỏi được số liệu thật (doanh thu, thẻ combo, xếp hạng Sales, lịch hẹn, tour, nghỉ phép…). AI viết câu SELECT trên các view ở schema `assistant`, DB chạy chỉ đọc qua `assistant_query` (tự kiểm `is_admin()`), mã điền số vào câu trả lời nên AI không bịa số được. Không có tên, SĐT khách. Vai trò khác không đổi.
+- **File ảnh hưởng:** `supabase/migrations/20261225210000_assistant_admin_data.sql`, `lib/assistant{,-data,-server,-knowledge}.ts` (+ test), `components/layout/{assistant,app-shell}.tsx`, `app/(app)/layout.tsx`, `messages/*.json`, `openspec/changes/assistant-admin-data/`
+- **Còn dở / ghi chú:** migration ĐÃ chạy trên DB thật 25/12 (chỉ thêm view, role và hàm; số khớp bảng gốc). Chưa hỏi thử trên trình duyệt. **Đổi công thức tiền / công / KPI thì sửa cả view trong schema `assistant` và `SCHEMA` ở `lib/assistant-data.ts`.**
+
 ### 2026-12-25 — Quản lý bán hàng: ô tìm nhận cả mã thẻ
 - **Thay đổi:** ô tìm khớp thêm mã thẻ ở cột Thẻ liệu trình (cả mã hoặc chỉ phần số), vẫn theo khoảng ngày đang lọc.
 - **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`, `lib/assistant-knowledge.ts`, `messages/*.json`
