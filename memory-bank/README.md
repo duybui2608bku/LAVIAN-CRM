@@ -74,6 +74,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-25 — Báo cáo SMAX tải nhanh, tránh SMAX treo (openspec smax-fast-load)
+- **Thay đổi:** Báo cáo SMAX gộp khách IG ↔ WA bằng 1 lượt "IG có SĐT" thay cho IG 30 ngày trước + đọc tin nhắn: 1 tuần còn 11 lượt gọi thay vì ~53. SMAX treo ngẫu nhiên ~1/30 lượt gọi: quá 2,5 giây thì gọi thêm 1 lượt song song, lấy lượt về trước (`lib/hedge.ts`), thay cho giờ chờ 4, 8, 15 giây. Đo từ máy: 1 tuần 1,3–3,7 giây. Số lệch cách cũ 5 trên 1.829 khách mới.
+- **File ảnh hưởng:** `lib/{smax-threads,hedge}.ts` (+ test), `openspec/changes/smax-fast-load/`
+- **Còn dở / ghi chú:** chưa đo trên Vercel. Marketing vẫn dùng `fetchIgByPhone` (nặng) nhưng có phần gọi song song. Không có migration.
+
 ### 2026-12-25 — Cột Data của Telesales tải nhanh (openspec telesales-data-column)
 - **Thay đổi:** trên trang thật cột Data chờ quá lâu vì kéo cả khách cũ, IG 30 ngày trước và từng tin nhắn. Nay `fetchStaffData` chỉ tải hội thoại tạo trong kỳ + 1 lượt IG có SĐT: 7 ngày ~1 giây, 25 ngày ~2 giây, 86 ngày ~14 giây (đo từ máy, không phải Vercel). Lệch Báo cáo SMAX vài khách. Mọi lượt gọi danh sách hội thoại SMAX: chờ 4 giây rồi gọi lại, tối đa 3 lượt (4, 8, 15 giây), vì SMAX có lúc treo cả loạt 10–20 giây.
 - **File ảnh hưởng:** `lib/{smax-threads,assistant-knowledge}.ts`, `app/api/telesales-data/route.ts`, `openspec/changes/telesales-data-column/`

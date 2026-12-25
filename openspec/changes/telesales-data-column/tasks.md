@@ -6,7 +6,7 @@
 - [x] 1.4 `telesales-report-view.tsx`: cột Data, tải riêng
 - [x] 1.5 `messages/{vi,en,id}.json`, `lib/assistant-knowledge.ts`
 - [x] 1.6 `rank-badge.tsx`: hạng theo lượt đặt lịch thay thanh tím
-- [x] 1.7 `fetchStaffData`: chỉ tải hội thoại tạo trong kỳ; SMAX treo thì gọi lại (4, 8, 15 giây)
+- [x] 1.7 `fetchStaffData`: chỉ tải hội thoại tạo trong kỳ; SMAX treo thì gọi lại (nay theo `smax-fast-load`)
 - [x] 2.1 typecheck, lint, test
 - [x] 2.2 Đối chiếu số thật với Báo cáo SMAX
 - [ ] 2.3 Xem trên trình duyệt
