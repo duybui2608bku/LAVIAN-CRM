@@ -3,6 +3,7 @@ import { addDays } from "./date-presets";
 import { fetchMessagesByRef } from "./smax-messages";
 import { buildInboxReport, createdIn, igPhoneIndex, igPhones, findPhones, normPhone, inboxDateRange, staffData, untilToday, POTENTIAL_ALIASES, type IgByPhone, type InboxReport, type InboxThread } from "./smax-inbox";
 import type { ThreadRef } from "./booking-check";
+import { hedge } from "./hedge.ts";
 import { memo, ttlCache } from "./ttl-cache.ts";
 import { te } from "@/lib/errors/translate";
 
@@ -23,23 +24,24 @@ const MAX_PAGES = 50; // mỗi ngày — vượt thì báo lỗi thay vì ra s�
 const SLICE_MS = 86_400_000; // chia khoảng ngày theo từng ngày để tải song song
 // Đo 2026-11-17 (30 ngày ~5000 hội thoại): tuần tự ~20s → 8 luồng ~4s. Cao hơn dễ bị SMAX trả 502.
 const CONCURRENCY = 8;
-// Giờ chờ của từng lượt thử. Bình thường SMAX trả trong ~1 giây nhưng có lúc treo cả loạt 10–20 giây (đo 2026-12-25)
-// → bỏ sớm, gọi lại; lượt sau chờ lâu hơn phòng khi mạng chậm thật. Tệ nhất ~28 giây.
-const TIMEOUTS = [4_000, 8_000, 15_000];
-const RETRIES = TIMEOUTS.length;
+const RETRIES = 3;
+const TIMEOUT = 10_000;
+// SMAX treo ngẫu nhiên từng lượt (đo 2026-12-25: ~1/30 lượt mất 6–10 giây, các lượt cùng lúc vẫn ~0,3 giây)
+// → quá mốc này chưa trả lời thì gọi thêm 1 lượt song song, lấy lượt về trước.
+const HEDGE_AFTER = 2_500;
 
 type ThreadsRes = { status?: number; message?: string; data?: InboxThread[] };
 
 /** POST có thử lại khi SMAX quá tải (429/5xx), treo hoặc rớt mạng. */
 async function post(body: string, token: string): Promise<Response> {
   for (let attempt = 1; ; attempt++) {
-    const res = await fetch(THREADS_API, {
+    const res = await hedge((signal) => fetch(THREADS_API, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       cache: "no-store",
       body,
-      signal: AbortSignal.timeout(TIMEOUTS[attempt - 1]),
-    })
+      signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT)]),
+    }), HEDGE_AFTER)
       // Đọc hết nội dung ngay ở đây để đứt giữa chừng cũng được thử lại.
       .then(async (r) => new Response(await r.arrayBuffer(), { status: r.status }))
       .catch((e: Error) => (attempt < RETRIES ? null : Promise.reject(e)));
@@ -164,33 +166,37 @@ export async function fetchIgByPhone(from: string, loaded: Promise<InboxThread[]
   return igPhoneIndex(ig);
 }
 
+/**
+ * Như `fetchIgByPhone` nhưng nhẹ: IG trong `loaded` + 1 lượt IG mà SMAX biết SĐT, thay cho IG 30 ngày trước + đọc tin nhắn
+ * (43 lượt gọi). Đo tuần 19–25/12/2026: lệch 5 trên 1829 khách mới.
+ */
+async function lightIgByPhone(loaded: Promise<InboxThread[]>): Promise<IgByPhone> {
+  // Lượt IG lỗi thì chỉ đếm dư vài khách nhắn cả IG lẫn WA.
+  const [threads, ig] = await Promise.all([loaded, igWithPhone().catch(() => [])]);
+  return igPhoneIndex([...threads, ...ig]);
+}
+
 /** Báo cáo SMAX: khách mới / khách cũ theo kênh và nhân viên. */
 export async function fetchInboxReport(from: string, to: string, fresh = false): Promise<InboxReport> {
   // 1 lượt tải theo tin nhắn; khách mới lọc từ đó theo ngày tạo (`createdIn`).
   const activeP = fetchInboxThreads(from, untilToday(to), {}, fresh);
   // Khách IG chuyển sang WA → gộp theo SĐT (1 người, kênh = bên nhắn trước).
-  const [active, igByPhone] = await Promise.all([activeP, fetchIgByPhone(from, [activeP])]);
+  const [active, igByPhone] = await Promise.all([activeP, lightIgByPhone(activeP)]);
   return buildInboxReport(createdIn(active, from, to), active, from, to, igByPhone);
 }
 
-/**
- * Data theo tag tên nhân viên (khách mới trong kỳ) — bản nhẹ cho bảng Telesales: chỉ tải hội thoại TẠO trong kỳ + 1 lượt
- * IG có SĐT để gộp khách IG ↔ WA. Không tải khách cũ, không đọc tin nhắn như `fetchInboxReport`
- * → lệch Khách mới ở Báo cáo SMAX khoảng 1% trở xuống (đo 2026-12-25).
- */
+/** Data theo tag tên nhân viên (khách mới trong kỳ) cho bảng Telesales: chỉ tải hội thoại TẠO trong kỳ, không tải khách cũ. */
 export async function fetchStaffData(from: string, to: string): Promise<Record<string, number>> {
-  const [created, ig] = await Promise.all([
-    fetchInboxThreads(from, to, { byCreated: true }),
-    igWithPhone().catch(() => []), // thiếu thì chỉ đếm dư vài khách nhắn cả IG lẫn WA
-  ]);
-  return staffData(buildInboxReport(created, [], from, to, igPhoneIndex([...created, ...ig])));
+  const createdP = fetchInboxThreads(from, to, { byCreated: true });
+  const [created, igByPhone] = await Promise.all([createdP, lightIgByPhone(createdP)]);
+  return staffData(buildInboxReport(created, [], from, to, igByPhone));
 }
 
 // ponytail: cache trong bộ nhớ tiến trình server (lib/ttl-cache.ts). Dữ liệu quá khứ ít đổi (IG tạo trước kỳ, SĐT tìm trong tin) → 30 phút.
 const CACHE_TTL = 30 * 60_000;
 
 const lookbackCache = ttlCache<InboxThread[]>(CACHE_TTL);
-/** IG tạo trong 30 ngày trước `from` (Smax report + Marketing dùng chung). */
+/** IG tạo trong 30 ngày trước `from` (Marketing). */
 const igLookback = (from: string) =>
   memo(lookbackCache, from, () =>
     loadInboxThreads(addDays(from, -IG_LOOKBACK_DAYS), addDays(from, -1), { byCreated: true, pages: [IG_PAGE] }),
