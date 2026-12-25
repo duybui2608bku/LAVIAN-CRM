@@ -346,7 +346,7 @@ export function ReportsView() {
 
       {report?.telesales ? <TelesalesSummary {...report.telesales} loading={pending} /> : null}
 
-      {/* Hoa hồng Sales = 5% tiền thực thu của thẻ (cọc trừ vào thẻ + các lần thu − hoàn), theo Sales của thẻ. */}
+      {/* Hoa hồng Sales = 0,5% tiền thực thu của thẻ (cọc trừ vào thẻ + các lần thu − hoàn), theo Sales của thẻ. */}
       <Section title={t("salesCommission", { rate: SALES_RATE * 100 })}>
         {report?.salesError ? <Alert type="error" showIcon title={report.salesError} /> : null}
         {report?.salesTeam ? (

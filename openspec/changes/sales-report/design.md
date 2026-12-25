@@ -1,6 +1,6 @@
 ## Context
 
-`lib/kpi.ts` giữ định nghĩa Đã đến / Mua, `cardMoney` (`lib/cards.ts`) giữ cách tính Giá trị / Đã thu / Công nợ, `salesCommission` (`lib/reports.ts`) tính 5%. Báo cáo mới chỉ ghép các hàm này, không định nghĩa lại.
+`lib/kpi.ts` giữ định nghĩa Đã đến / Mua, `cardMoney` (`lib/cards.ts`) giữ cách tính Giá trị / Đã thu / Công nợ, `salesCommission` (`lib/reports.ts`) tính 0,5% (đổi từ 5% ngày 25/12/2026). Báo cáo mới chỉ ghép các hàm này, không định nghĩa lại.
 
 ## Decisions
 

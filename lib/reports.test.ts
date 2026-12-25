@@ -102,7 +102,7 @@ test("adSpendToIdr: VND đổi sang Rupiah, tiền lạ → null", () => {
   assert.equal(adSpendToIdr(null, "VND"), null);
 });
 
-test("hoa hồng Sales = 5% tiền thực thu trong kỳ, hoàn tiền trừ ngược, theo người bán", () => {
+test("hoa hồng Sales = 0,5% tiền thực thu trong kỳ, hoàn tiền trừ ngược, theo người bán", () => {
   const rows = salesCommission([
     { at: "2026-11-01T03:00:00Z", amount: 2_000_000, seller: "An" }, // cọc trừ vào thẻ
     { at: "2026-11-05T03:00:00Z", amount: 8_000_000, seller: "An" },
@@ -111,7 +111,7 @@ test("hoa hồng Sales = 5% tiền thực thu trong kỳ, hoàn tiền trừ ng�
     { at: "2026-10-31T16:59:00Z", amount: 5_000_000, seller: "Bình" }, // 23:59 VN 31/10 → ngoài kỳ
   ], "2026-11-01", "2026-11-30");
   assert.deepEqual(rows, [
-    { seller: "An", collected: 9_000_000, commission: 450_000 },
-    { seller: "Bình", collected: 3_000_000, commission: 150_000 },
+    { seller: "An", collected: 9_000_000, commission: 45_000 },
+    { seller: "Bình", collected: 3_000_000, commission: 15_000 },
   ]);
 });

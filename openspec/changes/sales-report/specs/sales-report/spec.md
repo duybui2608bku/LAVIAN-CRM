@@ -5,7 +5,7 @@ Doanh số, công nợ và hoa hồng của thẻ SHALL tính cho Sales trên l�
 
 #### Scenario: Quản trị viên tạo thẻ hộ
 - **WHEN** quản trị viên tạo thẻ từ lịch có Sales A
-- **THEN** giá trị thẻ và hoa hồng 5% tính cho Sales A
+- **THEN** giá trị thẻ và hoa hồng 0,5% tính cho Sales A
 
 #### Scenario: Thẻ không có lịch
 - **WHEN** Sales B tạo thẻ không gắn lịch hẹn

@@ -6,7 +6,7 @@ Công nợ cũng không ai theo dõi theo người: 28 thẻ còn nợ 93,3 tri�
 
 ## What Changes
 
-- **BREAKING** (đổi quyết định 22/11/2026, chủ dự án chốt 17/12/2026): tiền của thẻ tính cho **Sales trên lịch bán thẻ**; thẻ không có lịch hoặc lịch không có Sales → người tạo thẻ. Áp dụng cho doanh số, công nợ, hoa hồng 5% ở mọi trang.
+- **BREAKING** (đổi quyết định 22/11/2026, chủ dự án chốt 17/12/2026): tiền của thẻ tính cho **Sales trên lịch bán thẻ**; thẻ không có lịch hoặc lịch không có Sales → người tạo thẻ. Áp dụng cho doanh số, công nợ, hoa hồng 0,5% ở mọi trang.
 - Trang mới **Báo cáo Sales** (`/cards/report`), lọc theo khoảng ngày, so với kỳ trước:
   - Thẻ số: Giá trị thẻ bán, Đã thu, Số thẻ (kèm trung bình), Tỉ lệ chốt, Bán thêm, Công nợ hiện tại.
   - Bảng từng Sales: khách đến, thẻ bán, tỉ lệ chốt, giá trị, bán thêm, voucher, đã thu, hoa hồng, công nợ.
