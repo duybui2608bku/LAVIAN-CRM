@@ -190,6 +190,7 @@ Bán thẻ:
 3. Xem lại lộ trình tour dự kiến, bấm {cards.confirmSell}. Tiền cọc chưa dùng của khách tự trừ vào thẻ.
 - Một lịch hẹn có tối đa một thẻ; bán thêm thì vào thẻ đó bấm {cards.addService}.
 - Một thẻ bán được cả mày và môi. Mỗi nhóm dịch vụ chỉ 1 dịch vụ chính; mực, phí Master, sản phẩm không giới hạn.
+- Mã thẻ: chữ đầu theo dịch vụ chính (ALIS là mày, BIBIR là môi), thẻ có cả mày và môi là combo, mã bắt đầu bằng CB. Bán thêm môi vào thẻ mày thì mã tự đổi sang CB, số giữ nguyên. Khách đưa bản in mã cũ: tìm theo số trong mã, ví dụ 0157.
 - {cards.sendMeta}: giữ tích với khách thật, chỉ bỏ tích khi tạo thẻ thử.
 Tiền:
 - {cards.value} = tổng giá dịch vụ trừ voucher. {cards.collected} = cọc trừ vào thẻ + các khoản thu. {cards.due} = {cards.value} trừ {cards.collected}.

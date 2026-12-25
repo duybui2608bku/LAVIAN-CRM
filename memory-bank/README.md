@@ -72,6 +72,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-25 — Thẻ combo mày + môi mang mã CB (openspec combo-card-code)
+- **Thay đổi:** thẻ có dịch vụ nhóm Alis và nhóm Bibir có mã CB + số (trước đây theo dịch vụ giá cao nhất: ALIS / BIBIR). Bán thêm hoặc gỡ dịch vụ thì chữ đầu tự đổi, số giữ nguyên. Lịch sử thẻ hiện mã cũ → mã mới.
+- **File ảnh hưởng:** `supabase/migrations/20261225190000_combo_card_code.sql`, `lib/{cards,assistant-knowledge}.ts` (+ test), `types/card.ts`, `messages/*.json`, `openspec/changes/combo-card-code/`
+- **Còn dở / ghi chú:** migration ĐÃ chạy trên DB thật 25/12 (thử trong giao dịch hoàn tác trước; 22 thẻ đổi mã, số giữ nguyên; không sao lưu trước, mã cũ có trong `card_audit`). Thẻ đã huỷ ALIS0033 và thẻ sheet (SH…) giữ mã cũ. Chưa xem trên trình duyệt.
+
 ### 2026-12-25 — Quản lý bán hàng: tỉ lệ, so kỳ trước, tiền viết gọn ở ô số liệu (openspec sales-management-stats)
 - **Thay đổi:** Đã đến / Hủy, Đổi lịch / Chưa đến có tỉ lệ trên Tổng khách hàng; Tổng thực thu / Còn phải thu có tỉ lệ trên Giá trị dịch vụ. Mũi tên so với kỳ liền trước cùng số ngày (chủ dự án chốt), trừ ô Chưa đến. Ô tiền hẹp hơn 9em thì tự viết gọn (`FitRupiah`, thuần CSS). Màn từ 1536px: 3 ô tiền rộng hơn 4 ô đếm.
 - **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`, `components/common/fit-rupiah.tsx`, `components/reports/delta-hint.tsx`, `lib/{currency,assistant-knowledge}.ts`, `messages/*.json`, `openspec/changes/sales-management-stats/`

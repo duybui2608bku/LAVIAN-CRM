@@ -169,6 +169,8 @@ test("nhật ký thẻ → thao tác: sửa buổi, hoàn, thu / xoá tiền, to
   const asked = { ...card, refund_requested_at: "x", refund_request_amount: 70, refund_requested_by: "u", refund_request_note: "đổi ý" };
   assert.deepEqual(row("treatment_cards", "UPDATE", card, asked), [{ key: "refundRequested", values: { service: undefined, amount: 70 } }]);
   assert.deepEqual(row("treatment_cards", "UPDATE", asked, card), [{ key: "refundRejected", values: { service: undefined, amount: 70 } }]);
+  assert.deepEqual(row("treatment_cards", "UPDATE", { ...card, code: "ALIS0157" }, { ...card, code: "CB0157" }),
+    [{ key: "cardCode", values: { service: undefined, oldCode: "ALIS0157", code: "CB0157" } }]);
   assert.deepEqual(row("treatment_card_items", "UPDATE", item, { ...item, sessions: 3 }),
     [{ key: "sessions", values: { service: "s", oldN: 2, n: 3 } }]);
   assert.deepEqual(row("treatment_card_items", "UPDATE", item, { ...item, service_id: "s2", price: 150 }), [
