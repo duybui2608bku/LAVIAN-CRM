@@ -166,6 +166,7 @@ Ai làm việc gì:
     detail: `
 - Đầu ca: bấm {appointments.today} để xem khách hẹn hôm nay. Mở lịch bằng biểu tượng ở cột tên khách.
 - Trang mặc định lọc hôm nay. Chấm trước tên khách: xanh là khách mới (chưa từng đến trước lịch này), cam là khách cũ (đã đến trước lịch này).
+- Ô tìm nhận tên, SĐT hoặc mã thẻ (gõ CB0157 hay chỉ 0157), trong khoảng ngày đang lọc. Tìm thẻ của ngày khác thì bấm {appointments.allDates} trước.
 - Khách tới: mở lịch, đổi trạng thái sang {appointments.visitStatus.arrived}, chọn tên bạn ở ô Sales (bắt buộc), bấm {appointments.saveUpdate}.
 - Trạng thái: {appointments.visitStatus.waiting}, {appointments.visitStatus.arrived}, {appointments.visitStatus.in_progress} (cần Master hoặc Sales), {appointments.visitStatus.done} (bắt buộc có Master), {appointments.visitStatus.no_purchase} (bắt buộc chọn lý do), {appointments.visitStatus.rescheduled}, {appointments.visitStatus.cancelled}.
 - Khách đến, tư vấn xong mà không mua: chọn {appointments.visitStatus.no_purchase} rồi chọn {appointments.noPurchaseReasonLabel}. Chọn {appointments.noPurchaseReason.other} thì phải ghi {appointments.noPurchaseNote}. Trên máy tính, lý do hiện ở cột {appointments.salesNotesColumn}. Khách vẫn tính là đã đến. Lịch đã có thẻ thì không chọn được trạng thái này. Khách đổi ý mua thì đổi lại {appointments.visitStatus.arrived} rồi bán thẻ.

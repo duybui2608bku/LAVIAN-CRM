@@ -72,6 +72,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-25 — Quản lý bán hàng: ô tìm nhận cả mã thẻ
+- **Thay đổi:** ô tìm khớp thêm mã thẻ ở cột Thẻ liệu trình (cả mã hoặc chỉ phần số), vẫn theo khoảng ngày đang lọc.
+- **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`, `lib/assistant-knowledge.ts`, `messages/*.json`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration.
+
 ### 2026-12-25 — Lý do không mua chuyển sang cột Ghi chú Sales (openspec no-purchase-status)
 - **Thay đổi:** bảng Quản lý bán hàng: lý do và chi tiết của lịch Đã đến không mua hiện ở cột Ghi chú Sales, trên ghi chú gần nhất; cột trạng thái chỉ còn nhãn. Thẻ lịch trên điện thoại và hồ sơ 360° giữ nguyên.
 - **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`, `lib/assistant-knowledge.ts`, `openspec/changes/no-purchase-status/`

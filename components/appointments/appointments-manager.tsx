@@ -117,18 +117,6 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const customerMap = useMemo(() => new Map(customers.map((customer) => [customer.id, customer])), [customers]);
   // Tính trên mọi lịch (không theo bộ lọc) — lọc ngày không làm khách cũ thành khách mới.
   const newIds = useMemo(() => newCustomerAppointmentIds(rows), [rows]);
-  // Lọc mọi điều kiện trừ Trạng thái → đếm số lịch từng trạng thái cho chip lọc (cảm ứng).
-  const matches = (row: Appointment) => {
-    const customer = customerMap.get(row.customer_id);
-    return customer && (!customerFilter || row.customer_id === customerFilter)
-      && (!booking || confirmStatus(row) === booking)
-      && matchesNameOrPhone(customer.full_name, customer.phone, search);
-  };
-  const beforeVisit = rows.filter((row) => dayIn(row, dates) && matches(row));
-  const filtered = beforeVisit.filter((row) => !visit || row.visit_status === visit);
-  // Hàng đợi 1 ngày: theo giờ hẹn tăng dần (khách sắp tới lên đầu).
-  const singleDay = !!dates.from && (!dates.to || dates.to === dates.from);
-  const queue = board && singleDay ? [...filtered].sort((a, b) => Date.parse(a.scheduled_at) - Date.parse(b.scheduled_at)) : filtered;
   // Thẻ đang hiệu lực theo lịch bán; cọc chưa trừ vào thẻ nào của khách (thẻ mới sẽ trừ phần này).
   const { cardByAppointment, depositUsed } = useMemo(() => {
     const cardByAppointment = new Map<string, TreatmentCard>();
@@ -140,6 +128,20 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
     }
     return { cardByAppointment, depositUsed };
   }, [cards]);
+  // Lọc mọi điều kiện trừ Trạng thái → đếm số lịch từng trạng thái cho chip lọc (cảm ứng).
+  const matches = (row: Appointment) => {
+    const customer = customerMap.get(row.customer_id);
+    return customer && (!customerFilter || row.customer_id === customerFilter)
+      && (!booking || confirmStatus(row) === booking)
+      // Tìm tên / SĐT / mã thẻ ở cột Thẻ liệu trình (gõ cả mã "CB0157" hoặc chỉ số "0157").
+      && (matchesNameOrPhone(customer.full_name, customer.phone, search)
+        || !!cardByAppointment.get(row.id)?.code.toLowerCase().includes(search.trim().toLowerCase()));
+  };
+  const beforeVisit = rows.filter((row) => dayIn(row, dates) && matches(row));
+  const filtered = beforeVisit.filter((row) => !visit || row.visit_status === visit);
+  // Hàng đợi 1 ngày: theo giờ hẹn tăng dần (khách sắp tới lên đầu).
+  const singleDay = !!dates.from && (!dates.to || dates.to === dates.from);
+  const queue = board && singleDay ? [...filtered].sort((a, b) => Date.parse(a.scheduled_at) - Date.parse(b.scheduled_at)) : filtered;
   const depositLeft = (customerId: string) =>
     Math.max((customerMap.get(customerId)?.deposit_amount ?? 0) - (depositUsed.get(customerId) ?? 0), 0);
   const openCard = cardId ? cards.find((c) => c.id === cardId) ?? (sheetCard?.id === cardId ? sheetCard : undefined) : undefined;
