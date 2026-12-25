@@ -1,0 +1,9 @@
+- [x] 1.1 `lib/assistant-ads.ts` + test
+- [x] 1.2 Nối vào prompt, `parseReply`, `askAssistant`
+- [x] 1.3 Migration cột `card`
+- [x] 2.1 Thẻ kết quả, nút mở rộng, 3 ngôn ngữ
+- [x] 2.2 Kho kiến thức chatbot
+- [x] 3.1 Hỏi thử AI thật
+- [x] 3.2 Xem giao diện sáng / tối, máy tính / điện thoại (trang tĩnh, số mẫu)
+- [ ] 3.3 Chạy migration trên DB thật
+- [ ] 3.4 Hỏi thử với `FB_TOKEN` còn hạn

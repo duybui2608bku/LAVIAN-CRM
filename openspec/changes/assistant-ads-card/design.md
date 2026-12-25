@@ -1,0 +1,10 @@
+## Decisions
+
+- **AI chỉ chọn kỳ và tên chiến dịch**, trả `{"status":"ads","from","to","campaign"}`. Máy chủ gọi Facebook bằng `FB_TOKEN`, mã viết câu tóm tắt và xếp nhóm. Token và số liệu không gửi cho AI, AI không bịa được số.
+- **Dùng lại `getAdsStats`** của trang Marketing nên số khớp trang đó và quyền được kiểm lần nữa.
+- **Xếp nhóm bằng luật cố định** (`verdictOf`), so với chi tiêu / tin nhắn trung bình của mọi chiến dịch nhắn tin trong kỳ (TB):
+  - Chưa đủ dữ liệu: dưới 5 tin và chi chưa tới 3 lần TB.
+  - Đang tốt: từ 15% rẻ hơn TB, hoặc có đặt lịch mà chi tiêu / đặt lịch không cao hơn mức chung.
+  - Nên xem lại: từ 30% đắt hơn TB, hoặc đã chi mà không có tin nào.
+  - Chiến dịch không nhắm tin nhắn: không xếp hạng.
+- **So với kỳ trước:** kỳ dưới 7 ngày có hôm nay thì không so chi tiêu, tin nhắn (ngày chưa hết), chỉ so chi tiêu / tin nhắn.
