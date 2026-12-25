@@ -9,6 +9,9 @@ import type { PotentialCounts } from "./smax-inbox.ts";
 
 /** `campaign`: chữ cần có trong tên chiến dịch, trống = tất cả. */
 export type AdsQuery = { from: string; to: string; campaign: string };
+/** Hỏi tới đâu trả lời tới đó. `spend`: chỉ một câu. `numbers`: thêm thẻ số liệu. `campaigns`: thêm chiến dịch tốt, nên xem lại. */
+export const ADS_SHOWS = ["spend", "numbers", "campaigns"] as const;
+export type AdsShow = (typeof ADS_SHOWS)[number];
 
 export const VERDICTS = ["good", "weak", "normal", "few", "other"] as const;
 /** `few`: chưa đủ dữ liệu. `other`: không nhắm tin nhắn nên không xếp hạng. */
@@ -114,9 +117,9 @@ type Translate = (key: string, values?: Record<string, string | number>) => stri
 
 /**
  * Chữ đi kèm thẻ, cũng là chữ lưu lại và làm ngữ cảnh cho câu hỏi sau. Đoạn cách nhau dòng trống = tin nhắn riêng trong khung chat:
- * số tổng, chiến dịch tốt, chiến dịch nên xem lại (mỗi loại chỉ nêu 1, danh sách và chi phí nằm trong thẻ). `t`: nhóm `assistant.ads` của ngôn ngữ trả lời.
+ * số tổng, rồi chiến dịch tốt, chiến dịch nên xem lại nếu có hỏi (mỗi loại chỉ nêu 1, danh sách và chi phí nằm trong thẻ). `t`: nhóm `assistant.ads` của ngôn ngữ trả lời.
  */
-export function adsText(card: AdsCard, t: Translate, locale: string): string {
+function adsText(card: AdsCard, show: AdsShow, t: Translate, locale: string): string {
   const { campaign, currency, from, messages, spend, to } = card;
   const short = (d: string) => dmy(d).slice(0, 5); // năm đã ghi trên thẻ
   const period = t(from !== to ? "period" : card.live ? "today" : "day", { from: short(from), to: short(to) });
@@ -131,6 +134,13 @@ export function adsText(card: AdsCard, t: Translate, locale: string): string {
     t(campaign ? "summaryNamed" : "summary", {
       period, campaign, spend: money(spend), messages: messages.toLocaleString(LOCALES[locale] ?? locale), average: messages ? t("average", { cost: money(spend / messages) }) : "",
     }),
-    line("goodLine", "good"), line("weakLine", "weak"),
+    ...(show === "campaigns" ? [line("goodLine", "good"), line("weakLine", "weak")] : []),
   ].filter(Boolean).join("\n\n");
+}
+
+/** Câu trả lời và thẻ, vừa đủ điều được hỏi. Không có chiến dịch nào thì câu chữ là đủ. */
+export function adsReply(card: AdsCard, show: AdsShow, t: Translate, locale: string): { answer: string; card?: AdsCard } {
+  const answer = adsText(card, show, t, locale);
+  if (show === "spend" || !card.groups.length) return { answer };
+  return { answer, card: show === "campaigns" ? card : { ...card, groups: [] } };
 }

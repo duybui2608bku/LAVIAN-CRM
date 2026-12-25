@@ -7,7 +7,7 @@ import { getAdsStats } from "@/app/(app)/marketing/actions";
 import {
   buildQuestion, buildSystem, canAskData, docIds, HISTORY_TURNS, parseReply, rateLimiter, replyLinks, screenOf, withFixed, type Ask, type AssistantTurn, type ReplyLang, type ReplyStatus,
 } from "@/lib/assistant";
-import { adsText, buildAdsCard, dailyRange, type AdsCard, type AdsQuery } from "@/lib/assistant-ads";
+import { adsReply, buildAdsCard, dailyRange, type AdsCard, type AdsQuery, type AdsShow } from "@/lib/assistant-ads";
 import { renderData, type DataQuery, type DataRow } from "@/lib/assistant-data";
 import { docSections, pickDocs, type AssistantDoc } from "@/lib/assistant-docs";
 import { BEEKNOEE_API, BEEKNOEE_MODEL } from "@/lib/beeknoee";
@@ -102,12 +102,12 @@ async function runQuery({ sql }: DataQuery): Promise<DataRow[]> {
 }
 
 /** Số quảng cáo như trang Marketing (`getAdsStats` tự kiểm quyền). Facebook lỗi thì ném: thiếu một phần là số sai. */
-async function runAds(q: AdsQuery): Promise<AdsCard> {
+async function runAds({ show, ...q }: AdsQuery & { show: AdsShow }): Promise<AdsCard> {
   const today = vnToday();
   const query = { ...q, to: q.from <= today && q.to > today ? today : q.to };
   const [stats, daily] = await Promise.all([
     getAdsStats(query.from, query.to),
-    query.campaign ? null : fetchFbAdsDaily(dailyRange(query).start, query.to),
+    query.campaign || show === "spend" ? null : fetchFbAdsDaily(dailyRange(query).start, query.to),
   ]);
   const error = stats.error ?? stats.errors.campaigns ?? (stats.spend == null ? stats.errors.fb : undefined);
   if (error || !stats.campaigns) throw new Error(error);
@@ -139,11 +139,11 @@ export async function askAssistant(viewer: Asker, { question, ...screen }: Ask):
     const replyMessages = lang && lang !== locale ? (await import(`@/messages/${lang}.json`)).default : messages;
     if (ads) {
       const spoken = lang ?? (locale as ReplyLang);
-      const translate = createTranslator({ locale: spoken, messages: replyMessages as Record<string, never>, namespace: "assistant.ads" as never }) as unknown as Parameters<typeof adsText>[1];
+      const translate = createTranslator({ locale: spoken, messages: replyMessages as Record<string, never>, namespace: "assistant.ads" as never }) as unknown as Parameters<typeof adsReply>[2];
       try {
-        card = await runAds(ads);
-        reply = { ...reply, answer: adsText(card, translate, spoken) };
-        if (!card.groups.length) card = undefined; // không có chiến dịch nào: câu chữ là đủ
+        const said = adsReply(await runAds(ads), ads.show, translate, spoken);
+        card = said.card;
+        reply = { ...reply, answer: said.answer };
       } catch (e) {
         reply = { ...reply, answer: translate("failed", { error: normalizeError(e).message }), next: [] };
       }

@@ -74,6 +74,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-25 — Trợ lý CRM: hỏi quảng cáo gì trả lời nấy
+- **Thay đổi:** "nay quảng cáo chi bao nhiêu" chỉ còn một câu, không thẻ. Hỏi đặt lịch, khách tiềm năng, so kỳ trước thì thêm thẻ số liệu. Hỏi chiến dịch nào tốt hoặc nhờ đánh giá mới nêu Đang tốt / Nên xem lại. AI chọn mức ở trường `show`.
+- **File ảnh hưởng:** `lib/assistant-ads.ts`, `lib/assistant{,-data,-server,-knowledge}.ts` (+ test), `components/layout/assistant-ads-card.tsx`, `openspec/changes/assistant-ads-card/`
+- **Còn dở / ghi chú:** câu trả lời cũ đã lưu trong khung chat vẫn giữ thẻ đầy đủ.
+
 ### 2026-12-25 — Trợ lý CRM xem quảng cáo Facebook, có thẻ kết quả
 - **Thay đổi:** quản trị viên hỏi "nay tiêu bao nhiêu, camp nào ok" được 2-3 tin nhắn ngắn và thẻ: chi tiêu, tin nhắn, KH tiềm năng, đặt lịch, biểu đồ theo ngày, chiến dịch chia nhóm. Khung chat có nút mở rộng. `FB_TOKEN` chỉ ở máy chủ, không gửi cho AI.
 - **File ảnh hưởng:** `lib/assistant-ads.ts` (+ test), `lib/assistant{,-data,-server,-knowledge}.ts`, `components/layout/assistant{,-ads-card}.tsx`, `messages/*.json`, `supabase/migrations/20261225230000_assistant_card.sql`, `openspec/changes/assistant-ads-card/`
