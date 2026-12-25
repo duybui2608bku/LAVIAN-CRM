@@ -387,7 +387,7 @@ Hoàn và huỷ:
     detail: `
 - {telesales.card.bookings}: lịch tạo trong kỳ. {telesales.card.newBookings}: lịch của khách cũng được tạo trong kỳ. {telesales.col.oldBookings}: phần còn lại, khách đã có từ trước kỳ. {telesales.card.arrived}: lịch có ngày hẹn trong kỳ và khách đã đến. {telesales.card.arrivedSameDay}: trong số đó, lịch được tạo đúng ngày hẹn (đặt và đến cùng ngày).
 - {telesales.card.confirmed} gồm cả lịch khách đã đến mà Telesales chưa bấm xác nhận.
-- {telesales.col.data}: khách mới trong kỳ mang tag tên nhân viên trên SMAX, bằng cột {smaxConversion.newCustomers} ở trang {nav.smaxReport}. Khách chưa gắn tag tên thì không tính cho ai; gắn tag hai người thì tính cho cả hai. Cột này tải sau vài giây, xem tối đa 92 ngày.
+- {telesales.col.data}: khách mới trong kỳ mang tag tên nhân viên trên SMAX, gần bằng cột {smaxConversion.newCustomers} ở trang {nav.smaxReport} (có thể lệch vài khách nhắn cả Instagram lẫn WhatsApp). Khách chưa gắn tag tên thì không tính cho ai; gắn tag hai người thì tính cho cả hai. Cột này tải sau vài giây, xem tối đa 92 ngày.
 - {telesales.col.bookingRate} = {telesales.card.newBookings} chia {telesales.col.data}. Ví dụ 100 data, 12 lượt đặt lịch mới là 12%.
 - Bảng nhân viên không gồm lịch chưa gán hoặc của người ngoài nhóm Telesales, nên dòng {telesales.total} có thể thấp hơn thẻ {telesales.card.bookings}.
 - Bảng nhân viên ẩn người không có số liệu nào trong kỳ (không data, không đặt lịch, không lịch hẹn). Không thấy tên một nhân viên: đổi sang kỳ người đó có số liệu.
