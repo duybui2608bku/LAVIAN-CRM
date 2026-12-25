@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { Empty, Select } from "antd";
 import { PieChart } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import type { Report } from "@/app/(app)/reports/actions";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { Donut, type DonutSlice } from "@/components/reports/donut";
 import { BOOKING_SOURCES } from "@/lib/telesales-report";
-import { formatRupiah } from "@/lib/currency";
+import { formatFromIdr, IDR_TO_VND, reportCurrency } from "@/lib/currency";
 
 const MODES = ["sources", "sales", "tours", "customers"] as const;
 type Mode = (typeof MODES)[number];
@@ -17,6 +17,7 @@ const chart = (i: number) => "var(--chart-" + i + ")";
 
 export function ReportBreakdown({ report }: { report: Report | null }) {
   const t = useTranslations("reports");
+  const currency = reportCurrency(useLocale());
   const ts = useTranslations("salesReport");
   const tt = useTranslations("tour");
   const tm = useTranslations("masterReport");
@@ -73,14 +74,15 @@ export function ReportBreakdown({ report }: { report: Report | null }) {
             {list.map((s) => (
               <li key={s.key} className="flex items-center gap-1 text-xs">
                 {s.avatar}<span className="min-w-0 flex-1 truncate" title={s.label}>{s.label}</span>
-                <span className="tabular-nums">{formatRupiah(s.value)}</span>
+                <span className="tabular-nums">{formatFromIdr(s.value, currency)}</span>
               </li>
             ))}
           </ul>
         </>
       ) : (
-        <Donut compact slices={list} ariaLabel={t(`breakdown.${mode}`)} currency={mode === "sales"}
-          label={mode === "sales" ? "IDR" : mode === "tours" ? tm("unit") : t("metric.bookings")} />
+        <Donut compact slices={mode === "sales" && currency === "VND" ? list.map((s) => ({ ...s, value: Math.round(s.value * IDR_TO_VND) })) : list}
+          ariaLabel={t(`breakdown.${mode}`)} currency={mode === "sales"}
+          label={mode === "sales" ? currency : mode === "tours" ? tm("unit") : t("metric.bookings")} />
       )}
     </section>
   );
