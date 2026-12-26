@@ -347,10 +347,10 @@ Hoàn và huỷ:
     href: "/reports",
     overview: "{nav.reports}: số liệu kinh doanh tổng, dành cho quản trị viên.",
     detail: `
-- {reports.metric.data}: khách tạo trong kỳ. {reports.metric.bookings}: lịch có ngày tạo trong kỳ. {reports.metric.arrivals}: lịch có ngày hẹn trong kỳ và khách đã đến. {reports.metric.purchases}: thẻ chưa huỷ tạo trong kỳ.
+- {reports.metric.data} (trước đây tên là Data): mọi khách tạo trong kỳ, có SĐT hay chưa, đang ở trạng thái nào cũng tính. Không phải chỉ khách có trạng thái Tiềm năng. {reports.metric.bookings}: lịch có ngày tạo trong kỳ. {reports.metric.arrivals}: lịch có ngày hẹn trong kỳ và khách đã đến. {reports.metric.purchases}: thẻ chưa huỷ tạo trong kỳ.
 - {reports.metric.revenue}: tiền thực thu của thẻ trong kỳ, gồm cọc trừ vào thẻ, hoàn tiền trừ ngược.
 - {reports.metric.avgOrder} = {reports.metric.revenue} chia {reports.metric.purchases}. Doanh thu gồm cả tiền khách trả trong kỳ cho thẻ mua từ kỳ trước, nên số này khác giá trị trung bình mỗi thẻ ở trang {nav.salesReport}.
-- Phần trăm cạnh số ở ô số và bảng {reports.daily}, mục {reports.metric.data}, {reports.metric.bookings}, {reports.metric.deposits}, {reports.metric.arrivals}, {reports.metric.purchases} = số đó chia {reports.metric.messages}. Ví dụ 186 data trên 1.309 tin nhắn là 14,2%. Số tăng giảm có mũi tên ở dòng dưới là so với kỳ trước.
+- Phần trăm cạnh số ở ô số và bảng {reports.daily}, mục {reports.metric.data}, {reports.metric.bookings}, {reports.metric.deposits}, {reports.metric.arrivals}, {reports.metric.purchases} = số đó chia {reports.metric.messages}. Ví dụ 186 khách tiềm năng trên 1.309 tin nhắn là 14,2%. Số tăng giảm có mũi tên ở dòng dưới là so với kỳ trước.
 - {reports.metric.adsPct} (ô số và cột cuối bảng {reports.daily}) = {reports.metric.spend} chia {reports.metric.revenue}, càng thấp càng tốt; chưa có doanh thu thì hiện gạch ngang.
 - Tỉ lệ chốt = Mua chia Đã đến. {reports.funnel}: tỉ lệ mỗi bước tính trên bước liền trước. Đếm theo sự kiện trong kỳ nên kỳ ngắn có thể hơn 100%.
 - Biểu đồ tròn có ô chọn: {reports.breakdown.sources}, {reports.breakdown.sales}, {reports.breakdown.tours}, {reports.breakdown.customers}. {reports.breakdown.sources} và {reports.breakdown.customers} đếm lịch tạo trong kỳ; {reports.breakdown.fresh} là khách cũng được tạo trong kỳ, {reports.breakdown.returning} là khách có từ trước kỳ. {reports.breakdown.sales} là tiền thực thu; có người bị âm do hoàn tiền thì hiện danh sách số tiền thay cho biểu đồ.
@@ -369,7 +369,7 @@ Hoàn và huỷ:
 - Sales chỉ thấy số của mình; Sales Leader và quản trị viên thấy cả team.
 - {salesReport.value} và {salesReport.cards}: thẻ chưa huỷ tạo trong kỳ. {salesReport.collected}: tiền thu trong kỳ, kể cả của thẻ kỳ trước, trừ tiền hoàn. {salesReport.upsale}: tính theo ngày bán thêm, kể cả trên thẻ kỳ trước.
 - {salesReport.closeRate} = {salesReport.cards} chia {salesReport.arrived}. Lịch quá ngày còn Chưa đến làm tỉ lệ cao hơn thật, cần cập nhật trạng thái lịch.
-- {salesReport.perBuyer} = {salesReport.value} chia số khách mua trong kỳ. Một khách mua nhiều thẻ chỉ đếm một lần, nên số này có thể cao hơn trung bình mỗi thẻ ở ô {salesReport.cards}.
+- {salesReport.perBuyer} (trước đây tên là TB / khách mua) = {salesReport.value} chia số khách mua trong kỳ. Trang {nav.reports} lấy Doanh thu chia số thẻ, nên hai số có thể lệch. Một khách mua nhiều thẻ chỉ đếm một lần, nên số này có thể cao hơn trung bình mỗi thẻ ở ô {salesReport.cards}.
 - {salesReport.noPurchase}: số lịch {appointments.visitStatus.no_purchase} có ngày hẹn trong kỳ, đã nằm trong {salesReport.arrived}. Bảng {salesReport.reasons} đếm theo từng lý do; Sales chỉ thấy khách của mình. Khách đến chưa mua mà Sales còn để {appointments.visitStatus.arrived} thì không được đếm ở đây.
 - Hoa hồng Sales là 0,5% tiền đã thu. Thẻ tính cho Sales trên lịch hẹn; không có thì tính cho người tạo thẻ.
 - {salesReport.dueNow}: số tiền khách còn nợ lúc này, không theo khoảng ngày.`,
@@ -393,7 +393,7 @@ Hoàn và huỷ:
 - {telesales.card.confirmed} gồm cả lịch khách đã đến mà Telesales chưa bấm xác nhận.
 - {telesales.col.data} (trước đây tên là Data): khách mới trong kỳ mang tag tên nhân viên trên SMAX, gần bằng cột {smaxConversion.newCustomers} ở trang {nav.smaxReport} (có thể lệch vài khách nhắn cả Instagram lẫn WhatsApp). Khách chưa gắn tag tên thì không tính cho ai; gắn tag hai người thì tính cho cả hai. Khác với {reports.metric.data} ở trang {nav.reports} là số khách tạo trong CRM, nên {telesales.col.data} thường lớn hơn nhiều. Cột này tải sau vài giây, xem tối đa 92 ngày.
 - Phần trăm cạnh số ở bảng nhân viên: {telesales.card.newBookings} chia {telesales.col.data} (ví dụ 100 khách, 12 Booking mới là "12 - 12%"); {telesales.col.oldBookings} cũng chia {telesales.col.data}, để so với Booking mới, dù khách của Booking cũ không nằm trong {telesales.col.data}.
-- {telesales.col.showUp}: số khách đến trong kỳ, phần trăm là chia {telesales.col.bookings}. Ví dụ 37 khách đến, 49 Booking là 75,5%. {telesales.col.arrivedData}: số khách đến đó chia {telesales.col.data}. Booking tính theo ngày tạo lịch còn khách đến tính theo ngày hẹn, nên kỳ ngắn có thể hơn 100% (Booking từ kỳ trước, đến kỳ này). {telesales.card.arrivedSameDay} chỉ hiện số.
+- {telesales.col.showUp}: số khách đến trong kỳ, phần trăm là chia {telesales.col.bookings}. Ví dụ 37 khách đến, 49 Booking là 75,5%. {telesales.col.arrivedData} (trước đây tên là Khách đến / Data): số khách đến đó chia {telesales.col.data}. Booking tính theo ngày tạo lịch còn khách đến tính theo ngày hẹn, nên kỳ ngắn có thể hơn 100% (Booking từ kỳ trước, đến kỳ này). {telesales.card.arrivedSameDay} chỉ hiện số.
 - Bảng nhân viên không gồm lịch chưa gán hoặc của người ngoài nhóm Telesales, nên dòng {telesales.total} có thể thấp hơn thẻ {telesales.card.bookings}.
 - Bảng nhân viên ẩn người không có số liệu nào trong kỳ (không khách SMAX, không Booking, không lịch hẹn). Không thấy tên một nhân viên: đổi sang kỳ người đó có số liệu.
 - {telesales.col.data} hiện "-": tên tài khoản CRM không trùng tag nhân viên nào mà CRM đang nhận từ SMAX. Nhân viên mới thì nhờ người phụ trách CRM thêm tag.`,

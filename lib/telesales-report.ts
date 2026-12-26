@@ -9,7 +9,7 @@
  *  - Lịch hẹn      = lịch có NGÀY HẸN trong kỳ; Khách đến = trong số đó đã đến (`isArrived`).
  *  - Đến trong ngày = khách đến mà lịch được TẠO đúng ngày hẹn (đặt và đến cùng ngày) — nằm trong Khách đến.
  *  - Khách đến / Booking = Khách đến / tổng Booking (chủ dự án chốt 26/12/2026); khác mốc ngày nên có thể hơn 100%.
- *  - Khách đến / Data    = Khách đến / Data.
+ *  - Khách đến / Tiềm năng = Khách đến / Data (cột Khách SMAX).
  *  - Data          = khách mới trong kỳ mang tag tên nhân viên trên SMAX (tải riêng: /api/telesales-data).
  *  - Tỉ lệ booking mới = Booking mới / Data. Tỉ lệ booking cũ = (Booking − Booking mới) / Data (chủ dự án chốt 26/12/2026).
  */
