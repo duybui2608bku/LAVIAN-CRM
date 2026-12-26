@@ -751,7 +751,8 @@
     "rank": "Rank {n}",
     "col": {
       "staff": "Staff",
-      "data": "SMAX customers",
+      "data": "SMAX customers (new)",
+      "followUp": "Follow-up customers",
       "bookings": "Total bookings",
       "oldBookings": "Returning bookings",
       "showUp": "Show-ups / Booking",

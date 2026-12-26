@@ -16,6 +16,7 @@ import { StatCard } from "@/components/common/stat-card";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { VoucherCell } from "@/components/reports/count-share";
 import { DeltaHint } from "@/components/reports/delta-hint";
+import { Rank } from "@/components/reports/rank-badge";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { useMoney } from "@/hooks/use-money";
 import { ratio, SALES_RATE } from "@/lib/reports";
@@ -114,7 +115,7 @@ function NoPurchaseTable({ reasons, loading }: { reasons: SalesReportData["reaso
 export function SalesTeamTable({ data, loading, brief }: {
   data: Pick<SalesReportData, "cur" | "sellers"> | null;
   loading: boolean;
-  /** Trang Báo cáo: bỏ cột Hoa hồng. */
+  /** Trang Báo cáo: bỏ cột Hoa hồng, thêm hạng theo giá trị thẻ. */
   brief?: boolean;
 }) {
   const fmtMoney = useMoney();
@@ -126,8 +127,10 @@ export function SalesTeamTable({ data, loading, brief }: {
   const num = (v: number) => v.toLocaleString(locale);
   const voucher = (r: SalesTotals) => <VoucherCell discount={r.discount} cards={num(r.vouchers)} />;
   const pct = (v: number | null) => v == null ? "—" : v.toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 });
+  // Dòng "chưa có Sales" không xếp hạng và không chiếm hạng của người khác.
+  const values = (data?.sellers ?? []).filter((s) => s.id).map((s) => s.value);
   const person = (r: SellerRow) => r.id
-      ? <span className="flex items-center gap-2 whitespace-nowrap"><UserAvatar src={r.avatar_url} size={22} /><span className="font-medium">{r.name || "—"}</span></span>
+      ? <span className="flex items-center gap-2 whitespace-nowrap">{brief ? <Rank values={values} value={r.value} /> : null}<UserAvatar src={r.avatar_url} size={22} /><span className="font-medium">{r.name || "—"}</span></span>
       : <span className="text-muted-foreground">{t("unassigned")}</span>;
 
   if (mobile) {

@@ -367,7 +367,7 @@ test("staffAvatars ghép tag tên SMAX với tài khoản CRM theo tên", () => 
   assert.equal(avatars.angel, null);
 });
 
-test("staffAlias / staffData: Data = khách mới mang tag tên, WA + IG; khách 2 tag tính cho cả hai", () => {
+test("staffAlias / staffData: Data = khách mới, Follow-up = khách cũ mang tag tên, WA + IG; khách 2 tag tính cho cả hai", () => {
   assert.equal(staffAlias("ica"), "ica");
   assert.equal(staffAlias(" Tiara "), "tiara-kania");
   assert.equal(staffAlias("Tiara Kania"), "tiara-kania");
@@ -381,9 +381,10 @@ test("staffAlias / staffData: Data = khách mới mang tag tên, WA + IG; khách
     thread("2", "instagram", ["ken", "zila"]),
     thread("3", "instagram", []),
   ];
-  const data = staffData(buildInboxReport(created, created, "2026-11-13", "2026-11-13"));
-  assert.equal(data.ken, 2);
-  assert.equal(data.zila, 1);
-  assert.equal(data.ica, 0);
+  const returning = { ...thread("4", "whatsappweb", ["ken"], "2026-10-01T03:00:00Z"), last_message_at: at };
+  const data = staffData(buildInboxReport(created, [...created, returning], "2026-11-13", "2026-11-13"));
+  assert.deepEqual(data.ken, { data: 2, followUp: 1 });
+  assert.deepEqual(data.zila, { data: 1, followUp: 0 });
+  assert.deepEqual(data.ica, { data: 0, followUp: 0 });
   assert.equal(UNASSIGNED in data, false);
 });

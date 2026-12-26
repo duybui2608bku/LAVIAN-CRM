@@ -44,7 +44,7 @@ export function TrendSection({ report, pagePending, range, source, reloads, tab,
   const t = useTranslations("reports");
   const tp = useTranslations("common.datePreset");
   const locale = useLocale();
-  const [slots, setSlots] = React.useState<(TrendMetric | null)[]>(["messages", "bookings", null]);
+  const [slots, setSlots] = React.useState<(TrendMetric | null)[]>(["data", "bookings", "arrivals"]);
   const [extra, setExtra] = React.useState<Trend | null>(null);
   const [extraPending, startTransition] = React.useTransition();
 

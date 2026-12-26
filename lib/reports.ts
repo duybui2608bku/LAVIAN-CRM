@@ -93,6 +93,9 @@ export function rangeError(from: string, to: string, maxDays = Infinity): [key: 
   return null;
 }
 
+/** Hạng của `value` trong bảng: 1 + số người có nhiều hơn (bằng nhau thì cùng hạng). */
+export const rankOf = (values: readonly number[], value: number) => 1 + values.filter((v) => v > value).length;
+
 /** Kỳ liền trước cùng số ngày. */
 export function previousRange(from: string, to: string) {
   const n = dayCount(from, to);

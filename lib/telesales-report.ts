@@ -11,12 +11,13 @@
  *  - Khách đến / Booking = Khách đến / tổng Booking (chủ dự án chốt 26/12/2026); khác mốc ngày nên có thể hơn 100%.
  *  - Khách đến / Tiềm năng = Khách đến / Data (cột Khách SMAX).
  *  - Data          = khách mới trong kỳ mang tag tên nhân viên trên SMAX (tải riêng: /api/telesales-data).
- *  - Tỉ lệ booking mới = Booking mới / Data. Tỉ lệ booking cũ = (Booking − Booking mới) / Data (chủ dự án chốt 26/12/2026).
+ *  - Follow-up     = khách cũ mang tag tên đó, trong kỳ có tin nhắn hoặc gắn tag Booking / đã đến (cột Khách cũ của Báo cáo SMAX).
+ *  - Tỉ lệ Tổng Booking, Booking mới, Đến trong ngày = chia Data; Booking cũ (Booking − Booking mới) = chia Follow-up (chủ dự án chốt 26/12/2026).
  *  - Voucher       = tiền voucher đã giảm trên thẻ chưa huỷ TẠO trong kỳ, tính cho Telesales trên lịch của thẻ (openspec voucher-by-telesales).
  */
 import { addDays } from "./date-presets.ts";
 import { confirmStatus, isArrived, vnDay } from "./kpi.ts";
-import { staffAlias } from "./smax-inbox.ts";
+import { staffAlias, type StaffSmax } from "./smax-inbox.ts";
 
 export { vnDay };
 
@@ -62,8 +63,8 @@ export type StaffPerf = StaffCounts & {
   name: string;
   avatar_url: string | null;
 };
-/** `data` null = tên không có tag trên SMAX, hoặc chưa tải được. */
-export type StaffRow = StaffPerf & { data: number | null };
+/** `data`, `followUp` null = tên không có tag trên SMAX, hoặc chưa tải được. */
+export type StaffRow = StaffPerf & { [K in keyof StaffSmax]: number | null };
 
 export type TelesalesReportData = {
   cur: PeriodStats;
@@ -212,9 +213,9 @@ export function buildTelesalesReport(input: {
   };
 }
 
-/** Gắn Data (tag tên SMAX → số khách) vào từng nhân viên; `data` null = chưa có số SMAX. */
-export const withData = (staff: readonly StaffPerf[], data: Readonly<Record<string, number>> | null): StaffRow[] =>
-  staff.map((s) => ({ ...s, data: data?.[staffAlias(s.name) ?? ""] ?? null }));
+/** Gắn số khách SMAX (theo tag tên) vào từng nhân viên; null = chưa có số SMAX. */
+export const withData = (staff: readonly StaffPerf[], smax: Readonly<Record<string, StaffSmax>> | null): StaffRow[] =>
+  staff.map((s) => ({ ...s, data: null, followUp: null, ...smax?.[staffAlias(s.name) ?? ""] }));
 
 /** Có số liệu trong kỳ: có đặt lịch, có lịch hẹn (kể cả khách không đến), có Data hoặc có voucher. Không có gì thì bảng ẩn nhân viên đó. */
 export const hasActivity = (s: StaffRow) => s.bookings > 0 || s.scheduled > 0 || (s.data ?? 0) > 0 || s.vouchers > 0;
@@ -232,26 +233,22 @@ export function comparableStaff(staff: readonly StaffRow[]): StaffRow[] {
   return staff.filter((s) => VOLUMES.some((v, i) => v(s) > 0 && v(s) >= tops[i] * TINY_SHARE));
 }
 
-/** Hạng theo lượt đặt lịch: 1 + số người có nhiều hơn (bằng nhau thì cùng hạng). */
-export const bookingRank = (staff: readonly StaffCounts[], bookings: number) =>
-  1 + staff.filter((s) => s.bookings > bookings).length;
+const sumCounts = (staff: readonly StaffCounts[]): StaffCounts => {
+  const sum = (k: keyof StaffCounts) => staff.reduce((n, s) => n + s[k], 0);
+  return { bookings: sum("bookings"), newBookings: sum("newBookings"), scheduled: sum("scheduled"), arrived: sum("arrived"), arrivedSameDay: sum("arrivedSameDay") };
+};
 
 /**
- * Tổng bảng nhân viên. Data = tổng các NV có tag SMAX (null nếu không ai có số);
- * `dataBookings` / `dataOldBookings` / `dataArrived` = booking mới / cũ / khách đến của chính các NV đó → tỉ lệ dòng Tổng không bị NV không có tag làm lệch.
+ * Tổng bảng nhân viên. Data, Follow-up = tổng các NV có tag SMAX (null nếu không ai có số); `tagged` = số liệu của chính
+ * các NV đó, dùng làm tử số khi chia cho khách SMAX → tỉ lệ dòng Tổng không bị NV không có tag làm lệch.
  */
 export function staffTotals(staff: readonly StaffRow[]) {
   const tagged = staff.filter((s) => s.data != null);
   return {
+    ...sumCounts(staff),
     data: tagged.length ? tagged.reduce((n, s) => n + s.data!, 0) : null,
-    dataBookings: tagged.reduce((n, s) => n + s.newBookings, 0),
-    dataOldBookings: tagged.reduce((n, s) => n + s.bookings - s.newBookings, 0),
-    dataArrived: tagged.reduce((n, s) => n + s.arrived, 0),
-    bookings: staff.reduce((n, s) => n + s.bookings, 0),
-    newBookings: staff.reduce((n, s) => n + s.newBookings, 0),
-    scheduled: staff.reduce((n, s) => n + s.scheduled, 0),
-    arrived: staff.reduce((n, s) => n + s.arrived, 0),
-    arrivedSameDay: staff.reduce((n, s) => n + s.arrivedSameDay, 0),
+    followUp: tagged.length ? tagged.reduce((n, s) => n + (s.followUp ?? 0), 0) : null,
+    tagged: sumCounts(tagged),
     vouchers: staff.reduce((n, s) => n + s.vouchers, 0),
     discount: staff.reduce((n, s) => n + (s.discount ?? 0), 0),
   };

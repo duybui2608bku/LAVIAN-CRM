@@ -4,7 +4,6 @@ import { test } from "node:test";
 import { confirmStatus } from "./kpi.ts";
 import {
   bookingBreakdown,
-  bookingRank,
   buildTelesalesReport,
   hasActivity,
   staffTotals,
@@ -105,14 +104,17 @@ test("hiệu suất nhân viên: Data theo tag SMAX, đặt lịch mới, tổng
   const r = buildTelesalesReport({ ...RANGE, appointments, fb: null, staff: STAFF, vouchers: [] });
 
   // Tag của người ngoài bảng (Zila) bị bỏ qua; Ratih chưa có trong số trả về → null (không phải 0).
-  const rows = withData(r.staff, { bulan: 20, zila: 51 });
+  const rows = withData(r.staff, { bulan: { data: 20, followUp: 8 }, zila: { data: 51, followUp: 9 } });
   assert.deepEqual(rows, [
-    { id: A, name: "Bulan", avatar_url: null, bookings: 2, newBookings: 1, scheduled: 1, arrived: 1, arrivedSameDay: 1, vouchers: 0, discount: 0, data: 20 },
-    { id: B, name: "Ratih", avatar_url: null, bookings: 1, newBookings: 0, scheduled: 1, arrived: 0, arrivedSameDay: 0, vouchers: 0, discount: 0, data: null },
+    { id: A, name: "Bulan", avatar_url: null, bookings: 2, newBookings: 1, scheduled: 1, arrived: 1, arrivedSameDay: 1, vouchers: 0, discount: 0, data: 20, followUp: 8 },
+    { id: B, name: "Ratih", avatar_url: null, bookings: 1, newBookings: 0, scheduled: 1, arrived: 0, arrivedSameDay: 0, vouchers: 0, discount: 0, data: null, followUp: null },
   ]);
 
   // 2 lịch chưa gán / người ngoài vẫn tính ở thẻ Booking, không vào tổng bảng.
-  assert.deepEqual(staffTotals(rows), { data: 20, dataBookings: 1, dataOldBookings: 1, dataArrived: 1, bookings: 3, newBookings: 1, scheduled: 2, arrived: 1, arrivedSameDay: 1, vouchers: 0, discount: 0 });
+  assert.deepEqual(staffTotals(rows), {
+    data: 20, followUp: 8, tagged: { bookings: 2, newBookings: 1, scheduled: 1, arrived: 1, arrivedSameDay: 1 },
+    bookings: 3, newBookings: 1, scheduled: 2, arrived: 1, arrivedSameDay: 1, vouchers: 0, discount: 0,
+  });
   assert.equal(r.cur.bookings, 5);
   assert.equal(r.cur.arrived, 2);
 });
@@ -157,7 +159,7 @@ test("đến trong ngày: lịch tạo đúng ngày hẹn theo giờ VN và khá
 });
 
 test("bảng nhân viên ẩn người không có số liệu nào trong kỳ", () => {
-  const zero = { id: A, name: "Bulan", avatar_url: null, bookings: 0, newBookings: 0, scheduled: 0, arrived: 0, arrivedSameDay: 0, vouchers: 0, discount: 0, data: null };
+  const zero = { id: A, name: "Bulan", avatar_url: null, bookings: 0, newBookings: 0, scheduled: 0, arrived: 0, arrivedSameDay: 0, vouchers: 0, discount: 0, data: null, followUp: null };
   assert.equal(hasActivity(zero), false);
   assert.equal(hasActivity({ ...zero, data: 0 }), false);
   assert.equal(hasActivity({ ...zero, bookings: 1 }), true);
@@ -168,7 +170,7 @@ test("bảng nhân viên ẩn người không có số liệu nào trong kỳ", 
 
 test("bảng nhân viên ẩn người có số quá nhỏ so với người cao nhất", () => {
   const row = (name: string, data: number | null, bookings: number, scheduled: number) =>
-    ({ id: name, name, avatar_url: null, bookings, newBookings: bookings, scheduled, arrived: 0, arrivedSameDay: 0, data });
+    ({ id: name, name, avatar_url: null, bookings, newBookings: bookings, scheduled, arrived: 0, arrivedSameDay: 0, data, followUp: null });
   const names = (rows: ReturnType<typeof row>[]) => comparableStaff(rows).map((s) => s.name);
   const zila = row("Zila", 393, 49, 50);
   assert.deepEqual(names([zila, row("Sabil", 150, 17, 17), row("Angel", 1, 1, 1), row("Bulan", 1, 0, 0)]), ["Zila", "Sabil"]);
@@ -210,9 +212,4 @@ test("cơ cấu đếm theo lượt đặt trong kỳ VN, kể cả khách cũ v
     sources: { instagrams: 2, whatsapp: 1, other: 1 },
     customers: { fresh: 2, returning: 1, unknown: 1 },
   });
-});
-
-test("hạng theo lượt đặt lịch: bằng nhau cùng hạng, hạng sau nhảy số", () => {
-  const staff = [5, 9, 5, 1].map((bookings) => ({ bookings, newBookings: 0, scheduled: 0, arrived: 0, arrivedSameDay: 0 }));
-  assert.deepEqual(staff.map((s) => bookingRank(staff, s.bookings)), [2, 1, 2, 4]);
 });
