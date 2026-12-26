@@ -115,7 +115,8 @@ test("Số liệu Sales Management: đếm theo Status + cộng tiền thẻ (c�
     row("a", "done"), row("b", "in_progress"), row("c", "arrived"),
     row("d", "cancelled"), row("e", "rescheduled"), row("f", "waiting"),
   ], (r) => money[r.id]);
-  assert.deepEqual(s, { total: 6, arrived: 3, cancelled: 2, waiting: 1, bill: 5_500_000, collected: 4_800_000, due: 1_000_000 });
+  assert.deepEqual(s, { total: 6, arrived: 3, cancelled: 2, waiting: 1, purchases: 2, bill: 5_500_000, collected: 4_800_000, due: 1_000_000, avgOrder: 2_750_000 });
+  assert.equal(appointmentStats([row("f", "waiting")], () => null).avgOrder, null); // chưa ai mua
 });
 
 test("Master chỉ được chọn Đã thực hiện; Sales/admin mọi trạng thái", () => {

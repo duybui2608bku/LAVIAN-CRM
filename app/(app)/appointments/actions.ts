@@ -19,7 +19,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAll, must } from "@/lib/supabase/fetch-all";
 import { fetchThreadMessages, type ChatMessage } from "@/lib/smax-messages";
-import { SUMMARY_FIELDS } from "@/lib/chat-summary";
+import { scanBookedCustomer, SUMMARY_FIELDS } from "@/lib/chat-summary";
 import type { ChatSummary } from "@/types/customer-360";
 import { appendNotes, newNote, initialNotes, removeNote, withoutNote } from "@/lib/notes";
 import type { AppointmentLog, AppointmentPatch } from "@/types/appointment";
@@ -176,6 +176,7 @@ export async function createAppointment(
       await sendMetaEvent("Schedule", appt.id, { id: customerId, ...meta });
       if (patch.visit_status && ARRIVED_STATUSES.includes(patch.visit_status)) await sendMetaEvent("ShowUp", appt.id, { id: customerId, ...meta });
     });
+    after(() => scanBookedCustomer(customerId, profile.id));
     refresh();
     return {};
   } catch (error) {

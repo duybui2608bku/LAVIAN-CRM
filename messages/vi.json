@@ -105,7 +105,8 @@
     "statBill": "Giá trị dịch vụ",
     "statCollected": "Tổng thực thu",
     "statDue": "Còn phải thu",
-    "statShare": "{pct} của {of}",
+    "statPurchases": "Khách mua",
+    "statAvgOrder": "Trung bình đơn",
     "groupByConfirm": "Nhóm theo Xác nhận lịch",
     "staffColumn": "Nhân sự",
     "teleNote": "Ghi chú Telesales",
@@ -1190,7 +1191,7 @@
         "run": "Tóm tắt bằng AI",
         "again": "Tóm tắt lại",
         "working": "AI đang đọc hội thoại…",
-        "empty": "Chưa có bản tóm tắt. Bấm \"Tóm tắt bằng AI\" để AI đọc 30 tin gần nhất (tóm tắt Việt + Anh, tự điền Chân dung nhanh).",
+        "empty": "Chưa có bản tóm tắt. Bấm \"Tóm tắt bằng AI\" để AI đọc 30 tin gần nhất mỗi kênh WA, IG (tóm tắt Việt + Anh, tự điền Chân dung nhanh).",
         "stale": "Có tin mới",
         "meta": "{at} · {name} · {count} tin",
         "language": "Ngôn ngữ tóm tắt"

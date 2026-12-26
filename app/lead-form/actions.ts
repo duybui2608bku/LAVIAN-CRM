@@ -6,7 +6,7 @@ import { after } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
-import { summarizeAndSave } from "@/lib/chat-summary";
+import { scanBookedCustomer, summarizeAndSave } from "@/lib/chat-summary";
 import { normalizeError } from "@/lib/errors";
 import { appendNotes } from "@/lib/notes";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -378,11 +378,13 @@ export async function submitLead(
           throw apptError;
         }
         after(() => sendMetaEvent("Schedule", appt.id, { id: created.id, phone: d.phone, ...meta }));
+        after(() => scanBookedCustomer(created.id, user.id));
       }
       // Meta (chạy nền, đọc lại stage DB đã tự nâng): có SĐT → khách tiềm năng (WA: stage từ Tiềm năng trở lên).
       after(() => sendLeadIfNew(supabase, created.id, NEW_LEAD));
       // Khách mới có tin SMAX → tự tóm tắt AI sau khi đã trả kết quả cho form (không bắt Telesales chờ).
-      if ("smax_messages" in snap && snap.smax_messages.length && process.env.BEEKNOEE_API_KEY) {
+      // Có Booking thì `scanBookedCustomer` ở trên đã quét.
+      if (!appointment && "smax_messages" in snap && snap.smax_messages.length && process.env.BEEKNOEE_API_KEY) {
         after(() => autoSummarize(created.id, snap.smax_messages, user.id));
       }
     } else {
@@ -404,6 +406,7 @@ export async function submitLead(
         const { data: appt, error: apptError } = await insertAppointment(row.id);
         if (apptError) throw apptError;
         after(() => sendMetaEvent("Schedule", appt.id, { id: row.id, phone: d.phone || row.phone, ...meta }));
+        after(() => scanBookedCustomer(row.id, user.id));
       }
       // Nối ghi chú nguyên tử (không ghi đè mảng đọc lúc đầu → không mất ghi chú NV vừa thêm ở CRM).
       if (notes.length) await appendNotes(supabase, { table: "customers", column: "notes" }, row.id, notes);

@@ -1,11 +1,18 @@
 ## ADDED Requirements
 
 ### Requirement: Tỉ lệ
-Ô Khách đã đến, Hủy / Đổi lịch, Chưa đến SHALL hiện tỉ lệ trên Tổng khách hàng; Tổng thực thu, Còn phải thu SHALL hiện tỉ lệ trên Giá trị dịch vụ. Mẫu số bằng 0 thì SHALL NOT hiện tỉ lệ.
+Ô Khách đã đến, Khách mua, Hủy / Đổi lịch, Chưa đến SHALL hiện tỉ lệ trên Tổng khách hàng, cạnh số và làm tròn; Tổng thực thu, Còn phải thu SHALL hiện tỉ lệ trên Giá trị dịch vụ. Mẫu số bằng 0 thì SHALL NOT hiện tỉ lệ.
 
 #### Scenario: 10 trên 40 khách đã đến
 - **WHEN** bộ lọc có 40 lịch, 10 lịch đã đến
-- **THEN** ô Khách đã đến hiện 10 và "25% của Tổng khách hàng"
+- **THEN** ô Khách đã đến hiện "10 - 25%"
+
+### Requirement: Khách mua và Trung bình đơn
+Ô Khách mua SHALL đếm lịch đã bán thẻ còn hiệu lực. Ô Trung bình đơn SHALL bằng Giá trị dịch vụ chia Khách mua; chưa ai mua thì hiện "—".
+
+#### Scenario: 2 khách mua
+- **WHEN** 2 lịch đã bán thẻ, tổng giá trị 5.500.000
+- **THEN** Khách mua hiện 2, Trung bình đơn hiện Rp 2.750.000
 
 ### Requirement: So với kỳ liền trước
 Khi có lọc ngày, các ô trừ Chưa đến SHALL hiện mức tăng, giảm so với kỳ liền trước cùng số ngày, cùng các bộ lọc khác. Hủy / Đổi lịch và Còn phải thu tăng SHALL hiện màu đỏ.

@@ -105,7 +105,8 @@
     "statBill": "Service value",
     "statCollected": "Total collected",
     "statDue": "Outstanding",
-    "statShare": "{pct} of {of}",
+    "statPurchases": "Buyers",
+    "statAvgOrder": "Average order",
     "groupByConfirm": "Group by booking confirmation",
     "staffColumn": "Staff",
     "teleNote": "Telesales note",
@@ -1190,7 +1191,7 @@
         "run": "Summarize with AI",
         "again": "Summarize again",
         "working": "AI is reading the conversation…",
-        "empty": "No summary yet. Click \"Summarize with AI\" to have AI read the latest 30 messages (Vietnamese + English summary, fills in the Quick portrait).",
+        "empty": "No summary yet. Click \"Summarize with AI\" to have AI read the latest 30 messages on each WA and IG channel (Vietnamese + English summary, fills in the Quick portrait).",
         "stale": "New messages",
         "meta": "{at} · {name} · {count} messages",
         "language": "Summary language"

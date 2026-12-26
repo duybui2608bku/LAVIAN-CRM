@@ -105,7 +105,8 @@
     "statBill": "Nilai layanan",
     "statCollected": "Total terkumpul",
     "statDue": "Belum lunas",
-    "statShare": "{pct} dari {of}",
+    "statPurchases": "Pelanggan membeli",
+    "statAvgOrder": "Rata-rata order",
     "groupByConfirm": "Kelompokkan per konfirmasi booking",
     "staffColumn": "Staf",
     "teleNote": "Catatan Telesales",
@@ -1190,7 +1191,7 @@
         "run": "Ringkas dengan AI",
         "again": "Ringkas lagi",
         "working": "AI sedang membaca percakapan…",
-        "empty": "Belum ada ringkasan. Klik \"Ringkas dengan AI\" agar AI membaca 30 pesan terakhir (ringkasan bahasa Vietnam + Inggris, mengisi Potret singkat).",
+        "empty": "Belum ada ringkasan. Klik \"Ringkas dengan AI\" agar AI membaca 30 pesan terakhir di tiap kanal WA dan IG (ringkasan bahasa Vietnam + Inggris, mengisi Potret singkat).",
         "stale": "Ada pesan baru",
         "meta": "{at} · {name} · {count} pesan",
         "language": "Bahasa ringkasan"

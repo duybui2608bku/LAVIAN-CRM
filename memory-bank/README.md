@@ -74,6 +74,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Có Booking là AI tự quét hội thoại WA + IG (openspec booking-auto-scan)
+- **Thay đổi:** tạo Booking ở form SMAX hoặc trong CRM thì AI tự đọc hội thoại, lưu tóm tắt, điền Chân dung nhanh (chạy nền, `scanBookedCustomer`). Đọc hội thoại đang gắn và mọi kênh WA, IG cùng SĐT, 30 tin mỗi kênh; nút Tóm tắt bằng AI cũng vậy. Khách chưa nhắn gì hoặc không có tin mới thì không gọi AI.
+- **File ảnh hưởng:** `lib/chat-summary.ts`, `app/(app)/appointments/actions.ts`, `app/(app)/customers/customer-360-actions.ts`, `app/lead-form/actions.ts`, `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/booking-auto-scan/`
+- **Còn dở / ghi chú:** chủ dự án chốt chỉ quét Booking mới; 553 khách có lịch từ trước không quét hàng loạt, cần thì bấm Tóm tắt bằng AI ở từng khách. Chưa thử tạo Booking thật. Không có migration.
+
+### 2026-12-26 — Quản lý bán hàng: ô Khách mua, Trung bình đơn, tỉ lệ cạnh số (openspec sales-management-stats)
+- **Thay đổi:** tỉ lệ hiện cạnh số, làm tròn ("5 - 19%"), bỏ dòng "18,5% của Tổng khách hàng". Thêm Khách mua = lịch đã bán thẻ, Trung bình đơn = Giá trị dịch vụ / Khách mua. Máy tính xếp 2 hàng: 5 ô khách, 4 ô tiền.
+- **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`, `components/common/fit-rupiah.tsx`, `lib/appointments.ts` (+ test), `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/sales-management-stats/`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration.
+
 ### 2026-12-26 — Lý do chưa Booking: bỏ khách đã có lịch hẹn (openspec potential-reason-check)
 - **Thay đổi:** tab Lý do chưa Booking không hiện và không quét khách có lịch hẹn CRM chưa huỷ, kể cả lịch đã qua ngày còn Chưa đến (`notBooked`, dùng chung cho danh sách và API). Lịch đã huỷ thì khách vẫn hiện. Khách có lịch sau lúc mở trang: không gửi AI, báo tải lại trang. Lúc sửa: 270 còn 268 khách. Tab Danh sách giữ nguyên. Nhóm Cần Booking ngay: AI trả thêm ngày khách chốt (`day`), ngày đã qua thì máy chuyển sang "Đã huỷ, dời hoặc qua ngày, chưa hẹn lại".
 - **File ảnh hưởng:** `lib/potential-check.ts` (+ test), `lib/potential-check-server.ts`, `app/api/potential-check/route.ts`, `app/(app)/customers/potential/analysis/page.tsx`, `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/potential-reason-check/`
