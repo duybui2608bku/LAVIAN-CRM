@@ -111,7 +111,7 @@ test("hiệu suất nhân viên: Data theo tag SMAX, đặt lịch mới, tổng
   ]);
 
   // 2 lịch chưa gán / người ngoài vẫn tính ở thẻ Booking, không vào tổng bảng.
-  assert.deepEqual(staffTotals(rows), { data: 20, dataBookings: 1, dataOldBookings: 1, bookings: 3, newBookings: 1, scheduled: 2, arrived: 1, arrivedSameDay: 1 });
+  assert.deepEqual(staffTotals(rows), { data: 20, dataBookings: 1, dataOldBookings: 1, dataArrived: 1, bookings: 3, newBookings: 1, scheduled: 2, arrived: 1, arrivedSameDay: 1 });
   assert.equal(r.cur.bookings, 5);
   assert.equal(r.cur.arrived, 2);
 });

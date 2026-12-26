@@ -728,7 +728,7 @@
     "sourceError": "Some data sources failed — related figures show “-”",
     "card": {
       "messages": "Messages (FB)",
-      "bookings": "Bookings",
+      "bookings": "Total bookings",
       "newBookings": "New bookings",
       "confirmed": "Confirmed",
       "arrived": "Showed up",
@@ -745,9 +745,10 @@
     "col": {
       "staff": "Staff",
       "data": "SMAX customers",
-      "bookings": "Bookings",
+      "bookings": "Total bookings",
       "oldBookings": "Returning bookings",
-      "showUp": "Showed up"
+      "showUp": "Show-ups / Booking",
+      "arrivedData": "Show-ups / Data"
     },
     "total": "Total",
     "smaxUnavailable": "Could not load customers from SMAX",

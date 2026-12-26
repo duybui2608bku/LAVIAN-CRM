@@ -108,7 +108,7 @@ Ai làm việc gì:
 - Trang gồm mọi khách {stage.potential} và {stage.consider}, xếp theo giờ hẹn liên hệ lại. Tab: {potential.tab.overdue}, {potential.tab.today}, {potential.tab.upcoming}, {potential.tab.all}.
 - Lọc theo khoảng ngày: chọn {potential.byFollowUp} hoặc {customers.colCreated} rồi chọn ngày. Khách chưa đặt {potential.colFollowUp} không hiện khi lọc theo {potential.byFollowUp}. Các ô số liệu phía trên không đổi theo bộ lọc.
 - Cách làm: xử lý tab {potential.tab.overdue} trước, rồi {potential.tab.today}. Đọc tin nhắn, liên hệ khách, chọn tình trạng ở cột {potential.colStatus}.
-- Khách còn quan tâm hoặc chưa phản hồi: đặt {potential.colFollowUp} mới. Khách đồng ý hẹn: chọn chuyển đổi đặt lịch, form tạo lịch mở ra, lưu xong khách tự rời danh sách.
+- Khách còn quan tâm hoặc chưa phản hồi: đặt {potential.colFollowUp} mới. Khách đồng ý hẹn: chọn chuyển đổi Booking, form tạo lịch mở ra, lưu xong khách tự rời danh sách.
 - Khách sang {stage.booked} trở lên thì lịch nhắc tự xoá.
 - Mục tiêu hằng ngày: không còn khách ở {potential.tab.overdue}.`,
   },
@@ -116,7 +116,7 @@ Ai làm việc gì:
     id: "potential_check",
     href: "/customers/potential/analysis",
     open: can("telesales.view"),
-    overview: "{potential.view.analysis}: công cụ của Trưởng nhóm Telesales để biết vì sao khách tiềm năng chưa đặt lịch.",
+    overview: "{potential.view.analysis}: công cụ của Trưởng nhóm Telesales để biết vì sao khách tiềm năng chưa Booking (đặt lịch).",
     detail: `
 - Tab {potential.view.analysis} trong {nav.potential}. AI đọc 40 tin nhắn SMAX gần nhất của từng khách {stage.potential} và {stage.consider}, chọn một lý do chính.
 - Nhóm: {potentialCheck.groups.book} (khách muốn đặt mà chưa có lịch), {potentialCheck.groups.lavian} (chưa trả lời khách, hoặc chưa mời khách chọn ngày), {potentialCheck.groups.customer} (giá, ở xa, thời gian, còn cân nhắc, lo ngại...), {potentialCheck.groups.unknown}, {potentialCheck.groups.unchecked}.
@@ -157,7 +157,7 @@ Ai làm việc gì:
 - Chọn khoảng ngày, lọc Telesales / nguồn, bấm {smaxReport.refresh}. Số liệu tính theo tag trên hội thoại SMAX.
 - {smaxReport.card.newCustomers}: hội thoại lần đầu. {smaxReport.card.reEngaged}: khách cũ nhắn lại.
 - Tỉ lệ tổng: {smaxReport.rate.bookingTotal}. Khách mới: {smaxReport.rate.bookingNew}. Khách cũ: {smaxReport.rate.bookingOld}.
-- {smaxReport.card.showUp} có thể nhiều hơn {smaxReport.card.bookingTotal}: số này gồm cả khách không có tag đặt lịch và khách đặt từ kỳ trước. Tỉ lệ đến / đặt lịch ở bảng {smaxReport.byStaff} chỉ tính khách đặt lịch trong kỳ rồi đến.
+- {smaxReport.card.showUp} có thể nhiều hơn {smaxReport.card.bookingTotal}: số này gồm cả khách không có tag Booking và khách Booking từ kỳ trước. {smaxConversion.showUpRate} ở bảng {smaxReport.byStaff} chỉ tính khách Booking trong kỳ rồi đến.
 - Nhân viên không có số liệu riêng: hội thoại chưa gắn tag tên người đó trên SMAX, hoặc tag mới chưa được thêm vào CRM.`,
   },
   {
@@ -330,7 +330,7 @@ Hoàn và huỷ:
 - Nhân viên chỉ thấy góp ý của mình; quản trị viên thấy tất cả, phản hồi và đổi trạng thái. Có phản hồi thì chuông báo.
 - Chỉ xoá được góp ý còn trạng thái {feedback.status_new}.
 - {assistant.title} trả lời số liệu thật (doanh thu, thẻ, lịch hẹn, khách, tour, nghỉ phép) cho quản trị viên, chỉ xem, không sửa được dữ liệu. Các vai trò khác xem số ở trang báo cáo của bộ phận mình.
-- Quản trị viên hỏi {assistant.title} về quảng cáo Facebook thì hỏi gì trả lời nấy. "Nay tiêu bao nhiêu": một câu gồm chi tiêu, tin nhắn, chi phí mỗi tin. Hỏi thêm khách tiềm năng, đặt lịch, so với kỳ trước: có thẻ số liệu và biểu đồ theo ngày. "Camp nào ổn": thẻ có thêm chiến dịch chia nhóm {assistant.ads.good}, {assistant.ads.weak}, {assistant.ads.normal}, {assistant.ads.few}. Nhóm tính theo chi tiêu / tin nhắn so với trung bình cả kỳ: rẻ hơn 15% là tốt, đắt hơn 30% là nên xem lại, có đặt lịch với chi phí hợp lý cũng là tốt. Trên máy tính bấm {assistant.expand} để xem rộng hơn. Bật, tắt chiến dịch vẫn làm ở trang {nav.marketing}.
+- Quản trị viên hỏi {assistant.title} về quảng cáo Facebook thì hỏi gì trả lời nấy. "Nay tiêu bao nhiêu": một câu gồm chi tiêu, tin nhắn, chi phí mỗi tin. Hỏi thêm khách tiềm năng, Booking, so với kỳ trước: có thẻ số liệu và biểu đồ theo ngày. "Camp nào ổn": thẻ có thêm chiến dịch chia nhóm {assistant.ads.good}, {assistant.ads.weak}, {assistant.ads.normal}, {assistant.ads.few}. Nhóm tính theo chi tiêu / tin nhắn so với trung bình cả kỳ: rẻ hơn 15% là tốt, đắt hơn 30% là nên xem lại, có Booking với chi phí hợp lý cũng là tốt. Trên máy tính bấm {assistant.expand} để xem rộng hơn. Bật, tắt chiến dịch vẫn làm ở trang {nav.marketing}.
 - Câu hỏi gửi {assistant.title} được lưu lại; quản trị viên xem ở {nav.assistantLog} để bổ sung hướng dẫn.`,
   },
   {
@@ -389,12 +389,13 @@ Hoàn và huỷ:
     href: "/reports/telesales",
     overview: "{nav.telesales}: hiệu suất nhóm Telesales, dành cho Trưởng nhóm Telesales và quản trị viên. Trong menu nằm dưới {nav.customers}.",
     detail: `
-- {telesales.card.bookings}: lịch tạo trong kỳ. {telesales.card.newBookings}: lịch của khách cũng được tạo trong kỳ. {telesales.col.oldBookings}: phần còn lại, khách đã có từ trước kỳ. {telesales.card.arrived}: lịch có ngày hẹn trong kỳ và khách đã đến. {telesales.card.arrivedSameDay}: trong số đó, lịch được tạo đúng ngày hẹn (đặt và đến cùng ngày).
+- Booking là lượt đặt lịch. {telesales.card.bookings}: lịch tạo trong kỳ. {telesales.card.newBookings}: lịch của khách cũng được tạo trong kỳ. {telesales.col.oldBookings}: phần còn lại, khách đã có từ trước kỳ. {telesales.card.arrived}: lịch có ngày hẹn trong kỳ và khách đã đến. {telesales.card.arrivedSameDay}: trong số đó, lịch được tạo đúng ngày hẹn (đặt và đến cùng ngày).
 - {telesales.card.confirmed} gồm cả lịch khách đã đến mà Telesales chưa bấm xác nhận.
 - {telesales.col.data} (trước đây tên là Data): khách mới trong kỳ mang tag tên nhân viên trên SMAX, gần bằng cột {smaxConversion.newCustomers} ở trang {nav.smaxReport} (có thể lệch vài khách nhắn cả Instagram lẫn WhatsApp). Khách chưa gắn tag tên thì không tính cho ai; gắn tag hai người thì tính cho cả hai. Khác với {reports.metric.data} ở trang {nav.reports} là số khách tạo trong CRM, nên {telesales.col.data} thường lớn hơn nhiều. Cột này tải sau vài giây, xem tối đa 92 ngày.
-- Phần trăm cạnh số ở bảng nhân viên: {telesales.card.newBookings} chia {telesales.col.data} (tỉ lệ đặt lịch, ví dụ 100 khách, 12 lượt đặt lịch mới là "12 - 12%"); {telesales.col.oldBookings} cũng chia {telesales.col.data}, để so với lượt mới, dù khách của lịch cũ không nằm trong {telesales.col.data}; {telesales.col.showUp} chia số lịch có ngày hẹn trong kỳ; {telesales.card.arrivedSameDay} chia {telesales.col.showUp}.
+- Phần trăm cạnh số ở bảng nhân viên: {telesales.card.newBookings} chia {telesales.col.data} (ví dụ 100 khách, 12 Booking mới là "12 - 12%"); {telesales.col.oldBookings} cũng chia {telesales.col.data}, để so với Booking mới, dù khách của Booking cũ không nằm trong {telesales.col.data}.
+- {telesales.col.showUp}: số khách đến trong kỳ, phần trăm là chia {telesales.col.bookings}. Ví dụ 37 khách đến, 49 Booking là 75,5%. {telesales.col.arrivedData}: số khách đến đó chia {telesales.col.data}. Booking tính theo ngày tạo lịch còn khách đến tính theo ngày hẹn, nên kỳ ngắn có thể hơn 100% (Booking từ kỳ trước, đến kỳ này). {telesales.card.arrivedSameDay} chỉ hiện số.
 - Bảng nhân viên không gồm lịch chưa gán hoặc của người ngoài nhóm Telesales, nên dòng {telesales.total} có thể thấp hơn thẻ {telesales.card.bookings}.
-- Bảng nhân viên ẩn người không có số liệu nào trong kỳ (không khách SMAX, không đặt lịch, không lịch hẹn). Không thấy tên một nhân viên: đổi sang kỳ người đó có số liệu.
+- Bảng nhân viên ẩn người không có số liệu nào trong kỳ (không khách SMAX, không Booking, không lịch hẹn). Không thấy tên một nhân viên: đổi sang kỳ người đó có số liệu.
 - {telesales.col.data} hiện "-": tên tài khoản CRM không trùng tag nhân viên nào mà CRM đang nhận từ SMAX. Nhân viên mới thì nhờ người phụ trách CRM thêm tag.`,
   },
   {
@@ -402,7 +403,7 @@ Hoàn và huỷ:
     href: "/marketing",
     overview: "{nav.marketing}: theo dõi quảng cáo, dành cho quản trị viên.",
     detail: `
-- Chi tiêu, tin nhắn, khách tiềm năng, đặt lịch, đến cơ sở theo chiến dịch và theo số WhatsApp, cộng từ các tài khoản quảng cáo Facebook của Lavian.
+- Chi tiêu, tin nhắn, khách tiềm năng, Booking, đến cơ sở theo chiến dịch và theo số WhatsApp, cộng từ các tài khoản quảng cáo Facebook của Lavian.
 - Bật / tạm dừng chiến dịch ngay trong bảng, có hỏi lại trước khi đổi.
 - Trang báo token sắp hết hạn hoặc đã hết hạn: cập nhật biến môi trường được nêu tên trên máy chủ.
 - Sự kiện chưa gửi được lên Meta: bấm {marketing.health.resend}.

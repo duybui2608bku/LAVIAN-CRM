@@ -33,7 +33,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Chạy lại migration cũ có policy `*_staff` / `*_all` sẽ mở lại quyền: chạy lại `20261122130000`, rồi `20261212150000` và `20261212160000`.
 
 ### Quy ước giao diện
-- **Ngôn ngữ:** next-intl, cookie `NEXT_LOCALE`, 3 bản `vi` / `en` / `id` ở `messages/`. Tiếng Việt: giữ 3 tên **Telesales · Sales · Master**, "quản trị viên" (không "admin").
+- **Ngôn ngữ:** next-intl, cookie `NEXT_LOCALE`, 3 bản `vi` / `en` / `id` ở `messages/`. Tiếng Việt: giữ 3 tên **Telesales · Sales · Master**, "quản trị viên" (không "admin"), "Booking" (không "đặt lịch").
 - **Trang** = `Page` / `PageHeader` / `PageToolbar` (trang báo cáo: `ReportToolbar`, không tiêu đề); **bảng** = `DataTable`, 20 dòng, chỉ xem. Sửa trong `AppDrawer` / `FormDrawer`, mặc định 1 cột, mở bằng icon ở cột tên.
 - **Có ngày thì có lọc ngày** (`DateRangePicker`, URL `?from=&to=`). Số dư cộng dồn thì không cần.
 - **Tab và bộ lọc:** đổi trang = `Tabs` gạch chân; lọc nhanh = `FilterTabs`, ngay trên `PageToolbar`; hàng lọc: nút chính → ngày → tìm → ô chọn → Xoá bộ lọc, không tự đặt `w-*`. Tím đặc chỉ cho nút chính.
@@ -74,6 +74,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Bảng Telesales theo Booking, đổi chữ "đặt lịch" thành "Booking" (openspec telesales-booking-labels)
+- **Thay đổi:** bảng Hiệu suất nhân viên Telesales: "Tổng Booking", "Booking mới / cũ"; "Đã đến" thành "Khách đến / Booking", tỉ lệ chia Tổng Booking (trước chia lịch có ngày hẹn trong kỳ); thêm cột "Khách đến / Data" (chia Khách SMAX); Đến trong ngày bỏ tỉ lệ. Bản tiếng Việt đổi mọi chữ "đặt lịch" thành "Booking", gồm menu và trạng thái khách "Đã Booking". "Lịch hẹn", "Đổi lịch" giữ nguyên.
+- **File ảnh hưởng:** `components/reports/telesales-report-view.tsx`, `lib/{telesales-report,customer-options}.ts` (+ test), `messages/*.json`, `lib/assistant-{knowledge,data}.ts`, `openspec/changes/telesales-booking-labels/`
+- **Còn dở / ghi chú:** nhãn mới viết "Booking", không viết "đặt lịch". Tỉ lệ có thể hơn 100% ở kỳ ngắn. Chưa xem trên trình duyệt. Không có migration.
+
 ### 2026-12-26 — Báo cáo: ô %Ads, Đặt lịch trước Đặt cọc, tỉ lệ Lượt đặt lịch cũ (openspec report-message-rates)
 - **Thay đổi:** `/reports` thêm ô %Ads = Chi tiêu / Doanh thu (cuối hàng quảng cáo), ô số xếp 6 + 6; Đặt lịch đứng trước Đặt cọc ở ô số, bảng ngày và biểu đồ. Bảng Telesales: Lượt đặt lịch cũ kèm tỉ lệ / Khách SMAX, chủ dự án chọn cùng số chia với lượt mới.
 - **File ảnh hưởng:** `lib/{reports,telesales-report}.ts` (+ test), `components/reports/{reports-view,telesales-report-view}.tsx`, `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/report-message-rates/`

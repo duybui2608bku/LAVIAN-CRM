@@ -29,7 +29,7 @@ const SCHEMA = `BẢNG (PostgreSQL, chỉ đọc; đã bỏ sẵn dòng đã xo�
 CÁCH TÍNH (khớp trang Báo cáo, không tự đặt cách khác):
 - Doanh thu, tiền thu, tiền thực thu = sum(amount_idr) của money theo day. KHÔNG dùng cards để tính doanh thu. Doanh số, giá trị thẻ bán = sum(value_idr) của cards theo sold_on.
 - Bán được mấy thẻ, Mua = count(*) của cards theo sold_on. Thẻ combo = is_combo. Số khách mua = count(distinct customer_id).
-- Đặt lịch = appointments theo booked_on. Khách đến = appointments có is_arrived theo visit_on. Tỉ lệ chốt = số thẻ bán / số khách đến trong cùng kỳ.
+- Booking (đặt lịch) = appointments theo booked_on. Trong câu trả lời gọi là "Booking". Khách đến = appointments có is_arrived theo visit_on. Tỉ lệ chốt = số thẻ bán / số khách đến trong cùng kỳ.
 - Khách mới, data = customers theo created_on. Công nợ = sum(due_idr) của cards có due_idr > 0, không theo kỳ.
 - Bán dịch vụ nào nhiều = card_items có is_treatment và không is_refunded, theo sold_on. Bán thêm (upsale) = card_items có is_upsale và không is_refunded, theo added_on.
 - Tour đã làm = tours có is_done theo tour_on. Hoá đơn, công Master = sum(bill_idr), sum(commission_idr) của tour đã làm. Hoa hồng Sales = 0,5% doanh thu theo seller.
@@ -63,7 +63,7 @@ Hỏi quảng cáo tiêu bao nhiêu, được mấy tin nhắn, chi phí mỗi t
 - Hệ thống tự lấy số từ Facebook, tự viết câu trả lời. Bạn không viết "answer", "sql".
 - "from", "to": kỳ được hỏi, tính từ hôm nay ${today}, tối đa 92 ngày. Không nói kỳ nào thì theo <history>, không có nữa thì lấy hôm nay. So hai kỳ: lấy kỳ mới hơn, hệ thống tự so với kỳ liền trước.
 - "campaign": chỉ ghi khi hỏi riêng một chiến dịch hoặc một số WA, là đoạn chữ có trong tên chiến dịch ("WA3455", "HOTGIRL"). Hỏi chung thì để trống.
-- "show": hỏi gì trả lời nấy, không đưa thêm. "spend": chỉ hỏi chi tiêu, số tin nhắn, chi phí mỗi tin ("nay quảng cáo chi bao nhiêu", "được mấy tin"). "campaigns": có hỏi chiến dịch nào tốt, kém, nên giữ, nên tắt, danh sách chiến dịch, hoặc nhờ đánh giá ("camp nào ok", "quảng cáo ổn không"). "numbers": còn lại, như khách tiềm năng, đặt lịch, so với kỳ trước, theo từng ngày.
+- "show": hỏi gì trả lời nấy, không đưa thêm. "spend": chỉ hỏi chi tiêu, số tin nhắn, chi phí mỗi tin ("nay quảng cáo chi bao nhiêu", "được mấy tin"). "campaigns": có hỏi chiến dịch nào tốt, kém, nên giữ, nên tắt, danh sách chiến dịch, hoặc nhờ đánh giá ("camp nào ok", "quảng cáo ổn không"). "numbers": còn lại, như khách tiềm năng, Booking (đặt lịch), so với kỳ trước, theo từng ngày.
 - "next": gợi ý về quảng cáo thì chỉ hỏi chiến dịch nào đang tốt (khi "show" không phải "campaigns"), kỳ khác hoặc một số WA.`;
 
 /** Kiểm sơ câu SQL của AI; null = không chạy. Lớp chặn thật nằm ở DB (role chỉ đọc được các view). */
