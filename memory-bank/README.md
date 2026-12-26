@@ -74,6 +74,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Một tên cho mỗi số liệu: Tiềm năng, Trung bình đơn (openspec unify-metric-labels)
+- **Thay đổi:** "Data" thành "Tiềm năng" ở trang Khách hàng, Báo cáo và bảng Telesales, vì người xem tưởng Data là có SĐT; biểu tượng điện thoại đổi thành người. "TB / khách mua" ở Báo cáo Sales thành "Trung bình đơn". Cách tính giữ nguyên.
+- **File ảnh hưởng:** `messages/*.json`, `components/reports/reports-view.tsx`, `components/customers/customer-pipeline.tsx`, `lib/assistant-{knowledge,data}.ts`, `openspec/changes/unify-metric-labels/`
+- **Còn dở / ghi chú:** nhãn mới viết "Tiềm năng", không viết "Data". Số này gồm mọi khách tạo trong kỳ, khác trạng thái khách "Tiềm năng". "Khách đến / Tiềm năng" chia cột Khách SMAX. Trung bình đơn: Báo cáo chia số thẻ, Báo cáo Sales chia số khách mua, Quản lý bán hàng chia số lịch đã bán thẻ. Chưa xem trên trình duyệt. Không có migration.
+
 ### 2026-12-26 — Có Booking là AI tự quét hội thoại WA + IG (openspec booking-auto-scan)
 - **Thay đổi:** tạo Booking ở form SMAX hoặc trong CRM thì AI tự đọc hội thoại, lưu tóm tắt, điền Chân dung nhanh (chạy nền, `scanBookedCustomer`). Đọc hội thoại đang gắn và mọi kênh WA, IG cùng SĐT, 30 tin mỗi kênh; nút Tóm tắt bằng AI cũng vậy. Khách chưa nhắn gì hoặc không có tin mới thì không gọi AI.
 - **File ảnh hưởng:** `lib/chat-summary.ts`, `app/(app)/appointments/actions.ts`, `app/(app)/customers/customer-360-actions.ts`, `app/lead-form/actions.ts`, `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/booking-auto-scan/`

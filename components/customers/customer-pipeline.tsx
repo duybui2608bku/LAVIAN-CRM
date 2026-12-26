@@ -12,7 +12,7 @@ import {
   MessageCircle,
   Minus,
   Moon,
-  Phone,
+  UserPlus,
   Sun,
   Wallet,
 } from "lucide-react";
@@ -56,7 +56,7 @@ type Card = {
 
 /**
  * Pipeline trên bảng /customers.
- * - Nhóm Data: theo khoảng đang lọc (chưa lọc → hôm nay), định nghĩa KPI chung (lib/kpi.ts) — khớp /reports + Báo cáo Telesales:
+ * - Nhóm Tiềm năng (khoá `data`): theo khoảng đang lọc (chưa lọc → hôm nay), định nghĩa KPI chung (lib/kpi.ts) — khớp /reports + Báo cáo Telesales:
  *   Data = khách tạo trong khoảng (khách sheet cũ chỉ tính khi bật "Hiện dữ liệu sheet cũ"); Đặt lịch = lịch TẠO trong khoảng; Đặt cọc = khách Data có tiền cọc > 0;
  *   Đã đến = lịch HẸN trong khoảng đã đến.
  * - Nhóm Lịch hẹn: tổng theo khoảng đang lọc; hôm nay/ngày mai cố định theo giờ hiện tại.
@@ -110,7 +110,7 @@ export function CustomerPipeline({
       value: loading || !messages ? null : (messages.value ?? null),
       error: loading ? undefined : messages?.error,
     },
-    { key: "data", icon: Phone, tone: "info", value: data.length },
+    { key: "data", icon: UserPlus, tone: "info", value: data.length },
     { key: "booked", icon: CalendarDays, tone: "primary", value: appointments.filter((a) => bookedIn(a, rangeFrom, rangeTo)).length },
     {
       key: "deposited",
