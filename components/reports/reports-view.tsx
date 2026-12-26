@@ -16,6 +16,7 @@ import {
   HandCoins,
   Info,
   MessageCircle,
+  Percent,
   Phone,
   ReceiptText,
   TrendingUp,
@@ -64,27 +65,25 @@ const META: Record<Metric, { icon: React.ElementType; tone: IconTone }> = {
   costPerMessage: { icon: Calculator, tone: "info" },
   data: { icon: Phone, tone: "success" },
   costPerData: { icon: Calculator, tone: "success" },
-  deposits: { icon: HandCoins, tone: "warning" },
+  adsPct: { icon: Percent, tone: "warning" },
   bookings: { icon: CalendarCheck, tone: "primary" },
+  deposits: { icon: HandCoins, tone: "warning" },
   arrivals: { icon: CircleCheck, tone: "success" },
   purchases: { icon: CreditCard, tone: "primary" },
   avgOrder: { icon: Calculator, tone: "primary" },
   revenue: { icon: ReceiptText, tone: "success" },
 };
 
-const FB_METRICS: ReadonlySet<Metric> = new Set(["spend", "messages", "costPerMessage", "costPerData"]);
+const FB_METRICS: ReadonlySet<Metric> = new Set(["spend", "messages", "costPerMessage", "costPerData", "adsPct"]);
 
 /** Chi tiết từng ngày: số dòng hiện sẵn, còn lại sau nút "Xem thêm". */
 const DAYS_SHOWN = 7;
 
 /** Ô số kèm tỉ lệ so với Tin nhắn. */
-const OF_MESSAGES: ReadonlySet<Metric> = new Set(["data", "deposits", "bookings", "arrivals", "purchases"]);
+const OF_MESSAGES: ReadonlySet<Metric> = new Set(["data", "bookings", "deposits", "arrivals", "purchases"]);
 
-/** Cột bảng Chi tiết từng ngày (sau đó là %Ads). */
-const DAY_METRICS = METRICS.filter((m) => m !== "costPerData" && m !== "avgOrder");
-
-/** Chỉ số của 1 ngày (dòng bảng / cột biểu đồ). */
-const dayTotals = (r: DayRow): Totals => totals([r]);
+/** Cột bảng Chi tiết từng ngày; %Ads đứng cuối, sau Doanh thu. */
+const DAY_METRICS: Metric[] = [...METRICS.filter((m) => m !== "costPerData" && m !== "avgOrder" && m !== "adsPct"), "adsPct"];
 
 export function ReportsView() {
   const t = useTranslations("reports");
@@ -110,6 +109,8 @@ export function ReportsView() {
 
   // ---- Định dạng ----
   const currency = report?.currency;
+  /** Chỉ số của 1 ngày (dòng bảng / cột biểu đồ). */
+  const dayTotals = (r: DayRow): Totals => totals([r], currency);
   // Cả trang dùng 1 loại tiền theo ngôn ngữ; tiền quảng cáo lạ (không có tỷ giá) thì giữ nguyên gốc.
   const shown = reportCurrency(locale);
   const money = (idr: number) => formatFromIdr(idr, shown);
@@ -119,6 +120,7 @@ export function ReportsView() {
   );
   const fmt = (m: Metric, v: number | null): string => {
     if (v == null) return "—";
+    if (m === "adsPct") return pct(v);
     if (IDR_MONEY.has(m)) return money(v);
     if (AD_MONEY.has(m)) {
       const idr = convertMoney(v, currency, IDR_CURRENCY);
@@ -130,9 +132,6 @@ export function ReportsView() {
     v == null ? "—" : `${(v * 100).toLocaleString(locale, { maximumFractionDigits: 1 })}%`;
   /** Tỉ lệ so với Tin nhắn; chỉ số không có tỉ lệ / thiếu số → null. */
   const shareOf = (m: Metric, v: Totals) => (OF_MESSAGES.has(m) ? ratio(v[m], v.messages) : null);
-  /** %Ads = Chi tiêu / Doanh thu, đổi về cùng loại tiền; chưa có doanh thu → "—". */
-  const adsPct = (v: Totals) =>
-    pct(v.revenue != null && v.revenue > 0 ? ratio(convertMoney(v.spend, currency, IDR_CURRENCY), v.revenue) : null);
   const ddmm = (d: string) => dayjs(d).format("DD/MM");
   const weekday = (d: string) =>
     new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
@@ -141,11 +140,11 @@ export function ReportsView() {
   const to = range.to || range.from;
   const rows = report?.rows.filter((r) => r.date >= range.from && r.date <= to) ?? [];
   const prevRows = report ? report.rows.filter((r) => r.date < range.from) : [];
-  const cur = report ? totals(rows) : null;
-  const prev = report ? totals(prevRows) : null;
-  const errorOf = (m: Metric) => (FB_METRICS.has(m) ? report?.errors.fb : report?.errors.db);
+  const cur = report ? totals(rows, currency) : null;
+  const prev = report ? totals(prevRows, currency) : null;
+  const errorOf = (m: Metric) => ((FB_METRICS.has(m) ? report?.errors.fb : null) ?? report?.errors.db);
 
-  const chartOptions = (["spend", "messages", "data", "deposits", "bookings", "arrivals", "purchases", "revenue"] as const)
+  const chartOptions = (["spend", "messages", "data", "bookings", "deposits", "arrivals", "purchases", "revenue"] as const)
     .map((m) => ({ value: m, label: t(`metric.${m}`) }));
   const sales = report?.sales ?? [];
   const salesMetrics = (row: { collected: number; commission: number }) => [
@@ -157,13 +156,10 @@ export function ReportsView() {
     const share = shareOf(m, v);
     return <CountShare value={fmt(m, v[m])} share={share == null ? null : pct(share)} />;
   };
-  const dayMetrics = (v: Totals) => [
-    ...DAY_METRICS.map((m) => {
-      const share = shareOf(m, v);
-      return { label: t(`metric.${m}`), value: fmt(m, v[m]), sub: share == null ? undefined : `- ${pct(share)}` };
-    }),
-    { label: t("adsPct"), value: adsPct(v) },
-  ];
+  const dayMetrics = (v: Totals) => DAY_METRICS.map((m) => {
+    const share = shareOf(m, v);
+    return { label: t(`metric.${m}`), value: fmt(m, v[m]), sub: share == null ? undefined : `- ${pct(share)}` };
+  });
   // Ngày mới nhất trước; dòng Tổng vẫn tính cả kỳ.
   const days = [...rows].reverse();
   const shownDays = allDays ? days : days.slice(0, DAYS_SHOWN);
@@ -210,10 +206,10 @@ export function ReportsView() {
         />
       ) : null}
 
-      {/* 11 chỉ số — màn rộng: 5 ô quảng cáo, rồi 6 ô khách và tiền; màn nhỏ hơn: Doanh thu rộng 2 ô để không hở hàng. */}
+      {/* 12 chỉ số — màn rộng: 6 ô quảng cáo, rồi 6 ô khách và tiền. */}
       <div
         className={cn(
-          "fade-load grid grid-cols-2 gap-3 md:grid-cols-4 max-xl:[&>*:last-child]:col-span-2 xl:grid-cols-30 xl:[&>*]:col-span-5 xl:[&>*:nth-child(-n+5)]:col-span-6 [&>.surface]:@container [&_p.truncate]:whitespace-normal [&_.truncate.tabular-nums]:whitespace-normal",
+          "fade-load grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6 [&>.surface]:@container [&_p.truncate]:whitespace-normal [&_.truncate.tabular-nums]:whitespace-normal",
           pending && report && "is-loading",
         )}
       >
@@ -366,12 +362,6 @@ export function ReportsView() {
                 align: "right" as const,
                 render: (_: unknown, r: DayRow) => dayCell(m, dayTotals(r)),
               })),
-              {
-                key: "adsPct",
-                title: t("adsPct"),
-                align: "right",
-                render: (_: unknown, r: DayRow) => <span className="tabular-nums">{adsPct(dayTotals(r))}</span>,
-              },
             ]}
             summary={() =>
               cur ? (
@@ -381,9 +371,6 @@ export function ReportsView() {
                     {DAY_METRICS.map((m, i) => (
                       <Table.Summary.Cell key={m} index={i + 1} align="right">{dayCell(m, cur)}</Table.Summary.Cell>
                     ))}
-                    <Table.Summary.Cell index={DAY_METRICS.length + 1} align="right">
-                      <span className="tabular-nums">{adsPct(cur)}</span>
-                    </Table.Summary.Cell>
                   </Table.Summary.Row>
                 </Table.Summary>
               ) : null

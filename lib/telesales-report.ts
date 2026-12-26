@@ -10,7 +10,7 @@
  *  - Đến trong ngày = khách đến mà lịch được TẠO đúng ngày hẹn (đặt và đến cùng ngày) — nằm trong Khách đến.
  *  - Show-up       = Khách đến / Lịch hẹn.
  *  - Data          = khách mới trong kỳ mang tag tên nhân viên trên SMAX (tải riêng: /api/telesales-data).
- *  - Tỉ lệ đặt lịch = Booking mới / Data.
+ *  - Tỉ lệ đặt lịch = Booking mới / Data. Tỉ lệ booking cũ = (Booking − Booking mới) / Data (chủ dự án chốt 26/12/2026).
  */
 import { addDays } from "./date-presets.ts";
 import { confirmStatus, isArrived, vnDay } from "./kpi.ts";
@@ -207,13 +207,14 @@ export const bookingRank = (staff: readonly StaffCounts[], bookings: number) =>
 
 /**
  * Tổng bảng nhân viên. Data = tổng các NV có tag SMAX (null nếu không ai có số);
- * `dataBookings` = booking mới của chính các NV đó → tỉ lệ đặt lịch dòng Tổng không bị NV không có tag làm lệch.
+ * `dataBookings` / `dataOldBookings` = booking mới / cũ của chính các NV đó → tỉ lệ dòng Tổng không bị NV không có tag làm lệch.
  */
 export function staffTotals(staff: readonly StaffRow[]) {
   const tagged = staff.filter((s) => s.data != null);
   return {
     data: tagged.length ? tagged.reduce((n, s) => n + s.data!, 0) : null,
     dataBookings: tagged.reduce((n, s) => n + s.newBookings, 0),
+    dataOldBookings: tagged.reduce((n, s) => n + s.bookings - s.newBookings, 0),
     bookings: staff.reduce((n, s) => n + s.bookings, 0),
     newBookings: staff.reduce((n, s) => n + s.newBookings, 0),
     scheduled: staff.reduce((n, s) => n + s.scheduled, 0),

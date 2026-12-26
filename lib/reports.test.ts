@@ -69,6 +69,10 @@ test("buildDays: Data + Đặt cọc (tiền cọc > 0) theo ngày tạo khách,
   assert.equal(t.avgOrder, 500); // Doanh thu / Mua
   assert.equal(totals(rows.slice(0, 1)).avgOrder, null); // ngày không có đơn
   assert.equal(ratio(t.purchases, t.arrivals), 0.5); // tỉ lệ chốt
+  assert.equal(totals(rows, "IDR").adsPct, 0.2); // Chi tiêu / Doanh thu
+  assert.equal(totals(rows, "VND").adsPct, 0.125); // 100 VND = 62,5 IDR
+  assert.equal(t.adsPct, null); // không rõ loại tiền
+  assert.equal(totals(rows.slice(0, 1), "IDR").adsPct, null); // ngày chưa có doanh thu
 });
 
 test("nguồn lỗi → null, chia cho 0 → null", () => {

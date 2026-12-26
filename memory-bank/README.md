@@ -74,6 +74,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Báo cáo: ô %Ads, Đặt lịch trước Đặt cọc, tỉ lệ Lượt đặt lịch cũ (openspec report-message-rates)
+- **Thay đổi:** `/reports` thêm ô %Ads = Chi tiêu / Doanh thu (cuối hàng quảng cáo), ô số xếp 6 + 6; Đặt lịch đứng trước Đặt cọc ở ô số, bảng ngày và biểu đồ. Bảng Telesales: Lượt đặt lịch cũ kèm tỉ lệ / Khách SMAX, chủ dự án chọn cùng số chia với lượt mới.
+- **File ảnh hưởng:** `lib/{reports,telesales-report}.ts` (+ test), `components/reports/{reports-view,telesales-report-view}.tsx`, `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/report-message-rates/`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration.
+
 ### 2026-12-26 — Thời tiết trên header chia Sáng / Chiều (openspec clinic-weather)
 - **Thay đổi:** Nút thời tiết hiện 2 buổi của hôm nay: Sáng (08:00–12:00) và Chiều (12:00–20:00), mỗi buổi 1 icon và nhiệt độ cao nhất; điện thoại xếp 2 dòng. Bảng chi tiết (Hôm nay / Ngày mai) cũng chỉ 2 buổi đó, bỏ mốc 3 giờ, giờ có mưa và hình ban đêm. Thời tiết của buổi = mốc xấu nhất.
 - **File ảnh hưởng:** `lib/weather.ts` (+ test), `app/api/weather/route.ts`, `components/layout/{weather-art,weather-button}.tsx`, `app/globals.css`, `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/clinic-weather/`.
