@@ -15,7 +15,6 @@ export const METRICS = [
   "messages",
   "costPerMessage",
   "data",
-  "costPerData",
   "adsPct",
   "bookings",
   "deposits",
@@ -42,10 +41,10 @@ export function bySource<Q>(q: Q, source: ReportSource, col = "sheet_ref"): Q {
 }
 
 /** Chỉ số tiền theo currency FB; doanh thu, trung bình đơn là Rupiah (`IDR_MONEY`). */
-export const AD_MONEY: ReadonlySet<Metric> = new Set(["spend", "costPerMessage", "costPerData"]);
+export const AD_MONEY: ReadonlySet<Metric> = new Set(["spend", "costPerMessage"]);
 export const IDR_MONEY: ReadonlySet<Metric> = new Set(["avgOrder", "revenue"]);
 /** Chỉ số chi phí: giảm = tốt. */
-export const LOWER_IS_BETTER: ReadonlySet<Metric> = new Set(["costPerMessage", "costPerData", "adsPct"]);
+export const LOWER_IS_BETTER: ReadonlySet<Metric> = new Set(["costPerMessage", "adsPct"]);
 
 /** Dòng 1 ngày. `null` = nguồn lỗi. */
 export type DayRow = {
@@ -177,7 +176,6 @@ export function totals(rows: DayRow[], currency?: string | null): Totals {
     messages,
     costPerMessage: ratio(spend, messages),
     data,
-    costPerData: ratio(spend, data),
     // Chi tiêu / Doanh thu, đổi về cùng loại tiền; chưa có doanh thu (hoặc âm do hoàn tiền) → null.
     adsPct: revenue != null && revenue > 0 ? ratio(convertMoney(spend, currency, IDR_CURRENCY), revenue) : null,
     bookings: sum(rows, "bookings"),

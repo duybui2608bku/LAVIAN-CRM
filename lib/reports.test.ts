@@ -64,7 +64,6 @@ test("buildDays: Data + Đặt cọc (tiền cọc > 0) theo ngày tạo khách,
   ]);
   const t = totals(rows);
   assert.equal(t.costPerMessage, 25);
-  assert.equal(t.costPerData, 100 / 3);
   assert.equal(t.revenue, 500);
   assert.equal(t.avgOrder, 500); // Doanh thu / Mua
   assert.equal(totals(rows.slice(0, 1)).avgOrder, null); // ngày không có đơn
@@ -86,7 +85,6 @@ test("nguồn lỗi → null, chia cho 0 → null", () => {
   });
   const t = totals(rows);
   assert.equal(t.spend, null);
-  assert.equal(t.costPerData, null);
   assert.equal(t.data, 0);
   assert.equal(t.bookings, null);
   assert.equal(ratio(t.purchases, t.arrivals), null); // chưa có khách đến → "—", không phải 0%

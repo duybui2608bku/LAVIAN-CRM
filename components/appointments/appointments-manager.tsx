@@ -288,7 +288,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-20 xl:[&>*]:col-span-5 xl:[&>*:nth-child(-n+5)]:col-span-4">
       <StatCard label={t("statTotal")} value={stats.total} icon={Users}
         hint={prev && <DeltaHint cur={stats.total} prev={prev.total} />} />
-      <StatCard label={t("statArrived")} value={ofTotal(stats.arrived)} icon={CircleCheck} iconTone="success"
+      <StatCard label={t("statArrived")} value={stats.arrived.toLocaleString(locale)} icon={CircleCheck} iconTone="success"
         hint={prev && <DeltaHint cur={stats.arrived} prev={prev.arrived} />} />
       <StatCard label={t("statPurchases")} value={ofTotal(stats.purchases)} icon={ShoppingBag} iconTone="success"
         hint={prev && <DeltaHint cur={stats.purchases} prev={prev.purchases} />} />

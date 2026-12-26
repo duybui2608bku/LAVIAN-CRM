@@ -177,7 +177,7 @@ Ai làm việc gì:
 - Lịch đã có Sales thì đổi sang người khác được, không để trống lại được.
 - {appointments.bookingConfirm} là việc của Telesales.
 - {appointments.statCollected} là tiền đã thu ở thẻ; lịch hẹn không lưu tiền riêng.
-- Các ô số liệu tính theo bộ lọc đang chọn. Phần trăm cạnh số (ví dụ "5 - 19%"): {appointments.statArrived}, {appointments.statPurchases}, {appointments.statCancelled}, {appointments.statWaiting} chia {appointments.statTotal}; {appointments.statCollected}, {appointments.statDue} chia {appointments.statBill}. {appointments.statPurchases} = lịch đã bán thẻ; {appointments.statAvgOrder} = {appointments.statBill} chia {appointments.statPurchases}.
+- Các ô số liệu tính theo bộ lọc đang chọn. Phần trăm cạnh số (ví dụ "5 - 19%"): {appointments.statPurchases}, {appointments.statCancelled}, {appointments.statWaiting} chia {appointments.statTotal}; {appointments.statCollected}, {appointments.statDue} chia {appointments.statBill}. {appointments.statArrived} chỉ hiện số, không kèm phần trăm. {appointments.statPurchases} = lịch đã bán thẻ; {appointments.statAvgOrder} = {appointments.statBill} chia {appointments.statPurchases}.
 - Mũi tên tăng, giảm so với kỳ liền trước cùng số ngày, cùng các bộ lọc khác (xem hôm nay thì so với hôm qua). Không hiện khi xem {appointments.allDates}, khi số của kỳ trước bằng 0, và ở ô {appointments.statWaiting}.
 - Ô số tiền hẹp thì tiền tự viết gọn (Tr = triệu, T = tỷ); rê chuột vào để xem số đầy đủ.`,
   },
@@ -354,7 +354,7 @@ Hoàn và huỷ:
 - {reports.metric.adsPct} (ô số và cột cuối bảng {reports.daily}) = {reports.metric.spend} chia {reports.metric.revenue}, càng thấp càng tốt; chưa có doanh thu thì hiện gạch ngang.
 - Tỉ lệ chốt = Mua chia Đã đến. {reports.funnel}: tỉ lệ mỗi bước tính trên bước liền trước. Đếm theo sự kiện trong kỳ nên kỳ ngắn có thể hơn 100%.
 - Biểu đồ tròn có ô chọn: {reports.breakdown.sources}, {reports.breakdown.sales}, {reports.breakdown.tours}, {reports.breakdown.customers}. {reports.breakdown.sources} và {reports.breakdown.customers} đếm lịch tạo trong kỳ; {reports.breakdown.fresh} là khách cũng được tạo trong kỳ, {reports.breakdown.returning} là khách có từ trước kỳ. {reports.breakdown.sales} là tiền thực thu; có người bị âm do hoàn tiền thì hiện danh sách số tiền thay cho biểu đồ.
-- {reports.daily}: hiện sẵn 7 ngày gần nhất trong kỳ, bấm "Xem thêm" để mở các ngày còn lại. Dòng {reports.total} luôn tính cả kỳ. {reports.metric.costPerData} chỉ có ở ô số phía trên.
+- {reports.daily}: hiện sẵn 7 ngày gần nhất trong kỳ, bấm "Xem thêm" để mở các ngày còn lại. Dòng {reports.total} luôn tính cả kỳ. Trang không còn ô Chi tiêu / Tiềm năng; cần thì lấy {reports.metric.spend} chia {reports.metric.data}.
 - Cuối trang có bảng từng nhân viên của Telesales, Sales và Master trong cùng khoảng ngày. Cách tính giống trang {nav.telesales}, {nav.salesReport}, {nav.masterReport}. Bảng Telesales có huy hiệu hạng 1, 2, 3 cạnh tên, xếp theo {telesales.card.bookings}; bằng nhau thì cùng hạng.
 - Mọi số tiền ở trang này dùng một loại tiền theo ngôn ngữ đang chọn: tiếng Việt là VND, tiếng Indonesia và tiếng Anh là Rupiah. Quy đổi theo tỷ giá cố định 1 IDR = 1,6 VND, không phải tỷ giá trong ngày.
 - Trang không hiện ROAS và tỷ giá. Cần ROAS thì lấy {reports.metric.revenue} chia {reports.metric.spend} trên trang; hai số đã cùng loại tiền. Ví dụ 8,85: chi 1 đồng quảng cáo thu về 8,85 đồng. Doanh thu gồm mọi khách trong kỳ, không chỉ khách từ quảng cáo.

@@ -4,7 +4,7 @@ Cùng một số nhưng mỗi trang gọi một kiểu. Chữ "Data" còn làm n
 
 ## What Changes
 
-- "Data" đổi thành "Tiềm năng" ở thanh số liệu trang Khách hàng, trang Báo cáo (ô số, bảng ngày, biểu đồ, "Chi tiêu / Tiềm năng") và bảng Telesales ("Khách đến / Tiềm năng"). Biểu tượng điện thoại đổi thành người.
+- "Data" đổi thành "Tiềm năng" ở thanh số liệu trang Khách hàng, trang Báo cáo (ô số, bảng ngày, biểu đồ) và bảng Telesales ("Khách đến / Tiềm năng"). Biểu tượng điện thoại đổi thành người.
 - "TB / khách mua" ở Báo cáo Sales đổi thành "Trung bình đơn", cùng tên với trang Báo cáo và Quản lý bán hàng.
 - Bản tiếng Anh, tiếng Indonesia và trợ lý CRM đổi theo.
 

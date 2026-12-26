@@ -74,6 +74,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Trang Báo cáo: bỏ ô Chi tiêu / Tiềm năng (openspec report-message-rates)
+- **Thay đổi:** bỏ hẳn chỉ số `costPerData`. Hàng trên còn 7 ô, hàng dưới 5 ô. Vùng nội dung hẹp hơn 1.200px thì 4 ô mỗi hàng, điện thoại 2 ô.
+- **File ảnh hưởng:** `components/reports/reports-view.tsx`, `lib/reports.ts` (+ test), `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/{report-message-rates,unify-metric-labels}/`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration.
+
+### 2026-12-26 — Quản lý bán hàng: tạm bỏ tỉ lệ ở ô Khách đã đến (openspec sales-management-stats)
+- **Thay đổi:** ô Khách đã đến chỉ hiện số ("9" thay cho "9 - 29%"). Các ô khác giữ tỉ lệ.
+- **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`, `lib/assistant-knowledge.ts`, `openspec/changes/sales-management-stats/proposal.md`
+- **Còn dở / ghi chú:** bỏ tạm; bật lại bằng `ofTotal(stats.arrived)`. Chưa xem trên trình duyệt. Không có migration.
+
 ### 2026-12-26 — Voucher theo thẻ, truy ra Telesales (openspec voucher-by-telesales)
 - **Thay đổi:** bảng Hoa hồng Sales: cuối bảng là Đã thu, Công nợ, Voucher, Hoa hồng. Bảng Hiệu suất nhân viên Telesales thêm cột Voucher (tiền đã giảm, số thẻ): thẻ chưa huỷ tạo trong kỳ, tính cho Telesales trên lịch của thẻ (`clinic_appointments.staff_id`), không theo người tạo mã. Thiếu quyền `cards.view` / `reports.view` thì ẩn cột.
 - **File ảnh hưởng:** `lib/telesales-report.ts` (+ test), `app/(app)/reports/telesales/actions.ts`, `components/reports/{count-share,telesales-report-view,sales-report-view,reports-view}.tsx`, `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/voucher-by-telesales/`
