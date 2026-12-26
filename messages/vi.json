@@ -750,7 +750,8 @@
       "bookings": "Tổng Booking",
       "oldBookings": "Booking cũ",
       "showUp": "Khách đến / Booking",
-      "arrivedData": "Khách đến / Tiềm năng"
+      "arrivedData": "Khách đến / Tiềm năng",
+      "voucher": "Voucher"
     },
     "total": "Tổng",
     "smaxUnavailable": "Chưa tải được số khách từ SMAX",

@@ -30,11 +30,12 @@ import { useSheetData } from "@/components/common/sheet-data";
 import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { useIsMobile } from "@/hooks/use-is-mobile";
-import { CountShare } from "@/components/reports/count-share";
+import { CountShare, VoucherCell } from "@/components/reports/count-share";
 import { Donut } from "@/components/reports/donut";
 import { RankBadge } from "@/components/reports/rank-badge";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { FunnelChart, TrendChart } from "@/components/reports/telesales-charts";
+import type { ReportCurrency } from "@/lib/currency";
 import { change, ratio, REPORT_SOURCES, type ReportSource } from "@/lib/reports";
 import {
   BOOKING_SOURCES,
@@ -205,18 +206,19 @@ function ChartSkeleton() {
   return <div className="h-60 animate-pulse rounded-lg bg-muted/60" />;
 }
 
-export function TelesalesSummary({ staff, period, loading, error }: {
+export function TelesalesSummary({ staff, period, loading, error, currency }: {
   staff: StaffPerf[];
   period: Period;
   loading: boolean;
   error?: string;
+  currency: ReportCurrency;
 }) {
   const t = useTranslations("telesales");
   const locale = useLocale();
   return (
     <Section className="surface p-4" icon={UsersRound} title={t("staffTitle")}>
       {error ? <Alert type="error" showIcon title={error} /> : (
-        <StaffTable staff={staff} period={period} loading={loading} overview
+        <StaffTable staff={staff} period={period} loading={loading} overview currency={currency}
           num={(v) => v == null ? "—" : v.toLocaleString(locale)}
           pct={(v) => v == null ? "—" : v.toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 })} />
       )}
@@ -250,7 +252,10 @@ function StaffTable({
   loading,
   num,
   pct,
+  currency = "IDR",
 }: {
+  /** Loại tiền hiển thị; số liệu gốc luôn là Rupiah. */
+  currency?: ReportCurrency;
   overview?: boolean;
   staff: StaffPerf[];
   period?: Period;
@@ -277,6 +282,9 @@ function StaffTable({
   /** Khách đến / Tổng Booking. */
   const showUp = (r: StaffCounts) => <CountShare value={num(r.arrived)} share={share(r.arrived, r.bookings)} />;
 
+  const showVoucher = people.some((s) => s.discount != null);
+  const voucher = (r: Pick<StaffPerf, "vouchers" | "discount">) => <VoucherCell discount={r.discount ?? 0} cards={num(r.vouchers)} currency={currency} />;
+
   /** Ô lấy từ SMAX: đang tải → vệt xám; không có số → "-" kèm lý do. */
   const smaxCell = (data: number | null, text: string) =>
     !smax ? (
@@ -292,7 +300,7 @@ function StaffTable({
 
   if (mobile) {
     // `dataBookings` / `dataOldBookings` / `dataArrived`: booking mới / cũ / khách đến dùng cho tỉ lệ (dòng Tổng chỉ tính NV có tag SMAX — giống bảng desktop).
-    const card = (r: StaffCounts & { data: number | null }, key: string, title: React.ReactNode, strong = false, dataBookings = r.newBookings, dataOldBookings = r.bookings - r.newBookings, dataArrived = r.arrived) => ({
+    const card = (r: StaffCounts & Pick<StaffRow, "data" | "vouchers" | "discount">, key: string, title: React.ReactNode, strong = false, dataBookings = r.newBookings, dataOldBookings = r.bookings - r.newBookings, dataArrived = r.arrived) => ({
       key,
       title,
       strong,
@@ -304,6 +312,7 @@ function StaffTable({
         { label: t("col.showUp"), value: showUp(r) },
         { label: t("col.arrivedData"), value: smaxCell(r.data, pct(ratio(dataArrived, r.data))) },
         { label: t("card.arrivedSameDay"), value: num(r.arrivedSameDay) },
+        ...(showVoucher ? [{ label: t("col.voucher"), value: voucher(r) }] : []),
       ],
     });
     return (
@@ -356,6 +365,7 @@ function StaffTable({
     { key: "showUp", sorter: overview ? (a, b) => a.arrived - b.arrived : undefined, title: t("col.showUp"), align: "right", render: (_, r) => showUp(r) },
     { key: "arrivedData", title: t("col.arrivedData"), align: "right", sorter: overview ? (a, b) => (ratio(a.arrived, a.data) ?? -1) - (ratio(b.arrived, b.data) ?? -1) : undefined, render: (_, r) => smaxCell(r.data, pct(ratio(r.arrived, r.data))) },
     { key: "arrivedSameDay", title: t("card.arrivedSameDay"), align: "right", sorter: overview ? (a, b) => a.arrivedSameDay - b.arrivedSameDay : undefined, render: (_, r) => <span className="tabular-nums">{num(r.arrivedSameDay)}</span> },
+    ...(showVoucher ? [{ key: "voucher", title: t("col.voucher"), align: "right" as const, sorter: overview ? (a: StaffRow, b: StaffRow) => (a.discount ?? 0) - (b.discount ?? 0) : undefined, render: (_: unknown, r: StaffRow) => voucher(r) }] : []),
   ];
 
   return (
@@ -392,6 +402,7 @@ function StaffTable({
               <Table.Summary.Cell index={7} align="right">
                 <span className="tabular-nums">{num(total.arrivedSameDay)}</span>
               </Table.Summary.Cell>
+              {showVoucher ? <Table.Summary.Cell index={8} align="right">{voucher(total)}</Table.Summary.Cell> : null}
             </Table.Summary.Row>
           ) : null
         }
