@@ -751,12 +751,12 @@
     "rank": "Peringkat {n}",
     "col": {
       "staff": "Staf",
-      "data": "Pelanggan SMAX (baru)",
+      "data": "Data",
       "followUp": "Pelanggan follow-up",
       "bookings": "Total booking",
       "oldBookings": "Booking lama",
       "showUp": "Datang / Booking",
-      "arrivedData": "Datang / Potensial",
+      "arrivedData": "Datang / Data",
       "voucher": "Voucher"
     },
     "total": "Total",

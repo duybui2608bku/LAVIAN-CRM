@@ -751,12 +751,12 @@
     "rank": "Rank {n}",
     "col": {
       "staff": "Staff",
-      "data": "SMAX customers (new)",
+      "data": "Data",
       "followUp": "Follow-up customers",
       "bookings": "Total bookings",
       "oldBookings": "Returning bookings",
       "showUp": "Show-ups / Booking",
-      "arrivedData": "Show-ups / Potential",
+      "arrivedData": "Show-ups / Data",
       "voucher": "Voucher"
     },
     "total": "Total",

@@ -75,6 +75,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Bảng Telesales: cột Data, Khách đến / Data có cả số, số 0 hiện "-" (openspec telesales-data-column)
+- **Thay đổi:** "Khách SMAX (khách mới)" đổi thành "Data"; "Khách đến / Tiềm năng" đổi thành "Khách đến / Data", hiện số khách đến kèm phần trăm ("30 - 11%"). Mọi số 0 trong bảng nhân viên hiện "-". Cách tính giữ nguyên. Áp dụng ở `/reports` và `/reports/telesales`.
+- **File ảnh hưởng:** `components/reports/telesales-report-view.tsx`, `messages/*.json`, `lib/{telesales-report,assistant-knowledge}.ts`, `openspec/changes/telesales-data-column/`
+- **Còn dở / ghi chú:** riêng bảng này dùng lại chữ "Data" (chủ dự án yêu cầu); các trang khác vẫn là "Tiềm năng", là số khách tạo trong CRM. Chưa xem trên trình duyệt. Không có migration.
+
 ### 2026-12-26 — Phần trăm làm tròn lên số nguyên (openspec percent-round-up)
 - **Thay đổi:** mọi phần trăm trên màn hình hiện số nguyên, luôn làm tròn lên (12,1% thành 13%), dùng chung `formatPct`. Gồm các trang báo cáo, Báo cáo SMAX, Quản lý bán hàng, Marketing, Phân tích khách tiềm năng và Trợ lý CRM. Sắp xếp vẫn theo số thật.
 - **File ảnh hưởng:** `lib/percent.ts` (+ test), `lib/assistant-{data,knowledge}.ts`, `components/{reports,marketing,customers,layout}/`, `openspec/changes/percent-round-up/`

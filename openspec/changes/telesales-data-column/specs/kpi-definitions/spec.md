@@ -19,7 +19,7 @@ Khách Follow-up của một Telesales SHALL là số khách có trên SMAX từ
 - **THEN** tính vào Khách Follow-up, không tính vào Data
 
 ### Requirement: Tỉ lệ đặt lịch theo Telesales
-Tỉ lệ của Tổng Booking, Booking mới và Đến trong ngày SHALL chia Data. Tỉ lệ Booking cũ SHALL chia Khách Follow-up.
+Tỉ lệ của Tổng Booking, Booking mới và Đến trong ngày SHALL chia Data. Tỉ lệ Booking cũ SHALL chia Khách Follow-up. Khách đến / Data SHALL hiện số khách đến kèm tỉ lệ chia Data. Số 0 SHALL hiện "-".
 
 #### Scenario: Có lịch của khách cũ
 - **WHEN** Telesales có 100 Data, 50 khách Follow-up, 12 Booking mới và 5 Booking cũ

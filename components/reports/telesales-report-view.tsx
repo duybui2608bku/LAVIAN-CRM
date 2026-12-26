@@ -226,6 +226,9 @@ export function TelesalesSummary({ staff, period, loading, error }: {
 
 type Period = { from: string; to: string };
 
+/** Số 0 trong bảng nhân viên (chủ dự án yêu cầu 26/12/2026). */
+const ZERO = <span className="text-muted-foreground">-</span>;
+
 /** Khách mới, khách cũ theo tag tên SMAX của kỳ, tải sau báo cáo; `null` = đang tải. `period` là object mới ở mỗi lần tải báo cáo → bấm Làm mới thì tải lại. */
 function useStaffData(period: Period | undefined): TelesalesDataResponse | null {
   const [state, setState] = React.useState<{ period: Period; res: TelesalesDataResponse } | null>(null);
@@ -265,25 +268,26 @@ function StaffTable({
   const staff = comparableStaff(active);
   if (overview) staff.sort((a, b) => b.bookings - a.bookings || b.arrived - a.arrived);
   const total = staffTotals(active); // gồm cả người bị ẩn vì số quá nhỏ, khớp các ô số
-  /** Tỉ lệ dạng chữ; không chia được → null (chỉ hiện số). */
-  const share = (a: number, b: number | null) => {
+  /** Ô "số - tỉ lệ": số 0 → "-"; tỉ lệ `a / b` bằng 0 hoặc không chia được → chỉ hiện số. */
+  const count = (value: number, a: number, b: number | null) => {
+    if (!value) return ZERO;
     const v = ratio(a, b);
-    return v == null ? null : pct(v);
+    return <CountShare value={num(value)} share={v ? pct(v) : null} />;
   };
   // Hạng theo lượt đặt lịch, bằng nhau thì cùng hạng; bấm sắp xếp cột khác thì hạng giữ nguyên. Chưa có lịch nào thì không xếp hạng.
   const badge = (r: StaffRow) =>
     overview ? <Rank values={staff.map((s) => s.bookings)} value={r.bookings} /> : null;
 
-  /** Ô lấy từ SMAX: đang tải → vệt xám; không có số → "-" kèm lý do. */
-  const smaxCell = (data: number | null, text: string) =>
+  /** Ô lấy từ SMAX: đang tải → vệt xám; không có số → "-" kèm lý do; số 0 → "-". */
+  const smaxCell = (data: number | null) =>
     !smax ? (
       <span className="inline-block h-3 w-8 animate-pulse rounded bg-muted align-middle" />
     ) : data == null ? (
       <Tooltip title={smax.error ?? t("noTag")}>
         <span className="cursor-help text-muted-foreground">-</span>
       </Tooltip>
-    ) : (
-      <span className="tabular-nums">{text}</span>
+    ) : data === 0 ? ZERO : (
+      <span className="tabular-nums">{num(data)}</span>
     );
   const smaxError = smax?.error ? <Alert className="mt-3" type="warning" showIcon title={t("smaxUnavailable")} description={smax.error} /> : null;
 
@@ -292,22 +296,22 @@ function StaffTable({
   type Row = StaffCounts & Pick<StaffRow, "data" | "followUp" | "vouchers" | "discount">;
   const old = (r: StaffCounts) => r.bookings - r.newBookings;
   const cells: { key: string; title: string; sort: (r: Row) => number; render: (r: Row, n: StaffCounts) => React.ReactNode }[] = [
-    { key: "data", title: t("col.data"), sort: (r) => r.data ?? -1, render: (r) => smaxCell(r.data, num(r.data)) },
-    { key: "followUp", title: t("col.followUp"), sort: (r) => r.followUp ?? -1, render: (r) => smaxCell(r.followUp, num(r.followUp)) },
+    { key: "data", title: t("col.data"), sort: (r) => r.data ?? -1, render: (r) => smaxCell(r.data) },
+    { key: "followUp", title: t("col.followUp"), sort: (r) => r.followUp ?? -1, render: (r) => smaxCell(r.followUp) },
     { key: "bookings", title: t("col.bookings"), sort: (r) => r.bookings,
-      render: (r, n) => <span className={cn(overview && "font-semibold")}><CountShare value={num(r.bookings)} share={share(n.bookings, r.data)} /></span> },
+      render: (r, n) => <span className={cn(overview && "font-semibold")}>{count(r.bookings, n.bookings, r.data)}</span> },
     { key: "newBookings", title: t("card.newBookings"), sort: (r) => r.newBookings,
-      render: (r, n) => <CountShare value={num(r.newBookings)} share={share(n.newBookings, r.data)} /> },
+      render: (r, n) => count(r.newBookings, n.newBookings, r.data) },
     { key: "oldBookings", title: t("col.oldBookings"), sort: old,
-      render: (r, n) => <CountShare value={num(old(r))} share={share(old(n), r.followUp)} /> },
+      render: (r, n) => count(old(r), old(n), r.followUp) },
     { key: "showUp", title: t("col.showUp"), sort: (r) => r.arrived,
-      render: (r) => <CountShare value={num(r.arrived)} share={share(r.arrived, r.bookings)} /> },
+      render: (r) => count(r.arrived, r.arrived, r.bookings) },
     { key: "arrivedData", title: t("col.arrivedData"), sort: (r) => ratio(r.arrived, r.data) ?? -1,
-      render: (r, n) => smaxCell(r.data, pct(ratio(n.arrived, r.data))) },
+      render: (r, n) => count(r.arrived, n.arrived, r.data) },
     { key: "arrivedSameDay", title: t("card.arrivedSameDay"), sort: (r) => r.arrivedSameDay,
-      render: (r, n) => <CountShare value={num(r.arrivedSameDay)} share={share(n.arrivedSameDay, r.data)} /> },
+      render: (r, n) => count(r.arrivedSameDay, n.arrivedSameDay, r.data) },
     ...(people.some((s) => s.discount != null) ? [{ key: "voucher", title: t("col.voucher"), sort: (r: Row) => r.discount ?? 0,
-      render: (r: Row) => <VoucherCell discount={r.discount ?? 0} cards={num(r.vouchers)} /> }] : []),
+      render: (r: Row) => r.discount ? <VoucherCell discount={r.discount} cards={num(r.vouchers)} /> : ZERO }] : []),
   ];
   const person = (r: StaffRow) => (
     <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
