@@ -14,7 +14,7 @@ import { presetRange, type DatePreset, type DateRange } from "@/lib/date-presets
 import { AD_MONEY, IDR_MONEY, previousRange, trendRange, type DayRow, type ReportSource } from "@/lib/reports";
 import { cn } from "@/lib/utils";
 
-const TREND_METRICS = ["spend", "messages", "data", "bookings", "deposits", "arrivals", "purchases", "revenue"] as const;
+const TREND_METRICS = ["spend", "messages", "data", "bookings", "deposits", "arrivals", "purchases", "revenue", "collected"] as const;
 type TrendMetric = (typeof TREND_METRICS)[number];
 const TREND_PRESETS = ["today", "yesterday", "thisWeek", "lastWeek", "last7", "thisMonth", "lastMonth"] as const satisfies readonly DatePreset[];
 type Series = { metric: TrendMetric; color: string };

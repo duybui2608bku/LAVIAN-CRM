@@ -74,6 +74,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Trang Báo cáo: ô số theo bộ phận (openspec report-department-stats)
+- **Thay đổi:** 16 ô, mỗi hàng 5 + 3, nhận bộ phận bằng màu biểu tượng (Telesales xanh dương, Marketing tím, Sales xanh lá). Thêm Hủy / Đổi lịch, Không đến, Thực thu, chi tiêu mỗi Booking / khách đến / khách mua. **Doanh thu nay là giá trị thẻ bán trong kỳ**, tiền thu được là Thực thu; %Ads và Trung bình đơn tính theo Doanh thu mới, trợ lý CRM trả lời cùng cách. Đặt cọc thành Booking có cọc.
+- **File ảnh hưởng:** `components/reports/{reports-view,trend-section}.tsx` (`STATS`, `TEAMS`), `app/(app)/reports/actions.ts`, `lib/{reports,kpi,assistant-data,assistant-knowledge}.ts`, `messages/*.json`, `openspec/changes/report-department-stats/`
+- **Còn dở / ghi chú:** đã xem bằng trang mẫu với số giả, chưa xem trang thật. Không đến gồm cả lịch khách đã đến mà chưa ai đổi trạng thái (tháng 12 tới nay khoảng 150 lịch Chưa đến đã qua ngày). Không có migration.
+
 ### 2026-12-26 — Trang Báo cáo: bỏ cột Hoa hồng, Công tour, Chưa xác nhận (openspec department-reports)
 - **Thay đổi:** bảng Sales ở trang Báo cáo bỏ cột Hoa hồng 0,5%, tiêu đề đổi thành "Theo từng Sales"; bảng Master bỏ cột Công tour và Chưa xác nhận. Báo cáo Sales và Báo cáo Master vẫn đủ cột. Cách tính không đổi.
 - **File ảnh hưởng:** `components/reports/{reports-view,sales-report-view,master-report-view}.tsx` (`brief`), `messages/*.json` (bỏ `reports.salesCommission`, `reports.commission`), `lib/assistant-knowledge.ts`, `openspec/changes/department-reports/proposal.md`

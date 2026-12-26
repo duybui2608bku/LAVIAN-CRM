@@ -7,12 +7,11 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowDownRight,
   ArrowUpRight,
-  Calculator,
+  Banknote,
   CalendarCheck,
-  CalendarClock,
+  CalendarX2,
   CircleCheck,
   ChevronDown,
-  CreditCard,
   Filter,
   HandCoins,
   Info,
@@ -20,6 +19,8 @@ import {
   Percent,
   UserPlus,
   ReceiptText,
+  ShoppingBag,
+  UserX,
   Wallet,
 } from "lucide-react";
 
@@ -62,42 +63,47 @@ import {
 } from "@/lib/reports";
 import { cn } from "@/lib/utils";
 
-const META: Record<Metric, { icon: React.ElementType; tone: IconTone }> = {
-  spend: { icon: Wallet, tone: "primary" },
-  messages: { icon: MessageCircle, tone: "info" },
-  costPerMessage: { icon: Calculator, tone: "info" },
-  data: { icon: UserPlus, tone: "success" },
-  adsPct: { icon: Percent, tone: "warning" },
-  bookings: { icon: CalendarCheck, tone: "primary" },
-  deposits: { icon: HandCoins, tone: "warning" },
-  arrivals: { icon: CircleCheck, tone: "success" },
-  arrivedSameDay: { icon: CalendarClock, tone: "info" },
-  purchases: { icon: CreditCard, tone: "primary" },
-  avgOrder: { icon: Calculator, tone: "primary" },
-  revenue: { icon: ReceiptText, tone: "success" },
-};
+/** Màu biểu tượng theo bộ phận: Telesales xanh dương, Marketing tím, Sales xanh lá. */
+const TEAMS = {
+  tele: { name: "Telesales", tone: "info" },
+  marketing: { name: "Marketing", tone: "primary" },
+  sales: { name: "Sales", tone: "success" },
+} as const satisfies Record<string, { name: string; tone: IconTone }>;
 
-const FB_METRICS: ReadonlySet<Metric> = new Set(["spend", "messages", "costPerMessage", "adsPct"]);
+/** Ô số theo thứ tự hiện: `of` = tỉ lệ so với chỉ số nào (khoá `reports.hint`), `sub` = chỉ số phụ dưới số chính. */
+type Stat = { metric: Metric; team: keyof typeof TEAMS; icon: React.ElementType; of?: "messages" | "bookings" | "arrivals"; sub?: Metric };
+const STATS: readonly Stat[] = [
+  { metric: "messages", team: "tele", icon: MessageCircle },
+  { metric: "data", team: "tele", icon: UserPlus, of: "messages" },
+  { metric: "bookings", team: "tele", icon: CalendarCheck, of: "messages" },
+  { metric: "deposits", team: "tele", icon: HandCoins, of: "bookings" },
+  { metric: "arrivals", team: "tele", icon: CircleCheck, sub: "arrivedSameDay" },
+  { metric: "purchases", team: "sales", icon: ShoppingBag, of: "arrivals" },
+  { metric: "cancelled", team: "sales", icon: CalendarX2, of: "bookings" },
+  { metric: "noShows", team: "sales", icon: UserX, of: "bookings" },
+  { metric: "spend", team: "marketing", icon: Wallet },
+  // Chi phí mỗi bước dùng lại biểu tượng của bước đó, khác màu.
+  { metric: "costPerMessage", team: "marketing", icon: MessageCircle },
+  { metric: "costPerBooking", team: "marketing", icon: CalendarCheck },
+  { metric: "costPerArrival", team: "marketing", icon: CircleCheck },
+  { metric: "costPerPurchase", team: "marketing", icon: ShoppingBag },
+  { metric: "revenue", team: "sales", icon: ReceiptText, sub: "avgOrder" },
+  { metric: "collected", team: "sales", icon: Banknote },
+  { metric: "adsPct", team: "sales", icon: Percent },
+];
 
-/** Ô số: hàng trên quảng cáo và tiền, hàng dưới hành trình khách. */
-const MONEY_ROW: readonly Metric[] = ["spend", "messages", "data", "revenue", "avgOrder"];
-const VISIT_ROW: readonly Metric[] = ["bookings", "deposits", "arrivals", "arrivedSameDay", "purchases"];
-/** Chỉ số phụ nằm chung ô, cạnh số chính; `unit` = khoá `reports.hint`. */
-const SUB_METRIC: Partial<Record<Metric, { metric: Metric; unit: "perMessage" | "ads" }>> = {
-  messages: { metric: "costPerMessage", unit: "perMessage" },
-  revenue: { metric: "adsPct", unit: "ads" },
-};
+const FB_METRICS: ReadonlySet<Metric> = new Set(["spend", "messages", "costPerMessage", "costPerBooking", "costPerArrival", "costPerPurchase", "adsPct"]);
 
 /** Chi tiết từng ngày: số dòng hiện sẵn, còn lại sau nút "Xem thêm". */
 const DAYS_SHOWN = 7;
 /** Biểu đồ Theo ngày dài hơn số ngày này → phễu và biểu đồ tròn thu nhỏ, nhường chỗ cho cột. */
 const WIDE_TREND_DAYS = 14;
 
-/** Ô số kèm tỉ lệ so với Tin nhắn. */
+/** Bảng Chi tiết từng ngày: cột kèm tỉ lệ so với Tin nhắn. */
 const OF_MESSAGES: ReadonlySet<Metric> = new Set(["data", "bookings", "deposits", "arrivals", "purchases"]);
 
-/** Cột bảng Chi tiết từng ngày; %Ads đứng cuối, sau Doanh thu. */
-const STAT_ONLY: readonly Metric[] = ["avgOrder", "arrivedSameDay"];
+/** Cột bảng Chi tiết từng ngày; %Ads đứng cuối, sau Thực thu. */
+const STAT_ONLY: readonly Metric[] = ["costPerBooking", "costPerArrival", "costPerPurchase", "avgOrder", "arrivedSameDay", "cancelled", "noShows"];
 const DAY_METRICS: Metric[] = [...METRICS.filter((m) => !STAT_ONLY.includes(m) && m !== "adsPct"), "adsPct"];
 
 export function ReportsView() {
@@ -166,7 +172,6 @@ export function ReportsView() {
   const salesMetrics = (row: { collected: number }) => [
     { label: t("collected"), value: money(row.collected) },
   ];
-  const closeRate = ratio(cur?.purchases ?? null, cur?.arrivals ?? null);
   const dayCell = (m: Metric, v: Totals) => {
     const share = shareOf(m, v);
     return <CountShare value={fmt(m, v[m])} share={share == null ? null : pct(share)} />;
@@ -176,7 +181,7 @@ export function ReportsView() {
     return { label: t(`metric.${m}`), value: fmt(m, v[m]), sub: share == null ? undefined : `- ${pct(share)}` };
   });
   /** Mũi tên tăng / giảm so với kỳ trước; thiếu số → null. */
-  const deltaOf = (m: Metric, suffix?: string) => {
+  const deltaOf = (m: Metric) => {
     const delta = change(cur?.[m] ?? null, prev?.[m] ?? null);
     if (delta == null) return null;
     const good = delta === 0 ? null : LOWER_IS_BETTER.has(m) ? delta < 0 : delta > 0;
@@ -189,7 +194,7 @@ export function ReportsView() {
         title={t("vsPrevious", { value: fmt(m, prev?.[m] ?? null) })}
       >
         {delta === 0 ? null : delta > 0 ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}
-        {pct(Math.abs(delta))}{suffix ? ` ${suffix}` : null}
+        {pct(Math.abs(delta))}
       </span>
     );
   };
@@ -240,25 +245,24 @@ export function ReportsView() {
         />
       ) : null}
 
-      {/* 10 ô: 5 ô tiền hàng trên, 5 ô khách hàng dưới; hẹp thì 2 ô mỗi hàng. */}
+      {/* 16 ô, mỗi hàng 5 + 3: Telesales + Sales, rồi Marketing + Sales. Hẹp thì 4 ô, điện thoại 2 ô mỗi hàng. */}
       <div className="@container">
         <div
           className={cn(
-            "fade-load grid grid-cols-2 gap-3 @min-[900px]:grid-cols-5 [&>.surface]:@container [&_p.truncate]:whitespace-normal [&_.truncate.tabular-nums]:whitespace-normal",
+            "fade-load grid grid-cols-2 gap-3 @min-[700px]:grid-cols-4 @min-[1360px]:grid-cols-8 [&>.surface]:@container [&>.surface>p:last-child]:mt-auto [&_p.truncate]:whitespace-normal [&_.truncate.tabular-nums]:whitespace-normal",
             pending && report && "is-loading",
           )}
         >
-          {[...MONEY_ROW, ...VISIT_ROW].map((m) => {
+          {STATS.map(({ metric: m, team, icon, of, sub }) => {
             const value = cur?.[m] ?? null;
-            const share = cur ? shareOf(m, cur) : null;
-            const sub = SUB_METRIC[m];
-            const subValue = sub ? (cur?.[sub.metric] ?? null) : null;
+            const share = of ? ratio(value, cur?.[of] ?? null) : null;
+            const subValue = sub ? (cur?.[sub] ?? null) : null;
             return (
               <StatCard
                 key={m}
-                label={t(`metric.${m}`)}
-                icon={META[m].icon}
-                iconTone={META[m].tone}
+                label={<span title={TEAMS[team].name}>{t(`metric.${m}`)}</span>}
+                icon={icon}
+                iconTone={TEAMS[team].tone}
                 loading={!report}
                 value={
                   value == null && errorOf(m) ? (
@@ -266,26 +270,14 @@ export function ReportsView() {
                       <span className="text-muted-foreground">—</span>
                     </Tooltip>
                   ) : (
-                    <>
-                      <span className={MONEY_ROW.includes(m) ? "text-[clamp(12px,11cqw,1em)]" : undefined} title={fmt(m, value)}>{fmt(m, value)}</span>
-                      {share != null ? (
-                        <span className="text-sm font-medium text-muted-foreground" title={t("hint.ofMessages", { pct: pct(share) })}>
-                          {" "}- {pct(share)}
-                        </span>
-                      ) : null}
-                      {sub && subValue != null ? (
-                        <span className="text-sm font-medium text-muted-foreground">
-                          {" "}- {fmt(sub.metric, subValue)} {t(`hint.${sub.unit}`)}
-                        </span>
-                      ) : null}
-                    </>
+                    <span className={AD_MONEY.has(m) || IDR_MONEY.has(m) ? "text-[clamp(12px,11cqw,1em)]" : undefined} title={fmt(m, value)}>{fmt(m, value)}</span>
                   )
                 }
                 hint={
-                  <span className="flex flex-wrap items-center gap-x-2">
+                  <span className="flex flex-col gap-0.5">
+                    {of && share != null ? <span>{t(`hint.${of}`, { pct: pct(share) })}</span> : null}
+                    {sub && subValue != null ? <span>{t(`metric.${sub}`)}: <span className="tabular-nums">{fmt(sub, subValue)}</span></span> : null}
                     {deltaOf(m)}
-                    {sub ? deltaOf(sub.metric, t(`hint.${sub.unit}`)) : null}
-                    {m === "purchases" && cur ? t("hint.closeRate", { pct: pct(closeRate) }) : null}
                   </span>
                 }
               />

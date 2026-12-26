@@ -671,7 +671,7 @@
     "breakdown": {
       "title": "Komposisi",
       "sources": "Sumber booking",
-      "sales": "Pendapatan per Sales",
+      "sales": "Uang diterima per Sales",
       "tours": "Jenis tour",
       "customers": "Pelanggan baru / lama",
       "fresh": "Baru",
@@ -684,21 +684,26 @@
       "spend": "Biaya iklan",
       "messages": "Pesan",
       "costPerMessage": "Biaya / Pesan",
+      "costPerBooking": "Biaya / Booking",
+      "costPerArrival": "Biaya / Pelanggan datang",
+      "costPerPurchase": "Biaya / Pembeli",
       "data": "Potensial",
       "adsPct": "%Ads",
-      "deposits": "DP",
+      "deposits": "Booking dengan DP",
       "avgOrder": "Rata-rata order",
       "bookings": "Booking",
       "revenue": "Pendapatan",
+      "collected": "Uang diterima",
       "arrivals": "Datang",
       "arrivedSameDay": "Datang di hari sama",
-      "purchases": "Membeli"
+      "cancelled": "Dibatalkan / Dijadwal ulang",
+      "noShows": "Tidak datang",
+      "purchases": "Pelanggan membeli"
     },
     "hint": {
-      "ofMessages": "{pct} dari Pesan",
-      "perMessage": "/ pesan",
-      "ads": "Ads",
-      "closeRate": "Rasio closing {pct}"
+      "messages": "{pct} dari pesan",
+      "bookings": "{pct} dari booking",
+      "arrivals": "{pct} dari yang datang"
     },
     "vsPrevious": "Periode sebelumnya: {value}",
     "sourceError": "Beberapa sumber data gagal — angka terkait ditampilkan “—”.",

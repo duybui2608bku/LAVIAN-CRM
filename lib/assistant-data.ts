@@ -27,12 +27,12 @@ const SCHEMA = `BẢNG (PostgreSQL, chỉ đọc; đã bỏ sẵn dòng đã xo�
 - leave_requests: đơn nghỉ. staff, department, leave_kind ('annual','sick','unpaid','other'), start_on, end_on, period ('full','morning','afternoon'), leave_status ('pending','approved','rejected','cancelled').
 
 CÁCH TÍNH (khớp trang Báo cáo, không tự đặt cách khác):
-- Doanh thu, tiền thu, tiền thực thu = sum(amount_idr) của money theo day. KHÔNG dùng cards để tính doanh thu. Doanh số, giá trị thẻ bán = sum(value_idr) của cards theo sold_on.
+- Doanh thu, doanh số, giá trị thẻ bán = sum(value_idr) của cards theo sold_on. Thực thu, tiền thu = sum(amount_idr) của money theo day. Hỏi doanh thu thì nêu kèm thực thu. Trung bình đơn = doanh thu / số thẻ bán.
 - Bán được mấy thẻ, Mua = count(*) của cards theo sold_on. Thẻ combo = is_combo. Số khách mua = count(distinct customer_id).
-- Booking (đặt lịch) = appointments theo booked_on. Trong câu trả lời gọi là "Booking". Khách đến = appointments có is_arrived theo visit_on. Tỉ lệ chốt = số thẻ bán / số khách đến trong cùng kỳ.
+- Booking (đặt lịch) = appointments theo booked_on. Trong câu trả lời gọi là "Booking". Khách đến = appointments có is_arrived theo visit_on. Hủy / Đổi lịch = visit_status 'cancelled' hoặc 'rescheduled' theo visit_on. Không đến = visit_status 'waiting' mà visit_on trước hôm nay. Tỉ lệ chốt = số thẻ bán / số khách đến trong cùng kỳ.
 - Khách mới, data, số "tiềm năng" trong kỳ = mọi customers theo created_on. Chỉ lọc stage 'potential' khi hỏi khách đang ở trạng thái Tiềm năng. Công nợ = sum(due_idr) của cards có due_idr > 0, không theo kỳ.
 - Bán dịch vụ nào nhiều = card_items có is_treatment và không is_refunded, theo sold_on. Bán thêm (upsale) = card_items có is_upsale và không is_refunded, theo added_on.
-- Tour đã làm = tours có is_done theo tour_on. Hoá đơn, công Master = sum(bill_idr), sum(commission_idr) của tour đã làm. Hoa hồng Sales = 0,5% doanh thu theo seller.
+- Tour đã làm = tours có is_done theo tour_on. Hoá đơn, công Master = sum(bill_idr), sum(commission_idr) của tour đã làm. Hoa hồng Sales = 0,5% thực thu theo seller.
 - Thẻ và tiền thu chỉ có trên CRM từ 03/12/2026, trước đó phòng khám ghi ở Google Sheet. Kỳ hỏi có phần trước ngày này thì nói rõ điều đó trong "answer" và "empty", đừng để hiểu là không bán được.`;
 
 /** Phần thêm vào prompt của quản trị viên. `today`: YYYY-MM-DD theo giờ Việt Nam. */
