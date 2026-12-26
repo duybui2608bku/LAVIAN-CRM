@@ -35,6 +35,7 @@ import { PageHeader } from "@/components/layout/page";
 import { formatISODate } from "@/lib/date";
 import { toast } from "@/lib/toast";
 import type { FbCampaign } from "@/lib/marketing";
+import { formatPct } from "@/lib/percent";
 import type { FunnelKey } from "@/lib/smax-inbox";
 import { cn } from "@/lib/utils";
 import { campaignIg, campaignWa, summarizeByWa } from "@/lib/wa";
@@ -101,13 +102,13 @@ export function AdsStatsView({ isAdmin }: { isAdmin: boolean }) {
   // Thiếu số hoặc bằng 0 → null, ô hiện "—".
   const money = (n: number | null) => (n ? moneyFormat.format(n) : null);
   const count = (n: number | null) => (n ? n.toLocaleString(locale) : null);
-  const pct = new Intl.NumberFormat(LOCALE_TAG[locale] ?? locale, { style: "percent", maximumFractionDigits: 1 });
+  const pct = (v: number) => formatPct(v, LOCALE_TAG[locale] ?? locale);
   // Đặt lịch kèm tỉ lệ so với Tin nhắn: "1 · 3%".
   const withRate = (booking: number | null, messages: number | null): React.ReactNode =>
     booking && messages ? (
       <>
         {count(booking)}{" "}
-        <span className="text-[0.75em] font-normal text-muted-foreground">· {pct.format(booking / messages)}</span>
+        <span className="text-[0.75em] font-normal text-muted-foreground">· {pct(booking / messages)}</span>
       </>
     ) : (
       count(booking)
@@ -375,7 +376,7 @@ export function AdsStatsView({ isAdmin }: { isAdmin: boolean }) {
               const onPancake = Boolean(g.wa && stats?.pancakeWa.includes(g.wa));
               const adKnown =
                 onPancake && f?.potential ? (
-                  <span title={`${known}/${f.potential}`}>{pct.format(known / f.potential)}</span>
+                  <span title={`${known}/${f.potential}`}>{pct(known / f.potential)}</span>
                 ) : (
                   <span title={onPancake ? undefined : t("notOnPancake")}>—</span>
                 );

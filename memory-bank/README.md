@@ -75,6 +75,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Phần trăm làm tròn lên số nguyên (openspec percent-round-up)
+- **Thay đổi:** mọi phần trăm trên màn hình hiện số nguyên, luôn làm tròn lên (12,1% thành 13%), dùng chung `formatPct`. Gồm các trang báo cáo, Báo cáo SMAX, Quản lý bán hàng, Marketing, Phân tích khách tiềm năng và Trợ lý CRM. Sắp xếp vẫn theo số thật.
+- **File ảnh hưởng:** `lib/percent.ts` (+ test), `lib/assistant-{data,knowledge}.ts`, `components/{reports,marketing,customers,layout}/`, `openspec/changes/percent-round-up/`
+- **Còn dở / ghi chú:** giữ nguyên tiền viết gọn (200,56 Tr), Hoa hồng 0,5%, nửa ngày nghỉ và phần trăm đã thu ở hồ sơ khách. Phần trăm mới thêm sau này phải dùng `formatPct`. Chưa xem trên trình duyệt. Không có migration.
+
 ### 2026-12-26 — Trang Báo cáo: bảng Sales có lại Hoa hồng 0,5%, bỏ dòng Chưa gán (openspec department-reports)
 - **Thay đổi:** bảng Sales ở `/reports` hiện lại cột Hoa hồng 0,5% (tiền thực thu x 0,5%), cùng cột và cách tính với Báo cáo Sales. Bảng Master giữ nguyên, không có Công tour và Chưa xác nhận. Bảng Theo từng Sales (cả ở Báo cáo Sales) bỏ dòng "Chưa gán"; dòng Tổng vẫn gồm phần chưa gán nên có thể cao hơn các dòng cộng lại.
 - **File ảnh hưởng:** `components/reports/{sales-report-view,reports-view}.tsx`, `lib/assistant-knowledge.ts`, `openspec/changes/department-reports/proposal.md`

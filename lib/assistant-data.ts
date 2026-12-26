@@ -5,6 +5,7 @@
  */
 import { formatFromIdr, reportCurrency } from "./currency.ts";
 import { CUSTOMER_OPTIONS } from "./customer-options.ts";
+import { formatPct } from "./percent.ts";
 
 export type DataLang = "vi" | "en" | "id";
 type Messages = { [key: string]: string | Messages };
@@ -46,7 +47,7 @@ ${SCHEMA}
 VIẾT SQL:
 - Đúng 1 câu SELECT (được dùng WITH), chỉ dùng các bảng trên, không có dấu ";". Tính mọi thứ trong SQL: tổng, phần trăm, chênh lệch.
 - Hôm nay là ${today}. Viết ngày cụ thể: day between '2026-01-01' and '2026-01-31'. "Tháng này" = từ ngày 1 tới hôm nay; "tuần này" = từ thứ Hai. So với tháng trước khi tháng này chưa hết: lấy cùng số ngày đầu tháng trước và nói rõ. Không nói kỳ nào thì lấy tháng này.
-- Tên cột kết quả viết thường, không dấu. Cột tiền phải kết thúc bằng _idr, cột phần trăm (thang 0-100, làm tròn 1 số lẻ) kết thúc bằng _pct, để hệ thống tự thêm đơn vị. Cột mã (visit_status, no_purchase_reason, stage, source, tour_kind, method, entry, department, leave_kind, period, leave_status) giữ nguyên tên để hệ thống đổi sang chữ. Dùng coalesce(sum(...), 0). Chia thì dùng nullif(mẫu, 0) và nhân 100.0.
+- Tên cột kết quả viết thường, không dấu. Cột tiền phải kết thúc bằng _idr, cột phần trăm (thang 0-100, không làm tròn) kết thúc bằng _pct, để hệ thống tự thêm đơn vị. Cột mã (visit_status, no_purchase_reason, stage, source, tour_kind, method, entry, department, leave_kind, period, leave_status) giữ nguyên tên để hệ thống đổi sang chữ. Dùng coalesce(sum(...), 0). Chia thì dùng nullif(mẫu, 0) và nhân 100.0.
 - Hỏi 1 con số: 1 dòng, "row" để trống. Xếp hạng, danh sách, theo ngày / người / dịch vụ: nhiều dòng, có order by và limit 100 (màn hình hiện 20 dòng đầu), "row" là mẫu mỗi dòng. Trong "answer" của danh sách: {total_rows} có sẵn, là số dòng kết quả; cần tổng khác thì tự thêm cột sum(...) over () as total_... Chỉ dùng {cột} có thật trong SELECT. Tên nhân viên so khớp bằng ilike '%tên%'; cột người có thể null, dùng coalesce(cột, '—').
 VIẾT CÂU TRẢ LỜI:
 - Mọi con số kết quả phải là {cột}, không tự viết số, không đoán tăng hay giảm. So sánh hai kỳ: ghi cả hai số rồi "chênh lệch {diff_idr}". Không tự ghi "Rp", "VND", "đ", "%" cạnh {cột}: hệ thống đã thêm.
@@ -102,8 +103,8 @@ export function formatCell(column: string, value: unknown, messages: Messages, l
   if (typeof value === "boolean") return value ? "✓" : "✗";
   if (typeof value === "number") {
     if (column.endsWith("_idr")) return formatFromIdr(value, reportCurrency(lang));
-    const n = value.toLocaleString(LOCALES[lang], { maximumFractionDigits: column.endsWith("_pct") ? 1 : 2 });
-    return column.endsWith("_pct") ? `${n}%` : n;
+    if (column.endsWith("_pct")) return formatPct(value / 100, LOCALES[lang]);
+    return value.toLocaleString(LOCALES[lang], { maximumFractionDigits: 2 });
   }
   const text = String(value);
   const day = /^(\d{4})-(\d{2})-(\d{2})(?:T00:00:00.*)?$/.exec(text);

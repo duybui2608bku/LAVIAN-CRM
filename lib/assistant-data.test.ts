@@ -28,8 +28,8 @@ test("số liệu: dùng cột không có hoặc thiếu mẫu dòng thì ném �
 
 test("số liệu: đơn vị, ngày, ô trống theo ngôn ngữ", () => {
   assert.equal(cell("tien_idr", -500000, "id"), "-Rp 500.000");
-  assert.equal(cell("chot_pct", 88.25), "88,3%");
-  assert.equal(cell("chot_pct", 88.25, "en"), "88.3%");
+  assert.equal(cell("chot_pct", 88.25), "89%");
+  assert.equal(cell("chot_pct", 88.25, "en"), "89%");
   assert.equal(cell("day", "2026-12-05"), "05/12/2026");
   assert.equal(cell("seller", null), "—");
   assert.equal(cell("ten", "waiting"), "waiting"); // không phải cột mã
