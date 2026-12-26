@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Alert, Button, Empty, Segmented, Select, Table, Tooltip } from "antd";
+import { Alert, Button, Segmented, Table, Tooltip } from "antd";
 import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -20,7 +20,6 @@ import {
   Percent,
   UserPlus,
   ReceiptText,
-  TrendingUp,
   Wallet,
 } from "lucide-react";
 
@@ -41,6 +40,8 @@ import { CountShare } from "@/components/reports/count-share";
 import { ReportBreakdown } from "@/components/reports/report-breakdown";
 import { FunnelChart } from "@/components/reports/telesales-charts";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
+import { TrendSection } from "@/components/reports/trend-section";
+import type { DatePreset } from "@/lib/date-presets";
 import { convertMoney, formatFromIdr, IDR_CURRENCY, reportCurrency } from "@/lib/currency";
 import {
   AD_MONEY,
@@ -105,7 +106,8 @@ export function ReportsView() {
   const [source, setSource] = React.useState<ReportSource>(useSheetData().show ? "all" : "crm");
   const [report, setReport] = React.useState<Report | null>(null);
   const [pending, startTransition] = React.useTransition();
-  const [chartMetric, setChartMetric] = React.useState<Metric>("data");
+  const [trendTab, setTrendTab] = React.useState<DatePreset | null>(null);
+  const [reloads, setReloads] = React.useState(0);
   const [allDays, setAllDays] = React.useState(false);
   const requestId = React.useRef(0);
 
@@ -125,17 +127,16 @@ export function ReportsView() {
   // Cả trang dùng 1 loại tiền theo ngôn ngữ; tiền quảng cáo lạ (không có tỷ giá) thì giữ nguyên gốc.
   const shown = reportCurrency(locale);
   const money = (idr: number) => formatFromIdr(idr, shown);
-  const adMoney = new Intl.NumberFormat(
-    locale,
-    currency ? { style: "currency", currency, maximumFractionDigits: 0 } : { maximumFractionDigits: 0 },
-  );
-  const fmt = (m: Metric, v: number | null): string => {
+  const fmt = (m: Metric, v: number | null, adCurrency = currency): string => {
     if (v == null) return "—";
     if (m === "adsPct") return pct(v);
     if (IDR_MONEY.has(m)) return money(v);
     if (AD_MONEY.has(m)) {
-      const idr = convertMoney(v, currency, IDR_CURRENCY);
-      return idr == null ? adMoney.format(Math.round(v)) : money(idr);
+      const idr = convertMoney(v, adCurrency, IDR_CURRENCY);
+      return idr != null ? money(idr) : new Intl.NumberFormat(
+        locale,
+        adCurrency ? { style: "currency", currency: adCurrency, maximumFractionDigits: 0 } : { maximumFractionDigits: 0 },
+      ).format(Math.round(v));
     }
     return v.toLocaleString(locale);
   };
@@ -155,8 +156,6 @@ export function ReportsView() {
   const prev = report ? totals(prevRows, currency) : null;
   const errorOf = (m: Metric) => ((FB_METRICS.has(m) ? report?.errors.fb : null) ?? report?.errors.db);
 
-  const chartOptions = (["spend", "messages", "data", "bookings", "deposits", "arrivals", "purchases", "revenue"] as const)
-    .map((m) => ({ value: m, label: t(`metric.${m}`) }));
   const sales = report?.sales ?? [];
   const salesMetrics = (row: { collected: number; commission: number }) => [
     { label: t("collected"), value: money(row.collected) },
@@ -200,7 +199,8 @@ export function ReportsView() {
 
   return (
     <>
-      <ReportToolbar range={{ from: range.from, to }} onRangeChange={(r) => { setRange(r); setAllDays(false); }} pending={pending} onReload={load}>
+      <ReportToolbar range={{ from: range.from, to }} onRangeChange={(r) => { setRange(r); setAllDays(false); setTrendTab(null); }}
+        pending={pending} onReload={() => { load(); setReloads((n) => n + 1); }}>
         {/* Nguồn: CRM / dữ liệu cũ import từ Google Sheet (khách, lịch hẹn, thẻ có sheet_ref). */}
         {SHEET_ENABLED && <Segmented<ReportSource> aria-label={t("dataSource")} value={source} onChange={setSource}
           options={REPORT_SOURCES.map((s) => ({ value: s, label: t(`dataSources.${s}`) }))} />}
@@ -312,26 +312,8 @@ export function ReportsView() {
           />
         </Section>
 
-        <Section
-          className="surface p-4 md:max-xl:order-last md:max-xl:col-span-2 @container"
-          icon={TrendingUp}
-          title={t("trend")}
-          extra={
-            <>
-              <Select<Metric> aria-label={t("trend")} className="w-36 @[620px]:hidden!" value={chartMetric}
-                onChange={setChartMetric} options={chartOptions} />
-              <Segmented<Metric> size="small" className="hidden! @[620px]:block!" value={chartMetric}
-                onChange={setChartMetric} options={chartOptions} />
-            </>
-          }
-        >
-          <TrendBars
-            rows={rows}
-            value={(r) => dayTotals(r)[chartMetric]}
-            label={(r) => `${weekday(r.date)} ${ddmm(r.date)}: ${fmt(chartMetric, dayTotals(r)[chartMetric])}`}
-            tick={ddmm}
-          />
-        </Section>
+        <TrendSection report={report} pagePending={pending} range={{ from: range.from, to }} source={source} reloads={reloads}
+          tab={trendTab} onTabChange={setTrendTab} format={fmt} dayLabel={(d) => `${weekday(d)} ${ddmm(d)}`} tick={ddmm} />
         <ReportBreakdown report={report} />
       </div>
 
@@ -456,58 +438,5 @@ export function ReportsView() {
       {report?.masterError ? <Alert type="error" showIcon title={report.masterError} /> : null}
       {report?.master ? <MasterTable data={report.master} loading={pending} currency={shown} /> : null}
     </>
-  );
-}
-
-/** Biểu đồ cột theo ngày bằng CSS (không thêm thư viện chart). */
-function TrendBars({
-  rows,
-  value,
-  label,
-  tick,
-}: {
-  rows: DayRow[];
-  value: (r: DayRow) => number | null;
-  label: (r: DayRow) => string;
-  tick: (d: string) => string;
-}) {
-  const t = useTranslations("reports");
-  const mobile = useIsMobile();
-  const values = rows.map(value);
-  const max = Math.max(0, ...values.map((v) => v ?? 0));
-  if (!rows.length || values.every((v) => v == null))
-    return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("noData")} />;
-
-  // Nhãn trục: tối đa ~8 mốc để không chồng chữ.
-  const step = Math.ceil(rows.length / (mobile ? 7 : 8));
-  return (
-    <div className="flex flex-col gap-1">
-      <div className="flex h-44 items-end pt-5 md:h-56 gap-0.5 border-b border-border sm:gap-1">
-        {rows.map((r, i) => {
-          const v = values[i] ?? 0;
-          return (
-            <Tooltip key={r.date} title={label(r)}>
-              <div className="group flex h-full min-w-0 flex-1 items-end">
-                <div
-                  className="relative w-full rounded-t-sm bg-primary/70 transition-[height] duration-500 group-hover:bg-primary"
-                  style={{ height: max ? `${Math.max((v / max) * 100, v ? 2 : 0)}%` : 0 }}
-                >
-                  {rows.length <= (mobile ? 7 : 14) && values[i] != null && v < 10000 ? (
-                    <span className="absolute bottom-full left-1/2 -translate-x-1/2 pb-1 text-xs font-medium tabular-nums">{v}</span>
-                  ) : null}
-                </div>
-              </div>
-            </Tooltip>
-          );
-        })}
-      </div>
-      <div className="flex gap-0.5 sm:gap-1">
-        {rows.map((r, i) => (
-          <span key={r.date} className="min-w-0 flex-1 overflow-visible text-center text-[10px] whitespace-nowrap text-muted-foreground">
-            {i % step === 0 ? tick(r.date) : ""}
-          </span>
-        ))}
-      </div>
-    </div>
   );
 }
