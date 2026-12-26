@@ -87,6 +87,9 @@ export function previousRange(from: string, to: string) {
   return { from: addDays(from, -n), to: addDays(from, -1) };
 }
 
+/** Kỳ của biểu đồ Theo ngày khi chưa bấm tab: theo kỳ của trang; trang lọc 1 ngày → 7 ngày kết thúc ở ngày đó. */
+export const trendRange = (from: string, to: string) => ({ from: from === to ? addDays(to, -6) : from, to });
+
 export type ReportSources = {
   /** null = FB lỗi. Ngày không có trong map = 0. */
   fb: Map<string, { spend: number; messages: number }> | null;

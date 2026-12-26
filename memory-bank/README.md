@@ -74,6 +74,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Trang Báo cáo: biểu đồ Theo ngày có tab kỳ riêng, so sánh nhiều chỉ số (openspec report-trend-compare)
+- **Thay đổi:** biểu đồ có tab Hôm nay, Hôm qua, Tuần này… riêng, không đổi ô số, phễu, bảng. Trang lọc 1 ngày thì biểu đồ hiện 7 ngày kết thúc ở ngày đó. Chọn 1 đến 3 chỉ số, cột đứng cạnh nhau (mặc định Tin nhắn, Booking); chỉ số tiền vẽ ở khung riêng.
+- **File ảnh hưởng:** `components/reports/trend-section.tsx` (mới), `components/reports/reports-view.tsx`, `app/(app)/reports/actions.ts` (`loadDaily`, `getTrend`), `lib/reports.ts` (`trendRange`, + test), `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/report-trend-compare/`
+- **Còn dở / ghi chú:** đã xem bố cục (máy tính, điện thoại, nền tối) bằng trang mẫu dùng component và CSS thật với số giả, chưa xem trang thật. Tab Hôm nay, Hôm qua là 1 nhóm cột, chưa chia theo giờ. Không có migration.
+
 ### 2026-12-26 — Trang Báo cáo: gộp Chi tiêu / Tin nhắn vào ô Tin nhắn, %Ads vào ô Doanh thu (openspec report-message-rates)
 - **Thay đổi:** ô Tin nhắn hiện "1.396 - 48.913 ₫ / tin nhắn", ô Doanh thu hiện "632.160.000 ₫ - 10,8% Ads"; dòng dưới có mũi tên của cả hai số. Doanh thu đứng trước Trung bình đơn. Còn 5 + 5 ô; vùng nội dung hẹp hơn 900px thì 2 ô mỗi hàng. Bảng Chi tiết từng ngày giữ 2 cột.
 - **File ảnh hưởng:** `components/reports/reports-view.tsx` (`SUB_METRIC`, `deltaOf`), `messages/*.json` (`reports.hint.perMessage`, `ads`), `lib/assistant-knowledge.ts`, `openspec/changes/report-message-rates/`

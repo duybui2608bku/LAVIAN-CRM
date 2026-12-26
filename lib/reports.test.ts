@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { convertMoney, formatFromIdr, reportCurrency } from "./currency.ts";
 import { arrivedIn } from "./kpi.ts";
-import { buildDays, change, dayCount, previousRange, rangeError, ratio, salesCommission, totals, vnDay } from "./reports.ts";
+import { buildDays, change, dayCount, previousRange, rangeError, ratio, salesCommission, totals, trendRange, vnDay } from "./reports.ts";
 
 test("rangeError: sai định dạng / ngược / quá dài", () => {
   assert.equal(rangeError("2026-11-01", "2026-11-07"), null);
@@ -12,6 +12,11 @@ test("rangeError: sai định dạng / ngược / quá dài", () => {
   assert.deepEqual(rangeError("2026-11-07", "2026-11-01"), ["badRange"]);
   assert.equal(rangeError("2026-11-01", "2026-12-01", 31), null);
   assert.deepEqual(rangeError("2026-11-01", "2026-12-02", 31), ["maxDays", { n: 31 }]);
+});
+
+test("trendRange: trang lọc 1 ngày thì biểu đồ lấy 7 ngày, còn lại giữ nguyên", () => {
+  assert.deepEqual(trendRange("2026-12-26", "2026-12-26"), { from: "2026-12-20", to: "2026-12-26" });
+  assert.deepEqual(trendRange("2026-12-25", "2026-12-26"), { from: "2026-12-25", to: "2026-12-26" });
 });
 
 test("previousRange lấy kỳ liền trước cùng số ngày", () => {

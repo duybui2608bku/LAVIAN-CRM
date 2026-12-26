@@ -63,22 +63,11 @@ async function hiddenSheet(db: Awaited<ReturnType<typeof createClient>>, range: 
   return customers || bookings || revenue ? { customers, bookings, revenue } : null;
 }
 
-/** Báo cáo theo khoảng ngày VN `YYYY-MM-DD` (kèm kỳ trước để so sánh). */
-export async function getReport(from: string, to: string, source: ReportSource = "all"): Promise<Report> {
-  const me = await requirePermission("reports.view");
-  if (!REPORT_SOURCES.includes(source)) source = "all";
+/** Số từng ngày của [start, to]: quảng cáo + CRM. Nguồn nào lỗi thì cột đó null, câu báo ở `errors`. */
+async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, start: string, to: string, source: ReportSource) {
   const by = <Q,>(q: Q, col?: string) => bySource(q, source, col);
-  const badRange = rangeError(from, to, MAX_DAYS);
-  const error = badRange ? await te(...badRange) : null;
-  const previous = error ? { from, to } : previousRange(from, to);
-  const report: Report = { currency: null, rows: [], sales: null, previous, hidden: null, errors: {} };
-  if (error) return { ...report, error };
-
-  const start = previous.from;
-  const supabase = await createClient();
   const range = supaRange(start, to);
-
-  const [fb, customers, booked, arrived, cards, payments, refunds, hidden, master, telesales, team] = await Promise.allSettled([
+  const [fb, customers, booked, arrived, cards, payments, refunds] = await Promise.allSettled([
     fetchFbAdsDaily(start, to),
     fetchAll<{ id: string; created_at: string; deposit_amount: number | null }>((a, b) =>
       by(supabase
@@ -147,36 +136,12 @@ export async function getReport(from: string, to: string, source: ReportSource =
         .order("id")
         .range(a, b),
     ),
-    SHEET_ENABLED && source === "crm" ? hiddenSheet(supabase, supaRange(from, to)) : null,
-    source !== "sheet" && canViewMasterReport(me) ? getMasterReport(from, to) : null,
-    me.permissions.includes("telesales.view") ? getTelesalesStaff(from, to, source) : null,
-    source !== "sheet" && me.permissions.includes("cards.view") && salesReportScope(me) === "team"
-      ? getSalesReport(from, to) : null,
   ]);
 
-  if (booked.status === "fulfilled") report.bookings = bookingBreakdown(booked.value, from, to);
-  if (team.status === "rejected") report.salesError = normalizeError(team.reason).message;
-  else if (team.value?.data) {
-    const { cur, sellers } = team.value.data;
-    report.salesTeam = { cur, sellers };
-  } else if (team.value?.error) report.salesError = team.value.error;
-
-  if (telesales.status === "rejected") {
-    report.telesales = { staff: [], period: { from, to }, error: normalizeError(telesales.reason).message };
-  } else if (telesales.value) report.telesales = telesales.value;
-
-  if (master.status === "rejected") report.masterError = normalizeError(master.reason).message;
-  else if (master.value?.data) {
-    const { cur, masters } = master.value.data;
-    report.master = { cur, masters };
-  } else if (master.value?.error) report.masterError = master.value.error;
-
-  if (fb.status === "fulfilled") report.currency = fb.value.currency;
-  else report.errors.fb = normalizeError(fb.reason).message;
-  const dbError = [customers, booked, arrived, cards, payments, refunds, hidden].find((r) => r.status === "rejected");
-  if (dbError) report.errors.db = normalizeError(dbError.reason).message;
-
-  if (hidden.status === "fulfilled") report.hidden = hidden.value;
+  const errors: Report["errors"] = {};
+  if (fb.status === "rejected") errors.fb = normalizeError(fb.reason).message;
+  const dbError = [customers, booked, arrived, cards, payments, refunds].find((r) => r.status === "rejected");
+  if (dbError) errors.db = normalizeError(dbError.reason).message;
 
   // Join many-to-one trả object (kiểu suy ra của supabase-js là mảng).
   const sellers = new Map<string, NonNullable<Seller>>();
@@ -194,7 +159,7 @@ export async function getReport(from: string, to: string, source: ReportSource =
     ...(refunds.value as unknown as (CardPeople & { refunded_at: string; refund_amount: number })[])
       .map((c) => ({ at: c.refunded_at, amount: -c.refund_amount, seller: sellerId(c) })),
   ] : null;
-  report.rows = buildDays(start, to, {
+  const rows = buildDays(start, to, {
     fb: fb.status === "fulfilled" ? fb.value.days : null,
     customers: customers.status === "fulfilled" ? customers.value : null,
     appointments: booked.status === "fulfilled" ? booked.value : null,
@@ -202,6 +167,71 @@ export async function getReport(from: string, to: string, source: ReportSource =
     purchases: cards.status === "fulfilled" ? (cards.value as { created_at: string }[]) : null,
     money,
   });
+  return {
+    rows, errors, money, sellers,
+    currency: fb.status === "fulfilled" ? fb.value.currency : null,
+    booked: booked.status === "fulfilled" ? booked.value : null,
+  };
+}
+
+export type Trend = Pick<Report, "rows" | "currency" | "errors" | "error">;
+
+/** Số từng ngày cho biểu đồ Theo ngày khi xem kỳ khác kỳ của trang. */
+export async function getTrend(from: string, to: string, source: ReportSource = "all"): Promise<Trend> {
+  await requirePermission("reports.view");
+  if (!REPORT_SOURCES.includes(source)) source = "all";
+  const badRange = rangeError(from, to, MAX_DAYS);
+  if (badRange) return { rows: [], currency: null, errors: {}, error: await te(...badRange) };
+  const { rows, currency, errors } = await loadDaily(await createClient(), from, to, source);
+  return { rows, currency, errors };
+}
+
+/** Báo cáo theo khoảng ngày VN `YYYY-MM-DD` (kèm kỳ trước để so sánh). */
+export async function getReport(from: string, to: string, source: ReportSource = "all"): Promise<Report> {
+  const me = await requirePermission("reports.view");
+  if (!REPORT_SOURCES.includes(source)) source = "all";
+  const badRange = rangeError(from, to, MAX_DAYS);
+  const error = badRange ? await te(...badRange) : null;
+  const previous = error ? { from, to } : previousRange(from, to);
+  const report: Report = { currency: null, rows: [], sales: null, previous, hidden: null, errors: {} };
+  if (error) return { ...report, error };
+
+  const supabase = await createClient();
+  const [daily, [hidden, master, telesales, team]] = await Promise.all([
+    loadDaily(supabase, previous.from, to, source),
+    Promise.allSettled([
+      SHEET_ENABLED && source === "crm" ? hiddenSheet(supabase, supaRange(from, to)) : null,
+      source !== "sheet" && canViewMasterReport(me) ? getMasterReport(from, to) : null,
+      me.permissions.includes("telesales.view") ? getTelesalesStaff(from, to, source) : null,
+      source !== "sheet" && me.permissions.includes("cards.view") && salesReportScope(me) === "team"
+        ? getSalesReport(from, to) : null,
+    ]),
+  ]);
+  const { money, sellers } = daily;
+  report.rows = daily.rows;
+  report.currency = daily.currency;
+  report.errors = daily.errors;
+
+  if (daily.booked) report.bookings = bookingBreakdown(daily.booked, from, to);
+  if (team.status === "rejected") report.salesError = normalizeError(team.reason).message;
+  else if (team.value?.data) {
+    const { cur, sellers } = team.value.data;
+    report.salesTeam = { cur, sellers };
+  } else if (team.value?.error) report.salesError = team.value.error;
+
+  if (telesales.status === "rejected") {
+    report.telesales = { staff: [], period: { from, to }, error: normalizeError(telesales.reason).message };
+  } else if (telesales.value) report.telesales = telesales.value;
+
+  if (master.status === "rejected") report.masterError = normalizeError(master.reason).message;
+  else if (master.value?.data) {
+    const { cur, masters } = master.value.data;
+    report.master = { cur, masters };
+  } else if (master.value?.error) report.masterError = master.value.error;
+
+  if (hidden.status === "fulfilled") report.hidden = hidden.value;
+  else report.errors.db ??= normalizeError(hidden.reason).message;
+
   // Tiền thẻ sheet cũ không có người bán trên CRM → không tính hoa hồng.
   if (!report.salesTeam) report.sales = money && salesCommission(money.filter((m) => !("sheet" in m && m.sheet)), from, to)
     .map((row) => ({ ...row, profile: sellers.get(row.seller) ?? null }));

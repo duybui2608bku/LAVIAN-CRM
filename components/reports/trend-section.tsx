@@ -1,0 +1,207 @@
+"use client";
+
+import * as React from "react";
+import { Empty, Segmented, Select, Skeleton, Tooltip } from "antd";
+import { useLocale, useTranslations } from "next-intl";
+import { TrendingUp } from "lucide-react";
+
+import { getTrend, type Report, type Trend } from "@/app/(app)/reports/actions";
+import { todayYmd } from "@/components/common/date-range-filter";
+import { Section } from "@/components/common/section";
+import { useIsMobile } from "@/hooks/use-is-mobile";
+import { convertMoney, IDR_CURRENCY, reportCurrency } from "@/lib/currency";
+import { DATE_PRESETS, presetRange, type DatePreset, type DateRange } from "@/lib/date-presets";
+import { AD_MONEY, IDR_MONEY, previousRange, trendRange, type DayRow, type ReportSource } from "@/lib/reports";
+import { cn } from "@/lib/utils";
+
+const TREND_METRICS = ["spend", "messages", "data", "bookings", "deposits", "arrivals", "purchases", "revenue"] as const;
+type TrendMetric = (typeof TREND_METRICS)[number];
+type Series = { metric: TrendMetric; color: string };
+
+/** Mỗi ô 1 màu: bỏ bớt chỉ số thì chỉ số còn lại giữ màu. Số ô = số chỉ số so sánh tối đa. */
+const COLORS = ["var(--chart-1)", "var(--chart-4)", "var(--chart-5)"];
+
+/**
+ * Biểu đồ Theo ngày: tab kỳ riêng (không đổi ô số, phễu, bảng) + so sánh tối đa 3 chỉ số.
+ * Kỳ nằm trong số đã tải của trang thì dùng luôn, ngoài thì tải thêm bằng `getTrend`.
+ */
+export function TrendSection({ report, pagePending, range, source, reloads, tab, onTabChange, format, dayLabel, tick }: {
+  report: Report | null;
+  pagePending: boolean;
+  /** Kỳ của trang. */
+  range: DateRange;
+  source: ReportSource;
+  /** Tăng 1 mỗi lần bấm Tải lại. */
+  reloads: number;
+  /** Tab đang bấm; null = theo kỳ của trang. */
+  tab: DatePreset | null;
+  onTabChange: (tab: DatePreset) => void;
+  format: (m: TrendMetric, v: number | null, adCurrency?: string | null) => string;
+  dayLabel: (date: string) => string;
+  tick: (date: string) => string;
+}) {
+  const t = useTranslations("reports");
+  const tp = useTranslations("common.datePreset");
+  const locale = useLocale();
+  const [slots, setSlots] = React.useState<(TrendMetric | null)[]>(["messages", "bookings", null]);
+  const [extra, setExtra] = React.useState<Trend | null>(null);
+  const [extraPending, startTransition] = React.useTransition();
+
+  const today = todayYmd();
+  const { from, to } = tab ? presetRange(tab, today) : trendRange(range.from, range.to);
+  const active = tab ?? DATE_PRESETS.find((p) => {
+    const r = presetRange(p, today);
+    return r.from === from && r.to === to;
+  });
+  const outside = from < previousRange(range.from, range.to).from || to > range.to;
+
+  React.useEffect(() => {
+    if (!outside) return;
+    let live = true;
+    startTransition(async () => {
+      const next = await getTrend(from, to, source);
+      if (live) setExtra(next);
+    });
+    return () => { live = false; };
+  }, [outside, from, to, source, reloads]);
+
+  const data = outside ? extra : report;
+  const rows = (outside ? data?.rows : data?.rows.filter((r) => r.date >= from && r.date <= to)) ?? [];
+  const pending = outside ? extraPending : pagePending;
+
+  // Tiền vẽ theo loại tiền đang hiển thị; tiền quảng cáo không có tỷ giá thì giữ gốc và tách khung.
+  const shown = reportCurrency(locale);
+  const currency = data?.currency;
+  const panelOf = (m: TrendMetric) =>
+    IDR_MONEY.has(m) ? "money" : !AD_MONEY.has(m) ? "count" : convertMoney(1, currency, shown) == null ? "adMoney" : "money";
+  const valueOf = (m: TrendMetric, r: DayRow) =>
+    IDR_MONEY.has(m) ? convertMoney(r[m], IDR_CURRENCY, shown) : AD_MONEY.has(m) ? (convertMoney(r[m], currency, shown) ?? r[m]) : r[m];
+
+  const series = slots.flatMap((metric, i) => (metric ? [{ metric, color: COLORS[i] }] : []));
+  const panels = (["count", "money", "adMoney"] as const)
+    .map((p) => series.filter((s) => panelOf(s.metric) === p)).filter((p) => p.length);
+  const full = !slots.includes(null);
+  const toggle = (m: TrendMetric) => setSlots((cur) => {
+    // Luôn còn ít nhất 1 chỉ số.
+    if (cur.includes(m)) return cur.filter(Boolean).length > 1 ? cur.map((x) => (x === m ? null : x)) : cur;
+    const free = cur.indexOf(null);
+    return cur.map((x, i) => (i === free ? m : x));
+  });
+
+  const presets = DATE_PRESETS.map((p) => ({ value: p, label: tp(p) }));
+  return (
+    <Section
+      className="surface p-4 md:max-xl:order-last md:max-xl:col-span-2 @container"
+      icon={TrendingUp}
+      title={t("trend")}
+      extra={
+        <>
+          <Select<DatePreset> aria-label={t("trend")} className="w-36 @[680px]:hidden!" value={active} placeholder="—"
+            onChange={onTabChange} options={presets} />
+          <Segmented<string> size="small" aria-label={t("trend")} className="hidden! @[680px]:block!" value={active ?? "__none"}
+            onChange={(v) => onTabChange(v as DatePreset)} options={presets} />
+        </>
+      }
+    >
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("trend")}>
+        {TREND_METRICS.map((m) => {
+          const at = slots.indexOf(m);
+          const on = at >= 0;
+          return (
+            <button key={m} type="button" aria-pressed={on} disabled={!on && full} onClick={() => toggle(m)}
+              title={!on && full ? t("trendMax", { n: COLORS.length }) : undefined}
+              className={cn(
+                "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border px-3 text-xs transition-colors sm:h-7 sm:px-2.5",
+                on ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
+                "disabled:cursor-not-allowed disabled:opacity-50",
+              )}>
+              <span className="size-2 rounded-full border border-muted-foreground" aria-hidden
+                style={on ? { background: COLORS[at], borderColor: COLORS[at] } : undefined} />
+              {t(`metric.${m}`)}
+            </button>
+          );
+        })}
+      </div>
+      {!data || (pending && !rows.length) ? (
+        <Skeleton.Node active className="h-44! w-full! md:h-56!" />
+      ) : (
+        <div className={cn("fade-load", pending && "is-loading")}>
+          <TrendBars rows={rows} panels={panels} value={valueOf} tick={tick} locale={locale}
+            isMoney={(m) => panelOf(m) !== "count"}
+            label={(r) => (
+              <div className="flex flex-col gap-0.5">
+                <span className="font-medium">{dayLabel(r.date)}</span>
+                {series.map((s) => (
+                  <span key={s.metric} className="flex items-center gap-1.5 tabular-nums">
+                    <span className="size-2 shrink-0 rounded-full" style={{ background: s.color }} aria-hidden />
+                    {t(`metric.${s.metric}`)}: {format(s.metric, r[s.metric], currency)}
+                  </span>
+                ))}
+              </div>
+            )} />
+        </div>
+      )}
+    </Section>
+  );
+}
+
+/** Cột nhóm theo ngày bằng CSS (không thêm thư viện chart). Mỗi khung 1 thang; các khung chung trục ngày. */
+function TrendBars({ rows, panels, value, isMoney, label, tick, locale }: {
+  rows: DayRow[];
+  panels: Series[][];
+  value: (m: TrendMetric, r: DayRow) => number | null;
+  isMoney: (m: TrendMetric) => boolean;
+  label: (r: DayRow) => React.ReactNode;
+  tick: (d: string) => string;
+  locale: string;
+}) {
+  const t = useTranslations("reports");
+  const mobile = useIsMobile();
+  if (!rows.length || panels.every((p) => p.every((s) => rows.every((r) => value(s.metric, r) == null))))
+    return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("noData")} />;
+
+  // Nhãn trục: tối đa ~8 mốc để không chồng chữ.
+  const step = Math.ceil(rows.length / (mobile ? 7 : 8));
+  const gap = rows.length > 14 ? "gap-0.5 sm:gap-1" : "gap-2 sm:gap-3";
+  return (
+    <div className="flex flex-col gap-1">
+      {panels.map((series) => {
+        const max = Math.max(0, ...series.flatMap((s) => rows.map((r) => value(s.metric, r) ?? 0)));
+        const money = isMoney(series[0].metric);
+        // Số in trên cột khi đủ chỗ; tiền viết gọn, dài hơn số đếm nên cần ít cột hơn.
+        const labelled = rows.length * series.length <= (money ? (mobile ? 3 : 7) : 14);
+        const text = (v: number) => v.toLocaleString(locale, money ? { notation: "compact", maximumFractionDigits: 1 } : undefined);
+        return (
+          <div key={series[0].metric} className={cn("flex items-end border-b border-border pt-5", gap, panels.length > 1 ? "h-28" : "h-44 md:h-56")}>
+            {rows.map((r) => (
+              <Tooltip key={r.date} title={label(r)}>
+                <div className="group flex h-full min-w-0 flex-1 items-end justify-center gap-px sm:gap-0.5">
+                  {series.map((s) => {
+                    const v = value(s.metric, r);
+                    return (
+                      <div key={s.metric}
+                        className="relative min-w-0 max-w-12 flex-1 rounded-t-sm opacity-80 transition-[height,opacity] duration-500 group-hover:opacity-100"
+                        style={{ background: s.color, height: max && v ? `${Math.max((v / max) * 100, 2)}%` : 0 }}
+                      >
+                        {labelled && v != null ? (
+                          <span className="absolute bottom-full left-1/2 -translate-x-1/2 pb-1 text-xs font-medium whitespace-nowrap tabular-nums">{text(v)}</span>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              </Tooltip>
+            ))}
+          </div>
+        );
+      })}
+      <div className={cn("flex", gap)}>
+        {rows.map((r, i) => (
+          <span key={r.date} className="min-w-0 flex-1 overflow-visible text-center text-[10px] whitespace-nowrap text-muted-foreground">
+            {i % step === 0 ? tick(r.date) : ""}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}

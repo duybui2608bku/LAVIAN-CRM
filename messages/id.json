@@ -711,6 +711,7 @@
     "funnel": "Funnel konversi",
     "conversion": "{pct} dari langkah sebelumnya",
     "trend": "Per hari",
+    "trendMax": "Maksimal {n} metrik",
     "noData": "Belum ada data",
     "daily": "Rincian harian",
     "showMore": "Lihat lagi ({n})",
