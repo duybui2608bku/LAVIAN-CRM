@@ -66,6 +66,8 @@ test("buildDays: Data + Đặt cọc (tiền cọc > 0) theo ngày tạo khách,
   assert.equal(t.costPerMessage, 25);
   assert.equal(t.costPerData, 100 / 3);
   assert.equal(t.revenue, 500);
+  assert.equal(t.avgOrder, 500); // Doanh thu / Mua
+  assert.equal(totals(rows.slice(0, 1)).avgOrder, null); // ngày không có đơn
   assert.equal(ratio(t.purchases, t.arrivals), 0.5); // tỉ lệ chốt
 });
 

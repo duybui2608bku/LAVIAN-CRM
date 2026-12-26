@@ -1,0 +1,18 @@
+# Trang Báo cáo: tỉ lệ cạnh số
+
+## Why
+Chủ dự án muốn thấy ngay mỗi bước đạt bao nhiêu phần trăm số tin nhắn, và bỏ dòng ROAS, tỷ giá dưới ô Doanh thu (26/12/2026).
+
+## What Changes
+- Ô Data, Đặt cọc, Đặt lịch, Đã đến, Mua hiện thêm phần trăm cạnh số = số đó / Tin nhắn. Quảng cáo lỗi hoặc 0 tin nhắn thì không hiện.
+- Bỏ dòng "ROAS … = Doanh thu / Chi tiêu · Quy đổi 1 IDR = … VND" ở ô Doanh thu. Cách quy đổi tiền không đổi.
+- Bảng Chi tiết từng ngày hiện 7 ngày gần nhất, còn lại mở bằng nút "Xem thêm"; đổi kỳ thì thu gọn lại. Dòng Tổng luôn tính cả kỳ.
+- Bảng Chi tiết từng ngày: 5 cột đó cũng kèm phần trăm so với Tin nhắn của ngày; bỏ cột Chi tiêu / Data (ô số vẫn còn); thêm cột %Ads = Chi tiêu / Doanh thu, đổi về cùng loại tiền.
+- Ô số và các bảng hiện tỉ lệ một kiểu "X - X%" (`CountShare`).
+- Bảng Hiệu suất nhân viên Telesales (trang Báo cáo và Báo cáo Telesales): bỏ cột Tỉ lệ đặt lịch, đưa tỉ lệ (Lượt đặt lịch mới / Khách SMAX) vào cột Lượt đặt lịch mới; Đến trong ngày kèm tỉ lệ trên Đã đến.
+- Thêm ô Trung bình đơn = Doanh thu / Mua. Ô số xếp 2 hàng: quảng cáo đến data (5 ô), rồi hành trình khách đến tiền (6 ô).
+- Cột Data ở bảng Telesales đổi tên thành "Khách SMAX" để không nhầm với ô Data (khách tạo trong CRM). Cách tính không đổi.
+- Phễu vẫn tính theo bước liền trước; Tỉ lệ chốt ở ô Mua giữ nguyên.
+
+## Impact
+- `components/reports/{reports-view,telesales-report-view,count-share}.tsx`, `lib/reports.ts`, `messages/*.json`, `lib/assistant-{knowledge,data}.ts`. Không đổi DB.

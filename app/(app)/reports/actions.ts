@@ -87,7 +87,7 @@ export async function getReport(from: string, to: string, source: ReportSource =
         .is("deleted_at", null)
         .gte("created_at", range.start)
         .lt("created_at", range.end))
-        .order("created_at")
+        .order("id") // khoá duy nhất: hơn 1.000 khách thì các lô không trùng / sót dòng
         .range(a, b),
     ),
     // Đặt lịch = lịch hẹn tạo trong kỳ (lib/kpi.ts).
