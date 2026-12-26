@@ -9,7 +9,7 @@
  *  - Lịch hẹn      = lịch có NGÀY HẸN trong kỳ; Khách đến = trong số đó đã đến (`isArrived`).
  *  - Đến trong ngày = khách đến mà lịch được TẠO đúng ngày hẹn (đặt và đến cùng ngày) — nằm trong Khách đến.
  *  - Khách đến / Booking = Khách đến / tổng Booking (chủ dự án chốt 26/12/2026); khác mốc ngày nên có thể hơn 100%.
- *  - Khách đến / Tiềm năng = Khách đến / Data (cột Khách SMAX).
+ *  - Khách đến / Data = Khách đến / khách mới SMAX.
  *  - Data          = khách mới trong kỳ mang tag tên nhân viên trên SMAX (tải riêng: /api/telesales-data).
  *  - Follow-up     = khách cũ mang tag tên đó, trong kỳ có tin nhắn hoặc gắn tag Booking / đã đến (cột Khách cũ của Báo cáo SMAX).
  *  - Tỉ lệ Tổng Booking, Booking mới, Đến trong ngày = chia Data; Booking cũ (Booking − Booking mới) = chia Follow-up (chủ dự án chốt 26/12/2026).
@@ -225,7 +225,7 @@ const TINY_SHARE = 0.05;
 const VOLUMES = [(s: StaffRow) => s.data ?? 0, (s: StaffRow) => s.bookings, (s: StaffRow) => s.scheduled];
 
 /**
- * Người hiện trong bảng: bỏ người mà cả Khách SMAX, Booking và lịch hẹn đều dưới 5% của người cao nhất
+ * Người hiện trong bảng: bỏ người mà cả Data, Booking và lịch hẹn đều dưới 5% của người cao nhất
  * (1 khách, 1 Booking thành 100%, không so được với người có hàng trăm khách). Dòng Tổng vẫn tính đủ mọi người.
  */
 export function comparableStaff(staff: readonly StaffRow[]): StaffRow[] {
