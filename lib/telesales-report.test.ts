@@ -8,6 +8,7 @@ import {
   buildTelesalesReport,
   hasActivity,
   staffTotals,
+  comparableStaff,
   vnDay,
   withData,
   type TelesalesAppointment,
@@ -145,6 +146,19 @@ test("bảng nhân viên ẩn người không có số liệu nào trong kỳ", 
   // Có lịch hẹn mà khách không đến, hoặc có Data mà chưa đặt được lịch: vẫn hiện (0%).
   assert.equal(hasActivity({ ...zero, scheduled: 1 }), true);
   assert.equal(hasActivity({ ...zero, data: 5 }), true);
+});
+
+test("bảng nhân viên ẩn người có số quá nhỏ so với người cao nhất", () => {
+  const row = (name: string, data: number | null, bookings: number, scheduled: number) =>
+    ({ id: name, name, avatar_url: null, bookings, newBookings: bookings, scheduled, arrived: 0, arrivedSameDay: 0, data });
+  const names = (rows: ReturnType<typeof row>[]) => comparableStaff(rows).map((s) => s.name);
+  const zila = row("Zila", 393, 49, 50);
+  assert.deepEqual(names([zila, row("Sabil", 150, 17, 17), row("Angel", 1, 1, 1), row("Bulan", 1, 0, 0)]), ["Zila", "Sabil"]);
+  // Nhiều khách mà chưa có Booking, hoặc không có tag SMAX mà nhiều Booking: vẫn hiện.
+  assert.deepEqual(names([zila, row("A", 100, 0, 0), row("B", null, 20, 0)]), ["Zila", "A", "B"]);
+  // Kỳ ngắn, ai cũng ít; hoặc chỉ xem số của chính mình.
+  assert.deepEqual(names([row("A", 8, 3, 2), row("B", 1, 1, 0)]), ["A", "B"]);
+  assert.deepEqual(names([row("Angel", 1, 1, 1)]), ["Angel"]);
 });
 
 test("SMAX lỗi / chưa tải → Data của mọi NV là null, tỉ lệ dòng Tổng không có mẫu số", () => {

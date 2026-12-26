@@ -395,7 +395,7 @@ Hoàn và huỷ:
 - Phần trăm cạnh số ở bảng nhân viên: {telesales.card.newBookings} chia {telesales.col.data} (ví dụ 100 khách, 12 Booking mới là "12 - 12%"); {telesales.col.oldBookings} cũng chia {telesales.col.data}, để so với Booking mới, dù khách của Booking cũ không nằm trong {telesales.col.data}.
 - {telesales.col.showUp}: số khách đến trong kỳ, phần trăm là chia {telesales.col.bookings}. Ví dụ 37 khách đến, 49 Booking là 75,5%. {telesales.col.arrivedData} (trước đây tên là Khách đến / Data): số khách đến đó chia {telesales.col.data}. Booking tính theo ngày tạo lịch còn khách đến tính theo ngày hẹn, nên kỳ ngắn có thể hơn 100% (Booking từ kỳ trước, đến kỳ này). {telesales.card.arrivedSameDay} chỉ hiện số.
 - Bảng nhân viên không gồm lịch chưa gán hoặc của người ngoài nhóm Telesales, nên dòng {telesales.total} có thể thấp hơn thẻ {telesales.card.bookings}.
-- Bảng nhân viên ẩn người không có số liệu nào trong kỳ (không khách SMAX, không Booking, không lịch hẹn). Không thấy tên một nhân viên: đổi sang kỳ người đó có số liệu.
+- Bảng nhân viên ẩn người không có số liệu nào trong kỳ (không khách SMAX, không Booking, không lịch hẹn) và người có số quá nhỏ: cả ba số đều dưới 5% của người cao nhất, ví dụ 1 khách trong khi người cao nhất có 393. Dòng {telesales.total} vẫn tính cả người bị ẩn. Không thấy tên một nhân viên: đổi sang kỳ người đó có nhiều số liệu hơn.
 - {telesales.col.data} hiện "-": tên tài khoản CRM không trùng tag nhân viên nào mà CRM đang nhận từ SMAX. Nhân viên mới thì nhờ người phụ trách CRM thêm tag.`,
   },
   {
