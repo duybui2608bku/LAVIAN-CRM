@@ -41,6 +41,7 @@ import {
   bookingRank,
   hasActivity,
   staffTotals,
+  comparableStaff,
   type BookingSource,
   type PeriodStats,
   type StaffCounts,
@@ -260,9 +261,10 @@ function StaffTable({
   const t = useTranslations("telesales");
   const mobile = useIsMobile();
   const smax = useStaffData(period);
-  const staff = withData(people, smax?.data ?? null).filter(hasActivity);
+  const active = withData(people, smax?.data ?? null).filter(hasActivity);
+  const staff = comparableStaff(active);
   if (overview) staff.sort((a, b) => b.bookings - a.bookings || b.arrived - a.arrived);
-  const total = staffTotals(staff);
+  const total = staffTotals(active); // gồm cả người bị ẩn vì số quá nhỏ, khớp các ô số
   /** Tỉ lệ dạng chữ; không chia được → null (chỉ hiện số). */
   const share = (a: number, b: number | null) => {
     const v = ratio(a, b);

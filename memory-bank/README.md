@@ -74,6 +74,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Bảng Telesales ẩn nhân viên có số quá nhỏ (openspec hide-idle-telesales-staff)
+- **Thay đổi:** ẩn người mà Khách SMAX, Booking và lịch hẹn đều dưới 5% của người cao nhất (ví dụ 1 khách so với 393), vì 1 trên 1 hiện thành 100%. Dòng Tổng vẫn tính đủ nên có thể lớn hơn tổng các dòng đang hiện.
+- **File ảnh hưởng:** `lib/telesales-report.ts` (+ test), `components/reports/telesales-report-view.tsx`, `lib/assistant-knowledge.ts`, `openspec/changes/hide-idle-telesales-staff/`
+- **Còn dở / ghi chú:** đổi mức 5% ở `TINY_SHARE`. Chưa xem trên trình duyệt. Không có migration.
+
 ### 2026-12-26 — Một tên cho mỗi số liệu: Tiềm năng, Trung bình đơn (openspec unify-metric-labels)
 - **Thay đổi:** "Data" thành "Tiềm năng" ở trang Khách hàng, Báo cáo và bảng Telesales, vì người xem tưởng Data là có SĐT; biểu tượng điện thoại đổi thành người. "TB / khách mua" ở Báo cáo Sales thành "Trung bình đơn". Cách tính giữ nguyên.
 - **File ảnh hưởng:** `messages/*.json`, `components/reports/reports-view.tsx`, `components/customers/customer-pipeline.tsx`, `lib/assistant-{knowledge,data}.ts`, `openspec/changes/unify-metric-labels/`

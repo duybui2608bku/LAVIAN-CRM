@@ -202,6 +202,19 @@ export const withData = (staff: readonly StaffPerf[], data: Readonly<Record<stri
 /** Có số liệu trong kỳ: có đặt lịch, có lịch hẹn (kể cả khách không đến) hoặc có Data. Không có gì thì bảng ẩn nhân viên đó. */
 export const hasActivity = (s: StaffRow) => s.bookings > 0 || s.scheduled > 0 || (s.data ?? 0) > 0;
 
+/** Dưới mức này so với người cao nhất thì coi là chênh quá xa. */
+const TINY_SHARE = 0.05;
+const VOLUMES = [(s: StaffRow) => s.data ?? 0, (s: StaffRow) => s.bookings, (s: StaffRow) => s.scheduled];
+
+/**
+ * Người hiện trong bảng: bỏ người mà cả Khách SMAX, Booking và lịch hẹn đều dưới 5% của người cao nhất
+ * (1 khách, 1 Booking thành 100%, không so được với người có hàng trăm khách). Dòng Tổng vẫn tính đủ mọi người.
+ */
+export function comparableStaff(staff: readonly StaffRow[]): StaffRow[] {
+  const tops = VOLUMES.map((v) => Math.max(0, ...staff.map(v)));
+  return staff.filter((s) => VOLUMES.some((v, i) => v(s) > 0 && v(s) >= tops[i] * TINY_SHARE));
+}
+
 /** Hạng theo lượt đặt lịch: 1 + số người có nhiều hơn (bằng nhau thì cùng hạng). */
 export const bookingRank = (staff: readonly StaffCounts[], bookings: number) =>
   1 + staff.filter((s) => s.bookings > bookings).length;
