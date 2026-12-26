@@ -992,7 +992,7 @@
       "unchecked": "Chưa phân tích"
     },
     "groupHint": {
-      "all": "Mọi khách Tiềm năng và Cân nhắc trong bộ lọc",
+      "all": "Mọi khách Tiềm năng và Cân nhắc chưa có lịch hẹn trong bộ lọc",
       "book": "Khách đã muốn đặt mà chưa có lịch. Liên hệ và tạo lịch ngay.",
       "lavian": "Lavian chưa trả lời khách, hoặc chưa mời khách chọn ngày. Telesales nhắn lại cho khách.",
       "customer": "Khách có lý do riêng. Xem giải thích rồi chọn cách tư vấn phù hợp.",
@@ -1009,7 +1009,7 @@
       "deciding": "Còn cân nhắc, hỏi người nhà",
       "concern": "Lo đau, an toàn hoặc kết quả",
       "competitor": "Chọn nơi khác",
-      "postponed": "Đã huỷ hoặc dời, chưa hẹn lại",
+      "postponed": "Đã huỷ, dời hoặc qua ngày, chưa hẹn lại",
       "not_fit": "Không phù hợp dịch vụ",
       "silent": "Khách ngừng trả lời",
       "unclear": "Chưa đủ thông tin",
@@ -1879,6 +1879,7 @@
     "badBeeknoeeKey": "BEEKNOEE_API_KEY sai hoặc đã bị khoá.",
     "assistantTooFast": "Bạn hỏi hơi nhanh. Chờ khoảng 1 phút rồi hỏi tiếp.",
     "aiBadAnswer": "AI trả lời sai định dạng, hãy thử lại.",
+    "potentialGone": "Khách đã có lịch hẹn hoặc đã rời danh sách. Tải lại trang.",
     "smaxPaging": "Không phân trang được hội thoại SMAX.",
     "tooManyThreads": "Quá nhiều hội thoại — chọn khoảng ngày ngắn hơn.",
     "serviceInAppointments": "Dịch vụ đã dùng trong lịch hẹn — hãy tắt Kích hoạt thay vì xóa.",

@@ -26,9 +26,28 @@ Hệ thống SHALL đọc 40 tin gần nhất ở mọi kênh của khách Tiề
 - **WHEN** AI xếp lý do thuộc về khách mà không chỉ ra tin nào của khách
 - **THEN** lý do là chưa đủ thông tin
 
+#### Scenario: Ngày khách chốt đã qua
+- **WHEN** AI xếp "Cần Booking ngay" nhưng ngày khách chốt trước hôm nay (UTC+7)
+- **THEN** lý do là đã huỷ, dời hoặc qua ngày, chưa hẹn lại; nhóm Do khách
+
 #### Scenario: Khách chưa từng nhắn
 - **WHEN** khách không có tin nhắn nào trên SMAX
 - **THEN** nhóm Chưa rõ, không gọi AI
+
+### Requirement: Bỏ khách đã có lịch hẹn
+Danh sách và lượt phân tích SHALL bỏ khách có lịch hẹn CRM chưa huỷ, chưa xoá, kể cả lịch đã qua ngày còn Chưa đến.
+
+#### Scenario: Khách có lịch
+- **WHEN** khách Cân nhắc còn lịch hẹn Chưa đến
+- **THEN** khách không hiện trong tab, không tính vào số đếm, không gửi AI
+
+#### Scenario: Lịch đã huỷ
+- **WHEN** mọi lịch hẹn của khách đều đã huỷ
+- **THEN** khách vẫn hiện và được phân tích
+
+#### Scenario: Có lịch sau lúc mở trang
+- **WHEN** khách được tạo lịch sau khi leader mở trang, rồi leader bấm phân tích
+- **THEN** khách không được gửi AI, màn hình báo tải lại trang
 
 ### Requirement: Phân tích lại
 Nút phân tích SHALL chạy khách chưa có kết quả hoặc có kết quả cũ hơn 24 giờ, trong phạm vi đang lọc. Kết quả cũ SHALL vẫn hiện kèm giờ phân tích.

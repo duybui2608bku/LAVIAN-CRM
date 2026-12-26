@@ -12,6 +12,8 @@
 
 - [x] 3.1 Tab, trang, `useCheckRun` dùng chung, 3 ngôn ngữ, kiến thức trợ lý
 - [x] 3.2 Bấm tên khách ở bảng và ở ngăn chi tiết để mở hồ sơ 360° (25/12)
+- [x] 3.3 Bỏ khách đã có lịch hẹn khỏi danh sách và lượt phân tích (26/12)
+- [x] 3.4 Ngày khách chốt đã qua thì không còn ở nhóm Cần Booking ngay (26/12)
 
 ## 4. Kiểm chứng
 
