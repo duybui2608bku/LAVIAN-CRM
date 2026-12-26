@@ -11,4 +11,6 @@
 - [x] 1.8 Đổi tên cột Data của bảng Telesales thành "Khách SMAX"
 - [x] 1.9 Đặt lịch trước Đặt cọc, thêm ô %Ads
 - [x] 1.10 Tỉ lệ cho Lượt đặt lịch cũ
+- [x] 1.11 Ô số: 8 ô quảng cáo và tiền hàng trên, 5 ô khách hàng dưới
+- [x] 1.12 Ô Đến trong ngày
 - [ ] 2.2 Xem trên trình duyệt

@@ -74,6 +74,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Trang Báo cáo: ô tiền lên một hàng, thêm ô Đến trong ngày (openspec report-message-rates)
+- **Thay đổi:** hàng trên 8 ô: Chi tiêu, Tin nhắn, Chi tiêu / Tin nhắn, Tiềm năng, Chi tiêu / Tiềm năng, Trung bình đơn, Doanh thu, %Ads. Hàng dưới 5 ô: Booking, Đặt cọc, Đã đến, Đến trong ngày (mới, đặt và đến cùng ngày), Mua. Vùng nội dung hẹp hơn 1.360px thì 4 + 4 + 5 ô, điện thoại 2 ô. Thứ tự cột bảng ngày giữ nguyên.
+- **File ảnh hưởng:** `components/reports/reports-view.tsx` (`MONEY_ROW`, `VISIT_ROW`), `lib/reports.ts` (+ test), `app/(app)/reports/actions.ts`, `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/report-message-rates/`
+- **Còn dở / ghi chú:** đã xem bố cục bằng trang mẫu dùng CSS thật, chưa xem trang thật. Không có migration.
+
 ### 2026-12-26 — Bảng Telesales ẩn nhân viên có số quá nhỏ (openspec hide-idle-telesales-staff)
 - **Thay đổi:** ẩn người mà Khách SMAX, Booking và lịch hẹn đều dưới 5% của người cao nhất (ví dụ 1 khách so với 393), vì 1 trên 1 hiện thành 100%. Dòng Tổng vẫn tính đủ nên có thể lớn hơn tổng các dòng đang hiện.
 - **File ảnh hưởng:** `lib/telesales-report.ts` (+ test), `components/reports/telesales-report-view.tsx`, `lib/assistant-knowledge.ts`, `openspec/changes/hide-idle-telesales-staff/`

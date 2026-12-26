@@ -9,7 +9,7 @@ import { hasDeposit, vnDay } from "./kpi.ts";
 
 export { vnDay };
 
-/** Thứ tự ô số: 6 ô quảng cáo, rồi 6 ô hành trình khách → tiền. */
+/** Mọi chỉ số, theo thứ tự cột bảng ngày. Thứ tự ô số: `MONEY_ROW`, `VISIT_ROW` ở reports-view.tsx. */
 export const METRICS = [
   "spend",
   "messages",
@@ -20,6 +20,7 @@ export const METRICS = [
   "bookings",
   "deposits",
   "arrivals",
+  "arrivedSameDay",
   "purchases",
   "avgOrder",
   "revenue",
@@ -55,6 +56,8 @@ export type DayRow = {
   deposits: number | null;
   bookings: number | null;
   arrivals: number | null;
+  /** Trong số Đã đến: lịch được tạo đúng ngày hẹn. */
+  arrivedSameDay: number | null;
   purchases: number | null;
   revenue: number | null;
 };
@@ -93,7 +96,7 @@ export type ReportSources = {
   /** Lịch hẹn (ngày tạo) — Đặt lịch = số lịch TẠO trong ngày. null = DB lỗi. */
   appointments: { created_at: string }[] | null;
   /** Lịch khách đã đến (theo ngày hẹn). null = DB lỗi. */
-  arrivals: { scheduled_at: string }[] | null;
+  arrivals: { scheduled_at: string; created_at: string }[] | null;
   /** Thẻ chưa huỷ (theo ngày tạo) — Mua. null = DB lỗi. */
   purchases: { created_at: string }[] | null;
   /** Tiền thu ở thẻ liệu trình (thẻ chưa huỷ): cọc trừ vào thẻ theo giờ bán thẻ + từng lần thu (âm = hoàn) theo giờ thu. */
@@ -113,6 +116,7 @@ export function buildDays(from: string, to: string, src: ReportSources): DayRow[
       deposits: src.customers ? 0 : null,
       bookings: src.appointments ? 0 : null,
       arrivals: src.arrivals ? 0 : null,
+      arrivedSameDay: src.arrivals ? 0 : null,
       purchases: src.purchases ? 0 : null,
       revenue: src.money ? 0 : null,
     });
@@ -123,7 +127,7 @@ export function buildDays(from: string, to: string, src: ReportSources): DayRow[
     row.data! += 1;
     if (hasDeposit(c.deposit_amount)) row.deposits! += 1;
   }
-  const tally = (key: "bookings" | "arrivals" | "purchases", times: string[]) => {
+  const tally = (key: "bookings" | "arrivals" | "arrivedSameDay" | "purchases", times: string[]) => {
     for (const at of times) {
       const row = rows.get(vnDay(at));
       if (row) row[key]! += 1;
@@ -131,6 +135,7 @@ export function buildDays(from: string, to: string, src: ReportSources): DayRow[
   };
   tally("bookings", (src.appointments ?? []).map((a) => a.created_at));
   tally("arrivals", (src.arrivals ?? []).map((a) => a.scheduled_at));
+  tally("arrivedSameDay", (src.arrivals ?? []).filter((a) => vnDay(a.created_at) === vnDay(a.scheduled_at)).map((a) => a.scheduled_at));
   tally("purchases", (src.purchases ?? []).map((c) => c.created_at));
   for (const m of src.money ?? []) {
     const row = rows.get(vnDay(m.at));
@@ -178,6 +183,7 @@ export function totals(rows: DayRow[], currency?: string | null): Totals {
     bookings: sum(rows, "bookings"),
     deposits: sum(rows, "deposits"),
     arrivals: sum(rows, "arrivals"),
+    arrivedSameDay: sum(rows, "arrivedSameDay"),
     purchases,
     avgOrder: ratio(revenue, purchases),
     revenue,

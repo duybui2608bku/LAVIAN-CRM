@@ -9,6 +9,7 @@ import {
   ArrowUpRight,
   Calculator,
   CalendarCheck,
+  CalendarClock,
   CircleCheck,
   ChevronDown,
   CreditCard,
@@ -69,12 +70,17 @@ const META: Record<Metric, { icon: React.ElementType; tone: IconTone }> = {
   bookings: { icon: CalendarCheck, tone: "primary" },
   deposits: { icon: HandCoins, tone: "warning" },
   arrivals: { icon: CircleCheck, tone: "success" },
+  arrivedSameDay: { icon: CalendarClock, tone: "info" },
   purchases: { icon: CreditCard, tone: "primary" },
   avgOrder: { icon: Calculator, tone: "primary" },
   revenue: { icon: ReceiptText, tone: "success" },
 };
 
 const FB_METRICS: ReadonlySet<Metric> = new Set(["spend", "messages", "costPerMessage", "costPerData", "adsPct"]);
+
+/** Ô số: hàng trên quảng cáo và tiền, hàng dưới hành trình khách. */
+const MONEY_ROW: readonly Metric[] = ["spend", "messages", "costPerMessage", "data", "costPerData", "avgOrder", "revenue", "adsPct"];
+const VISIT_ROW: readonly Metric[] = ["bookings", "deposits", "arrivals", "arrivedSameDay", "purchases"];
 
 /** Chi tiết từng ngày: số dòng hiện sẵn, còn lại sau nút "Xem thêm". */
 const DAYS_SHOWN = 7;
@@ -83,7 +89,8 @@ const DAYS_SHOWN = 7;
 const OF_MESSAGES: ReadonlySet<Metric> = new Set(["data", "bookings", "deposits", "arrivals", "purchases"]);
 
 /** Cột bảng Chi tiết từng ngày; %Ads đứng cuối, sau Doanh thu. */
-const DAY_METRICS: Metric[] = [...METRICS.filter((m) => m !== "costPerData" && m !== "avgOrder" && m !== "adsPct"), "adsPct"];
+const STAT_ONLY: readonly Metric[] = ["costPerData", "avgOrder", "arrivedSameDay"];
+const DAY_METRICS: Metric[] = [...METRICS.filter((m) => !STAT_ONLY.includes(m) && m !== "adsPct"), "adsPct"];
 
 export function ReportsView() {
   const t = useTranslations("reports");
@@ -206,61 +213,63 @@ export function ReportsView() {
         />
       ) : null}
 
-      {/* 12 chỉ số — màn rộng: 6 ô quảng cáo, rồi 6 ô khách và tiền. */}
-      <div
-        className={cn(
-          "fade-load grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6 [&>.surface]:@container [&_p.truncate]:whitespace-normal [&_.truncate.tabular-nums]:whitespace-normal",
-          pending && report && "is-loading",
-        )}
-      >
-        {METRICS.map((m) => {
-          const value = cur?.[m] ?? null;
-          const delta = change(value, prev?.[m] ?? null);
-          const share = cur ? shareOf(m, cur) : null;
-          const good = delta == null || delta === 0 ? null : LOWER_IS_BETTER.has(m) ? delta < 0 : delta > 0;
-          return (
-            <StatCard
-              key={m}
-              label={t(`metric.${m}`)}
-              icon={META[m].icon}
-              iconTone={META[m].tone}
-              loading={!report}
-              value={
-                value == null && errorOf(m) ? (
-                  <Tooltip title={errorOf(m)}>
-                    <span className="text-muted-foreground">—</span>
-                  </Tooltip>
-                ) : (
-                  <>
-                    <span className={AD_MONEY.has(m) || IDR_MONEY.has(m) ? "text-[clamp(12px,11cqw,1em)]" : undefined} title={fmt(m, value)}>{fmt(m, value)}</span>
-                    {share != null ? (
-                      <span className="text-sm font-medium text-muted-foreground" title={t("hint.ofMessages", { pct: pct(share) })}>
-                        {" "}- {pct(share)}
+      {/* 13 chỉ số. Đủ rộng: 8 ô tiền 1 hàng, 5 ô khách hàng dưới; hẹp hơn: 4 + 4 + 5; điện thoại 2 ô, ô cuối cả hàng. */}
+      <div className="@container">
+        <div
+          className={cn(
+            "fade-load grid grid-cols-2 gap-3 max-md:[&>.surface:last-child]:col-span-2 md:grid-cols-20 md:[&>.surface]:col-span-5 md:[&>.surface:nth-child(n+9)]:col-span-4 @min-[1360px]:grid-cols-40 @min-[1360px]:[&>.surface:nth-child(n+9)]:col-span-8 [&>.surface]:@container [&_p.truncate]:whitespace-normal [&_.truncate.tabular-nums]:whitespace-normal",
+            pending && report && "is-loading",
+          )}
+        >
+          {[...MONEY_ROW, ...VISIT_ROW].map((m) => {
+            const value = cur?.[m] ?? null;
+            const delta = change(value, prev?.[m] ?? null);
+            const share = cur ? shareOf(m, cur) : null;
+            const good = delta == null || delta === 0 ? null : LOWER_IS_BETTER.has(m) ? delta < 0 : delta > 0;
+            return (
+              <StatCard
+                key={m}
+                label={t(`metric.${m}`)}
+                icon={META[m].icon}
+                iconTone={META[m].tone}
+                loading={!report}
+                value={
+                  value == null && errorOf(m) ? (
+                    <Tooltip title={errorOf(m)}>
+                      <span className="text-muted-foreground">—</span>
+                    </Tooltip>
+                  ) : (
+                    <>
+                      <span className={MONEY_ROW.includes(m) ? "text-[clamp(12px,11cqw,1em)]" : undefined} title={fmt(m, value)}>{fmt(m, value)}</span>
+                      {share != null ? (
+                        <span className="text-sm font-medium text-muted-foreground" title={t("hint.ofMessages", { pct: pct(share) })}>
+                          {" "}- {pct(share)}
+                        </span>
+                      ) : null}
+                    </>
+                  )
+                }
+                hint={
+                  <span className="flex flex-wrap items-center gap-x-2">
+                    {delta != null ? (
+                      <span
+                        className={cn(
+                          "inline-flex items-center gap-0.5 font-medium tabular-nums",
+                          good != null && m !== "spend" && (good ? "text-success" : "text-destructive"),
+                        )}
+                        title={t("vsPrevious", { value: fmt(m, prev?.[m] ?? null) })}
+                      >
+                        {delta === 0 ? null : delta > 0 ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}
+                        {pct(Math.abs(delta))}
                       </span>
                     ) : null}
-                  </>
-                )
-              }
-              hint={
-                <span className="flex flex-wrap items-center gap-x-2">
-                  {delta != null ? (
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-0.5 font-medium tabular-nums",
-                        good != null && m !== "spend" && (good ? "text-success" : "text-destructive"),
-                      )}
-                      title={t("vsPrevious", { value: fmt(m, prev?.[m] ?? null) })}
-                    >
-                      {delta === 0 ? null : delta > 0 ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}
-                      {pct(Math.abs(delta))}
-                    </span>
-                  ) : null}
-                  {m === "purchases" && cur ? t("hint.closeRate", { pct: pct(closeRate) }) : null}
-                </span>
-              }
-            />
-          );
-        })}
+                    {m === "purchases" && cur ? t("hint.closeRate", { pct: pct(closeRate) }) : null}
+                  </span>
+                }
+              />
+            );
+          })}
+        </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,3fr)_minmax(0,6fr)_minmax(0,3fr)]">

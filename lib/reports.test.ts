@@ -46,9 +46,9 @@ test("buildDays: Data + Đặt cọc (tiền cọc > 0) theo ngày tạo khách,
       { created_at: "2026-10-29T05:00:00Z" }, // ngoài khoảng
     ],
     arrivals: [
-      { scheduled_at: "2026-11-02T03:00:00Z" },
-      { scheduled_at: "2026-11-02T04:00:00Z" },
-      { scheduled_at: "2026-11-03T03:00:00Z" }, // ngoài khoảng
+      { scheduled_at: "2026-11-02T03:00:00Z", created_at: "2026-11-01T17:30:00Z" }, // tạo 00:30 ngày 02 giờ VN → đến trong ngày
+      { scheduled_at: "2026-11-02T04:00:00Z", created_at: "2026-11-01T16:30:00Z" }, // tạo 23:30 ngày 01 giờ VN
+      { scheduled_at: "2026-11-03T03:00:00Z", created_at: "2026-11-03T02:00:00Z" }, // ngoài khoảng
     ],
     purchases: [{ created_at: "2026-11-01T18:00:00Z" }], // = 02/11 giờ VN
     money: [
@@ -59,8 +59,8 @@ test("buildDays: Data + Đặt cọc (tiền cọc > 0) theo ngày tạo khách,
     ],
   });
   assert.deepEqual(rows, [
-    { date: "2026-11-01", spend: 100, messages: 4, data: 2, deposits: 1, bookings: 1, arrivals: 0, purchases: 0, revenue: 0 },
-    { date: "2026-11-02", spend: 0, messages: 0, data: 1, deposits: 1, bookings: 1, arrivals: 2, purchases: 1, revenue: 500 },
+    { date: "2026-11-01", spend: 100, messages: 4, data: 2, deposits: 1, bookings: 1, arrivals: 0, arrivedSameDay: 0, purchases: 0, revenue: 0 },
+    { date: "2026-11-02", spend: 0, messages: 0, data: 1, deposits: 1, bookings: 1, arrivals: 2, arrivedSameDay: 1, purchases: 1, revenue: 500 },
   ]);
   const t = totals(rows);
   assert.equal(t.costPerMessage, 25);
