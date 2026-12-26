@@ -696,6 +696,8 @@
     },
     "hint": {
       "ofMessages": "{pct} dari Pesan",
+      "perMessage": "/ pesan",
+      "ads": "Ads",
       "closeRate": "Rasio closing {pct}"
     },
     "vsPrevious": "Periode sebelumnya: {value}",

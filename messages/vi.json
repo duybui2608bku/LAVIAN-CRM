@@ -696,6 +696,8 @@
     },
     "hint": {
       "ofMessages": "{pct} so với Tin nhắn",
+      "perMessage": "/ tin nhắn",
+      "ads": "Ads",
       "closeRate": "Tỉ lệ chốt {pct}"
     },
     "vsPrevious": "Kỳ trước: {value}",
