@@ -319,6 +319,50 @@ export function ReportsView() {
         <ReportBreakdown report={report} small={wideTrend} />
       </div>
 
+      {report?.telesales ? <TelesalesSummary {...report.telesales} loading={pending} /> : null}
+
+      {/* Hoa hồng Sales, Công tour và Chưa xác nhận chỉ xem ở Báo cáo Sales, Báo cáo Master. */}
+      <Section title={ts("bySeller")}>
+        {report?.salesError ? <Alert type="error" showIcon title={report.salesError} /> : null}
+        {report?.salesTeam ? (
+          <SalesTeamTable brief data={report.salesTeam} loading={pending} />
+        ) : mobile ? (
+          <MetricList className="surface overflow-hidden [&_dl]:grid-cols-2 [&_dd]:text-[clamp(12px,3.5vw,14px)]" loading={pending || !report} empty={t("salesEmpty")}
+            rows={[
+              ...sales.map((r) => ({ key: r.seller, title: staffLabel(r.profile, 22), metrics: salesMetrics(r) })),
+              ...(sales.length > 1 ? [{ key: "total", title: t("total"), strong: true, metrics: salesMetrics({
+                collected: sales.reduce((sum, r) => sum + r.collected, 0),
+              }) }] : []),
+            ]} />
+        ) : (
+          <DataTable<NonNullable<Report["sales"]>[number]>
+            rowKey="seller"
+            loading={pending || !report}
+            dataSource={sales}
+            pageSize={0}
+            empty={t("salesEmpty")}
+            columns={[
+              { key: "seller", title: t("seller"), render: (_, r) => staffLabel(r.profile, 22) },
+              { key: "collected", title: t("collected"), align: "right", render: (_, r) =>
+                <span className="tabular-nums">{money(r.collected)}</span> },
+            ]}
+            summary={(data) => data.length > 1 ? (
+              <Table.Summary>
+                <Table.Summary.Row className="bg-muted/50 font-semibold">
+                  <Table.Summary.Cell index={0}>{t("total")}</Table.Summary.Cell>
+                  <Table.Summary.Cell index={1} align="right">
+                    <span className="tabular-nums">{money(data.reduce((s, r) => s + r.collected, 0))}</span>
+                  </Table.Summary.Cell>
+                </Table.Summary.Row>
+              </Table.Summary>
+            ) : null}
+          />
+        )}
+      </Section>
+
+      {report?.masterError ? <Alert type="error" showIcon title={report.masterError} /> : null}
+      {report?.master ? <MasterTable brief data={report.master} loading={pending} /> : null}
+
       {mobile ? (
         <details className="group surface overflow-hidden">
           <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-semibold">
@@ -389,50 +433,6 @@ export function ReportsView() {
           {moreDays}
         </Section>
       )}
-
-      {report?.telesales ? <TelesalesSummary {...report.telesales} loading={pending} /> : null}
-
-      {/* Hoa hồng Sales, Công tour và Chưa xác nhận chỉ xem ở Báo cáo Sales, Báo cáo Master. */}
-      <Section title={ts("bySeller")}>
-        {report?.salesError ? <Alert type="error" showIcon title={report.salesError} /> : null}
-        {report?.salesTeam ? (
-          <SalesTeamTable brief data={report.salesTeam} loading={pending} />
-        ) : mobile ? (
-          <MetricList className="surface overflow-hidden [&_dl]:grid-cols-2 [&_dd]:text-[clamp(12px,3.5vw,14px)]" loading={pending || !report} empty={t("salesEmpty")}
-            rows={[
-              ...sales.map((r) => ({ key: r.seller, title: staffLabel(r.profile, 22), metrics: salesMetrics(r) })),
-              ...(sales.length > 1 ? [{ key: "total", title: t("total"), strong: true, metrics: salesMetrics({
-                collected: sales.reduce((sum, r) => sum + r.collected, 0),
-              }) }] : []),
-            ]} />
-        ) : (
-          <DataTable<NonNullable<Report["sales"]>[number]>
-            rowKey="seller"
-            loading={pending || !report}
-            dataSource={sales}
-            pageSize={0}
-            empty={t("salesEmpty")}
-            columns={[
-              { key: "seller", title: t("seller"), render: (_, r) => staffLabel(r.profile, 22) },
-              { key: "collected", title: t("collected"), align: "right", render: (_, r) =>
-                <span className="tabular-nums">{money(r.collected)}</span> },
-            ]}
-            summary={(data) => data.length > 1 ? (
-              <Table.Summary>
-                <Table.Summary.Row className="bg-muted/50 font-semibold">
-                  <Table.Summary.Cell index={0}>{t("total")}</Table.Summary.Cell>
-                  <Table.Summary.Cell index={1} align="right">
-                    <span className="tabular-nums">{money(data.reduce((s, r) => s + r.collected, 0))}</span>
-                  </Table.Summary.Cell>
-                </Table.Summary.Row>
-              </Table.Summary>
-            ) : null}
-          />
-        )}
-      </Section>
-
-      {report?.masterError ? <Alert type="error" showIcon title={report.masterError} /> : null}
-      {report?.master ? <MasterTable brief data={report.master} loading={pending} /> : null}
     </>
   );
 }

@@ -228,10 +228,16 @@ const emptyCounts = (): InboxCounts => ({
 });
 const emptyChannels = (): ChannelCounts => ({ wa: emptyCounts(), ig: emptyCounts() });
 
-/** Data theo nhân viên: tag tên → số khách mới WA + IG (cột Khách mới của Báo cáo SMAX). */
-export const staffData = (report: InboxReport): Record<string, number> =>
+/** Khách trên SMAX của 1 nhân viên: `data` = khách mới, `followUp` = khách cũ (2 cột Khách mới, Khách cũ của Báo cáo SMAX). */
+export type StaffSmax = { data: number; followUp: number };
+
+/** Tag tên → số khách WA + IG của nhân viên đó. */
+export const staffData = (report: InboxReport): Record<string, StaffSmax> =>
   Object.fromEntries(
-    report.staff.filter((s) => s.alias !== UNASSIGNED).map((s) => [s.alias, sumChannels(s.counts).conversations]),
+    report.staff.filter((s) => s.alias !== UNASSIGNED).map((s) => {
+      const c = sumChannels(s.counts);
+      return [s.alias, { data: c.conversations, followUp: c.reEngaged }];
+    }),
   );
 
 /** Tổng các trạng thái (dùng cho thanh phân bổ). */

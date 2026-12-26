@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { convertMoney, formatCompactFromIdr, formatFromIdr, reportCurrency } from "./currency.ts";
 import { arrivedIn } from "./kpi.ts";
-import { buildDays, change, dayCount, previousRange, rangeError, ratio, salesCommission, totals, trendRange, vnDay } from "./reports.ts";
+import { buildDays, change, dayCount, previousRange, rangeError, rankOf, ratio, salesCommission, totals, trendRange, vnDay } from "./reports.ts";
 
 test("rangeError: sai định dạng / ngược / quá dài", () => {
   assert.equal(rangeError("2026-11-01", "2026-11-07"), null);
@@ -141,4 +141,9 @@ test("hoa hồng Sales = 0,5% tiền thực thu trong kỳ, hoàn tiền trừ n
     { seller: "An", collected: 9_000_000, commission: 45_000 },
     { seller: "Bình", collected: 3_000_000, commission: 15_000 },
   ]);
+});
+
+test("rankOf: bằng nhau cùng hạng, hạng sau nhảy số", () => {
+  const values = [5, 9, 5, 1];
+  assert.deepEqual(values.map((v) => rankOf(values, v)), [2, 1, 2, 4]);
 });

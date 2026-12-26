@@ -17,6 +17,7 @@ import { StatCard } from "@/components/common/stat-card";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { DeltaHint } from "@/components/reports/delta-hint";
 import { Donut } from "@/components/reports/donut";
+import { Rank } from "@/components/reports/rank-badge";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { TrendChart } from "@/components/reports/telesales-charts";
 import { useMoney } from "@/hooks/use-money";
@@ -111,7 +112,7 @@ export function MasterReportView() {
 export function MasterTable({ data, loading, brief }: {
   data: Pick<MasterReportData, "cur" | "masters"> | null;
   loading: boolean;
-  /** Trang Báo cáo: bỏ cột Công tour và Chưa xác nhận. */
+  /** Trang Báo cáo: bỏ cột Công tour và Chưa xác nhận, thêm hạng theo số tour. */
   brief?: boolean;
 }) {
   const fmtMoney = useMoney();
@@ -136,8 +137,10 @@ export function MasterTable({ data, loading, brief }: {
     ]),
   ];
   const mobileMetrics = (r: MasterStats) => cells.map((c) => ({ label: c.title, value: c.render(r) }));
+  const tours = (data?.masters ?? []).map((m) => m.tours);
   const person = (r: MasterRow) => (
     <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
+      {brief ? <Rank values={tours} value={r.tours} /> : null}
       <UserAvatar src={r.avatar_url} size={22} /><span className="truncate font-medium">{r.name || "—"}</span>
     </span>
   );

@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Data theo Telesales
-Data của một Telesales SHALL là số khách xuất hiện lần đầu trên SMAX trong kỳ và mang tag tên người đó. Số này SHALL lệch không quá 1% so với cột Khách mới của người đó ở Báo cáo SMAX khi người đó có từ 100 khách. Khách mang tag của hai người SHALL tính cho cả hai.
+Data của một Telesales SHALL là số khách xuất hiện lần đầu trên SMAX trong kỳ và mang tag tên người đó. Số này SHALL bằng cột Khách mới của người đó ở Báo cáo SMAX. Khách mang tag của hai người SHALL tính cho cả hai.
 
 #### Scenario: Khách chưa gắn tag tên
 - **WHEN** khách mới trong kỳ không có tag tên nhân viên nào
@@ -11,9 +11,16 @@ Data của một Telesales SHALL là số khách xuất hiện lần đầu trê
 - **WHEN** tên tài khoản CRM không khớp tag nào
 - **THEN** Data và Tỉ lệ đặt lịch hiện "-", và lịch của người đó không vào tỉ lệ ở dòng Tổng
 
+### Requirement: Khách Follow-up theo Telesales
+Khách Follow-up của một Telesales SHALL là số khách có trên SMAX từ trước kỳ, mang tag tên người đó, và trong kỳ có tin nhắn hoặc được gắn tag Booking / đã đến. Số này SHALL bằng cột Khách cũ của người đó ở Báo cáo SMAX.
+
+#### Scenario: Khách cũ nhắn lại
+- **WHEN** khách xuất hiện lần đầu tháng 11, nhắn lại ngày 26/12, xem kỳ 26/12
+- **THEN** tính vào Khách Follow-up, không tính vào Data
+
 ### Requirement: Tỉ lệ đặt lịch theo Telesales
-Tỉ lệ đặt lịch SHALL là Lượt đặt lịch mới chia Data.
+Tỉ lệ của Tổng Booking, Booking mới và Đến trong ngày SHALL chia Data. Tỉ lệ Booking cũ SHALL chia Khách Follow-up.
 
 #### Scenario: Có lịch của khách cũ
-- **WHEN** Telesales có 100 Data, 12 lượt đặt lịch mới và 3 lượt đặt lịch cũ
-- **THEN** Tỉ lệ đặt lịch là 12%
+- **WHEN** Telesales có 100 Data, 50 khách Follow-up, 12 Booking mới và 5 Booking cũ
+- **THEN** Tổng Booking hiện 17%, Booking mới 12%, Booking cũ 10%

@@ -75,6 +75,31 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Bảng Telesales: thêm Khách Follow-up, đổi mẫu số tỉ lệ (openspec telesales-data-column)
+- **Thay đổi:** cột Khách SMAX đổi tên "Khách SMAX (khách mới)"; thêm cột Khách Follow-up = khách cũ có tin nhắn hoặc gắn tag trong kỳ (= cột Khách cũ ở Báo cáo SMAX). Tổng Booking và Đến trong ngày có thêm tỉ lệ / khách mới; Booking cũ chia khách Follow-up (trước chia khách mới). Khách đến / Booking, Khách đến / Tiềm năng, Voucher giữ nguyên (chủ dự án chốt). Áp dụng ở `/reports` và `/reports/telesales`. Hai số khách lấy từ một lượt `fetchInboxReport`, bỏ `fetchStaffData`.
+- **File ảnh hưởng:** `app/api/telesales-data/route.ts`, `lib/{smax-inbox,smax-threads,telesales-report,assistant-knowledge}.ts` (+ test), `components/reports/telesales-report-view.tsx`, `messages/*.json`, `openspec/changes/telesales-data-column/`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. SMAX đo từ máy: 7 ngày 2,9 giây (trước ~1 giây vì chỉ tải khách mới), chưa đo trên Vercel. Follow-up tính theo tin nhắn mới nhất nên xem lại kỳ đã qua thì thấp dần, tỉ lệ Booking cũ của kỳ đó cao lên. Không có migration.
+
+### 2026-12-26 — Trang Báo cáo: xếp hạng Sales và Master (openspec department-reports)
+- **Thay đổi:** bảng Sales và Master ở `/reports` có hạng cạnh tên như bảng Telesales (huy hiệu cho hạng 1–3). Sales theo giá trị thẻ, Master theo số tour; bằng nhau thì cùng hạng, số 0 và dòng chưa có Sales thì không xếp. Hàm tính hạng dùng chung `rankOf`.
+- **File ảnh hưởng:** `components/reports/{rank-badge,sales-report-view,master-report-view,telesales-report-view}.tsx`, `lib/{reports,telesales-report,assistant-knowledge}.ts` (+ test), `openspec/changes/department-reports/proposal.md`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration.
+
+### 2026-12-26 — Trang Báo cáo: Chi tiết từng ngày xuống cuối trang
+- **Thay đổi:** bảng Chi tiết từng ngày (cả máy tính và điện thoại) chuyển xuống dưới các bảng Telesales, Sales, Master. Nội dung bảng giữ nguyên.
+- **File ảnh hưởng:** `components/reports/reports-view.tsx`, `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration.
+
+### 2026-12-26 — Trang Báo cáo: biểu đồ Theo ngày mặc định Tiềm năng, Booking, Đã đến (openspec report-trend-compare)
+- **Thay đổi:** mở trang thì biểu đồ Theo ngày chọn sẵn 3 chỉ số Tiềm năng, Booking, Đã đến (trước là Tin nhắn, Booking). Kỳ mở trang vẫn là 7 ngày như cũ; đổi ô ngày đầu trang thì biểu đồ vẫn theo ô đó.
+- **File ảnh hưởng:** `components/reports/trend-section.tsx`, `lib/assistant-knowledge.ts`, `openspec/changes/report-trend-compare/proposal.md`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration.
+
+### 2026-12-26 — Phễu chuyển đổi: chữ trắng ở mọi tầng
+- **Thay đổi:** chữ trên phễu luôn trắng (trước tự chọn đen/trắng theo nền). Nền các tầng đậm hơn: tầng đầu tím đậm, nhạt dần về màu chính ở đáy, để chữ trắng đọc được. Áp dụng cho cả trang Báo cáo và Báo cáo Telesales.
+- **File ảnh hưởng:** `components/reports/telesales-charts.tsx`
+- **Còn dở / ghi chú:** không
+
 ### 2026-12-26 — Xoá mềm 13 lịch hẹn trùng (sửa tay dữ liệu, không đổi mã)
 - **Thay đổi:** 5 khách có 2 lịch (4 khách cùng ngày, 1 khách khác ngày): giữ lịch đã gắn thẻ, đặt `deleted_at` cho lịch không có thẻ. Id lịch đã xoá bắt đầu bằng `d53184b3`, `074404b4`, `d394c05f`, `7915c701`, `f223e4b8`. Đợt 2: thêm 8 lịch Chưa đến, không thẻ, cùng ngày với lịch đã có thẻ: `d46e8c5e`, `7590864c`, `490c539d`, `7d2158a3`, `dc5d897b`, `59baf56e`, `3f768d21`, `df652870`.
 - **File ảnh hưởng:** không có (chỉ dữ liệu `clinic_appointments`)

@@ -77,21 +77,6 @@ const alpha = (color: string, a: number) => {
   const x = rgb(color);
   return x ? `rgba(${x.join(",")},${a})` : color;
 };
-function luminance(color: string): number {
-  const m = color.match(/\d+/g);
-  const c = color.startsWith("#") ? rgb(color) : m && m.length >= 3 ? (m.slice(0, 3).map(Number) as [number, number, number]) : null;
-  if (!c) return 0;
-  const [r, g, b] = c.map((v) => {
-    const s = v / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-/** Chữ đen/trắng theo nền, chọn cái tương phản cao hơn. */
-const inkOn = (bg: string) => {
-  const l = luminance(bg);
-  return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? "#18181b" : "#ffffff";
-};
 
 export type FunnelStep = { label: string; value: string; detail?: string };
 
@@ -102,7 +87,7 @@ declare module "chart.js" {
   }
 }
 
-/** In nhãn + số trực tiếp lên từng tầng phễu; chữ đen/trắng theo nền tầng. */
+/** In nhãn + số trực tiếp lên từng tầng phễu; chữ luôn trắng. */
 const funnelLabels: Plugin<"funnel", { steps: FunnelStep[]; font: string }> = {
   id: "funnelLabels",
   afterDatasetsDraw(chart, _args, { steps, font }) {
@@ -118,11 +103,10 @@ const funnelLabels: Plugin<"funnel", { steps: FunnelStep[]; font: string }> = {
       const { y, base } = el.getProps(["y", "base"], true) as { y: number; base: number };
       // Cạnh xiên thu từ độ rộng tầng này về tầng sau → lấy độ rộng ở giữa tầng.
       const half = (halfOf(i) + halfOf(Math.min(i + 1, els.length - 1))) / 2;
-      const bg = (el.options as { backgroundColor?: string }).backgroundColor ?? FALLBACK.primary;
       const pad = 16;
       const value = s.detail ? `${s.value} (${s.detail})` : s.value;
       ctx.save();
-      ctx.fillStyle = inkOn(bg);
+      ctx.fillStyle = "#ffffff";
       ctx.textBaseline = "middle";
       ctx.font = `500 12px ${font}`;
       const lw = ctx.measureText(s.label).width;
@@ -155,8 +139,8 @@ const funnelLabels: Plugin<"funnel", { steps: FunnelStep[]; font: string }> = {
 export function FunnelChart({ steps, ariaLabel }: { steps: FunnelStep[]; ariaLabel: string }) {
   const p = usePalette();
   const n = steps.length;
-  // Sequential 1 hue: tầng đầu đậm nhất, nhạt dần về đáy.
-  const colors = steps.map((_, i) => mix(p.primary, p.card, n > 1 ? (i / (n - 1)) * 0.55 : 0));
+  // Sequential 1 hue: tầng đầu đậm nhất, nhạt dần về màu chính ở đáy (không nhạt hơn, để chữ trắng đọc được).
+  const colors = steps.map((_, i) => mix(p.primary, "#000000", n > 1 ? (1 - i / (n - 1)) * 0.4 : 0));
   const widths = steps.map((_, i) => 1 - (n > 1 ? (i / (n - 1)) * 0.55 : 0));
 
   const options: ChartOptions<"funnel"> = {
