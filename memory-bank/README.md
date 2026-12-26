@@ -74,6 +74,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Trang Báo cáo: bỏ cột Hoa hồng, Công tour, Chưa xác nhận (openspec department-reports)
+- **Thay đổi:** bảng Sales ở trang Báo cáo bỏ cột Hoa hồng 0,5%, tiêu đề đổi thành "Theo từng Sales"; bảng Master bỏ cột Công tour và Chưa xác nhận. Báo cáo Sales và Báo cáo Master vẫn đủ cột. Cách tính không đổi.
+- **File ảnh hưởng:** `components/reports/{reports-view,sales-report-view,master-report-view}.tsx` (`brief`), `messages/*.json` (bỏ `reports.salesCommission`, `reports.commission`), `lib/assistant-knowledge.ts`, `openspec/changes/department-reports/proposal.md`
+- **Còn dở / ghi chú:** đã xem bằng trang mẫu với số giả, chưa xem trang thật. Không có migration.
+
+### 2026-12-26 — Trang Báo cáo: kỳ dài thì phễu và biểu đồ tròn thu nhỏ (openspec report-trend-compare)
+- **Thay đổi:** biểu đồ Theo ngày dài hơn 14 ngày (30 ngày, trọn tháng) thì trên máy tính hai thẻ bên thu hẹp (3-6-3 thành 2-8-2), vòng tròn nhỏ hơn, cột rộng ra nên màn hình lớn vẫn đủ chỗ in số. Kỳ ngắn, máy tính bảng, điện thoại giữ như cũ.
+- **File ảnh hưởng:** `components/reports/{reports-view,report-breakdown,donut}.tsx`, `lib/assistant-knowledge.ts`, `openspec/changes/report-trend-compare/`
+- **Còn dở / ghi chú:** đổi mức 14 ngày ở `WIDE_TREND_DAYS`. Đã xem bằng trang mẫu với số giả ở 1.980px và 1.300px, chưa xem trang thật. Không có migration.
+
 ### 2026-12-26 — Trang Báo cáo: phễu lấy Tin nhắn làm gốc (openspec report-message-rates)
 - **Thay đổi:** tỉ lệ mọi bước trong phễu chia cho Tin nhắn (trước chia bước liền trước), khớp với tỉ lệ ở ô số và phễu Telesales. Tỉ lệ chốt ở ô Mua vẫn là Mua / Đã đến.
 - **File ảnh hưởng:** `components/reports/reports-view.tsx`, `messages/*.json` (`reports.funnelNote`), `lib/assistant-knowledge.ts`, `openspec/changes/report-message-rates/`

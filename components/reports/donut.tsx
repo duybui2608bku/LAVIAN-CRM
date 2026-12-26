@@ -8,8 +8,8 @@ const R = 40;
 const C = 2 * Math.PI * R;
 
 /** Biểu đồ tròn của các báo cáo: tổng ở giữa, nhãn + số + % ở chú thích (không chỉ dựa vào màu). `slices` null = chưa có dữ liệu. */
-export function Donut({ slices, label, ariaLabel, compact, currency }: {
-  slices: DonutSlice[] | null; label: string; ariaLabel: string; compact?: boolean; currency?: boolean;
+export function Donut({ slices, label, ariaLabel, compact, small, currency }: {
+  slices: DonutSlice[] | null; label: string; ariaLabel: string; compact?: boolean; /** Chỉ dùng cùng `compact`: máy tính thì vòng nhỏ hơn. */ small?: boolean; currency?: boolean;
 }) {
   const locale = useLocale();
   const num = (v: number) => v.toLocaleString(locale);
@@ -25,7 +25,7 @@ export function Donut({ slices, label, ariaLabel, compact, currency }: {
   }));
   return (
     <div className={compact ? "flex flex-1 flex-col items-center justify-center gap-2" : "flex flex-1 flex-wrap items-center justify-center gap-x-8 gap-y-4 py-2"}>
-      <div className={compact ? "relative size-36 shrink-0" : "relative size-48 shrink-0 sm:size-52"}>
+      <div className={compact ? `relative size-36 shrink-0 ${small ? "xl:size-28" : ""}` : "relative size-48 shrink-0 sm:size-52"}>
         <svg viewBox="0 0 100 100" className="size-full -rotate-90" role="img" aria-label={ariaLabel}>
           <circle cx="50" cy="50" r={R} fill="none" stroke="var(--muted)" strokeWidth="14" />
           {arcs.filter((s) => s.len).map((s) => (

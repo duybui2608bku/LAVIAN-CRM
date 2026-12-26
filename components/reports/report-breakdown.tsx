@@ -15,7 +15,7 @@ const MODES = ["sources", "sales", "tours", "customers"] as const;
 type Mode = (typeof MODES)[number];
 const chart = (i: number) => "var(--chart-" + i + ")";
 
-export function ReportBreakdown({ report }: { report: Report | null }) {
+export function ReportBreakdown({ report, small }: { report: Report | null; small?: boolean }) {
   const t = useTranslations("reports");
   const currency = reportCurrency(useLocale());
   const ts = useTranslations("salesReport");
@@ -80,7 +80,7 @@ export function ReportBreakdown({ report }: { report: Report | null }) {
           </ul>
         </>
       ) : (
-        <Donut compact slices={mode === "sales" && currency === "VND" ? list.map((s) => ({ ...s, value: Math.round(s.value * IDR_TO_VND) })) : list}
+        <Donut compact small={small} slices={mode === "sales" && currency === "VND" ? list.map((s) => ({ ...s, value: Math.round(s.value * IDR_TO_VND) })) : list}
           ariaLabel={t(`breakdown.${mode}`)} currency={mode === "sales"}
           label={mode === "sales" ? currency : mode === "tours" ? tm("unit") : t("metric.bookings")} />
       )}
