@@ -750,7 +750,8 @@
       "bookings": "Total bookings",
       "oldBookings": "Returning bookings",
       "showUp": "Show-ups / Booking",
-      "arrivedData": "Show-ups / Potential"
+      "arrivedData": "Show-ups / Potential",
+      "voucher": "Voucher"
     },
     "total": "Total",
     "smaxUnavailable": "Could not load customers from SMAX",

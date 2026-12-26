@@ -67,7 +67,7 @@ test("thẻ số liệu: booking theo ngày tạo, khách đến theo ngày hẹ
     appt({ created_at: "2026-11-15T02:00:00Z", scheduled_at: "2026-11-15T03:00:00Z", visit_status: "arrived" }),
   ];
   const fb = new Map([["2026-11-11", 5], ["2026-11-12", 7], ["2026-11-13", 10], ["2026-11-14", 20], ["2026-11-15", 99]]);
-  const r = buildTelesalesReport({ ...RANGE, appointments, fb, staff: STAFF });
+  const r = buildTelesalesReport({ ...RANGE, appointments, fb, staff: STAFF, vouchers: [] });
 
   assert.deepEqual(r.cur, {
     messages: 30, bookings: 3, newBookings: 1, confirmed: 1, cancelled: 1, rescheduled: 1, scheduled: 2, arrived: 1, arrivedSameDay: 0,
@@ -84,7 +84,7 @@ test("thẻ số liệu: booking theo ngày tạo, khách đến theo ngày hẹ
 
 test("FB lỗi → tin nhắn null; lịch trùng id chỉ đếm 1 lần", () => {
   const one = appt({ created_at: "2026-11-13T02:00:00Z", scheduled_at: "2026-11-13T05:00:00Z", visit_status: "arrived" });
-  const r = buildTelesalesReport({ ...RANGE, appointments: [one, { ...one }], fb: null, staff: STAFF });
+  const r = buildTelesalesReport({ ...RANGE, appointments: [one, { ...one }], fb: null, staff: STAFF, vouchers: [] });
   assert.equal(r.cur.messages, null);
   assert.equal(r.prev.messages, null);
   assert.equal(r.cur.bookings, 1);
@@ -102,19 +102,37 @@ test("hiệu suất nhân viên: Data theo tag SMAX, đặt lịch mới, tổng
     appt({ created_at: "2026-11-14T04:00:00Z", scheduled_at: "2026-11-14T06:00:00Z", staff_id: null, visit_status: "arrived" }),
     appt({ created_at: "2026-11-14T05:00:00Z", scheduled_at: "2026-11-30T06:00:00Z", staff_id: OUTSIDER }),
   ];
-  const r = buildTelesalesReport({ ...RANGE, appointments, fb: null, staff: STAFF });
+  const r = buildTelesalesReport({ ...RANGE, appointments, fb: null, staff: STAFF, vouchers: [] });
 
   // Tag của người ngoài bảng (Zila) bị bỏ qua; Ratih chưa có trong số trả về → null (không phải 0).
   const rows = withData(r.staff, { bulan: 20, zila: 51 });
   assert.deepEqual(rows, [
-    { id: A, name: "Bulan", avatar_url: null, bookings: 2, newBookings: 1, scheduled: 1, arrived: 1, arrivedSameDay: 1, data: 20 },
-    { id: B, name: "Ratih", avatar_url: null, bookings: 1, newBookings: 0, scheduled: 1, arrived: 0, arrivedSameDay: 0, data: null },
+    { id: A, name: "Bulan", avatar_url: null, bookings: 2, newBookings: 1, scheduled: 1, arrived: 1, arrivedSameDay: 1, vouchers: 0, discount: 0, data: 20 },
+    { id: B, name: "Ratih", avatar_url: null, bookings: 1, newBookings: 0, scheduled: 1, arrived: 0, arrivedSameDay: 0, vouchers: 0, discount: 0, data: null },
   ]);
 
   // 2 lịch chưa gán / người ngoài vẫn tính ở thẻ Booking, không vào tổng bảng.
-  assert.deepEqual(staffTotals(rows), { data: 20, dataBookings: 1, dataOldBookings: 1, dataArrived: 1, bookings: 3, newBookings: 1, scheduled: 2, arrived: 1, arrivedSameDay: 1 });
+  assert.deepEqual(staffTotals(rows), { data: 20, dataBookings: 1, dataOldBookings: 1, dataArrived: 1, bookings: 3, newBookings: 1, scheduled: 2, arrived: 1, arrivedSameDay: 1, vouchers: 0, discount: 0 });
   assert.equal(r.cur.bookings, 5);
   assert.equal(r.cur.arrived, 2);
+});
+
+test("voucher theo thẻ tạo trong kỳ, tính cho Telesales trên lịch; chưa gán / người ngoài / thiếu quyền", () => {
+  const v = (created_at: string, staff_id: string | null, voucher_amount = 500_000) => ({ created_at, voucher_amount, appointment: { staff_id } });
+  const vouchers = [
+    v("2026-11-12T17:00:00Z", A), v("2026-11-14T03:00:00Z", A, 300_000),
+    v("2026-11-12T16:59:59Z", A), // kỳ trước theo giờ VN
+    v("2026-11-13T03:00:00Z", null), v("2026-11-13T03:00:00Z", OUTSIDER),
+    { ...v("2026-11-13T03:00:00Z", null), appointment: null },
+  ];
+  const r = buildTelesalesReport({ ...RANGE, appointments: [], fb: null, staff: STAFF, vouchers });
+  assert.deepEqual(r.staff.map((s) => [s.vouchers, s.discount]), [[2, 800_000], [0, 0]]);
+  const rows = withData(r.staff, null);
+  assert.deepEqual(rows.map(hasActivity), [true, false]);
+  assert.equal(staffTotals(rows).vouchers, 2);
+  assert.equal(staffTotals(rows).discount, 800_000);
+  // Không có quyền xem thẻ → null, bảng ẩn cột.
+  assert.equal(buildTelesalesReport({ ...RANGE, appointments: [], fb: null, staff: STAFF, vouchers: null }).staff[0].discount, null);
 });
 
 test("đến trong ngày: lịch tạo đúng ngày hẹn theo giờ VN và khách đã đến", () => {
@@ -131,7 +149,7 @@ test("đến trong ngày: lịch tạo đúng ngày hẹn theo giờ VN và khá
       // Cùng ngày, chưa gán nhân viên → chỉ vào thẻ số liệu.
       appt({ created_at: "2026-11-13T02:00:00Z", scheduled_at: day13, visit_status: "arrived", staff_id: null }),
     ],
-    fb: null, staff: STAFF,
+    fb: null, staff: STAFF, vouchers: [],
   });
   assert.equal(r.cur.arrived, 3);
   assert.equal(r.cur.arrivedSameDay, 2);
@@ -139,7 +157,7 @@ test("đến trong ngày: lịch tạo đúng ngày hẹn theo giờ VN và khá
 });
 
 test("bảng nhân viên ẩn người không có số liệu nào trong kỳ", () => {
-  const zero = { id: A, name: "Bulan", avatar_url: null, bookings: 0, newBookings: 0, scheduled: 0, arrived: 0, arrivedSameDay: 0, data: null };
+  const zero = { id: A, name: "Bulan", avatar_url: null, bookings: 0, newBookings: 0, scheduled: 0, arrived: 0, arrivedSameDay: 0, vouchers: 0, discount: 0, data: null };
   assert.equal(hasActivity(zero), false);
   assert.equal(hasActivity({ ...zero, data: 0 }), false);
   assert.equal(hasActivity({ ...zero, bookings: 1 }), true);
@@ -162,7 +180,7 @@ test("bảng nhân viên ẩn người có số quá nhỏ so với người cao
 });
 
 test("SMAX lỗi / chưa tải → Data của mọi NV là null, tỉ lệ dòng Tổng không có mẫu số", () => {
-  const r = buildTelesalesReport({ ...RANGE, appointments: [], fb: null, staff: STAFF });
+  const r = buildTelesalesReport({ ...RANGE, appointments: [], fb: null, staff: STAFF, vouchers: [] });
   const rows = withData(r.staff, null);
   assert.deepEqual(rows.map((s) => s.data), [null, null]);
   assert.equal(staffTotals(rows).data, null);
@@ -171,7 +189,7 @@ test("SMAX lỗi / chưa tải → Data của mọi NV là null, tỉ lệ dòng
 test("kỳ dài: đủ ngày, qua tháng", () => {
   const r = buildTelesalesReport({
     from: "2026-10-30", to: "2026-11-02", prev: { from: "2026-10-26", to: "2026-10-29" },
-    appointments: [], fb: null, staff: [],
+    appointments: [], fb: null, staff: [], vouchers: [],
   });
   assert.deepEqual(r.days.map((d) => d.date), ["2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02"]);
 });

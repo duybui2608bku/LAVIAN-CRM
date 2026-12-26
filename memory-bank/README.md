@@ -74,6 +74,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Voucher theo thẻ, truy ra Telesales (openspec voucher-by-telesales)
+- **Thay đổi:** bảng Hoa hồng Sales: cuối bảng là Đã thu, Công nợ, Voucher, Hoa hồng. Bảng Hiệu suất nhân viên Telesales thêm cột Voucher (tiền đã giảm, số thẻ): thẻ chưa huỷ tạo trong kỳ, tính cho Telesales trên lịch của thẻ (`clinic_appointments.staff_id`), không theo người tạo mã. Thiếu quyền `cards.view` / `reports.view` thì ẩn cột.
+- **File ảnh hưởng:** `lib/telesales-report.ts` (+ test), `app/(app)/reports/telesales/actions.ts`, `components/reports/{count-share,telesales-report-view,sales-report-view,reports-view}.tsx`, `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/voucher-by-telesales/`
+- **Còn dở / ghi chú:** 2 trên 84 thẻ có voucher thuộc lịch chưa gán Telesales nên không tính cho ai. Chưa xem trên trình duyệt. Không có migration.
+
 ### 2026-12-26 — Trang Báo cáo: ô tiền lên một hàng, thêm ô Đến trong ngày (openspec report-message-rates)
 - **Thay đổi:** hàng trên 8 ô: Chi tiêu, Tin nhắn, Chi tiêu / Tin nhắn, Tiềm năng, Chi tiêu / Tiềm năng, Trung bình đơn, Doanh thu, %Ads. Hàng dưới 5 ô: Booking, Đặt cọc, Đã đến, Đến trong ngày (mới, đặt và đến cùng ngày), Mua. Vùng nội dung hẹp hơn 1.360px thì 4 + 4 + 5 ô, điện thoại 2 ô. Thứ tự cột bảng ngày giữ nguyên.
 - **File ảnh hưởng:** `components/reports/reports-view.tsx` (`MONEY_ROW`, `VISIT_ROW`), `lib/reports.ts` (+ test), `app/(app)/reports/actions.ts`, `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/report-message-rates/`

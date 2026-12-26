@@ -14,6 +14,7 @@ import { initialRange } from "@/components/common/date-range-filter";
 import { Section } from "@/components/common/section";
 import { StatCard } from "@/components/common/stat-card";
 import { UserAvatar } from "@/components/common/user-avatar";
+import { VoucherCell } from "@/components/reports/count-share";
 import { DeltaHint } from "@/components/reports/delta-hint";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { formatFromIdr, formatRupiah, type ReportCurrency } from "@/lib/currency";
@@ -121,6 +122,7 @@ export function SalesTeamTable({ data, loading, currency = "IDR" }: {
   const mobile = useIsMobile();
   const total = data?.cur;
   const num = (v: number) => v.toLocaleString(locale);
+  const voucher = (r: SalesTotals) => <VoucherCell discount={r.discount} cards={num(r.vouchers)} currency={currency} />;
   const pct = (v: number | null) => v == null ? "—" : v.toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 });
   const person = (r: SellerRow) => r.id
       ? <span className="flex items-center gap-2 whitespace-nowrap"><UserAvatar src={r.avatar_url} size={22} /><span className="font-medium">{r.name || "—"}</span></span>
@@ -132,13 +134,13 @@ export function SalesTeamTable({ data, loading, currency = "IDR" }: {
       { label: t("value"), value: money(r.value) },
       { label: t("perBuyer"), value: money(Math.round(ratio(r.value, r.buyers) ?? 0)) },
       { label: t("collected"), value: money(r.collected) },
-      { label: t("commission", { rate: SALES_RATE * 100 }), value: money(r.commission) },
       { label: t("arrived"), value: num(r.arrived) },
       { label: t("noPurchase"), value: num(r.noPurchase) },
       { label: t("closeRate"), value: pct(ratio(r.cards, r.arrived)) },
       { label: t("upsale"), value: money(r.upsale) },
-      { label: t("voucher") + " (" + num(r.vouchers) + ")", value: money(r.discount) },
       { label: t("dueNow"), value: money(r.due) },
+      { label: t("voucher"), value: voucher(r) },
+      { label: t("commission", { rate: SALES_RATE * 100 }), value: money(r.commission) },
     ];
     return (
       <MetricList className="surface overflow-hidden [&_dl]:grid-cols-2 [&_dd]:text-[clamp(12px,3.5vw,14px)]"
@@ -159,11 +161,10 @@ export function SalesTeamTable({ data, loading, currency = "IDR" }: {
     { key: "noPurchase", title: t("noPurchase"), align: "right", render: (_, r) => r.noPurchase ? <span className="tabular-nums">{num(r.noPurchase)}</span> : DASH },
     { key: "closeRate", title: t("closeRate"), align: "right", render: (_, r) => <span className="tabular-nums">{pct(ratio(r.cards, r.arrived))}</span> },
     { key: "upsale", title: t("upsale"), align: "right", render: (_, r) => money(r.upsale) },
-    { key: "voucher", title: t("voucher"), align: "right", render: (_, r) => r.vouchers
-      ? <span className="whitespace-nowrap tabular-nums">{formatFromIdr(r.discount, currency)} <span className="text-muted-foreground">({num(r.vouchers)})</span></span> : DASH },
     { key: "collected", title: t("collected"), align: "right", render: (_, r) => money(r.collected) },
-    { key: "commission", title: t("commission", { rate: SALES_RATE * 100 }), align: "right", render: (_, r) => <span className="font-medium">{money(r.commission)}</span> },
     { key: "due", title: t("due"), align: "right", render: (_, r) => money(r.due) },
+    { key: "voucher", title: t("voucher"), align: "right", render: (_, r) => voucher(r) },
+    { key: "commission", title: t("commission", { rate: SALES_RATE * 100 }), align: "right", render: (_, r) => <span className="font-medium">{money(r.commission)}</span> },
   ];
 
   return (
@@ -172,8 +173,7 @@ export function SalesTeamTable({ data, loading, currency = "IDR" }: {
       summary={() => total && data!.sellers.length > 1 ? (
         <Table.Summary.Row className="bg-muted/50 font-semibold">
           {[t("total"), money(total.value), num(total.cards), money(Math.round(ratio(total.value, total.buyers) ?? 0)), num(total.arrived), num(total.noPurchase), pct(ratio(total.cards, total.arrived)), money(total.upsale),
-            <>{money(total.discount)} <span className="text-muted-foreground">({num(total.vouchers)})</span></>,
-            money(total.collected), money(total.commission), money(total.due)].map((cell, i) => (
+            money(total.collected), money(total.due), voucher(total), money(total.commission)].map((cell, i) => (
             <Table.Summary.Cell key={i} index={i} align={i ? "right" : undefined}><span className="tabular-nums">{cell}</span></Table.Summary.Cell>
           ))}
         </Table.Summary.Row>

@@ -12,6 +12,7 @@ import {
   type TelesalesAppointment,
   type TelesalesReportData,
   type TelesalesStaff,
+  type VoucherCard,
 } from "@/lib/telesales-report";
 import { TELESALES_DEPARTMENTS } from "@/types/user";
 import { te } from "@/lib/errors/translate";
@@ -45,7 +46,7 @@ export async function getTelesalesStaff(from: string, to: string, source: Report
 }
 
 async function loadTelesales(from: string, to: string, source: ReportSource, staffOnly: boolean): Promise<TelesalesReport> {
-  await requirePermission("telesales.view");
+  const me = await requirePermission("telesales.view");
   if (!REPORT_SOURCES.includes(source)) source = "all";
   const badRange = rangeError(from, to, MAX_DAYS);
   const error = badRange ? await te(...badRange) : null;
@@ -73,7 +74,22 @@ async function loadTelesales(from: string, to: string, source: ReportSource, sta
         .overrideTypes<TelesalesAppointment[], { merge: false }>();
     });
 
-  const [appointments, profiles, hidden, fb] = await Promise.allSettled([
+  // RLS trả rỗng khi thiếu quyền thẻ → null để bảng ẩn cột, không hiện 0 sai.
+  const canSeeCards = me.permissions.includes("cards.view") || me.permissions.includes("reports.view");
+  const voucherCards = () =>
+    fetchAll<VoucherCard>((a, b) =>
+      bySource(supabase
+        .from("treatment_cards")
+        .select("created_at, voucher_amount, appointment:clinic_appointments(staff_id)")
+        .is("cancelled_at", null)
+        .gt("voucher_amount", 0)
+        .gte("created_at", current.start)
+        .lt("created_at", current.end), source)
+        .order("id")
+        .range(a, b)
+        .overrideTypes<VoucherCard[], { merge: false }>());
+
+  const [appointments, profiles, hidden, fb, vouchers] = await Promise.allSettled([
     appts(),
     supabase
       .from("profiles")
@@ -89,9 +105,10 @@ async function loadTelesales(from: string, to: string, source: ReportSource, sta
       .gte("created_at", current.start).lt("created_at", current.end)
       .then(({ count, error }) => { if (error) throw new Error(error.message); return count ?? 0; }),
     staffOnly ? null : fetchFbAdsDaily(previous.from, to),
+    canSeeCards ? voucherCards() : null,
   ]);
 
-  const dbError = [appointments, profiles, hidden].find((r) => r.status === "rejected");
+  const dbError = [appointments, profiles, hidden, vouchers].find((r) => r.status === "rejected");
   if (dbError) return { ...out, error: normalizeError(dbError.reason).message };
   if (hidden.status === "fulfilled") out.hidden = hidden.value;
   if (fb.status === "rejected") out.errors.fb = normalizeError(fb.reason).message;
@@ -108,6 +125,7 @@ async function loadTelesales(from: string, to: string, source: ReportSource, sta
     appointments: (appointments as PromiseFulfilledResult<TelesalesAppointment[]>).value,
     fb: fb.status === "fulfilled" && fb.value ? new Map([...fb.value.days].map(([d, v]) => [d, v.messages])) : null,
     staff,
+    vouchers: (vouchers as PromiseFulfilledResult<VoucherCard[] | null>).value,
   });
   return out;
 }

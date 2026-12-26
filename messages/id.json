@@ -750,7 +750,8 @@
       "bookings": "Total booking",
       "oldBookings": "Booking lama",
       "showUp": "Datang / Booking",
-      "arrivedData": "Datang / Potensial"
+      "arrivedData": "Datang / Potensial",
+      "voucher": "Voucher"
     },
     "total": "Total",
     "smaxUnavailable": "Jumlah pelanggan dari SMAX gagal dimuat",
