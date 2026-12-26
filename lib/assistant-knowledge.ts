@@ -32,7 +32,7 @@ export const TOPICS: readonly Topic[] = [
 - Bấm ảnh đại diện (góc trên bên phải) để mở {auth.myProfile} (đổi tên hiển thị, ảnh), {common.darkMode}, {common.language} (Việt, Anh, Indonesia), {auth.signOut}. Trên điện thoại các mục này nằm trong {nav.more}.
 - Quên hoặc muốn đổi mật khẩu: nhờ quản trị viên đặt lại; nhân viên không tự đổi được trong CRM.
 - Chuông: có 2 tab {common.notificationPanel.unread} và {common.notificationPanel.read} (20 thông báo đã đọc mới nhất). Bấm vào một thông báo để mở đúng trang; thông báo đó chuyển sang {common.notificationPanel.read}. Chỉ mở chuông thì chưa tính là đã đọc. Muốn xoá hết số ở chuông: bấm {common.notificationPanel.markAllRead}.
-- {weather.title}: nút cạnh chuông, hiện nhiệt độ hiện tại ở khu vực chi nhánh (Kramat Pela, Jakarta Selatan). Bấm vào để xem {weather.today} hoặc {weather.tomorrow}: nhiệt độ, độ ẩm, giờ có mưa, từng mốc 3 giờ. Nguồn BMKG, cập nhật mỗi 30 phút. Không thấy nút là BMKG đang lỗi, lát sau tải lại trang.
+- {weather.title}: nút cạnh chuông, hiện thời tiết hôm nay ở khu vực chi nhánh (Kramat Pela, Jakarta Selatan) theo 2 buổi: {weather.morning} (08:00–12:00) và {weather.afternoon} (12:00–20:00), số độ là nhiệt độ cao nhất của buổi. Bấm vào để xem {weather.today} hoặc {weather.tomorrow}, mỗi ngày cũng 2 buổi đó: nhiệt độ thấp nhất đến cao nhất, độ ẩm, thời tiết xấu nhất trong buổi. Nguồn BMKG, cập nhật mỗi 30 phút. Không thấy nút là BMKG đang lỗi, lát sau tải lại trang.
 - Mọi bảng có 20 dòng mỗi trang, có ô tìm, bộ lọc và nút {common.clearFilters}. Không thấy dữ liệu thì kiểm tra khoảng ngày đang lọc trước.
 - Dữ liệu người khác vừa sửa có thể trễ tối đa 30 giây; tải lại trang là thấy bản mới.
 - Dán ảnh: bấm vào ô ảnh rồi Ctrl + V. Ghi chú: Ctrl + Enter để lưu nhanh.

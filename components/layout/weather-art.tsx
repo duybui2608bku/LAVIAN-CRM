@@ -5,32 +5,27 @@ import { cn } from "@/lib/utils";
  * Hình thời tiết bằng SVG + CSS (keyframes `wx-*` ở app/globals.css, tắt khi máy bật "giảm chuyển động").
  * Không dùng gradient / clipPath có id: header máy tính và điện thoại cùng vẽ 1 hình, trùng id là mất màu.
  */
-type Props = { kind: WeatherKind | null; night: boolean };
+type Props = { kind: WeatherKind | null };
 
 const CLOUD = "M7 19a4.5 4.5 0 0 1-.6-8.96 6 6 0 0 1 11.5-1.2A5.1 5.1 0 0 1 17.6 19Z";
-const MOON = "M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2Z";
 const BOLT = "M13 10l-4.2 6.2h3L10.6 21l5-7h-3.1L14.4 10Z";
 const RAYS = [0, 45, 90, 135, 180, 225, 270, 315];
 
 const isWet = (kind: Props["kind"]) => kind === "lightRain" || kind === "rain" || kind === "heavyRain" || kind === "storm";
 
-/** Icon nhỏ: header (`animated`) và từng mốc 3 giờ (đứng yên). Màu giữa thang để đọc được trên cả nền sáng và tối. */
-export function WeatherIcon({ kind, night, animated, className }: Props & { animated?: boolean; className?: string }) {
+/** Icon nhỏ ở header. Màu giữa thang để đọc được trên cả nền sáng và tối. */
+export function WeatherIcon({ kind, className }: Props & { className?: string }) {
   const clear = kind === "sunny" || kind === "partly";
   const wet = isWet(kind);
   const drops = kind === "lightRain" ? [9, 15] : [7.5, 12, 16.5];
   return (
-    <svg viewBox="0 0 24 24" aria-hidden className={cn("shrink-0", animated && "wx-live", className)}>
+    <svg viewBox="0 0 24 24" aria-hidden className={cn("wx-live shrink-0", className)}>
       {clear && (
         <g transform={kind === "partly" ? "translate(8.5 -.5) scale(.62)" : undefined}>
-          {night ? <path d={MOON} fill="#8b9cf0" /> : (
-            <>
-              <circle cx="12" cy="12" r="4.8" fill="#f5a623" />
-              <g className="wx-spin" stroke="#f5a623" strokeWidth="2" strokeLinecap="round">
-                {RAYS.map((a) => <path key={a} d="M12 1.8v2.4" transform={`rotate(${a} 12 12)`} />)}
-              </g>
-            </>
-          )}
+          <circle cx="12" cy="12" r="4.8" fill="#f5a623" />
+          <g className="wx-spin" stroke="#f5a623" strokeWidth="2" strokeLinecap="round">
+            {RAYS.map((a) => <path key={a} d="M12 1.8v2.4" transform={`rotate(${a} 12 12)`} />)}
+          </g>
         </g>
       )}
       {kind !== "sunny" && kind !== "haze" && (
@@ -52,10 +47,9 @@ export function WeatherIcon({ kind, night, animated, className }: Props & { anim
 }
 
 /** Nền trời: đậm ở bên trái (chỗ đặt chữ trắng), sáng dần sang phải. */
-function sky({ kind, night }: Props): string {
+function sky({ kind }: Props): string {
   if (kind === "storm") return "linear-gradient(105deg, #1b1f36, #4a4f7c)";
-  if (isWet(kind)) return night ? "linear-gradient(105deg, #1a2438, #3c4d6b)" : "linear-gradient(105deg, #2f4160, #6c83a6)";
-  if (night) return "linear-gradient(105deg, #10183a, #35417f)";
+  if (isWet(kind)) return "linear-gradient(105deg, #2f4160, #6c83a6)";
   if (kind === "haze") return "linear-gradient(105deg, #4a5360, #98a1ab)";
   if (kind === "sunny" || kind === "partly") return "linear-gradient(105deg, #1a62ae, #63b3ee)";
   return "linear-gradient(105deg, #435a72, #8ba3ba)";
@@ -63,7 +57,6 @@ function sky({ kind, night }: Props): string {
 
 const W = 340;
 const H = 132;
-const STARS = [[150, 22], [186, 46], [204, 16], [231, 60], [318, 24], [330, 78], [172, 84], [296, 108]] as const;
 /** Mưa to hơn = nhiều hạt hơn, rơi nhanh hơn (giây / vòng). */
 const RAIN = { lightRain: [16, 1.5], rain: [30, 1.05], heavyRain: [52, 0.75], storm: [44, 0.8] } as const;
 const SLANT = 26;
@@ -86,17 +79,14 @@ function RainLayer({ count, seconds, near }: { count: number; seconds: number; n
 }
 
 /** Cảnh thời tiết động phủ kín khung cha (cha cần `relative overflow-hidden`). */
-export function WeatherScene({ kind, night }: Props) {
+export function WeatherScene({ kind }: Props) {
   const wet = isWet(kind);
   const clear = kind === "sunny" || kind === "partly";
-  const cloudFill = wet ? (kind === "storm" ? "#737aa3" : night ? "#64769a" : "#a3b3cb") : night ? "#5a679c" : "#ffffff";
+  const cloudFill = kind === "storm" ? "#737aa3" : wet ? "#a3b3cb" : "#ffffff";
   return (
-    <div aria-hidden className="absolute inset-0" style={{ background: sky({ kind, night }) }}>
+    <div aria-hidden className="absolute inset-0" style={{ background: sky({ kind }) }}>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMaxYMid slice" className="wx-live size-full">
-        {night && !wet && kind !== "haze" && STARS.map(([x, y], i) => (
-          <circle key={x} className="wx-twinkle" style={{ animationDelay: `${i * -0.7}s` }} cx={x} cy={y} r={i % 3 ? 1.1 : 1.7} fill="#fff" />
-        ))}
-        {clear && (night ? <path d={MOON} fill="#f4e7b4" transform="translate(236 14) scale(3.1)" /> : (
+        {clear && (
           <>
             <circle className="wx-glow" cx="272" cy="50" r="46" fill="#ffe08a" opacity=".28" />
             <g className="wx-spin" stroke="#ffd45e" strokeWidth="5" strokeLinecap="round">
@@ -104,7 +94,7 @@ export function WeatherScene({ kind, night }: Props) {
             </g>
             <circle cx="272" cy="50" r="25" fill="#ffc933" />
           </>
-        ))}
+        )}
         {kind === "haze" && (
           <g stroke="#fff" strokeWidth="7" strokeLinecap="round" opacity=".32">
             <path className="wx-drift" d="M190 34h120" /><path className="wx-drift-back" d="M220 56h150" />

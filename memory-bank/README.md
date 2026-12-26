@@ -74,6 +74,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Thời tiết trên header chia Sáng / Chiều (openspec clinic-weather)
+- **Thay đổi:** Nút thời tiết hiện 2 buổi của hôm nay: Sáng (08:00–12:00) và Chiều (12:00–20:00), mỗi buổi 1 icon và nhiệt độ cao nhất; điện thoại xếp 2 dòng. Bảng chi tiết (Hôm nay / Ngày mai) cũng chỉ 2 buổi đó, bỏ mốc 3 giờ, giờ có mưa và hình ban đêm. Thời tiết của buổi = mốc xấu nhất.
+- **File ảnh hưởng:** `lib/weather.ts` (+ test), `app/api/weather/route.ts`, `components/layout/{weather-art,weather-button}.tsx`, `app/globals.css`, `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/clinic-weather/`.
+- **Còn dở / ghi chú:** Không đổi DB. BMKG bỏ dần mốc đã qua nên route giữ thêm bản đầu tiên của ngày (URL kèm `?d=ngày`); ngày nào không ai mở CRM trước trưa thì buổi Sáng có thể trống. Đổi giờ buổi ở `WEATHER_PARTS`. Chưa thử bằng tài khoản thật.
+
 ### 2026-12-26 — Đối chiếu số trang Báo cáo với DB và Facebook
 - **Thay đổi:** tính lại bằng SQL và Meta kỳ 20–26/12 và 13–19/12: 10 ô số, % so kỳ trước, bảng ngày, bảng Telesales, tổng tiền theo Sales đều khớp công thức. Sửa 1 lỗi tiềm ẩn: tải khách xếp theo `id` thay cho `created_at` (hơn 1.000 khách có thể trùng / sót dòng).
 - **File ảnh hưởng:** `app/(app)/reports/actions.ts`

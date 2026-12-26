@@ -240,7 +240,6 @@
 @keyframes wx-spin { to { transform: rotate(360deg); } }
 @keyframes wx-glow { 50% { transform: scale(1.14); } }
 @keyframes wx-drift { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
-@keyframes wx-twinkle { 50% { opacity: 0.25; } }
 /* 26 / 132 = SLANT / H của lớp mưa → hết 1 vòng khớp đúng bản chồng phía trên. */
 @keyframes wx-rain { to { transform: translate(-26px, 132px); } }
 @keyframes wx-drip {
@@ -256,7 +255,6 @@
   .wx-live .wx-glow { animation: wx-glow 4s ease-in-out infinite; }
   .wx-live .wx-drift { animation: wx-drift 7s ease-in-out infinite alternate; }
   .wx-live .wx-drift-back { animation: wx-drift 9s ease-in-out infinite alternate-reverse; }
-  .wx-live .wx-twinkle { animation: wx-twinkle 3.5s ease-in-out infinite; }
   .wx-live .wx-rain { animation: wx-rain 1s linear infinite; }
   .wx-live .wx-drip { animation: wx-drip 1.05s linear infinite; }
   .wx-live .wx-bolt { animation: wx-bolt 6s linear infinite; }

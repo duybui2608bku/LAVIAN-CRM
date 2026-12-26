@@ -1,19 +1,23 @@
 ## ADDED Requirements
 
 ### Requirement: Thời tiết chi nhánh trên header
-Header SHALL hiện thời tiết hiện tại của phường có chi nhánh cho mọi người đã đăng nhập; bấm vào SHALL xem được hôm nay và ngày mai theo giờ UTC+7, kèm ghi nguồn BMKG.
+Header SHALL hiện thời tiết hôm nay của phường có chi nhánh cho mọi người đã đăng nhập, chia 2 buổi theo giờ UTC+7: Sáng (08:00–12:00) và Chiều (12:00–20:00). Bấm vào SHALL xem được hôm nay và ngày mai, mỗi ngày cũng 2 buổi đó, kèm ghi nguồn BMKG.
 
-#### Scenario: Ngày có mưa
-- **WHEN** ngày đang xem còn mốc dự báo mưa hoặc giông
-- **THEN** bảng ghi giờ của mốc mưa đầu tiên
+#### Scenario: Trong buổi có mưa
+- **WHEN** buổi có ít nhất 1 mốc dự báo mưa hoặc giông
+- **THEN** buổi đó hiện theo mốc xấu nhất; số độ ở header là nhiệt độ cao nhất của buổi
+
+#### Scenario: Buổi sáng đã qua
+- **WHEN** xem lúc chiều tối, BMKG đã bỏ mốc buổi sáng, và trong ngày đã có người mở CRM trước đó
+- **THEN** vẫn hiện buổi Sáng theo bản dự báo đầu tiên của ngày; không có bản đó thì chỉ hiện buổi Chiều
 
 #### Scenario: Xem ngày mai
 - **WHEN** bấm tab Ngày mai
-- **THEN** cảnh động, nhiệt độ và các mốc 3 giờ đổi theo ngày mai; cảnh lấy thời tiết xấu nhất trong khoảng 08:00–20:00
+- **THEN** 2 buổi Sáng, Chiều đổi theo ngày mai
 
 #### Scenario: Hôm nay hết mốc dự báo
-- **WHEN** gần nửa đêm, BMKG không còn mốc nào của hôm nay
-- **THEN** bảng mở sẵn ở Ngày mai, tab Hôm nay không hiện
+- **WHEN** không còn mốc nào của hôm nay trong cả 2 buổi
+- **THEN** header hiện 2 buổi của ngày mai kèm chữ "Ngày mai"; bảng mở sẵn ở Ngày mai, tab Hôm nay không hiện
 
 #### Scenario: Mô tả lạ
 - **WHEN** BMKG trả mô tả chưa nhận diện được
