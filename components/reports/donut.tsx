@@ -2,6 +2,8 @@
 
 import { useLocale } from "next-intl";
 
+import { formatPct } from "@/lib/percent";
+
 export type DonutSlice = { key: string; label: string; value: number; color: string; avatar?: React.ReactNode };
 
 const R = 40;
@@ -13,7 +15,7 @@ export function Donut({ slices, label, ariaLabel, compact, small, currency }: {
 }) {
   const locale = useLocale();
   const num = (v: number) => v.toLocaleString(locale);
-  const pct = (v: number) => `${(v * 100).toLocaleString(locale, { maximumFractionDigits: 1 })}%`;
+  const pct = (v: number) => formatPct(v, locale);
   const list = slices ?? [];
   const total = list.reduce((n, s) => n + s.value, 0);
   const center = currency ? total.toLocaleString(locale, { notation: "compact", maximumFractionDigits: 2 }) : num(total);

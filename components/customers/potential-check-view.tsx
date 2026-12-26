@@ -25,6 +25,7 @@ import { PageToolbar } from "@/components/layout/page";
 import { matchesNameOrPhone } from "@/lib/customers";
 import { groupBy } from "@/lib/group-by";
 import { dayInRange } from "@/lib/kpi";
+import { formatPct } from "@/lib/percent";
 import {
   countReasonGroups, countReasons, needsReasonCheck, REASON_GROUPS, reasonGroup,
   type PotentialCheck, type PotentialRow, type Reason, type ReasonCounts, type ReasonGroup,
@@ -139,16 +140,16 @@ export function PotentialCheckView({ rows: loaded, staff }: { rows: PotentialRow
       {reasons.length > 0 && <Section title={t("byReason", { n: analysed })} className="surface p-4">
         <ul className="grid gap-x-6 gap-y-1 md:grid-cols-2">
           {reasons.map(({ reason: r, n }) => {
-            const pct = Math.round((n / analysed) * 100);
+            const pct = formatPct(n / analysed, locale);
             return <li key={r}>
               {/* Bấm lý do → lọc bảng bên dưới; bấm lại → bỏ lọc. */}
               <button type="button" aria-pressed={reason === r} onClick={() => { setGroup(""); setReason(reason === r ? "" : r); }}
                 className="grid min-h-9 w-full grid-cols-[minmax(0,1fr)_5rem_5rem] items-center gap-3 rounded-md px-2 text-start text-sm hover:bg-muted aria-pressed:bg-muted aria-pressed:font-medium pointer-coarse:min-h-11">
                 <span className="truncate">{t(`reasons.${r}`)}</span>
                 <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-muted">
-                  <span className="block h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+                  <span className="block h-full rounded-full bg-primary" style={{ width: pct }} />
                 </span>
-                <span className="text-end tabular-nums">{n} <span className="text-muted-foreground">({pct}%)</span></span>
+                <span className="text-end tabular-nums">{n} <span className="text-muted-foreground">({pct})</span></span>
               </button>
             </li>;
           })}

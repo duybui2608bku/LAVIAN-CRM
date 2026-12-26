@@ -35,6 +35,7 @@ import { Donut } from "@/components/reports/donut";
 import { Rank } from "@/components/reports/rank-badge";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { FunnelChart, TrendChart } from "@/components/reports/telesales-charts";
+import { formatPct } from "@/lib/percent";
 import { change, ratio, REPORT_SOURCES, type ReportSource } from "@/lib/reports";
 import {
   BOOKING_SOURCES,
@@ -94,7 +95,7 @@ export function TelesalesReportView() {
   // Không có dữ liệu (nguồn lỗi, chia cho 0...) → "-".
   const num = (v: number | null) => (v == null ? "-" : v.toLocaleString(locale));
   const pct = (v: number | null) =>
-    v == null ? "-" : `${(v * 100).toLocaleString(locale, { maximumFractionDigits: 1 })}%`;
+    v == null ? "-" : formatPct(v, locale);
 
   const data = report?.data ?? null;
   const cur = data?.cur;
@@ -217,7 +218,7 @@ export function TelesalesSummary({ staff, period, loading, error }: {
       {error ? <Alert type="error" showIcon title={error} /> : (
         <StaffTable staff={staff} period={period} loading={loading} overview
           num={(v) => v == null ? "—" : v.toLocaleString(locale)}
-          pct={(v) => v == null ? "—" : v.toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 })} />
+          pct={(v) => v == null ? "—" : formatPct(v, locale)} />
       )}
     </Section>
   );

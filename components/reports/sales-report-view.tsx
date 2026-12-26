@@ -19,6 +19,7 @@ import { DeltaHint } from "@/components/reports/delta-hint";
 import { Rank } from "@/components/reports/rank-badge";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { useMoney } from "@/hooks/use-money";
+import { formatPct } from "@/lib/percent";
 import { ratio, SALES_RATE } from "@/lib/reports";
 import type { SalesReportData, SalesTotals, SellerRow } from "@/lib/sales-report";
 import { cn } from "@/lib/utils";
@@ -46,7 +47,7 @@ export function SalesReportView({ team }: { team: boolean }) {
   const data = report?.data ?? null;
   const total = data?.cur ?? null;
   const num = (v: number) => v.toLocaleString(locale);
-  const pct = (v: number | null) => (v == null ? "—" : `${(v * 100).toLocaleString(locale, { maximumFractionDigits: 1 })}%`);
+  const pct = (v: number | null) => (v == null ? "—" : formatPct(v, locale));
 
   const value = (v?: number) => (v == null ? "—" : fmtMoney(v));
   const avg = total ? ratio(total.value, total.cards) : null;
@@ -107,7 +108,7 @@ function NoPurchaseTable({ reasons, loading }: { reasons: SalesReportData["reaso
         { key: "reason", title: t("reason"), render: (_, r) => r.reason === "none" ? t("reasonNone") : tr(r.reason as NoPurchaseReason) },
         { key: "n", title: t("customers"), align: "right", width: 110, render: (_, r) => <span className="tabular-nums">{r.n.toLocaleString(locale)}</span> },
         { key: "share", title: t("share"), align: "right", width: 90, render: (_, r) => <span className="tabular-nums">
-          {(r.n / total).toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 })}</span> },
+          {formatPct(r.n / total, locale)}</span> },
       ]} />
   );
 }
@@ -126,7 +127,7 @@ export function SalesTeamTable({ data, loading, ranked }: {
   const total = data?.cur;
   const num = (v: number) => v.toLocaleString(locale);
   const voucher = (r: SalesTotals) => <VoucherCell discount={r.discount} cards={num(r.vouchers)} />;
-  const pct = (v: number | null) => v == null ? "—" : v.toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 });
+  const pct = (v: number | null) => v == null ? "—" : formatPct(v, locale);
   // Không hiện dòng "Chưa gán"; dòng Tổng vẫn gồm phần đó để khớp các ô số (chủ dự án chốt 26/12/2026).
   const sellers = (data?.sellers ?? []).filter((s) => s.id);
   const hasTotal = (data?.sellers.length ?? 0) > 1;

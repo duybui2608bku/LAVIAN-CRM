@@ -42,6 +42,7 @@ import { ReportBreakdown } from "@/components/reports/report-breakdown";
 import { FunnelChart } from "@/components/reports/telesales-charts";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { TrendSection } from "@/components/reports/trend-section";
+import { formatPct } from "@/lib/percent";
 import { presetRange, type DatePreset } from "@/lib/date-presets";
 import { convertMoney, formatFromIdr, IDR_CURRENCY, reportCurrency } from "@/lib/currency";
 import {
@@ -151,7 +152,7 @@ export function ReportsView() {
     return v.toLocaleString(locale);
   };
   const pct = (v: number | null) =>
-    v == null ? "—" : `${(v * 100).toLocaleString(locale, { maximumFractionDigits: 1 })}%`;
+    v == null ? "—" : formatPct(v, locale);
   /** Tỉ lệ so với Tin nhắn; chỉ số không có tỉ lệ / thiếu số → null. */
   const shareOf = (m: Metric, v: Totals) => (OF_MESSAGES.has(m) ? ratio(v[m], v.messages) : null);
   const ddmm = (d: string) => dayjs(d).format("DD/MM");

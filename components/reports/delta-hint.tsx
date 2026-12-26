@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 
+import { formatPct } from "@/lib/percent";
 import { change } from "@/lib/reports";
 import { cn } from "@/lib/utils";
 
@@ -19,7 +20,7 @@ export function DeltaHint({ cur, prev, note, lowerIsBetter = false }: {
         <span className={cn("inline-flex items-center gap-0.5 font-medium tabular-nums", delta === 0 || delta > 0 !== lowerIsBetter ? "text-success" : "text-destructive")}
           title={t("previous")}>
           {delta >= 0 ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}
-          {`${(Math.abs(delta) * 100).toLocaleString(locale, { maximumFractionDigits: 1 })}%`}
+          {formatPct(Math.abs(delta), locale)}
         </span>
       )}
       {note}

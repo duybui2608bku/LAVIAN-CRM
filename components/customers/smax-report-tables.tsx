@@ -20,6 +20,7 @@ import {
   type InboxReport,
   type InboxStatus,
 } from "@/lib/smax-inbox";
+import { formatPct } from "@/lib/percent";
 import { cn } from "@/lib/utils";
 
 type Avatars = Record<string, string | null>;
@@ -44,7 +45,7 @@ export function useFormat() {
   const locale = useLocale();
   return {
     num: (v: number) => v.toLocaleString(locale),
-    pct: (part: number, whole: number) => (whole ? `${Math.round((part / whole) * 100)}%` : "-"),
+    pct: (part: number, whole: number) => (whole ? formatPct(part / whole, locale) : "-"),
   };
 }
 

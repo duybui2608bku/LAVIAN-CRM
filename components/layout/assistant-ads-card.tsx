@@ -6,6 +6,7 @@ import { CalendarCheck, ChevronDown, CircleCheck, CircleDashed, Hourglass, Megap
 
 import { DeltaHint } from "@/components/reports/delta-hint";
 import { adsMoney, adsPeriod, type AdsCard, type AdsGroup, type AdsRow, type Verdict } from "@/lib/assistant-ads";
+import { formatPct } from "@/lib/percent";
 import { ratio } from "@/lib/reports";
 import { cn } from "@/lib/utils";
 
@@ -119,7 +120,7 @@ export function AssistantAdsCard({ card }: { card: AdsCard }) {
   const tm = useTranslations("marketing");
   const locale = useLocale();
   const money = (n: number) => adsMoney(n, card.currency, locale);
-  const pct = (n: number) => n.toLocaleString(locale, { style: "percent", maximumFractionDigits: 0 });
+  const pct = (n: number) => formatPct(n, locale);
   const count = (n: number | null) => (n == null ? "—" : n.toLocaleString(locale));
   const cost = ratio(card.spend, card.messages);
   const { prev } = card;
