@@ -4,6 +4,7 @@
  */
 import { z } from "zod";
 import { readObjects, type Evidence } from "./booking-check.ts";
+import { vnDay } from "./kpi.ts";
 import type { ChatMessage } from "./smax-messages.ts";
 
 /** Nhóm theo việc cần làm, xếp theo độ gấp. Mỗi khách đúng 1 lý do, mỗi lý do đúng 1 nhóm. */
@@ -20,7 +21,7 @@ const GROUP_OF = {
   deciding: "customer",
   concern: "customer",
   competitor: "customer",
-  postponed: "customer", // đã hẹn rồi huỷ / dời, chưa hẹn lại
+  postponed: "customer", // đã hẹn rồi huỷ / dời / để qua ngày, chưa hẹn lại
   not_fit: "customer", // không làm được, hoặc Lavian không có dịch vụ
   silent: "unknown",
   unclear: "unknown",
@@ -64,6 +65,7 @@ export function countReasons(rows: readonly Pick<PotentialRow, "check">[]): { re
 
 const answerSchema = z.object({
   id: z.coerce.number().int(),
+  day: z.string().regex(/^\d{2}\/\d{2}\/\d{4}$/).nullable().catch(null),
   verdict: z.enum(REASONS.filter((r) => r !== "no_chat")),
   reason_vi: z.string().trim().min(1),
   reason_en: z.string().trim().min(1),
@@ -72,9 +74,10 @@ const answerSchema = z.object({
 
 /**
  * JSON của AI → lý do từng khách theo thứ tự `chats` (id đếm từ 1); thiếu / sai định dạng / trùng id khác kết quả → null.
- * Máy kiểm lại 2 điều: lý do thuộc về khách phải chỉ ra được tin của khách; "chưa trả lời" thì tin cuối phải là của khách.
+ * Máy kiểm lại 3 điều: lý do thuộc về khách phải chỉ ra được tin của khách; "chưa trả lời" thì tin cuối phải là của khách;
+ * "muốn đặt" mà ngày khách chốt đã qua (so với `now`, giờ UTC+7) thì là chưa hẹn lại.
  */
-export function parseReasons(raw: string, chats: readonly (readonly ChatMessage[])[]): (ReasonAnswer | null)[] {
+export function parseReasons(raw: string, chats: readonly (readonly ChatMessage[])[], now: string): (ReasonAnswer | null)[] {
   const answers = readObjects(raw).flatMap((r) => answerSchema.safeParse(r).data ?? []);
   return chats.map((messages, i) => {
     const same = answers.filter((x) => x.id === i + 1);
@@ -86,6 +89,8 @@ export function parseReasons(raw: string, chats: readonly (readonly ChatMessage[
       return { verdict: "silent", reason_vi: "Lavian đã nhắn sau cùng, khách chưa trả lời.", reason_en: "Lavian wrote last and the customer has not replied.", evidence };
     const group = GROUP_OF[a.verdict];
     const unproven = (group === "customer" || group === "book") && !evidence.some((e) => !e.out);
+    if (a.verdict === "ready" && !unproven && a.day && a.day.split("/").reverse().join("-") < vnDay(now))
+      return { verdict: "postponed", reason_vi: `Khách chốt ngày ${a.day}, ngày đó đã qua và chưa hẹn lại.`, reason_en: `The customer agreed to ${a.day}. That day has passed with no new day.`, evidence };
     return { verdict: unproven ? "unclear" : a.verdict, reason_vi: a.reason_vi.slice(0, 1000), reason_en: a.reason_en.slice(0, 1000), evidence };
   });
 }

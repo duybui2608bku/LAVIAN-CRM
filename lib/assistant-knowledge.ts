@@ -118,8 +118,8 @@ Ai làm việc gì:
     open: can("telesales.view"),
     overview: "{potential.view.analysis}: công cụ của Trưởng nhóm Telesales để biết vì sao khách tiềm năng chưa Booking (đặt lịch).",
     detail: `
-- Tab {potential.view.analysis} trong {nav.potential}. AI đọc 40 tin nhắn SMAX gần nhất của từng khách {stage.potential} và {stage.consider}, chọn một lý do chính.
-- Nhóm: {potentialCheck.groups.book} (khách muốn đặt mà chưa có lịch), {potentialCheck.groups.lavian} (chưa trả lời khách, hoặc chưa mời khách chọn ngày), {potentialCheck.groups.customer} (giá, ở xa, thời gian, còn cân nhắc, lo ngại...), {potentialCheck.groups.unknown}, {potentialCheck.groups.unchecked}.
+- Tab {potential.view.analysis} trong {nav.potential}. AI đọc 40 tin nhắn SMAX gần nhất của từng khách {stage.potential} và {stage.consider}, chọn một lý do chính. Khách đã có lịch hẹn thì không hiện ở tab này và không được phân tích; lịch đã huỷ thì coi như chưa có lịch.
+- Nhóm: {potentialCheck.groups.book} (khách muốn đặt mà chưa có lịch; ngày khách chốt đã qua thì chuyển sang {potentialCheck.groups.customer}), {potentialCheck.groups.lavian} (chưa trả lời khách, hoặc chưa mời khách chọn ngày), {potentialCheck.groups.customer} (giá, ở xa, thời gian, còn cân nhắc, lo ngại...), {potentialCheck.groups.unknown}, {potentialCheck.groups.unchecked}.
 - Bấm nút phân tích để chạy cả danh sách đang lọc. Nút chỉ chạy khách chưa phân tích hoặc đã phân tích quá 24 giờ; muốn chạy lại một khách thì mở chi tiết (icon cạnh tên), bấm {potentialCheck.recheck}. Bấm tên khách để mở {c360.title}.
 - Bấm một lý do ở bảng đếm để lọc danh sách. Lọc thêm được theo khoảng ngày, Telesales, tên hoặc SĐT.
 - AI có thể sai: mở chi tiết để xem tin nhắn làm căn cứ. Kết quả không đổi trạng thái khách và không nhắn cho khách.`,

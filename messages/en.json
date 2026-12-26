@@ -992,7 +992,7 @@
       "unchecked": "Not analysed"
     },
     "groupHint": {
-      "all": "All Potential and Consider customers in the filter",
+      "all": "All Potential and Consider customers without an appointment in the filter",
       "book": "The customer wants to book but has no appointment. Contact them and create it now.",
       "lavian": "Lavian has not replied, or has not invited the customer to pick a day. Telesales should message again.",
       "customer": "The customer has their own reason. Read the explanation and advise accordingly.",
@@ -1009,7 +1009,7 @@
       "deciding": "Still deciding, asking family",
       "concern": "Worried about pain, safety or result",
       "competitor": "Chose another place",
-      "postponed": "Cancelled or postponed, no new day",
+      "postponed": "Cancelled, postponed or day passed, no new day",
       "not_fit": "Not suitable for the service",
       "silent": "Customer stopped replying",
       "unclear": "Not enough information",
@@ -1879,6 +1879,7 @@
     "badBeeknoeeKey": "BEEKNOEE_API_KEY is wrong or blocked.",
     "assistantTooFast": "You are asking too fast. Wait about a minute and try again.",
     "aiBadAnswer": "The AI answered in the wrong format. Try again.",
+    "potentialGone": "The customer already has an appointment or has left the list. Reload the page.",
     "smaxPaging": "Couldn't page through SMAX conversations.",
     "tooManyThreads": "Too many conversations — choose a shorter date range.",
     "serviceInAppointments": "This service is used in appointments — turn off Active instead of deleting.",

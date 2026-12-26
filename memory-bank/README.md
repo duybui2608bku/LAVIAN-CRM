@@ -74,6 +74,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Lý do chưa Booking: bỏ khách đã có lịch hẹn (openspec potential-reason-check)
+- **Thay đổi:** tab Lý do chưa Booking không hiện và không quét khách có lịch hẹn CRM chưa huỷ, kể cả lịch đã qua ngày còn Chưa đến (`notBooked`, dùng chung cho danh sách và API). Lịch đã huỷ thì khách vẫn hiện. Khách có lịch sau lúc mở trang: không gửi AI, báo tải lại trang. Lúc sửa: 270 còn 268 khách. Tab Danh sách giữ nguyên. Nhóm Cần Booking ngay: AI trả thêm ngày khách chốt (`day`), ngày đã qua thì máy chuyển sang "Đã huỷ, dời hoặc qua ngày, chưa hẹn lại".
+- **File ảnh hưởng:** `lib/potential-check.ts` (+ test), `lib/potential-check-server.ts`, `app/api/potential-check/route.ts`, `app/(app)/customers/potential/analysis/page.tsx`, `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/potential-reason-check/`
+- **Còn dở / ghi chú:** thử AI với 20 khách thật, không ghi DB: cả 4 khách qua ngày rời nhóm, 4 khách còn đúng được giữ. Kết quả cũ trong DB chỉ đổi khi bấm phân tích lại. Chưa xem trên trình duyệt. Không có migration.
+
 ### 2026-12-26 — Bảng Telesales theo Booking, đổi chữ "đặt lịch" thành "Booking" (openspec telesales-booking-labels)
 - **Thay đổi:** bảng Hiệu suất nhân viên Telesales: "Tổng Booking", "Booking mới / cũ"; "Đã đến" thành "Khách đến / Booking", tỉ lệ chia Tổng Booking (trước chia lịch có ngày hẹn trong kỳ); thêm cột "Khách đến / Data" (chia Khách SMAX); Đến trong ngày bỏ tỉ lệ. Bản tiếng Việt đổi mọi chữ "đặt lịch" thành "Booking", gồm menu và trạng thái khách "Đã Booking". "Lịch hẹn", "Đổi lịch" giữ nguyên.
 - **File ảnh hưởng:** `components/reports/telesales-report-view.tsx`, `lib/{telesales-report,customer-options}.ts` (+ test), `messages/*.json`, `lib/assistant-{knowledge,data}.ts`, `openspec/changes/telesales-booking-labels/`

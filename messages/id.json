@@ -992,7 +992,7 @@
       "unchecked": "Belum dianalisis"
     },
     "groupHint": {
-      "all": "Semua pelanggan Potensial dan Mempertimbangkan sesuai filter",
+      "all": "Semua pelanggan Potensial dan Mempertimbangkan yang belum punya janji temu sesuai filter",
       "book": "Pelanggan ingin booking tetapi belum ada jadwal. Hubungi dan buat jadwal sekarang.",
       "lavian": "Lavian belum membalas, atau belum menawarkan hari. Telesales perlu menghubungi lagi.",
       "customer": "Pelanggan punya alasan sendiri. Baca penjelasan lalu beri saran yang sesuai.",
@@ -1009,7 +1009,7 @@
       "deciding": "Masih mempertimbangkan, tanya keluarga",
       "concern": "Khawatir sakit, aman, atau hasil",
       "competitor": "Memilih tempat lain",
-      "postponed": "Batal atau undur, belum jadwal ulang",
+      "postponed": "Batal, undur atau lewat tanggal, belum jadwal ulang",
       "not_fit": "Tidak cocok untuk layanan",
       "silent": "Pelanggan berhenti membalas",
       "unclear": "Informasi belum cukup",
@@ -1879,6 +1879,7 @@
     "badBeeknoeeKey": "BEEKNOEE_API_KEY salah atau diblokir.",
     "assistantTooFast": "Terlalu cepat. Tunggu sekitar 1 menit lalu coba lagi.",
     "aiBadAnswer": "Format jawaban AI salah. Coba lagi.",
+    "potentialGone": "Pelanggan sudah punya janji temu atau sudah keluar dari daftar. Muat ulang halaman.",
     "smaxPaging": "Tidak bisa memuat halaman percakapan SMAX.",
     "tooManyThreads": "Terlalu banyak percakapan — pilih rentang tanggal yang lebih pendek.",
     "serviceInAppointments": "Layanan dipakai di janji — matikan Aktif, jangan dihapus.",
