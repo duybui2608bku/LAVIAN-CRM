@@ -75,6 +75,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Xoá mềm 13 lịch hẹn trùng (sửa tay dữ liệu, không đổi mã)
+- **Thay đổi:** 5 khách có 2 lịch (4 khách cùng ngày, 1 khách khác ngày): giữ lịch đã gắn thẻ, đặt `deleted_at` cho lịch không có thẻ. Id lịch đã xoá bắt đầu bằng `d53184b3`, `074404b4`, `d394c05f`, `7915c701`, `f223e4b8`. Đợt 2: thêm 8 lịch Chưa đến, không thẻ, cùng ngày với lịch đã có thẻ: `d46e8c5e`, `7590864c`, `490c539d`, `7d2158a3`, `dc5d897b`, `59baf56e`, `3f768d21`, `df652870`.
+- **File ảnh hưởng:** không có (chỉ dữ liệu `clinic_appointments`)
+- **Còn dở / ghi chú:** khôi phục bằng cách đặt `deleted_at` về null. Trigger đã gửi thông báo "huỷ lịch" trong CRM cho nhân viên phụ trách. Các nhóm lịch cùng khách cùng ngày còn lại cần nhân viên xác nhận giữ lịch nào.
+
 ### 2026-12-26 — Trang Báo cáo: phần trăm lên cạnh số cho gọn (openspec report-department-stats)
 - **Thay đổi:** ô số có tỉ lệ (Tiềm năng, Booking, Booking có cọc, Khách mua, Hủy / Đổi lịch, Không đến) đưa phần trăm lên cạnh số; chỉ số phụ và mũi tên tăng giảm chung một dòng. Ô hẹp thì tự xuống dòng.
 - **File ảnh hưởng:** `components/reports/reports-view.tsx`, `lib/assistant-knowledge.ts`
