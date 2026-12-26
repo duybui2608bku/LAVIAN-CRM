@@ -15,6 +15,7 @@ Chủ dự án duyệt bản demo 3 báo cáo theo bộ phận (`docs/demo-bao-c
   - Biểu đồ tour theo ngày (tổng và Làm mới), tour theo loại; bảng từng Master.
   - Cảnh báo số tour đã qua ngày mà chưa Master nào nhận.
 - **Mở lại Báo cáo Sales**, bỏ cờ `SALES_REPORT_HIDDEN`. Người xem giữ như `sales-report`: quản trị viên và Sales Leader xem cả team, Sales xem số của mình.
+- 26/12: trang Báo cáo (`/reports`) bỏ cột Hoa hồng ở bảng Sales, cột Công tour và Chưa xác nhận ở bảng Master (chủ dự án yêu cầu). Trang Báo cáo Sales và Báo cáo Master giữ đủ cột.
 - Báo cáo Telesales giữ nguyên số liệu; biểu đồ tròn tách thành thành phần dùng chung với trang Master.
 
 **Không làm:** danh sách khách / tour trong báo cáo, xuất Excel (trang Tour đã có), mục tiêu tháng, báo cáo riêng cho từng Master (đã có ở Tour của tôi và Lịch sử).

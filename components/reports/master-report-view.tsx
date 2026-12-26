@@ -107,11 +107,13 @@ export function MasterReportView() {
   );
 }
 
-export function MasterTable({ data, loading, currency = "IDR" }: {
+export function MasterTable({ data, loading, currency = "IDR", brief }: {
   data: Pick<MasterReportData, "cur" | "masters"> | null;
   loading: boolean;
   /** Loại tiền hiển thị; số liệu gốc luôn là Rupiah. */
   currency?: ReportCurrency;
+  /** Trang Báo cáo: bỏ cột Công tour và Chưa xác nhận. */
+  brief?: boolean;
 }) {
   const money = (v: number) => (v ? <span className="whitespace-nowrap tabular-nums">{formatFromIdr(v, currency)}</span> : DASH);
   const t = useTranslations("masterReport");
@@ -128,8 +130,10 @@ export function MasterTable({ data, loading, currency = "IDR" }: {
     ...kinds.map(({ key }) => ({ key, title: tt(`detail_${key}`), render: (s: MasterStats) => count(s.kinds[key]) })),
     { key: "bill", title: t("bill"), render: (s) => money(s.bill) },
     { key: "upsale", title: t("upsale"), render: (s) => money(s.upsale) },
-    { key: "commission", title: t("commission"), render: (s) => <span className="font-medium">{money(s.commission)}</span> },
-    { key: "unconfirmed", title: t("unconfirmed"), render: (s) => count(s.unconfirmed) },
+    ...(brief ? [] : [
+      { key: "commission", title: t("commission"), render: (s: MasterStats) => <span className="font-medium">{money(s.commission)}</span> },
+      { key: "unconfirmed", title: t("unconfirmed"), render: (s: MasterStats) => count(s.unconfirmed) },
+    ]),
   ];
   const mobileMetrics = (r: MasterStats) => cells.map((c) => ({ label: c.title, value: c.render(r) }));
   const person = (r: MasterRow) => (

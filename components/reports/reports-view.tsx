@@ -32,7 +32,7 @@ import { staffLabel } from "@/components/common/user-avatar";
 import { Section } from "@/components/common/section";
 import { StatCard, type IconTone } from "@/components/common/stat-card";
 import { useIsMobile } from "@/hooks/use-is-mobile";
-import { initialRange } from "@/components/common/date-range-filter";
+import { initialRange, todayYmd } from "@/components/common/date-range-filter";
 import { TelesalesSummary } from "@/components/reports/telesales-report-view";
 import { SalesTeamTable } from "@/components/reports/sales-report-view";
 import { MasterTable } from "@/components/reports/master-report-view";
@@ -41,19 +41,20 @@ import { ReportBreakdown } from "@/components/reports/report-breakdown";
 import { FunnelChart } from "@/components/reports/telesales-charts";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { TrendSection } from "@/components/reports/trend-section";
-import type { DatePreset } from "@/lib/date-presets";
+import { presetRange, type DatePreset } from "@/lib/date-presets";
 import { convertMoney, formatFromIdr, IDR_CURRENCY, reportCurrency } from "@/lib/currency";
 import {
   AD_MONEY,
   change,
+  dayCount,
   FUNNEL,
   IDR_MONEY,
   LOWER_IS_BETTER,
   METRICS,
   ratio,
   REPORT_SOURCES,
-  SALES_RATE,
   totals,
+  trendRange,
   type DayRow,
   type Metric,
   type ReportSource,
@@ -89,6 +90,8 @@ const SUB_METRIC: Partial<Record<Metric, { metric: Metric; unit: "perMessage" | 
 
 /** Chi tiết từng ngày: số dòng hiện sẵn, còn lại sau nút "Xem thêm". */
 const DAYS_SHOWN = 7;
+/** Biểu đồ Theo ngày dài hơn số ngày này → phễu và biểu đồ tròn thu nhỏ, nhường chỗ cho cột. */
+const WIDE_TREND_DAYS = 14;
 
 /** Ô số kèm tỉ lệ so với Tin nhắn. */
 const OF_MESSAGES: ReadonlySet<Metric> = new Set(["data", "bookings", "deposits", "arrivals", "purchases"]);
@@ -99,6 +102,7 @@ const DAY_METRICS: Metric[] = [...METRICS.filter((m) => !STAT_ONLY.includes(m) &
 
 export function ReportsView() {
   const t = useTranslations("reports");
+  const ts = useTranslations("salesReport");
   const locale = useLocale();
   const mobile = useIsMobile();
   const [range, setRange] = React.useState(() => initialRange("last7"));
@@ -154,12 +158,13 @@ export function ReportsView() {
   const prevRows = report ? report.rows.filter((r) => r.date < range.from) : [];
   const cur = report ? totals(rows, currency) : null;
   const prev = report ? totals(prevRows, currency) : null;
+  const trend = trendTab ? presetRange(trendTab, todayYmd()) : trendRange(range.from, to);
+  const wideTrend = dayCount(trend.from, trend.to) > WIDE_TREND_DAYS;
   const errorOf = (m: Metric) => ((FB_METRICS.has(m) ? report?.errors.fb : null) ?? report?.errors.db);
 
   const sales = report?.sales ?? [];
-  const salesMetrics = (row: { collected: number; commission: number }) => [
+  const salesMetrics = (row: { collected: number }) => [
     { label: t("collected"), value: money(row.collected) },
-    { label: t("commission"), value: money(row.commission) },
   ];
   const closeRate = ratio(cur?.purchases ?? null, cur?.arrivals ?? null);
   const dayCell = (m: Metric, v: Totals) => {
@@ -289,7 +294,9 @@ export function ReportsView() {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,3fr)_minmax(0,6fr)_minmax(0,3fr)]">
+      <div className={cn("grid gap-4 md:grid-cols-2", wideTrend
+        ? "xl:grid-cols-[minmax(230px,2fr)_minmax(0,8fr)_minmax(230px,2fr)]"
+        : "xl:grid-cols-[minmax(0,3fr)_minmax(0,6fr)_minmax(0,3fr)]")}>
         <Section
           className="surface p-4"
           icon={Filter}
@@ -314,7 +321,7 @@ export function ReportsView() {
 
         <TrendSection report={report} pagePending={pending} range={{ from: range.from, to }} source={source} reloads={reloads}
           tab={trendTab} onTabChange={setTrendTab} format={fmt} dayLabel={(d) => `${weekday(d)} ${ddmm(d)}`} tick={ddmm} />
-        <ReportBreakdown report={report} />
+        <ReportBreakdown report={report} small={wideTrend} />
       </div>
 
       {mobile ? (
@@ -390,18 +397,17 @@ export function ReportsView() {
 
       {report?.telesales ? <TelesalesSummary {...report.telesales} loading={pending} currency={shown} /> : null}
 
-      {/* Hoa hồng Sales = 0,5% tiền thực thu của thẻ (cọc trừ vào thẻ + các lần thu − hoàn), theo Sales của thẻ. */}
-      <Section title={t("salesCommission", { rate: SALES_RATE * 100 })}>
+      {/* Hoa hồng Sales, Công tour và Chưa xác nhận chỉ xem ở Báo cáo Sales, Báo cáo Master. */}
+      <Section title={ts("bySeller")}>
         {report?.salesError ? <Alert type="error" showIcon title={report.salesError} /> : null}
         {report?.salesTeam ? (
-          <SalesTeamTable data={report.salesTeam} loading={pending} currency={shown} />
+          <SalesTeamTable brief data={report.salesTeam} loading={pending} currency={shown} />
         ) : mobile ? (
           <MetricList className="surface overflow-hidden [&_dl]:grid-cols-2 [&_dd]:text-[clamp(12px,3.5vw,14px)]" loading={pending || !report} empty={t("salesEmpty")}
             rows={[
               ...sales.map((r) => ({ key: r.seller, title: staffLabel(r.profile, 22), metrics: salesMetrics(r) })),
               ...(sales.length > 1 ? [{ key: "total", title: t("total"), strong: true, metrics: salesMetrics({
                 collected: sales.reduce((sum, r) => sum + r.collected, 0),
-                commission: sales.reduce((sum, r) => sum + r.commission, 0),
               }) }] : []),
             ]} />
         ) : (
@@ -415,8 +421,6 @@ export function ReportsView() {
               { key: "seller", title: t("seller"), render: (_, r) => staffLabel(r.profile, 22) },
               { key: "collected", title: t("collected"), align: "right", render: (_, r) =>
                 <span className="tabular-nums">{money(r.collected)}</span> },
-              { key: "commission", title: t("commission"), align: "right", render: (_, r) =>
-                <span className="font-medium tabular-nums">{money(r.commission)}</span> },
             ]}
             summary={(data) => data.length > 1 ? (
               <Table.Summary>
@@ -424,9 +428,6 @@ export function ReportsView() {
                   <Table.Summary.Cell index={0}>{t("total")}</Table.Summary.Cell>
                   <Table.Summary.Cell index={1} align="right">
                     <span className="tabular-nums">{money(data.reduce((s, r) => s + r.collected, 0))}</span>
-                  </Table.Summary.Cell>
-                  <Table.Summary.Cell index={2} align="right">
-                    <span className="tabular-nums">{money(data.reduce((s, r) => s + r.commission, 0))}</span>
                   </Table.Summary.Cell>
                 </Table.Summary.Row>
               </Table.Summary>
@@ -436,7 +437,7 @@ export function ReportsView() {
       </Section>
 
       {report?.masterError ? <Alert type="error" showIcon title={report.masterError} /> : null}
-      {report?.master ? <MasterTable data={report.master} loading={pending} currency={shown} /> : null}
+      {report?.master ? <MasterTable brief data={report.master} loading={pending} currency={shown} /> : null}
     </>
   );
 }

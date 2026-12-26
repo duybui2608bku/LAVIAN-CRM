@@ -110,11 +110,13 @@ function NoPurchaseTable({ reasons, loading }: { reasons: SalesReportData["reaso
   );
 }
 
-export function SalesTeamTable({ data, loading, currency = "IDR" }: {
+export function SalesTeamTable({ data, loading, currency = "IDR", brief }: {
   data: Pick<SalesReportData, "cur" | "sellers"> | null;
   loading: boolean;
   /** Loại tiền hiển thị; số liệu gốc luôn là Rupiah. */
   currency?: ReportCurrency;
+  /** Trang Báo cáo: bỏ cột Hoa hồng. */
+  brief?: boolean;
 }) {
   const money = (v: number) => (v ? <span className="whitespace-nowrap tabular-nums">{formatFromIdr(v, currency)}</span> : DASH);
   const t = useTranslations("salesReport");
@@ -140,7 +142,7 @@ export function SalesTeamTable({ data, loading, currency = "IDR" }: {
       { label: t("upsale"), value: money(r.upsale) },
       { label: t("dueNow"), value: money(r.due) },
       { label: t("voucher"), value: voucher(r) },
-      { label: t("commission", { rate: SALES_RATE * 100 }), value: money(r.commission) },
+      ...(brief ? [] : [{ label: t("commission", { rate: SALES_RATE * 100 }), value: money(r.commission) }]),
     ];
     return (
       <MetricList className="surface overflow-hidden [&_dl]:grid-cols-2 [&_dd]:text-[clamp(12px,3.5vw,14px)]"
@@ -164,7 +166,7 @@ export function SalesTeamTable({ data, loading, currency = "IDR" }: {
     { key: "collected", title: t("collected"), align: "right", render: (_, r) => money(r.collected) },
     { key: "due", title: t("due"), align: "right", render: (_, r) => money(r.due) },
     { key: "voucher", title: t("voucher"), align: "right", render: (_, r) => voucher(r) },
-    { key: "commission", title: t("commission", { rate: SALES_RATE * 100 }), align: "right", render: (_, r) => <span className="font-medium">{money(r.commission)}</span> },
+    { key: "commission", title: t("commission", { rate: SALES_RATE * 100 }), align: "right", hidden: brief, render: (_, r) => <span className="font-medium">{money(r.commission)}</span> },
   ];
 
   return (
@@ -173,7 +175,7 @@ export function SalesTeamTable({ data, loading, currency = "IDR" }: {
       summary={() => total && data!.sellers.length > 1 ? (
         <Table.Summary.Row className="bg-muted/50 font-semibold">
           {[t("total"), money(total.value), num(total.cards), money(Math.round(ratio(total.value, total.buyers) ?? 0)), num(total.arrived), num(total.noPurchase), pct(ratio(total.cards, total.arrived)), money(total.upsale),
-            money(total.collected), money(total.due), voucher(total), money(total.commission)].map((cell, i) => (
+            money(total.collected), money(total.due), voucher(total), ...(brief ? [] : [money(total.commission)])].map((cell, i) => (
             <Table.Summary.Cell key={i} index={i} align={i ? "right" : undefined}><span className="tabular-nums">{cell}</span></Table.Summary.Cell>
           ))}
         </Table.Summary.Row>
