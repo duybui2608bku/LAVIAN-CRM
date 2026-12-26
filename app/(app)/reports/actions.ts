@@ -103,10 +103,10 @@ export async function getReport(from: string, to: string, source: ReportSource =
         .overrideTypes<BookingDetail[], { merge: false }>(),
     ),
     // Đã đến = lịch có ngày hẹn trong kỳ, khách đã đến.
-    fetchAll<{ scheduled_at: string }>((a, b) =>
+    fetchAll<{ scheduled_at: string; created_at: string }>((a, b) =>
       by(supabase
         .from("clinic_appointments")
-        .select("scheduled_at")
+        .select("scheduled_at, created_at")
         .is("deleted_at", null)
         .in("visit_status", ARRIVED_STATUSES)
         .gte("scheduled_at", range.start)

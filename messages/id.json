@@ -692,6 +692,7 @@
       "bookings": "Booking",
       "revenue": "Pendapatan",
       "arrivals": "Datang",
+      "arrivedSameDay": "Datang di hari sama",
       "purchases": "Membeli"
     },
     "hint": {

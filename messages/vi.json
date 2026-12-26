@@ -692,6 +692,7 @@
       "bookings": "Booking",
       "revenue": "Doanh thu",
       "arrivals": "Đã đến",
+      "arrivedSameDay": "Đến trong ngày",
       "purchases": "Mua"
     },
     "hint": {

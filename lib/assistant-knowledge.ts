@@ -347,7 +347,7 @@ Hoàn và huỷ:
     href: "/reports",
     overview: "{nav.reports}: số liệu kinh doanh tổng, dành cho quản trị viên.",
     detail: `
-- {reports.metric.data} (trước đây tên là Data): mọi khách tạo trong kỳ, có SĐT hay chưa, đang ở trạng thái nào cũng tính. Không phải chỉ khách có trạng thái Tiềm năng. {reports.metric.bookings}: lịch có ngày tạo trong kỳ. {reports.metric.arrivals}: lịch có ngày hẹn trong kỳ và khách đã đến. {reports.metric.purchases}: thẻ chưa huỷ tạo trong kỳ.
+- {reports.metric.data} (trước đây tên là Data): mọi khách tạo trong kỳ, có SĐT hay chưa, đang ở trạng thái nào cũng tính. Không phải chỉ khách có trạng thái Tiềm năng. {reports.metric.bookings}: lịch có ngày tạo trong kỳ. {reports.metric.arrivals}: lịch có ngày hẹn trong kỳ và khách đã đến. {reports.metric.arrivedSameDay}: trong số đó, lịch được tạo đúng ngày hẹn (đặt và đến cùng ngày); tính cả lịch chưa gán Telesales nên có thể lớn hơn dòng Tổng ở bảng nhân viên. {reports.metric.purchases}: thẻ chưa huỷ tạo trong kỳ.
 - {reports.metric.revenue}: tiền thực thu của thẻ trong kỳ, gồm cọc trừ vào thẻ, hoàn tiền trừ ngược.
 - {reports.metric.avgOrder} = {reports.metric.revenue} chia {reports.metric.purchases}. Doanh thu gồm cả tiền khách trả trong kỳ cho thẻ mua từ kỳ trước, nên số này khác giá trị trung bình mỗi thẻ ở trang {nav.salesReport}.
 - Phần trăm cạnh số ở ô số và bảng {reports.daily}, mục {reports.metric.data}, {reports.metric.bookings}, {reports.metric.deposits}, {reports.metric.arrivals}, {reports.metric.purchases} = số đó chia {reports.metric.messages}. Ví dụ 186 khách tiềm năng trên 1.309 tin nhắn là 14,2%. Số tăng giảm có mũi tên ở dòng dưới là so với kỳ trước.
