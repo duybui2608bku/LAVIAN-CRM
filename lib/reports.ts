@@ -3,20 +3,22 @@
  * Ngày là chuỗi `YYYY-MM-DD` theo giờ VN/WIB (UTC+7), số học Date.UTC — không dính timezone máy.
  * Định nghĩa Đặt cọc / Đặt lịch: lib/kpi.ts (dùng chung với Báo cáo Telesales + pipeline /customers).
  */
+import { convertMoney, IDR_CURRENCY } from "./currency.ts";
 import { addDays } from "./date-presets.ts";
 import { hasDeposit, vnDay } from "./kpi.ts";
 
 export { vnDay };
 
-/** Thứ tự ô số: 5 ô quảng cáo → data, rồi hành trình khách → tiền. */
+/** Thứ tự ô số: 6 ô quảng cáo, rồi 6 ô hành trình khách → tiền. */
 export const METRICS = [
   "spend",
   "messages",
   "costPerMessage",
   "data",
   "costPerData",
-  "deposits",
+  "adsPct",
   "bookings",
+  "deposits",
   "arrivals",
   "purchases",
   "avgOrder",
@@ -42,7 +44,7 @@ export function bySource<Q>(q: Q, source: ReportSource, col = "sheet_ref"): Q {
 export const AD_MONEY: ReadonlySet<Metric> = new Set(["spend", "costPerMessage", "costPerData"]);
 export const IDR_MONEY: ReadonlySet<Metric> = new Set(["avgOrder", "revenue"]);
 /** Chỉ số chi phí: giảm = tốt. */
-export const LOWER_IS_BETTER: ReadonlySet<Metric> = new Set(["costPerMessage", "costPerData"]);
+export const LOWER_IS_BETTER: ReadonlySet<Metric> = new Set(["costPerMessage", "costPerData", "adsPct"]);
 
 /** Dòng 1 ngày. `null` = nguồn lỗi. */
 export type DayRow = {
@@ -158,8 +160,8 @@ export const ratio = (a: number | null, b: number | null) =>
 const sum = (rows: DayRow[], k: keyof Base) =>
   rows.some((r) => r[k] == null) ? null : rows.reduce((s, r) => s + (r[k] as number), 0);
 
-/** Tổng các chỉ số của các dòng (1 dòng = chỉ số của chính ngày đó). */
-export function totals(rows: DayRow[]): Totals {
+/** Tổng các chỉ số của các dòng (1 dòng = chỉ số của chính ngày đó). `currency` = loại tiền của Chi tiêu, cần cho %Ads. */
+export function totals(rows: DayRow[], currency?: string | null): Totals {
   const spend = sum(rows, "spend");
   const messages = sum(rows, "messages");
   const data = sum(rows, "data");
@@ -171,8 +173,10 @@ export function totals(rows: DayRow[]): Totals {
     costPerMessage: ratio(spend, messages),
     data,
     costPerData: ratio(spend, data),
-    deposits: sum(rows, "deposits"),
+    // Chi tiêu / Doanh thu, đổi về cùng loại tiền; chưa có doanh thu (hoặc âm do hoàn tiền) → null.
+    adsPct: revenue != null && revenue > 0 ? ratio(convertMoney(spend, currency, IDR_CURRENCY), revenue) : null,
     bookings: sum(rows, "bookings"),
+    deposits: sum(rows, "deposits"),
     arrivals: sum(rows, "arrivals"),
     purchases,
     avgOrder: ratio(revenue, purchases),

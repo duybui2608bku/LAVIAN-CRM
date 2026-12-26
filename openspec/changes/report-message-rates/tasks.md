@@ -9,4 +9,6 @@
 - [x] 1.6 Bảng Telesales: "X - X%", bỏ cột Tỉ lệ đặt lịch, tỉ lệ cho Đến trong ngày
 - [x] 1.7 Ô Trung bình đơn, xếp lại ô số
 - [x] 1.8 Đổi tên cột Data của bảng Telesales thành "Khách SMAX"
+- [x] 1.9 Đặt lịch trước Đặt cọc, thêm ô %Ads
+- [x] 1.10 Tỉ lệ cho Lượt đặt lịch cũ
 - [ ] 2.2 Xem trên trình duyệt

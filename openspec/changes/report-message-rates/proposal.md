@@ -9,8 +9,8 @@ Chủ dự án muốn thấy ngay mỗi bước đạt bao nhiêu phần trăm s
 - Bảng Chi tiết từng ngày hiện 7 ngày gần nhất, còn lại mở bằng nút "Xem thêm"; đổi kỳ thì thu gọn lại. Dòng Tổng luôn tính cả kỳ.
 - Bảng Chi tiết từng ngày: 5 cột đó cũng kèm phần trăm so với Tin nhắn của ngày; bỏ cột Chi tiêu / Data (ô số vẫn còn); thêm cột %Ads = Chi tiêu / Doanh thu, đổi về cùng loại tiền.
 - Ô số và các bảng hiện tỉ lệ một kiểu "X - X%" (`CountShare`).
-- Bảng Hiệu suất nhân viên Telesales (trang Báo cáo và Báo cáo Telesales): bỏ cột Tỉ lệ đặt lịch, đưa tỉ lệ (Lượt đặt lịch mới / Khách SMAX) vào cột Lượt đặt lịch mới; Đến trong ngày kèm tỉ lệ trên Đã đến.
-- Thêm ô Trung bình đơn = Doanh thu / Mua. Ô số xếp 2 hàng: quảng cáo đến data (5 ô), rồi hành trình khách đến tiền (6 ô).
+- Bảng Hiệu suất nhân viên Telesales (trang Báo cáo và Báo cáo Telesales): bỏ cột Tỉ lệ đặt lịch, đưa tỉ lệ (Lượt đặt lịch mới / Khách SMAX) vào cột Lượt đặt lịch mới; Đến trong ngày kèm tỉ lệ trên Đã đến. Lượt đặt lịch cũ kèm tỉ lệ trên Khách SMAX (chủ dự án chốt 26/12/2026).
+- Thêm ô Trung bình đơn = Doanh thu / Mua. Thêm ô %Ads = Chi tiêu / Doanh thu. Ô số xếp 2 hàng, mỗi hàng 6 ô: quảng cáo, rồi hành trình khách đến tiền. Đặt lịch đứng trước Đặt cọc, ở ô số, bảng ngày và biểu đồ.
 - Cột Data ở bảng Telesales đổi tên thành "Khách SMAX" để không nhầm với ô Data (khách tạo trong CRM). Cách tính không đổi.
 - Phễu vẫn tính theo bước liền trước; Tỉ lệ chốt ở ô Mua giữ nguyên.
 
