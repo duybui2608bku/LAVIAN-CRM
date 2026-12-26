@@ -75,6 +75,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Trang Báo cáo: bảng Sales có lại Hoa hồng 0,5%, bỏ dòng Chưa gán (openspec department-reports)
+- **Thay đổi:** bảng Sales ở `/reports` hiện lại cột Hoa hồng 0,5% (tiền thực thu x 0,5%), cùng cột và cách tính với Báo cáo Sales. Bảng Master giữ nguyên, không có Công tour và Chưa xác nhận. Bảng Theo từng Sales (cả ở Báo cáo Sales) bỏ dòng "Chưa gán"; dòng Tổng vẫn gồm phần chưa gán nên có thể cao hơn các dòng cộng lại.
+- **File ảnh hưởng:** `components/reports/{sales-report-view,reports-view}.tsx`, `lib/assistant-knowledge.ts`, `openspec/changes/department-reports/proposal.md`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration.
+
+### 2026-12-26 — Trang Báo cáo mở ra ở Hôm nay (openspec report-trend-compare)
+- **Thay đổi:** ô ngày đầu trang `/reports` mặc định Hôm nay (trước là 7 ngày); biểu đồ Theo ngày vẫn mở sẵn tab 7 ngày.
+- **File ảnh hưởng:** `components/reports/reports-view.tsx`, `lib/assistant-knowledge.ts`, `openspec/changes/report-trend-compare/proposal.md`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration.
+
 ### 2026-12-26 — Bảng Telesales: thêm Khách Follow-up, đổi mẫu số tỉ lệ (openspec telesales-data-column)
 - **Thay đổi:** cột Khách SMAX đổi tên "Khách SMAX (khách mới)"; thêm cột Khách Follow-up = khách cũ có tin nhắn hoặc gắn tag trong kỳ (= cột Khách cũ ở Báo cáo SMAX). Tổng Booking và Đến trong ngày có thêm tỉ lệ / khách mới; Booking cũ chia khách Follow-up (trước chia khách mới). Khách đến / Booking, Khách đến / Tiềm năng, Voucher giữ nguyên (chủ dự án chốt). Áp dụng ở `/reports` và `/reports/telesales`. Hai số khách lấy từ một lượt `fetchInboxReport`, bỏ `fetchStaffData`.
 - **File ảnh hưởng:** `app/api/telesales-data/route.ts`, `lib/{smax-inbox,smax-threads,telesales-report,assistant-knowledge}.ts` (+ test), `components/reports/telesales-report-view.tsx`, `messages/*.json`, `openspec/changes/telesales-data-column/`

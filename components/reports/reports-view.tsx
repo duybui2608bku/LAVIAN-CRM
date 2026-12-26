@@ -111,12 +111,12 @@ export function ReportsView() {
   const ts = useTranslations("salesReport");
   const locale = useLocale();
   const mobile = useIsMobile();
-  const [range, setRange] = React.useState(() => initialRange("last7"));
+  const [range, setRange] = React.useState(() => initialRange("today"));
   // Mặc định theo switch "Hiện dữ liệu sheet cũ": bật → Tất cả, tắt → chỉ CRM.
   const [source, setSource] = React.useState<ReportSource>(useSheetData().show ? "all" : "crm");
   const [report, setReport] = React.useState<Report | null>(null);
   const [pending, startTransition] = React.useTransition();
-  const [trendTab, setTrendTab] = React.useState<DatePreset | null>(null);
+  const [trendTab, setTrendTab] = React.useState<DatePreset | null>("last7");
   const [reloads, setReloads] = React.useState(0);
   const [allDays, setAllDays] = React.useState(false);
   const requestId = React.useRef(0);
@@ -321,11 +321,11 @@ export function ReportsView() {
 
       {report?.telesales ? <TelesalesSummary {...report.telesales} loading={pending} /> : null}
 
-      {/* Hoa hồng Sales, Công tour và Chưa xác nhận chỉ xem ở Báo cáo Sales, Báo cáo Master. */}
+      {/* Công tour và Chưa xác nhận chỉ xem ở Báo cáo Master. */}
       <Section title={ts("bySeller")}>
         {report?.salesError ? <Alert type="error" showIcon title={report.salesError} /> : null}
         {report?.salesTeam ? (
-          <SalesTeamTable brief data={report.salesTeam} loading={pending} />
+          <SalesTeamTable ranked data={report.salesTeam} loading={pending} />
         ) : mobile ? (
           <MetricList className="surface overflow-hidden [&_dl]:grid-cols-2 [&_dd]:text-[clamp(12px,3.5vw,14px)]" loading={pending || !report} empty={t("salesEmpty")}
             rows={[
