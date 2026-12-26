@@ -78,8 +78,13 @@ const META: Record<Metric, { icon: React.ElementType; tone: IconTone }> = {
 const FB_METRICS: ReadonlySet<Metric> = new Set(["spend", "messages", "costPerMessage", "adsPct"]);
 
 /** Ô số: hàng trên quảng cáo và tiền, hàng dưới hành trình khách. */
-const MONEY_ROW: readonly Metric[] = ["spend", "messages", "costPerMessage", "data", "avgOrder", "revenue", "adsPct"];
+const MONEY_ROW: readonly Metric[] = ["spend", "messages", "data", "revenue", "avgOrder"];
 const VISIT_ROW: readonly Metric[] = ["bookings", "deposits", "arrivals", "arrivedSameDay", "purchases"];
+/** Chỉ số phụ nằm chung ô, cạnh số chính; `unit` = khoá `reports.hint`. */
+const SUB_METRIC: Partial<Record<Metric, { metric: Metric; unit: "perMessage" | "ads" }>> = {
+  messages: { metric: "costPerMessage", unit: "perMessage" },
+  revenue: { metric: "adsPct", unit: "ads" },
+};
 
 /** Chi tiết từng ngày: số dòng hiện sẵn, còn lại sau nút "Xem thêm". */
 const DAYS_SHOWN = 7;
@@ -166,6 +171,24 @@ export function ReportsView() {
     const share = shareOf(m, v);
     return { label: t(`metric.${m}`), value: fmt(m, v[m]), sub: share == null ? undefined : `- ${pct(share)}` };
   });
+  /** Mũi tên tăng / giảm so với kỳ trước; thiếu số → null. */
+  const deltaOf = (m: Metric, suffix?: string) => {
+    const delta = change(cur?.[m] ?? null, prev?.[m] ?? null);
+    if (delta == null) return null;
+    const good = delta === 0 ? null : LOWER_IS_BETTER.has(m) ? delta < 0 : delta > 0;
+    return (
+      <span
+        className={cn(
+          "inline-flex items-center gap-0.5 font-medium tabular-nums",
+          good != null && m !== "spend" && (good ? "text-success" : "text-destructive"),
+        )}
+        title={t("vsPrevious", { value: fmt(m, prev?.[m] ?? null) })}
+      >
+        {delta === 0 ? null : delta > 0 ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}
+        {pct(Math.abs(delta))}{suffix ? ` ${suffix}` : null}
+      </span>
+    );
+  };
   // Ngày mới nhất trước; dòng Tổng vẫn tính cả kỳ.
   const days = [...rows].reverse();
   const shownDays = allDays ? days : days.slice(0, DAYS_SHOWN);
@@ -212,19 +235,19 @@ export function ReportsView() {
         />
       ) : null}
 
-      {/* 12 chỉ số. Đủ rộng: 7 ô tiền 1 hàng, 5 ô khách hàng dưới; hẹp hơn: 4 ô mỗi hàng; điện thoại 2 ô. */}
+      {/* 10 ô: 5 ô tiền hàng trên, 5 ô khách hàng dưới; hẹp thì 2 ô mỗi hàng. */}
       <div className="@container">
         <div
           className={cn(
-            "fade-load grid grid-cols-2 gap-3 md:grid-cols-4 @min-[1200px]:grid-cols-35 @min-[1200px]:[&>.surface]:col-span-5 @min-[1200px]:[&>.surface:nth-child(n+8)]:col-span-7 [&>.surface]:@container [&_p.truncate]:whitespace-normal [&_.truncate.tabular-nums]:whitespace-normal",
+            "fade-load grid grid-cols-2 gap-3 @min-[900px]:grid-cols-5 [&>.surface]:@container [&_p.truncate]:whitespace-normal [&_.truncate.tabular-nums]:whitespace-normal",
             pending && report && "is-loading",
           )}
         >
           {[...MONEY_ROW, ...VISIT_ROW].map((m) => {
             const value = cur?.[m] ?? null;
-            const delta = change(value, prev?.[m] ?? null);
             const share = cur ? shareOf(m, cur) : null;
-            const good = delta == null || delta === 0 ? null : LOWER_IS_BETTER.has(m) ? delta < 0 : delta > 0;
+            const sub = SUB_METRIC[m];
+            const subValue = sub ? (cur?.[sub.metric] ?? null) : null;
             return (
               <StatCard
                 key={m}
@@ -245,23 +268,18 @@ export function ReportsView() {
                           {" "}- {pct(share)}
                         </span>
                       ) : null}
+                      {sub && subValue != null ? (
+                        <span className="text-sm font-medium text-muted-foreground">
+                          {" "}- {fmt(sub.metric, subValue)} {t(`hint.${sub.unit}`)}
+                        </span>
+                      ) : null}
                     </>
                   )
                 }
                 hint={
                   <span className="flex flex-wrap items-center gap-x-2">
-                    {delta != null ? (
-                      <span
-                        className={cn(
-                          "inline-flex items-center gap-0.5 font-medium tabular-nums",
-                          good != null && m !== "spend" && (good ? "text-success" : "text-destructive"),
-                        )}
-                        title={t("vsPrevious", { value: fmt(m, prev?.[m] ?? null) })}
-                      >
-                        {delta === 0 ? null : delta > 0 ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}
-                        {pct(Math.abs(delta))}
-                      </span>
-                    ) : null}
+                    {deltaOf(m)}
+                    {sub ? deltaOf(sub.metric, t(`hint.${sub.unit}`)) : null}
                     {m === "purchases" && cur ? t("hint.closeRate", { pct: pct(closeRate) }) : null}
                   </span>
                 }

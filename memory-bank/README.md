@@ -74,6 +74,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Trang Báo cáo: gộp Chi tiêu / Tin nhắn vào ô Tin nhắn, %Ads vào ô Doanh thu (openspec report-message-rates)
+- **Thay đổi:** ô Tin nhắn hiện "1.396 - 48.913 ₫ / tin nhắn", ô Doanh thu hiện "632.160.000 ₫ - 10,8% Ads"; dòng dưới có mũi tên của cả hai số. Doanh thu đứng trước Trung bình đơn. Còn 5 + 5 ô; vùng nội dung hẹp hơn 900px thì 2 ô mỗi hàng. Bảng Chi tiết từng ngày giữ 2 cột.
+- **File ảnh hưởng:** `components/reports/reports-view.tsx` (`SUB_METRIC`, `deltaOf`), `messages/*.json` (`reports.hint.perMessage`, `ads`), `lib/assistant-knowledge.ts`, `openspec/changes/report-message-rates/`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration.
+
 ### 2026-12-26 — Trang Báo cáo: bỏ ô Chi tiêu / Tiềm năng (openspec report-message-rates)
 - **Thay đổi:** bỏ hẳn chỉ số `costPerData`. Hàng trên còn 7 ô, hàng dưới 5 ô. Vùng nội dung hẹp hơn 1.200px thì 4 ô mỗi hàng, điện thoại 2 ô.
 - **File ảnh hưởng:** `components/reports/reports-view.tsx`, `lib/reports.ts` (+ test), `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/{report-message-rates,unify-metric-labels}/`

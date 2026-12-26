@@ -696,6 +696,8 @@
     },
     "hint": {
       "ofMessages": "{pct} of Messages",
+      "perMessage": "/ message",
+      "ads": "Ads",
       "closeRate": "Close rate {pct}"
     },
     "vsPrevious": "Previous period: {value}",
