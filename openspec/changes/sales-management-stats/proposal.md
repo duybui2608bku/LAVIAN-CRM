@@ -9,6 +9,7 @@ Các ô số liệu ở Quản lý bán hàng chỉ có số tuyệt đối: kh�
 - Ô số tiền tự viết gọn khi hẹp.
 - 26/12: tỉ lệ nằm cạnh số, làm tròn ("5 - 19%"), bỏ dòng "18,5% của Tổng khách hàng". Thêm ô Khách mua (lịch đã bán thẻ) và Trung bình đơn (Giá trị dịch vụ / Khách mua). Máy tính xếp 2 hàng: 5 ô khách, 4 ô tiền.
 - 26/12: tạm bỏ tỉ lệ ở ô Khách đã đến, chỉ hiện số. Các ô khác giữ nguyên.
+- 26/12: bỏ hết tỉ lệ cạnh số ở các ô còn lại. Mũi tên so với kỳ trước giữ nguyên.
 
 **Không làm:** viết gọn tiền ở bảng và ở trang khác.
 

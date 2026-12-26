@@ -39,9 +39,8 @@ import { canSellAt, confirmStatus, isArrived } from "@/lib/kpi";
 import { cardMoney } from "@/lib/cards";
 import { StatCard } from "@/components/common/stat-card";
 import { FitRupiah } from "@/components/common/fit-rupiah";
-import { CountShare } from "@/components/reports/count-share";
 import { DeltaHint } from "@/components/reports/delta-hint";
-import { previousRange, ratio } from "@/lib/reports";
+import { previousRange } from "@/lib/reports";
 import { matchesNameOrPhone } from "@/lib/customers";
 import { formatISODate } from "@/lib/date";
 import { withoutSheetNotes } from "@/lib/sheet-data";
@@ -156,10 +155,6 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const prevDates = dates.from ? previousRange(dates.from, dates.to || dates.from) : null;
   const prevRows = prevDates ? rows.filter((row) => dayIn(row, prevDates) && (!visit || row.visit_status === visit) && matches(row)) : [];
   const prev = prevRows.length ? appointmentStats(prevRows, moneyOf) : undefined;
-  // Tỉ lệ cạnh số, làm tròn: "5 - 19%". Số khách chia Tổng khách hàng, tiền chia Giá trị dịch vụ.
-  const share = (part: number, whole: number) =>
-    ratio(part, whole)?.toLocaleString(locale, { style: "percent", maximumFractionDigits: 0 }) ?? null;
-  const ofTotal = (n: number) => <CountShare value={n.toLocaleString(locale)} share={share(n, stats.total)} />;
   // Popup 360°: Trước/Tiếp theo khách của bảng đang lọc; "Chuyển sang nhập liệu" → Drawer lịch gần nhất của khách.
   const sheet = useSheetData();
   const c360 = useCustomer360({
@@ -290,19 +285,19 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
         hint={prev && <DeltaHint cur={stats.total} prev={prev.total} />} />
       <StatCard label={t("statArrived")} value={stats.arrived.toLocaleString(locale)} icon={CircleCheck} iconTone="success"
         hint={prev && <DeltaHint cur={stats.arrived} prev={prev.arrived} />} />
-      <StatCard label={t("statPurchases")} value={ofTotal(stats.purchases)} icon={ShoppingBag} iconTone="success"
+      <StatCard label={t("statPurchases")} value={stats.purchases.toLocaleString(locale)} icon={ShoppingBag} iconTone="success"
         hint={prev && <DeltaHint cur={stats.purchases} prev={prev.purchases} />} />
-      <StatCard label={t("statCancelled")} value={ofTotal(stats.cancelled)} icon={CalendarX2} iconTone="destructive"
+      <StatCard label={t("statCancelled")} value={stats.cancelled.toLocaleString(locale)} icon={CalendarX2} iconTone="destructive"
         hint={prev && <DeltaHint lowerIsBetter cur={stats.cancelled} prev={prev.cancelled} />} />
       {/* Chưa đến: kỳ đã qua gần như luôn thấp hơn hôm nay → không so. */}
-      <StatCard label={t("statWaiting")} value={ofTotal(stats.waiting)} icon={Clock} iconTone="warning" />
+      <StatCard label={t("statWaiting")} value={stats.waiting.toLocaleString(locale)} icon={Clock} iconTone="warning" />
       <StatCard label={t("statBill")} value={<FitRupiah value={stats.bill} />} icon={ReceiptText} iconTone="info"
         hint={prev && <DeltaHint cur={stats.bill} prev={prev.bill} />} />
       <StatCard label={t("statAvgOrder")} value={stats.avgOrder == null ? "—" : <FitRupiah value={stats.avgOrder} />} icon={Calculator}
         hint={prev && <DeltaHint cur={stats.avgOrder ?? undefined} prev={prev.avgOrder ?? undefined} />} />
-      <StatCard label={t("statCollected")} value={<FitRupiah value={stats.collected} share={share(stats.collected, stats.bill)} />} icon={HandCoins} iconTone="success"
+      <StatCard label={t("statCollected")} value={<FitRupiah value={stats.collected} />} icon={HandCoins} iconTone="success"
         hint={prev && <DeltaHint cur={stats.collected} prev={prev.collected} />} />
-      <StatCard label={t("statDue")} value={<FitRupiah value={stats.due} share={share(stats.due, stats.bill)} />} icon={Wallet} iconTone="warning"
+      <StatCard label={t("statDue")} value={<FitRupiah value={stats.due} />} icon={Wallet} iconTone="warning"
         hint={prev && <DeltaHint lowerIsBetter cur={stats.due} prev={prev.due} />} />
     </div>
     <FilterTabs value={day} onChange={setDay} ariaLabel={t("date")}

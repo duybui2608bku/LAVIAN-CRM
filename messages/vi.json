@@ -711,7 +711,7 @@
     "funnel": "Phễu chuyển đổi",
     "conversion": "{pct} từ bước trước",
     "trend": "Theo ngày",
-    "trendMax": "Tối đa {n} chỉ số",
+    "trendCompare": "Chỉ số so sánh",
     "noData": "Chưa có dữ liệu",
     "daily": "Chi tiết từng ngày",
     "showMore": "Xem thêm ({n})",

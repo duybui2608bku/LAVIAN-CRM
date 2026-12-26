@@ -4,11 +4,12 @@
 Chủ dự án phản ánh (26/12/2026): lọc trang Báo cáo "Hôm nay" thì biểu đồ Theo ngày chỉ còn 1 cột phủ kín khung, không xem được gì. Biểu đồ cũng chỉ hiện 1 chỉ số mỗi lần, muốn đặt Tin nhắn cạnh Booking thì phải bấm qua lại.
 
 ## What Changes
-- Biểu đồ có tab kỳ riêng: Hôm nay, Hôm qua, Tuần này, Tuần trước, 7 ngày, 30 ngày, Tháng này, Tháng trước. Bấm tab chỉ đổi biểu đồ, ô số, phễu và bảng giữ theo ô ngày của trang.
+- Biểu đồ có tab kỳ riêng: Hôm nay, Hôm qua, Tuần này, Tuần trước, 7 ngày. Bấm tab chỉ đổi biểu đồ, ô số, phễu và bảng giữ theo ô ngày của trang.
 - Chưa bấm tab thì biểu đồ theo ô ngày của trang; trang đang lọc 1 ngày thì biểu đồ hiện 7 ngày kết thúc ở ngày đó. Đổi ô ngày của trang thì bỏ tab đã bấm.
 - Chọn 1 đến 3 chỉ số cùng lúc, cột đứng cạnh nhau theo ngày. Mặc định Tin nhắn và Booking. Bỏ bớt chỉ số thì các chỉ số còn lại giữ màu.
 - Số đếm dùng chung một thang. Chỉ số tiền (Chi tiêu, Doanh thu) nằm khung riêng bên dưới, cùng trục ngày, đổi về cùng loại tiền; không vẽ hai thang trong một khung.
 - Cột có bề rộng tối đa nên 1 ngày không còn phủ kín khung.
+- 26/12: tiêu đề, chỉ số và tab kỳ nằm trên 1 hàng: hàng nút chỉ số đổi thành ô chọn có nhãn màu, tối đa 3. Khung hẹp thì tab kỳ thành ô chọn; điện thoại thì ô chỉ số xuống hàng dưới. Bỏ tab 30 ngày, Tháng này, Tháng trước; muốn xem kỳ dài thì đổi ô ngày của trang.
 
 ## Không làm
 - Không chia theo giờ: tab Hôm nay, Hôm qua là 1 nhóm cột.

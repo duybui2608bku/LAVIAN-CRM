@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Empty, Segmented, Select, Skeleton, Tooltip } from "antd";
+import { Empty, Segmented, Select, Skeleton, Tag, Tooltip } from "antd";
 import { useLocale, useTranslations } from "next-intl";
 import { TrendingUp } from "lucide-react";
 
@@ -10,12 +10,14 @@ import { todayYmd } from "@/components/common/date-range-filter";
 import { Section } from "@/components/common/section";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { convertMoney, IDR_CURRENCY, reportCurrency } from "@/lib/currency";
-import { DATE_PRESETS, presetRange, type DatePreset, type DateRange } from "@/lib/date-presets";
+import { presetRange, type DatePreset, type DateRange } from "@/lib/date-presets";
 import { AD_MONEY, IDR_MONEY, previousRange, trendRange, type DayRow, type ReportSource } from "@/lib/reports";
 import { cn } from "@/lib/utils";
 
 const TREND_METRICS = ["spend", "messages", "data", "bookings", "deposits", "arrivals", "purchases", "revenue"] as const;
 type TrendMetric = (typeof TREND_METRICS)[number];
+/** Biểu đồ chỉ có tab ngày đơn và tuần; kỳ dài hơn thì theo ô ngày của trang. */
+const TREND_PRESETS = ["today", "yesterday", "thisWeek", "lastWeek", "last7"] as const satisfies readonly DatePreset[];
 type Series = { metric: TrendMetric; color: string };
 
 /** Mỗi ô 1 màu: bỏ bớt chỉ số thì chỉ số còn lại giữ màu. Số ô = số chỉ số so sánh tối đa. */
@@ -49,7 +51,7 @@ export function TrendSection({ report, pagePending, range, source, reloads, tab,
 
   const today = todayYmd();
   const { from, to } = tab ? presetRange(tab, today) : trendRange(range.from, range.to);
-  const active = tab ?? DATE_PRESETS.find((p) => {
+  const active = tab ?? TREND_PRESETS.find((p) => {
     const r = presetRange(p, today);
     return r.from === from && r.to === to;
   });
@@ -80,48 +82,45 @@ export function TrendSection({ report, pagePending, range, source, reloads, tab,
   const series = slots.flatMap((metric, i) => (metric ? [{ metric, color: COLORS[i] }] : []));
   const panels = (["count", "money", "adMoney"] as const)
     .map((p) => series.filter((s) => panelOf(s.metric) === p)).filter((p) => p.length);
-  const full = !slots.includes(null);
-  const toggle = (m: TrendMetric) => setSlots((cur) => {
-    // Luôn còn ít nhất 1 chỉ số.
-    if (cur.includes(m)) return cur.filter(Boolean).length > 1 ? cur.map((x) => (x === m ? null : x)) : cur;
-    const free = cur.indexOf(null);
-    return cur.map((x, i) => (i === free ? m : x));
-  });
+  // Chỉ số còn lại giữ ô (màu) cũ, chỉ số mới vào ô trống; luôn còn ít nhất 1.
+  const pick = (next: TrendMetric[]) => {
+    if (!next.length) return;
+    const added = next.filter((m) => !slots.includes(m));
+    setSlots(slots.map((m) => (m && next.includes(m) ? m : added.shift() ?? null)));
+  };
+  const metrics = (className: string) => (
+    <Select<TrendMetric[]> mode="multiple" aria-label={t("trendCompare")} className={cn("min-h-[34px] items-center!", className)} value={series.map((s) => s.metric)}
+      onChange={pick} maxCount={COLORS.length} maxTagCount="responsive" maxTagPlaceholder={(rest) => `+${rest.length}`} showSearch={false} popupMatchSelectWidth={false} listHeight={320}
+      options={TREND_METRICS.map((m) => ({ value: m, label: t(`metric.${m}`) }))}
+      tagRender={({ value, label, onClose }) => {
+        const color = series.find((s) => s.metric === value)?.color;
+        return (
+          <Tag closable={series.length > 1 && !!color} onClose={onClose} className="me-1! inline-flex! items-center gap-1.5"
+            onMouseDown={(e) => e.stopPropagation()}>
+            {color ? <span className="size-2 shrink-0 rounded-full" style={{ background: color }} aria-hidden /> : null}
+            {label}
+          </Tag>
+        );
+      }} />
+  );
 
-  const presets = DATE_PRESETS.map((p) => ({ value: p, label: tp(p) }));
+  const presets = TREND_PRESETS.map((p) => ({ value: p, label: tp(p) }));
   return (
     <Section
       className="surface p-4 md:max-xl:order-last md:max-xl:col-span-2 @container"
       icon={TrendingUp}
       title={t("trend")}
       extra={
-        <>
-          <Select<DatePreset> aria-label={t("trend")} className="w-36 @[680px]:hidden!" value={active} placeholder="—"
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
+          {metrics("min-w-0 max-w-[360px] flex-1 @max-[420px]:hidden!")}
+          <Select<DatePreset> aria-label={t("trend")} className="w-32 shrink-0 @[760px]:hidden!" value={active} placeholder="—"
             onChange={onTabChange} options={presets} />
-          <Segmented<string> size="small" aria-label={t("trend")} className="hidden! @[680px]:block!" value={active ?? "__none"}
+          <Segmented<string> size="small" aria-label={t("trend")} className="hidden! shrink-0 @[760px]:block!" value={active ?? "__none"}
             onChange={(v) => onTabChange(v as DatePreset)} options={presets} />
-        </>
+        </div>
       }
     >
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("trend")}>
-        {TREND_METRICS.map((m) => {
-          const at = slots.indexOf(m);
-          const on = at >= 0;
-          return (
-            <button key={m} type="button" aria-pressed={on} disabled={!on && full} onClick={() => toggle(m)}
-              title={!on && full ? t("trendMax", { n: COLORS.length }) : undefined}
-              className={cn(
-                "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border px-3 text-xs transition-colors sm:h-7 sm:px-2.5",
-                on ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
-                "disabled:cursor-not-allowed disabled:opacity-50",
-              )}>
-              <span className="size-2 rounded-full border border-muted-foreground" aria-hidden
-                style={on ? { background: COLORS[at], borderColor: COLORS[at] } : undefined} />
-              {t(`metric.${m}`)}
-            </button>
-          );
-        })}
-      </div>
+      {metrics("w-full @[420px]:hidden!")}
       {!data || (pending && !rows.length) ? (
         <Skeleton.Node active className="h-44! w-full! md:h-56!" />
       ) : (

@@ -711,7 +711,7 @@
     "funnel": "Conversion funnel",
     "conversion": "{pct} from previous step",
     "trend": "By day",
-    "trendMax": "Up to {n} metrics",
+    "trendCompare": "Metrics to compare",
     "noData": "No data yet",
     "daily": "Daily breakdown",
     "showMore": "Show more ({n})",
