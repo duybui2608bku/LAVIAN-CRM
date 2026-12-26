@@ -304,9 +304,9 @@ export function ReportsView() {
         >
           <FunnelChart
             ariaLabel={t("funnel")}
-            steps={FUNNEL.map((m, i) => {
+            steps={FUNNEL.map((m) => {
               const value = cur?.[m] ?? null;
-              const rate = ratio(value, cur?.[FUNNEL[Math.max(0, i - 1)]] ?? null);
+              const rate = ratio(value, cur?.messages ?? null);
               return { label: t(`metric.${m}`), value: fmt(m, value), detail: rate == null ? undefined : pct(rate) };
             })}
           />

@@ -9,7 +9,8 @@ Chủ dự án phản ánh (26/12/2026): lọc trang Báo cáo "Hôm nay" thì b
 - Chọn 1 đến 3 chỉ số cùng lúc, cột đứng cạnh nhau theo ngày. Mặc định Tin nhắn và Booking. Bỏ bớt chỉ số thì các chỉ số còn lại giữ màu.
 - Số đếm dùng chung một thang. Chỉ số tiền (Chi tiêu, Doanh thu) nằm khung riêng bên dưới, cùng trục ngày, đổi về cùng loại tiền; không vẽ hai thang trong một khung.
 - Cột có bề rộng tối đa nên 1 ngày không còn phủ kín khung.
-- 26/12: tiêu đề, chỉ số và tab kỳ nằm trên 1 hàng: hàng nút chỉ số đổi thành ô chọn có nhãn màu, tối đa 3. Khung hẹp thì tab kỳ thành ô chọn; điện thoại thì ô chỉ số xuống hàng dưới. Bỏ tab 30 ngày, Tháng này, Tháng trước; muốn xem kỳ dài thì đổi ô ngày của trang.
+- 26/12: tiêu đề, chỉ số và tab kỳ nằm trên 1 hàng: hàng nút chỉ số đổi thành ô chọn có nhãn màu, tối đa 3. Khung hẹp thì tab kỳ thành ô chọn; điện thoại thì ô chỉ số xuống hàng dưới. Bỏ tab 30 ngày; muốn xem kỳ dài thì đổi ô ngày của trang.
+- 26/12: số trên cột hiện theo chỗ trống thật (nằm ngang, hẹp thì xoay dọc) thay cho ngưỡng 14 cột, nên 7 ngày với 3 chỉ số vẫn có số.
 
 ## Không làm
 - Không chia theo giờ: tab Hôm nay, Hôm qua là 1 nhóm cột.
