@@ -1,11 +1,11 @@
 ## ADDED Requirements
 
-### Requirement: Tỉ lệ
-Ô Khách mua, Hủy / Đổi lịch, Chưa đến SHALL hiện tỉ lệ trên Tổng khách hàng, cạnh số và làm tròn; Tổng thực thu, Còn phải thu SHALL hiện tỉ lệ trên Giá trị dịch vụ. Mẫu số bằng 0 thì SHALL NOT hiện tỉ lệ. Ô Khách đã đến SHALL chỉ hiện số (tạm bỏ tỉ lệ 26/12).
+### Requirement: Chỉ hiện số
+Các ô số liệu SHALL chỉ hiện số, SHALL NOT kèm tỉ lệ trên Tổng khách hàng hay Giá trị dịch vụ (bỏ 26/12).
 
 #### Scenario: 10 trên 40 khách mua
 - **WHEN** bộ lọc có 40 lịch, 10 lịch đã bán thẻ
-- **THEN** ô Khách mua hiện "10 - 25%"
+- **THEN** ô Khách mua hiện "10"
 
 ### Requirement: Khách mua và Trung bình đơn
 Ô Khách mua SHALL đếm lịch đã bán thẻ còn hiệu lực. Ô Trung bình đơn SHALL bằng Giá trị dịch vụ chia Khách mua; chưa ai mua thì hiện "—".

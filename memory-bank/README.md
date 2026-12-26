@@ -74,6 +74,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Trang Báo cáo: đầu biểu đồ Theo ngày gọn 1 hàng (openspec report-trend-compare)
+- **Thay đổi:** hàng nút chỉ số đổi thành ô chọn có nhãn màu (1 đến 3 chỉ số), nằm cùng hàng với tiêu đề và tab kỳ. Bỏ tab 30 ngày, Tháng này, Tháng trước; kỳ dài thì đổi ô ngày của trang. Khung hẹp thì tab kỳ thành ô chọn, điện thoại 2 hàng.
+- **File ảnh hưởng:** `components/reports/trend-section.tsx`, `messages/*.json` (`reports.trendCompare`), `lib/assistant-knowledge.ts`, `openspec/changes/report-trend-compare/`
+- **Còn dở / ghi chú:** đã xem bằng trang mẫu dùng component và CSS thật với số giả, chưa xem trang thật. Không có migration.
+
+### 2026-12-26 — Quản lý bán hàng: bỏ hết tỉ lệ cạnh số (openspec sales-management-stats)
+- **Thay đổi:** ô Khách mua, Hủy / Đổi lịch, Chưa đến, Tổng thực thu, Còn phải thu chỉ hiện số ("8" thay cho "8 - 25%"). Mũi tên so với kỳ trước giữ nguyên.
+- **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`, `components/common/fit-rupiah.tsx` (bỏ `share`), `lib/assistant-knowledge.ts`, `openspec/changes/sales-management-stats/`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration.
+
 ### 2026-12-26 — Trang Báo cáo: biểu đồ Theo ngày có tab kỳ riêng, so sánh nhiều chỉ số (openspec report-trend-compare)
 - **Thay đổi:** biểu đồ có tab Hôm nay, Hôm qua, Tuần này… riêng, không đổi ô số, phễu, bảng. Trang lọc 1 ngày thì biểu đồ hiện 7 ngày kết thúc ở ngày đó. Chọn 1 đến 3 chỉ số, cột đứng cạnh nhau (mặc định Tin nhắn, Booking); chỉ số tiền vẽ ở khung riêng.
 - **File ảnh hưởng:** `components/reports/trend-section.tsx` (mới), `components/reports/reports-view.tsx`, `app/(app)/reports/actions.ts` (`loadDaily`, `getTrend`), `lib/reports.ts` (`trendRange`, + test), `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/report-trend-compare/`
