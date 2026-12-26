@@ -8,6 +8,7 @@ import { hasDeposit, vnDay } from "./kpi.ts";
 
 export { vnDay };
 
+/** Thứ tự ô số: 5 ô quảng cáo → data, rồi hành trình khách → tiền. */
 export const METRICS = [
   "spend",
   "messages",
@@ -18,6 +19,7 @@ export const METRICS = [
   "bookings",
   "arrivals",
   "purchases",
+  "avgOrder",
   "revenue",
 ] as const;
 export type Metric = (typeof METRICS)[number];
@@ -36,8 +38,9 @@ export function bySource<Q>(q: Q, source: ReportSource, col = "sheet_ref"): Q {
   return source === "crm" ? f.is(col, null) : f.not(col, "is", null);
 }
 
-/** Chỉ số tiền theo currency FB; doanh thu là Rupiah. */
+/** Chỉ số tiền theo currency FB; doanh thu, trung bình đơn là Rupiah (`IDR_MONEY`). */
 export const AD_MONEY: ReadonlySet<Metric> = new Set(["spend", "costPerMessage", "costPerData"]);
+export const IDR_MONEY: ReadonlySet<Metric> = new Set(["avgOrder", "revenue"]);
 /** Chỉ số chi phí: giảm = tốt. */
 export const LOWER_IS_BETTER: ReadonlySet<Metric> = new Set(["costPerMessage", "costPerData"]);
 
@@ -160,6 +163,8 @@ export function totals(rows: DayRow[]): Totals {
   const spend = sum(rows, "spend");
   const messages = sum(rows, "messages");
   const data = sum(rows, "data");
+  const purchases = sum(rows, "purchases");
+  const revenue = sum(rows, "revenue");
   return {
     spend,
     messages,
@@ -169,8 +174,9 @@ export function totals(rows: DayRow[]): Totals {
     deposits: sum(rows, "deposits"),
     bookings: sum(rows, "bookings"),
     arrivals: sum(rows, "arrivals"),
-    purchases: sum(rows, "purchases"),
-    revenue: sum(rows, "revenue"),
+    purchases,
+    avgOrder: ratio(revenue, purchases),
+    revenue,
   };
 }
 

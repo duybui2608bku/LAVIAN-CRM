@@ -687,15 +687,15 @@
       "data": "Data",
       "costPerData": "Cost / Data",
       "deposits": "Deposits",
+      "avgOrder": "Average order",
       "bookings": "Bookings",
       "revenue": "Revenue",
       "arrivals": "Arrived",
       "purchases": "Purchased"
     },
     "hint": {
-      "roas": "ROAS {x}x = Revenue / Spend",
-      "closeRate": "Close rate {pct}",
-      "rate": "Converted at 1 IDR = {rate} VND"
+      "ofMessages": "{pct} of Messages",
+      "closeRate": "Close rate {pct}"
     },
     "vsPrevious": "Previous period: {value}",
     "sourceError": "Some data sources failed — affected figures show “—”.",
@@ -710,6 +710,9 @@
     "trend": "By day",
     "noData": "No data yet",
     "daily": "Daily breakdown",
+    "adsPct": "%Ads",
+    "showMore": "Show more ({n})",
+    "showLess": "Show less",
     "date": "Date",
     "total": "Total",
     "salesCommission": "Sales commission ({rate, number}% of cash collected)",
@@ -742,14 +745,13 @@
     "rank": "Rank {n}",
     "col": {
       "staff": "Staff",
-      "data": "Data",
+      "data": "SMAX customers",
       "bookings": "Bookings",
       "oldBookings": "Returning bookings",
-      "bookingRate": "Booking rate",
       "showUp": "Showed up"
     },
     "total": "Total",
-    "smaxUnavailable": "Could not load Data from SMAX",
+    "smaxUnavailable": "Could not load customers from SMAX",
     "noTag": "This name has no staff tag on SMAX",
     "noStaff": "No Telesales staff have activity in this period",
     "sources": "Bookings by source",

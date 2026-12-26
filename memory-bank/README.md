@@ -74,6 +74,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Đối chiếu số trang Báo cáo với DB và Facebook
+- **Thay đổi:** tính lại bằng SQL và Meta kỳ 20–26/12 và 13–19/12: 10 ô số, % so kỳ trước, bảng ngày, bảng Telesales, tổng tiền theo Sales đều khớp công thức. Sửa 1 lỗi tiềm ẩn: tải khách xếp theo `id` thay cho `created_at` (hơn 1.000 khách có thể trùng / sót dòng).
+- **File ảnh hưởng:** `app/(app)/reports/actions.ts`
+- **Còn dở / ghi chú:** tuần 13–19/12 có 43 trên 103 thẻ nhập trễ (khách đến từ trước), nên % so kỳ trước của Mua và Doanh thu tuần 20–26/12 bị thấp giả. Chưa đối chiếu lại Data theo tag SMAX. Cần người xem: cặp thẻ ALIS0200/0201, ALIS0199/0218, ALIS0286/0287; 20 tour 20–25/12 chưa Master nào nhận; lịch quá ngày còn Chưa đến.
+
+### 2026-12-26 — Trang Báo cáo: tỉ lệ so với Tin nhắn, bỏ dòng ROAS (openspec report-message-rates)
+- **Thay đổi:** ô Data, Đặt cọc, Đặt lịch, Đã đến, Mua ở `/reports` hiện thêm phần trăm cạnh số = số đó / Tin nhắn. Bỏ dòng ROAS và tỷ giá dưới Doanh thu. Phễu (theo bước liền trước) và Tỉ lệ chốt giữ nguyên. Bảng Chi tiết từng ngày hiện 7 ngày gần nhất, còn lại sau nút "Xem thêm"; kèm phần trăm so với Tin nhắn, bỏ cột Chi tiêu / Data, thêm cột %Ads = Chi tiêu / Doanh thu. Tỉ lệ hiện một kiểu "X - X%" (`CountShare`); bảng Telesales bỏ cột Tỉ lệ đặt lịch (nay nằm ở Lượt đặt lịch mới), Đến trong ngày kèm tỉ lệ trên Đã đến. Thêm ô Trung bình đơn = Doanh thu / Mua; ô số xếp 5 + 6. Cột Data của bảng Telesales đổi tên thành "Khách SMAX" (cách tính giữ nguyên).
+- **File ảnh hưởng:** `components/reports/{reports-view,telesales-report-view,count-share}.tsx`, `lib/reports.ts` (+ test), `messages/*.json`, `lib/assistant-{knowledge,data}.ts`, `openspec/changes/report-message-rates/`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration.
+
 ### 2026-12-25 — Báo cáo SMAX tải nhanh, tránh SMAX treo (openspec smax-fast-load)
 - **Thay đổi:** Báo cáo SMAX gộp khách IG ↔ WA bằng 1 lượt "IG có SĐT" thay cho IG 30 ngày trước + đọc tin nhắn: 1 tuần còn 11 lượt gọi thay vì ~53. SMAX treo ngẫu nhiên ~1/30 lượt gọi: quá 2,5 giây thì gọi thêm 1 lượt song song, lấy lượt về trước (`lib/hedge.ts`), thay cho giờ chờ 4, 8, 15 giây. Đo từ máy: 1 tuần 1,3–3,7 giây. Số lệch cách cũ 5 trên 1.829 khách mới.
 - **File ảnh hưởng:** `lib/{smax-threads,hedge}.ts` (+ test), `openspec/changes/smax-fast-load/`

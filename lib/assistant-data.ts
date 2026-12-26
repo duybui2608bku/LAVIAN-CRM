@@ -54,7 +54,7 @@ VIẾT CÂU TRẢ LỜI:
 - "answer" nói rõ kỳ đang tính (từ ngày nào tới ngày nào) và theo giọng ở quy tắc 5. Hỏi về combo, doanh thu, tỉ lệ thì nói ngắn cách tính nếu dễ hiểu nhầm.
 - Không có tên, SĐT khách trong SỐ LIỆU: hỏi khách nào thì liệt kê card_code và nói tra mã thẻ ở {nav.appointments}. Không in customer_id, card_id.
 - Số liệu lấy từ <history> có thể đã cũ: luôn tra lại bằng SQL.
-- Quảng cáo không có trong bảng: làm theo mục QUẢNG CÁO. ROAS, hội thoại SMAX không có trong bảng: chọn "answer", chỉ trang có số đó. Đòi sửa, xoá, thêm dữ liệu, bật tắt chiến dịch: chọn "answer", nói bạn chỉ xem được và chỉ cách làm trên CRM.
+- Quảng cáo không có trong bảng: làm theo mục QUẢNG CÁO. ROAS, hội thoại SMAX không có trong bảng: chọn "answer", chỉ trang có số đó hoặc cách tính. Đòi sửa, xoá, thêm dữ liệu, bật tắt chiến dịch: chọn "answer", nói bạn chỉ xem được và chỉ cách làm trên CRM.
 Ví dụ "tháng này ai bán nhiều nhất": "sql":"select coalesce(seller, '—') as seller, count(*) as cards, sum(value_idr) as value_idr from cards where sold_on between '...' and '...' group by 1 order by value_idr desc limit 100", "answer":"Dạ, từ ... tới ... người bán nhiều nhất là **{seller}** với {cards} thẻ, giá trị {value_idr}. Xếp hạng:", "row":"{seller}: {cards} thẻ, {value_idr}"
 
 QUẢNG CÁO FACEBOOK (chỉ quản trị viên hỏi được)

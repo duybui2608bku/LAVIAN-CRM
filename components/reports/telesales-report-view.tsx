@@ -30,6 +30,7 @@ import { useSheetData } from "@/components/common/sheet-data";
 import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { CountShare } from "@/components/reports/count-share";
 import { Donut } from "@/components/reports/donut";
 import { RankBadge } from "@/components/reports/rank-badge";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
@@ -262,7 +263,11 @@ function StaffTable({
   const staff = withData(people, smax?.data ?? null).filter(hasActivity);
   if (overview) staff.sort((a, b) => b.bookings - a.bookings || b.arrived - a.arrived);
   const total = staffTotals(staff);
-  const rate = (r: StaffRow) => ratio(r.newBookings, r.data);
+  /** Tỉ lệ dạng chữ; không chia được → null (chỉ hiện số). */
+  const share = (a: number, b: number | null) => {
+    const v = ratio(a, b);
+    return v == null ? null : pct(v);
+  };
   // Hạng theo lượt đặt lịch, bằng nhau thì cùng hạng; bấm sắp xếp cột khác thì hạng giữ nguyên. Chưa có lịch nào thì không xếp hạng.
   const badge = (r: StaffRow) =>
     !overview ? null : r.bookings ? <RankBadge rank={bookingRank(staff, r.bookings)} /> : <span className="w-6 shrink-0" />;
@@ -270,13 +275,13 @@ function StaffTable({
   // Không có lịch hẹn trong kỳ → chỉ "-" (không "0 (-)").
   const showUp = (r: StaffCounts) =>
     r.scheduled ? (
-      <span className="tabular-nums whitespace-nowrap">
-        {num(r.arrived)}
-        <span className="text-muted-foreground"> ({pct(ratio(r.arrived, r.scheduled))})</span>
-      </span>
+      <CountShare value={num(r.arrived)} share={share(r.arrived, r.scheduled)} />
     ) : (
       <span className="text-muted-foreground">-</span>
     );
+
+  /** Đến trong ngày / Đã đến. */
+  const sameDay = (r: StaffCounts) => <CountShare value={num(r.arrivedSameDay)} share={share(r.arrivedSameDay, r.arrived)} />;
 
   /** Ô lấy từ SMAX: đang tải → vệt xám; không có số → "-" kèm lý do. */
   const smaxCell = (data: number | null, text: string) =>
@@ -300,14 +305,10 @@ function StaffTable({
       metrics: [
         { label: t("col.data"), value: smaxCell(r.data, num(r.data)) },
         { label: t("col.bookings"), value: num(r.bookings) },
-        { label: t("card.newBookings"), value: num(r.newBookings) },
+        { label: t("card.newBookings"), value: <CountShare value={num(r.newBookings)} share={share(dataBookings, r.data)} /> },
         { label: t("col.oldBookings"), value: num(r.bookings - r.newBookings) },
-        { label: t("col.bookingRate"), value: smaxCell(r.data, pct(ratio(dataBookings, r.data))) },
-        // Không có lịch hẹn → chỉ "-" (giống bảng desktop).
-        r.scheduled
-          ? { label: t("col.showUp"), value: num(r.arrived), sub: `(${pct(ratio(r.arrived, r.scheduled))})` }
-          : { label: t("col.showUp"), value: "-" },
-        { label: t("card.arrivedSameDay"), value: num(r.arrivedSameDay) },
+        { label: t("col.showUp"), value: showUp(r) },
+        { label: t("card.arrivedSameDay"), value: sameDay(r) },
       ],
     });
     return (
@@ -355,17 +356,10 @@ function StaffTable({
       sorter: overview ? (a, b) => a.bookings - b.bookings : undefined,
       render: (_, r) => <span className={cn("tabular-nums", overview && "font-semibold")}>{num(r.bookings)}</span>,
     },
-    { key: "newBookings", title: t("card.newBookings"), align: "right", sorter: overview ? (a, b) => a.newBookings - b.newBookings : undefined, render: (_, r) => <span className="tabular-nums">{num(r.newBookings)}</span> },
+    { key: "newBookings", title: t("card.newBookings"), align: "right", sorter: overview ? (a, b) => a.newBookings - b.newBookings : undefined, render: (_, r) => <CountShare value={num(r.newBookings)} share={share(r.newBookings, r.data)} /> },
     { key: "oldBookings", title: t("col.oldBookings"), align: "right", sorter: overview ? (a, b) => (a.bookings - a.newBookings) - (b.bookings - b.newBookings) : undefined, render: (_, r) => <span className="tabular-nums">{num(r.bookings - r.newBookings)}</span> },
-    {
-      key: "rate",
-      sorter: overview ? (a, b) => (rate(a) ?? -1) - (rate(b) ?? -1) : undefined,
-      title: t("col.bookingRate"),
-      align: "right",
-      render: (_, r) => smaxCell(r.data, pct(rate(r))),
-    },
     { key: "showUp", sorter: overview ? (a, b) => a.arrived - b.arrived : undefined, title: t("col.showUp"), align: "right", render: (_, r) => showUp(r) },
-    { key: "arrivedSameDay", title: t("card.arrivedSameDay"), align: "right", sorter: overview ? (a, b) => a.arrivedSameDay - b.arrivedSameDay : undefined, render: (_, r) => <span className="tabular-nums">{num(r.arrivedSameDay)}</span> },
+    { key: "arrivedSameDay", title: t("card.arrivedSameDay"), align: "right", sorter: overview ? (a, b) => a.arrivedSameDay - b.arrivedSameDay : undefined, render: (_, r) => sameDay(r) },
   ];
 
   return (
@@ -388,19 +382,16 @@ function StaffTable({
                 <span className="tabular-nums">{num(total.bookings)}</span>
               </Table.Summary.Cell>
               <Table.Summary.Cell index={3} align="right">
-                <span className="tabular-nums">{num(total.newBookings)}</span>
+                <CountShare value={num(total.newBookings)} share={share(total.dataBookings, total.data)} />
               </Table.Summary.Cell>
               <Table.Summary.Cell index={4} align="right">
                 <span className="tabular-nums">{num(total.bookings - total.newBookings)}</span>
               </Table.Summary.Cell>
               <Table.Summary.Cell index={5} align="right">
-                {smaxCell(total.data, pct(ratio(total.dataBookings, total.data)))}
-              </Table.Summary.Cell>
-              <Table.Summary.Cell index={6} align="right">
                 {showUp(total)}
               </Table.Summary.Cell>
-              <Table.Summary.Cell index={7} align="right">
-                <span className="tabular-nums">{num(total.arrivedSameDay)}</span>
+              <Table.Summary.Cell index={6} align="right">
+                {sameDay(total)}
               </Table.Summary.Cell>
             </Table.Summary.Row>
           ) : null

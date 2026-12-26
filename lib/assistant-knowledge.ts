@@ -349,11 +349,14 @@ Hoàn và huỷ:
     detail: `
 - {reports.metric.data}: khách tạo trong kỳ. {reports.metric.bookings}: lịch có ngày tạo trong kỳ. {reports.metric.arrivals}: lịch có ngày hẹn trong kỳ và khách đã đến. {reports.metric.purchases}: thẻ chưa huỷ tạo trong kỳ.
 - {reports.metric.revenue}: tiền thực thu của thẻ trong kỳ, gồm cọc trừ vào thẻ, hoàn tiền trừ ngược.
+- {reports.metric.avgOrder} = {reports.metric.revenue} chia {reports.metric.purchases}. Doanh thu gồm cả tiền khách trả trong kỳ cho thẻ mua từ kỳ trước, nên số này khác giá trị trung bình mỗi thẻ ở trang {nav.salesReport}.
+- Phần trăm cạnh số ở ô số và bảng {reports.daily}, mục {reports.metric.data}, {reports.metric.deposits}, {reports.metric.bookings}, {reports.metric.arrivals}, {reports.metric.purchases} = số đó chia {reports.metric.messages}. Ví dụ 186 data trên 1.309 tin nhắn là 14,2%. Số tăng giảm có mũi tên ở dòng dưới là so với kỳ trước.
 - Tỉ lệ chốt = Mua chia Đã đến. {reports.funnel}: tỉ lệ mỗi bước tính trên bước liền trước. Đếm theo sự kiện trong kỳ nên kỳ ngắn có thể hơn 100%.
 - Biểu đồ tròn có ô chọn: {reports.breakdown.sources}, {reports.breakdown.sales}, {reports.breakdown.tours}, {reports.breakdown.customers}. {reports.breakdown.sources} và {reports.breakdown.customers} đếm lịch tạo trong kỳ; {reports.breakdown.fresh} là khách cũng được tạo trong kỳ, {reports.breakdown.returning} là khách có từ trước kỳ. {reports.breakdown.sales} là tiền thực thu; có người bị âm do hoàn tiền thì hiện danh sách số tiền thay cho biểu đồ.
+- {reports.daily}: hiện sẵn 7 ngày gần nhất trong kỳ, bấm "Xem thêm" để mở các ngày còn lại. Dòng {reports.total} luôn tính cả kỳ. Cột {reports.adsPct} = {reports.metric.spend} chia {reports.metric.revenue}, càng thấp càng tốt; ngày chưa có doanh thu thì hiện gạch ngang. {reports.metric.costPerData} chỉ có ở ô số phía trên.
 - Cuối trang có bảng từng nhân viên của Telesales, Sales và Master trong cùng khoảng ngày. Cách tính giống trang {nav.telesales}, {nav.salesReport}, {nav.masterReport}. Bảng Telesales có huy hiệu hạng 1, 2, 3 cạnh tên, xếp theo {telesales.card.bookings}; bằng nhau thì cùng hạng.
 - Mọi số tiền ở trang này dùng một loại tiền theo ngôn ngữ đang chọn: tiếng Việt là VND, tiếng Indonesia và tiếng Anh là Rupiah. Quy đổi theo tỷ giá cố định 1 IDR = 1,6 VND, không phải tỷ giá trong ngày.
-- ROAS = {reports.metric.revenue} chia {reports.metric.spend}, sau khi đổi về cùng loại tiền; đổi ngôn ngữ không làm ROAS đổi. Ví dụ ROAS 8,85x: chi 1 đồng quảng cáo thu về 8,85 đồng. Doanh thu gồm mọi khách trong kỳ, không chỉ khách từ quảng cáo.
+- Trang không hiện ROAS và tỷ giá. Cần ROAS thì lấy {reports.metric.revenue} chia {reports.metric.spend} trên trang; hai số đã cùng loại tiền. Ví dụ 8,85: chi 1 đồng quảng cáo thu về 8,85 đồng. Doanh thu gồm mọi khách trong kỳ, không chỉ khách từ quảng cáo.
 - Hoa hồng Sales = 0,5% tiền thực thu. Thẻ tính cho Sales trên lịch hẹn; không có thì tính cho người tạo thẻ.
 - Chi tiêu và tin nhắn lấy từ Facebook Ads. Ô hiện gạch ngang là nguồn đó đang lỗi, thường do token hết hạn.`,
   },
@@ -387,10 +390,10 @@ Hoàn và huỷ:
     detail: `
 - {telesales.card.bookings}: lịch tạo trong kỳ. {telesales.card.newBookings}: lịch của khách cũng được tạo trong kỳ. {telesales.col.oldBookings}: phần còn lại, khách đã có từ trước kỳ. {telesales.card.arrived}: lịch có ngày hẹn trong kỳ và khách đã đến. {telesales.card.arrivedSameDay}: trong số đó, lịch được tạo đúng ngày hẹn (đặt và đến cùng ngày).
 - {telesales.card.confirmed} gồm cả lịch khách đã đến mà Telesales chưa bấm xác nhận.
-- {telesales.col.data}: khách mới trong kỳ mang tag tên nhân viên trên SMAX, gần bằng cột {smaxConversion.newCustomers} ở trang {nav.smaxReport} (có thể lệch vài khách nhắn cả Instagram lẫn WhatsApp). Khách chưa gắn tag tên thì không tính cho ai; gắn tag hai người thì tính cho cả hai. Cột này tải sau vài giây, xem tối đa 92 ngày.
-- {telesales.col.bookingRate} = {telesales.card.newBookings} chia {telesales.col.data}. Ví dụ 100 data, 12 lượt đặt lịch mới là 12%.
+- {telesales.col.data} (trước đây tên là Data): khách mới trong kỳ mang tag tên nhân viên trên SMAX, gần bằng cột {smaxConversion.newCustomers} ở trang {nav.smaxReport} (có thể lệch vài khách nhắn cả Instagram lẫn WhatsApp). Khách chưa gắn tag tên thì không tính cho ai; gắn tag hai người thì tính cho cả hai. Khác với {reports.metric.data} ở trang {nav.reports} là số khách tạo trong CRM, nên {telesales.col.data} thường lớn hơn nhiều. Cột này tải sau vài giây, xem tối đa 92 ngày.
+- Phần trăm cạnh số ở bảng nhân viên: {telesales.card.newBookings} chia {telesales.col.data} (tỉ lệ đặt lịch, ví dụ 100 khách, 12 lượt đặt lịch mới là "12 - 12%"); {telesales.col.showUp} chia số lịch có ngày hẹn trong kỳ; {telesales.card.arrivedSameDay} chia {telesales.col.showUp}.
 - Bảng nhân viên không gồm lịch chưa gán hoặc của người ngoài nhóm Telesales, nên dòng {telesales.total} có thể thấp hơn thẻ {telesales.card.bookings}.
-- Bảng nhân viên ẩn người không có số liệu nào trong kỳ (không data, không đặt lịch, không lịch hẹn). Không thấy tên một nhân viên: đổi sang kỳ người đó có số liệu.
+- Bảng nhân viên ẩn người không có số liệu nào trong kỳ (không khách SMAX, không đặt lịch, không lịch hẹn). Không thấy tên một nhân viên: đổi sang kỳ người đó có số liệu.
 - {telesales.col.data} hiện "-": tên tài khoản CRM không trùng tag nhân viên nào mà CRM đang nhận từ SMAX. Nhân viên mới thì nhờ người phụ trách CRM thêm tag.`,
   },
   {

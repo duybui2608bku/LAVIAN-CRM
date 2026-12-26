@@ -687,15 +687,15 @@
       "data": "Data",
       "costPerData": "Biaya / Data",
       "deposits": "DP",
+      "avgOrder": "Rata-rata order",
       "bookings": "Booking",
       "revenue": "Pendapatan",
       "arrivals": "Datang",
       "purchases": "Membeli"
     },
     "hint": {
-      "roas": "ROAS {x}x = Pendapatan / Biaya iklan",
-      "closeRate": "Rasio closing {pct}",
-      "rate": "Kurs 1 IDR = {rate} VND"
+      "ofMessages": "{pct} dari Pesan",
+      "closeRate": "Rasio closing {pct}"
     },
     "vsPrevious": "Periode sebelumnya: {value}",
     "sourceError": "Beberapa sumber data gagal — angka terkait ditampilkan “—”.",
@@ -710,6 +710,9 @@
     "trend": "Per hari",
     "noData": "Belum ada data",
     "daily": "Rincian harian",
+    "adsPct": "%Ads",
+    "showMore": "Lihat lagi ({n})",
+    "showLess": "Tampilkan lebih sedikit",
     "date": "Tanggal",
     "total": "Total",
     "salesCommission": "Komisi Sales ({rate, number}% dari uang masuk)",
@@ -742,14 +745,13 @@
     "rank": "Peringkat {n}",
     "col": {
       "staff": "Staf",
-      "data": "Data",
+      "data": "Pelanggan SMAX",
       "bookings": "Booking",
       "oldBookings": "Booking lama",
-      "bookingRate": "Rasio booking",
       "showUp": "Sudah datang"
     },
     "total": "Total",
-    "smaxUnavailable": "Data dari SMAX gagal dimuat",
+    "smaxUnavailable": "Jumlah pelanggan dari SMAX gagal dimuat",
     "noTag": "Nama ini belum punya tag staf di SMAX",
     "noStaff": "Tidak ada staf Telesales dengan data pada periode ini",
     "sources": "Booking per sumber",

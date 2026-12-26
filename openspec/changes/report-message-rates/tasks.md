@@ -1,0 +1,12 @@
+# Việc cần làm
+
+- [x] 1.1 Tỉ lệ so với Tin nhắn ở 5 ô số
+- [x] 1.2 Bỏ dòng ROAS và tỷ giá, dọn khoá dịch
+- [x] 1.3 Cập nhật kiến thức trợ lý
+- [x] 2.1 typecheck, lint, test
+- [x] 1.4 Bảng Chi tiết từng ngày: 7 dòng + "Xem thêm"
+- [x] 1.5 Bảng: phần trăm cạnh số, bỏ Chi tiêu / Data, thêm %Ads
+- [x] 1.6 Bảng Telesales: "X - X%", bỏ cột Tỉ lệ đặt lịch, tỉ lệ cho Đến trong ngày
+- [x] 1.7 Ô Trung bình đơn, xếp lại ô số
+- [x] 1.8 Đổi tên cột Data của bảng Telesales thành "Khách SMAX"
+- [ ] 2.2 Xem trên trình duyệt

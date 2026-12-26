@@ -687,15 +687,15 @@
       "data": "Data",
       "costPerData": "Chi tiêu / Data",
       "deposits": "Đặt cọc",
+      "avgOrder": "Trung bình đơn",
       "bookings": "Đặt lịch",
       "revenue": "Doanh thu",
       "arrivals": "Đã đến",
       "purchases": "Mua"
     },
     "hint": {
-      "roas": "ROAS {x}x = Doanh thu / Chi tiêu",
-      "closeRate": "Tỉ lệ chốt {pct}",
-      "rate": "Quy đổi 1 IDR = {rate} VND"
+      "ofMessages": "{pct} so với Tin nhắn",
+      "closeRate": "Tỉ lệ chốt {pct}"
     },
     "vsPrevious": "Kỳ trước: {value}",
     "sourceError": "Một số nguồn dữ liệu bị lỗi — các ô liên quan hiện “—”.",
@@ -710,6 +710,9 @@
     "trend": "Theo ngày",
     "noData": "Chưa có dữ liệu",
     "daily": "Chi tiết từng ngày",
+    "adsPct": "%Ads",
+    "showMore": "Xem thêm ({n})",
+    "showLess": "Thu gọn",
     "date": "Ngày",
     "total": "Tổng",
     "salesCommission": "Hoa hồng Sales ({rate, number}% tiền thực thu)",
@@ -742,14 +745,13 @@
     "rank": "Hạng {n}",
     "col": {
       "staff": "Nhân viên",
-      "data": "Data",
+      "data": "Khách SMAX",
       "bookings": "Lượt đặt lịch",
       "oldBookings": "Lượt đặt lịch cũ",
-      "bookingRate": "Tỉ lệ đặt lịch",
       "showUp": "Đã đến"
     },
     "total": "Tổng",
-    "smaxUnavailable": "Chưa tải được Data từ SMAX",
+    "smaxUnavailable": "Chưa tải được số khách từ SMAX",
     "noTag": "Tên này chưa có tag nhân viên trên SMAX",
     "noStaff": "Không có nhân viên Telesales nào có số liệu trong kỳ này",
     "sources": "Đặt lịch theo nguồn",
