@@ -13,7 +13,7 @@ const cell = (column: string, value: unknown, lang: DataLang = "vi") => formatCe
 
 test("số liệu: một dòng điền vào câu, nhiều dòng thành danh sách", () => {
   const q = { sql: "", answer: "Dạ có {n} thẻ, {tien_idr}.", row: "", empty: "Dạ chưa có." };
-  assert.equal(renderData(q, [{ n: 1234, tien_idr: 1000000 }], vi, "vi").replace(/\u00a0/g, " "), "Dạ có 1.234 thẻ, Rp 1.000.000 (≈ 1.600.000 ₫).");
+  assert.equal(renderData(q, [{ n: 1234, tien_idr: 1000000 }], vi, "vi").replace(/\u00a0/g, " "), "Dạ có 1.234 thẻ, 1.600.000 ₫.");
   assert.equal(renderData(q, [], vi, "vi"), "Dạ chưa có.");
   const rows = Array.from({ length: 25 }, (_, i) => ({ seller: `S${i}`, n: i }));
   const list = renderData({ ...q, answer: "{total_rows} người, nhiều nhất {seller}:", row: "{seller}: {n}" }, rows, vi, "vi").split("\n");

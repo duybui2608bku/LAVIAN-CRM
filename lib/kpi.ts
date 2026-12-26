@@ -3,7 +3,7 @@
  * Quản lý bán hàng đều tính theo file này. Đổi định nghĩa → chỉ sửa ở đây.
  *  - Đặt lịch       = lịch hẹn có NGÀY TẠO trong kỳ (`bookedIn`).
  *  - Đã đến         = lịch có NGÀY HẸN trong kỳ và `visit_status` đã đến (`arrivedIn`).
- *  - Mua            = thẻ liệu trình chưa huỷ TẠO trong kỳ. Tỉ lệ chốt = Mua / Đã đến.
+ *  - Mua            = thẻ liệu trình chưa huỷ TẠO trong kỳ. Tỉ lệ chốt ở Báo cáo Sales = Mua / khách có hẹn (lib/sales-report.ts).
  *  - Data           = khách TẠO trong kỳ, theo nguồn đang chọn (CRM / sheet cũ) — không trang nào tự cộng thêm nguồn khác.
  *  Đếm theo sự kiện trong kỳ, không theo nhóm khách → kỳ ngắn có thể > 100% (khách tháng trước đến tháng này).
  *  - Doanh thu      = giá trị thẻ chưa huỷ TẠO trong kỳ; Thực thu = tiền thu ở thẻ trong kỳ (chủ dự án chốt 2026-12-26).

@@ -36,7 +36,7 @@ import { SOURCE_OPTIONS } from "@/components/common/source-icon";
 import { staffName, staffOptions } from "@/components/common/user-avatar";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { nearestByCustomer } from "@/lib/appointments";
-import { formatRupiah } from "@/lib/currency";
+import { useMoney } from "@/hooks/use-money";
 import { PROVINCES } from "@/lib/id-regions";
 import { matchesCustomerFilters, optionLabel } from "@/lib/customers";
 import { toast } from "@/lib/toast";
@@ -80,6 +80,7 @@ export function CustomersManager({
   appointments: PipelineAppointment[];
 }) {
   const groups = useServiceGroups();
+  const fmtMoney = useMoney();
   const t = useTranslations("customers");
   const tc = useTranslations("common");
   const locale = useLocale();
@@ -267,7 +268,7 @@ export function CustomersManager({
                 onClick={(e) => e.stopPropagation()}
               />
             )}
-            {v ? <span className="tabular-nums">{formatRupiah(Number(v))}</span> : null}
+            {v ? <span className="tabular-nums">{fmtMoney(Number(v))}</span> : null}
           </div>
         ) : DASH,
     },

@@ -12,7 +12,7 @@ import { ConfirmAction } from "@/components/common/confirm-action";
 import { DataTable } from "@/components/common/data-table";
 import { SearchInput } from "@/components/common/filter-controls";
 import { FormDrawer } from "@/components/common/form-drawer";
-import { MoneyInput } from "@/components/common/money-input";
+import { MoneyInput, RupiahTarget } from "@/components/common/money-input";
 import { NameButton, NamePhone } from "@/components/common/name-phone";
 import { useCan } from "@/components/common/permissions";
 import { Section } from "@/components/common/section";
@@ -20,7 +20,7 @@ import { StatCard } from "@/components/common/stat-card";
 import { staffName, type StaffRef } from "@/components/common/user-avatar";
 import { useCustomer360 } from "@/components/customers/customer-360/customer-360-modal";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
-import { formatRupiah } from "@/lib/currency";
+import { useMoney } from "@/hooks/use-money";
 import { CUSTOMER_OPTIONS } from "@/lib/customer-options";
 import { matchesNameOrPhone, optionLabel } from "@/lib/customers";
 import { isValidPhone, normalizePhone } from "@/lib/phone";
@@ -29,7 +29,6 @@ import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { ReferralPayout, ReferredCustomer, Referrer } from "@/types/referral";
 
-const money = (v: number) => <span className="tabular-nums">{formatRupiah(v)}</span>;
 /** Còn phải trả: âm (đã chi dư do hoàn tiền) = đỏ, 0 = màu phụ. */
 const owedCls = (v: number) => cn("tabular-nums", v < 0 ? "text-destructive" : v === 0 && "text-muted-foreground");
 
@@ -41,6 +40,7 @@ export function ReferralsView({ referrers, customers, payouts, staff, isAdmin }:
   staff: StaffRef[];
   isAdmin: boolean;
 }) {
+  const fmtMoney = useMoney();
   const t = useTranslations("referrals");
   const canEdit = useCan()("referrals.edit");
   const [search, setSearch] = useState("");
@@ -60,19 +60,19 @@ export function ReferralsView({ referrers, customers, payouts, staff, isAdmin }:
     </div> },
     { title: t("customers"), width: 110, align: "right", render: (_, r) => <span className="tabular-nums">{r.customers}</span> },
     { title: t("buyers"), width: 110, align: "right", render: (_, r) => <span className="tabular-nums">{r.buyers}</span> },
-    { title: t("collected"), width: 150, align: "right", render: (_, r) => money(r.collected) },
-    { title: t("commission", { rate: REFERRAL_RATE * 100 }), width: 150, align: "right", render: (_, r) => money(r.commission) },
-    { title: t("paid"), width: 150, align: "right", render: (_, r) => money(r.paid) },
-    { title: t("owed"), width: 150, align: "right", render: (_, r) => <span className={owedCls(r.owed)}>{formatRupiah(r.owed)}</span> },
+    { title: t("collected"), width: 150, align: "right", render: (_, r) => fmtMoney(r.collected) },
+    { title: t("commission", { rate: REFERRAL_RATE * 100 }), width: 150, align: "right", render: (_, r) => fmtMoney(r.commission) },
+    { title: t("paid"), width: 150, align: "right", render: (_, r) => fmtMoney(r.paid) },
+    { title: t("owed"), width: 150, align: "right", render: (_, r) => <span className={owedCls(r.owed)}>{fmtMoney(r.owed)}</span> },
   ];
 
   return <Page>
     <PageHeader title={t("title")} />
     <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
       <StatCard label={t("count")} value={shown.length} icon={Handshake} />
-      <StatCard label={t("commission", { rate: REFERRAL_RATE * 100 })} value={formatRupiah(sum("commission"))} icon={ReceiptText} iconTone="info" />
-      <StatCard label={t("paid")} value={formatRupiah(sum("paid"))} icon={HandCoins} iconTone="success" />
-      <StatCard label={t("owed")} value={formatRupiah(sum("owed"))} icon={Wallet} iconTone="warning" />
+      <StatCard label={t("commission", { rate: REFERRAL_RATE * 100 })} value={fmtMoney(sum("commission"))} icon={ReceiptText} iconTone="info" />
+      <StatCard label={t("paid")} value={fmtMoney(sum("paid"))} icon={HandCoins} iconTone="success" />
+      <StatCard label={t("owed")} value={fmtMoney(sum("owed"))} icon={Wallet} iconTone="warning" />
     </div>
     <PageToolbar>
       {canEdit && <Button type="primary" icon={<Plus className="size-4" />} onClick={() => setOpenId(null)}>{t("add")}</Button>}
@@ -97,6 +97,7 @@ function ReferrerDrawer({ row, customers, payouts, staff, canEdit, isAdmin, onPr
   onProfile: (customerId: string) => void; // mở hồ sơ 360°
   onClose: () => void;
 }) {
+  const fmtMoney = useMoney();
   const t = useTranslations("referrals");
   const tt = useTranslations("tour");
   const locale = useLocale();
@@ -130,9 +131,9 @@ function ReferrerDrawer({ row, customers, payouts, staff, canEdit, isAdmin, onPr
         <Button danger icon={<Trash2 className="size-4" />}>{t("delete")}</Button>
       </ConfirmAction> : null}>
     {row && <div className="mb-5 grid grid-cols-3 gap-2">
-      <StatCard label={t("commission", { rate: REFERRAL_RATE * 100 })} value={formatRupiah(row.commission)} />
-      <StatCard label={t("paid")} value={formatRupiah(row.paid)} />
-      <StatCard label={t("owed")} value={<span className={owedCls(row.owed)}>{formatRupiah(row.owed)}</span>} />
+      <StatCard label={t("commission", { rate: REFERRAL_RATE * 100 })} value={fmtMoney(row.commission)} />
+      <StatCard label={t("paid")} value={fmtMoney(row.paid)} />
+      <StatCard label={t("owed")} value={<span className={owedCls(row.owed)}>{fmtMoney(row.owed)}</span>} />
     </div>}
     <Form form={form} layout="vertical" requiredMark={false} onFinish={save} disabled={!canEdit}
       initialValues={{ full_name: row?.full_name ?? "", phone: row?.phone ?? "", note: row?.note ?? "" }}>
@@ -156,7 +157,7 @@ function ReferrerDrawer({ row, customers, payouts, staff, canEdit, isAdmin, onPr
               name={<NameButton label={tt("openProfile")} onClick={() => onProfile(c.customer_id)}>{c.full_name}</NameButton>} />
             {stage(c.stage)}
             <div className="w-32 text-right leading-tight">
-              <div>{money(c.collected)}</div>
+              <div>{fmtMoney(c.collected)}</div>
               <div className="text-xs text-muted-foreground">{t("cardCount", { count: c.cards })}</div>
             </div>
           </li>)}
@@ -164,6 +165,7 @@ function ReferrerDrawer({ row, customers, payouts, staff, canEdit, isAdmin, onPr
       </Section>
       <Section title={t("payouts")} className="mt-6">
         {canEdit && <div className="flex flex-wrap items-center gap-2">
+          <RupiahTarget label={t("owed")} idr={row.owed} />
           <MoneyInput value={amount} onChange={setAmount} min={1} className="w-44" ariaLabel={t("amount")} />
           <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("payoutNote")} maxLength={1000} className="min-w-40 flex-1" />
           <Button type="primary" loading={pending} disabled={!amount}
@@ -174,7 +176,7 @@ function ReferrerDrawer({ row, customers, payouts, staff, canEdit, isAdmin, onPr
         {payouts.length ? <ul className="divide-y divide-border">
           {payouts.map((p) => <li key={p.id} className="flex items-center gap-3 py-2">
             <div className="min-w-0 flex-1 leading-tight">
-              <div className="font-medium">{money(p.amount)}</div>
+              <div className="font-medium">{fmtMoney(p.amount)}</div>
               <div className="truncate text-xs text-muted-foreground">
                 {dayjs(p.paid_at).format("DD/MM/YYYY HH:mm")}{p.note ? ` · ${p.note}` : ""}
               </div>

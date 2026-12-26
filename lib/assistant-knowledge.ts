@@ -37,7 +37,7 @@ export const TOPICS: readonly Topic[] = [
 - Dữ liệu người khác vừa sửa có thể trễ tối đa 30 giây; tải lại trang là thấy bản mới.
 - Dán ảnh: bấm vào ô ảnh rồi Ctrl + V. Ghi chú: Ctrl + Enter để lưu nhanh.
 - Điện thoại: mở menu của trình duyệt, chọn "Thêm vào màn hình chính" để dùng CRM như một ứng dụng.
-- Ngày giờ trong CRM theo giờ Việt Nam / Jakarta (UTC+7). Tiền là Rupiah; riêng công và giá tour của Master hiện VND.
+- Ngày giờ trong CRM theo giờ Việt Nam / Jakarta (UTC+7). Số tiền trên màn hình theo ngôn ngữ đang chọn: tiếng Việt là VND, tiếng Indonesia và tiếng Anh là Rupiah; riêng công và giá tour của Master luôn là VND. Quy đổi theo tỷ giá cố định, không phải tỷ giá trong ngày. Ô nhập tiền (có chữ Rp ở đầu ô), số giới hạn cạnh ô nhập, thẻ in và phiếu tour luôn là Rupiah: nhập đúng số Rupiah đã thu, không nhập số VND.
 - Trang báo lỗi: bấm {errors.retry} hoặc tải lại. Vẫn lỗi thì chụp màn hình gửi qua {nav.feedback}.
 - Báo {serverErrors.forbidden}: việc đó thuộc bộ phận khác hoặc chỉ quản trị viên làm; nếu là việc của bạn thì nhờ quản trị viên kiểm tra quyền của bộ phận.
 - Báo {serverErrors.sessionExpired}: đăng nhập đã lâu, tải lại trang rồi đăng nhập lại.`,
@@ -338,7 +338,7 @@ Hoàn và huỷ:
     href: "/services",
     overview: "{nav.services}: bảng nhóm dịch vụ và giá niêm yết.",
     detail: `
-- Xem nhóm dịch vụ, tên, giá Rupiah. Người chỉ có quyền xem thì không sửa được.
+- Xem nhóm dịch vụ, tên, giá. Khi sửa thì nhập giá Rupiah. Người chỉ có quyền xem thì không sửa được.
 - Người có quyền sửa: thêm, đổi giá, bật / tắt {services.colActive}. {services.tourableLabel}: bật thì dịch vụ sinh tour và tính công Master; tắt cho mực, phí, sản phẩm.
 - Dịch vụ đã dùng trong lịch, tour hoặc thẻ thì không xoá được, hãy tắt {services.colActive}. Đổi giá niêm yết không đổi thẻ đã bán.`,
   },
@@ -354,7 +354,7 @@ Hoàn và huỷ:
 - {reports.metric.purchases} (trước đây tên là Mua): thẻ chưa huỷ tạo trong kỳ; một khách mua hai thẻ tính là hai.
 - {reports.metric.revenue}: giá trị các thẻ bán trong kỳ, đã trừ voucher, kể cả phần khách còn nợ. {reports.metric.collected}: tiền thu được trong kỳ, gồm cọc trừ vào thẻ và tiền khách trả cho thẻ mua từ trước, hoàn tiền trừ ngược; vì vậy có thể cao hơn {reports.metric.revenue}. Trước 26/12/2026 ô {reports.metric.revenue} là tiền thu, nay là số ở ô {reports.metric.collected}.
 - {reports.metric.avgOrder} (dòng dưới ô {reports.metric.revenue}) = {reports.metric.revenue} chia {reports.metric.purchases}.
-- Dòng phần trăm dưới số chính ghi rõ so với gì: {reports.metric.data}, {reports.metric.bookings} chia {reports.metric.messages}; {reports.metric.deposits}, {reports.metric.cancelled}, {reports.metric.noShows} chia {reports.metric.bookings}; {reports.metric.purchases} chia {reports.metric.arrivals} (tỉ lệ chốt). Dòng cuối có mũi tên là tăng giảm so với kỳ liền trước cùng số ngày; với chi phí, {reports.metric.adsPct}, {reports.metric.cancelled}, {reports.metric.noShows} thì giảm là tốt.
+- Phần trăm cạnh số chính ghi rõ so với gì: {reports.metric.data}, {reports.metric.bookings} chia {reports.metric.messages}; {reports.metric.deposits}, {reports.metric.cancelled}, {reports.metric.noShows} chia {reports.metric.bookings}; {reports.metric.purchases} chia {reports.metric.arrivals} (tỉ lệ chốt). Số có mũi tên ở dòng dưới là tăng giảm so với kỳ liền trước cùng số ngày; với chi phí, {reports.metric.adsPct}, {reports.metric.cancelled}, {reports.metric.noShows} thì giảm là tốt.
 - Đếm theo sự kiện trong kỳ nên kỳ ngắn có thể hơn 100%: khách đến, hủy, không đến tính theo ngày hẹn, còn Booking tính theo ngày tạo.
 - Bảng {reports.daily}: phần trăm cạnh số ở mọi cột đều chia {reports.metric.messages}. Ví dụ 186 khách tiềm năng trên 1.309 tin nhắn là 14,2%.
 - {reports.metric.adsPct} = {reports.metric.spend} chia {reports.metric.revenue}, càng thấp càng tốt; chưa có doanh thu thì hiện gạch ngang.
@@ -377,9 +377,9 @@ Hoàn và huỷ:
     detail: `
 - Sales chỉ thấy số của mình; Sales Leader và quản trị viên thấy cả team.
 - {salesReport.value} và {salesReport.cards}: thẻ chưa huỷ tạo trong kỳ. {salesReport.collected}: tiền thu trong kỳ, kể cả của thẻ kỳ trước, trừ tiền hoàn. {salesReport.upsale}: tính theo ngày bán thêm, kể cả trên thẻ kỳ trước.
-- {salesReport.closeRate} = {salesReport.cards} chia {salesReport.arrived}. Lịch quá ngày còn Chưa đến làm tỉ lệ cao hơn thật, cần cập nhật trạng thái lịch.
+- {salesReport.closeRate} = {salesReport.cards} chia khách có hẹn. Khách có hẹn = {salesReport.arrived} cộng khách {salesReport.noPurchase} mà lịch còn {appointments.visitStatus.waiting}. Trước 26/12/2026 chỉ chia cho {salesReport.arrived} nên tỉ lệ cao hơn. Khách chưa gán Sales nằm ở dòng {salesReport.unassigned}, không kéo tỉ lệ của từng Sales xuống.
 - {salesReport.perBuyer} (trước đây tên là TB / khách mua) = {salesReport.value} chia số khách mua trong kỳ. Trang {nav.reports} lấy {reports.metric.revenue} chia số thẻ, nên hai số có thể lệch. Một khách mua nhiều thẻ chỉ đếm một lần, nên số này có thể cao hơn trung bình mỗi thẻ ở ô {salesReport.cards}.
-- {salesReport.noPurchase}: số lịch {appointments.visitStatus.no_purchase} có ngày hẹn trong kỳ, đã nằm trong {salesReport.arrived}. Bảng {salesReport.reasons} đếm theo từng lý do; Sales chỉ thấy khách của mình. Khách đến chưa mua mà Sales còn để {appointments.visitStatus.arrived} thì không được đếm ở đây.
+- {salesReport.noPurchase}: lịch {appointments.visitStatus.no_purchase}, cộng khách có hẹn trong kỳ mà tới nay chưa có thẻ, kể cả lịch còn {appointments.visitStatus.waiting}. Không tính khách có tiền cọc, lịch hôm nay và hôm qua, lịch đã huỷ hoặc đổi, khách đã mua thẻ trước đó. Mỗi khách tính một lần, ở lịch gần nhất; khách mua thẻ sau thì tự ra khỏi số này. Bảng {salesReport.reasons} đếm theo từng lý do, chưa ghi lý do thì vào dòng {salesReport.reasonNone}; Sales chỉ thấy khách của mình.
 - Hoa hồng Sales là 0,5% tiền đã thu. Thẻ tính cho Sales trên lịch hẹn; không có thì tính cho người tạo thẻ.
 - {salesReport.voucher}: tiền voucher đã giảm trên thẻ tạo trong kỳ của Sales đó, trong ngoặc là số thẻ. Muốn biết voucher thuộc khách của Telesales nào thì xem cột {telesales.col.voucher} ở bảng nhân viên Telesales.
 - {salesReport.dueNow}: số tiền khách còn nợ lúc này, không theo khoảng ngày.`,

@@ -19,7 +19,7 @@ import {
 
 import { getAdMessages } from "@/app/(app)/customers/actions";
 import { DASH } from "@/components/common/cells";
-import { formatRupiah } from "@/lib/currency";
+import { useMoney } from "@/hooks/use-money";
 import { matchesCustomerFilters } from "@/lib/customers";
 import { formatISODate } from "@/lib/date";
 import { arrivedIn, bookedIn, hasDeposit } from "@/lib/kpi";
@@ -72,6 +72,7 @@ export function CustomerPipeline({
   from: string;
   to: string;
 }) {
+  const fmtMoney = useMoney();
   const t = useTranslations("customers.pipeline");
   const locale = useLocale();
 
@@ -117,7 +118,7 @@ export function CustomerPipeline({
       icon: Wallet,
       tone: "warning",
       value: deposited.length,
-      extra: formatRupiah(deposited.reduce((s, c) => s + Number(c.deposit_amount ?? 0), 0)),
+      extra: fmtMoney(deposited.reduce((s, c) => s + Number(c.deposit_amount ?? 0), 0)),
     },
     { key: "showUp", icon: CircleCheck, tone: "success", value: appointments.filter((a) => arrivedIn(a, rangeFrom, rangeTo)).length },
   ];

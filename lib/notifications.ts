@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
 
-import { formatIdr } from "./currency.ts";
+import { formatRupiah } from "./currency.ts";
 
 /** Dòng bảng `notifications` (chữ dựng ở client theo kind + data — migration 20261128100000). */
 export type AppNotification = {
@@ -38,7 +38,7 @@ const digest = (d: Record<string, unknown>, todayKey: string, overdueKey: string
     count(d.overdue) ? [overdueKey, { n: count(d.overdue) }] as Part : null].filter((p): p is Part => !!p);
 
 /** Khoá i18n (namespace `notify`) + tham số của 1 thông báo; nhiều phần nối bằng " · ". Kind lạ → []. */
-export function notificationParts(n: Pick<AppNotification, "kind" | "data">): Part[] {
+export function notificationParts(n: Pick<AppNotification, "kind" | "data">, money: (idr: number) => string = formatRupiah): Part[] {
   const d = n.data ?? {};
   const customer = str(d.customer);
   switch (n.kind) {
@@ -62,14 +62,14 @@ export function notificationParts(n: Pick<AppNotification, "kind" | "data">): Pa
     case "card_created":
     case "card_payment":
     case "card_cancelled":
-      return [[n.kind, { customer, code: str(d.code), amount: formatIdr(count(d.amount)) }]];
+      return [[n.kind, { customer, code: str(d.code), amount: money(count(d.amount)) }]];
     case "card_refund_requested":
-      return [[n.kind, { by: str(d.by), customer, code: str(d.code), amount: formatIdr(count(d.amount)) }]];
+      return [[n.kind, { by: str(d.by), customer, code: str(d.code), amount: money(count(d.amount)) }]];
     case "card_refund_rejected":
-      return [[n.kind, { customer, code: str(d.code), amount: formatIdr(count(d.amount)) }]];
+      return [[n.kind, { customer, code: str(d.code), amount: money(count(d.amount)) }]];
     case "card_refunded":
       return [[d.service ? "card_refunded_service" : "card_refunded",
-        { customer, code: str(d.code), amount: formatIdr(count(d.amount)), service: str(d.service) }]];
+        { customer, code: str(d.code), amount: money(count(d.amount)), service: str(d.service) }]];
     case "document_new":
     case "document_comment":
     case "document_reply":

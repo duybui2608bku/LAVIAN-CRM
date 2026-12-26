@@ -26,7 +26,8 @@ import { runAction, kindText, TourDrawer, TourStatusTag, type TourMe } from "@/c
 import { groupByTechnician } from "@/components/tour/tour-data";
 import { PhotoCountButton, TourPhotosModal } from "@/components/tour/tour-photos";
 import { TourSlips } from "@/components/tour/tour-slips";
-import { formatRupiah, toVnd } from "@/lib/currency";
+import { useMoney } from "@/hooks/use-money";
+import { toVnd } from "@/lib/currency";
 import { useRangeNav } from "@/hooks/use-range-nav";
 import type { DateRange } from "@/lib/date-presets";
 import { matchesNameOrPhone } from "@/lib/customers";
@@ -293,6 +294,7 @@ function CardActionsRow({ children }: { children: React.ReactNode }) {
 // ───────────────────────── CSKH / admin ─────────────────────────
 
 function TourTable({ me, range, shownRange, loading, tours, services, staff, onOpen, onPhotos, goRange, cardOf, onProfile }: ViewProps) {
+  const fmtMoney = useMoney();
   const t = useTranslations("tour");
   const confirm = useConfirm();
   const serviceLabel = useServiceLabel(services);
@@ -339,9 +341,9 @@ function TourTable({ me, range, shownRange, loading, tours, services, staff, onO
     { title: t("technician"), width: 170, render: (_, r) => staffName(staff, r.technician_id) },
     { title: t("photos"), width: 90, render: (_, r) => <PhotoCountButton tour={r} onOpen={onPhotos} /> },
     { title: t("bill"), width: 140, align: "right", render: (_, r) =>
-      tourBill(r) == null ? DASH : <span className="tabular-nums">{formatRupiah(tourBill(r)!)}</span> },
+      tourBill(r) == null ? DASH : <span className="tabular-nums">{fmtMoney(tourBill(r)!)}</span> },
     { title: t("commission"), width: 120, align: "right", render: (_, r) =>
-      r.planned ? DASH : <span className="tabular-nums">{formatRupiah(tourCommission(r))}</span> },
+      r.planned ? DASH : <span className="tabular-nums">{fmtMoney(tourCommission(r))}</span> },
     { title: t("status"), width: 140, render: (_, r) => <TourStatusTag tour={r} /> },
     { key: "actions", width: 56, align: "right", fixed: "right", render: (_, r) => <div onClick={(e) => e.stopPropagation()}>
       <RowActions label={t("actions")} items={[
@@ -374,8 +376,8 @@ function TourTable({ me, range, shownRange, loading, tours, services, staff, onO
       <StatCard label={t("status_planned")} value={count("planned")} icon={CalendarClock} iconTone="info" />
       <StatCard label={t("status_pending")} value={count("pending")} icon={Hourglass} iconTone="warning" />
       <StatCard label={t("status_claimed")} value={count("claimed")} icon={CircleDashed} iconTone="info" />
-      <StatCard label={t("bill")} value={formatRupiah(total)} icon={ReceiptText} iconTone="primary" />
-      <StatCard label={t("commission")} value={formatRupiah(commission)} icon={HandCoins} iconTone="success" />
+      <StatCard label={t("bill")} value={fmtMoney(total)} icon={ReceiptText} iconTone="primary" />
+      <StatCard label={t("commission")} value={fmtMoney(commission)} icon={HandCoins} iconTone="success" />
     </div>
     <PageToolbar>
       <RangePicker range={shownRange} goRange={goRange} />

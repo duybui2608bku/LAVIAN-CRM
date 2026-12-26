@@ -17,7 +17,7 @@ import { UserAvatar } from "@/components/common/user-avatar";
 import { VoucherCell } from "@/components/reports/count-share";
 import { DeltaHint } from "@/components/reports/delta-hint";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
-import { formatFromIdr, formatRupiah, type ReportCurrency } from "@/lib/currency";
+import { useMoney } from "@/hooks/use-money";
 import { ratio, SALES_RATE } from "@/lib/reports";
 import type { SalesReportData, SalesTotals, SellerRow } from "@/lib/sales-report";
 import { cn } from "@/lib/utils";
@@ -26,6 +26,7 @@ import type { NoPurchaseReason } from "@/types/appointment";
 /** Báo cáo Sales: `team` = cả team (quản trị viên, Sales Leader); ngược lại chỉ số của người đang xem. */
 export function SalesReportView({ team }: { team: boolean }) {
   const t = useTranslations("salesReport");
+  const fmtMoney = useMoney();
   const locale = useLocale();
   const [range, setRange] = React.useState(() => initialRange("thisMonth"));
   const [report, setReport] = React.useState<Awaited<ReturnType<typeof getSalesReport>> | null>(null);
@@ -46,7 +47,7 @@ export function SalesReportView({ team }: { team: boolean }) {
   const num = (v: number) => v.toLocaleString(locale);
   const pct = (v: number | null) => (v == null ? "—" : `${(v * 100).toLocaleString(locale, { maximumFractionDigits: 1 })}%`);
 
-  const value = (v?: number) => (v == null ? "—" : formatRupiah(v));
+  const value = (v?: number) => (v == null ? "—" : fmtMoney(v));
   const avg = total ? ratio(total.value, total.cards) : null;
   const perBuyer = (s?: SalesTotals) => (s ? ratio(s.value, s.buyers) : null) ?? undefined;
   const avgBuyer = perBuyer(total ?? undefined);
@@ -64,13 +65,13 @@ export function SalesReportView({ team }: { team: boolean }) {
           <StatCard label={t("collected")} icon={Wallet} iconTone="success" loading={!report} value={value(total?.collected)}
             hint={<DeltaHint cur={total?.collected} prev={data?.prev.collected} />} />
           <StatCard label={t("cards")} icon={CreditCard} loading={!report} value={total ? num(total.cards) : "—"}
-            hint={<DeltaHint cur={total?.cards} prev={data?.prev.cards} note={avg == null ? null : t("average", { value: formatRupiah(Math.round(avg)) })} />} />
+            hint={<DeltaHint cur={total?.cards} prev={data?.prev.cards} note={avg == null ? null : t("average", { value: fmtMoney(Math.round(avg)) })} />} />
           <StatCard label={t("perBuyer")} icon={ShoppingBag} loading={!report} value={value(avgBuyer == null ? undefined : Math.round(avgBuyer))}
             hint={<DeltaHint cur={avgBuyer} prev={perBuyer(data?.prev)} note={total ? t("buyers", { n: num(total.buyers) }) : null} />} />
-          <StatCard label={t("closeRate")} icon={Target} iconTone="info" loading={!report} value={pct(total ? ratio(total.cards, total.arrived) : null)}
-            hint={total ? t("ofArrived", { n: num(total.arrived) }) : null} />
+          <StatCard label={t("closeRate")} icon={Target} iconTone="info" loading={!report} value={pct(total ? ratio(total.cards, total.expected) : null)}
+            hint={total ? t("ofExpected", { n: num(total.expected) }) : null} />
           <StatCard label={t("noPurchase")} icon={UserX} iconTone="destructive" loading={!report} value={total ? num(total.noPurchase) : "—"}
-            hint={total?.arrived ? t("shareOfArrived", { pct: pct(ratio(total.noPurchase, total.arrived)) }) : null} />
+            hint={total?.expected ? t("shareOfExpected", { pct: pct(ratio(total.noPurchase, total.expected)) }) : null} />
           <StatCard label={t("upsale")} icon={TrendingUp} iconTone="info" loading={!report} value={value(total?.upsale)}
             hint={<DeltaHint cur={total?.upsale} prev={data?.prev.upsale} />} />
           <StatCard label={t("dueNow")} icon={HandCoins} iconTone="warning" loading={!report} value={value(total?.due)}
@@ -78,7 +79,7 @@ export function SalesReportView({ team }: { team: boolean }) {
         </div>
 
         {team ? null : <p className="text-sm text-muted-foreground">
-          {total ? t("mine", { commission: formatRupiah(total.commission), discount: formatRupiah(total.discount), n: num(total.vouchers) }) : null}
+          {total ? t("mine", { commission: fmtMoney(total.commission), discount: fmtMoney(total.discount), n: num(total.vouchers) }) : null}
         </p>}
 
         {team ? <Section title={t("bySeller")}>
@@ -93,7 +94,7 @@ export function SalesReportView({ team }: { team: boolean }) {
   );
 }
 
-/** Lý do khách đến không mua: số khách + tỉ trọng trên tổng khách không mua. */
+/** Lý do khách không mua: số khách + tỉ trọng trên tổng khách không mua. */
 function NoPurchaseTable({ reasons, loading }: { reasons: SalesReportData["reasons"]; loading: boolean }) {
   const t = useTranslations("salesReport");
   const tr = useTranslations("appointments.noPurchaseReason");
@@ -102,7 +103,7 @@ function NoPurchaseTable({ reasons, loading }: { reasons: SalesReportData["reaso
   return (
     <DataTable<SalesReportData["reasons"][number]> rowKey="reason" pageSize={0} loading={loading} dataSource={reasons} empty={t("reasonsEmpty")}
       columns={[
-        { key: "reason", title: t("reason"), render: (_, r) => tr(r.reason as NoPurchaseReason) },
+        { key: "reason", title: t("reason"), render: (_, r) => r.reason === "none" ? t("reasonNone") : tr(r.reason as NoPurchaseReason) },
         { key: "n", title: t("customers"), align: "right", width: 110, render: (_, r) => <span className="tabular-nums">{r.n.toLocaleString(locale)}</span> },
         { key: "share", title: t("share"), align: "right", width: 90, render: (_, r) => <span className="tabular-nums">
           {(r.n / total).toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 })}</span> },
@@ -110,21 +111,20 @@ function NoPurchaseTable({ reasons, loading }: { reasons: SalesReportData["reaso
   );
 }
 
-export function SalesTeamTable({ data, loading, currency = "IDR", brief }: {
+export function SalesTeamTable({ data, loading, brief }: {
   data: Pick<SalesReportData, "cur" | "sellers"> | null;
   loading: boolean;
-  /** Loại tiền hiển thị; số liệu gốc luôn là Rupiah. */
-  currency?: ReportCurrency;
   /** Trang Báo cáo: bỏ cột Hoa hồng. */
   brief?: boolean;
 }) {
-  const money = (v: number) => (v ? <span className="whitespace-nowrap tabular-nums">{formatFromIdr(v, currency)}</span> : DASH);
+  const fmtMoney = useMoney();
+  const money = (v: number) => (v ? <span className="whitespace-nowrap tabular-nums">{fmtMoney(v)}</span> : DASH);
   const t = useTranslations("salesReport");
   const locale = useLocale();
   const mobile = useIsMobile();
   const total = data?.cur;
   const num = (v: number) => v.toLocaleString(locale);
-  const voucher = (r: SalesTotals) => <VoucherCell discount={r.discount} cards={num(r.vouchers)} currency={currency} />;
+  const voucher = (r: SalesTotals) => <VoucherCell discount={r.discount} cards={num(r.vouchers)} />;
   const pct = (v: number | null) => v == null ? "—" : v.toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 });
   const person = (r: SellerRow) => r.id
       ? <span className="flex items-center gap-2 whitespace-nowrap"><UserAvatar src={r.avatar_url} size={22} /><span className="font-medium">{r.name || "—"}</span></span>
@@ -138,7 +138,7 @@ export function SalesTeamTable({ data, loading, currency = "IDR", brief }: {
       { label: t("collected"), value: money(r.collected) },
       { label: t("arrived"), value: num(r.arrived) },
       { label: t("noPurchase"), value: num(r.noPurchase) },
-      { label: t("closeRate"), value: pct(ratio(r.cards, r.arrived)) },
+      { label: t("closeRate"), value: pct(ratio(r.cards, r.expected)) },
       { label: t("upsale"), value: money(r.upsale) },
       { label: t("dueNow"), value: money(r.due) },
       { label: t("voucher"), value: voucher(r) },
@@ -161,7 +161,7 @@ export function SalesTeamTable({ data, loading, currency = "IDR", brief }: {
     { key: "perBuyer", title: t("perBuyer"), align: "right", render: (_, r) => money(Math.round(ratio(r.value, r.buyers) ?? 0)) },
     { key: "arrived", title: t("arrived"), align: "right", render: (_, r) => <span className="tabular-nums">{num(r.arrived)}</span> },
     { key: "noPurchase", title: t("noPurchase"), align: "right", render: (_, r) => r.noPurchase ? <span className="tabular-nums">{num(r.noPurchase)}</span> : DASH },
-    { key: "closeRate", title: t("closeRate"), align: "right", render: (_, r) => <span className="tabular-nums">{pct(ratio(r.cards, r.arrived))}</span> },
+    { key: "closeRate", title: t("closeRate"), align: "right", render: (_, r) => <span className="tabular-nums">{pct(ratio(r.cards, r.expected))}</span> },
     { key: "upsale", title: t("upsale"), align: "right", render: (_, r) => money(r.upsale) },
     { key: "collected", title: t("collected"), align: "right", render: (_, r) => money(r.collected) },
     { key: "due", title: t("due"), align: "right", render: (_, r) => money(r.due) },
@@ -174,7 +174,7 @@ export function SalesTeamTable({ data, loading, currency = "IDR", brief }: {
       empty={t("empty")}
       summary={() => total && data!.sellers.length > 1 ? (
         <Table.Summary.Row className="bg-muted/50 font-semibold">
-          {[t("total"), money(total.value), num(total.cards), money(Math.round(ratio(total.value, total.buyers) ?? 0)), num(total.arrived), num(total.noPurchase), pct(ratio(total.cards, total.arrived)), money(total.upsale),
+          {[t("total"), money(total.value), num(total.cards), money(Math.round(ratio(total.value, total.buyers) ?? 0)), num(total.arrived), num(total.noPurchase), pct(ratio(total.cards, total.expected)), money(total.upsale),
             money(total.collected), money(total.due), voucher(total), ...(brief ? [] : [money(total.commission)])].map((cell, i) => (
             <Table.Summary.Cell key={i} index={i} align={i ? "right" : undefined}><span className="tabular-nums">{cell}</span></Table.Summary.Cell>
           ))}

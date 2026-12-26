@@ -18,7 +18,7 @@ import { StatCard } from "@/components/common/stat-card";
 import { staffLabel, staffName, type StaffRef } from "@/components/common/user-avatar";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { cardMoney, cardStatus, isTourable } from "@/lib/cards";
-import { formatRupiah } from "@/lib/currency";
+import { useMoney } from "@/hooks/use-money";
 import { matchesNameOrPhone } from "@/lib/customers";
 import { formatISODate } from "@/lib/date";
 import type { CardItem, TreatmentCard } from "@/types/card";
@@ -36,6 +36,7 @@ export function CardsView({ cards, cardTours, services, staff, me }: {
   staff: StaffRef[];
   me: CardMe;
 }) {
+  const fmtMoney = useMoney();
   const t = useTranslations("cards");
   const [search, setSearch] = useState("");
   const [dates, setDates] = useState({ from: "", to: "" });
@@ -106,8 +107,8 @@ export function CardsView({ cards, cardTours, services, staff, me }: {
         </Popover> : null}
       </div>;
     } },
-    { title: t("value"), width: 140, align: "right", render: (_, c) => <span className="tabular-nums">{formatRupiah(c.money.value)}</span> },
-    { title: t("collected"), width: 140, align: "right", render: (_, c) => <span className="tabular-nums text-success">{formatRupiah(c.money.collected)}</span> },
+    { title: t("value"), width: 140, align: "right", render: (_, c) => <span className="tabular-nums">{fmtMoney(c.money.value)}</span> },
+    { title: t("collected"), width: 140, align: "right", render: (_, c) => <span className="tabular-nums text-success">{fmtMoney(c.money.collected)}</span> },
     { title: t("due"), width: 140, align: "right", render: (_, c) => <DueText due={c.money.due} /> },
     { title: t("createdBy"), width: 170, render: (_, c) => staffName(staff, c.created_by) },
     { title: t("statusLabel"), width: 120, render: (_, c) => <CardStatusTag card={c} used={used} /> },
@@ -117,9 +118,9 @@ export function CardsView({ cards, cardTours, services, staff, me }: {
     <PageHeader title={t("title")} />
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <StatCard label={t("statCount")} value={filtered.filter((c) => !c.cancelled_at).length} icon={CreditCard} />
-      <StatCard label={t("statValue")} value={formatRupiah(sum((c) => c.money.value))} icon={ReceiptText} iconTone="info" />
-      <StatCard label={t("statCollected")} value={formatRupiah(sum((c) => c.money.collected))} icon={HandCoins} iconTone="success" />
-      <StatCard label={t("statDue")} value={formatRupiah(sum((c) => Math.max(c.money.due, 0)))} icon={Wallet} iconTone="warning" />
+      <StatCard label={t("statValue")} value={fmtMoney(sum((c) => c.money.value))} icon={ReceiptText} iconTone="info" />
+      <StatCard label={t("statCollected")} value={fmtMoney(sum((c) => c.money.collected))} icon={HandCoins} iconTone="success" />
+      <StatCard label={t("statDue")} value={fmtMoney(sum((c) => Math.max(c.money.due, 0)))} icon={Wallet} iconTone="warning" />
     </div>
     <PageToolbar>
       <DateRangePicker from={dates.from} to={dates.to} onChange={(r) => { setDates(r); reset(); }} placeholder={t("allDates")} />

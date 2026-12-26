@@ -13,7 +13,7 @@ import { Section } from "@/components/common/section";
 import { staffName, type StaffRef } from "@/components/common/user-avatar";
 import { kindText, TourStatusTag } from "@/components/tour/tour-drawer";
 import { cardMoney, customerCardMoney, isTourable } from "@/lib/cards";
-import { formatRupiah } from "@/lib/currency";
+import { useMoney } from "@/hooks/use-money";
 import { latestPortrait, portraitText } from "@/lib/customer-360";
 import { toast } from "@/lib/toast";
 import { useServiceGroups } from "@/components/common/service-groups";
@@ -298,6 +298,7 @@ const moneyCards = (data: Customer360) => data.cards as MoneyCard[];
 
 /** Tổng tích luỹ từ thẻ chưa huỷ: Giá trị thẻ · Đã thu (gồm cọc chưa trừ) · Công nợ. */
 function FinanceTotal({ data }: { data: Customer360 }) {
+  const fmtMoney = useMoney();
   const t = useTranslations("c360.finance");
   const tc = useTranslations("cards");
   const ta = useTranslations("appointments");
@@ -306,8 +307,8 @@ function FinanceTotal({ data }: { data: Customer360 }) {
   const pct = f.value > 0 ? Math.min(100, Math.round((f.collected / f.value) * 100)) : null;
   const owing = f.due !== null && f.due > 0;
   const cells: [string, React.ReactNode, React.ReactNode?, string?][] = [
-    [tc("value"), formatRupiah(f.value)],
-    [tc("collected"), formatRupiah(f.collected), pct !== null && <div className="mt-2 flex items-center gap-2">
+    [tc("value"), fmtMoney(f.value)],
+    [tc("collected"), fmtMoney(f.collected), pct !== null && <div className="mt-2 flex items-center gap-2">
       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
         <div className="h-full rounded-full bg-success" style={{ width: `${pct}%` }} />
       </div>
@@ -324,12 +325,13 @@ function FinanceTotal({ data }: { data: Customer360 }) {
         {footer}
       </div>)}
     </div>
-    {f.depositLeft > 0 && <p className="mt-2 text-xs text-muted-foreground tabular-nums">{t("depositLeft", { amount: formatRupiah(f.depositLeft) })}</p>}
+    {f.depositLeft > 0 && <p className="mt-2 text-xs text-muted-foreground tabular-nums">{t("depositLeft", { amount: fmtMoney(f.depositLeft) })}</p>}
   </Section>;
 }
 
 /** Tài chính: Tổng tích luỹ · Thẻ liệu trình · Lịch sử thanh toán (cọc + từng lần thu / hoàn ở thẻ, kèm ảnh). */
 function FinanceZones({ data, staff }: { data: Customer360; staff: StaffRef[] }) {
+  const fmtMoney = useMoney();
   const t = useTranslations("c360.finance");
   const tc = useTranslations("cards");
   const cards = moneyCards(data);
@@ -342,7 +344,7 @@ function FinanceZones({ data, staff }: { data: Customer360; staff: StaffRef[] })
   const depositUsed = cards.filter((c) => !c.cancelled_at).reduce((s, c) => s + c.deposit_used, 0);
   const proof = data.customer.payment_confirm_url;
   const amount = (v: number) => <span className={`shrink-0 tabular-nums ${v < 0 ? "text-destructive" : "text-success"}`}>
-    {v < 0 ? `− ${formatRupiah(-v)}` : formatRupiah(v)}</span>;
+    {v < 0 ? `− ${fmtMoney(-v)}` : fmtMoney(v)}</span>;
   const thumb = (url: string) => <Image key={url} src={url} alt="" width={40} height={40} className="rounded object-cover" />;
   return <>
     <FinanceTotal data={data} />
@@ -355,8 +357,8 @@ function FinanceZones({ data, staff }: { data: Customer360; staff: StaffRef[] })
             <CardStatusTag card={c} used={used} />
             <span className="text-muted-foreground tabular-nums">{fmt(c.created_at, "DD/MM/YYYY")}</span>
             <span className="ms-auto flex flex-wrap items-center gap-x-3 tabular-nums">
-              <span><span className="text-muted-foreground">{tc("value")}</span> {formatRupiah(m.value)}</span>
-              <span><span className="text-muted-foreground">{tc("collected")}</span> {formatRupiah(m.collected)}</span>
+              <span><span className="text-muted-foreground">{tc("value")}</span> {fmtMoney(m.value)}</span>
+              <span><span className="text-muted-foreground">{tc("collected")}</span> {fmtMoney(m.collected)}</span>
               <span><span className="text-muted-foreground">{tc("due")}</span> <DueText due={m.due} /></span>
             </span>
           </li>;
@@ -370,7 +372,7 @@ function FinanceZones({ data, staff }: { data: Customer360; staff: StaffRef[] })
             <div className="flex items-center gap-2">{proof && thumb(proof)}<div>
               <div>{t("deposit")}</div>
               {depositUsed > 0 && <div className="text-xs text-muted-foreground tabular-nums">
-                {t("depositSplit", { used: formatRupiah(depositUsed), left: formatRupiah(Math.max(deposit - depositUsed, 0)) })}
+                {t("depositSplit", { used: fmtMoney(depositUsed), left: fmtMoney(Math.max(deposit - depositUsed, 0)) })}
               </div>}
             </div></div>
             {amount(deposit)}

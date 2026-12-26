@@ -28,13 +28,14 @@ import { RowActions } from "@/components/common/row-actions";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { toast } from "@/lib/toast";
 import { useServiceGroups } from "@/components/common/service-groups";
-import { formatRupiah } from "@/lib/currency";
+import { useMoney } from "@/hooks/use-money";
 import type { Service, ServiceInput } from "@/types/service";
 
 // Trạng thái dialog: null = đóng; service null = tạo mới.
 type DialogState = { service: Service | null } | null;
 
 export function ServicesManager({ services }: { services: Service[] }) {
+  const fmtMoney = useMoney();
   const t = useTranslations("services");
   const [dialog, setDialog] = useState<DialogState>(null);
   const [, start] = useTransition();
@@ -101,7 +102,7 @@ export function ServicesManager({ services }: { services: Service[] }) {
       dataIndex: "price",
       width: 160,
       align: "right",
-      render: (v: number) => <span className="tabular-nums">{formatRupiah(v)}</span>,
+      render: (v: number) => <span className="tabular-nums">{fmtMoney(v)}</span>,
     },
     {
       title: t("colActive"),

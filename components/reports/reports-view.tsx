@@ -70,7 +70,7 @@ const TEAMS = {
   sales: { name: "Sales", tone: "success" },
 } as const satisfies Record<string, { name: string; tone: IconTone }>;
 
-/** Ô số theo thứ tự hiện: `of` = tỉ lệ so với chỉ số nào (khoá `reports.hint`), `sub` = chỉ số phụ dưới số chính. */
+/** Ô số theo thứ tự hiện: `of` = tỉ lệ so với chỉ số nào, đứng cạnh số chính (khoá `reports.hint`), `sub` = chỉ số phụ dưới số chính. */
 type Stat = { metric: Metric; team: keyof typeof TEAMS; icon: React.ElementType; of?: "messages" | "bookings" | "arrivals"; sub?: Metric };
 const STATS: readonly Stat[] = [
   { metric: "messages", team: "tele", icon: MessageCircle },
@@ -270,12 +270,15 @@ export function ReportsView() {
                       <span className="text-muted-foreground">—</span>
                     </Tooltip>
                   ) : (
-                    <span className={AD_MONEY.has(m) || IDR_MONEY.has(m) ? "text-[clamp(12px,11cqw,1em)]" : undefined} title={fmt(m, value)}>{fmt(m, value)}</span>
+                    // Tỉ lệ đứng cạnh số; ô hẹp không đủ chỗ thì tự xuống dòng.
+                    <span className="flex flex-wrap items-baseline gap-x-2">
+                      <span className={AD_MONEY.has(m) || IDR_MONEY.has(m) ? "text-[clamp(12px,11cqw,1em)]" : undefined} title={fmt(m, value)}>{fmt(m, value)}</span>
+                      {of && share != null ? <span className="text-xs font-normal tracking-normal text-muted-foreground">{t(`hint.${of}`, { pct: pct(share) })}</span> : null}
+                    </span>
                   )
                 }
                 hint={
-                  <span className="flex flex-col gap-0.5">
-                    {of && share != null ? <span>{t(`hint.${of}`, { pct: pct(share) })}</span> : null}
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     {sub && subValue != null ? <span>{t(`metric.${sub}`)}: <span className="tabular-nums">{fmt(sub, subValue)}</span></span> : null}
                     {deltaOf(m)}
                   </span>
@@ -387,13 +390,13 @@ export function ReportsView() {
         </Section>
       )}
 
-      {report?.telesales ? <TelesalesSummary {...report.telesales} loading={pending} currency={shown} /> : null}
+      {report?.telesales ? <TelesalesSummary {...report.telesales} loading={pending} /> : null}
 
       {/* Hoa hồng Sales, Công tour và Chưa xác nhận chỉ xem ở Báo cáo Sales, Báo cáo Master. */}
       <Section title={ts("bySeller")}>
         {report?.salesError ? <Alert type="error" showIcon title={report.salesError} /> : null}
         {report?.salesTeam ? (
-          <SalesTeamTable brief data={report.salesTeam} loading={pending} currency={shown} />
+          <SalesTeamTable brief data={report.salesTeam} loading={pending} />
         ) : mobile ? (
           <MetricList className="surface overflow-hidden [&_dl]:grid-cols-2 [&_dd]:text-[clamp(12px,3.5vw,14px)]" loading={pending || !report} empty={t("salesEmpty")}
             rows={[
@@ -429,7 +432,7 @@ export function ReportsView() {
       </Section>
 
       {report?.masterError ? <Alert type="error" showIcon title={report.masterError} /> : null}
-      {report?.master ? <MasterTable brief data={report.master} loading={pending} currency={shown} /> : null}
+      {report?.master ? <MasterTable brief data={report.master} loading={pending} /> : null}
     </>
   );
 }

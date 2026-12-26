@@ -35,7 +35,6 @@ import { Donut } from "@/components/reports/donut";
 import { RankBadge } from "@/components/reports/rank-badge";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { FunnelChart, TrendChart } from "@/components/reports/telesales-charts";
-import type { ReportCurrency } from "@/lib/currency";
 import { change, ratio, REPORT_SOURCES, type ReportSource } from "@/lib/reports";
 import {
   BOOKING_SOURCES,
@@ -206,19 +205,18 @@ function ChartSkeleton() {
   return <div className="h-60 animate-pulse rounded-lg bg-muted/60" />;
 }
 
-export function TelesalesSummary({ staff, period, loading, error, currency }: {
+export function TelesalesSummary({ staff, period, loading, error }: {
   staff: StaffPerf[];
   period: Period;
   loading: boolean;
   error?: string;
-  currency: ReportCurrency;
 }) {
   const t = useTranslations("telesales");
   const locale = useLocale();
   return (
     <Section className="surface p-4" icon={UsersRound} title={t("staffTitle")}>
       {error ? <Alert type="error" showIcon title={error} /> : (
-        <StaffTable staff={staff} period={period} loading={loading} overview currency={currency}
+        <StaffTable staff={staff} period={period} loading={loading} overview
           num={(v) => v == null ? "—" : v.toLocaleString(locale)}
           pct={(v) => v == null ? "—" : v.toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 })} />
       )}
@@ -252,10 +250,7 @@ function StaffTable({
   loading,
   num,
   pct,
-  currency = "IDR",
 }: {
-  /** Loại tiền hiển thị; số liệu gốc luôn là Rupiah. */
-  currency?: ReportCurrency;
   overview?: boolean;
   staff: StaffPerf[];
   period?: Period;
@@ -283,7 +278,7 @@ function StaffTable({
   const showUp = (r: StaffCounts) => <CountShare value={num(r.arrived)} share={share(r.arrived, r.bookings)} />;
 
   const showVoucher = people.some((s) => s.discount != null);
-  const voucher = (r: Pick<StaffPerf, "vouchers" | "discount">) => <VoucherCell discount={r.discount ?? 0} cards={num(r.vouchers)} currency={currency} />;
+  const voucher = (r: Pick<StaffPerf, "vouchers" | "discount">) => <VoucherCell discount={r.discount ?? 0} cards={num(r.vouchers)} />;
 
   /** Ô lấy từ SMAX: đang tải → vệt xám; không có số → "-" kèm lý do. */
   const smaxCell = (data: number | null, text: string) =>

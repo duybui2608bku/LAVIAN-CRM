@@ -1,12 +1,13 @@
 import { DASH } from "@/components/common/cells";
-import { formatFromIdr, type ReportCurrency } from "@/lib/currency";
+import { useMoney } from "@/hooks/use-money";
 
 /** Tiền voucher đã giảm (số thẻ), chung cho bảng Sales và Telesales: "500.000 ₫ (1)". `discount` là Rupiah. */
-export function VoucherCell({ discount, cards, currency }: { discount: number; cards: string; currency: ReportCurrency }) {
+export function VoucherCell({ discount, cards }: { discount: number; cards: string }) {
+  const fmtMoney = useMoney();
   if (!discount) return DASH;
   return (
     <span className="tabular-nums whitespace-nowrap">
-      {formatFromIdr(discount, currency)} <span className="text-muted-foreground">({cards})</span>
+      {fmtMoney(discount)} <span className="text-muted-foreground">({cards})</span>
     </span>
   );
 }
