@@ -723,7 +723,7 @@
     "collected": "Uang masuk",
     "commission": "Komisi",
     "salesEmpty": "Tidak ada pembayaran kartu pada periode ini.",
-    "funnelNote": "Persentase dihitung dari langkah sebelumnya. Dihitung dari kejadian dalam periode, jadi periode pendek bisa lebih dari 100% (booking periode lalu, datang periode ini).",
+    "funnelNote": "Persentase tiap langkah dihitung dari Pesan. Dihitung dari kejadian dalam periode, termasuk pelanggan yang booking periode lalu dan datang periode ini.",
     "hidden": "Periode ini masih punya data sheet lama yang belum dihitung: {customers} pelanggan, {bookings} janji temu, {revenue} pembayaran.",
     "showAllSources": "Lihat semua sumber"
   },

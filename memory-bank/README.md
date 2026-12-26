@@ -74,6 +74,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Trang Báo cáo: phễu lấy Tin nhắn làm gốc (openspec report-message-rates)
+- **Thay đổi:** tỉ lệ mọi bước trong phễu chia cho Tin nhắn (trước chia bước liền trước), khớp với tỉ lệ ở ô số và phễu Telesales. Tỉ lệ chốt ở ô Mua vẫn là Mua / Đã đến.
+- **File ảnh hưởng:** `components/reports/reports-view.tsx`, `messages/*.json` (`reports.funnelNote`), `lib/assistant-knowledge.ts`, `openspec/changes/report-message-rates/`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration.
+
+### 2026-12-26 — Trang Báo cáo: số trên cột luôn hiện khi đủ chỗ, trả lại tab tháng (openspec report-trend-compare)
+- **Thay đổi:** trước đây quá 14 cột là ẩn hết số (7 ngày × 3 chỉ số = 21 cột). Nay đo bề rộng thật: đủ chỗ thì số nằm ngang, hẹp thì xoay dọc, quá hẹp mới ẩn. Có lại tab Tháng này, Tháng trước; tab 30 ngày vẫn bỏ. Khung chú thích khi rê chuột không còn che số.
+- **File ảnh hưởng:** `components/reports/trend-section.tsx`, `lib/assistant-knowledge.ts`, `openspec/changes/report-trend-compare/`
+- **Còn dở / ghi chú:** đã xem bằng trang mẫu với số giả. Không có migration.
+
 ### 2026-12-26 — Trang Báo cáo: đầu biểu đồ Theo ngày gọn 1 hàng (openspec report-trend-compare)
 - **Thay đổi:** hàng nút chỉ số đổi thành ô chọn có nhãn màu (1 đến 3 chỉ số), nằm cùng hàng với tiêu đề và tab kỳ. Bỏ tab 30 ngày, Tháng này, Tháng trước; kỳ dài thì đổi ô ngày của trang. Khung hẹp thì tab kỳ thành ô chọn, điện thoại 2 hàng.
 - **File ảnh hưởng:** `components/reports/trend-section.tsx`, `messages/*.json` (`reports.trendCompare`), `lib/assistant-knowledge.ts`, `openspec/changes/report-trend-compare/`

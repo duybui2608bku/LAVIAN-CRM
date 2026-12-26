@@ -723,7 +723,7 @@
     "collected": "Cash collected",
     "commission": "Commission",
     "salesEmpty": "No card payments in this period.",
-    "funnelNote": "Each rate is relative to the previous step. Counts what happened in the period, so short periods can exceed 100% (booked last period, arrived this one).",
+    "funnelNote": "Each rate is relative to Messages. Counts what happened in the period, including customers who booked last period and arrived in this one.",
     "hidden": "This period has old sheet data that is not counted: {customers} customers, {bookings} appointments, {revenue} collected.",
     "showAllSources": "Show all sources"
   },

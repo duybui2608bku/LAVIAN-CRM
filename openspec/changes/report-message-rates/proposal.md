@@ -15,7 +15,7 @@ Chủ dự án muốn thấy ngay mỗi bước đạt bao nhiêu phần trăm s
 - Ô Tin nhắn gộp luôn Chi tiêu / Tin nhắn (chủ dự án chốt 26/12/2026): "1.396 - 48.913 ₫ / tin nhắn", dòng dưới có mũi tên so kỳ trước của cả hai số. Bảng Chi tiết từng ngày vẫn 2 cột riêng.
 - Ô Đến trong ngày = khách đã đến mà lịch được tạo đúng ngày hẹn, cùng cách tính bảng Telesales. Chỉ hiện số, không có ở bảng Chi tiết từng ngày. Đặt lịch đứng trước Đặt cọc, ở ô số, bảng ngày và biểu đồ.
 - Cột Data ở bảng Telesales đổi tên thành "Khách SMAX" để không nhầm với ô Data (khách tạo trong CRM). Cách tính không đổi.
-- Phễu vẫn tính theo bước liền trước; Tỉ lệ chốt ở ô Mua giữ nguyên.
+- Phễu: mọi bước chia cho Tin nhắn, không chia bước liền trước (chủ dự án chốt 26/12/2026); Tỉ lệ chốt ở ô Mua giữ nguyên.
 
 ## Impact
 - `components/reports/{reports-view,telesales-report-view,count-share}.tsx`, `lib/reports.ts`, `messages/*.json`, `lib/assistant-{knowledge,data}.ts`. Không đổi DB.
