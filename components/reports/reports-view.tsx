@@ -65,7 +65,6 @@ const META: Record<Metric, { icon: React.ElementType; tone: IconTone }> = {
   messages: { icon: MessageCircle, tone: "info" },
   costPerMessage: { icon: Calculator, tone: "info" },
   data: { icon: UserPlus, tone: "success" },
-  costPerData: { icon: Calculator, tone: "success" },
   adsPct: { icon: Percent, tone: "warning" },
   bookings: { icon: CalendarCheck, tone: "primary" },
   deposits: { icon: HandCoins, tone: "warning" },
@@ -76,10 +75,10 @@ const META: Record<Metric, { icon: React.ElementType; tone: IconTone }> = {
   revenue: { icon: ReceiptText, tone: "success" },
 };
 
-const FB_METRICS: ReadonlySet<Metric> = new Set(["spend", "messages", "costPerMessage", "costPerData", "adsPct"]);
+const FB_METRICS: ReadonlySet<Metric> = new Set(["spend", "messages", "costPerMessage", "adsPct"]);
 
 /** Ô số: hàng trên quảng cáo và tiền, hàng dưới hành trình khách. */
-const MONEY_ROW: readonly Metric[] = ["spend", "messages", "costPerMessage", "data", "costPerData", "avgOrder", "revenue", "adsPct"];
+const MONEY_ROW: readonly Metric[] = ["spend", "messages", "costPerMessage", "data", "avgOrder", "revenue", "adsPct"];
 const VISIT_ROW: readonly Metric[] = ["bookings", "deposits", "arrivals", "arrivedSameDay", "purchases"];
 
 /** Chi tiết từng ngày: số dòng hiện sẵn, còn lại sau nút "Xem thêm". */
@@ -89,7 +88,7 @@ const DAYS_SHOWN = 7;
 const OF_MESSAGES: ReadonlySet<Metric> = new Set(["data", "bookings", "deposits", "arrivals", "purchases"]);
 
 /** Cột bảng Chi tiết từng ngày; %Ads đứng cuối, sau Doanh thu. */
-const STAT_ONLY: readonly Metric[] = ["costPerData", "avgOrder", "arrivedSameDay"];
+const STAT_ONLY: readonly Metric[] = ["avgOrder", "arrivedSameDay"];
 const DAY_METRICS: Metric[] = [...METRICS.filter((m) => !STAT_ONLY.includes(m) && m !== "adsPct"), "adsPct"];
 
 export function ReportsView() {
@@ -213,11 +212,11 @@ export function ReportsView() {
         />
       ) : null}
 
-      {/* 13 chỉ số. Đủ rộng: 8 ô tiền 1 hàng, 5 ô khách hàng dưới; hẹp hơn: 4 + 4 + 5; điện thoại 2 ô, ô cuối cả hàng. */}
+      {/* 12 chỉ số. Đủ rộng: 7 ô tiền 1 hàng, 5 ô khách hàng dưới; hẹp hơn: 4 ô mỗi hàng; điện thoại 2 ô. */}
       <div className="@container">
         <div
           className={cn(
-            "fade-load grid grid-cols-2 gap-3 max-md:[&>.surface:last-child]:col-span-2 md:grid-cols-20 md:[&>.surface]:col-span-5 md:[&>.surface:nth-child(n+9)]:col-span-4 @min-[1360px]:grid-cols-40 @min-[1360px]:[&>.surface:nth-child(n+9)]:col-span-8 [&>.surface]:@container [&_p.truncate]:whitespace-normal [&_.truncate.tabular-nums]:whitespace-normal",
+            "fade-load grid grid-cols-2 gap-3 md:grid-cols-4 @min-[1200px]:grid-cols-35 @min-[1200px]:[&>.surface]:col-span-5 @min-[1200px]:[&>.surface:nth-child(n+8)]:col-span-7 [&>.surface]:@container [&_p.truncate]:whitespace-normal [&_.truncate.tabular-nums]:whitespace-normal",
             pending && report && "is-loading",
           )}
         >
