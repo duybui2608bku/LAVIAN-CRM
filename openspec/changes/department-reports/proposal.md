@@ -17,6 +17,8 @@ Chủ dự án duyệt bản demo 3 báo cáo theo bộ phận (`docs/demo-bao-c
 - **Mở lại Báo cáo Sales**, bỏ cờ `SALES_REPORT_HIDDEN`. Người xem giữ như `sales-report`: quản trị viên và Sales Leader xem cả team, Sales xem số của mình.
 - 26/12: trang Báo cáo (`/reports`) bỏ cột Hoa hồng ở bảng Sales, cột Công tour và Chưa xác nhận ở bảng Master (chủ dự án yêu cầu). Trang Báo cáo Sales và Báo cáo Master giữ đủ cột.
 - 26/12: trang Báo cáo (`/reports`) thêm hạng cạnh tên ở bảng Sales (theo giá trị thẻ) và bảng Master (theo số tour), cùng kiểu với bảng Telesales.
+- 26/12 (sau đó): trả lại cột Hoa hồng 0,5% ở bảng Sales của trang Báo cáo (chủ dự án yêu cầu).
+- 26/12: bảng Theo từng Sales bỏ dòng "Chưa gán" ở cả `/reports` và `/cards/report`; dòng Tổng vẫn gồm phần chưa gán để khớp các ô số.
 - Báo cáo Telesales giữ nguyên số liệu; biểu đồ tròn tách thành thành phần dùng chung với trang Master.
 
 **Không làm:** danh sách khách / tour trong báo cáo, xuất Excel (trang Tour đã có), mục tiêu tháng, báo cáo riêng cho từng Master (đã có ở Tour của tôi và Lịch sử).

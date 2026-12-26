@@ -112,11 +112,11 @@ function NoPurchaseTable({ reasons, loading }: { reasons: SalesReportData["reaso
   );
 }
 
-export function SalesTeamTable({ data, loading, brief }: {
+export function SalesTeamTable({ data, loading, ranked }: {
   data: Pick<SalesReportData, "cur" | "sellers"> | null;
   loading: boolean;
-  /** Trang Báo cáo: bỏ cột Hoa hồng, thêm hạng theo giá trị thẻ. */
-  brief?: boolean;
+  /** Trang Báo cáo: thêm hạng theo giá trị thẻ. */
+  ranked?: boolean;
 }) {
   const fmtMoney = useMoney();
   const money = (v: number) => (v ? <span className="whitespace-nowrap tabular-nums">{fmtMoney(v)}</span> : DASH);
@@ -127,11 +127,16 @@ export function SalesTeamTable({ data, loading, brief }: {
   const num = (v: number) => v.toLocaleString(locale);
   const voucher = (r: SalesTotals) => <VoucherCell discount={r.discount} cards={num(r.vouchers)} />;
   const pct = (v: number | null) => v == null ? "—" : v.toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 });
-  // Dòng "chưa có Sales" không xếp hạng và không chiếm hạng của người khác.
-  const values = (data?.sellers ?? []).filter((s) => s.id).map((s) => s.value);
-  const person = (r: SellerRow) => r.id
-      ? <span className="flex items-center gap-2 whitespace-nowrap">{brief ? <Rank values={values} value={r.value} /> : null}<UserAvatar src={r.avatar_url} size={22} /><span className="font-medium">{r.name || "—"}</span></span>
-      : <span className="text-muted-foreground">{t("unassigned")}</span>;
+  // Không hiện dòng "Chưa gán"; dòng Tổng vẫn gồm phần đó để khớp các ô số (chủ dự án chốt 26/12/2026).
+  const sellers = (data?.sellers ?? []).filter((s) => s.id);
+  const hasTotal = (data?.sellers.length ?? 0) > 1;
+  const values = sellers.map((s) => s.value);
+  const person = (r: SellerRow) => (
+    <span className="flex items-center gap-2 whitespace-nowrap">
+      {ranked ? <Rank values={values} value={r.value} /> : null}
+      <UserAvatar src={r.avatar_url} size={22} /><span className="font-medium">{r.name || "—"}</span>
+    </span>
+  );
 
   if (mobile) {
     const metrics = (r: SalesTotals) => [
@@ -145,14 +150,14 @@ export function SalesTeamTable({ data, loading, brief }: {
       { label: t("upsale"), value: money(r.upsale) },
       { label: t("dueNow"), value: money(r.due) },
       { label: t("voucher"), value: voucher(r) },
-      ...(brief ? [] : [{ label: t("commission", { rate: SALES_RATE * 100 }), value: money(r.commission) }]),
+      { label: t("commission", { rate: SALES_RATE * 100 }), value: money(r.commission) },
     ];
     return (
       <MetricList className="surface overflow-hidden [&_dl]:grid-cols-2 [&_dd]:text-[clamp(12px,3.5vw,14px)]"
         loading={loading} empty={t("empty")}
         rows={[
-          ...(data?.sellers ?? []).map((r) => ({ key: r.id ?? "none", title: person(r), metrics: metrics(r) })),
-          ...(data && data.sellers.length > 1 ? [{ key: "total", title: t("total"), strong: true, metrics: metrics(data.cur) }] : []),
+          ...sellers.map((r) => ({ key: r.id!, title: person(r), metrics: metrics(r) })),
+          ...(data && hasTotal ? [{ key: "total", title: t("total"), strong: true, metrics: metrics(data.cur) }] : []),
         ]} />
     );
   }
@@ -169,16 +174,16 @@ export function SalesTeamTable({ data, loading, brief }: {
     { key: "collected", title: t("collected"), align: "right", render: (_, r) => money(r.collected) },
     { key: "due", title: t("due"), align: "right", render: (_, r) => money(r.due) },
     { key: "voucher", title: t("voucher"), align: "right", render: (_, r) => voucher(r) },
-    { key: "commission", title: t("commission", { rate: SALES_RATE * 100 }), align: "right", hidden: brief, render: (_, r) => <span className="font-medium">{money(r.commission)}</span> },
+    { key: "commission", title: t("commission", { rate: SALES_RATE * 100 }), align: "right", render: (_, r) => <span className="font-medium">{money(r.commission)}</span> },
   ];
 
   return (
-    <DataTable<SellerRow> rowKey={(r) => r.id ?? "none"} pageSize={0} loading={loading} columns={sellerColumns} dataSource={data?.sellers ?? []}
+    <DataTable<SellerRow> rowKey={(r) => r.id!} pageSize={0} loading={loading} columns={sellerColumns} dataSource={sellers}
       empty={t("empty")}
-      summary={() => total && data!.sellers.length > 1 ? (
+      summary={() => total && hasTotal ? (
         <Table.Summary.Row className="bg-muted/50 font-semibold">
           {[t("total"), money(total.value), num(total.cards), money(Math.round(ratio(total.value, total.buyers) ?? 0)), num(total.arrived), num(total.noPurchase), pct(ratio(total.cards, total.expected)), money(total.upsale),
-            money(total.collected), money(total.due), voucher(total), ...(brief ? [] : [money(total.commission)])].map((cell, i) => (
+            money(total.collected), money(total.due), voucher(total), money(total.commission)].map((cell, i) => (
             <Table.Summary.Cell key={i} index={i} align={i ? "right" : undefined}><span className="tabular-nums">{cell}</span></Table.Summary.Cell>
           ))}
         </Table.Summary.Row>
