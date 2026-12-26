@@ -5,12 +5,11 @@ import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { requireAnyPermission } from "@/lib/auth";
 import { C360_OPEN, c360Access, customerRole } from "@/lib/customer-360";
-import { detectPortrait, SUMMARY_FIELDS, summarizeAndSave } from "@/lib/chat-summary";
+import { detectPortrait, scanCustomerChat, SUMMARY_FIELDS } from "@/lib/chat-summary";
 import { normalizeError } from "@/lib/errors";
 import { appendNotes, newNote } from "@/lib/notes";
 import { latestMaster } from "@/lib/tours";
 import { crmOnly, SHEET_ENABLED, withoutSheetNotes } from "@/lib/sheet-data";
-import { fetchThreadMessages, type ChatMessage } from "@/lib/smax-messages";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { AppointmentLog } from "@/types/appointment";
@@ -237,21 +236,14 @@ export async function addQuickNote(customerId: string, input: NoteInput): Promis
 // ─────────────────────────── Tóm tắt AI hội thoại SMAX ───────────────────────────
 
 /**
- * Tóm tắt 30 tin SMAX gần nhất bằng AI (song ngữ Việt + Anh) rồi lưu (1 dòng / khách, ghi đè) + điền Chân dung nhanh.
- * SMAX lỗi → dùng bản chụp lúc gửi lead-form.
+ * Tóm tắt hội thoại WA + IG (30 tin gần nhất mỗi kênh) bằng AI (song ngữ Việt + Anh) rồi lưu (1 dòng / khách, ghi đè) + điền Chân dung nhanh.
  */
 export async function summarizeCustomerChat(customerId: string): Promise<{ summary?: ChatSummary; error?: string }> {
   try {
     const profile = await viewer();
     z.uuid().parse(customerId);
     const db = await createClient();
-    const { data, error } = await db.from("customers").select("link:thread->>link,smax_messages")
-      .eq("id", customerId).is("deleted_at", null).single();
-    if (error) throw error;
-    const snapshot = (data.smax_messages ?? []) as ChatMessage[];
-    const messages = await fetchThreadMessages(data.link as string | null)
-      .catch((e) => { if (snapshot.length) return snapshot; throw e; });
-    return { summary: await summarizeAndSave(db, customerId, messages, profile.id) };
+    return { summary: await scanCustomerChat(db, customerId, profile.id) };
   } catch (error) {
     return { error: normalizeError(error).message };
   }

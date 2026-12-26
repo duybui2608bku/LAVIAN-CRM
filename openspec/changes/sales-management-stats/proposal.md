@@ -7,6 +7,7 @@ Các ô số liệu ở Quản lý bán hàng chỉ có số tuyệt đối: kh�
 - Đã đến, Hủy / Đổi lịch, Chưa đến hiện tỉ lệ trên Tổng khách hàng; Tổng thực thu, Còn phải thu hiện tỉ lệ trên Giá trị dịch vụ.
 - So với kỳ liền trước cùng số ngày (chủ dự án chốt 25/12), như Báo cáo Sales. Ô Chưa đến không so: lịch hôm nay luôn nhiều khách chưa đến hơn ngày đã qua.
 - Ô số tiền tự viết gọn khi hẹp.
+- 26/12: tỉ lệ nằm cạnh số, làm tròn ("5 - 19%"), bỏ dòng "18,5% của Tổng khách hàng". Thêm ô Khách mua (lịch đã bán thẻ) và Trung bình đơn (Giá trị dịch vụ / Khách mua). Máy tính xếp 2 hàng: 5 ô khách, 4 ô tiền.
 
 **Không làm:** viết gọn tiền ở bảng và ở trang khác.
 

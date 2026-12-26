@@ -68,7 +68,7 @@ Ai làm việc gì:
 - Quản trị viên, Trưởng nhóm Telesales, Sales, Sales Leader: xem đủ, kể cả tài chính.
 - Telesales và chăm sóc khách hàng: xem tin nhắn và sửa được, không xem tiền và ảnh trước / sau.
 - Master và Master Leader: chỉ xem; có ảnh trước / sau, không có tiền và tin nhắn. Master chỉ thấy lịch hẹn của mình.
-- {c360.messages.ai.run} (tab {c360.tabs.messages}): AI đọc 30 tin gần nhất, viết tóm tắt và điền chân dung. Khách chưa có bản tóm tắt thì tạo được ngay trong cửa sổ {appointments.messages}, cột {c360.messages.ai.title}.
+- {c360.messages.ai.run} (tab {c360.tabs.messages}): AI đọc 30 tin gần nhất ở mỗi kênh WhatsApp, Instagram của khách (tìm theo hội thoại đang gắn và SĐT), viết tóm tắt và điền chân dung. Mỗi lần tạo Booking, AI tự làm việc này sau khoảng 1 phút; khách chưa nhắn gì hoặc không có tin mới thì bỏ qua. Khách chưa có bản tóm tắt thì tạo được ngay trong cửa sổ {appointments.messages}, cột {c360.messages.ai.title}.
 - {c360.portrait.add} (tab {c360.tabs.portrait}): gõ điều khách nói hoặc bạn nhận thấy, AI tự xếp vào đúng mục. Nội dung người nhập luôn được giữ, AI không ghi đè.`,
   },
   {
@@ -177,7 +177,7 @@ Ai làm việc gì:
 - Lịch đã có Sales thì đổi sang người khác được, không để trống lại được.
 - {appointments.bookingConfirm} là việc của Telesales.
 - {appointments.statCollected} là tiền đã thu ở thẻ; lịch hẹn không lưu tiền riêng.
-- Các ô số liệu tính theo bộ lọc đang chọn. {appointments.statArrived}, {appointments.statCancelled}, {appointments.statWaiting} có tỉ lệ trên {appointments.statTotal}; {appointments.statCollected}, {appointments.statDue} có tỉ lệ trên {appointments.statBill}.
+- Các ô số liệu tính theo bộ lọc đang chọn. Phần trăm cạnh số (ví dụ "5 - 19%"): {appointments.statArrived}, {appointments.statPurchases}, {appointments.statCancelled}, {appointments.statWaiting} chia {appointments.statTotal}; {appointments.statCollected}, {appointments.statDue} chia {appointments.statBill}. {appointments.statPurchases} = lịch đã bán thẻ; {appointments.statAvgOrder} = {appointments.statBill} chia {appointments.statPurchases}.
 - Mũi tên tăng, giảm so với kỳ liền trước cùng số ngày, cùng các bộ lọc khác (xem hôm nay thì so với hôm qua). Không hiện khi xem {appointments.allDates}, khi số của kỳ trước bằng 0, và ở ô {appointments.statWaiting}.
 - Ô số tiền hẹp thì tiền tự viết gọn (Tr = triệu, T = tỷ); rê chuột vào để xem số đầy đủ.`,
   },

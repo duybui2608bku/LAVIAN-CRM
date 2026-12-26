@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, type TableProps } from "antd";
 import {
-  CalendarPlus, CalendarX2, CircleCheck, Clock, HandCoins, MessageCircleMore, ReceiptText, Rows3, ShoppingCart, PanelRightOpen, Users, Wallet,
+  Calculator, CalendarPlus, CalendarX2, CircleCheck, Clock, HandCoins, MessageCircleMore, ReceiptText, Rows3, ShoppingBag, ShoppingCart, PanelRightOpen, Users, Wallet,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import dayjs from "dayjs";
@@ -39,6 +39,7 @@ import { canSellAt, confirmStatus, isArrived } from "@/lib/kpi";
 import { cardMoney } from "@/lib/cards";
 import { StatCard } from "@/components/common/stat-card";
 import { FitRupiah } from "@/components/common/fit-rupiah";
+import { CountShare } from "@/components/reports/count-share";
 import { DeltaHint } from "@/components/reports/delta-hint";
 import { previousRange, ratio } from "@/lib/reports";
 import { matchesNameOrPhone } from "@/lib/customers";
@@ -155,10 +156,10 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const prevDates = dates.from ? previousRange(dates.from, dates.to || dates.from) : null;
   const prevRows = prevDates ? rows.filter((row) => dayIn(row, prevDates) && (!visit || row.visit_status === visit) && matches(row)) : [];
   const prev = prevRows.length ? appointmentStats(prevRows, moneyOf) : undefined;
-  const share = (part: number, whole: number, of: string) => {
-    const r = ratio(part, whole);
-    return r == null ? null : t("statShare", { pct: r.toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 }), of });
-  };
+  // Tỉ lệ cạnh số, làm tròn: "5 - 19%". Số khách chia Tổng khách hàng, tiền chia Giá trị dịch vụ.
+  const share = (part: number, whole: number) =>
+    ratio(part, whole)?.toLocaleString(locale, { style: "percent", maximumFractionDigits: 0 }) ?? null;
+  const ofTotal = (n: number) => <CountShare value={n.toLocaleString(locale)} share={share(n, stats.total)} />;
   // Popup 360°: Trước/Tiếp theo khách của bảng đang lọc; "Chuyển sang nhập liệu" → Drawer lịch gần nhất của khách.
   const sheet = useSheetData();
   const c360 = useCustomer360({
@@ -283,22 +284,26 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   return <Page>
     <PageHeader title={t("title")} />
     {/* Số liệu theo bộ lọc đang áp (thứ tự khối: Thẻ số liệu → Thanh lọc, như Booking management). */}
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7 2xl:grid-cols-[repeat(4,minmax(0,1fr))_repeat(3,minmax(0,1.4fr))]">
+    {/* Máy tính 2 hàng: 5 ô khách, 4 ô tiền. */}
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-20 xl:[&>*]:col-span-5 xl:[&>*:nth-child(-n+5)]:col-span-4">
       <StatCard label={t("statTotal")} value={stats.total} icon={Users}
         hint={prev && <DeltaHint cur={stats.total} prev={prev.total} />} />
-      <StatCard label={t("statArrived")} value={stats.arrived} icon={CircleCheck} iconTone="success"
-        hint={<DeltaHint cur={stats.arrived} prev={prev?.arrived} note={share(stats.arrived, stats.total, t("statTotal"))} />} />
-      <StatCard label={t("statCancelled")} value={stats.cancelled} icon={CalendarX2} iconTone="destructive"
-        hint={<DeltaHint lowerIsBetter cur={stats.cancelled} prev={prev?.cancelled} note={share(stats.cancelled, stats.total, t("statTotal"))} />} />
-      {/* Chưa đến: kỳ đã qua gần như luôn thấp hơn hôm nay → chỉ hiện tỉ lệ, không so. */}
-      <StatCard label={t("statWaiting")} value={stats.waiting} icon={Clock} iconTone="warning"
-        hint={share(stats.waiting, stats.total, t("statTotal"))} />
+      <StatCard label={t("statArrived")} value={ofTotal(stats.arrived)} icon={CircleCheck} iconTone="success"
+        hint={prev && <DeltaHint cur={stats.arrived} prev={prev.arrived} />} />
+      <StatCard label={t("statPurchases")} value={ofTotal(stats.purchases)} icon={ShoppingBag} iconTone="success"
+        hint={prev && <DeltaHint cur={stats.purchases} prev={prev.purchases} />} />
+      <StatCard label={t("statCancelled")} value={ofTotal(stats.cancelled)} icon={CalendarX2} iconTone="destructive"
+        hint={prev && <DeltaHint lowerIsBetter cur={stats.cancelled} prev={prev.cancelled} />} />
+      {/* Chưa đến: kỳ đã qua gần như luôn thấp hơn hôm nay → không so. */}
+      <StatCard label={t("statWaiting")} value={ofTotal(stats.waiting)} icon={Clock} iconTone="warning" />
       <StatCard label={t("statBill")} value={<FitRupiah value={stats.bill} />} icon={ReceiptText} iconTone="info"
         hint={prev && <DeltaHint cur={stats.bill} prev={prev.bill} />} />
-      <StatCard label={t("statCollected")} value={<FitRupiah value={stats.collected} />} icon={HandCoins} iconTone="success"
-        hint={<DeltaHint cur={stats.collected} prev={prev?.collected} note={share(stats.collected, stats.bill, t("statBill"))} />} />
-      <StatCard label={t("statDue")} value={<FitRupiah value={stats.due} />} icon={Wallet} iconTone="warning"
-        hint={<DeltaHint lowerIsBetter cur={stats.due} prev={prev?.due} note={share(stats.due, stats.bill, t("statBill"))} />} />
+      <StatCard label={t("statAvgOrder")} value={stats.avgOrder == null ? "—" : <FitRupiah value={stats.avgOrder} />} icon={Calculator}
+        hint={prev && <DeltaHint cur={stats.avgOrder ?? undefined} prev={prev.avgOrder ?? undefined} />} />
+      <StatCard label={t("statCollected")} value={<FitRupiah value={stats.collected} share={share(stats.collected, stats.bill)} />} icon={HandCoins} iconTone="success"
+        hint={prev && <DeltaHint cur={stats.collected} prev={prev.collected} />} />
+      <StatCard label={t("statDue")} value={<FitRupiah value={stats.due} share={share(stats.due, stats.bill)} />} icon={Wallet} iconTone="warning"
+        hint={prev && <DeltaHint lowerIsBetter cur={stats.due} prev={prev.due} />} />
     </div>
     <FilterTabs value={day} onChange={setDay} ariaLabel={t("date")}
       items={[{ value: "today", label: t("today") }, { value: "tomorrow", label: t("tomorrow") }, { value: "all", label: t("allDates") }]} />
