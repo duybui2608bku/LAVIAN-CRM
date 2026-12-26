@@ -5,24 +5,30 @@
  */
 import { convertMoney, IDR_CURRENCY } from "./currency.ts";
 import { addDays } from "./date-presets.ts";
-import { hasDeposit, vnDay } from "./kpi.ts";
+import { hasDeposit, isArrived, vnDay } from "./kpi.ts";
 
 export { vnDay };
 
-/** Mọi chỉ số, theo thứ tự cột bảng ngày. Thứ tự ô số: `MONEY_ROW`, `VISIT_ROW` ở reports-view.tsx. */
+/** Mọi chỉ số, theo thứ tự cột bảng ngày. Thứ tự và bộ phận của ô số: `STATS` ở reports-view.tsx. */
 export const METRICS = [
   "spend",
   "messages",
   "costPerMessage",
+  "costPerBooking",
+  "costPerArrival",
+  "costPerPurchase",
   "data",
   "adsPct",
   "bookings",
   "deposits",
   "arrivals",
   "arrivedSameDay",
+  "cancelled",
+  "noShows",
   "purchases",
   "avgOrder",
   "revenue",
+  "collected",
 ] as const;
 export type Metric = (typeof METRICS)[number];
 
@@ -40,11 +46,11 @@ export function bySource<Q>(q: Q, source: ReportSource, col = "sheet_ref"): Q {
   return source === "crm" ? f.is(col, null) : f.not(col, "is", null);
 }
 
-/** Chỉ số tiền theo currency FB; doanh thu, trung bình đơn là Rupiah (`IDR_MONEY`). */
-export const AD_MONEY: ReadonlySet<Metric> = new Set(["spend", "costPerMessage"]);
-export const IDR_MONEY: ReadonlySet<Metric> = new Set(["avgOrder", "revenue"]);
-/** Chỉ số chi phí: giảm = tốt. */
-export const LOWER_IS_BETTER: ReadonlySet<Metric> = new Set(["costPerMessage", "adsPct"]);
+/** Chỉ số tiền theo currency FB; doanh thu, thực thu, trung bình đơn là Rupiah (`IDR_MONEY`). */
+export const AD_MONEY: ReadonlySet<Metric> = new Set(["spend", "costPerMessage", "costPerBooking", "costPerArrival", "costPerPurchase"]);
+export const IDR_MONEY: ReadonlySet<Metric> = new Set(["avgOrder", "revenue", "collected"]);
+/** Chi phí, lịch hỏng: giảm = tốt. */
+export const LOWER_IS_BETTER: ReadonlySet<Metric> = new Set(["costPerMessage", "costPerBooking", "costPerArrival", "costPerPurchase", "adsPct", "cancelled", "noShows"]);
 
 /** Dòng 1 ngày. `null` = nguồn lỗi. */
 export type DayRow = {
@@ -52,13 +58,19 @@ export type DayRow = {
   spend: number | null;
   messages: number | null;
   data: number | null;
-  deposits: number | null;
   bookings: number | null;
+  /** Trong số Booking: lịch của khách có tiền cọc. */
+  deposits: number | null;
   arrivals: number | null;
   /** Trong số Đã đến: lịch được tạo đúng ngày hẹn. */
   arrivedSameDay: number | null;
+  cancelled: number | null;
+  noShows: number | null;
   purchases: number | null;
+  /** Doanh thu: giá trị thẻ bán trong ngày. */
   revenue: number | null;
+  /** Thực thu: tiền thu trong ngày, kể cả của thẻ bán trước đó. */
+  collected: number | null;
 };
 type Base = Omit<DayRow, "date">;
 export type Totals = Record<Metric, number | null>;
@@ -93,20 +105,20 @@ export const trendRange = (from: string, to: string) => ({ from: from === to ? a
 export type ReportSources = {
   /** null = FB lỗi. Ngày không có trong map = 0. */
   fb: Map<string, { spend: number; messages: number }> | null;
-  /** Khách tạo trong khoảng (Data); Đặt cọc = trong số đó có tiền cọc > 0. null = DB lỗi. */
-  customers: { id: string; created_at: string; deposit_amount: number | null }[] | null;
-  /** Lịch hẹn (ngày tạo) — Đặt lịch = số lịch TẠO trong ngày. null = DB lỗi. */
-  appointments: { created_at: string }[] | null;
-  /** Lịch khách đã đến (theo ngày hẹn). null = DB lỗi. */
-  arrivals: { scheduled_at: string; created_at: string }[] | null;
-  /** Thẻ chưa huỷ (theo ngày tạo) — Mua. null = DB lỗi. */
-  purchases: { created_at: string }[] | null;
+  /** Khách tạo trong khoảng (Data). null = DB lỗi. */
+  customers: { created_at: string }[] | null;
+  /** Lịch hẹn (ngày tạo) — Đặt lịch = số lịch TẠO trong ngày; Booking có cọc = trong số đó khách có tiền cọc > 0. null = DB lỗi. */
+  appointments: { created_at: string; customer: { deposit_amount: number | null } | null }[] | null;
+  /** Mọi lịch theo ngày hẹn — Đã đến, Huỷ / Đổi lịch, Không đến. null = DB lỗi. */
+  visits: { scheduled_at: string; created_at: string; visit_status: string }[] | null;
+  /** Thẻ chưa huỷ (theo ngày tạo) — Mua, Doanh thu (`value` = `cardMoney().value`). null = DB lỗi. */
+  purchases: { created_at: string; value: number }[] | null;
   /** Tiền thu ở thẻ liệu trình (thẻ chưa huỷ): cọc trừ vào thẻ theo giờ bán thẻ + từng lần thu (âm = hoàn) theo giờ thu. */
   money: { at: string; amount: number }[] | null;
 };
 
-/** Dựng dòng theo ngày cho khoảng [from, to] (tăng dần). Đặt cọc tính trong số Data của ngày; Đặt lịch = lịch tạo trong ngày. */
-export function buildDays(from: string, to: string, src: ReportSources): DayRow[] {
+/** Dựng dòng theo ngày cho khoảng [from, to] (tăng dần). Không đến = lịch đã qua giờ hẹn (trước `now`) mà vẫn Chưa đến. */
+export function buildDays(from: string, to: string, src: ReportSources, now = Date.now()): DayRow[] {
   const rows = new Map<string, DayRow>();
   for (let d = from; d <= to; d = addDays(d, 1)) {
     const fb = src.fb?.get(d);
@@ -115,34 +127,38 @@ export function buildDays(from: string, to: string, src: ReportSources): DayRow[
       spend: src.fb ? (fb?.spend ?? 0) : null,
       messages: src.fb ? (fb?.messages ?? 0) : null,
       data: src.customers ? 0 : null,
-      deposits: src.customers ? 0 : null,
       bookings: src.appointments ? 0 : null,
-      arrivals: src.arrivals ? 0 : null,
-      arrivedSameDay: src.arrivals ? 0 : null,
+      deposits: src.appointments ? 0 : null,
+      arrivals: src.visits ? 0 : null,
+      arrivedSameDay: src.visits ? 0 : null,
+      cancelled: src.visits ? 0 : null,
+      noShows: src.visits ? 0 : null,
       purchases: src.purchases ? 0 : null,
-      revenue: src.money ? 0 : null,
+      revenue: src.purchases ? 0 : null,
+      collected: src.money ? 0 : null,
     });
   }
-  for (const c of src.customers ?? []) {
-    const row = rows.get(vnDay(c.created_at));
-    if (!row) continue;
-    row.data! += 1;
-    if (hasDeposit(c.deposit_amount)) row.deposits! += 1;
-  }
-  const tally = (key: "bookings" | "arrivals" | "arrivedSameDay" | "purchases", times: string[]) => {
-    for (const at of times) {
-      const row = rows.get(vnDay(at));
-      if (row) row[key]! += 1;
-    }
+  const add = (key: keyof Base, at: string, n = 1) => {
+    const row = rows.get(vnDay(at));
+    if (row) row[key]! += n;
   };
-  tally("bookings", (src.appointments ?? []).map((a) => a.created_at));
-  tally("arrivals", (src.arrivals ?? []).map((a) => a.scheduled_at));
-  tally("arrivedSameDay", (src.arrivals ?? []).filter((a) => vnDay(a.created_at) === vnDay(a.scheduled_at)).map((a) => a.scheduled_at));
-  tally("purchases", (src.purchases ?? []).map((c) => c.created_at));
-  for (const m of src.money ?? []) {
-    const row = rows.get(vnDay(m.at));
-    if (row) row.revenue! += m.amount;
+  for (const c of src.customers ?? []) add("data", c.created_at);
+  for (const a of src.appointments ?? []) {
+    add("bookings", a.created_at);
+    if (hasDeposit(a.customer?.deposit_amount)) add("deposits", a.created_at);
   }
+  for (const v of src.visits ?? []) {
+    if (isArrived(v.visit_status)) {
+      add("arrivals", v.scheduled_at);
+      if (vnDay(v.created_at) === vnDay(v.scheduled_at)) add("arrivedSameDay", v.scheduled_at);
+    } else if (v.visit_status === "cancelled" || v.visit_status === "rescheduled") add("cancelled", v.scheduled_at);
+    else if (v.visit_status === "waiting" && Date.parse(v.scheduled_at) < now) add("noShows", v.scheduled_at);
+  }
+  for (const c of src.purchases ?? []) {
+    add("purchases", c.created_at);
+    add("revenue", c.created_at, c.value);
+  }
+  for (const m of src.money ?? []) add("collected", m.at, m.amount);
   return [...rows.values()];
 }
 
@@ -172,22 +188,30 @@ export function totals(rows: DayRow[], currency?: string | null): Totals {
   const spend = sum(rows, "spend");
   const messages = sum(rows, "messages");
   const data = sum(rows, "data");
+  const bookings = sum(rows, "bookings");
+  const arrivals = sum(rows, "arrivals");
   const purchases = sum(rows, "purchases");
   const revenue = sum(rows, "revenue");
   return {
     spend,
     messages,
     costPerMessage: ratio(spend, messages),
+    costPerBooking: ratio(spend, bookings),
+    costPerArrival: ratio(spend, arrivals),
+    costPerPurchase: ratio(spend, purchases),
     data,
-    // Chi tiêu / Doanh thu, đổi về cùng loại tiền; chưa có doanh thu (hoặc âm do hoàn tiền) → null.
+    // Chi tiêu / Doanh thu, đổi về cùng loại tiền; chưa có doanh thu → null.
     adsPct: revenue != null && revenue > 0 ? ratio(convertMoney(spend, currency, IDR_CURRENCY), revenue) : null,
-    bookings: sum(rows, "bookings"),
+    bookings,
     deposits: sum(rows, "deposits"),
-    arrivals: sum(rows, "arrivals"),
+    arrivals,
     arrivedSameDay: sum(rows, "arrivedSameDay"),
+    cancelled: sum(rows, "cancelled"),
+    noShows: sum(rows, "noShows"),
     purchases,
     avgOrder: ratio(revenue, purchases),
     revenue,
+    collected: sum(rows, "collected"),
   };
 }
 

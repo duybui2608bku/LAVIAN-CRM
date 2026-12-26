@@ -671,7 +671,7 @@
     "breakdown": {
       "title": "Breakdown",
       "sources": "Booking sources",
-      "sales": "Revenue by Sales",
+      "sales": "Collected by Sales",
       "tours": "Tour types",
       "customers": "New / returning customers",
       "fresh": "New",
@@ -684,21 +684,26 @@
       "spend": "Spend",
       "messages": "Messages",
       "costPerMessage": "Cost / Message",
+      "costPerBooking": "Cost / Booking",
+      "costPerArrival": "Cost / Arrival",
+      "costPerPurchase": "Cost / Buyer",
       "data": "Potential",
       "adsPct": "%Ads",
-      "deposits": "Deposits",
+      "deposits": "Bookings with deposit",
       "avgOrder": "Average order",
       "bookings": "Bookings",
       "revenue": "Revenue",
+      "collected": "Collected",
       "arrivals": "Arrived",
       "arrivedSameDay": "Same-day show-up",
-      "purchases": "Purchased"
+      "cancelled": "Cancelled / Rescheduled",
+      "noShows": "No-show",
+      "purchases": "Buyers"
     },
     "hint": {
-      "ofMessages": "{pct} of Messages",
-      "perMessage": "/ message",
-      "ads": "Ads",
-      "closeRate": "Close rate {pct}"
+      "messages": "{pct} of messages",
+      "bookings": "{pct} of bookings",
+      "arrivals": "{pct} of arrivals"
     },
     "vsPrevious": "Previous period: {value}",
     "sourceError": "Some data sources failed — affected figures show “—”.",

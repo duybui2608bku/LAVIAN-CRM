@@ -6,6 +6,8 @@
  *  - Mua            = thẻ liệu trình chưa huỷ TẠO trong kỳ. Tỉ lệ chốt = Mua / Đã đến.
  *  - Data           = khách TẠO trong kỳ, theo nguồn đang chọn (CRM / sheet cũ) — không trang nào tự cộng thêm nguồn khác.
  *  Đếm theo sự kiện trong kỳ, không theo nhóm khách → kỳ ngắn có thể > 100% (khách tháng trước đến tháng này).
+ *  - Doanh thu      = giá trị thẻ chưa huỷ TẠO trong kỳ; Thực thu = tiền thu ở thẻ trong kỳ (chủ dự án chốt 2026-12-26).
+ *  - Không đến      = lịch có NGÀY HẸN trong kỳ, đã qua giờ hẹn mà vẫn Chưa đến.
  *  - Huỷ / Đổi lịch = `visit_status` cancelled / rescheduled — nguồn duy nhất; `booking_confirm` chỉ còn Chờ / Đã xác nhận.
  *  - Đã xác nhận    = Telesales đã xác nhận, hoặc khách đã đến (chốt 2026-12-24).
  *  - Đặt cọc        = khách có tiền cọc > 0 (`customers.deposit_amount`, `hasDeposit`).
