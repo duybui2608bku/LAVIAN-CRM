@@ -9,7 +9,7 @@ import dayjs from "dayjs";
 import { Section } from "@/components/common/section";
 import type { StaffRef } from "@/components/common/user-avatar";
 import { auditEntries, type AuditEntry, type CardAudit, type CardPaymentMethod } from "@/lib/cards";
-import { formatRupiah } from "@/lib/currency";
+import { useMoney } from "@/hooks/use-money";
 import type { Service } from "@/types/service";
 import type { Tour } from "@/types/tour";
 
@@ -28,6 +28,7 @@ type Props = {
 
 /** Lịch sử thao tác (nhật ký DB `card_audit`: ai làm gì, lúc nào) — dùng chung drawer thẻ + drawer tour. Tải sẵn khi mở drawer; nút Xem / Ẩn chỉ hiện / ẩn. */
 export function AuditHistory({ queryKey, load, refresh, services, staff, kindLabel, className }: Props) {
+  const fmtMoney = useMoney();
   const t = useTranslations("cards");
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -48,7 +49,7 @@ export function AuditHistory({ queryKey, load, refresh, services, staff, kindLab
     if (/service$/i.test(k)) return services.find((s) => s.id === v)?.name ?? "—";
     if (k === "photos") return t(`history.photos_${v as "before" | "after" | "extra"}`);
     if (v == null) return "—";
-    if (/amount$/i.test(k)) return (v as number) < 0 ? `− ${formatRupiah(-(v as number))}` : formatRupiah(v as number);
+    if (/amount$/i.test(k)) return (v as number) < 0 ? `− ${fmtMoney(-(v as number))}` : fmtMoney(v as number);
     if (/date$/i.test(k)) return dayjs(v as string).format("DD/MM/YYYY");
     if (/tech$/i.test(k)) return name(v);
     if (/kind$/i.test(k)) return kindLabel(v as Pick<Tour, "service_detail" | "service_session">) || "—";

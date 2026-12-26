@@ -13,7 +13,9 @@ const card = (c: Partial<SalesCard> & { id: string }): SalesCard => ({
   seller: boss, appointment: { sales: an },
   items: [{ price: 5_000_000, refund_amount: null, is_upsale: false, created_at: "2026-12-05T03:00:00Z" }], payments: [], ...c,
 });
-const visit = (v: Partial<SalesVisit> = {}): SalesVisit => ({ scheduled_at: "2026-12-05T03:00:00Z", visit_status: "done", sales: an, ...v });
+let n = 0;
+/** Mỗi lịch 1 khách khác nhau, có cọc nên mặc định không bị tính là không mua. */
+const visit = (v: Partial<SalesVisit> = {}): SalesVisit => ({ customer_id: `v${n++}`, customer: { deposit_amount: 1 }, scheduled_at: "2026-12-05T03:00:00Z", visit_status: "done", sales: an, ...v });
 const run = (cards: SalesCard[], visits: SalesVisit[] = [], only: string | null = null) => buildSalesReport({
   from: "2026-12-01", to: "2026-12-31", prev: { from: "2026-10-31", to: "2026-11-30" }, today: "2026-12-17", cards, visits, staff: [an, binh], only,
 });
@@ -73,6 +75,27 @@ test("không mua: vẫn là khách đến, đếm theo lý do trong kỳ, đúng
   assert.deepEqual([r.cur.arrived, r.cur.noPurchase, r.prev.noPurchase], [4, 3, 1]);
   assert.deepEqual(r.reasons, [{ reason: "price", n: 2 }, { reason: "fear", n: 1 }]);
   assert.deepEqual(run([], visits, "binh").reasons, [{ reason: "price", n: 1 }]);
+});
+
+test("không mua: có hẹn mà chưa có thẻ, trừ khách có cọc, lịch hôm nay / hôm qua, khách còn hẹn sau", () => {
+  const w = (customer_id: string, v: Partial<SalesVisit> = {}) => visit({ customer_id, customer: { deposit_amount: 0 }, visit_status: "waiting", sales: null, ...v });
+  const r = buildSalesReport({
+    from: "2026-12-01", to: "2026-12-17", prev: { from: "2026-11-14", to: "2026-11-30" }, today: "2026-12-17", staff: [an], only: null,
+    cards: [card({ id: "c", customer_id: "mua" })], oldBuyers: new Set(["mua-sheet"]),
+    visits: [
+      visit({ customer_id: "mua" }), w("mua", { scheduled_at: "2026-12-10T03:00:00Z" }), w("mua-sheet"),
+      w("chua-den"), w("da-den", { visit_status: "arrived", sales: an }),
+      w("coc", { customer: { deposit_amount: 500_000 } }),
+      w("hai-ngay-truoc", { scheduled_at: "2026-12-15T03:00:00Z" }), w("hom-qua", { scheduled_at: "2026-12-16T03:00:00Z" }),
+      w("huy", { visit_status: "cancelled" }), w("doi", { visit_status: "rescheduled" }),
+      w("hai-lich"), w("hai-lich", { scheduled_at: "2026-12-08T03:00:00Z" }),
+      w("con-hen"), w("con-hen", { scheduled_at: "2026-12-20T03:00:00Z" }),
+    ],
+  });
+  // chua-den, da-den, hai-ngay-truoc, hai-lich
+  assert.deepEqual([r.cur.noPurchase, r.cur.arrived, r.cur.expected, r.cur.cards], [4, 2, 5, 1]);
+  assert.deepEqual(r.reasons, [{ reason: "none", n: 4 }]);
+  assert.deepEqual(r.sellers.map((s) => [s.id, s.noPurchase, s.expected]), [["an", 1, 2], [null, 3, 3]]);
 });
 
 test("lịch quá ngày: chỉ đếm Chưa đến trước hôm nay trong kỳ", () => {

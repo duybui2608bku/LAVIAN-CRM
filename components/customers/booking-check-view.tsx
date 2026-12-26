@@ -25,7 +25,7 @@ import { useCustomer360 } from "@/components/customers/customer-360/customer-360
 import { requestChecks, RunButton, RunStatus, useCheckRun } from "@/components/customers/use-check-run";
 import { PageToolbar } from "@/components/layout/page";
 import { countGroups, groupOf, GROUPS, resultOf, type BookingCheck, type CheckCounts, type CheckGroup, type CheckRow, type Review } from "@/lib/booking-check";
-import { formatRupiah } from "@/lib/currency";
+import { useMoney } from "@/hooks/use-money";
 import { matchesNameOrPhone } from "@/lib/customers";
 import { groupBy } from "@/lib/group-by";
 import { toast } from "@/lib/toast";
@@ -37,6 +37,7 @@ type StaffRow = CheckCounts & { id: string };
 type Saved = NonNullable<CheckResponse["checks"]>[number];
 
 export function BookingCheckView() {
+  const fmtMoney = useMoney();
   const t = useTranslations("bookingCheck");
   const ta = useTranslations("appointments");
   const locale = useLocale();
@@ -128,7 +129,7 @@ export function BookingCheckView() {
     },
     {
       title: t("deposit"), key: "deposit", width: 120, align: "right",
-      render: (_, r) => r.customer.deposit_amount ? <span className="tabular-nums">{formatRupiah(r.customer.deposit_amount)}</span> : DASH,
+      render: (_, r) => r.customer.deposit_amount ? <span className="tabular-nums">{fmtMoney(r.customer.deposit_amount)}</span> : DASH,
     },
   ];
 

@@ -27,7 +27,7 @@ export async function getSalesReport(from: string, to: string): Promise<{ data: 
   const prev = previousRange(from, to);
   const range = supaRange(prev.from, to);
   try {
-    const [cards, visits, staff] = await Promise.all([
+    const [cards, visits, oldCards, staff] = await Promise.all([
       // ponytail: tải mọi thẻ CRM rồi tính trong bộ nhớ vì công nợ phải xét thẻ mọi kỳ; vài nghìn thẻ mà chậm thì chuyển sang RPC.
       fetchAll<SalesCard>((a, b) => db.from("treatment_cards")
         .select("id, code, customer_id, created_at, deposit_used, voucher_amount, refund_amount, refunded_at, "
@@ -38,16 +38,18 @@ export async function getSalesReport(from: string, to: string): Promise<{ data: 
         .order("id").range(a, b)
         .overrideTypes<SalesCard[], { merge: false }>()),
       fetchAll<SalesVisit>((a, b) => db.from("clinic_appointments")
-        .select(`scheduled_at, visit_status, no_purchase_reason, sales:profiles!sales_id(${PERSON})`)
+        .select(`customer_id, scheduled_at, visit_status, no_purchase_reason, customer:customers(deposit_amount), sales:profiles!sales_id(${PERSON})`)
         .is("deleted_at", null).is("sheet_ref", null)
-        .gte("scheduled_at", range.start).lt("scheduled_at", range.end)
+        .gte("scheduled_at", range.start) // không chặn cuối kỳ: cần biết khách còn hẹn sau đó
         .order("id").range(a, b)
         .overrideTypes<SalesVisit[], { merge: false }>()),
+      fetchAll<{ customer_id: string }>((a, b) => db.from("treatment_cards").select("customer_id")
+        .is("cancelled_at", null).not("sheet_ref", "is", null).order("id").range(a, b)),
       db.from("profiles").select(PERSON).eq("status", "active").in("department", SALES_DEPARTMENTS).order("user_name"),
     ]);
     return {
       data: buildSalesReport({
-        from, to, prev, today: vnToday(), cards, visits,
+        from, to, prev, today: vnToday(), cards, visits, oldBuyers: new Set(oldCards.map((c) => c.customer_id)),
         staff: must(staff) as SalesPerson[],
         only: scope === "own" ? me.id : null,
       }),

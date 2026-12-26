@@ -10,7 +10,7 @@ import { useSalesNotes } from "@/components/appointments/status-tags";
 import type { AppointmentStaff } from "@/types/appointment";
 import { CardPanel, type CardMe } from "@/components/cards/card-drawer";
 import { canSellAt, confirmStatus, isArrived } from "@/lib/kpi";
-import { formatRupiah } from "@/lib/currency";
+import { useMoney } from "@/hooks/use-money";
 import { StatusTag } from "@/components/common/cells";
 import { NotesPanel } from "@/components/common/notes";
 import { RegionSelect } from "@/components/common/region-select";
@@ -68,6 +68,7 @@ export function AppointmentDrawer({ appointment, ...props }: Omit<Props, "appoin
 function AppointmentDrawerBody({
   appointment: a, customer, staff, canEdit, visitChoices, card, cardTours, services, deposit, cardMe, onSellCard, onClose,
 }: Props) {
+  const fmtMoney = useMoney();
   const t = useTranslations("appointments");
   const tc = useTranslations("customers");
   const me = useCurrentUserId();
@@ -191,7 +192,7 @@ function AppointmentDrawerBody({
           : <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-border px-4 py-3">
             <div>
               <div className="text-xs text-muted-foreground">{t("deposit")}</div>
-              <div className="font-medium tabular-nums">{formatRupiah(deposit)}</div>
+              <div className="font-medium tabular-nums">{fmtMoney(deposit)}</div>
             </div>
             {sellCard ? <Button icon={<ShoppingCart className="size-4" />} disabled={!canSellAt(visitStatus)} loading={pending}
               title={canSellAt(visitStatus) ? undefined : t(isArrived(visitStatus) ? "sellCardNoPurchase" : "sellCardNeedsArrival")} onClick={sellCard}>{t("sellCard")}</Button> : null}

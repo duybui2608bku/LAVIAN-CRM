@@ -32,13 +32,13 @@ import { DASH } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { ClearFilters, SearchInput } from "@/components/common/filter-controls";
 import { FilterTabs } from "@/components/common/filter-tabs";
-import { formatIdr } from "@/lib/currency";
+import { useMoney } from "@/hooks/use-money";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { appointmentStats, newCustomerAppointmentIds } from "@/lib/appointments";
 import { canSellAt, confirmStatus, isArrived } from "@/lib/kpi";
 import { cardMoney } from "@/lib/cards";
 import { StatCard } from "@/components/common/stat-card";
-import { FitRupiah } from "@/components/common/fit-rupiah";
+import { FitMoney } from "@/components/common/fit-money";
 import { DeltaHint } from "@/components/reports/delta-hint";
 import { previousRange } from "@/lib/reports";
 import { matchesNameOrPhone } from "@/lib/customers";
@@ -77,6 +77,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const t = useTranslations("appointments");
   const tc = useTranslations("cards");
   const locale = useLocale();
+  const fmtMoney = useMoney();
   const groups = useServiceGroups();
   const can = useCan();
   const canEdit = can("appointments.edit");
@@ -250,12 +251,12 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
         <span className="text-muted-foreground">{label}</span><span className="text-right">{value}</span>
       </>;
       if (!card) return <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 tabular-nums">
-        {line(t("deposit"), formatIdr(depositLeft(row.customer_id)))}
+        {line(t("deposit"), fmtMoney(depositLeft(row.customer_id)))}
       </div>;
       const m = cardMoney(card);
       return <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 tabular-nums">
-        {line(t("cardValue"), formatIdr(m.value))}
-        {line(t("paidTotal"), <span className="text-success">{formatIdr(m.collected)}</span>)}
+        {line(t("cardValue"), fmtMoney(m.value))}
+        {line(t("paidTotal"), <span className="text-success">{fmtMoney(m.collected)}</span>)}
         {line(t("due"), <DueText due={m.due} />)}
       </div>;
     } },
@@ -291,13 +292,13 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
         hint={prev && <DeltaHint lowerIsBetter cur={stats.cancelled} prev={prev.cancelled} />} />
       {/* Chưa đến: kỳ đã qua gần như luôn thấp hơn hôm nay → không so. */}
       <StatCard label={t("statWaiting")} value={stats.waiting.toLocaleString(locale)} icon={Clock} iconTone="warning" />
-      <StatCard label={t("statBill")} value={<FitRupiah value={stats.bill} />} icon={ReceiptText} iconTone="info"
+      <StatCard label={t("statBill")} value={<FitMoney value={stats.bill} />} icon={ReceiptText} iconTone="info"
         hint={prev && <DeltaHint cur={stats.bill} prev={prev.bill} />} />
-      <StatCard label={t("statAvgOrder")} value={stats.avgOrder == null ? "—" : <FitRupiah value={stats.avgOrder} />} icon={Calculator}
+      <StatCard label={t("statAvgOrder")} value={stats.avgOrder == null ? "—" : <FitMoney value={stats.avgOrder} />} icon={Calculator}
         hint={prev && <DeltaHint cur={stats.avgOrder ?? undefined} prev={prev.avgOrder ?? undefined} />} />
-      <StatCard label={t("statCollected")} value={<FitRupiah value={stats.collected} />} icon={HandCoins} iconTone="success"
+      <StatCard label={t("statCollected")} value={<FitMoney value={stats.collected} />} icon={HandCoins} iconTone="success"
         hint={prev && <DeltaHint cur={stats.collected} prev={prev.collected} />} />
-      <StatCard label={t("statDue")} value={<FitRupiah value={stats.due} />} icon={Wallet} iconTone="warning"
+      <StatCard label={t("statDue")} value={<FitMoney value={stats.due} />} icon={Wallet} iconTone="warning"
         hint={prev && <DeltaHint lowerIsBetter cur={stats.due} prev={prev.due} />} />
     </div>
     <FilterTabs value={day} onChange={setDay} ariaLabel={t("date")}

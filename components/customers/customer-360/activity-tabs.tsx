@@ -14,7 +14,7 @@ import { Section } from "@/components/common/section";
 import { UserAvatar, type StaffRef } from "@/components/common/user-avatar";
 import { useCustomerMessages } from "@/components/customers/customer-360/use-customer-messages";
 import { kindText } from "@/components/tour/tour-drawer";
-import { formatRupiah } from "@/lib/currency";
+import { useMoney } from "@/hooks/use-money";
 import { mergeTimeline } from "@/lib/customer-360";
 import { toast } from "@/lib/toast";
 import type { AppointmentLog, AppointmentLogField } from "@/types/appointment";
@@ -145,6 +145,7 @@ const LOG_FIELDS: AppointmentLogField[] = ["scheduled_at", "booking_confirm", "v
 export function TimelineTab({ data, staff, composing, onSaved }: {
   data: Customer360; staff: StaffRef[]; composing: boolean; onSaved: () => void;
 }) {
+  const fmtMoney = useMoney();
   const t = useTranslations("c360");
   const th = useTranslations("customers.apptHistory");
   const tc = useTranslations("cards");
@@ -176,7 +177,7 @@ export function TimelineTab({ data, staff, composing, onSaved }: {
       </>) },
       ...(c.payments ?? []).map((p) => ({ at: p.paid_at, key: p.id, by_id: p.created_by, node: entry(p.paid_at, who(p.created_by), <>
         <span className="font-medium">{t(p.amount < 0 ? "timeline.refund" : "timeline.payment", { code: c.code })}</span>
-        <span className="tabular-nums"> {formatRupiah(Math.abs(p.amount))}</span>
+        <span className="tabular-nums"> {fmtMoney(Math.abs(p.amount))}</span>
         <span className="text-muted-foreground"> · {tc(`method.${p.method}`)}</span>
       </>) })),
     ]) },

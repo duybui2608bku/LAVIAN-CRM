@@ -16,7 +16,7 @@ import type { StaffRef } from "@/components/common/user-avatar";
 import { useServiceGroups } from "@/components/common/service-groups";
 import { useSheetData } from "@/components/common/sheet-data";
 import { cardMoney } from "@/lib/cards";
-import { formatIdr } from "@/lib/currency";
+import { useMoney } from "@/hooks/use-money";
 import { canSellAt, confirmStatus } from "@/lib/kpi";
 import { withoutSheetNotes } from "@/lib/sheet-data";
 import { cn } from "@/lib/utils";
@@ -75,6 +75,7 @@ function AppointmentCard({ row, customerMap, staff, newIds, cardByAppointment, d
   onProfile, onEdit, onSell, onCard, onSalesNotes, onTeleNotes, onChat }: Omit<BoardProps, "rows" | "page" | "onPageChange" | "empty"> & { row: Appointment }) {
   const t = useTranslations("appointments");
   const salesNotes = useSalesNotes();
+  const fmtMoney = useMoney();
   const groups = useServiceGroups();
   const me = useCurrentUserId();
   const [pending, start] = useTransition();
@@ -150,7 +151,7 @@ function AppointmentCard({ row, customerMap, staff, newIds, cardByAppointment, d
       {money ? <span className="flex items-center gap-2 tabular-nums">
         <span className="text-muted-foreground">{t("due")}</span><DueText due={money.due} />
       </span> : deposit > 0 ? <span className="flex items-center gap-2 tabular-nums">
-        <span className="text-muted-foreground">{t("deposit")}</span>{formatIdr(deposit)}
+        <span className="text-muted-foreground">{t("deposit")}</span>{fmtMoney(deposit)}
       </span> : null}
     </div>
 

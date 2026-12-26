@@ -32,7 +32,7 @@ import { StatCard } from "@/components/common/stat-card";
 import { staffName, staffOptions } from "@/components/common/user-avatar";
 import { SourceCell } from "@/components/customers/customer-cells";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
-import { formatRupiah } from "@/lib/currency";
+import { useMoney } from "@/hooks/use-money";
 import { matchesNameOrPhone } from "@/lib/customers";
 import { formatISODate } from "@/lib/date";
 import { confirmStatus, isArrived, type ConfirmStatus } from "@/lib/kpi";
@@ -80,6 +80,7 @@ export function BookingsManager({
   services: Service[];
 }) {
   const groups = useServiceGroups();
+  const fmtMoney = useMoney();
   const t = useTranslations("bookings");
   const ta = useTranslations("appointments");
   const tc = useTranslations("customers");
@@ -267,7 +268,7 @@ export function BookingsManager({
                 className="rounded border border-border object-cover"
               />
             ) : null}
-            {amount > 0 ? <span className="tabular-nums">{formatRupiah(amount)}</span> : null}
+            {amount > 0 ? <span className="tabular-nums">{fmtMoney(amount)}</span> : null}
           </div>
         ) : DASH;
       },

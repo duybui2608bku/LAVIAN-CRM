@@ -40,7 +40,8 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **Trạng thái chờ:** giữ dữ liệu cũ và làm mờ (`fade-load` + `is-loading`, hoặc `DataTable loading`), lần đầu thì dòng xương. Lọc ngày qua URL dùng `useRangeNav`.
 - Trạng thái luôn là `StatusTag`. Xoá / cấm / đăng xuất luôn hỏi lại, không `window.confirm()`.
 - Server action đã `revalidatePath` thì không gọi thêm `router.refresh()`.
-- **Master chỉ dùng điện thoại:** thiết kế mobile trước, tiền hiện VND. Người khác hiện Rupiah.
+- **Master chỉ dùng điện thoại:** thiết kế mobile trước, công và giá tour luôn VND.
+- **Tiền theo ngôn ngữ:** chỗ chỉ xem dùng `useMoney` (vi → VND, id / en → Rupiah). Ô nhập (`MoneyInput`), số trong form nhập và bản in dùng `formatRupiah`.
 
 ### Dữ liệu
 - **Khách:** SĐT không trùng giữa các khách chưa xoá (so nguyên văn: `customers_phone_active_uidx`; so theo chữ số: `customers_phone_digits_uidx`). Danh sách chỉ lấy `thread_link`, không tải `thread` / `picture`.
@@ -74,6 +75,21 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-26 — Trang Báo cáo: phần trăm lên cạnh số cho gọn (openspec report-department-stats)
+- **Thay đổi:** ô số có tỉ lệ (Tiềm năng, Booking, Booking có cọc, Khách mua, Hủy / Đổi lịch, Không đến) đưa phần trăm lên cạnh số; chỉ số phụ và mũi tên tăng giảm chung một dòng. Ô hẹp thì tự xuống dòng.
+- **File ảnh hưởng:** `components/reports/reports-view.tsx`, `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration.
+
+### 2026-12-26 — Báo cáo Sales: khách có hẹn chưa có thẻ là Không mua (openspec sales-no-purchase-rate)
+- **Thay đổi:** Không mua gồm cả khách có hẹn mà chưa có thẻ, kể cả lịch còn Chưa đến; trừ khách có cọc, lịch hôm nay và hôm qua, khách đã mua thẻ. Tỉ lệ chốt = Số thẻ / (Khách đến + khách không mua còn Chưa đến). Tính bằng SQL trên DB thật, 01–26/12: Không mua 2 → 97, tỉ lệ chốt 94,2% → 72,7%.
+- **File ảnh hưởng:** `lib/{sales-report,kpi,assistant-data,assistant-knowledge}.ts`, `app/(app)/cards/report/actions.ts`, `components/reports/sales-report-view.tsx`, `messages/*.json`, `openspec/changes/sales-no-purchase-rate/`
+- **Còn dở / ghi chú:** không sửa trạng thái lịch. 86 khách nằm ở dòng Chưa gán vì lịch chưa có Sales. Trợ lý CRM không thấy thẻ sheet cũ nên số Không mua có thể cao hơn trang vài khách. Chưa xem trên trình duyệt. Không có migration.
+
+### 2026-12-26 — Tiền theo ngôn ngữ ở mọi trang (openspec money-by-locale)
+- **Thay đổi:** chọn tiếng Việt thì mọi số tiền chỉ xem hiện VND, id / en hiện Rupiah (trước đây chỉ trang Báo cáo). Thông báo và trợ lý CRM theo cùng luật. Ô nhập tiền vẫn là Rupiah, có chữ "Rp" trong ô; giao diện tiếng Việt hiện công nợ Rupiah cạnh ô thu tiền và ô chi hoa hồng giới thiệu.
+- **File ảnh hưởng:** `hooks/use-money.ts`, `lib/{currency,notifications,assistant-data,assistant-knowledge}.ts`, `components/common/{money-input,fit-money}.tsx`, `components/{appointments,cards,customers,referrals,reports,services,tour,upsells,vouchers,layout}/`, `messages/*.json`, `openspec/changes/money-by-locale/`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Thẻ in, phiếu tour, Excel, ảnh voucher vẫn Rupiah; trang Marketing vẫn là tiền gốc của tài khoản quảng cáo. Không có migration.
+
 ### 2026-12-26 — Trang Báo cáo: ô số theo bộ phận (openspec report-department-stats)
 - **Thay đổi:** 16 ô, mỗi hàng 5 + 3, nhận bộ phận bằng màu biểu tượng (Telesales xanh dương, Marketing tím, Sales xanh lá). Thêm Hủy / Đổi lịch, Không đến, Thực thu, chi tiêu mỗi Booking / khách đến / khách mua. **Doanh thu nay là giá trị thẻ bán trong kỳ**, tiền thu được là Thực thu; %Ads và Trung bình đơn tính theo Doanh thu mới, trợ lý CRM trả lời cùng cách. Đặt cọc thành Booking có cọc.
 - **File ảnh hưởng:** `components/reports/{reports-view,trend-section}.tsx` (`STATS`, `TEAMS`), `app/(app)/reports/actions.ts`, `lib/{reports,kpi,assistant-data,assistant-knowledge}.ts`, `messages/*.json`, `openspec/changes/report-department-stats/`

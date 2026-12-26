@@ -10,7 +10,7 @@ import { AppDrawer } from "@/components/common/app-drawer";
 import { NoteItem } from "@/components/common/notes";
 import { Section } from "@/components/common/section";
 import { staffName, type StaffRef } from "@/components/common/user-avatar";
-import { formatRupiah } from "@/lib/currency";
+import { useMoney } from "@/hooks/use-money";
 import { useServiceGroups } from "@/components/common/service-groups";
 import {
   BOOKING_STATUSES, NO_PURCHASE_REASONS, VISIT_STATUSES,
@@ -43,6 +43,7 @@ export function AppointmentLogTimeline({ logs, staff, services }: {
   services: ServiceName[];
 }) {
   const groups = useServiceGroups();
+  const fmtMoney = useMoney();
   const t = useTranslations("customers.apptHistory");
   const tStatus = useTranslations("appointments.bookingStatus");
   const tVisit = useTranslations("appointments.visitStatus");
@@ -72,7 +73,7 @@ export function AppointmentLogTimeline({ logs, staff, services }: {
         return staffOf(v);
       case "bill_amount":
       case "paid_amount":
-        return formatRupiah(Number(v));
+        return fmtMoney(Number(v));
       case "note":
       case "sales_note":
       case "no_purchase_note":

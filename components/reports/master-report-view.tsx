@@ -19,7 +19,7 @@ import { DeltaHint } from "@/components/reports/delta-hint";
 import { Donut } from "@/components/reports/donut";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { TrendChart } from "@/components/reports/telesales-charts";
-import { formatFromIdr, formatRupiah, type ReportCurrency } from "@/lib/currency";
+import { useMoney } from "@/hooks/use-money";
 import type { MasterReportData, MasterRow, MasterStats } from "@/lib/master-report";
 import { TOUR_RATES, type ServiceDetail } from "@/lib/tours";
 import { cn } from "@/lib/utils";
@@ -41,6 +41,7 @@ export function MasterReportView() {
   const tt = useTranslations("tour");
   const t = useTranslations("masterReport");
   const locale = useLocale();
+  const fmtMoney = useMoney();
   const [range, setRange] = React.useState(() => initialRange("thisMonth"));
   const [report, setReport] = React.useState<Awaited<ReturnType<typeof getMasterReport>> | null>(null);
   const [pending, startTransition] = React.useTransition();
@@ -63,7 +64,7 @@ export function MasterReportView() {
   const card = (key: "tours" | "customers" | "bill" | "commission" | "upsale", icon: React.ElementType, isMoney: boolean, note?: React.ReactNode,
     iconTone?: React.ComponentProps<typeof StatCard>["iconTone"]) => (
     <StatCard label={t(key)} icon={icon} iconTone={iconTone} loading={!report}
-      value={cur ? (isMoney ? formatRupiah(cur[key]) : num(cur[key])) : "—"}
+      value={cur ? (isMoney ? fmtMoney(cur[key]) : num(cur[key])) : "—"}
       hint={cur ? <DeltaHint cur={cur[key]} prev={prev?.[key]} note={note} /> : null} />
   );
 
@@ -107,15 +108,14 @@ export function MasterReportView() {
   );
 }
 
-export function MasterTable({ data, loading, currency = "IDR", brief }: {
+export function MasterTable({ data, loading, brief }: {
   data: Pick<MasterReportData, "cur" | "masters"> | null;
   loading: boolean;
-  /** Loại tiền hiển thị; số liệu gốc luôn là Rupiah. */
-  currency?: ReportCurrency;
   /** Trang Báo cáo: bỏ cột Công tour và Chưa xác nhận. */
   brief?: boolean;
 }) {
-  const money = (v: number) => (v ? <span className="whitespace-nowrap tabular-nums">{formatFromIdr(v, currency)}</span> : DASH);
+  const fmtMoney = useMoney();
+  const money = (v: number) => (v ? <span className="whitespace-nowrap tabular-nums">{fmtMoney(v)}</span> : DASH);
   const t = useTranslations("masterReport");
   const tt = useTranslations("tour");
   const locale = useLocale();

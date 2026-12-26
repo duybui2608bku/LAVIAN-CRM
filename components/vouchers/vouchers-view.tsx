@@ -14,7 +14,7 @@ import { StatCard } from "@/components/common/stat-card";
 import { staffName, type StaffRef } from "@/components/common/user-avatar";
 import { Page, PageToolbar } from "@/components/layout/page";
 import { voucherAmount } from "@/lib/cards";
-import { formatRupiah } from "@/lib/currency";
+import { useMoney } from "@/hooks/use-money";
 import { matchesNameOrPhone } from "@/lib/customers";
 import { useRangeNav } from "@/hooks/use-range-nav";
 import type { DateRange } from "@/lib/date-presets";
@@ -44,6 +44,7 @@ const STATUS_COLOR: Record<Status, string> = { unused: "blue", used: "green", ca
 
 /** Log voucher cho admin: ai tạo, lúc nào, cho khách nào; đã dùng ở thẻ nào, ai bán, lúc nào. */
 export function VouchersView({ range, rows, staff }: { range: DateRange; rows: VoucherLogRow[]; staff: StaffRef[] }) {
+  const fmtMoney = useMoney();
   const t = useTranslations("vouchers");
   const { range: shownRange, pending: loading, goRange } = useRangeNav("/vouchers", range);
   const [search, setSearch] = useState("");
@@ -63,7 +64,7 @@ export function VouchersView({ range, rows, staff }: { range: DateRange; rows: V
     { title: t("createdBy"), width: 150, render: (_, r) => (r.created_by ? staffName(staff, r.created_by) : DASH) },
     // Đã dùng: số tiền đã giảm trên thẻ. Chưa dùng: giá trị nếu dùng hôm nay (500k trong ngày phát, sau đó 300k).
     { title: t("amount"), width: 120, align: "right", render: (_, r) => <span className="tabular-nums">
-      {formatRupiah(r.card_id && !r.card_cancelled_at ? (r.voucher_amount ?? 0) : voucherAmount(r.issued_on))}</span> },
+      {fmtMoney(r.card_id && !r.card_cancelled_at ? (r.voucher_amount ?? 0) : voucherAmount(r.issued_on))}</span> },
     { title: t("card"), width: 110, render: (_, r) => (r.card_code ? <span className="font-medium">{r.card_code}</span> : DASH) },
     { title: t("usedBy"), width: 150, render: (_, r) => (r.used_by ? staffName(staff, r.used_by) : DASH) },
     { title: t("usedAt"), width: 110, render: (_, r) => <DateTimeCell value={r.used_at} /> },
@@ -75,7 +76,7 @@ export function VouchersView({ range, rows, staff }: { range: DateRange; rows: V
       <StatCard label={t("countCreated")} value={shown.length} icon={TicketPlus} />
       <StatCard label={t("countUsed")} value={used.length} icon={TicketCheck} iconTone="info" />
       <div className="col-span-2 sm:col-span-1">
-        <StatCard label={t("totalDiscount")} value={formatRupiah(used.reduce((s, r) => s + (r.voucher_amount ?? 0), 0))}
+        <StatCard label={t("totalDiscount")} value={fmtMoney(used.reduce((s, r) => s + (r.voucher_amount ?? 0), 0))}
           icon={HandCoins} iconTone="success" />
       </div>
     </div>

@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 
 import { ensureCareDigest } from "@/app/(app)/care/cards/actions";
 import { FilterTabs } from "@/components/common/filter-tabs";
+import { useMoney } from "@/hooks/use-money";
 import { createClient } from "@/lib/supabase/client";
 import {
   groupByDay, mergeNotification, notificationIcon, notificationParts, todayUtc7,
@@ -33,9 +34,10 @@ const ICONS: Record<NotificationIcon, LucideIcon> = {
 /** Chữ hiển thị của 1 thông báo (kind + data → i18n `notify`). */
 function useNotificationText() {
   const t = useTranslations("notify");
+  const fmtMoney = useMoney();
   return useCallback(
-    (n: AppNotification) => notificationParts(n).map(([key, values]) => t(key, values)).join(" · ") || n.kind,
-    [t],
+    (n: AppNotification) => notificationParts(n, fmtMoney).map(([key, values]) => t(key, values)).join(" · ") || n.kind,
+    [t, fmtMoney],
   );
 }
 

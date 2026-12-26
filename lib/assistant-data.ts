@@ -3,7 +3,7 @@
  * AI chỉ viết câu SELECT và câu trả lời có chỗ trống `{cột}`; số do mã điền từ kết quả DB nên AI không bịa hay chép nhầm số được,
  * và kết quả không phải gửi cho AI. Quyền chặn ở DB: migration `20261225210000_assistant_admin_data.sql`, đổi view thì sửa `SCHEMA`.
  */
-import { IDR_TO_VND, formatRupiah, formatVnd } from "./currency.ts";
+import { formatFromIdr, reportCurrency } from "./currency.ts";
 import { CUSTOMER_OPTIONS } from "./customer-options.ts";
 
 export type DataLang = "vi" | "en" | "id";
@@ -29,7 +29,7 @@ const SCHEMA = `BẢNG (PostgreSQL, chỉ đọc; đã bỏ sẵn dòng đã xo�
 CÁCH TÍNH (khớp trang Báo cáo, không tự đặt cách khác):
 - Doanh thu, doanh số, giá trị thẻ bán = sum(value_idr) của cards theo sold_on. Thực thu, tiền thu = sum(amount_idr) của money theo day. Hỏi doanh thu thì nêu kèm thực thu. Trung bình đơn = doanh thu / số thẻ bán.
 - Bán được mấy thẻ, Mua = count(*) của cards theo sold_on. Thẻ combo = is_combo. Số khách mua = count(distinct customer_id).
-- Booking (đặt lịch) = appointments theo booked_on. Trong câu trả lời gọi là "Booking". Khách đến = appointments có is_arrived theo visit_on. Hủy / Đổi lịch = visit_status 'cancelled' hoặc 'rescheduled' theo visit_on. Không đến = visit_status 'waiting' mà visit_on trước hôm nay. Tỉ lệ chốt = số thẻ bán / số khách đến trong cùng kỳ.
+- Booking (đặt lịch) = appointments theo booked_on. Trong câu trả lời gọi là "Booking". Khách đến = appointments có is_arrived theo visit_on. Hủy / Đổi lịch = visit_status 'cancelled' hoặc 'rescheduled' theo visit_on. Không đến = visit_status 'waiting' mà visit_on trước hôm nay. Không mua = lịch 'no_purchase' trong kỳ, cộng mỗi khách 1 lần nếu lịch gần nhất của khách (bỏ 'cancelled', 'rescheduled') có visit_on trong kỳ và cách hôm nay từ 2 ngày trở lên, khách không có dòng nào trong cards và deposit_idr = 0 (kể cả lịch còn 'waiting'). Tỉ lệ chốt = số thẻ bán / (khách đến + khách không mua mà lịch còn 'waiting') trong cùng kỳ.
 - Khách mới, data, số "tiềm năng" trong kỳ = mọi customers theo created_on. Chỉ lọc stage 'potential' khi hỏi khách đang ở trạng thái Tiềm năng. Công nợ = sum(due_idr) của cards có due_idr > 0, không theo kỳ.
 - Bán dịch vụ nào nhiều = card_items có is_treatment và không is_refunded, theo sold_on. Bán thêm (upsale) = card_items có is_upsale và không is_refunded, theo added_on.
 - Tour đã làm = tours có is_done theo tour_on. Hoá đơn, công Master = sum(bill_idr), sum(commission_idr) của tour đã làm. Hoa hồng Sales = 0,5% thực thu theo seller.
@@ -96,12 +96,12 @@ function codeLabel(column: string, code: string, messages: Messages, lang: DataL
   return typeof label === "string" ? label : undefined;
 }
 
-/** Một ô kết quả → chữ hiện cho người hỏi. Tiền là Rupiah; tiếng Việt kèm VND như trang Báo cáo. */
+/** Một ô kết quả → chữ hiện cho người hỏi. Tiền theo ngôn ngữ như trên màn hình: tiếng Việt là VND, còn lại Rupiah. */
 export function formatCell(column: string, value: unknown, messages: Messages, lang: DataLang): string {
   if (value == null) return "—";
   if (typeof value === "boolean") return value ? "✓" : "✗";
   if (typeof value === "number") {
-    if (column.endsWith("_idr")) return lang === "vi" ? `${formatRupiah(value)} (≈ ${formatVnd(value * IDR_TO_VND)})` : formatRupiah(value);
+    if (column.endsWith("_idr")) return formatFromIdr(value, reportCurrency(lang));
     const n = value.toLocaleString(LOCALES[lang], { maximumFractionDigits: column.endsWith("_pct") ? 1 : 2 });
     return column.endsWith("_pct") ? `${n}%` : n;
   }
