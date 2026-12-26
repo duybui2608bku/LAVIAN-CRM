@@ -314,7 +314,7 @@
     "groupAdmin": "Quản trị",
     "more": "Menu",
     "telesales": "Báo cáo Telesales",
-    "bookings": "Quản lý đặt lịch",
+    "bookings": "Quản lý Booking",
     "smaxReport": "Báo cáo SMAX",
     "documents": "Tài liệu",
     "potential": "Quản lý khách hàng",
@@ -471,7 +471,7 @@
       "messages": "Tin nhắn",
       "data": "Data",
       "deposited": "Đặt cọc",
-      "booked": "Đặt lịch",
+      "booked": "Booking",
       "showUp": "Đã đến",
       "total": "Tổng lịch hẹn",
       "todayAppointments": "Lịch hẹn hôm nay",
@@ -625,10 +625,10 @@
     "costPerMessage": "Chi tiêu / Tin nhắn",
     "leads": "KH tiềm năng",
     "costPerLead": "Chi tiêu / KH tiềm năng",
-    "costPerBooking": "Chi tiêu / Đặt lịch",
+    "costPerBooking": "Chi tiêu / Booking",
     "colAdKnown": "Biết nguồn QC",
     "notOnPancake": "Số này chưa nối Pancake — chưa tra được quảng cáo",
-    "bookingRate": "Tỉ lệ đặt lịch",
+    "bookingRate": "Tỉ lệ Booking",
     "appointments": "Lịch hẹn",
     "campaigns": "Chiến dịch",
     "noCampaigns": "Không có chiến dịch nào có lượt hiển thị trong khoảng ngày này",
@@ -654,7 +654,7 @@
     "status_ARCHIVED": "Đã lưu trữ",
     "status_UNKNOWN": "Không rõ",
     "colPotential": "KH tiềm năng",
-    "colBooking": "Đặt lịch",
+    "colBooking": "Booking",
     "colShowUp": "Đến cơ sở",
     "showMore": "Xem thêm ({n})",
     "health": {
@@ -669,7 +669,7 @@
   "reports": {
     "breakdown": {
       "title": "Cơ cấu",
-      "sources": "Nguồn đặt lịch",
+      "sources": "Nguồn Booking",
       "sales": "Doanh thu theo Sales",
       "tours": "Loại tour",
       "customers": "Khách mới / Khách cũ",
@@ -688,7 +688,7 @@
       "adsPct": "%Ads",
       "deposits": "Đặt cọc",
       "avgOrder": "Trung bình đơn",
-      "bookings": "Đặt lịch",
+      "bookings": "Booking",
       "revenue": "Doanh thu",
       "arrivals": "Đã đến",
       "purchases": "Mua"
@@ -728,8 +728,8 @@
     "sourceError": "Một số nguồn dữ liệu lỗi — phần liên quan hiện “-”",
     "card": {
       "messages": "Tin nhắn (FB)",
-      "bookings": "Lượt đặt lịch",
-      "newBookings": "Lượt đặt lịch mới",
+      "bookings": "Tổng Booking",
+      "newBookings": "Booking mới",
       "confirmed": "Đã xác nhận",
       "arrived": "Đã đến",
       "arrivedSameDay": "Đến trong ngày",
@@ -739,21 +739,22 @@
       "previous": "Kỳ trước: {value}"
     },
     "funnel": "Phễu chuyển đổi",
-    "trend": "Xu hướng đặt lịch",
+    "trend": "Xu hướng Booking",
     "staffTitle": "Hiệu suất nhân viên Telesales",
     "rank": "Hạng {n}",
     "col": {
       "staff": "Nhân viên",
       "data": "Khách SMAX",
-      "bookings": "Lượt đặt lịch",
-      "oldBookings": "Lượt đặt lịch cũ",
-      "showUp": "Đã đến"
+      "bookings": "Tổng Booking",
+      "oldBookings": "Booking cũ",
+      "showUp": "Khách đến / Booking",
+      "arrivedData": "Khách đến / Data"
     },
     "total": "Tổng",
     "smaxUnavailable": "Chưa tải được số khách từ SMAX",
     "noTag": "Tên này chưa có tag nhân viên trên SMAX",
     "noStaff": "Không có nhân viên Telesales nào có số liệu trong kỳ này",
-    "sources": "Đặt lịch theo nguồn",
+    "sources": "Booking theo nguồn",
     "source": {
       "instagrams": "Instagram",
       "whatsapp": "WhatsApp",
@@ -762,12 +763,12 @@
     "hidden": "Kỳ này còn {n} lịch hẹn ở sheet cũ chưa tính."
   },
   "bookingCheck": {
-    "run": "Kiểm tra {n} booking",
+    "run": "Kiểm tra {n} Booking",
     "running": "Đang kiểm tra {done}/{total}",
     "stop": "Dừng",
     "allStaff": "Tất cả Telesales",
     "staff": "Telesales",
-    "total": "Tổng booking",
+    "total": "Tổng Booking",
     "byStaff": "Theo Telesales",
     "noStaff": "Chưa gán",
     "created": "Ngày tạo",
@@ -800,10 +801,10 @@
     "messages": "Tin nhắn",
     "openChat": "Xem tin nhắn",
     "open": "Xem chi tiết",
-    "failed": "{n} booking chưa kiểm tra được: {error}",
+    "failed": "{n} Booking chưa kiểm tra được: {error}",
     "finished": "Đã kiểm tra xong",
     "saved": "Đã lưu kết luận",
-    "empty": "Không có booking nào",
+    "empty": "Không có Booking nào",
     "search": "Tìm tên, SĐT",
     "dateBy": "Lọc theo ngày",
     "bySchedule": "Khách hẹn đến",
@@ -817,7 +818,7 @@
       "unchecked": "Chưa kiểm tra"
     },
     "groupHint": {
-      "all": "Mọi booking trong khoảng ngày",
+      "all": "Mọi Booking trong khoảng ngày",
       "fake": "Khách chưa chốt ngày nào mà vẫn có lịch hẹn, hoặc Leader đã kết luận là ảo.",
       "ask": "Tin nhắn chưa đủ để kết luận, hoặc khách đã đổi ý. Hỏi lại Telesales hoặc khách.",
       "ok": "Khách đã chốt lịch hoặc đã đến.",
@@ -834,9 +835,9 @@
     "card": {
       "reEngaged": "Khách cũ quay lại",
       "newCustomers": "Khách mới",
-      "bookingTotal": "Tổng lượt đặt lịch",
-      "bookingNew": "Lượt đặt lịch mới",
-      "bookingOld": "Lượt đặt lịch cũ",
+      "bookingTotal": "Tổng Booking",
+      "bookingNew": "Booking mới",
+      "bookingOld": "Booking cũ",
       "showUp": "Khách đến"
     },
     "hint": {
@@ -844,25 +845,25 @@
       "showUpSameDay": "Đến cơ sở trong ngày: {n}"
     },
     "rate": {
-      "bookingTotal": "Tổng lượt đặt lịch / (Khách mới + Khách cũ quay lại)",
-      "bookingNew": "Lượt đặt lịch mới / Khách mới",
-      "bookingOld": "Lượt đặt lịch cũ / Khách cũ quay lại",
+      "bookingTotal": "Tổng Booking / (Khách mới + Khách cũ quay lại)",
+      "bookingNew": "Booking mới / Khách mới",
+      "bookingOld": "Booking cũ / Khách cũ quay lại",
       "showUp": "Khách đến / Khách mới"
     },
     "status": {
-      "booking": "Đã đặt lịch",
+      "booking": "Đã Booking",
       "potential": "Tiềm năng",
       "followUp": "Liên hệ lại",
       "pending": "Chờ 24 giờ",
       "spam": "Spam"
     },
     "byChannel": "Theo kênh",
-    "bySource": "Đặt lịch theo nguồn",
+    "bySource": "Booking theo nguồn",
     "byStaff": "Theo Telesales",
     "channel": "Kênh",
     "total": "Tổng",
-    "bookingNew": "Lượt đặt lịch mới",
-    "bookingRate": "Tỉ lệ đặt lịch",
+    "bookingNew": "Booking mới",
+    "bookingRate": "Tỉ lệ Booking",
     "distribution": "Phân bổ"
   },
   "smaxConversion": {
@@ -870,14 +871,14 @@
     "total": "Tổng khách hàng",
     "newCustomers": "Khách mới",
     "oldCustomers": "Khách cũ",
-    "bookingTotal": "Tổng đặt lịch",
-    "bookingNew": "Đặt lịch mới",
-    "bookingOld": "Đặt lịch cũ",
+    "bookingTotal": "Tổng Booking",
+    "bookingNew": "Booking mới",
+    "bookingOld": "Booking cũ",
     "showUp": "Đã đến",
-    "showUpRate": "Tỉ lệ đến / đặt lịch",
-    "rateShowUp": "Khách đặt lịch trong kỳ đã đến / Tổng đặt lịch (không tính khách đến mà không có tag Booking)",
-    "rateNew": "Đặt lịch mới / Khách mới",
-    "rateOld": "Đặt lịch cũ / Khách cũ"
+    "showUpRate": "Tỉ lệ đến / Booking",
+    "rateShowUp": "Khách Booking trong kỳ đã đến / Tổng Booking (không tính khách đến mà không có tag Booking)",
+    "rateNew": "Booking mới / Khách mới",
+    "rateOld": "Booking cũ / Khách cũ"
   },
   "documents": {
     "title": "Tài liệu",
@@ -978,13 +979,13 @@
     "recheck": "Phân tích lại",
     "checkedAt": "Phân tích lúc {at}",
     "group": "Nhóm",
-    "reason": "Lý do chưa đặt lịch",
+    "reason": "Lý do chưa Booking",
     "detail": "Giải thích",
     "total": "Tổng khách",
     "byReason": "Lý do của {n} khách đã phân tích",
     "groups": {
       "all": "Tất cả",
-      "book": "Cần đặt lịch ngay",
+      "book": "Cần Booking ngay",
       "lavian": "Do Lavian",
       "customer": "Do khách",
       "unknown": "Chưa rõ",
@@ -1018,13 +1019,13 @@
   "potential": {
     "view": {
       "list": "Danh sách",
-      "analysis": "Lý do chưa đặt lịch"
+      "analysis": "Lý do chưa Booking"
     },
     "title": "Quản lý khách hàng",
     "kpiTotal": "Tổng khách tiềm năng",
     "kpiOverdue": "Quá hạn liên hệ",
     "kpiToday": "Cần liên hệ hôm nay",
-    "kpiConverted": "Chuyển đổi đặt lịch hôm nay",
+    "kpiConverted": "Chuyển đổi Booking hôm nay",
     "searchPlaceholder": "Tìm tên, SĐT, ghi chú…",
     "allTele": "Tất cả Telesales",
     "allStatus": "Tất cả tình trạng",
@@ -1045,9 +1046,9 @@
   "bookings": {
     "view": {
       "list": "Danh sách",
-      "check": "Kiểm tra booking"
+      "check": "Kiểm tra Booking"
     },
-    "title": "Quản lý đặt lịch",
+    "title": "Quản lý Booking",
     "create": "Tạo lịch hẹn",
     "kpiToday": "Lịch hôm nay",
     "kpiPending": "Chưa xác nhận",
@@ -1489,7 +1490,7 @@
       "notCared": "Chưa hỏi thăm",
       "notReminded": "Chưa nhắc",
       "apptAt": "Lịch hẹn {time}",
-      "notBooked": "Chưa đặt lịch",
+      "notBooked": "Chưa Booking",
       "dueToday": "Đến hạn hôm nay",
       "dueIn": "Đến hạn sau {n} ngày",
       "dueOn": "Đến hạn {date}"
@@ -1557,7 +1558,7 @@
       "reminder": "Ngày tour",
       "journey": "Ngày đến hạn"
     },
-    "book": "Đặt lịch"
+    "book": "Booking"
   },
   "notify": {
     "reminderToday": "Hôm nay bạn có {n} lịch nhắc hẹn",
@@ -1997,8 +1998,8 @@
       "paused": "Đã dừng",
       "more": "Còn {n} chiến dịch khác ở trang {page}",
       "share": "{pct} chi tiêu",
-      "smaxMissing": "Chưa lấy được số khách tiềm năng và đặt lịch từ SMAX.",
-      "rule": "Xếp nhóm theo chi tiêu / tin nhắn so với trung bình cả kỳ: rẻ hơn 15% là tốt, đắt hơn 30% là nên xem lại. Có đặt lịch với chi phí hợp lý cũng tính là tốt. Số liệu trong ngày còn thay đổi."
+      "smaxMissing": "Chưa lấy được số khách tiềm năng và Booking từ SMAX.",
+      "rule": "Xếp nhóm theo chi tiêu / tin nhắn so với trung bình cả kỳ: rẻ hơn 15% là tốt, đắt hơn 30% là nên xem lại. Có Booking với chi phí hợp lý cũng tính là tốt. Số liệu trong ngày còn thay đổi."
     },
     "placeholder": "Nhập câu hỏi…",
     "send": "Gửi câu hỏi",

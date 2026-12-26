@@ -272,16 +272,8 @@ function StaffTable({
   const badge = (r: StaffRow) =>
     !overview ? null : r.bookings ? <RankBadge rank={bookingRank(staff, r.bookings)} /> : <span className="w-6 shrink-0" />;
 
-  // Không có lịch hẹn trong kỳ → chỉ "-" (không "0 (-)").
-  const showUp = (r: StaffCounts) =>
-    r.scheduled ? (
-      <CountShare value={num(r.arrived)} share={share(r.arrived, r.scheduled)} />
-    ) : (
-      <span className="text-muted-foreground">-</span>
-    );
-
-  /** Đến trong ngày / Đã đến. */
-  const sameDay = (r: StaffCounts) => <CountShare value={num(r.arrivedSameDay)} share={share(r.arrivedSameDay, r.arrived)} />;
+  /** Khách đến / Tổng Booking. */
+  const showUp = (r: StaffCounts) => <CountShare value={num(r.arrived)} share={share(r.arrived, r.bookings)} />;
 
   /** Ô lấy từ SMAX: đang tải → vệt xám; không có số → "-" kèm lý do. */
   const smaxCell = (data: number | null, text: string) =>
@@ -297,8 +289,8 @@ function StaffTable({
   const smaxError = smax?.error ? <Alert className="mt-3" type="warning" showIcon title={t("smaxUnavailable")} description={smax.error} /> : null;
 
   if (mobile) {
-    // `dataBookings` / `dataOldBookings`: booking mới / cũ dùng cho tỉ lệ (dòng Tổng chỉ tính NV có tag SMAX — giống bảng desktop).
-    const card = (r: StaffCounts & { data: number | null }, key: string, title: React.ReactNode, strong = false, dataBookings = r.newBookings, dataOldBookings = r.bookings - r.newBookings) => ({
+    // `dataBookings` / `dataOldBookings` / `dataArrived`: booking mới / cũ / khách đến dùng cho tỉ lệ (dòng Tổng chỉ tính NV có tag SMAX — giống bảng desktop).
+    const card = (r: StaffCounts & { data: number | null }, key: string, title: React.ReactNode, strong = false, dataBookings = r.newBookings, dataOldBookings = r.bookings - r.newBookings, dataArrived = r.arrived) => ({
       key,
       title,
       strong,
@@ -308,7 +300,8 @@ function StaffTable({
         { label: t("card.newBookings"), value: <CountShare value={num(r.newBookings)} share={share(dataBookings, r.data)} /> },
         { label: t("col.oldBookings"), value: <CountShare value={num(r.bookings - r.newBookings)} share={share(dataOldBookings, r.data)} /> },
         { label: t("col.showUp"), value: showUp(r) },
-        { label: t("card.arrivedSameDay"), value: sameDay(r) },
+        { label: t("col.arrivedData"), value: smaxCell(r.data, pct(ratio(dataArrived, r.data))) },
+        { label: t("card.arrivedSameDay"), value: num(r.arrivedSameDay) },
       ],
     });
     return (
@@ -329,7 +322,7 @@ function StaffTable({
                 </span>,
               ),
             ),
-            ...(staff.length ? [card(total, "__total", t("total"), true, total.dataBookings, total.dataOldBookings)] : []),
+            ...(staff.length ? [card(total, "__total", t("total"), true, total.dataBookings, total.dataOldBookings, total.dataArrived)] : []),
           ]}
         />
         {smaxError}
@@ -359,7 +352,8 @@ function StaffTable({
     { key: "newBookings", title: t("card.newBookings"), align: "right", sorter: overview ? (a, b) => a.newBookings - b.newBookings : undefined, render: (_, r) => <CountShare value={num(r.newBookings)} share={share(r.newBookings, r.data)} /> },
     { key: "oldBookings", title: t("col.oldBookings"), align: "right", sorter: overview ? (a, b) => (a.bookings - a.newBookings) - (b.bookings - b.newBookings) : undefined, render: (_, r) => <CountShare value={num(r.bookings - r.newBookings)} share={share(r.bookings - r.newBookings, r.data)} /> },
     { key: "showUp", sorter: overview ? (a, b) => a.arrived - b.arrived : undefined, title: t("col.showUp"), align: "right", render: (_, r) => showUp(r) },
-    { key: "arrivedSameDay", title: t("card.arrivedSameDay"), align: "right", sorter: overview ? (a, b) => a.arrivedSameDay - b.arrivedSameDay : undefined, render: (_, r) => sameDay(r) },
+    { key: "arrivedData", title: t("col.arrivedData"), align: "right", sorter: overview ? (a, b) => (ratio(a.arrived, a.data) ?? -1) - (ratio(b.arrived, b.data) ?? -1) : undefined, render: (_, r) => smaxCell(r.data, pct(ratio(r.arrived, r.data))) },
+    { key: "arrivedSameDay", title: t("card.arrivedSameDay"), align: "right", sorter: overview ? (a, b) => a.arrivedSameDay - b.arrivedSameDay : undefined, render: (_, r) => <span className="tabular-nums">{num(r.arrivedSameDay)}</span> },
   ];
 
   return (
@@ -391,7 +385,10 @@ function StaffTable({
                 {showUp(total)}
               </Table.Summary.Cell>
               <Table.Summary.Cell index={6} align="right">
-                {sameDay(total)}
+                {smaxCell(total.data, pct(ratio(total.dataArrived, total.data)))}
+              </Table.Summary.Cell>
+              <Table.Summary.Cell index={7} align="right">
+                <span className="tabular-nums">{num(total.arrivedSameDay)}</span>
               </Table.Summary.Cell>
             </Table.Summary.Row>
           ) : null

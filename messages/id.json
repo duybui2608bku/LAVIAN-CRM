@@ -728,7 +728,7 @@
     "sourceError": "Beberapa sumber data gagal — angka terkait ditampilkan “-”",
     "card": {
       "messages": "Pesan (FB)",
-      "bookings": "Booking",
+      "bookings": "Total booking",
       "newBookings": "Booking baru",
       "confirmed": "Terkonfirmasi",
       "arrived": "Sudah datang",
@@ -745,9 +745,10 @@
     "col": {
       "staff": "Staf",
       "data": "Pelanggan SMAX",
-      "bookings": "Booking",
+      "bookings": "Total booking",
       "oldBookings": "Booking lama",
-      "showUp": "Sudah datang"
+      "showUp": "Datang / Booking",
+      "arrivedData": "Datang / Data"
     },
     "total": "Total",
     "smaxUnavailable": "Jumlah pelanggan dari SMAX gagal dimuat",

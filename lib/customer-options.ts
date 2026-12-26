@@ -6,7 +6,7 @@ const definitions: [EnumKind, string, string, string, string, string][] = [
   ["stage", "potential", "Tiềm năng", "Potential", "Potensial", "purple"],
   ["stage", "consider", "Cân nhắc", "Consider", "Mempertimbangkan", "orange"],
   ["stage", "deposited", "Đã đặt cọc", "Deposited", "Sudah DP", "gold"], // tự chuyển khi có tiền cọc
-  ["stage", "booked", "Đã đặt lịch", "Booking", "Booking", "geekblue"], // tự chuyển khi có lịch hẹn chờ
+  ["stage", "booked", "Đã Booking", "Booking", "Booking", "geekblue"], // tự chuyển khi có lịch hẹn chờ
   ["stage", "show_up", "Đã đến", "Showed up", "Sudah datang", "green"], // tự động khi lịch Đã đến — không chọn tay
   ["stage", "purchase", "Đã mua", "Purchase", "Sudah beli", "volcano"], // tự động khi bán thẻ — không chọn tay
   ["rating", "potential", "Tiềm năng", "Potential", "Potensial", "green"],
@@ -18,7 +18,7 @@ const definitions: [EnumKind, string, string, string, string, string][] = [
   // Tình trạng ở trang Khách tiềm năng; "converted" = mở form tạo lịch hẹn rồi chuyển Booking.
   ["potential_status", "interested", "Quan tâm", "Interested", "Tertarik", "blue"],
   ["potential_status", "no_response", "Chưa phản hồi", "No response", "Belum merespons", "default"],
-  ["potential_status", "converted", "Chuyển đổi đặt lịch", "Converted to booking", "Dikonversi ke booking", "green"],
+  ["potential_status", "converted", "Chuyển đổi Booking", "Converted to booking", "Dikonversi ke booking", "green"],
 ];
 
 export const SHOW_UP_STAGE = "show_up";

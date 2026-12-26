@@ -8,9 +8,10 @@
  *  - Đã xác nhận / Khách hủy / Đổi lịch = booking theo `confirmStatus` (Huỷ / Đổi lịch = visit_status) — lib/kpi.ts.
  *  - Lịch hẹn      = lịch có NGÀY HẸN trong kỳ; Khách đến = trong số đó đã đến (`isArrived`).
  *  - Đến trong ngày = khách đến mà lịch được TẠO đúng ngày hẹn (đặt và đến cùng ngày) — nằm trong Khách đến.
- *  - Show-up       = Khách đến / Lịch hẹn.
+ *  - Khách đến / Booking = Khách đến / tổng Booking (chủ dự án chốt 26/12/2026); khác mốc ngày nên có thể hơn 100%.
+ *  - Khách đến / Data    = Khách đến / Data.
  *  - Data          = khách mới trong kỳ mang tag tên nhân viên trên SMAX (tải riêng: /api/telesales-data).
- *  - Tỉ lệ đặt lịch = Booking mới / Data. Tỉ lệ booking cũ = (Booking − Booking mới) / Data (chủ dự án chốt 26/12/2026).
+ *  - Tỉ lệ booking mới = Booking mới / Data. Tỉ lệ booking cũ = (Booking − Booking mới) / Data (chủ dự án chốt 26/12/2026).
  */
 import { addDays } from "./date-presets.ts";
 import { confirmStatus, isArrived, vnDay } from "./kpi.ts";
@@ -207,7 +208,7 @@ export const bookingRank = (staff: readonly StaffCounts[], bookings: number) =>
 
 /**
  * Tổng bảng nhân viên. Data = tổng các NV có tag SMAX (null nếu không ai có số);
- * `dataBookings` / `dataOldBookings` = booking mới / cũ của chính các NV đó → tỉ lệ dòng Tổng không bị NV không có tag làm lệch.
+ * `dataBookings` / `dataOldBookings` / `dataArrived` = booking mới / cũ / khách đến của chính các NV đó → tỉ lệ dòng Tổng không bị NV không có tag làm lệch.
  */
 export function staffTotals(staff: readonly StaffRow[]) {
   const tagged = staff.filter((s) => s.data != null);
@@ -215,6 +216,7 @@ export function staffTotals(staff: readonly StaffRow[]) {
     data: tagged.length ? tagged.reduce((n, s) => n + s.data!, 0) : null,
     dataBookings: tagged.reduce((n, s) => n + s.newBookings, 0),
     dataOldBookings: tagged.reduce((n, s) => n + s.bookings - s.newBookings, 0),
+    dataArrived: tagged.reduce((n, s) => n + s.arrived, 0),
     bookings: staff.reduce((n, s) => n + s.bookings, 0),
     newBookings: staff.reduce((n, s) => n + s.newBookings, 0),
     scheduled: staff.reduce((n, s) => n + s.scheduled, 0),
