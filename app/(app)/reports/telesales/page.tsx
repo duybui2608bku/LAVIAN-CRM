@@ -6,7 +6,7 @@ export default async function TelesalesReportPage() {
   await openPage("/reports/telesales");
 
   return (
-    <Page>
+    <Page className="report-page">
       <TelesalesReportView />
     </Page>
   );

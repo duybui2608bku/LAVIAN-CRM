@@ -77,7 +77,7 @@ export function MasterReportView() {
 
       <div className={cn("fade-load flex flex-col gap-4", pending && report && "is-loading")}>
         {/* Điện thoại: Hoá đơn, Công mỗi số 1 hàng để không bị cắt; `dense` kéo thẻ nhỏ lên lấp chỗ trống. */}
-        <div className="grid grid-flow-row-dense grid-cols-2 gap-3 lg:grid-cols-3 [&>:nth-child(2)]:max-lg:col-span-2 [&>:nth-child(3)]:max-lg:col-span-2">
+        <div className="grid grid-flow-row-dense grid-cols-2 gap-3 md:grid-cols-3 [&>:nth-child(2)]:max-md:col-span-2 [&>:nth-child(3)]:max-md:col-span-2">
           {card("tours", Sparkles, false)}
           {card("bill", ReceiptText, true, null, "success")}
           {card("commission", Wallet, true, t("rates", rates))}

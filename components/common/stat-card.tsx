@@ -29,13 +29,13 @@ export function StatCard({
   loading?: boolean;
 }) {
   return (
-    <div className={cn("surface flex min-w-0 flex-col p-3 sm:p-4", Icon ? "gap-2" : "gap-1")}>
+    <div className={cn("surface flex min-w-0 flex-col p-3 sm:p-4 compact:gap-1 compact:p-2", Icon ? "gap-2" : "gap-1")}>
       {Icon ? (
-        <div className="flex min-w-0 items-center gap-2">
-          <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg", ICON_TONE[iconTone])}>
-            <Icon className="size-4" />
+        <div className="flex min-w-0 items-center gap-2 compact:gap-1.5">
+          <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg compact:size-5 compact:rounded-md", ICON_TONE[iconTone])}>
+            <Icon className="size-4 compact:size-3" />
           </span>
-          <p className="truncate text-xs font-medium text-muted-foreground sm:text-sm">{label}</p>
+          <p className="truncate text-xs font-medium text-muted-foreground sm:text-sm compact:text-xs">{label}</p>
         </div>
       ) : (
         <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>

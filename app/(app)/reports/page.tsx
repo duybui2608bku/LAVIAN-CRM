@@ -6,7 +6,7 @@ export default async function ReportsPage() {
   await openPage("/reports");
 
   return (
-    <Page>
+    <Page className="report-page">
       <ReportsView />
     </Page>
   );

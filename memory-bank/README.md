@@ -75,6 +75,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-27 — Trang báo cáo gọn ở màn 14 inch và iPad (openspec report-compact-14inch)
+- **Thay đổi:** cửa sổ rộng 768 đến 1599px: 5 trang báo cáo (Báo cáo, Telesales, Sales, Master, SMAX) dùng chữ nhỏ hơn (nội dung 11px, cảm ứng 12px, số lớn 16px), ô số bớt lề. 16 ô ở `/reports` còn 2 hàng ở màn 14 inch và iPad để ngang; 3 báo cáo bộ phận giữ 2 hàng cả khi iPad để dọc. Ô hẹp mà số tiền dài thì viết gọn, rê chuột thấy số đầy đủ.
+- **File ảnh hưởng:** `app/globals.css` (`.report-page`, biến thể `compact:`), `components/common/stat-card.tsx`, `components/reports/{reports,telesales-report,sales-report,master-report}-view.tsx`, 5 file `page.tsx`, `openspec/changes/report-compact-14inch/`
+- **Còn dở / ghi chú:** đã đo ô số bằng trang thử với CSS thật; chưa xem trên trang thật với dữ liệu thật. Trang báo cáo mới phải đặt `<Page className="report-page">`. `/reports` trên iPad để dọc và iPad nhỏ để ngang khi mở menu vẫn 4 hàng. `npm run dev` trên máy này bị sập vì hết RAM (Turbopack sinh hơn 1.500 tiến trình node), chưa sửa. Không có migration.
+
 ### 2026-12-26 — Bảng Telesales: cột Data, Khách đến / Data có cả số, số 0 hiện "-" (openspec telesales-data-column)
 - **Thay đổi:** "Khách SMAX (khách mới)" đổi thành "Data"; "Khách đến / Tiềm năng" đổi thành "Khách đến / Data", hiện số khách đến kèm phần trăm ("30 - 11%"). Mọi số 0 trong bảng nhân viên hiện "-". Cách tính giữ nguyên. Áp dụng ở `/reports` và `/reports/telesales`.
 - **File ảnh hưởng:** `components/reports/telesales-report-view.tsx`, `messages/*.json`, `lib/{telesales-report,assistant-knowledge}.ts`, `openspec/changes/telesales-data-column/`

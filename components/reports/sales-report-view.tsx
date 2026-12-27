@@ -62,7 +62,7 @@ export function SalesReportView({ team }: { team: boolean }) {
 
       <div className={cn("fade-load flex flex-col gap-4", pending && report && "is-loading")}>
         {/* Điện thoại: 2 số tiền lớn mỗi số 1 hàng để không bị cắt. */}
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 [&>:nth-child(-n+2)]:max-lg:col-span-2">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 [&>:nth-child(-n+2)]:max-md:col-span-2">
           <StatCard label={t("value")} icon={ReceiptText} loading={!report} value={value(total?.value)} hint={<DeltaHint cur={total?.value} prev={data?.prev.value} />} />
           <StatCard label={t("collected")} icon={Wallet} iconTone="success" loading={!report} value={value(total?.collected)}
             hint={<DeltaHint cur={total?.collected} prev={data?.prev.collected} />} />
