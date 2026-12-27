@@ -106,16 +106,16 @@ test("ARRIVED_STATUSES là tập con của VISIT_STATUSES", async () => {
 });
 
 test("Số liệu Sales Management: đếm theo Status + cộng tiền thẻ (công nợ âm không trừ)", () => {
-  const money: Record<string, { value: number; collected: number; due: number }> = {
-    a: { value: 3_500_000, collected: 2_500_000, due: 1_000_000 },
-    b: { value: 2_000_000, collected: 2_300_000, due: -300_000 },
+  const money: Record<string, { value: number; upsale: number; collected: number; due: number }> = {
+    a: { value: 3_500_000, upsale: 1_000_000, collected: 2_500_000, due: 1_000_000 },
+    b: { value: 2_000_000, upsale: 0, collected: 2_300_000, due: -300_000 },
   };
   const row = (id: string, visit_status: string) => ({ id, visit_status });
   const s = appointmentStats([
     row("a", "done"), row("b", "in_progress"), row("c", "arrived"),
     row("d", "cancelled"), row("e", "rescheduled"), row("f", "waiting"),
   ], (r) => money[r.id]);
-  assert.deepEqual(s, { total: 6, arrived: 3, cancelled: 2, waiting: 1, purchases: 2, bill: 5_500_000, collected: 4_800_000, due: 1_000_000, avgOrder: 2_750_000 });
+  assert.deepEqual(s, { total: 6, arrived: 3, cancelled: 2, waiting: 1, purchases: 2, bill: 5_500_000, upsale: 1_000_000, collected: 4_800_000, due: 1_000_000, avgOrder: 2_750_000 });
   assert.equal(appointmentStats([row("f", "waiting")], () => null).avgOrder, null); // chưa ai mua
 });
 

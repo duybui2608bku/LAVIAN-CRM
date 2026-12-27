@@ -102,7 +102,7 @@
     "statArrived": "Arrived",
     "statCancelled": "Cancelled / Rescheduled",
     "statWaiting": "Not arrived",
-    "statBill": "Service value",
+    "statBill": "Revenue",
     "statCollected": "Total collected",
     "statDue": "Outstanding",
     "statPurchases": "Buyers",

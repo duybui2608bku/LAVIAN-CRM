@@ -40,6 +40,11 @@ export function cardMoney(card: MoneyCard) {
   return { value, collected: paid, due: value - paid };
 }
 
+/** DV bán thêm vào thẻ (upsale) còn tính tiền: bỏ DV đã hoàn và cả thẻ đã hoàn. */
+export function upsaleItems<T extends MoneyItem & { is_upsale: boolean }>(card: { refund_amount?: number | null; items: T[] }): T[] {
+  return card.refund_amount != null ? [] : card.items.filter((i) => i.is_upsale && i.refund_amount == null);
+}
+
 /**
  * Chia lại giá thẻ (sửa giá nhiều dòng + thêm DV còn thiếu của gói đã bán): chỉ kiểm tổng cuối. Giảm tổng thì không thấp hơn số đã thu;
  * có DV thêm thì tổng không tăng (tăng = bán thêm thật → Thêm dịch vụ). Khớp RPC split_treatment_card_prices.

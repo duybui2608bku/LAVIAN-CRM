@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, type TableProps } from "antd";
 import {
-  Calculator, CalendarPlus, CalendarX2, CircleCheck, Clock, HandCoins, MessageCircleMore, ReceiptText, Rows3, ShoppingBag, ShoppingCart, PanelRightOpen, Users, Wallet,
+  Calculator, CalendarPlus, CalendarX2, CircleCheck, Clock, HandCoins, MessageCircleMore, ReceiptText, Rows3, ShoppingBag, ShoppingCart, PanelRightOpen, Users,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import dayjs from "dayjs";
@@ -36,7 +36,7 @@ import { useMoney } from "@/hooks/use-money";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { appointmentStats, newCustomerAppointmentIds } from "@/lib/appointments";
 import { canSellAt, confirmStatus, isArrived } from "@/lib/kpi";
-import { cardMoney } from "@/lib/cards";
+import { cardMoney, upsaleItems } from "@/lib/cards";
 import { StatCard } from "@/components/common/stat-card";
 import { FitMoney } from "@/components/common/fit-money";
 import { DeltaHint } from "@/components/reports/delta-hint";
@@ -149,13 +149,16 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const openCard = cardId ? cards.find((c) => c.id === cardId) ?? (sheetCard?.id === cardId ? sheetCard : undefined) : undefined;
   const moneyOf = (row: Appointment) => {
     const card = cardByAppointment.get(row.id);
-    return card ? cardMoney(card) : null;
+    return card ? { ...cardMoney(card), upsale: upsaleItems(card).reduce((s, i) => s + i.price, 0) } : null;
   };
   const stats = appointmentStats(filtered, moneyOf);
   // So với kỳ liền trước cùng số ngày, cùng các bộ lọc khác; đang xem tất cả ngày hoặc kỳ trước không có lịch → không so.
   const prevDates = dates.from ? previousRange(dates.from, dates.to || dates.from) : null;
   const prevRows = prevDates ? rows.filter((row) => dayIn(row, prevDates) && (!visit || row.visit_status === visit) && matches(row)) : [];
   const prev = prevRows.length ? appointmentStats(prevRows, moneyOf) : undefined;
+  // Chữ co theo ô để số tiền đủ chỗ trên 1 hàng 8 ô; ô quá hẹp thì FitMoney viết gọn.
+  const moneyStat = (value: number) => <div className="text-[clamp(12px,11cqw,1em)]"><FitMoney value={value} /></div>;
+  const subStat = (label: string, value: number) => <span>{label}: <span className="whitespace-nowrap tabular-nums">{fmtMoney(value)}</span></span>;
   // Popup 360°: Trước/Tiếp theo khách của bảng đang lọc; "Chuyển sang nhập liệu" → Drawer lịch gần nhất của khách.
   const sheet = useSheetData();
   const c360 = useCustomer360({
@@ -280,8 +283,9 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   return <Page>
     <PageHeader title={t("title")} />
     {/* Số liệu theo bộ lọc đang áp (thứ tự khối: Thẻ số liệu → Thanh lọc, như Booking management). */}
-    {/* Máy tính 2 hàng: 5 ô khách, 4 ô tiền. */}
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-20 xl:[&>*]:col-span-5 xl:[&>*:nth-child(-n+5)]:col-span-4">
+    {/* 8 ô 1 hàng từ iPad để ngang; hẹp hơn 4 ô, điện thoại 2 ô mỗi hàng. `report-page`: ô gọn ở màn 14 inch như trang Báo cáo. */}
+    <div className="report-page @container">
+    <div className="grid grid-cols-2 gap-3 @min-[700px]:grid-cols-4 @min-[840px]:grid-cols-8 compact:gap-2 [&>.surface]:@container [&>.surface>p:last-child]:mt-auto [&_p.truncate]:whitespace-normal">
       <StatCard label={t("statTotal")} value={stats.total} icon={Users}
         hint={prev && <DeltaHint cur={stats.total} prev={prev.total} />} />
       <StatCard label={t("statArrived")} value={stats.arrived.toLocaleString(locale)} icon={CircleCheck} iconTone="success"
@@ -292,14 +296,13 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
         hint={prev && <DeltaHint lowerIsBetter cur={stats.cancelled} prev={prev.cancelled} />} />
       {/* Chưa đến: kỳ đã qua gần như luôn thấp hơn hôm nay → không so. */}
       <StatCard label={t("statWaiting")} value={stats.waiting.toLocaleString(locale)} icon={Clock} iconTone="warning" />
-      <StatCard label={t("statBill")} value={<FitMoney value={stats.bill} />} icon={ReceiptText} iconTone="info"
-        hint={prev && <DeltaHint cur={stats.bill} prev={prev.bill} />} />
-      <StatCard label={t("statAvgOrder")} value={stats.avgOrder == null ? "—" : <FitMoney value={stats.avgOrder} />} icon={Calculator}
+      <StatCard label={t("statBill")} value={moneyStat(stats.bill)} icon={ReceiptText} iconTone="info"
+        hint={<DeltaHint cur={stats.bill} prev={prev?.bill} note={subStat(tc("upsale"), stats.upsale)} />} />
+      <StatCard label={t("statAvgOrder")} value={stats.avgOrder == null ? "—" : moneyStat(stats.avgOrder)} icon={Calculator}
         hint={prev && <DeltaHint cur={stats.avgOrder ?? undefined} prev={prev.avgOrder ?? undefined} />} />
-      <StatCard label={t("statCollected")} value={<FitMoney value={stats.collected} />} icon={HandCoins} iconTone="success"
-        hint={prev && <DeltaHint cur={stats.collected} prev={prev.collected} />} />
-      <StatCard label={t("statDue")} value={<FitMoney value={stats.due} />} icon={Wallet} iconTone="warning"
-        hint={prev && <DeltaHint lowerIsBetter cur={stats.due} prev={prev.due} />} />
+      <StatCard label={t("statCollected")} value={moneyStat(stats.collected)} icon={HandCoins} iconTone="success"
+        hint={<DeltaHint cur={stats.collected} prev={prev?.collected} note={subStat(t("statDue"), stats.due)} />} />
+    </div>
     </div>
     <FilterTabs value={day} onChange={setDay} ariaLabel={t("date")}
       items={[{ value: "today", label: t("today") }, { value: "tomorrow", label: t("tomorrow") }, { value: "all", label: t("allDates") }]} />

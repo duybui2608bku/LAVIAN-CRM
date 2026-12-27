@@ -11,7 +11,7 @@
  *  - Công nợ  = số dư hiện tại của mọi thẻ, không theo kỳ.
  * Trang chỉ hiện số liệu tổng hợp, không có danh sách khách / thẻ (chủ dự án chốt 2026-12-17).
  */
-import { cardMoney } from "./cards.ts";
+import { cardMoney, upsaleItems } from "./cards.ts";
 import { addDays } from "./date-presets.ts";
 import { groupBy } from "./group-by.ts";
 import { arrivedIn, hasDeposit, isArrived, vnDay } from "./kpi.ts";
@@ -142,8 +142,7 @@ export function buildSalesReport(input: {
         cards: sold.length,
         buyers: buyers(sold),
         value: sum(sold.map((c) => cardMoney(c).value)),
-        upsale: sum(own.filter((c) => c.refund_amount == null).flatMap((c) =>
-          c.items.filter((i) => i.is_upsale && i.refund_amount == null && within(i.created_at)).map((i) => i.price))),
+        upsale: sum(own.flatMap(upsaleItems).filter((i) => within(i.created_at)).map((i) => i.price)),
         vouchers: sold.filter((c) => c.voucher_amount > 0).length,
         discount: sum(sold.map((c) => c.voucher_amount)),
         collected: paid.get(id ?? "")?.collected ?? 0,

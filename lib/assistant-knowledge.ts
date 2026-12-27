@@ -178,6 +178,7 @@ Ai làm việc gì:
 - {appointments.bookingConfirm} là việc của Telesales.
 - {appointments.statCollected} là tiền đã thu ở thẻ; lịch hẹn không lưu tiền riêng.
 - Các ô số liệu tính theo bộ lọc đang chọn. Ô chỉ hiện số, không kèm tỉ lệ trên tổng. {appointments.statPurchases} = lịch đã bán thẻ; {appointments.statAvgOrder} = {appointments.statBill} chia {appointments.statPurchases}.
+- {appointments.statBill} = giá trị thẻ bán ở các lịch đang lọc, dòng nhỏ {cards.upsale} là phần dịch vụ bán thêm vào các thẻ đó (đã nằm trong {appointments.statBill}, bỏ dịch vụ và thẻ đã hoàn). Dòng nhỏ {appointments.statDue} dưới {appointments.statCollected} là công nợ còn lại của các thẻ đó.
 - Mũi tên tăng, giảm so với kỳ liền trước cùng số ngày, cùng các bộ lọc khác (xem hôm nay thì so với hôm qua). Không hiện khi xem {appointments.allDates}, khi số của kỳ trước bằng 0, và ở ô {appointments.statWaiting}.
 - Ô số tiền hẹp thì tiền tự viết gọn (Tr = triệu, T = tỷ); rê chuột vào để xem số đầy đủ.`,
   },

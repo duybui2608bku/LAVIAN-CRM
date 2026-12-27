@@ -75,6 +75,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-27 — Quản lý bán hàng: 8 ô số trên 1 hàng, Doanh thu kèm Upsale, Thực thu kèm Phải thu (openspec sales-management-stats)
+- **Thay đổi:** ô số xếp 1 hàng ở máy tính và iPad để ngang (trước 2 hàng 5 + 4). "Giá trị dịch vụ" đổi tên thành "Doanh thu", có dòng nhỏ Upsale (dịch vụ bán thêm vào thẻ của các lịch đang lọc, bỏ phần đã hoàn). Bỏ ô "Còn phải thu", thành dòng nhỏ "Phải thu" ở ô Tổng thực thu. Cách tính các số cũ giữ nguyên.
+- **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`, `lib/{cards,appointments,sales-report,assistant-knowledge}.ts` (`upsaleItems` dùng chung với Báo cáo Sales), `messages/*.json`, `openspec/changes/sales-management-stats/`
+- **Còn dở / ghi chú:** đã đo bằng trang thử với CSS thật; chưa xem trên trang thật với dữ liệu thật. Phải thu và Upsale không có mũi tên so kỳ trước. Không có migration.
+
 ### 2026-12-27 — Trang báo cáo gọn ở màn 14 inch và iPad (openspec report-compact-14inch)
 - **Thay đổi:** cửa sổ rộng 768 đến 1599px: 5 trang báo cáo (Báo cáo, Telesales, Sales, Master, SMAX) dùng chữ nhỏ hơn (nội dung 11px, cảm ứng 12px, số lớn 16px), ô số bớt lề. 16 ô ở `/reports` còn 2 hàng ở màn 14 inch và iPad để ngang; 3 báo cáo bộ phận giữ 2 hàng cả khi iPad để dọc. Ô hẹp mà số tiền dài thì viết gọn, rê chuột thấy số đầy đủ.
 - **File ảnh hưởng:** `app/globals.css` (`.report-page`, biến thể `compact:`), `components/common/stat-card.tsx`, `components/reports/{reports,telesales-report,sales-report,master-report}-view.tsx`, 5 file `page.tsx`, `openspec/changes/report-compact-14inch/`
