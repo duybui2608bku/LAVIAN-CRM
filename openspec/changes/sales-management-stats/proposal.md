@@ -10,6 +10,7 @@ Các ô số liệu ở Quản lý bán hàng chỉ có số tuyệt đối: kh�
 - 26/12: tỉ lệ nằm cạnh số, làm tròn ("5 - 19%"), bỏ dòng "18,5% của Tổng khách hàng". Thêm ô Khách mua (lịch đã bán thẻ) và Trung bình đơn (Giá trị dịch vụ / Khách mua). Máy tính xếp 2 hàng: 5 ô khách, 4 ô tiền.
 - 26/12: tạm bỏ tỉ lệ ở ô Khách đã đến, chỉ hiện số. Các ô khác giữ nguyên.
 - 26/12: bỏ hết tỉ lệ cạnh số ở các ô còn lại. Mũi tên so với kỳ trước giữ nguyên.
+- 27/12: còn 8 ô, máy tính và iPad để ngang xếp 1 hàng. Giá trị dịch vụ đổi tên thành Doanh thu, có chỉ số phụ Upsale; ô Còn phải thu bỏ, thành chỉ số phụ Phải thu ở ô Tổng thực thu.
 
 **Không làm:** viết gọn tiền ở bảng và ở trang khác.
 
@@ -20,5 +21,5 @@ Các ô số liệu ở Quản lý bán hàng chỉ có số tuyệt đối: kh�
 
 ## Impact
 
-- `components/appointments/appointments-manager.tsx`, `components/common/fit-rupiah.tsx`, `components/reports/delta-hint.tsx`, `lib/{currency,assistant-knowledge}.ts`, `messages/*.json`
+- `components/appointments/appointments-manager.tsx`, `components/common/fit-rupiah.tsx`, `components/reports/delta-hint.tsx`, `lib/{currency,cards,appointments,sales-report,assistant-knowledge}.ts`, `messages/*.json`
 - Không có migration.
