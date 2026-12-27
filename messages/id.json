@@ -370,6 +370,8 @@
     "colEmail": "Email",
     "colRole": "Peran",
     "colDepartment": "Departemen",
+    "colExtraDepartment": "Departemen kedua",
+    "extraDepartmentHint": "Menambah izin dan dokumen departemen ini. Peran dan laporan tetap mengikuti departemen utama.",
     "dept_telesales": "Telesales",
     "dept_technician": "Teknisi",
     "dept_sales": "Sales",

@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { canEnter, canOpenPath, visibleMenu, type Viewer } from "./menu.ts";
-import { ALL_PERMISSIONS, homePath, type Permission } from "./permissions.ts";
+import { validExtra } from "../types/user.ts";
+import { ALL_PERMISSIONS, effectivePermissions, homePath, type Permission } from "./permissions.ts";
 
 // Quyền đang cấp trên DB thật (department_permissions, 17/12/2026).
 const DEPTS: Record<string, Permission[]> = {
@@ -28,6 +29,17 @@ test("mỗi bộ phận chỉ thấy trang của mình", () => {
   assert.deepEqual(keys(viewer("customer_care")), ["care", ...SHARED]);
   assert.deepEqual(keys(viewer("telesales_leader")), ["customers", "potential", "bookings", "smaxReport", "telesales", "appointments", "cards", "tour", "upsells",
     "care", "services", "documents", "leave", "leaveCalendar", "leaveApprovals", "feedback"]);
+});
+
+test("kiêm nhiệm Chăm sóc khách hàng: Sales thấy thêm menu, vẫn giữ trang của Sales", () => {
+  const permissions = effectivePermissions("user", [...DEPTS.sales, ...DEPTS.customer_care]);
+  const v: Viewer = { role: "user", department: "sales", extra_department: "customer_care", permissions };
+  assert.deepEqual(keys(v), ["appointments", "cards", "salesReport", "upsells", "care", ...SHARED]);
+  assert.equal(canEnter("/care/cards", v), true);
+  assert.equal(validExtra("sales", "customer_care"), "customer_care");
+  assert.equal(validExtra("customer_care", "customer_care"), null); // trùng bộ phận chính
+  assert.equal(validExtra(null, "customer_care"), null);
+  assert.equal(validExtra("telesales", "sales"), null); // còn luật riêng, chưa cho kiêm
 });
 
 test("không phải quản trị viên: không có nhóm Quản trị; mục con đứng riêng có tên rõ", () => {

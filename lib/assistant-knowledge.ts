@@ -33,6 +33,7 @@ export const TOPICS: readonly Topic[] = [
 - Quên hoặc muốn đổi mật khẩu: nhờ quản trị viên đặt lại; nhân viên không tự đổi được trong CRM.
 - Chuông: có 2 tab {common.notificationPanel.unread} và {common.notificationPanel.read} (20 thông báo đã đọc mới nhất). Bấm vào một thông báo để mở đúng trang; thông báo đó chuyển sang {common.notificationPanel.read}. Chỉ mở chuông thì chưa tính là đã đọc. Muốn xoá hết số ở chuông: bấm {common.notificationPanel.markAllRead}.
 - {weather.title}: nút cạnh chuông, hiện thời tiết hôm nay ở khu vực chi nhánh (Kramat Pela, Jakarta Selatan) theo 2 buổi: {weather.morning} (08:00–12:00) và {weather.afternoon} (12:00–20:00), số độ là nhiệt độ cao nhất của buổi. Bấm vào để xem {weather.today} hoặc {weather.tomorrow}, mỗi ngày cũng 2 buổi đó: nhiệt độ thấp nhất đến cao nhất, độ ẩm, thời tiết xấu nhất trong buổi. Nguồn BMKG, cập nhật mỗi 30 phút. Không thấy nút là BMKG đang lỗi, lát sau tải lại trang.
+- Bản tiếng Việt viết tắt vài nhãn dài: KH = khách hàng, C.Tiêu = chi tiêu quảng cáo, AOV = trung bình đơn (giá trị trung bình mỗi đơn), G.Trị = giá trị, C.Nợ = công nợ.
 - Mọi bảng có 20 dòng mỗi trang, có ô tìm, bộ lọc và nút {common.clearFilters}. Không thấy dữ liệu thì kiểm tra khoảng ngày đang lọc trước.
 - Dữ liệu người khác vừa sửa có thể trễ tối đa 30 giây; tải lại trang là thấy bản mới.
 - Dán ảnh: bấm vào ô ảnh rồi Ctrl + V. Ghi chú: Ctrl + Enter để lưu nhanh.
@@ -354,7 +355,7 @@ Hoàn và huỷ:
 - {reports.metric.cancelled}: lịch có ngày hẹn trong kỳ, trạng thái {appointments.visitStatus.cancelled} hoặc {appointments.visitStatus.rescheduled}. {reports.metric.noShows}: lịch có ngày hẹn trong kỳ, đã qua giờ hẹn mà vẫn {appointments.visitStatus.waiting}. Khách đến rồi mà chưa ai đổi trạng thái cũng bị tính là {reports.metric.noShows}, nên cần cập nhật trạng thái ở trang {nav.appointments}.
 - {reports.metric.purchases} (trước đây tên là Mua): thẻ chưa huỷ tạo trong kỳ; một khách mua hai thẻ tính là hai.
 - {reports.metric.revenue}: giá trị các thẻ bán trong kỳ, đã trừ voucher, kể cả phần khách còn nợ. {reports.metric.collected}: tiền thu được trong kỳ, gồm cọc trừ vào thẻ và tiền khách trả cho thẻ mua từ trước, hoàn tiền trừ ngược; vì vậy có thể cao hơn {reports.metric.revenue}. Trước 26/12/2026 ô {reports.metric.revenue} là tiền thu, nay là số ở ô {reports.metric.collected}.
-- {reports.metric.avgOrder} (dòng dưới ô {reports.metric.revenue}) = {reports.metric.revenue} chia {reports.metric.purchases}.
+- {reports.metric.avgOrder} (trung bình đơn, dòng dưới ô {reports.metric.revenue}) = {reports.metric.revenue} chia {reports.metric.purchases}.
 - Phần trăm cạnh số chính ghi rõ so với gì: {reports.metric.data}, {reports.metric.bookings} chia {reports.metric.messages}; {reports.metric.deposits}, {reports.metric.cancelled}, {reports.metric.noShows} chia {reports.metric.bookings}; {reports.metric.purchases} chia {reports.metric.arrivals} (tỉ lệ chốt). Số có mũi tên ở dòng dưới là tăng giảm so với kỳ liền trước cùng số ngày; với chi phí, {reports.metric.adsPct}, {reports.metric.cancelled}, {reports.metric.noShows} thì giảm là tốt.
 - Đếm theo sự kiện trong kỳ nên kỳ ngắn có thể hơn 100%: khách đến, hủy, không đến tính theo ngày hẹn, còn Booking tính theo ngày tạo.
 - Bảng {reports.daily}: phần trăm cạnh số ở mọi cột đều chia {reports.metric.messages}. Ví dụ 186 khách tiềm năng trên 1.309 tin nhắn là 15%.
@@ -380,7 +381,7 @@ Hoàn và huỷ:
 - Sales chỉ thấy số của mình; Sales Leader và quản trị viên thấy cả team.
 - {salesReport.value} và {salesReport.cards}: thẻ chưa huỷ tạo trong kỳ. {salesReport.collected}: tiền thu trong kỳ, kể cả của thẻ kỳ trước, trừ tiền hoàn. {salesReport.upsale}: tính theo ngày bán thêm, kể cả trên thẻ kỳ trước.
 - {salesReport.closeRate} = {salesReport.cards} chia khách có hẹn. Khách có hẹn = {salesReport.arrived} cộng khách {salesReport.noPurchase} mà lịch còn {appointments.visitStatus.waiting}. Trước 26/12/2026 chỉ chia cho {salesReport.arrived} nên tỉ lệ cao hơn. Khách, thẻ chưa gán Sales không hiện thành dòng riêng trong bảng {salesReport.bySeller} nhưng vẫn nằm trong dòng {salesReport.total}, nên {salesReport.total} có thể cao hơn các dòng cộng lại; phần này không kéo tỉ lệ của từng Sales xuống.
-- {salesReport.perBuyer} (trước đây tên là TB / khách mua) = {salesReport.value} chia số khách mua trong kỳ. Trang {nav.reports} lấy {reports.metric.revenue} chia số thẻ, nên hai số có thể lệch. Một khách mua nhiều thẻ chỉ đếm một lần, nên số này có thể cao hơn trung bình mỗi thẻ ở ô {salesReport.cards}.
+- {salesReport.perBuyer} (trước đây tên là Trung bình đơn, TB / khách mua) = {salesReport.value} chia số khách mua trong kỳ. Trang {nav.reports} lấy {reports.metric.revenue} chia số thẻ, nên hai số có thể lệch. Một khách mua nhiều thẻ chỉ đếm một lần, nên số này có thể cao hơn trung bình mỗi thẻ ở ô {salesReport.cards}.
 - {salesReport.noPurchase}: lịch {appointments.visitStatus.no_purchase}, cộng khách có hẹn trong kỳ mà tới nay chưa có thẻ, kể cả lịch còn {appointments.visitStatus.waiting}. Không tính khách có tiền cọc, lịch hôm nay và hôm qua, lịch đã huỷ hoặc đổi, khách đã mua thẻ trước đó. Mỗi khách tính một lần, ở lịch gần nhất; khách mua thẻ sau thì tự ra khỏi số này. Bảng {salesReport.reasons} đếm theo từng lý do, chưa ghi lý do thì vào dòng {salesReport.reasonNone}; Sales chỉ thấy khách của mình.
 - Hoa hồng Sales là 0,5% tiền đã thu. Thẻ tính cho Sales trên lịch hẹn; không có thì tính cho người tạo thẻ.
 - {salesReport.voucher}: tiền voucher đã giảm trên thẻ tạo trong kỳ của Sales đó, trong ngoặc là số thẻ. Muốn biết voucher thuộc khách của Telesales nào thì xem cột {telesales.col.voucher} ở bảng nhân viên Telesales.
@@ -429,6 +430,7 @@ Hoàn và huỷ:
     overview: "{nav.users} và {nav.permissions}: quản trị viên quản lý tài khoản và quyền.",
     detail: `
 - Tạo tài khoản: {users.create}, nhập email, tên, mật khẩu, vai trò, bộ phận. Chưa gán bộ phận thì tài khoản chưa có quyền nào.
+- Một người làm 2 bộ phận: mở drawer sửa người dùng, chọn {users.colExtraDepartment} (hiện chỉ có {users.dept_customer_care}). Người đó có quyền và tài liệu của cả hai; báo cáo và danh sách chọn nhân viên vẫn theo {users.colDepartment}. Telesales vốn đã có sẵn quyền chăm sóc khách hàng.
 - {users.resetPassword}: đặt mật khẩu mới cho nhân viên. {users.ban}: khoá tài khoản, mất mọi quyền; {users.unban} để mở lại. Không tự khoá chính mình.
 - {users.colSmaxId}: 24 ký tự, để trang {nav.care} biết nhân viên nào đã nhắn khách.
 - {nav.permissions}: tích quyền theo bộ phận rồi bấm {users.saveChanges}, có hiệu lực ngay. Tích Thêm / Sửa hoặc Xoá thì tự có Xem, trừ lịch hẹn: Telesales sửa lịch được mà không cần xem {nav.appointments}.

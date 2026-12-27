@@ -33,8 +33,15 @@ export const getCurrentProfile = cache(async (): Promise<CurrentProfile | null> 
 
   // Quyền đi kèm cùng query (FK profiles.department → department_permissions).
   const { access, ...profile } = data as Profile & { access: { permissions: string[] } | null };
+  // Kiêm nhiệm: cộng quyền của bộ phận thứ hai (khớp has_permission trong DB).
+  let granted = access?.permissions ?? [];
+  if (profile.extra_department) {
+    const extra = await supabase.from("department_permissions").select("permissions").eq("department", profile.extra_department).maybeSingle();
+    if (extra.error) throw new AppError(extra.error.message, { code: extra.error.code, cause: extra.error });
+    granted = [...granted, ...((extra.data?.permissions as string[] | undefined) ?? [])];
+  }
   // Tài khoản bị khoá không có quyền nào (khớp has_permission trong DB).
-  return { ...profile, permissions: profile.status === "active" ? effectivePermissions(profile.role, access?.permissions) : [] };
+  return { ...profile, permissions: profile.status === "active" ? effectivePermissions(profile.role, granted) : [] };
 });
 
 /**

@@ -53,7 +53,7 @@ const ROLES: Record<string, string> = {
   telesales: "Telesales", telesales_leader: "Trưởng nhóm Telesales", sales: "Sales", sales_leader: "Sales Leader",
   technician: "Master", technician_leader: "Master Leader", customer_care: "Chăm sóc khách hàng",
 };
-const roleName = (v: Viewer) => (v.role === "admin" ? "Quản trị viên" : ROLES[v.department ?? ""] ?? "Nhân viên chưa gán bộ phận");
+const roleName = (v: Viewer) => (v.role === "admin" ? "Quản trị viên" : [v.department, v.extra_department].flatMap((d) => ROLES[d ?? ""] ?? []).join(" kiêm ") || "Nhân viên chưa gán bộ phận");
 
 /** Chỉ quản trị viên được tra số liệu (openspec `assistant-admin-data`); DB tự kiểm lại bằng is_admin(). */
 export const canAskData = (v: Viewer) => v.role === "admin";

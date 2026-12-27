@@ -9,10 +9,10 @@ export default async function PermissionsPage() {
   const db = await createClient();
   const [access, profiles] = await Promise.all([
     db.from("department_permissions").select("department, permissions"),
-    db.from("profiles").select("department").eq("status", "active").not("department", "is", null),
+    db.from("profiles").select("department, extra_department").eq("status", "active").not("department", "is", null),
   ]);
   const members: Record<string, number> = {};
-  for (const p of must(profiles)) members[p.department] = (members[p.department] ?? 0) + 1;
+  for (const p of must(profiles)) for (const d of [p.department, p.extra_department]) if (d) members[d] = (members[d] ?? 0) + 1;
 
   return (
     <PermissionsEditor

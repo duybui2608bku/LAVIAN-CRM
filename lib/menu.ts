@@ -5,7 +5,7 @@
 import { canReviewLeave } from "./leave.ts";
 import { canViewMasterReport, moduleOfPath, salesReportScope, type Permission } from "./permissions.ts";
 
-export type Viewer = { role?: string | null; department?: string | null; permissions: readonly Permission[] };
+export type Viewer = { role?: string | null; department?: string | null; extra_department?: string | null; permissions: readonly Permission[] };
 /** "all" = mọi người đã đăng nhập (RLS lọc dòng); "admin" = chỉ quản trị viên. */
 type Rule = "all" | "admin" | Permission | ((v: Viewer) => boolean);
 type Entry = {
