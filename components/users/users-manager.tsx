@@ -23,7 +23,7 @@ import { RowActions } from "@/components/common/row-actions";
 import { ImageUpload } from "@/components/common/image-upload";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { toast } from "@/lib/toast";
-import { DEPARTMENTS, TELESALES_DEPARTMENTS, type Profile, type UserDepartment } from "@/types/user";
+import { DEPARTMENTS, TELESALES_DEPARTMENTS, validExtra, type Profile, type UserDepartment } from "@/types/user";
 
 const NO_DEPT = "none"; // giá trị lọc "Chưa gán bộ phận"
 
@@ -52,7 +52,7 @@ export function UsersManager({
           p.user_name.toLowerCase().includes(q) ||
           p.email.toLowerCase().includes(q)) &&
         (!role || p.role === role) &&
-        (!department || (p.department ?? NO_DEPT) === department),
+        (!department || (p.department ?? NO_DEPT) === department || p.extra_department === department),
     );
   }, [rows, query, role, department]);
 
@@ -102,7 +102,9 @@ export function UsersManager({
     {
       title: t("colDepartment"),
       dataIndex: "department",
-      render: (_, p) => (p.department ? t(`dept_${p.department}`) : <span className="text-muted-foreground">—</span>),
+      render: (_, p) => (p.department
+        ? [p.department, p.extra_department].flatMap((d) => (d ? t(`dept_${d}`) : [])).join(" + ")
+        : <span className="text-muted-foreground">—</span>),
     },
     {
       title: t("colSmaxId"),
@@ -211,9 +213,9 @@ export function UsersManager({
   );
 }
 
-type EditValues = { avatar_url: string | null; department: string; smax_user_id: string };
+type EditValues = { avatar_url: string | null; department: string; extra_department?: string; smax_user_id: string };
 
-/** Drawer sửa người dùng (bảng chỉ xem): ảnh đại diện · bộ phận · ID SMAX — chỉ gọi action cho trường đã đổi. */
+/** Drawer sửa người dùng (bảng chỉ xem): ảnh đại diện · bộ phận · kiêm nhiệm · ID SMAX — chỉ gọi action cho trường đã đổi. */
 function EditUserDrawer({
   target,
   departmentOptions,
@@ -226,16 +228,20 @@ function EditUserDrawer({
   const t = useTranslations("users");
   const [form] = Form.useForm<EditValues>();
   const [pending, start] = useTransition();
+  const main = Form.useWatch("department", form) ?? target?.department ?? "";
+  const extraOptions = departmentOptions.filter((o) => validExtra(main, o.value));
 
   const onFinish = (v: EditValues) =>
     start(async () => {
       if (!target) return;
       const smax = (v.smax_user_id ?? "").trim();
       const avatar = v.avatar_url || null;
+      const department = (v.department || null) as UserDepartment | null;
+      const extra = validExtra(department, v.extra_department ?? null);
       const calls = [
         avatar && avatar !== target.avatar_url ? () => setUserAvatar(target.id, avatar) : null,
-        (v.department || null) !== target.department
-          ? () => setUserDepartment(target.id, (v.department || null) as UserDepartment | null) : null,
+        department !== target.department || extra !== (target.extra_department ?? null)
+          ? () => setUserDepartment(target.id, department, extra) : null,
         smax !== (target.smax_user_id ?? "") ? () => setUserSmaxId(target.id, smax) : null,
       ].filter((c) => c !== null);
       for (const call of calls) {
@@ -264,6 +270,7 @@ function EditUserDrawer({
         initialValues={{
           avatar_url: target?.avatar_url ?? null,
           department: target?.department ?? "",
+          extra_department: target?.extra_department ?? "",
           smax_user_id: target?.smax_user_id ?? "",
         }}
       >
@@ -273,6 +280,10 @@ function EditUserDrawer({
         <Form.Item name="department" label={t("colDepartment")}>
           <ClearableSelect options={departmentOptions} placeholder="—" ariaLabel={t("colDepartment")} />
         </Form.Item>
+        {/* Kiêm nhiệm: chưa có bộ phận chính, hoặc bộ phận chính đã là CSKH thì không có gì để chọn. */}
+        {extraOptions.length ? <Form.Item name="extra_department" label={t("colExtraDepartment")} extra={t("extraDepartmentHint")}>
+          <ClearableSelect options={extraOptions} placeholder="—" ariaLabel={t("colExtraDepartment")} />
+        </Form.Item> : null}
         {/* ID SMAX = ObjectId 24 ký tự hex (server kiểm lại); để trống = gỡ. */}
         <Form.Item
           name="smax_user_id"

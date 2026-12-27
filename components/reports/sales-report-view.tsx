@@ -12,7 +12,8 @@ import { DASH } from "@/components/common/cells";
 import { DataTable } from "@/components/common/data-table";
 import { initialRange } from "@/components/common/date-range-filter";
 import { Section } from "@/components/common/section";
-import { StatCard } from "@/components/common/stat-card";
+import { FitMoney } from "@/components/common/fit-money";
+import { StatCard, StatRow } from "@/components/common/stat-card";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { VoucherCell } from "@/components/reports/count-share";
 import { DeltaHint } from "@/components/reports/delta-hint";
@@ -49,7 +50,7 @@ export function SalesReportView({ team }: { team: boolean }) {
   const num = (v: number) => v.toLocaleString(locale);
   const pct = (v: number | null) => (v == null ? "—" : formatPct(v, locale));
 
-  const value = (v?: number) => (v == null ? "—" : fmtMoney(v));
+  const value = (v?: number) => (v == null ? "—" : <FitMoney shrink value={v} />);
   const avg = total ? ratio(total.value, total.cards) : null;
   const perBuyer = (s?: SalesTotals) => (s ? ratio(s.value, s.buyers) : null) ?? undefined;
   const avgBuyer = perBuyer(total ?? undefined);
@@ -61,8 +62,7 @@ export function SalesReportView({ team }: { team: boolean }) {
       {report?.error ? <Alert type="error" showIcon title={report.error} /> : null}
 
       <div className={cn("fade-load flex flex-col gap-4", pending && report && "is-loading")}>
-        {/* Điện thoại: 2 số tiền lớn mỗi số 1 hàng để không bị cắt. */}
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 [&>:nth-child(-n+2)]:max-md:col-span-2">
+        <StatRow>
           <StatCard label={t("value")} icon={ReceiptText} loading={!report} value={value(total?.value)} hint={<DeltaHint cur={total?.value} prev={data?.prev.value} />} />
           <StatCard label={t("collected")} icon={Wallet} iconTone="success" loading={!report} value={value(total?.collected)}
             hint={<DeltaHint cur={total?.collected} prev={data?.prev.collected} />} />
@@ -78,7 +78,7 @@ export function SalesReportView({ team }: { team: boolean }) {
             hint={<DeltaHint cur={total?.upsale} prev={data?.prev.upsale} />} />
           <StatCard label={t("dueNow")} icon={HandCoins} iconTone="warning" loading={!report} value={value(total?.due)}
             hint={total ? t("dueCards", { n: num(total.dueCards) }) : null} />
-        </div>
+        </StatRow>
 
         {team ? null : <p className="text-sm text-muted-foreground">
           {total ? t("mine", { commission: fmtMoney(total.commission), discount: fmtMoney(total.discount), n: num(total.vouchers) }) : null}

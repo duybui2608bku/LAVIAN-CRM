@@ -75,6 +75,21 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-27 — Viết tắt nhãn dài ở bản tiếng Việt (openspec unify-metric-labels)
+- **Thay đổi:** nhãn ô số và cột bảng ở Quản lý bán hàng, Marketing và các trang báo cáo: "Chi tiêu" thành "C.Tiêu", "Trung bình đơn" thành "AOV", "Khách" thành "KH", "Giá trị thẻ bán" thành "G.Trị thẻ bán", "Công nợ hiện tại" thành "C.Nợ hiện tại", "Tổng thực thu" thành "Thực thu". Chỉ đổi chữ, không đổi cách tính; tiếng Anh và Indonesia giữ nguyên.
+- **File ảnh hưởng:** `messages/vi.json`, `lib/assistant-{knowledge,data}.ts`, `openspec/changes/unify-metric-labels/`
+- **Còn dở / ghi chú:** nhãn mới của cùng số liệu dùng lại đúng các chữ viết tắt này. Chưa xem trên trình duyệt. Không có migration.
+
+### 2026-12-27 — Quản lý bán hàng: cột Nhân sự mỗi người 1 hàng
+- **Thay đổi:** Telesales, Sales, Master trong cột Nhân sự xếp dọc, mỗi người 1 hàng (trước đứng cạnh nhau). Cột hẹp lại từ 300 còn 180px, bảng cuộn ngang ít hơn.
+- **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration.
+
+### 2026-12-27 — Bộ phận kiêm nhiệm: một người có quyền của 2 bộ phận (openspec extra-department)
+- **Thay đổi:** hồ sơ nhân viên thêm `extra_department`; quyền gộp ở `lib/auth.ts` và `has_permission`. Trang Người dùng chọn Kiêm nhiệm trong drawer sửa, cột Bộ phận hiện cả hai. Hiện chỉ cho kiêm Chăm sóc khách hàng (`EXTRA_DEPARTMENTS`), vì các bộ phận khác còn luật riêng theo `department`.
+- **File ảnh hưởng:** `supabase/migrations/20261227150000_extra_department.sql`, `types/user.ts`, `lib/{auth,menu,assistant,assistant-knowledge}.ts` (+ test), `app/(app)/users/`, `components/users/users-manager.tsx`, `messages/*.json`, `openspec/changes/extra-department/`
+- **Còn dở / ghi chú:** migration ĐÃ chạy trên DB thật 27/12 và đã gán kiêm nhiệm CSKH cho 1 Telesales. Telesales đã có sẵn mọi quyền CSKH nên gán kiêm nhiệm cho Telesales chỉ thêm tài liệu của CSKH. Chưa xem trên trình duyệt.
+
 ### 2026-12-27 — Quản lý bán hàng: 8 ô số trên 1 hàng, Doanh thu kèm Upsale, Thực thu kèm Phải thu (openspec sales-management-stats)
 - **Thay đổi:** ô số xếp 1 hàng ở máy tính và iPad để ngang (trước 2 hàng 5 + 4). "Giá trị dịch vụ" đổi tên thành "Doanh thu", có dòng nhỏ Upsale (dịch vụ bán thêm vào thẻ của các lịch đang lọc, bỏ phần đã hoàn). Bỏ ô "Còn phải thu", thành dòng nhỏ "Phải thu" ở ô Tổng thực thu. Cách tính các số cũ giữ nguyên.
 - **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`, `lib/{cards,appointments,sales-report,assistant-knowledge}.ts` (`upsaleItems` dùng chung với Báo cáo Sales), `messages/*.json`, `openspec/changes/sales-management-stats/`

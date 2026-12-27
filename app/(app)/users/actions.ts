@@ -8,7 +8,7 @@ import { normalizeError } from "@/lib/errors";
 import { effectivePermissions } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { te } from "@/lib/errors/translate";
-import { DEPARTMENTS, type UserDepartment, type UserRole, type UserStatus } from "@/types/user";
+import { DEPARTMENTS, validExtra, type UserDepartment, type UserRole, type UserStatus } from "@/types/user";
 
 type Result = { error?: string };
 
@@ -81,21 +81,22 @@ export async function setUserStatus(
   }
 }
 
-/** Admin gán / gỡ bộ phận cho user (null = bỏ gán). */
+/** Admin gán / gỡ bộ phận chính + kiêm nhiệm cho user (null = bỏ gán). Kiêm nhiệm không hợp với bộ phận chính thì tự gỡ. */
 export async function setUserDepartment(
   id: string,
   department: UserDepartment | null,
+  extra: UserDepartment | null,
 ): Promise<Result> {
   try {
     await requireAdmin();
     const admin = createAdminClient();
     const { error } = await admin
       .from("profiles")
-      .update({ department })
+      .update({ department, extra_department: validExtra(department, extra) })
       .eq("id", id);
     if (error) throw error;
 
-    revalidatePath("/users");
+    revalidatePath("/users", "layout"); // cả trang Phân quyền (số người mỗi bộ phận)
     return {};
   } catch (e) {
     return { error: normalizeError(e).message };

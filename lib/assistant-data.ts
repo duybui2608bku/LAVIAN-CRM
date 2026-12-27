@@ -28,7 +28,7 @@ const SCHEMA = `BẢNG (PostgreSQL, chỉ đọc; đã bỏ sẵn dòng đã xo�
 - leave_requests: đơn nghỉ. staff, department, leave_kind ('annual','sick','unpaid','other'), start_on, end_on, period ('full','morning','afternoon'), leave_status ('pending','approved','rejected','cancelled').
 
 CÁCH TÍNH (khớp trang Báo cáo, không tự đặt cách khác):
-- Doanh thu, doanh số, giá trị thẻ bán = sum(value_idr) của cards theo sold_on. Thực thu, tiền thu = sum(amount_idr) của money theo day. Hỏi doanh thu thì nêu kèm thực thu. Trung bình đơn = doanh thu / số thẻ bán.
+- Doanh thu, doanh số, giá trị thẻ bán = sum(value_idr) của cards theo sold_on. Thực thu, tiền thu = sum(amount_idr) của money theo day. Hỏi doanh thu thì nêu kèm thực thu. Trung bình đơn (AOV) = doanh thu / số thẻ bán.
 - Bán được mấy thẻ, Mua = count(*) của cards theo sold_on. Thẻ combo = is_combo. Số khách mua = count(distinct customer_id).
 - Booking (đặt lịch) = appointments theo booked_on. Trong câu trả lời gọi là "Booking". Khách đến = appointments có is_arrived theo visit_on. Hủy / Đổi lịch = visit_status 'cancelled' hoặc 'rescheduled' theo visit_on. Không đến = visit_status 'waiting' mà visit_on trước hôm nay. Không mua = lịch 'no_purchase' trong kỳ, cộng mỗi khách 1 lần nếu lịch gần nhất của khách (bỏ 'cancelled', 'rescheduled') có visit_on trong kỳ và cách hôm nay từ 2 ngày trở lên, khách không có dòng nào trong cards và deposit_idr = 0 (kể cả lịch còn 'waiting'). Tỉ lệ chốt = số thẻ bán / (khách đến + khách không mua mà lịch còn 'waiting') trong cùng kỳ.
 - Khách mới, data, số "tiềm năng" trong kỳ = mọi customers theo created_on. Chỉ lọc stage 'potential' khi hỏi khách đang ở trạng thái Tiềm năng. Công nợ = sum(due_idr) của cards có due_idr > 0, không theo kỳ.

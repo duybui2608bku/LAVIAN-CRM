@@ -370,6 +370,8 @@
     "colEmail": "Email",
     "colRole": "Role",
     "colDepartment": "Department",
+    "colExtraDepartment": "Second department",
+    "extraDepartmentHint": "Adds the permissions and documents of this department. Role and reports still follow the main department.",
     "dept_telesales": "Telesales",
     "dept_technician": "Technician",
     "dept_sales": "Sales",

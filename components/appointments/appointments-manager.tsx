@@ -37,7 +37,7 @@ import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { appointmentStats, newCustomerAppointmentIds } from "@/lib/appointments";
 import { canSellAt, confirmStatus, isArrived } from "@/lib/kpi";
 import { cardMoney, upsaleItems } from "@/lib/cards";
-import { StatCard } from "@/components/common/stat-card";
+import { StatCard, StatRow } from "@/components/common/stat-card";
 import { FitMoney } from "@/components/common/fit-money";
 import { DeltaHint } from "@/components/reports/delta-hint";
 import { previousRange } from "@/lib/reports";
@@ -156,8 +156,6 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const prevDates = dates.from ? previousRange(dates.from, dates.to || dates.from) : null;
   const prevRows = prevDates ? rows.filter((row) => dayIn(row, prevDates) && (!visit || row.visit_status === visit) && matches(row)) : [];
   const prev = prevRows.length ? appointmentStats(prevRows, moneyOf) : undefined;
-  // Chữ co theo ô để số tiền đủ chỗ trên 1 hàng 8 ô; ô quá hẹp thì FitMoney viết gọn.
-  const moneyStat = (value: number) => <div className="text-[clamp(12px,11cqw,1em)]"><FitMoney value={value} /></div>;
   const subStat = (label: string, value: number) => <span>{label}: <span className="whitespace-nowrap tabular-nums">{fmtMoney(value)}</span></span>;
   // Popup 360°: Trước/Tiếp theo khách của bảng đang lọc; "Chuyển sang nhập liệu" → Drawer lịch gần nhất của khách.
   const sheet = useSheetData();
@@ -263,14 +261,14 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
         {line(t("due"), <DueText due={m.due} />)}
       </div>;
     } },
-    // Nhân sự: Telesales · Sales · Master gộp 1 cột, đứng sát nhau trên 1 hàng (cột hẹp thì tự xuống dòng);
+    // Nhân sự: Telesales · Sales · Master gộp 1 cột, mỗi người 1 hàng (tối đa 3 hàng, bằng cột Tài chính);
     // người chưa gán thì bỏ qua, hover thấy vai trò. Chỉ xem — đổi Sales / Master trong drawer.
-    { title: t("staffColumn"), width: 300, render: (_, row) => {
+    { title: t("staffColumn"), width: 180, render: (_, row) => {
       const people = ([["staff", row.staff_id], ["sales", row.sales_id], ["master", row.technician_id]] as const)
         .filter(([, id]) => id);
       return people.length
-        ? <div className="flex flex-wrap items-center gap-x-3 gap-y-1">{people.map(([role, id]) =>
-          <span key={role} title={t(role)} className="flex max-w-36 min-w-0">{staffName(staff, id)}</span>)}</div>
+        ? <div className="flex flex-col gap-1">{people.map(([role, id]) =>
+          <span key={role} title={t(role)} className="flex min-w-0">{staffName(staff, id)}</span>)}</div>
         : DASH;
     } },
     // Cột Người tạo tạm ẩn — created_by vẫn ghi trong DB, không tải (hiện lại cột thì thêm vào select của trang).
@@ -283,9 +281,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   return <Page>
     <PageHeader title={t("title")} />
     {/* Số liệu theo bộ lọc đang áp (thứ tự khối: Thẻ số liệu → Thanh lọc, như Booking management). */}
-    {/* 8 ô 1 hàng từ iPad để ngang; hẹp hơn 4 ô, điện thoại 2 ô mỗi hàng. `report-page`: ô gọn ở màn 14 inch như trang Báo cáo. */}
-    <div className="report-page @container">
-    <div className="grid grid-cols-2 gap-3 @min-[700px]:grid-cols-4 @min-[840px]:grid-cols-8 compact:gap-2 [&>.surface]:@container [&>.surface>p:last-child]:mt-auto [&_p.truncate]:whitespace-normal">
+    <StatRow>
       <StatCard label={t("statTotal")} value={stats.total} icon={Users}
         hint={prev && <DeltaHint cur={stats.total} prev={prev.total} />} />
       <StatCard label={t("statArrived")} value={stats.arrived.toLocaleString(locale)} icon={CircleCheck} iconTone="success"
@@ -296,14 +292,13 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
         hint={prev && <DeltaHint lowerIsBetter cur={stats.cancelled} prev={prev.cancelled} />} />
       {/* Chưa đến: kỳ đã qua gần như luôn thấp hơn hôm nay → không so. */}
       <StatCard label={t("statWaiting")} value={stats.waiting.toLocaleString(locale)} icon={Clock} iconTone="warning" />
-      <StatCard label={t("statBill")} value={moneyStat(stats.bill)} icon={ReceiptText} iconTone="info"
+      <StatCard label={t("statBill")} value={<FitMoney shrink value={stats.bill} />} icon={ReceiptText} iconTone="info"
         hint={<DeltaHint cur={stats.bill} prev={prev?.bill} note={subStat(tc("upsale"), stats.upsale)} />} />
-      <StatCard label={t("statAvgOrder")} value={stats.avgOrder == null ? "—" : moneyStat(stats.avgOrder)} icon={Calculator}
+      <StatCard label={t("statAvgOrder")} value={stats.avgOrder == null ? "—" : <FitMoney shrink value={stats.avgOrder} />} icon={Calculator}
         hint={prev && <DeltaHint cur={stats.avgOrder ?? undefined} prev={prev.avgOrder ?? undefined} />} />
-      <StatCard label={t("statCollected")} value={moneyStat(stats.collected)} icon={HandCoins} iconTone="success"
+      <StatCard label={t("statCollected")} value={<FitMoney shrink value={stats.collected} />} icon={HandCoins} iconTone="success"
         hint={<DeltaHint cur={stats.collected} prev={prev?.collected} note={subStat(t("statDue"), stats.due)} />} />
-    </div>
-    </div>
+    </StatRow>
     <FilterTabs value={day} onChange={setDay} ariaLabel={t("date")}
       items={[{ value: "today", label: t("today") }, { value: "tomorrow", label: t("tomorrow") }, { value: "all", label: t("allDates") }]} />
     <PageToolbar>
@@ -338,9 +333,9 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
           {t(`bookingStatus.${s}`)}
           <span className="font-normal text-muted-foreground">{t("count", { count: items.length })}</span>
         </h3>
-        <DataTable columns={columns} dataSource={items} scroll={{ x: 1990 }} pageSize={30} rowClassName="group" onChange={c360.onTableChange} />
+        <DataTable columns={columns} dataSource={items} scroll={{ x: 1870 }} pageSize={30} rowClassName="group" onChange={c360.onTableChange} />
       </section> : null;
-    }) : <DataTable columns={columns} dataSource={filtered} scroll={{ x: 1990 }} empty={t("empty")}
+    }) : <DataTable columns={columns} dataSource={filtered} scroll={{ x: 1870 }} empty={t("empty")}
       page={page} onPageChange={setPage} pageSize={30} rowClassName="group" onChange={c360.onTableChange} />}
     <CreateAppointmentDrawer open={creating} onClose={() => setCreating(false)} initialCustomer={customerFilter}
       customers={customers} staff={staff}

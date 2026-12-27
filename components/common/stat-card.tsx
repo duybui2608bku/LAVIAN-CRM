@@ -64,3 +64,14 @@ export function StatCard({
     </div>
   );
 }
+
+/** 8 ô số trên 1 hàng từ iPad để ngang (vùng nội dung ≥ 840px); hẹp hơn 4 ô, điện thoại 2 ô mỗi hàng. Ô tiền dùng `<FitMoney shrink>`. */
+export function StatRow({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="report-page @container">
+      <div className="grid grid-cols-2 gap-3 @min-[700px]:grid-cols-4 @min-[840px]:grid-cols-8 compact:gap-2 [&>.surface]:@container [&>.surface>p:last-child]:mt-auto [&_p.truncate]:whitespace-normal">
+        {children}
+      </div>
+    </div>
+  );
+}
