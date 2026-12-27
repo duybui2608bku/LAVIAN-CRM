@@ -9,7 +9,7 @@ export default async function SmaxReportPage() {
   const t = await getTranslations("nav");
 
   return (
-    <Page>
+    <Page className="report-page">
       <PageHeader title={t("smaxReport")} />
       <SmaxReportView />
     </Page>

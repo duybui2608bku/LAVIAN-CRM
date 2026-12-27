@@ -7,7 +7,7 @@ export default async function MasterReportPage() {
   await openPage("/tour/report");
 
   return (
-    <Page>
+    <Page className="report-page">
       <MasterReportView />
     </Page>
   );

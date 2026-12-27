@@ -44,7 +44,7 @@ import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { TrendSection } from "@/components/reports/trend-section";
 import { formatPct } from "@/lib/percent";
 import { presetRange, type DatePreset } from "@/lib/date-presets";
-import { convertMoney, formatFromIdr, IDR_CURRENCY, reportCurrency } from "@/lib/currency";
+import { convertMoney, formatCompactFromIdr, formatFromIdr, IDR_CURRENCY, reportCurrency } from "@/lib/currency";
 import {
   AD_MONEY,
   change,
@@ -151,6 +151,16 @@ export function ReportsView() {
     }
     return v.toLocaleString(locale);
   };
+  /** Số tiền dài trong ô quá hẹp thì viết gọn để không bị cắt; rê chuột vẫn thấy số đầy đủ. */
+  const moneyStat = (m: Metric, v: number | null) => {
+    const full = fmt(m, v);
+    const idr = IDR_MONEY.has(m) ? v : convertMoney(v, currency, IDR_CURRENCY);
+    if (idr == null || full.length <= 13) return full;
+    return <>
+      <span className="@max-[110px]:hidden">{full}</span>
+      <span className="hidden text-[14px] @max-[110px]:inline">{formatCompactFromIdr(idr, locale)}</span>
+    </>;
+  };
   const pct = (v: number | null) =>
     v == null ? "—" : formatPct(v, locale);
   /** Tỉ lệ so với Tin nhắn; chỉ số không có tỉ lệ / thiếu số → null. */
@@ -246,11 +256,11 @@ export function ReportsView() {
         />
       ) : null}
 
-      {/* 16 ô, mỗi hàng 5 + 3: Telesales + Sales, rồi Marketing + Sales. Hẹp thì 4 ô, điện thoại 2 ô mỗi hàng. */}
+      {/* 16 ô, mỗi hàng 5 + 3: Telesales + Sales, rồi Marketing + Sales. iPad để dọc 4 ô, điện thoại 2 ô mỗi hàng. */}
       <div className="@container">
         <div
           className={cn(
-            "fade-load grid grid-cols-2 gap-3 @min-[700px]:grid-cols-4 @min-[1360px]:grid-cols-8 [&>.surface]:@container [&>.surface>p:last-child]:mt-auto [&_p.truncate]:whitespace-normal [&_.truncate.tabular-nums]:whitespace-normal",
+            "fade-load grid grid-cols-2 gap-3 @min-[700px]:grid-cols-4 @min-[840px]:grid-cols-8 compact:gap-2 [&>.surface]:@container [&>.surface>p:last-child]:mt-auto [&_p.truncate]:whitespace-normal [&_.truncate.tabular-nums]:whitespace-normal",
             pending && report && "is-loading",
           )}
         >
@@ -258,6 +268,7 @@ export function ReportsView() {
             const value = cur?.[m] ?? null;
             const share = of ? ratio(value, cur?.[of] ?? null) : null;
             const subValue = sub ? (cur?.[sub] ?? null) : null;
+            const isMoney = AD_MONEY.has(m) || IDR_MONEY.has(m);
             return (
               <StatCard
                 key={m}
@@ -273,7 +284,7 @@ export function ReportsView() {
                   ) : (
                     // Tỉ lệ đứng cạnh số; ô hẹp không đủ chỗ thì tự xuống dòng.
                     <span className="flex flex-wrap items-baseline gap-x-2">
-                      <span className={AD_MONEY.has(m) || IDR_MONEY.has(m) ? "text-[clamp(12px,11cqw,1em)]" : undefined} title={fmt(m, value)}>{fmt(m, value)}</span>
+                      <span className={isMoney ? "text-[clamp(12px,11cqw,1em)]" : undefined} title={fmt(m, value)}>{isMoney ? moneyStat(m, value) : fmt(m, value)}</span>
                       {of && share != null ? <span className="text-xs font-normal tracking-normal text-muted-foreground">{t(`hint.${of}`, { pct: pct(share) })}</span> : null}
                     </span>
                   )

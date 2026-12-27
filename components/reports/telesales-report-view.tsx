@@ -125,7 +125,7 @@ export function TelesalesReportView() {
 
       <div className={cn("fade-load flex flex-col gap-4", pending && report && "is-loading")}>
         {/* 7 thẻ số liệu: thẻ cuối rộng 2 ô để hàng không hở; màn rất rộng thì 1 hàng */}
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 min-[112.5rem]:grid-cols-7 max-[112.5rem]:[&>*:last-child]:col-span-2">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 min-[112.5rem]:grid-cols-7 max-[112.5rem]:[&>*:last-child]:col-span-2">
           {CARDS.map(({ key, icon, tone, lowerIsBetter }) => {
             const value = cur ? cardValue(cur, key) : null;
             const delta = cur && prev ? change(value, cardValue(prev, key)) : null;

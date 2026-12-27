@@ -12,7 +12,7 @@ export default async function SalesReportPage() {
   if (!scope) redirect("/");
 
   return (
-    <Page>
+    <Page className="report-page">
       <SalesReportView team={scope === "team"} />
     </Page>
   );

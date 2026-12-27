@@ -5,6 +5,12 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:is(.dark *));
+/* Trang báo cáo ở màn 14 inch / iPad — cùng khoảng với khối `.report-page` bên dưới. */
+@custom-variant compact {
+  @media (min-width: 768px) and (max-width: 1599px) {
+    .report-page & { @slot; }
+  }
+}
 
 /* Tailwind chỉ lo bố cục + vài màu ngữ nghĩa; component dùng token antd
    (components/common/antd-provider.tsx — cùng bảng màu dưới đây). */
@@ -46,6 +52,15 @@
 /* Cảm ứng: chữ cỡ chuẩn cho dễ đọc, khớp token antd khi touch (fontSize 14). */
 @media (pointer: coarse) {
   :root { --text-sm: 14px; --text-lg: 16px; }
+}
+
+/* Trang báo cáo ở màn 14 inch / iPad: chữ nhỏ 1 bậc để thấy nhiều số hơn; không xuống dưới 11px. */
+@media (min-width: 768px) and (max-width: 1599px) {
+  .report-page { --text-sm: 11px; --text-lg: 12px; --text-xl: 15px; --text-2xl: 16px; --text-3xl: 20px; }
+  .report-page .ant-table { font-size: var(--text-sm); }
+}
+@media (min-width: 768px) and (max-width: 1599px) and (pointer: coarse) {
+  .report-page { --text-sm: 12px; --text-lg: 14px; }
 }
 
 /* Drawer: cùng cỡ chữ trang (11/12/14) từ 2026-12-03 — nhỏ hơn nữa là dưới 11px, khó đọc. */
