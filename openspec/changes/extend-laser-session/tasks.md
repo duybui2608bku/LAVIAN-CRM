@@ -1,0 +1,5 @@
+- [x] 1.1 `extendsLaser` ở `lib/cards.ts` + test
+- [x] 1.2 `createCardTours` tự cộng buổi, cửa sổ Tạo tour cho chọn
+- [x] 1.3 Nhãn 3 ngôn ngữ, kiến thức trợ lý
+- [x] 1.4 typecheck, lint, test
+- [ ] 1.5 Xem trên trình duyệt

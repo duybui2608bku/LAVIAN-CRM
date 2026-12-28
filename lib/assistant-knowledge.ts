@@ -206,7 +206,7 @@ Voucher:
 - Báo {cards.error.voucherUsed}: khách đã có một thẻ chưa huỷ dùng voucher, nên thẻ này không giảm được nữa.
 - Sales tự tạo bằng nút {cards.voucherIssue}, tối đa 30 mã mỗi người mỗi tháng.
 Sửa thẻ:
-- Khách đổi kỹ thuật (ví dụ Ombre sang Hairstroke) hoặc sai giá: bấm {cards.editItem} ở dòng dịch vụ của thẻ. Chỉ đổi trong cùng nhóm, và chỉ khi chưa Master nào nhận tour của dịch vụ đó. Giá trị thẻ không được thấp hơn số đã thu.
+- Khách đổi kỹ thuật (ví dụ Ombre sang Hairstroke) hoặc sai giá: bấm {cards.editItem} ở dòng dịch vụ của thẻ. Chỉ đổi trong cùng nhóm. Master đã nhận tour thì chỉ nâng lên dịch vụ khác có giá cao hơn, tour tự đổi theo; tour {tour.status_confirmed} thì không đổi được. Khách đã làm xong dịch vụ cũ thì bán dịch vụ mới bằng thẻ khác. Giá trị thẻ không được thấp hơn số đã thu.
 - Gói bán chung một giá mà nhập hết tiền vào một dòng, hoặc thiếu dịch vụ của gói: bấm {cards.splitPrice} trên thẻ, sửa giá từng dòng, chọn thêm dịch vụ còn thiếu rồi lưu một lần. Chỉ cần tổng cuối không thấp hơn số đã thu. Dịch vụ thêm ở đây không tính Upsale nên tổng không được tăng; khách mua thêm thật thì dùng {cards.addService}. Dòng có tour Master đã nhận thì không đổi giá được.
 - Sửa số buổi: nhấp đúp vào số buổi; không nhỏ hơn số buổi đã làm.
 - {cards.deleteItem}: chỉ khi dịch vụ chưa có tour thật và thẻ còn dịch vụ khác.
@@ -222,7 +222,7 @@ Hoàn và huỷ:
     overview: "Tạo tour: Sales lên buổi làm từ thẻ liệu trình để Master nhận.",
     detail: `
 - Tour luôn thuộc một thẻ. Mở thẻ, mục {cards.journey}, bấm {cards.createTour}, chọn ngày, giờ, dịch vụ. Master nhận được thông báo.
-- Hết số buổi thì chỉ quản trị viên tạo thêm được; hoặc tăng số buổi của thẻ trước.
+- Hết số buổi thì chỉ quản trị viên tạo thêm được; hoặc tăng số buổi của thẻ trước. Riêng gói Laser Removal (full treatment): Sales cứ chọn trong {cards.createTour}, thẻ tự cộng thêm 1 buổi. Laser Removal (once) thì không.
 - Bán thẻ mày / môi xong hệ thống tự lập các tour {tour.status_planned}. Mày: sau Laser 20 ngày, sau Làm mới hoặc Dặm 45 ngày. Môi: mỗi bước 60 ngày. Mí chưa có lộ trình tự động.
 - Sửa ngày một tour dự kiến thì các tour dự kiến sau tự dời theo. Tour dự kiến chưa chốt với khách nên Master chưa nhận được.
 - {tour.schedule}: gọi khách, chọn ngày rồi chốt; tour chuyển sang {tour.status_pending} cho Master. Phải chốt tour dự kiến sớm nhất của thẻ trước.

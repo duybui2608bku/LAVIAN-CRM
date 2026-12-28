@@ -75,6 +75,31 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-28 — Nâng cấp dịch vụ khi Master đã nhận tour (openspec upgrade-after-claim)
+- **Thay đổi:** Master đã nhận tour, chưa xác nhận: Sales đổi được dòng thẻ sang dịch vụ khác cùng nhóm có giá cao hơn, tour đổi theo và giữ Master. Tour đã xác nhận thì khoá. Tour tới ngày vẫn hỏi khách đã làm dịch vụ cũ chưa.
+- **File ảnh hưởng:** `supabase/migrations/20261228100000_upgrade_after_claim.sql`, `components/cards/edit-item-button.tsx`, `app/(app)/cards/actions.ts`, `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/upgrade-after-claim/`
+- **Còn dở / ghi chú:** CHƯA chạy migration trên Supabase (đã chạy thử rồi huỷ, bằng quyền Sales); chạy trước khi deploy. typecheck, lint, test đạt; chưa xem trên trình duyệt. Chưa tour nào của thẻ từng được xác nhận (0/281) nên khoá "đã xác nhận" hiện chưa có tác dụng.
+
+### 2026-12-28 — Sửa thẻ ALIS0330 theo hoá đơn nâng cấp (sửa tay dữ liệu, không đổi mã)
+- **Thay đổi:** Hairstroke 6D Mix 3.000.000 Rp thành Hairstroke 9D 4.000.000 Rp (đổi cả dịch vụ của tour), thêm khoản thu 1.000.000 Rp theo biên lai 27/12/2026 16:06. Hết nợ.
+- **File ảnh hưởng:** không có (chỉ dữ liệu; có trong `card_audit`)
+- **Còn dở / ghi chú:** bản cũ ở `~/lavian-backup/upgrade-ALIS0330-20261228.json`. Trong ngày đã 3 lần sửa tay (ALIS0095, CB0331, ALIS0330) vì `update_treatment_card_item` chặn đổi dịch vụ khi Master đã nhận tour, kể cả quản trị viên.
+
+### 2026-12-28 — Sales tạo thẳng tour laser tiếp theo ở gói full treatment (openspec extend-laser-session)
+- **Thay đổi:** thẻ có "Laser Removal (full treatment)" đã hết buổi thì Sales vẫn chọn được trong cửa sổ Tạo tour, tạo xong số buổi tự cộng 1. "Laser Removal (once)" và dịch vụ khác vẫn chỉ quản trị viên tạo thêm.
+- **File ảnh hưởng:** `lib/cards.ts` (`extendsLaser`), `app/(app)/cards/actions.ts`, `components/cards/card-drawer.tsx`, `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/extend-laser-session/`
+- **Còn dở / ghi chú:** không có migration. typecheck, lint, test đạt; chưa xem trên trình duyệt.
+
+### 2026-12-28 — Sửa thẻ CB0331 theo hoá đơn nâng cấp, bỏ 1 lịch trùng (sửa tay dữ liệu, không đổi mã)
+- **Thay đổi:** CB0331: Hairstroke 9D 4.000.000 Rp thành Micro Hairstroke 5.000.000 Rp (đổi cả dịch vụ của tour), Nano Lip giữ 4.000.000 Rp. Khoản thu nhập ngày 28/12 (4.000.000 Rp) sửa thành 2 khoản theo biên lai 27/12/2026: 3.000.000 Rp 16:16 và 2.000.000 Rp 16:17. Tổng 9.000.000 Rp, hết nợ. Ngoài ra xoá mềm 1 lịch trùng 28/12 11:00 (lịch `6a804a00`), khách còn lịch 14:00.
+- **File ảnh hưởng:** không có (chỉ dữ liệu; có trong `card_audit`, `clinic_appointment_logs`)
+- **Còn dở / ghi chú:** bản cũ của thẻ ở `~/lavian-backup/upgrade-CB0331-20261228.json`. 2 khoản thu sau chưa có ảnh hoá đơn. Tour Nano Lip 27/12 chưa Master nào nhận.
+
+### 2026-12-28 — Sửa 2 thẻ theo hoá đơn: ALIS0043, CB0051 (sửa tay dữ liệu, không đổi mã)
+- **Thay đổi:** chủ dự án duyệt sau khi xem ảnh hoá đơn. ALIS0043: khoản thu gõ nhầm 5 Rp ngày 27/12 thành 5.300.000 Rp ngày 09/12/2026 13:21 (theo biên lai), thẻ hết nợ. CB0051: thêm dòng Collagen Stem Cell 500.000 Rp (Upsale, đứng tên Sales của thẻ, ngày 10/12) cho khoản tiền mặt 500.000 Rp đã có; còn nợ 2.750.000 Rp, khớp sheet.
+- **File ảnh hưởng:** không có (chỉ dữ liệu; có trong `card_audit`)
+- **Còn dở / ghi chú:** bản cũ ở `~/lavian-backup/bill-ALIS0043-CB0051-20261228.json`. BIBIR0096 đúng như hoá đơn. ALIS0176: USA Ink 1.000.000 Rp chưa có biên lai, chờ nhân viên.
+
 ### 2026-12-28 — Thêm 1.500.000 Rp ở thẻ ALIS0095 (sửa tay dữ liệu, không đổi mã)
 - **Thay đổi:** chủ dự án duyệt. Khách nâng từ Hairstroke 6D (2.500.000) lên Hairstroke 9D (4.000.000) ngày 11/12. Đổi dịch vụ và giá ngay trên dòng cũ, đổi dịch vụ của tour theo, thêm khoản thu 1.500.000 Rp (`card`, 11/12/2026 17:00 giờ VN, giờ là ước chừng).
 - **File ảnh hưởng:** không có (chỉ dữ liệu; có trong `card_audit`)
@@ -93,7 +118,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 ### 2026-12-28 — Sửa 112 lịch hẹn tháng 12 theo nhân viên xác nhận (sửa tay dữ liệu, không đổi mã)
 - **Thay đổi:** đối chiếu sheet tháng 12 với CRM, nhân viên trả lời từng lịch, chủ dự án duyệt. 66 lịch Chưa đến → Đổi lịch (giữ ngày cũ), 13 → Đã đến, 4 → Đã huỷ, 4 lịch sửa ngày, 22 lịch dư đặt `deleted_at`, tạo 3 lịch Đã đến. 2 khách sheet đang ẩn thành khách CRM (bỏ `sheet_ref`). Tính lại bằng `buildSalesReport`, 01–24/12: khách đến 267 → 282, Không mua 95 → 37, tỉ lệ chốt 71,9% → 84,1%, lịch quá ngày còn Chưa đến 134 → 33. Thẻ và tiền không đổi.
 - **File ảnh hưởng:** không có (chỉ dữ liệu `clinic_appointments`, `customers`)
-- **Còn dở / ghi chú:** bản cũ của các lịch và khách ở `~/lavian-backup/appts-20261228.json`. Trigger đã gửi 98 thông báo trong CRM; không gửi ShowUp sang Meta. Chờ nhân viên: 28 lịch Đã đến không mua thiếu lý do, 19 lịch trả lời chưa rõ. Chờ duyệt tiền: khoản thu 5 Rp ở ALIS0043. Khách cũ đến dặm / trả nốt vẫn chưa nhập CRM (362 lượt 01–24/12).
+- **Còn dở / ghi chú:** bản cũ của các lịch và khách ở `~/lavian-backup/appts-20261228.json`. Trigger đã gửi 98 thông báo trong CRM; không gửi ShowUp sang Meta. Chờ nhân viên: 28 lịch Đã đến không mua thiếu lý do, 19 lịch trả lời chưa rõ. Khách cũ đến dặm / trả nốt vẫn chưa nhập CRM (362 lượt 01–24/12).
 
 ### 2026-12-27 — Viết tắt nhãn dài ở bản tiếng Việt (openspec unify-metric-labels)
 - **Thay đổi:** nhãn ô số và cột bảng ở Quản lý bán hàng, Marketing và các trang báo cáo: "Chi tiêu" thành "C.Tiêu", "Trung bình đơn" thành "AOV", "Khách" thành "KH", "Giá trị thẻ bán" thành "G.Trị thẻ bán", "Công nợ hiện tại" thành "C.Nợ hiện tại", "Tổng thực thu" thành "Thực thu". Chỉ đổi chữ, không đổi cách tính; tiếng Anh và Indonesia giữ nguyên.
