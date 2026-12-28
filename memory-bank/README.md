@@ -78,7 +78,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 ### 2026-12-28 — Nâng cấp dịch vụ khi Master đã nhận tour (openspec upgrade-after-claim)
 - **Thay đổi:** Master đã nhận tour, chưa xác nhận: Sales đổi được dòng thẻ sang dịch vụ khác cùng nhóm có giá cao hơn, tour đổi theo và giữ Master. Tour đã xác nhận thì khoá. Tour tới ngày vẫn hỏi khách đã làm dịch vụ cũ chưa.
 - **File ảnh hưởng:** `supabase/migrations/20261228100000_upgrade_after_claim.sql`, `components/cards/edit-item-button.tsx`, `app/(app)/cards/actions.ts`, `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/upgrade-after-claim/`
-- **Còn dở / ghi chú:** CHƯA chạy migration trên Supabase (đã chạy thử rồi huỷ, bằng quyền Sales); chạy trước khi deploy. typecheck, lint, test đạt; chưa xem trên trình duyệt. Chưa tour nào của thẻ từng được xác nhận (0/281) nên khoá "đã xác nhận" hiện chưa có tác dụng.
+- **Còn dở / ghi chú:** migration đã chạy trên Supabase 28/12, kiểm lại bằng quyền Sales đạt. typecheck, lint, test đạt; chưa xem trên trình duyệt. Chưa tour nào của thẻ từng được xác nhận (0/281) nên khoá "đã xác nhận" hiện chưa có tác dụng.
 
 ### 2026-12-28 — Sửa thẻ ALIS0330 theo hoá đơn nâng cấp (sửa tay dữ liệu, không đổi mã)
 - **Thay đổi:** Hairstroke 6D Mix 3.000.000 Rp thành Hairstroke 9D 4.000.000 Rp (đổi cả dịch vụ của tour), thêm khoản thu 1.000.000 Rp theo biên lai 27/12/2026 16:06. Hết nợ.
