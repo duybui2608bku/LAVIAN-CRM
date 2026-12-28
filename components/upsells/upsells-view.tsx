@@ -3,10 +3,11 @@
 import { Fragment, useState } from "react";
 import { Empty, type TableProps } from "antd";
 import { ClipboardList, HandCoins, ReceiptText, TrendingUp, Users } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { DASH, StatusTag } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
+import { useCurrency } from "@/components/common/currency";
 import { DateRangePicker } from "@/components/common/date-picker";
 import { DataTable } from "@/components/common/data-table";
 import { FormDrawer } from "@/components/common/form-drawer";
@@ -18,7 +19,7 @@ import { useCustomer360 } from "@/components/customers/customer-360/customer-360
 import { Page, PageToolbar } from "@/components/layout/page";
 import { kindText, TourStatusTag } from "@/components/tour/tour-drawer";
 import { useMoney } from "@/hooks/use-money";
-import { formatIdr, idrToVnd, reportCurrency, toVnd } from "@/lib/currency";
+import { convertMoney, formatIdr, IDR_CURRENCY } from "@/lib/currency";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useRangeNav } from "@/hooks/use-range-nav";
 import type { DateRange } from "@/lib/date-presets";
@@ -58,8 +59,7 @@ const peopleOf = (r: Row) => (r.kind === "tour" ? [r.tour.technician_id] : [r.up
  * admin xem tất cả + lọc nhân viên. Tag Loại phân biệt Tour / Upsale. Tổng upsale bỏ DV đã hoàn / thẻ huỷ.
  */
 export function UpsellsView({ me, range, rows, tours, staff }: {
-  /** vnd: Master (người Việt) luôn xem tiền VND, người khác theo ngôn ngữ. */
-  me: { id: string; isAdmin: boolean; vnd: boolean };
+  me: { id: string; isAdmin: boolean };
   range: DateRange;
   rows: UpsellRow[];
   tours: HistoryTour[];
@@ -71,9 +71,7 @@ export function UpsellsView({ me, range, rows, tours, staff }: {
   const [search, setSearch] = useState("");
   const [person, setPerson] = useState("");
   const [detail, setDetail] = useState<Row | null>(null);
-  const fmtMoney = useMoney();
-  const money = me.vnd ? toVnd : fmtMoney;
-  const vnd = reportCurrency(useLocale()) === "VND" || me.vnd;
+  const money = useMoney();
   const mobile = useIsMobile();
   // Sales không làm tour → không có tour nào: ẩn cột / lọc / thẻ số của tour.
   const hasTours = tours.length > 0;
@@ -151,7 +149,7 @@ export function UpsellsView({ me, range, rows, tours, staff }: {
     </PageToolbar>
     {/* Điện thoại: bảng gọn 1 dòng / mục để lướt nhanh, bấm dòng mới xem đủ cột. PC: bảng đầy đủ. */}
     {mobile ? <div className={`fade-load ${loading ? "is-loading" : ""}`}>
-        <CompactTable rows={shown} hasTours={hasTours} vnd={vnd} onOpen={setDetail} />
+        <CompactTable rows={shown} hasTours={hasTours} onOpen={setDetail} />
       </div>
       : <DataTable<Row> rowKey="key" columns={columns} dataSource={shown} loading={loading} empty={t("empty")} />}
     {detail ? <FormDrawer open onClose={() => setDetail(null)}
@@ -168,12 +166,13 @@ export function UpsellsView({ me, range, rows, tours, staff }: {
 }
 
 /** Bảng gọn điện thoại: Ngày · Loại · Khách · Giá · Công (không ký hiệu). Sales không có tour → ẩn Loại + Công. */
-function CompactTable({ rows, hasTours, vnd, onOpen }: { rows: Row[]; hasTours: boolean; vnd: boolean; onOpen: (row: Row) => void }) {
+function CompactTable({ rows, hasTours, onOpen }: { rows: Row[]; hasTours: boolean; onOpen: (row: Row) => void }) {
   const t = useTranslations("upsells");
+  const { currency, rate } = useCurrency();
   if (!rows.length) return <div className="surface py-10"><Empty description={t("empty")} /></div>;
   const th = "px-2 py-2 font-medium";
   // Số không ký hiệu cho gọn.
-  const num = (idr: number) => formatIdr(vnd ? idrToVnd(idr) : idr);
+  const num = (idr: number) => formatIdr(convertMoney(idr, IDR_CURRENCY, currency, rate));
   return <div className="surface overflow-hidden">
     <table className="w-full text-xs">
       <thead className="sticky top-0 bg-card text-muted-foreground">

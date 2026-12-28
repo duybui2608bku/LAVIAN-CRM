@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { Empty, Select } from "antd";
 import { PieChart } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 import type { Report } from "@/app/(app)/reports/actions";
+import { useCurrency } from "@/components/common/currency";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { Donut, type DonutSlice } from "@/components/reports/donut";
 import { BOOKING_SOURCES } from "@/lib/telesales-report";
-import { formatFromIdr, IDR_TO_VND, reportCurrency } from "@/lib/currency";
+import { convertMoney, formatFromIdr, IDR_CURRENCY } from "@/lib/currency";
 
 const MODES = ["sources", "sales", "tours", "customers"] as const;
 type Mode = (typeof MODES)[number];
@@ -17,7 +18,7 @@ const chart = (i: number) => "var(--chart-" + i + ")";
 
 export function ReportBreakdown({ report, small }: { report: Report | null; small?: boolean }) {
   const t = useTranslations("reports");
-  const currency = reportCurrency(useLocale());
+  const { currency, rate } = useCurrency();
   const ts = useTranslations("salesReport");
   const tt = useTranslations("tour");
   const tm = useTranslations("masterReport");
@@ -74,13 +75,13 @@ export function ReportBreakdown({ report, small }: { report: Report | null; smal
             {list.map((s) => (
               <li key={s.key} className="flex items-center gap-1 text-xs">
                 {s.avatar}<span className="min-w-0 flex-1 truncate" title={s.label}>{s.label}</span>
-                <span className="tabular-nums">{formatFromIdr(s.value, currency)}</span>
+                <span className="tabular-nums">{formatFromIdr(s.value, { currency, rate })}</span>
               </li>
             ))}
           </ul>
         </>
       ) : (
-        <Donut compact small={small} slices={mode === "sales" && currency === "VND" ? list.map((s) => ({ ...s, value: Math.round(s.value * IDR_TO_VND) })) : list}
+        <Donut compact small={small} slices={mode === "sales" ? list.map((s) => ({ ...s, value: Math.round(convertMoney(s.value, IDR_CURRENCY, currency, rate)!) })) : list}
           ariaLabel={t(`breakdown.${mode}`)} currency={mode === "sales"}
           label={mode === "sales" ? currency : mode === "tours" ? tm("unit") : t("metric.bookings")} />
       )}

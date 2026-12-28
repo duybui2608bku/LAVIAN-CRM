@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { convertMoney, formatCompactFromIdr, formatFromIdr, reportCurrency } from "./currency.ts";
+import { convertMoney, formatAdMoney, formatCompactFromIdr, formatFromIdr, parseRate, toCurrency } from "./currency.ts";
 import { arrivedIn } from "./kpi.ts";
 import { buildDays, change, dayCount, previousRange, rangeError, rankOf, ratio, salesCommission, totals, trendRange, vnDay } from "./reports.ts";
 
@@ -80,7 +80,7 @@ test("buildDays: Data theo ngày tạo khách, Booking + có cọc theo ngày t�
   assert.equal(totals(rows.slice(0, 1)).avgOrder, null); // ngày không có đơn
   assert.equal(ratio(t.purchases, t.arrivals), 0.5); // tỉ lệ chốt
   assert.equal(totals(rows, "IDR").adsPct, 0.125); // Chi tiêu / Doanh thu
-  assert.equal(totals(rows, "VND").adsPct, 0.078125); // 100 VND = 62,5 IDR
+  assert.equal(totals(rows, "VND", 1.6).adsPct, 0.078125); // 100 VND = 62,5 IDR
   assert.equal(t.adsPct, null); // không rõ loại tiền
   assert.equal(totals(rows.slice(0, 1), "IDR").adsPct, null); // ngày chưa có doanh thu
 });
@@ -111,22 +111,31 @@ test("arrivedIn: ngày hẹn trong kỳ (giờ VN) và đã đến", () => {
 });
 
 test("convertMoney: IDR ↔ VND, tiền lạ → null", () => {
-  assert.equal(convertMoney(1_600_000, "VND", "IDR"), 1_000_000);
-  assert.equal(convertMoney(1_000_000, "IDR", "VND"), 1_600_000);
-  assert.equal(convertMoney(500, "IDR", "IDR"), 500);
-  assert.equal(convertMoney(500, "USD", "VND"), null);
-  assert.equal(convertMoney(null, "VND", "IDR"), null);
+  assert.equal(convertMoney(1_600_000, "VND", "IDR", 1.6), 1_000_000);
+  assert.equal(convertMoney(1_000_000, "IDR", "VND", 1.6), 1_600_000);
+  assert.equal(convertMoney(500, "IDR", "IDR", 1.6), 500);
+  assert.equal(convertMoney(500, "USD", "VND", 1.6), null);
+  assert.equal(convertMoney(null, "VND", "IDR", 1.6), null);
 });
 
-test("tiền trang Báo cáo theo ngôn ngữ, ROAS không đổi theo loại tiền", () => {
-  assert.deepEqual(["vi", "id", "en"].map(reportCurrency), ["VND", "IDR", "IDR"]);
-  assert.equal(formatFromIdr(407_925_000, "VND").replace(/\s/g, " "), "652.680.000 ₫");
-  assert.equal(formatFromIdr(null, "VND"), "");
-  assert.deepEqual(["vi", "id", "en"].map((l) => formatCompactFromIdr(125_350_000, l).replace(/\s/g, " ")), ["200,56 Tr ₫", "Rp 125,35 jt", "Rp 125.35M"]);
+test("tiền theo loại tiền đang chọn, ROAS không đổi theo loại tiền", () => {
+  const vnd = { currency: "VND", rate: 1.6 } as const;
+  const idr = { currency: "IDR", rate: 1.6 } as const;
+  assert.deepEqual([undefined, "VND", "IDR", "USD"].map(toCurrency), ["VND", "VND", "IDR", "VND"]); // mặc định VND
+  assert.equal(formatFromIdr(407_925_000, vnd).replace(/\s/g, " "), "652.680.000 ₫");
+  assert.equal(formatFromIdr(null, vnd), "");
+  assert.deepEqual([formatAdMoney(1_600_000, "VND", "vi", vnd), formatAdMoney(1_600_000, "VND", "vi", idr), formatAdMoney(5, "USD", "en", vnd)].map((s) => s.replace(/\s/g, " ")),
+    ["1.600.000 ₫", "Rp 1.000.000", "$5"]);
+  assert.deepEqual(([["vi", vnd], ["en", vnd], ["id", idr], ["en", idr]] as const).map(([l, m]) => formatCompactFromIdr(125_350_000, l, m).replace(/\s/g, " ")), ["200,56 Tr ₫", "200.56M ₫", "Rp 125,35 jt", "Rp 125.35M"]);
   for (const to of ["VND", "IDR"] as const) {
-    const roas = convertMoney(407_925_000, "IDR", to)! / convertMoney(73_718_790, "VND", to)!;
+    const roas = convertMoney(407_925_000, "IDR", to, 1.6)! / convertMoney(73_718_790, "VND", to, 1.6)!;
     assert.equal(roas.toFixed(2), "8.85");
   }
+});
+
+test("parseRate: 3 số lẻ, số lạ thì ném", () => {
+  assert.equal(parseRate(1.40883107), 1.409);
+  for (const bad of [undefined, null, "1.41", 0, NaN, 0.00071, 14107]) assert.throws(() => parseRate(bad));
 });
 
 test("hoa hồng Sales = 0,5% tiền thực thu trong kỳ, hoàn tiền trừ ngược, theo người bán", () => {

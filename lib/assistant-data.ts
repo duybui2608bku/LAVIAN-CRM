@@ -3,7 +3,7 @@
  * AI chỉ viết câu SELECT và câu trả lời có chỗ trống `{cột}`; số do mã điền từ kết quả DB nên AI không bịa hay chép nhầm số được,
  * và kết quả không phải gửi cho AI. Quyền chặn ở DB: migration `20261225210000_assistant_admin_data.sql`, đổi view thì sửa `SCHEMA`.
  */
-import { formatFromIdr, reportCurrency } from "./currency.ts";
+import { formatFromIdr, type Money } from "./currency.ts";
 import { CUSTOMER_OPTIONS } from "./customer-options.ts";
 import { formatPct } from "./percent.ts";
 
@@ -97,12 +97,12 @@ function codeLabel(column: string, code: string, messages: Messages, lang: DataL
   return typeof label === "string" ? label : undefined;
 }
 
-/** Một ô kết quả → chữ hiện cho người hỏi. Tiền theo ngôn ngữ như trên màn hình: tiếng Việt là VND, còn lại Rupiah. */
-export function formatCell(column: string, value: unknown, messages: Messages, lang: DataLang): string {
+/** Một ô kết quả → chữ hiện cho người hỏi. Tiền theo loại tiền người hỏi chọn ở header. */
+export function formatCell(column: string, value: unknown, messages: Messages, lang: DataLang, money: Money): string {
   if (value == null) return "—";
   if (typeof value === "boolean") return value ? "✓" : "✗";
   if (typeof value === "number") {
-    if (column.endsWith("_idr")) return formatFromIdr(value, reportCurrency(lang));
+    if (column.endsWith("_idr")) return formatFromIdr(value, money);
     if (column.endsWith("_pct")) return formatPct(value / 100, LOCALES[lang]);
     return value.toLocaleString(LOCALES[lang], { maximumFractionDigits: 2 });
   }
@@ -113,11 +113,11 @@ export function formatCell(column: string, value: unknown, messages: Messages, l
 }
 
 /** Ghép kết quả vào câu của AI. Câu dùng cột không có trong kết quả thì ném, để hỏi lại AI. */
-export function renderData(query: DataQuery, rows: readonly DataRow[], messages: Messages, lang: DataLang): string {
+export function renderData(query: DataQuery, rows: readonly DataRow[], messages: Messages, lang: DataLang, money: Money): string {
   if (!rows.length) return query.empty;
   const fill = (template: string, row: DataRow) => template.replace(COLUMN, (_, column: string) => {
     if (!(column in row)) throw new Error(`"answer"/"row" uses {${column}} but the result columns are: ${Object.keys(row).join(", ")}`);
-    return formatCell(column, row[column], messages, lang);
+    return formatCell(column, row[column], messages, lang, money);
   });
   if (!query.row && rows.length > 1) throw new Error(`"row" is empty but the query returned ${rows.length} rows`);
   const lines = query.row ? rows.slice(0, MAX_LINES).map((r) => `- ${fill(query.row, r)}`) : [];

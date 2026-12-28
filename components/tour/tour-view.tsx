@@ -27,7 +27,6 @@ import { groupByTechnician } from "@/components/tour/tour-data";
 import { PhotoCountButton, TourPhotosModal } from "@/components/tour/tour-photos";
 import { TourSlips } from "@/components/tour/tour-slips";
 import { useMoney } from "@/hooks/use-money";
-import { toVnd } from "@/lib/currency";
 import { useRangeNav } from "@/hooks/use-range-nav";
 import type { DateRange } from "@/lib/date-presets";
 import { matchesNameOrPhone } from "@/lib/customers";
@@ -132,6 +131,7 @@ function useServiceLabel(services: Service[]) {
 /** KTV: điện thoại → danh sách thẻ, PC (≥ sm) → bảng. Lọc ngày: Tour của tôi qua URL, Chờ nhận lọc tại chỗ; tìm khách dùng chung 2 tab. */
 function TechnicianTours({ me, shownRange, loading, tours, pending, services, staff, cardTours, onOpen, onPhotos, goRange, cardOf, onOpenCard, onProfile }: ViewProps) {
   const t = useTranslations("tour");
+  const fmtMoney = useMoney();
   const mobile = useIsMobile();
   const serviceLabel = useServiceLabel(services);
   const [tab, setTab] = useState<"pending" | "mine">(pending.length ? "pending" : "mine");
@@ -193,13 +193,13 @@ function TechnicianTours({ me, shownRange, loading, tours, pending, services, st
       { value: "mine", label: t("tabMine") },
     ]} />
     {tab === "mine" ? <>
-      {/* 3 thẻ 1 hàng; điện thoại bỏ icon + chữ số tiền nhỏ lại cho vừa ô. Master xem tiền VND (quy đổi). */}
+      {/* 3 thẻ 1 hàng; điện thoại bỏ icon + chữ số tiền nhỏ lại cho vừa ô. */}
       <div className={`fade-load grid grid-cols-3 gap-2 sm:gap-3 ${loading ? "is-loading" : ""}`}>
         <StatCard label={t("count")} value={items.length} icon={mobile ? undefined : ClipboardList} />
         <StatCard label={t("status_claimed")} value={unconfirmed} icon={mobile ? undefined : CircleDashed} iconTone="info" />
-        <StatCard label={t("commission")} value={<span className="text-sm sm:text-2xl">{toVnd(total)}</span>}
+        <StatCard label={t("commission")} value={<span className="text-sm sm:text-2xl">{fmtMoney(total)}</span>}
           icon={mobile ? undefined : HandCoins} iconTone="success"
-          hint={t("confirmedAmount", { amount: toVnd(confirmedTotal) })} />
+          hint={t("confirmedAmount", { amount: fmtMoney(confirmedTotal) })} />
       </div>
     </> : null}
     <PageToolbar>
@@ -244,9 +244,8 @@ function TechnicianTours({ me, shownRange, loading, tours, pending, services, st
   </>;
 }
 
-/** Tiền của Master: chỉ VND (quy đổi từ Rupiah). */
 function Money({ idr, strong }: { idr: number; strong?: boolean }) {
-  return <span className={`tabular-nums ${strong ? "font-semibold" : ""}`}>{toVnd(idr)}</span>;
+  return <span className={`tabular-nums ${strong ? "font-semibold" : ""}`}>{useMoney()(idr)}</span>;
 }
 
 /** Ô ngày tour: giờ nhỏ màu phụ trên (nếu có), ngày dưới — cùng kiểu DateTimeCell. */
