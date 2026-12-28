@@ -6,8 +6,10 @@
 
 ## 2. Trang khách
 - [x] 2.1 `lib/ratings.ts` (schema, mục còn thiếu, điểm trung bình) + test
-- [x] 2.2 `/review`: công khai, giao diện sáng, ngôn ngữ theo trình duyệt
+- [x] 2.2 `/review`: công khai, giao diện sáng, mặc định tiếng Indonesia
 - [x] 2.3 Server action `submitRating`: kiểm người được chọn, giới hạn lượt
+
+- [x] 2.4 Làm lại giao diện theo góp ý: màu theo logo, bớt khung và khoảng trống, luôn tiếng Indonesia
 
 ## 3. Trong CRM
 - [x] 3.1 Trang `/ratings` + menu quản trị viên

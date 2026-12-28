@@ -9,6 +9,10 @@ Trang `/review` SHALL mở được không cần đăng nhập. Khách SHALL ch�
 - **WHEN** khách chọn Sales, Master, chấm đủ 3 mục rồi bấm Gửi
 - **THEN** lưu 1 dòng `ratings` kèm thời gian và hiện màn hình cảm ơn
 
+#### Scenario: Chọn người trước
+- **WHEN** khách chưa chọn Sales
+- **THEN** mục Sales hiện câu nhắc chọn thay cho hàng sao; chọn xong thì hàng sao hiện ra tại đúng chỗ đó
+
 #### Scenario: Còn thiếu
 - **WHEN** khách bấm Gửi khi chưa chọn Master
 - **THEN** mục Master báo thiếu ngay tại chỗ, trang cuộn tới đó, không gửi
@@ -18,10 +22,10 @@ Trang `/review` SHALL mở được không cần đăng nhập. Khách SHALL ch�
 - **THEN** lượt tiếp theo bị từ chối với câu báo thử lại sau
 
 ### Requirement: Ngôn ngữ của trang đánh giá
-Trang SHALL dùng `?lang=`, không có thì theo ngôn ngữ trình duyệt, không khớp vi / en / id thì tiếng Anh. SHALL không đổi ngôn ngữ CRM của người đang đăng nhập.
+Trang SHALL mặc định tiếng Indonesia, chỉ khác khi link có `?lang=en` hoặc `?lang=vi`, và không có ô chọn ngôn ngữ. SHALL không đổi ngôn ngữ CRM của người đang đăng nhập.
 
-#### Scenario: Điện thoại tiếng Indonesia
-- **WHEN** khách mở link bằng trình duyệt đặt tiếng Indonesia
+#### Scenario: Điện thoại đặt ngôn ngữ khác
+- **WHEN** khách mở `/review` bằng trình duyệt đặt tiếng Anh
 - **THEN** trang hiện tiếng Indonesia
 
 ### Requirement: Quản trị viên xem đánh giá
