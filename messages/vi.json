@@ -2017,7 +2017,16 @@
       "smaxMissing": "Chưa lấy được số khách tiềm năng và Booking từ SMAX.",
       "rule": "Xếp nhóm theo chi tiêu / tin nhắn so với trung bình cả kỳ: rẻ hơn 15% là tốt, đắt hơn 30% là nên xem lại. Có Booking với chi phí hợp lý cũng tính là tốt. Số liệu trong ngày còn thay đổi."
     },
-    "placeholder": "Nhập câu hỏi…",
+    "placeholder": "Nhập câu hỏi, gõ / để chọn lệnh…",
+    "commands": {
+      "title": "Lệnh nhanh",
+      "none": "Không có lệnh này. Gõ / để xem các lệnh.",
+      "help": "Xem em giúp được gì",
+      "new": "Bắt đầu phiên chat mới, xoá câu cũ khỏi khung chat",
+      "revenue": "Doanh thu tháng này",
+      "ads": "Quảng cáo hôm nay",
+      "feedback": "Mở trang Góp ý & Đề xuất"
+    },
     "send": "Gửi câu hỏi",
     "clear": "Xoá hội thoại",
     "thinking": "Đang tìm câu trả lời…",

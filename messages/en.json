@@ -2017,7 +2017,16 @@
       "smaxMissing": "Leads and bookings from SMAX are unavailable right now.",
       "rule": "Groups compare spend / message with the average for the whole period: 15% cheaper is doing well, 30% pricier is worth reviewing. Bookings at a reasonable cost also count as doing well. Today's numbers are still changing."
     },
-    "placeholder": "Type your question…",
+    "placeholder": "Ask a question, or type / for commands…",
+    "commands": {
+      "title": "Quick commands",
+      "none": "No such command. Type / to see all commands.",
+      "help": "See what I can help with",
+      "new": "Start a new chat and clear earlier messages from view",
+      "revenue": "This month's revenue",
+      "ads": "Today's ads",
+      "feedback": "Open the feedback page"
+    },
     "send": "Send question",
     "clear": "Clear chat",
     "thinking": "Finding the answer…",

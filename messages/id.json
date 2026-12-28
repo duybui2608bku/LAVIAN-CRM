@@ -2017,7 +2017,16 @@
       "smaxMissing": "Data calon pelanggan dan booking dari SMAX belum bisa diambil.",
       "rule": "Kelompok dihitung dari pengeluaran / pesan dibanding rata-rata periode ini: 15% lebih murah berarti bagus, 30% lebih mahal berarti perlu dicek. Booking dengan biaya wajar juga dihitung bagus. Angka hari ini masih berubah."
     },
-    "placeholder": "Ketik pertanyaan…",
+    "placeholder": "Ketik pertanyaan, atau / untuk perintah…",
+    "commands": {
+      "title": "Perintah cepat",
+      "none": "Perintah tidak ada. Ketik / untuk melihat semua perintah.",
+      "help": "Lihat apa yang bisa saya bantu",
+      "new": "Mulai chat baru dan hapus pesan lama dari chat",
+      "revenue": "Pendapatan bulan ini",
+      "ads": "Iklan hari ini",
+      "feedback": "Buka halaman Masukan"
+    },
     "send": "Kirim pertanyaan",
     "clear": "Hapus percakapan",
     "thinking": "Mencari jawaban…",

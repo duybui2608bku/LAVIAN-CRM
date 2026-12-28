@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Button, Input } from "antd";
 import { ArrowRight, ArrowUp, BotMessageSquare, ChevronDown, CircleHelp, Maximize2, Minimize2, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -12,6 +12,7 @@ import { ConfirmAction } from "@/components/common/confirm-action";
 import { AssistantAdsCard } from "@/components/layout/assistant-ads-card";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { AssistantReply } from "@/lib/assistant";
+import { COMMANDS, matchCommands, type Command } from "@/lib/assistant-commands";
 import { lastErrorStore, toast } from "@/lib/toast";
 
 const MAX_QUESTION = 500; // khớp lib/assistant.ts (không import giá trị: file đó kéo theo cả kho kiến thức)
@@ -31,6 +32,28 @@ function Suggestion({ text, onAsk }: { text: string; onAsk: (text: string) => vo
       {text}
       <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" aria-hidden />
     </button>
+  );
+}
+
+const optionId = (command: Command) => `assistant-command-${command}`;
+
+/** Danh sách lệnh nổi trên ô nhập. Con trỏ luôn ở ô nhập: phím lên / xuống đổi `active`, Enter chạy (xem `onKeyDown` của ô nhập). */
+function CommandMenu({ commands, active, onActive, onRun }: { commands: Command[]; active?: Command; onActive: (index: number) => void; onRun: (command: Command) => void }) {
+  const t = useTranslations("assistant.commands");
+  const panel = "absolute inset-x-0 bottom-full z-10 mb-2 rounded-2xl border border-border bg-card p-1 shadow-lg";
+  if (!commands.length) return <p role="status" className={`m-0 px-3! py-2! text-sm text-muted-foreground ${panel}`}>{t("none")}</p>;
+  return (
+    <div id="assistant-commands" role="listbox" aria-label={t("title")} className={panel}>
+      {commands.map((c, i) => (
+        <div key={c} id={optionId(c)} role="option" aria-selected={c === active}
+          onMouseDown={(e) => e.preventDefault()} // giữ con trỏ ở ô nhập
+          onMouseMove={() => onActive(i)} onClick={() => onRun(c)}
+          className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 py-1.5 text-sm ${c === active ? "bg-primary/10" : ""}`}>
+          <span className="w-20 shrink-0 font-medium text-primary">/{c}</span>
+          <span className="min-w-0">{t(c)}</span>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -88,17 +111,24 @@ export function AssistantWidget({ pages, name = "", data = false }: { pages: rea
   const t = useTranslations("assistant");
   const mobile = useIsMobile();
   const pathname = usePathname();
+  const router = useRouter();
   const lastError = useSyncExternalStore(lastErrorStore.subscribe, lastErrorStore.get, () => null);
   const [open, setOpen] = useState(false);
   const [wide, setWide] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
+  const [picked, setPicked] = useState(0); // dòng đang chọn trong danh sách lệnh
+  const [clearing, setClearing] = useState(false); // chưa xoá xong thì chưa nhận câu mới, kẻo câu mới bị xoá theo
   const [loaded, setLoaded] = useState<boolean | "failed">(false);
   const last = useRef<HTMLLIElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const fab = useRef<HTMLButtonElement>(null);
   const current = turns.at(-1);
-  const busy = !!current && !current.reply && !current.error;
+  const busy = clearing || (!!current && !current.reply && !current.error);
+  const suggestions = [...(data ? DATA_SUGGESTIONS.map((k) => t(`suggestData.${k}`)) : []), ...SUGGESTIONS.filter((k) => pages.includes(k)).map((k) => t(`suggest.${k}`))];
+  const commands = matchCommands(draft, COMMANDS.filter((c) => data || (c !== "revenue" && c !== "ads")));
+  const active = commands?.[picked];
+  const write = (text: string) => { setDraft(text); setPicked(0); };
 
   useEffect(() => {
     // Câu mới nhất lên đầu khung. Không dùng scrollIntoView: nó có thể cuộn cả trang phía sau.
@@ -119,7 +149,7 @@ export function AssistantWidget({ pages, name = "", data = false }: { pages: rea
     const question = text.trim();
     if (!question || busy || !loaded) return;
     const id = crypto.randomUUID();
-    setDraft("");
+    write("");
     setTurns([...before, { id, question }]);
     const { turns: [turn] = [], error } = await call("POST", { question, page: pathname, error: lastError?.slice(0, 500) });
     setTurns((list) => list.map((x) => (x.id === id ? (turn ?? { ...x, error: error || t("failed") }) : x)));
@@ -143,9 +173,28 @@ export function AssistantWidget({ pages, name = "", data = false }: { pages: rea
   ));
 
   const clear = async () => {
+    setClearing(true);
     const { turns: left, error } = await call("DELETE");
+    setClearing(false);
     if (left) setTurns(left);
     else toast.error(error || t("failed"));
+  };
+
+  const run = async (command: Command) => {
+    if (busy || !loaded) return;
+    write("");
+    if (command === "new") await clear();
+    else if (command === "help") setTurns([...turns, { id: crypto.randomUUID(), question: "/help", reply: { status: "answer", answer: t(data ? "introData" : "intro"), links: [], next: suggestions.slice(0, 8) } }]);
+    else if (command === "feedback") {
+      if (mobile) close();
+      router.push("/feedback");
+    } else await ask(t(`suggestData.${command}`));
+  };
+
+  /** Enter hoặc nút gửi. Gõ sai lệnh thì không gửi cho AI. */
+  const submit = () => {
+    if (!commands) void ask(draft);
+    else if (active) void run(active);
   };
 
   return (
@@ -218,7 +267,7 @@ export function AssistantWidget({ pages, name = "", data = false }: { pages: rea
                   <p className="m-0 text-sm text-muted-foreground">{t(data ? "introData" : "intro")}</p>
                 </div>
                 <div className="flex flex-col gap-2">
-                  {[...(data ? DATA_SUGGESTIONS.map((k) => t(`suggestData.${k}`)) : []), ...SUGGESTIONS.filter((k) => pages.includes(k)).map((k) => t(`suggest.${k}`))].slice(0, 4).map((q) => (
+                  {suggestions.slice(0, 4).map((q) => (
                     <Suggestion key={q} text={q} onAsk={(text) => void ask(text)} />
                   ))}
                 </div>
@@ -233,7 +282,8 @@ export function AssistantWidget({ pages, name = "", data = false }: { pages: rea
                 <span className="min-w-0"><span className="block font-medium">{t("explain")}</span><span className="block truncate text-xs text-muted-foreground">{lastError}</span></span>
               </button>
             ) : null}
-            <div className="flex items-end gap-1 rounded-3xl border border-border bg-card p-1 pl-2 transition-colors focus-within:border-primary">
+            <div className="relative flex items-end gap-1 rounded-3xl border border-border bg-card p-1 pl-2 transition-colors focus-within:border-primary">
+              {commands ? <CommandMenu commands={commands} active={active} onActive={setPicked} onRun={(c) => void run(c)} /> : null}
               <Input.TextArea
                 value={draft}
                 variant="borderless"
@@ -242,17 +292,27 @@ export function AssistantWidget({ pages, name = "", data = false }: { pages: rea
                 autoSize={{ minRows: 1, maxRows: 5 }}
                 maxLength={MAX_QUESTION}
                 aria-label={t("placeholder")}
+                aria-controls={commands?.length ? "assistant-commands" : undefined}
+                aria-activedescendant={active && optionId(active)}
                 placeholder={t("placeholder")}
-                onChange={(e) => setDraft(e.target.value)}
+                onChange={(e) => write(e.target.value)}
                 onKeyDown={(e) => {
+                  if (commands && e.key === "Escape") {
+                    e.stopPropagation(); // chỉ đóng danh sách lệnh, không đóng khung chat
+                    write("");
+                  }
+                  if (commands?.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+                    e.preventDefault();
+                    setPicked((picked + (e.key === "ArrowDown" ? 1 : -1) + commands.length) % commands.length);
+                  }
                   // isComposing: đang gõ dấu (Unikey, bàn phím điện thoại) thì Enter là chốt chữ, không phải gửi.
                   if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
                   e.preventDefault();
-                  void ask(draft);
+                  submit();
                 }}
               />
-              <Button type="primary" shape="circle" aria-label={t("send")} title={t("send")} disabled={!draft.trim() || busy || !loaded}
-                icon={<ArrowUp className="size-4" />} onClick={() => void ask(draft)} className="shrink-0" />
+              <Button type="primary" shape="circle" aria-label={t("send")} title={t("send")} disabled={(commands ? !active : !draft.trim()) || busy || !loaded}
+                icon={<ArrowUp className="size-4" />} onClick={submit} className="shrink-0" />
             </div>
           </footer>
         </section>
