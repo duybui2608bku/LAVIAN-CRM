@@ -16,5 +16,5 @@
 
 ## 4. Kiểm chứng
 - [x] 4.1 typecheck + lint + test
-- [ ] 4.2 Xem `/review` ở cỡ điện thoại (chủ dự án, sau khi triển khai)
+- [x] 4.2 Xem `/review` ở cỡ điện thoại (trên production, 28/12)
 - [ ] 4.3 Gửi 1 đánh giá thật và xem ở `/ratings` (chủ dự án)
