@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { ReviewForm } from "@/components/ratings/review-form";
 import { getRatingStaff } from "@/lib/ratings-server";
 
-// Trang công khai nhân viên gửi cho khách (openspec `customer-ratings`). Ngôn ngữ: ?lang= hoặc theo trình duyệt (proxy.ts);
+// Trang công khai nhân viên gửi cho khách (openspec `customer-ratings`). Luôn tiếng Indonesia, trừ khi link có ?lang= (proxy.ts);
 // luôn giao diện sáng (app/providers.tsx).
 
 export async function generateMetadata(): Promise<Metadata> {

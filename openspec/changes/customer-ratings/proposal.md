@@ -8,7 +8,7 @@ Khách làm xong ở cơ sở chưa có chỗ nào để đánh giá: `customers
   1. Sales (bắt buộc chọn Sales)
   2. Chất lượng sản phẩm & thái độ Master (bắt buộc chọn Master)
   3. Trải nghiệm tại cơ sở
-- Ngôn ngữ theo trình duyệt của khách (vi / en / id, còn lại dùng en), đổi được ở góc trên.
+- Trang luôn bằng tiếng Indonesia, không có ô chọn ngôn ngữ (chủ dự án chốt 28/12/2026). Link có `?lang=en` hoặc `?lang=vi` thì theo link.
 - Mỗi lượt lưu vào bảng `ratings`: người được chấm, số sao, góp ý, thời gian, ngôn ngữ, thiết bị.
 - Mọi nhân viên có mục "Link đánh giá" ở menu tài khoản: điện thoại / iPad mở bảng chia sẻ, máy tính thì copy link.
 - Trang quản trị `/ratings` (chỉ quản trị viên): lọc ngày, Sales, Master; số lượt và điểm trung bình; xem chi tiết từng lượt.
