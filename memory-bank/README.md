@@ -65,6 +65,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **SMAX** (`SMAX_TOKEN`), **Pancake** (`PANCAKE_JWT`, khách WhatsApp đến từ quảng cáo nào), **Meta CAPI** (gửi sự kiện Lead / Schedule / Purchase).
 - **Beeknoee** (`BEEKNOEE_API_KEY`, chuẩn OpenAI, **trả phí theo token từ 24/12/2026**): Kiểm tra booking, Lý do chưa đặt lịch và Trợ lý CRM. Model ở `lib/beeknoee.ts`. Hết số dư thì cả ba ngừng chạy.
 - **`/lead-form`** nhúng trong SMAX, có đăng nhập riêng vì iframe không gửi cookie.
+- **`/review`** công khai, khách không đăng nhập: chỉ server action `submitRating` ghi bảng `ratings`, kiểm lại mọi thứ gửi lên. Quản trị viên xem ở `/ratings`.
 
 ### Việc thật còn dở
 - **Chờ phân tích của chủ dự án:** `close-overdue-visits`, `commission-period-lock`, `card-sale-correction`, `customer-stage-recovery`.
@@ -76,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-28 — Khách đánh giá Sales, Master, cơ sở qua link (openspec customer-ratings)
+- **Thay đổi:** trang công khai `/review` (chọn Sales, chọn Master, chấm 1–5 sao 3 mục, góp ý không bắt buộc, ngôn ngữ theo trình duyệt). Trang `/ratings` cho quản trị viên: lọc ngày / Sales / Master, điểm trung bình, chi tiết kèm giờ gửi và thiết bị. Menu tài khoản có "Link đánh giá" cho mọi nhân viên.
+- **File ảnh hưởng:** `supabase/migrations/20261228150000_ratings.sql`, `app/review/*`, `app/(app)/ratings/page.tsx`, `components/ratings/*`, `lib/{ratings,ratings-server,menu,assistant-knowledge}.ts`, `proxy.ts`, `app/providers.tsx`, `components/layout/app-shell.tsx`, `messages/*.json`
+- **Còn dở / ghi chú:** Migration ĐÃ chạy trên DB thật 28/12 (qua Supabase MCP, theo yêu cầu người dùng). Chưa xem trên trình duyệt. Đánh giá ẩn danh, không gắn hồ sơ khách. Giới hạn 20 lượt / giờ / mạng. Thống kê theo nhân viên làm sau.
+
 ### 2026-12-28 — Chọn loại tiền và tỷ giá theo ngày ở header (openspec header-currency)
 - **Thay đổi:** header có ô chọn VND / IDR kèm tỷ giá đang dùng (điện thoại: tỷ giá trong danh sách mở ra). Mặc định Rupiah ở mọi ngôn ngữ, nhớ bằng cookie. Tỷ giá cố định 1,6 thay bằng tỷ giá lấy hằng ngày (khoảng 1,41), nên số VND thấp hơn trước khoảng 12%. Marketing, công và giá tour của Master, số liệu Trợ lý CRM cùng theo ô chọn; công Master không còn làm tròn nghìn.
 - **File ảnh hưởng:** `lib/currency.ts`, `lib/exchange-rate.ts`, `components/common/currency.tsx`, `components/layout/currency-select.tsx`, `components/layout/app-shell.tsx`, `hooks/use-money.ts`, `lib/{reports,assistant-data,assistant-server,assistant-knowledge}.ts`, các màn Báo cáo / Marketing / Tour / Lịch sử, `messages/*.json`

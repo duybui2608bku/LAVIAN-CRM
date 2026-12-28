@@ -116,6 +116,8 @@ function buildTheme(dark: boolean, touch: boolean): ThemeConfig {
       },
       Drawer: { footerPaddingBlock: 12, footerPaddingInline: 24 },
       Tag: { defaultBg: c.colorFillTertiary },
+      // Sao chưa chấm: mặc định antd nhạt gần như không thấy trên nền trắng.
+      Rate: { starBg: c.colorBorder },
       // Nút chuyển trung tính trên mọi trang: rãnh xám, mục chọn nền nổi + chữ tím. Tím đặc chỉ dành cho nút chính
       // (chủ dự án chốt 2026-12-22, thay kiểu nền tím chữ trắng trước đó).
       Segmented: {

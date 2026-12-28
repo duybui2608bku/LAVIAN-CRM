@@ -21,9 +21,10 @@ export function Providers({
   hints: UiHints;
   children: React.ReactNode;
 }) {
-  // /lead-form (iframe SMAX) luôn sáng, không có nút đổi theme. forcedTheme không
+  // /lead-form (iframe SMAX), /review (khách đánh giá) luôn sáng, không có nút đổi theme. forcedTheme không
   // ghi đè lựa chọn đã lưu của người dùng CRM.
-  const forcedTheme = usePathname().startsWith("/lead-form") ? "light" : undefined;
+  const pathname = usePathname();
+  const forcedTheme = pathname.startsWith("/lead-form") || pathname === "/review" ? "light" : undefined;
   const [queryClient] = useState(
     () =>
       new QueryClient({

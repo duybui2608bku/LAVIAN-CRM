@@ -208,7 +208,9 @@
     "imageTooLarge": "Ảnh vượt quá {mb}MB.",
     "removeImage": "Xoá ảnh",
     "appDescription": "Hệ thống CRM LAVIAN",
-    "loadFailed": "Không tải được danh sách. Vui lòng thử lại."
+    "loadFailed": "Không tải được danh sách. Vui lòng thử lại.",
+    "reviewLink": "Link đánh giá",
+    "reviewLinkCopied": "Đã copy link đánh giá"
   },
   "tour": {
     "openCard": "Mở thẻ liệu trình {code}",
@@ -332,7 +334,8 @@
     "salesReport": "Báo cáo Sales",
     "upsellHistory": "Lịch sử bán thêm",
     "assistantLog": "Câu hỏi trợ lý",
-    "masterReport": "Báo cáo Master"
+    "masterReport": "Báo cáo Master",
+    "ratings": "Đánh giá của khách"
   },
   "errors": {
     "notFoundTitle": "Không tìm thấy trang",
@@ -2079,5 +2082,32 @@
     "allUsers": "Mọi người hỏi",
     "empty": "Không có câu hỏi nào trong khoảng ngày này",
     "detail": "Chi tiết câu hỏi"
+  },
+  "review": {
+    "title": "Đánh giá trải nghiệm của bạn",
+    "sales": "Sales",
+    "salesPick": "Chọn Sales đã tư vấn cho bạn",
+    "master": "Chất lượng sản phẩm & thái độ Master",
+    "masterPick": "Chọn Master đã làm cho bạn",
+    "place": "Trải nghiệm tại cơ sở",
+    "comment": "Góp ý (không bắt buộc)",
+    "needStars": "Chọn số sao",
+    "submit": "Gửi đánh giá",
+    "thanks": "Cảm ơn bạn!",
+    "error": "Chưa gửi được. Vui lòng thử lại.",
+    "tooMany": "Đã nhận quá nhiều đánh giá. Vui lòng thử lại sau 1 giờ."
+  },
+  "ratings": {
+    "count": "Lượt đánh giá",
+    "sales": "Sales",
+    "master": "Sản phẩm & Master",
+    "place": "Cơ sở",
+    "colTime": "Lúc gửi",
+    "allSales": "Mọi Sales",
+    "allMasters": "Mọi Master",
+    "empty": "Không có đánh giá nào trong khoảng ngày này",
+    "detail": "Chi tiết đánh giá",
+    "language": "Ngôn ngữ",
+    "device": "Thiết bị"
   }
 }

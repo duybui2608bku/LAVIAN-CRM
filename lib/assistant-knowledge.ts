@@ -29,7 +29,8 @@ export const TOPICS: readonly Topic[] = [
     overview: "Đăng nhập, tài khoản, chuông thông báo, thời tiết chi nhánh, ngôn ngữ, chọn loại tiền và tỷ giá, cách dùng chung của mọi trang.",
     detail: `
 - Menu chỉ hiện trang mà bộ phận của bạn được cấp quyền. Thiếu menu hoặc thấy "{common.noAccessTitle}": nhờ quản trị viên kiểm tra bộ phận và quyền của tài khoản.
-- Bấm ảnh đại diện (góc trên bên phải) để mở {auth.myProfile} (đổi tên hiển thị, ảnh), {common.darkMode}, {common.language} (Việt, Anh, Indonesia), {auth.signOut}. Trên điện thoại các mục này nằm trong {nav.more}.
+- Bấm ảnh đại diện (góc trên bên phải) để mở {auth.myProfile} (đổi tên hiển thị, ảnh), {common.reviewLink}, {common.darkMode}, {common.language} (Việt, Anh, Indonesia), {auth.signOut}. Trên điện thoại các mục này nằm trong {nav.more}.
+- {common.reviewLink}: link gửi khách sau khi làm xong để khách đánh giá, một link dùng chung cho mọi khách. Điện thoại, iPad: mở bảng chia sẻ để gửi qua WhatsApp; máy tính: tự copy link. Khách không cần đăng nhập: chọn Sales, chọn Master, chấm 1 đến 5 sao cho 3 mục {review.sales}, {review.master}, {review.place}; góp ý không bắt buộc. Trang tự theo ngôn ngữ điện thoại của khách, đổi được ở góc trên. Khách không thấy tên một nhân viên: tài khoản đó đang bị khoá, chưa gán đúng bộ phận, hoặc vừa thêm chưa quá 5 phút.
 - Quên hoặc muốn đổi mật khẩu: nhờ quản trị viên đặt lại; nhân viên không tự đổi được trong CRM.
 - Chuông: có 2 tab {common.notificationPanel.unread} và {common.notificationPanel.read} (20 thông báo đã đọc mới nhất). Bấm vào một thông báo để mở đúng trang; thông báo đó chuyển sang {common.notificationPanel.read}. Chỉ mở chuông thì chưa tính là đã đọc. Muốn xoá hết số ở chuông: bấm {common.notificationPanel.markAllRead}.
 - {weather.title}: nút cạnh chuông, hiện thời tiết hôm nay ở khu vực chi nhánh (Kramat Pela, Jakarta Selatan) theo 2 buổi: {weather.morning} (08:00–12:00) và {weather.afternoon} (12:00–20:00), số độ là nhiệt độ cao nhất của buổi. Bấm vào để xem {weather.today} hoặc {weather.tomorrow}, mỗi ngày cũng 2 buổi đó: nhiệt độ thấp nhất đến cao nhất, độ ẩm, thời tiết xấu nhất trong buổi. Nguồn BMKG, cập nhật mỗi 30 phút. Không thấy nút là BMKG đang lỗi, lát sau tải lại trang.
@@ -337,6 +338,17 @@ Hoàn và huỷ:
 - Quản trị viên hỏi {assistant.title} về quảng cáo Facebook thì hỏi gì trả lời nấy. "Nay tiêu bao nhiêu": một câu gồm chi tiêu, tin nhắn, chi phí mỗi tin. Hỏi thêm khách tiềm năng, Booking, so với kỳ trước: có thẻ số liệu và biểu đồ theo ngày. "Camp nào ổn": thẻ có thêm chiến dịch chia nhóm {assistant.ads.good}, {assistant.ads.weak}, {assistant.ads.normal}, {assistant.ads.few}. Nhóm tính theo chi tiêu / tin nhắn so với trung bình cả kỳ: rẻ hơn 15% là tốt, đắt hơn 30% là nên xem lại, có Booking với chi phí hợp lý cũng là tốt. Trên máy tính bấm {assistant.expand} để xem rộng hơn. Bật, tắt chiến dịch vẫn làm ở trang {nav.marketing}.
 - Lệnh nhanh: gõ / ở ô nhập của {assistant.title} rồi chọn. /help: {assistant.commands.help}. /new: {assistant.commands.new}, {assistant.title} cũng quên các câu cũ. /feedback: {assistant.commands.feedback}. Chỉ quản trị viên có /revenue: {assistant.commands.revenue}, và /ads: {assistant.commands.ads}.
 - Câu hỏi gửi {assistant.title} được lưu lại; quản trị viên xem ở {nav.assistantLog} để bổ sung hướng dẫn.`,
+  },
+  {
+    id: "ratings",
+    href: "/ratings",
+    overview: "{nav.ratings}: khách chấm sao Sales, Master và cơ sở qua link; quản trị viên xem kết quả.",
+    detail: `
+- Chỉ quản trị viên mở được {nav.ratings}. Mỗi dòng là một lượt khách gửi từ {common.reviewLink}.
+- Lọc theo ngày gửi, Sales, Master. {ratings.count} và điểm trung bình của từng mục tính theo đúng bộ lọc đang chọn.
+- Từ 2 sao trở xuống tô đỏ. Bấm vào dòng để đọc đủ góp ý, lúc gửi, ngôn ngữ và thiết bị của khách.
+- Đánh giá là ẩn danh, không gắn với hồ sơ khách. Không sửa hay xoá được trong CRM.
+- Một mạng gửi tối đa 20 lượt mỗi giờ; quá thì khách thấy câu {review.tooMany}`,
   },
   {
     id: "services",
