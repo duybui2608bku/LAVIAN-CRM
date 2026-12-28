@@ -121,7 +121,7 @@ test("convertMoney: IDR ↔ VND, tiền lạ → null", () => {
 test("tiền theo loại tiền đang chọn, ROAS không đổi theo loại tiền", () => {
   const vnd = { currency: "VND", rate: 1.6 } as const;
   const idr = { currency: "IDR", rate: 1.6 } as const;
-  assert.deepEqual([undefined, "VND", "IDR", "USD"].map(toCurrency), ["VND", "VND", "IDR", "VND"]); // mặc định VND
+  assert.deepEqual([undefined, "VND", "IDR", "USD"].map(toCurrency), ["IDR", "VND", "IDR", "IDR"]); // mặc định Rupiah
   assert.equal(formatFromIdr(407_925_000, vnd).replace(/\s/g, " "), "652.680.000 ₫");
   assert.equal(formatFromIdr(null, vnd), "");
   assert.deepEqual([formatAdMoney(1_600_000, "VND", "vi", vnd), formatAdMoney(1_600_000, "VND", "vi", idr), formatAdMoney(5, "USD", "en", vnd)].map((s) => s.replace(/\s/g, " ")),

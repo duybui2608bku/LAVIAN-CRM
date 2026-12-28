@@ -1,15 +1,15 @@
 ## MODIFIED Requirements
 
 ### Requirement: Số tiền chỉ xem theo ô chọn ở header
-Mọi số tiền chỉ xem trong CRM SHALL hiện theo loại tiền chọn ở header, mặc định VND ở mọi ngôn ngữ. Lựa chọn SHALL được nhớ cho lần mở sau.
+Mọi số tiền chỉ xem trong CRM SHALL hiện theo loại tiền chọn ở header, mặc định Rupiah ở mọi ngôn ngữ. Lựa chọn SHALL được nhớ cho lần mở sau.
 
-#### Scenario: Lần đầu mở CRM bằng tiếng Indonesia
+#### Scenario: Lần đầu mở CRM bằng tiếng Việt
 - **WHEN** người dùng chưa chọn loại tiền
-- **THEN** số tiền hiện bằng VND
+- **THEN** số tiền hiện bằng Rupiah
 
-#### Scenario: Đổi sang Rupiah
-- **WHEN** chọn IDR ở header
-- **THEN** mọi số tiền trên trang đổi ngay sang Rupiah, tải lại trang vẫn là Rupiah
+#### Scenario: Đổi sang VND
+- **WHEN** chọn VND ở header
+- **THEN** mọi số tiền trên trang đổi ngay sang VND, tải lại trang vẫn là VND
 
 ## ADDED Requirements
 
