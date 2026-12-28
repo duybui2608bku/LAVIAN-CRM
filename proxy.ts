@@ -9,15 +9,22 @@ import { isLocale, LOCALE_COOKIE } from "@/i18n/config";
 
 // Route công khai (không cần đăng nhập) — /lead-form nhúng iframe SMAX,
 // người đã đăng nhập vẫn mở được. /banned tự đưa tài khoản đang hoạt động về trang chủ.
-const PUBLIC_PATHS = ["/login", "/banned", "/lead-form"];
+// /review: khách đánh giá, không có tài khoản.
+const PUBLIC_PATHS = ["/login", "/banned", "/lead-form", "/review"];
+
+/** Ngôn ngữ đầu tiên của trình duyệt mà app có bản dịch ("id-ID,id;q=0.9" → "id"). */
+const browserLocale = (request: NextRequest) =>
+  request.headers.get("accept-language")?.split(",").map((l) => l.trim().slice(0, 2).toLowerCase()).find(isLocale);
 
 export async function proxy(request: NextRequest) {
   // /lead-form: ngôn ngữ theo ?lang=en|vi|id (mặc định tiếng Anh). Iframe SMAX khác site nên
   // không dựa cookie: chỉ override cookie trên request (SSR đọc theo đó), không ghi cookie thật —
   // không ảnh hưởng ngôn ngữ người dùng đã chọn ở CRM.
-  if (request.nextUrl.pathname.startsWith("/lead-form")) {
+  // /review: cùng cách, nhưng không có ?lang= thì theo trình duyệt của khách.
+  const review = request.nextUrl.pathname === "/review";
+  if (review || request.nextUrl.pathname.startsWith("/lead-form")) {
     const lang = request.nextUrl.searchParams.get("lang");
-    request.cookies.set(LOCALE_COOKIE, isLocale(lang) ? lang : "en");
+    request.cookies.set(LOCALE_COOKIE, isLocale(lang) ? lang : (review && browserLocale(request)) || "en");
   }
 
   let response = NextResponse.next({ request });

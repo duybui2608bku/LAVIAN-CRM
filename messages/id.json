@@ -208,7 +208,9 @@
     "imageTooLarge": "Gambar lebih dari {mb}MB.",
     "removeImage": "Hapus gambar",
     "appDescription": "Sistem CRM LAVIAN",
-    "loadFailed": "Daftar gagal dimuat. Silakan coba lagi."
+    "loadFailed": "Daftar gagal dimuat. Silakan coba lagi.",
+    "reviewLink": "Link ulasan",
+    "reviewLinkCopied": "Link ulasan disalin"
   },
   "tour": {
     "openCard": "Buka kartu perawatan {code}",
@@ -332,7 +334,8 @@
     "salesReport": "Laporan Sales",
     "upsellHistory": "Riwayat upsell",
     "assistantLog": "Pertanyaan asisten",
-    "masterReport": "Laporan Master"
+    "masterReport": "Laporan Master",
+    "ratings": "Penilaian pelanggan"
   },
   "errors": {
     "notFoundTitle": "Halaman tidak ditemukan",
@@ -2079,5 +2082,32 @@
     "allUsers": "Semua penanya",
     "empty": "Tidak ada pertanyaan pada rentang tanggal ini",
     "detail": "Detail pertanyaan"
+  },
+  "review": {
+    "title": "Nilai kunjungan Anda",
+    "sales": "Sales",
+    "salesPick": "Pilih Sales yang melayani Anda",
+    "master": "Kualitas produk & sikap Master",
+    "masterPick": "Pilih Master yang menangani Anda",
+    "place": "Pengalaman di klinik",
+    "comment": "Saran (opsional)",
+    "needStars": "Pilih jumlah bintang",
+    "submit": "Kirim",
+    "thanks": "Terima kasih!",
+    "error": "Gagal mengirim. Silakan coba lagi.",
+    "tooMany": "Terlalu banyak ulasan masuk. Silakan coba lagi dalam 1 jam."
+  },
+  "ratings": {
+    "count": "Jumlah penilaian",
+    "sales": "Sales",
+    "master": "Produk & Master",
+    "place": "Klinik",
+    "colTime": "Waktu kirim",
+    "allSales": "Semua Sales",
+    "allMasters": "Semua Master",
+    "empty": "Tidak ada penilaian pada rentang tanggal ini",
+    "detail": "Detail penilaian",
+    "language": "Bahasa",
+    "device": "Perangkat"
   }
 }

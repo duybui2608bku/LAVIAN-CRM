@@ -8,6 +8,7 @@ import { useTheme } from "next-themes";
 import { Button, Drawer, Dropdown, Layout, Menu, Segmented, Switch, type MenuProps } from "antd";
 import {
   Sparkles,
+  Star,
   BookOpen,
   Briefcase,
   CalendarCheck,
@@ -58,12 +59,14 @@ import { NotificationBell, useNotifications } from "@/components/layout/notifica
 import { ProfileDialog } from "@/components/layout/profile-dialog";
 import { WeatherButton } from "@/components/layout/weather-button";
 import { CurrentUserProvider, PermissionsProvider } from "@/components/common/permissions";
+import { useIsTouch } from "@/hooks/use-is-mobile";
 import { useMounted } from "@/hooks/use-mounted";
 import { localeLabels, locales, type Locale } from "@/i18n/config";
 import { signOut } from "@/lib/actions/auth";
 import type { Money } from "@/lib/currency";
 import type { MenuItem, MenuLink } from "@/lib/menu";
 import type { Permission } from "@/lib/permissions";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 // Cookie giữ trạng thái thu gọn qua lần tải lại (layout server đọc lại → không nháy).
@@ -92,6 +95,7 @@ const ICONS: Record<string, typeof Users> = {
   salesReport: Trophy,
   masterReport: Sparkles,
   marketing: Megaphone,
+  ratings: Star,
   users: UserCog,
   permissions: LockKeyhole,
   services: Briefcase,
@@ -393,6 +397,7 @@ function MenuSheet({
   const sheet = useSheetData();
   const { pending, switchTo } = useSwitchLocale();
   const confirmSignOut = useSignOut();
+  const shareReview = useShareReview();
 
   return (
     <Drawer
@@ -454,6 +459,10 @@ function MenuSheet({
             <UserPen className="size-4 text-muted-foreground" />
             <span className="flex-1 text-sm">{t("auth.myProfile")}</span>
           </button>
+          <button type="button" onClick={() => void shareReview()} className="flex min-h-12 w-full items-center gap-3 px-3 text-left active:bg-muted">
+            <Star className="size-4 text-muted-foreground" />
+            <span className="flex-1 text-sm">{t("common.reviewLink")}</span>
+          </button>
           <label className="flex min-h-12 items-center gap-3 px-3">
             <Moon className="size-4 text-muted-foreground" />
             <span className="flex-1 text-sm">{t("common.darkMode")}</span>
@@ -495,6 +504,23 @@ function useDarkMode() {
   return { isDark, setDark: (dark: boolean) => setTheme(dark ? "dark" : "light") };
 }
 
+/** Gửi link /review cho khách: cảm ứng mở bảng chia sẻ của máy, còn lại copy link. */
+function useShareReview() {
+  const t = useTranslations("common");
+  const touch = useIsTouch();
+  return async () => {
+    const url = `${window.location.origin}/review`;
+    try {
+      if (touch && "share" in navigator) return await navigator.share({ url });
+      await navigator.clipboard.writeText(url);
+      toast.success(t("reviewLinkCopied"));
+    } catch (e) {
+      // Người dùng đóng bảng chia sẻ không phải lỗi; còn lại hiện link để copy tay.
+      if ((e as Error).name !== "AbortError") toast.info(url);
+    }
+  };
+}
+
 /**
  * Hỏi rồi đăng xuất. Sau khi huỷ phiên thì tải lại cứng `/login`: modal xác nhận
  * (sống ở root layout), menu và cache React Query của phiên cũ đều bị xoá.
@@ -517,7 +543,7 @@ function useSignOut() {
     });
 }
 
-/** Avatar + tên ở header (desktop) → menu: hồ sơ, giao diện tối, ngôn ngữ, đăng xuất. */
+/** Avatar + tên ở header (desktop) → menu: hồ sơ, link đánh giá, giao diện tối, ngôn ngữ, đăng xuất. */
 function AccountMenu({
   userName,
   avatarUrl,
@@ -529,12 +555,18 @@ function AccountMenu({
   const sheet = useSheetData();
   const { pending, switchTo } = useSwitchLocale();
   const confirmSignOut = useSignOut();
+  const shareReview = useShareReview();
 
   const items: MenuProps["items"] = [
     {
       key: "profile",
       icon: <UserPen className="size-4" />,
       label: t("auth.myProfile"),
+    },
+    {
+      key: "review",
+      icon: <Star className="size-4" />,
+      label: t("common.reviewLink"),
     },
     {
       key: "theme",
@@ -584,6 +616,7 @@ function AccountMenu({
 
   const onClick: MenuProps["onClick"] = ({ key }) => {
     if (key === "profile") onProfile();
+    else if (key === "review") void shareReview();
     else if (key === "theme") setDark(!isDark);
     else if (key === "sheet") sheet.setShow(!sheet.show);
     else if (key.startsWith("lang:")) {

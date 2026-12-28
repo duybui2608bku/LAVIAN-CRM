@@ -208,7 +208,9 @@
     "imageTooLarge": "Image is larger than {mb}MB.",
     "removeImage": "Remove image",
     "appDescription": "LAVIAN CRM system",
-    "loadFailed": "Could not load the list. Please try again."
+    "loadFailed": "Could not load the list. Please try again.",
+    "reviewLink": "Review link",
+    "reviewLinkCopied": "Review link copied"
   },
   "tour": {
     "openCard": "Open treatment card {code}",
@@ -332,7 +334,8 @@
     "salesReport": "Sales report",
     "upsellHistory": "Upsell history",
     "assistantLog": "Assistant questions",
-    "masterReport": "Master report"
+    "masterReport": "Master report",
+    "ratings": "Customer ratings"
   },
   "errors": {
     "notFoundTitle": "Page not found",
@@ -2079,5 +2082,32 @@
     "allUsers": "Everyone",
     "empty": "No questions in this date range",
     "detail": "Question details"
+  },
+  "review": {
+    "title": "Rate your visit",
+    "sales": "Sales",
+    "salesPick": "Choose your Sales consultant",
+    "master": "Product quality & Master’s attitude",
+    "masterPick": "Choose your Master",
+    "place": "Experience at our clinic",
+    "comment": "Comments (optional)",
+    "needStars": "Choose a star rating",
+    "submit": "Send",
+    "thanks": "Thank you!",
+    "error": "Could not send. Please try again.",
+    "tooMany": "Too many reviews received. Please try again in 1 hour."
+  },
+  "ratings": {
+    "count": "Ratings",
+    "sales": "Sales",
+    "master": "Product & Master",
+    "place": "Clinic",
+    "colTime": "Sent at",
+    "allSales": "All Sales",
+    "allMasters": "All Masters",
+    "empty": "No ratings in this date range",
+    "detail": "Rating details",
+    "language": "Language",
+    "device": "Device"
   }
 }
