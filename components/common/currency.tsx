@@ -5,7 +5,7 @@ import { createContext, useContext, useMemo, useState } from "react";
 import { CURRENCY_COOKIE, FALLBACK_RATE, type Currency, type Money } from "@/lib/currency";
 
 const CurrencyContext = createContext<Money & { setCurrency: (currency: Currency) => void }>({
-  currency: "VND",
+  currency: "IDR",
   rate: FALLBACK_RATE,
   setCurrency: () => {},
 });

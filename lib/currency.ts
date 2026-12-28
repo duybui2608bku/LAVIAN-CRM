@@ -25,7 +25,7 @@ export type Currency = "IDR" | "VND";
 /** Loại tiền đang chọn + tỷ giá đang dùng (1 IDR = `rate` VND). Component lấy bằng `useCurrency` / `useMoney`, server bằng `getMoney`. */
 export type Money = { currency: Currency; rate: number };
 export const CURRENCY_COOKIE = "currency";
-export const toCurrency = (value: string | undefined): Currency => (value === "IDR" ? "IDR" : "VND");
+export const toCurrency = (value: string | undefined): Currency => (value === "VND" ? "VND" : "IDR");
 
 /** Tỷ giá dự phòng (28/12/2026), chỉ dùng khi chưa lần nào lấy được tỷ giá thật. */
 export const FALLBACK_RATE = 1.411;

@@ -7,7 +7,7 @@ import { useCurrency } from "@/components/common/currency";
 import { LocaleFlag } from "@/components/common/locale-flag";
 import { formatRupiah, formatVnd, type Currency } from "@/lib/currency";
 
-const OPTIONS = ([["VND", "vi"], ["IDR", "id"]] as const).map(([value, flag]) => ({
+const OPTIONS = ([["IDR", "id"], ["VND", "vi"]] as const).map(([value, flag]) => ({
   value,
   label: <span className="flex items-center gap-1.5 font-medium"><LocaleFlag locale={flag} className="max-sm:hidden" />{value}</span>,
 }));
