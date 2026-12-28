@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  auditEntries, voucherAmount, cardDone, cardItemSessionsSchema, cardMoney, cardRefundRange, cardStatus, customerCardMoney, cardPaymentSchema, cardTourSchema, groupTaken, journeyDue, paymentRange, planRoadmap, splitPrices, suggestRefund, suggestTourKind, tourKindDetail, swappable,
+  auditEntries, voucherAmount, cardDone, cardItemSessionsSchema, cardMoney, cardRefundRange, cardStatus, customerCardMoney, cardPaymentSchema, cardTourSchema, extendsLaser, groupTaken, journeyDue, paymentRange, planRoadmap, splitPrices, suggestRefund, suggestTourKind, tourKindDetail, swappable,
 } from "./cards.ts";
 
 const id = "b102ac72-d890-479b-a51b-126494cf73ac";
@@ -321,4 +321,12 @@ test("voucher lead-form: trong ngày phát 500k, quá ngày tiền xe 300k (khô
   assert.equal(voucherAmount("2026-12-05", "2026-12-05"), 500_000);
   assert.equal(voucherAmount("2026-12-04", "2026-12-05"), 300_000);
   assert.equal(voucherAmount("2025-01-01", "2026-12-05"), 300_000);
+});
+
+test("chỉ gói laser full treatment tự cộng buổi", () => {
+  assert.equal(extendsLaser({ group_id: "laser", name: "Laser Removal (full treatment)" }), true);
+  assert.equal(extendsLaser({ group_id: "eyeliner_treatment", name: "Laser Removal (full treatment)" }), true);
+  assert.equal(extendsLaser({ group_id: "laser", name: "Laser Removal (once)" }), false);
+  assert.equal(extendsLaser({ group_id: "alis", name: "Hairstroke 9D" }), false);
+  assert.equal(extendsLaser(null), false);
 });

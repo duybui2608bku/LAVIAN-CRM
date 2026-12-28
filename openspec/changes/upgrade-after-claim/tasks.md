@@ -1,0 +1,5 @@
+- [x] 1.1 Migration RPC, chạy thử trên DB rồi huỷ
+- [x] 1.2 Cửa sổ đổi dịch vụ, mã lỗi, nhãn 3 ngôn ngữ, kiến thức trợ lý
+- [x] 1.3 typecheck, lint, test
+- [x] 1.4 Chạy migration trên Supabase
+- [ ] 1.5 Xem trên trình duyệt

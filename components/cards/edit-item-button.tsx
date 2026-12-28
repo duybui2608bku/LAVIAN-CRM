@@ -22,12 +22,12 @@ type Props = {
   tours: Tour[]; // tour của dòng này
 };
 
-/** Đổi dịch vụ / giá của 1 dòng thẻ sau khi bán (khách nâng cấp, nhập nhầm giá) — khoá khi Master đã nhận tour. */
+/** Đổi dịch vụ / giá của 1 dòng thẻ sau khi bán (khách nâng cấp, nhập nhầm giá). Master đã nhận tour: chỉ nâng cấp; tour đã xác nhận: khoá. */
 export function EditItemButton(props: Props) {
   const t = useTranslations("cards");
   const [open, setOpen] = useState(false);
   const blocked = props.card.refund_requested_at ? t("error.refundPending")
-    : props.tours.some((x) => x.technician_id || x.confirmed_at) ? t("error.itemClaimed") : null;
+    : props.tours.some((x) => x.confirmed_at) ? t("error.itemConfirmed") : null;
   return <>
     <span title={blocked ?? t("editItem")}>
       <Button size="small" type="text" disabled={!!blocked} aria-label={t("editItem")} icon={<Pencil className="size-4" />} onClick={() => setOpen(true)} />
@@ -43,17 +43,19 @@ function EditItemModal({ card, item, service, services, tours, onClose }: Props 
   const [done, setDone] = useState<boolean | null>(null);
   const [pending, start] = useTransition();
   const swapped = serviceId !== item.service_id;
-  // Tour đã tới ngày mà chưa ai nhận: Master hay quên bấm nhận → người bán phải trả lời khách đã làm DV cũ chưa.
+  // Tour đã tới ngày: người bán phải trả lời khách đã làm DV cũ chưa.
   const askDone = swapped && tours.some((x) => !x.planned && x.tour_date <= vnToday());
   const next = cardMoney({ ...card, items: card.items.map((i) => (i.id === item.id ? { ...i, price: price ?? 0 } : i)) });
   const below = price != null && price < item.price && next.due < 0; // khớp RPC: chỉ chặn khi giảm giá
   const same = !swapped && price === item.price;
+  // Master đã nhận tour → chỉ nâng lên DV khác, giá cao hơn (khớp RPC).
+  const notUpgrade = tours.some((x) => x.technician_id) && !(swapped && price != null && price > item.price);
   const submit = () => start(async () => {
     if (await runAction(updateCardItem(item.id, { service_id: serviceId, price: price ?? 0 }), t("saved"), t("saveError"))) onClose();
   });
 
   return <Modal open centered width={440} title={t("editItem")} onCancel={onClose} okText={t("save")} cancelText={t("back")} onOk={submit}
-    okButtonProps={{ loading: pending, disabled: same || price == null || below || (askDone && done !== false) }} cancelButtonProps={{ disabled: pending }}>
+    okButtonProps={{ loading: pending, disabled: same || price == null || below || notUpgrade || (askDone && done !== false) }} cancelButtonProps={{ disabled: pending }}>
     <div className="flex flex-col gap-4">
       <label className="flex flex-col gap-1 text-sm">{t("colService")}
         <Select value={serviceId} onChange={(v) => { setServiceId(v); setDone(null); }} aria-label={t("colService")}
@@ -61,7 +63,7 @@ function EditItemModal({ card, item, service, services, tours, onClose }: Props 
       </label>
       <label className="flex flex-col gap-1 text-sm">{t("colPrice")}
         <MoneyInput value={price} onChange={setPrice} ariaLabel={t("colPrice")} />
-        {below ? <span role="alert" className="text-xs text-destructive">{t("error.valueBelowPaid")} {t("useSplitPrice", { button: t("splitPrice") })}</span> : null}
+        {notUpgrade && !same ? <span role="alert" className="text-xs text-destructive">{t("error.itemUpgradeOnly")}</span> : below ? <span role="alert" className="text-xs text-destructive">{t("error.valueBelowPaid")} {t("useSplitPrice", { button: t("splitPrice") })}</span> : null}
       </label>
       {askDone ? <div className="flex flex-col gap-2 text-sm">
         <span id="edit-item-done">{t("editItemDone", { name: service.name, date: dayjs(tours.filter((x) => !x.planned).map((x) => x.tour_date).sort()[0]).format("DD/MM/YYYY") })}</span>

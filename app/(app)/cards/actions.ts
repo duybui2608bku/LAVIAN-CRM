@@ -6,7 +6,7 @@ import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { requireAnyPermission, requirePermission } from "@/lib/auth";
 import {
-  cardCreateSchema, cardItemChangeSchema, cardItemSessionsSchema, cardItemsAddSchema, cardPaymentImagesSchema, cardPaymentSchema, cardRefundSchema, cardSplitSchema, cardTourSchema, isTourable, tourKindDetail,
+  cardCreateSchema, cardItemChangeSchema, cardItemSessionsSchema, cardItemsAddSchema, cardPaymentImagesSchema, cardPaymentSchema, cardRefundSchema, cardSplitSchema, cardTourSchema, extendsLaser, isTourable, tourKindDetail,
   vnToday, voucherAmount, type CardAudit,
 } from "@/lib/cards";
 import { normalizeError } from "@/lib/errors";
@@ -31,7 +31,7 @@ const DB_ERRORS: Record<string, string> = {
   item_has_tours: "itemHasTours", refund_pending: "refundPending",
   voucher_invalid: "voucherInvalid", voucher_expired: "voucherExpired", voucher_used: "voucherUsed",
   voucher_quota: "voucherQuota", sheet_card_readonly: "sheetReadonly",
-  item_claimed: "itemClaimed", value_below_paid: "valueBelowPaid", service_not_swappable: "itemUnavailable",
+  item_claimed: "itemClaimed", item_confirmed: "itemConfirmed", item_upgrade_only: "itemUpgradeOnly", value_below_paid: "valueBelowPaid", service_not_swappable: "itemUnavailable",
   split_over_total: "splitOverTotal", service_inactive: "itemUnavailable",
 };
 
@@ -299,8 +299,8 @@ export async function cancelCard(cardId: string) {
 }
 
 /**
- * Đổi dịch vụ (cùng nhóm) / giá của 1 dòng thẻ sau khi bán — khách nâng cấp kỹ thuật, nhập nhầm giá. RPC chặn khi Master đã nhận tour
- * hoặc giá trị thẻ thấp hơn số đã nhận; tour chưa ai nhận đổi DV theo, giữ ngày. Không gửi Meta, không tính upsale.
+ * Đổi dịch vụ (cùng nhóm) / giá của 1 dòng thẻ sau khi bán — khách nâng cấp kỹ thuật, nhập nhầm giá. RPC chặn khi tour đã xác nhận,
+ * Master đã nhận tour mà không phải nâng cấp (DV khác, giá cao hơn), hoặc giá trị thẻ thấp hơn số đã nhận. Tour đổi DV theo, giữ ngày + Master. Không gửi Meta, không tính upsale.
  */
 export async function updateCardItem(itemId: string, input: z.input<typeof cardItemChangeSchema>) {
   return run(async (_, db) => {
@@ -350,7 +350,7 @@ export async function updateCardItemSessions(itemId: string, sessions: number) {
 /**
  * Tạo tour từ thẻ: mỗi dịch vụ chọn = 1 tour (khách, dịch vụ, Hoá đơn = giá bán lấy từ thẻ — cơ sở tính công Master) theo Loại;
  * số lần server tự tính theo tour đã có của dòng DV (tourKindDetail). Tour vào "Chờ nhận" như cũ.
- * Chặn DV không tạo tour (mực, phí Master); vượt số buổi chỉ admin.
+ * Chặn DV không tạo tour (mực, phí Master); vượt số buổi chỉ admin, trừ gói laser full treatment (`extendsLaser`): tự cộng buổi.
  */
 export async function createCardTours(cardId: string, input: z.input<typeof cardTourSchema>) {
   return run(async (t, db) => {
@@ -361,7 +361,7 @@ export async function createCardTours(cardId: string, input: z.input<typeof card
     if (!card) return t("error.cancelled");
     const ids = values.items.map((i) => i.card_item_id);
     const [{ data: items, error }, { data: existing, error: toursErr }, { data: planned, error: plannedErr }] = await Promise.all([
-      db.from("treatment_card_items").select("id,service_id,sessions,service:services(tourable)")
+      db.from("treatment_card_items").select("id,service_id,sessions,service:services(group_id,name,tourable)")
         .eq("card_id", cardId).is("refunded_at", null).in("id", ids),
       db.from("tours").select("card_item_id,tour_date,service_detail").in("card_item_id", ids).is("deleted_at", null).eq("planned", false),
       db.from("tours").select("id,card_item_id").in("card_item_id", ids).is("deleted_at", null).eq("planned", true).order("tour_date"),
@@ -373,7 +373,13 @@ export async function createCardTours(cardId: string, input: z.input<typeof card
     if (items.length !== values.items.length || !items.every((i) => isTourable(i as unknown as { service: { group_id: string; tourable: boolean } | null })))
       return t("error.itemUnavailable");
     const usedOf = (id: string) => (existing ?? []).filter((x) => x.card_item_id === id).length;
-    if (profile.role !== "admin" && items.some((i) => usedOf(i.id) >= i.sessions)) return t("error.overSessions");
+    const full = items.filter((i) => usedOf(i.id) >= i.sessions);
+    const extend = full.filter((i) => extendsLaser(i.service as unknown as { group_id: string; name: string } | null));
+    if (profile.role !== "admin" && full.length > extend.length) return t("error.overSessions");
+    for (const i of extend) {
+      const { error: extendErr } = await db.from("treatment_card_items").update({ sessions: usedOf(i.id) + 1 }).eq("id", i.id);
+      if (extendErr) throw extendErr;
+    }
     const notes = initialNotes(values.note, profile);
     const rows = values.items.map(({ card_item_id, kind }) => {
       const item = items.find((i) => i.id === card_item_id)!;

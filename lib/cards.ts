@@ -139,6 +139,9 @@ export const TOUR_KINDS = ["laser", "plasma", "new", "retouch"] as const;
 export type TourKind = (typeof TOUR_KINDS)[number];
 
 const LASER_GROUPS = ["laser", "eyeliner_treatment"];
+/** Gói laser "full treatment" = làm tới khi sạch mực: hết buổi vẫn tạo tour được, số buổi tự cộng (chủ dự án chốt 28/12/2026). */
+export const extendsLaser = (service: { group_id: string; name: string } | null | undefined) =>
+  !!service && LASER_GROUPS.includes(service.group_id) && /full treatment/i.test(service.name);
 const isRemoval = (detail: string | null) => detail === "laser" || detail === "plasma";
 /** Vùng làm (mày / môi / mí): nhóm xoá cũ cùng vùng với nhóm phun — laser mày chỉ chặn dặm mày, không chặn môi. */
 const AREA: Record<string, string> = { laser: "alis", lips_treatment: "bibir", eyeliner_treatment: "eyeliner" };

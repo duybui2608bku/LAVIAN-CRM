@@ -25,7 +25,7 @@ import { staffName, staffOptions, type StaffRef } from "@/components/common/user
 import { PhotoField, uploadPhotos } from "@/components/tour/photo-field";
 import { runAction, kindText, TourDrawer, TourStatusTag, type TourMe } from "@/components/tour/tour-drawer";
 import {
-  CARD_PAYMENT_METHODS, cardMoney, cardRefundRange, cardStatus, isTourable, journeyDue, paymentRange, suggestTourKind, TOUR_KINDS, tourKindDetail,
+  CARD_PAYMENT_METHODS, cardMoney, cardRefundRange, cardStatus, extendsLaser, isTourable, journeyDue, paymentRange, suggestTourKind, TOUR_KINDS, tourKindDetail,
   type CardPaymentMethod, type TourKind,
 } from "@/lib/cards";
 import { useMoney } from "@/hooks/use-money";
@@ -681,10 +681,11 @@ function CreateCardTourModal({ card, services, tours, isAdmin, onClose }: {
           const on = kind != null;
           const done = ofItem(item.id).length;
           const full = done >= item.sessions;
+          const extend = full && extendsLaser(s);
           const plan = nextPlanned(item.id);
           const planKind = (plan?.service_detail ?? null) as TourKind | null;
           return <li key={item.id} className={`flex items-center gap-3 rounded-lg border p-3 ${on ? "border-primary bg-primary/5" : "border-border"}`}>
-              <Checkbox checked={on} aria-label={s?.name} disabled={full && !isAdmin && !on}
+              <Checkbox checked={on} aria-label={s?.name} disabled={full && !extend && !isAdmin && !on}
                 onChange={(e) => setPicked((p) => ({ ...p, [item.id]: e.target.checked ? suggest(item) : null }))} />
               <div className="min-w-0 flex-1">
                 <div className="font-medium">{s?.name ?? "—"}
@@ -692,7 +693,7 @@ function CreateCardTourModal({ card, services, tours, isAdmin, onClose }: {
                 <div className="text-xs text-muted-foreground">
                   {plan ? <>{t("plannedOn", { date: dayjs(plan.tour_date).format("DD/MM/YYYY") })} · </> : null}
                   {t("usedSessions", { used: done, total: item.sessions })}
-                  {full ? <span className="text-warning"> · {t(isAdmin ? "overSessions" : "sessionsFull")}</span> : null}
+                  {full ? <span className="text-warning"> · {t(extend ? "sessionsExtend" : isAdmin ? "overSessions" : "sessionsFull")}</span> : null}
                 </div>
               </div>
               {/* Có lộ trình → Loại theo lộ trình; không có → chọn tay. */}
