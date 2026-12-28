@@ -164,6 +164,8 @@
   },
   "common": {
     "language": "Ngôn ngữ",
+    "currency": "Loại tiền",
+    "exchangeRate": "Tỷ giá",
     "pageInfo": "{from}–{to} trên {total}",
     "cancel": "Huỷ",
     "save": "Lưu",

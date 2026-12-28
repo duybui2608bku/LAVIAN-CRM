@@ -6,10 +6,11 @@ import { useLocale, useTranslations } from "next-intl";
 import { TrendingUp } from "lucide-react";
 
 import { getTrend, type Report, type Trend } from "@/app/(app)/reports/actions";
+import { useCurrency } from "@/components/common/currency";
 import { todayYmd } from "@/components/common/date-range-filter";
 import { Section } from "@/components/common/section";
 import { useIsMobile } from "@/hooks/use-is-mobile";
-import { convertMoney, IDR_CURRENCY, reportCurrency } from "@/lib/currency";
+import { convertMoney, IDR_CURRENCY } from "@/lib/currency";
 import { presetRange, type DatePreset, type DateRange } from "@/lib/date-presets";
 import { AD_MONEY, IDR_MONEY, previousRange, trendRange, type DayRow, type ReportSource } from "@/lib/reports";
 import { cn } from "@/lib/utils";
@@ -70,13 +71,13 @@ export function TrendSection({ report, pagePending, range, source, reloads, tab,
   const rows = (outside ? data?.rows : data?.rows.filter((r) => r.date >= from && r.date <= to)) ?? [];
   const pending = outside ? extraPending : pagePending;
 
-  // Tiền vẽ theo loại tiền đang hiển thị; tiền quảng cáo không có tỷ giá thì giữ gốc và tách khung.
-  const shown = reportCurrency(locale);
+  // Tiền vẽ theo loại tiền chọn ở header; tiền quảng cáo không có tỷ giá thì giữ gốc và tách khung.
+  const { currency: shown, rate } = useCurrency();
   const currency = data?.currency;
   const panelOf = (m: TrendMetric) =>
-    IDR_MONEY.has(m) ? "money" : !AD_MONEY.has(m) ? "count" : convertMoney(1, currency, shown) == null ? "adMoney" : "money";
+    IDR_MONEY.has(m) ? "money" : !AD_MONEY.has(m) ? "count" : convertMoney(1, currency, shown, rate) == null ? "adMoney" : "money";
   const valueOf = (m: TrendMetric, r: DayRow) =>
-    IDR_MONEY.has(m) ? convertMoney(r[m], IDR_CURRENCY, shown) : AD_MONEY.has(m) ? (convertMoney(r[m], currency, shown) ?? r[m]) : r[m];
+    IDR_MONEY.has(m) ? convertMoney(r[m], IDR_CURRENCY, shown, rate) : AD_MONEY.has(m) ? (convertMoney(r[m], currency, shown, rate) ?? r[m]) : r[m];
 
   const series = slots.flatMap((metric, i) => (metric ? [{ metric, color: COLORS[i] }] : []));
   const panels = (["count", "money", "adMoney"] as const)

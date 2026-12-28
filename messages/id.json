@@ -164,6 +164,8 @@
   },
   "common": {
     "language": "Bahasa",
+    "currency": "Mata uang",
+    "exchangeRate": "Kurs",
     "pageInfo": "{from}–{to} dari {total}",
     "cancel": "Batal",
     "save": "Simpan",

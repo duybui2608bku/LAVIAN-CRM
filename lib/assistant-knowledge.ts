@@ -26,7 +26,7 @@ export const TOPICS: readonly Topic[] = [
   {
     id: "general",
     open: everyone,
-    overview: "Đăng nhập, tài khoản, chuông thông báo, thời tiết chi nhánh, ngôn ngữ, cách dùng chung của mọi trang.",
+    overview: "Đăng nhập, tài khoản, chuông thông báo, thời tiết chi nhánh, ngôn ngữ, chọn loại tiền và tỷ giá, cách dùng chung của mọi trang.",
     detail: `
 - Menu chỉ hiện trang mà bộ phận của bạn được cấp quyền. Thiếu menu hoặc thấy "{common.noAccessTitle}": nhờ quản trị viên kiểm tra bộ phận và quyền của tài khoản.
 - Bấm ảnh đại diện (góc trên bên phải) để mở {auth.myProfile} (đổi tên hiển thị, ảnh), {common.darkMode}, {common.language} (Việt, Anh, Indonesia), {auth.signOut}. Trên điện thoại các mục này nằm trong {nav.more}.
@@ -38,7 +38,9 @@ export const TOPICS: readonly Topic[] = [
 - Dữ liệu người khác vừa sửa có thể trễ tối đa 30 giây; tải lại trang là thấy bản mới.
 - Dán ảnh: bấm vào ô ảnh rồi Ctrl + V. Ghi chú: Ctrl + Enter để lưu nhanh.
 - Điện thoại: mở menu của trình duyệt, chọn "Thêm vào màn hình chính" để dùng CRM như một ứng dụng.
-- Ngày giờ trong CRM theo giờ Việt Nam / Jakarta (UTC+7). Số tiền trên màn hình theo ngôn ngữ đang chọn: tiếng Việt là VND, tiếng Indonesia và tiếng Anh là Rupiah; riêng công và giá tour của Master luôn là VND. Quy đổi theo tỷ giá cố định, không phải tỷ giá trong ngày. Ô nhập tiền (có chữ Rp ở đầu ô), số giới hạn cạnh ô nhập, thẻ in và phiếu tour luôn là Rupiah: nhập đúng số Rupiah đã thu, không nhập số VND.
+- Ngày giờ trong CRM theo giờ Việt Nam / Jakarta (UTC+7).
+- {common.currency}: ô chọn VND / IDR ở thanh trên cùng, cạnh thời tiết. Mặc định VND ở mọi ngôn ngữ; đổi là mọi số tiền chỉ xem đổi theo ngay, lần sau mở vẫn nhớ. Tỷ giá đang dùng hiện cạnh ô chọn (điện thoại: bấm ô chọn để xem), dạng 1.000 Rupiah bằng bao nhiêu đồng, tự cập nhật hằng ngày. Số tiền gốc lưu bằng Rupiah, nên số VND của kỳ cũ cũng đổi nhẹ theo tỷ giá hôm nay; số Rupiah không đổi.
+- Ô nhập tiền (có chữ Rp ở đầu ô), số giới hạn cạnh ô nhập, thẻ in và phiếu tour luôn là Rupiah: nhập đúng số Rupiah đã thu, không nhập số VND.
 - Trang báo lỗi: bấm {errors.retry} hoặc tải lại. Vẫn lỗi thì chụp màn hình gửi qua {nav.feedback}.
 - Báo {serverErrors.forbidden}: việc đó thuộc bộ phận khác hoặc chỉ quản trị viên làm; nếu là việc của bạn thì nhờ quản trị viên kiểm tra quyền của bộ phận.
 - Báo {serverErrors.sessionExpired}: đăng nhập đã lâu, tải lại trang rồi đăng nhập lại.`,
@@ -254,7 +256,7 @@ Hoàn và huỷ:
     overview: "Công của Master: tính theo từng tour. Cách tính chỉ Master và quản trị viên xem.",
     detail: `
 - Công = giá dịch vụ trong thẻ (sau khi trừ phần voucher) nhân tỷ lệ theo loại tour: {tour.detail_new} 7%, {tour.detail_retouch} 3% mỗi lần, {tour.detail_laser} và {tour.detail_plasma} 0%.
-- Ví dụ: dịch vụ 5.000.000 Rupiah không voucher: Làm mới được 350.000, mỗi lần Dặm được 150.000 Rupiah. Màn hình Master hiện số quy đổi VND.
+- Ví dụ: dịch vụ 5.000.000 Rupiah không voucher: Làm mới được 350.000, mỗi lần Dặm được 150.000 Rupiah. Màn hình hiện theo {common.currency} chọn ở thanh trên cùng, mặc định là số quy đổi VND.
 - Thẻ VIP mày + môi mà một dòng ghi giá 0: tiền tự chia đôi cho hai dịch vụ khi tính công.
 - Công hiện ngay khi nhận tour, nhưng chỉ phần {tour.status_confirmed} mới được duyệt. Thiếu ảnh trước / sau có thể bị duyệt chậm.
 - Đối chiếu cuối tháng ở trang {nav.upsells}. Thấy sai loại, sai người, thiếu tour thì báo quản trị viên.`,
@@ -369,8 +371,8 @@ Hoàn và huỷ:
 - So sánh trong biểu đồ {reports.trend}: mở trang thì có sẵn {reports.metric.data}, {reports.metric.bookings} và {reports.metric.arrivals}. Bấm ô chọn chỉ số cạnh tên biểu đồ, chọn từ 1 đến 3, ví dụ {reports.metric.messages} và {reports.metric.bookings}; bấm dấu x để bỏ. Đủ 3 thì bỏ bớt một chỉ số rồi mới chọn chỉ số khác. {reports.metric.spend}, {reports.metric.revenue} và {reports.metric.collected} là tiền nên vẽ ở khung riêng bên dưới. Số in sẵn trên cột khi đủ chỗ, nhiều cột thì xoay dọc; màn hình hẹp mà quá nhiều cột thì không in, rê chuột hoặc chạm vào cột để xem số.
 - {reports.daily} nằm cuối trang: hiện sẵn 7 ngày gần nhất trong kỳ, bấm "Xem thêm" để mở các ngày còn lại. Dòng {reports.total} luôn tính cả kỳ. Trang không còn ô Chi tiêu / Tiềm năng; cần thì lấy {reports.metric.spend} chia {reports.metric.data}.
 - Cuối trang có bảng từng nhân viên của Telesales, Sales và Master trong cùng khoảng ngày. Cách tính giống trang {nav.telesales}, {nav.salesReport}, {nav.masterReport}. Cả ba bảng có hạng cạnh tên, hạng 1, 2, 3 là huy hiệu: Telesales xếp theo {telesales.card.bookings}, Sales theo {salesReport.value}, Master theo {masterReport.tours}; bằng nhau thì cùng hạng, chưa có số thì không xếp hạng.
-- Mọi số tiền ở trang này dùng một loại tiền theo ngôn ngữ đang chọn: tiếng Việt là VND, tiếng Indonesia và tiếng Anh là Rupiah. Quy đổi theo tỷ giá cố định 1 IDR = 1,6 VND, không phải tỷ giá trong ngày.
-- Trang không hiện ROAS và tỷ giá. Cần ROAS thì lấy {reports.metric.revenue} chia {reports.metric.spend} trên trang; hai số đã cùng loại tiền. Ví dụ 8,85: chi 1 đồng quảng cáo thu về 8,85 đồng. Doanh thu gồm mọi khách trong kỳ, không chỉ khách từ quảng cáo.
+- Mọi số tiền ở trang này dùng một loại tiền chọn ở thanh trên cùng, mặc định VND. Quy đổi theo tỷ giá đang hiện ở đó.
+- Trang không hiện ROAS. Cần ROAS thì lấy {reports.metric.revenue} chia {reports.metric.spend} trên trang; hai số đã cùng loại tiền. Ví dụ 8,85: chi 1 đồng quảng cáo thu về 8,85 đồng. Doanh thu gồm mọi khách trong kỳ, không chỉ khách từ quảng cáo.
 - Bảng Sales có cột hoa hồng 0,5% tiền đã thu, giống trang {nav.salesReport}. Bảng Master ở trang này không có {masterReport.commission} và {masterReport.unconfirmed}: xem ở trang {nav.masterReport}. Thẻ tính cho Sales trên lịch hẹn; không có thì tính cho người tạo thẻ.
 - Chi tiêu và tin nhắn lấy từ Facebook Ads. Ô hiện gạch ngang là nguồn đó đang lỗi, thường do token hết hạn.`,
   },

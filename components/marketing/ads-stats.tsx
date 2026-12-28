@@ -28,10 +28,12 @@ import {
 } from "@/app/(app)/marketing/actions";
 import { ConnectionHealth } from "@/components/marketing/connection-health";
 import { ConfirmAction } from "@/components/common/confirm-action";
+import { useCurrency } from "@/components/common/currency";
 import { DateRangePicker } from "@/components/common/date-picker";
 import { MetricList } from "@/components/common/metric-list";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { PageHeader } from "@/components/layout/page";
+import { formatAdMoney } from "@/lib/currency";
 import { formatISODate } from "@/lib/date";
 import { toast } from "@/lib/toast";
 import type { FbCampaign } from "@/lib/marketing";
@@ -91,16 +93,9 @@ export function AdsStatsView({ isAdmin }: { isAdmin: boolean }) {
     });
   }, [range]);
 
-  // Tiền FB theo currency của tài khoản ads, định dạng theo ngôn ngữ đang chọn.
-  const currency = stats?.currency;
-  const moneyFormat = new Intl.NumberFormat(
-    LOCALE_TAG[locale] ?? locale,
-    currency
-      ? { style: "currency", currency, maximumFractionDigits: 0 }
-      : { maximumFractionDigits: 0 },
-  );
+  const shown = useCurrency();
   // Thiếu số hoặc bằng 0 → null, ô hiện "—".
-  const money = (n: number | null) => (n ? moneyFormat.format(n) : null);
+  const money = (n: number | null) => (n ? formatAdMoney(n, stats?.currency, LOCALE_TAG[locale] ?? locale, shown) : null);
   const count = (n: number | null) => (n ? n.toLocaleString(locale) : null);
   const pct = (v: number) => formatPct(v, LOCALE_TAG[locale] ?? locale);
   // Đặt lịch kèm tỉ lệ so với Tin nhắn: "1 · 3%".

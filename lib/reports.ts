@@ -3,7 +3,7 @@
  * Ngày là chuỗi `YYYY-MM-DD` theo giờ VN/WIB (UTC+7), số học Date.UTC — không dính timezone máy.
  * Định nghĩa Đặt cọc / Đặt lịch: lib/kpi.ts (dùng chung với Báo cáo Telesales + pipeline /customers).
  */
-import { convertMoney, IDR_CURRENCY } from "./currency.ts";
+import { convertMoney, FALLBACK_RATE, IDR_CURRENCY } from "./currency.ts";
 import { addDays } from "./date-presets.ts";
 import { hasDeposit, isArrived, vnDay } from "./kpi.ts";
 
@@ -186,8 +186,8 @@ export const ratio = (a: number | null, b: number | null) =>
 const sum = (rows: DayRow[], k: keyof Base) =>
   rows.some((r) => r[k] == null) ? null : rows.reduce((s, r) => s + (r[k] as number), 0);
 
-/** Tổng các chỉ số của các dòng (1 dòng = chỉ số của chính ngày đó). `currency` = loại tiền của Chi tiêu, cần cho %Ads. */
-export function totals(rows: DayRow[], currency?: string | null): Totals {
+/** Tổng các chỉ số của các dòng (1 dòng = chỉ số của chính ngày đó). `currency` = loại tiền của Chi tiêu, `rate` = tỷ giá, cần cho %Ads. */
+export function totals(rows: DayRow[], currency?: string | null, rate = FALLBACK_RATE): Totals {
   const spend = sum(rows, "spend");
   const messages = sum(rows, "messages");
   const data = sum(rows, "data");
@@ -204,7 +204,7 @@ export function totals(rows: DayRow[], currency?: string | null): Totals {
     costPerPurchase: ratio(spend, purchases),
     data,
     // Chi tiêu / Doanh thu, đổi về cùng loại tiền; chưa có doanh thu → null.
-    adsPct: revenue != null && revenue > 0 ? ratio(convertMoney(spend, currency, IDR_CURRENCY), revenue) : null,
+    adsPct: revenue != null && revenue > 0 ? ratio(convertMoney(spend, currency, IDR_CURRENCY, rate), revenue) : null,
     bookings,
     deposits: sum(rows, "deposits"),
     arrivals,

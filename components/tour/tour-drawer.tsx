@@ -17,7 +17,6 @@ import { staffName, staffOptions, type StaffRef } from "@/components/common/user
 import { usePickCustomers } from "@/components/customers/use-pick-customers";
 import { PhotoField } from "@/components/tour/photo-field";
 import { useMoney } from "@/hooks/use-money";
-import { toVnd } from "@/lib/currency";
 import { toast } from "@/lib/toast";
 import { hhmm, tourCommission, tourStatus, type TourStatus } from "@/lib/tours";
 import type { Service } from "@/types/service";
@@ -138,9 +137,7 @@ function WorkTourDrawer({ tour, me, services, staff, beside, card, onClose }: Dr
   const canClaim = me.canEdit && me.isTechnician && status === "pending";
   // Master không sửa trường nào trong form (ảnh / ghi chú tự lưu) → không có nút Lưu, footer chỉ còn Trả tour.
   const hasFields = canEditBasic || me.isAdmin;
-  // Master người Việt: tiền luôn là VND; người khác theo ngôn ngữ.
-  const fmtMoney = useMoney();
-  const money = me.isTechnician ? toVnd : fmtMoney;
+  const money = useMoney();
   const done = t("saved");
   const failed = t("saveError");
 

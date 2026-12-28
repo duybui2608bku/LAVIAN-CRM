@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 
 import { getReport, type Report } from "@/app/(app)/reports/actions";
+import { useCurrency } from "@/components/common/currency";
 import { useSheetData } from "@/components/common/sheet-data";
 import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { DataTable } from "@/components/common/data-table";
@@ -44,7 +45,7 @@ import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { TrendSection } from "@/components/reports/trend-section";
 import { formatPct } from "@/lib/percent";
 import { presetRange, type DatePreset } from "@/lib/date-presets";
-import { convertMoney, formatCompactFromIdr, formatFromIdr, IDR_CURRENCY, reportCurrency } from "@/lib/currency";
+import { convertMoney, formatAdMoney, formatCompactFromIdr, formatFromIdr, IDR_CURRENCY } from "@/lib/currency";
 import {
   AD_MONEY,
   change,
@@ -133,32 +134,26 @@ export function ReportsView() {
 
   // ---- Định dạng ----
   const currency = report?.currency;
+  // Cả trang dùng 1 loại tiền chọn ở header; tiền quảng cáo lạ (không có tỷ giá) thì giữ nguyên gốc.
+  const shown = useCurrency();
   /** Chỉ số của 1 ngày (dòng bảng / cột biểu đồ). */
-  const dayTotals = (r: DayRow): Totals => totals([r], currency);
-  // Cả trang dùng 1 loại tiền theo ngôn ngữ; tiền quảng cáo lạ (không có tỷ giá) thì giữ nguyên gốc.
-  const shown = reportCurrency(locale);
+  const dayTotals = (r: DayRow): Totals => totals([r], currency, shown.rate);
   const money = (idr: number) => formatFromIdr(idr, shown);
   const fmt = (m: Metric, v: number | null, adCurrency = currency): string => {
     if (v == null) return "—";
     if (m === "adsPct") return pct(v);
     if (IDR_MONEY.has(m)) return money(v);
-    if (AD_MONEY.has(m)) {
-      const idr = convertMoney(v, adCurrency, IDR_CURRENCY);
-      return idr != null ? money(idr) : new Intl.NumberFormat(
-        locale,
-        adCurrency ? { style: "currency", currency: adCurrency, maximumFractionDigits: 0 } : { maximumFractionDigits: 0 },
-      ).format(Math.round(v));
-    }
+    if (AD_MONEY.has(m)) return formatAdMoney(v, adCurrency, locale, shown);
     return v.toLocaleString(locale);
   };
   /** Số tiền dài trong ô quá hẹp thì viết gọn để không bị cắt; rê chuột vẫn thấy số đầy đủ. */
   const moneyStat = (m: Metric, v: number | null) => {
     const full = fmt(m, v);
-    const idr = IDR_MONEY.has(m) ? v : convertMoney(v, currency, IDR_CURRENCY);
+    const idr = IDR_MONEY.has(m) ? v : convertMoney(v, currency, IDR_CURRENCY, shown.rate);
     if (idr == null || full.length <= 13) return full;
     return <>
       <span className="@max-[110px]:hidden">{full}</span>
-      <span className="hidden text-[14px] @max-[110px]:inline">{formatCompactFromIdr(idr, locale)}</span>
+      <span className="hidden text-[14px] @max-[110px]:inline">{formatCompactFromIdr(idr, locale, shown)}</span>
     </>;
   };
   const pct = (v: number | null) =>
@@ -173,8 +168,8 @@ export function ReportsView() {
   const to = range.to || range.from;
   const rows = report?.rows.filter((r) => r.date >= range.from && r.date <= to) ?? [];
   const prevRows = report ? report.rows.filter((r) => r.date < range.from) : [];
-  const cur = report ? totals(rows, currency) : null;
-  const prev = report ? totals(prevRows, currency) : null;
+  const cur = report ? totals(rows, currency, shown.rate) : null;
+  const prev = report ? totals(prevRows, currency, shown.rate) : null;
   const trend = trendTab ? presetRange(trendTab, todayYmd()) : trendRange(range.from, to);
   const wideTrend = dayCount(trend.from, trend.to) > WIDE_TREND_DAYS;
   const errorOf = (m: Metric) => ((FB_METRICS.has(m) ? report?.errors.fb : null) ?? report?.errors.db);

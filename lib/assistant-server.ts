@@ -16,6 +16,7 @@ import { vnToday } from "@/lib/cards";
 import { localizeDoc } from "@/lib/document-categories";
 import { AppError, normalizeError } from "@/lib/errors";
 import { te } from "@/lib/errors/translate";
+import { getMoney } from "@/lib/exchange-rate";
 import { fetchFbAdsDaily } from "@/lib/marketing";
 import type { Viewer } from "@/lib/menu";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -150,7 +151,7 @@ export async function askAssistant(viewer: Asker, { question, ...screen }: Ask):
     }
     if (query) {
       try {
-        reply = { ...reply, answer: renderData(query, await runQuery(query), replyMessages, lang ?? (locale as ReplyLang)) };
+        reply = { ...reply, answer: renderData(query, await runQuery(query), replyMessages, lang ?? (locale as ReplyLang), await getMoney()) };
       } catch (e) {
         const { message } = e as Error;
         console.warn(`[app] ASSISTANT: SQL ${m.model}: ${message}\n${query.sql}`);

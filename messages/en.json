@@ -164,6 +164,8 @@
   },
   "common": {
     "language": "Language",
+    "currency": "Currency",
+    "exchangeRate": "Exchange rate",
     "pageInfo": "{from}–{to} of {total}",
     "cancel": "Cancel",
     "save": "Save",

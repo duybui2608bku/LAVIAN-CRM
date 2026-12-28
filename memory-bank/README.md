@@ -40,8 +40,8 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **Trạng thái chờ:** giữ dữ liệu cũ và làm mờ (`fade-load` + `is-loading`, hoặc `DataTable loading`), lần đầu thì dòng xương. Lọc ngày qua URL dùng `useRangeNav`.
 - Trạng thái luôn là `StatusTag`. Xoá / cấm / đăng xuất luôn hỏi lại, không `window.confirm()`.
 - Server action đã `revalidatePath` thì không gọi thêm `router.refresh()`.
-- **Master chỉ dùng điện thoại:** thiết kế mobile trước, công và giá tour luôn VND.
-- **Tiền theo ngôn ngữ:** chỗ chỉ xem dùng `useMoney` (vi → VND, id / en → Rupiah). Ô nhập (`MoneyInput`), số trong form nhập và bản in dùng `formatRupiah`.
+- **Master chỉ dùng điện thoại:** thiết kế mobile trước; công và giá tour theo loại tiền chọn ở header (mặc định VND).
+- **Loại tiền chọn ở header** (cookie `currency`, mặc định VND ở mọi ngôn ngữ): chỗ chỉ xem dùng `useMoney`, server dùng `getMoney` (`lib/exchange-rate.ts`), tiền quảng cáo dùng `formatAdMoney`. Ô nhập (`MoneyInput`), số trong form nhập và bản in dùng `formatRupiah`.
 
 ### Dữ liệu
 - **Khách:** SĐT không trùng giữa các khách chưa xoá (so nguyên văn: `customers_phone_active_uidx`; so theo chữ số: `customers_phone_digits_uidx`). Danh sách chỉ lấy `thread_link`, không tải `thread` / `picture`.
@@ -60,6 +60,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Mỗi lượt hỏi đáp lưu ở `assistant_messages` (đã che SĐT, email; chỉ server ghi). Trang **Câu hỏi trợ lý** (`/feedback/assistant`, quản trị viên): lọc "Chưa có thông tin" để biết cần bổ sung gì.
 
 ### Kết nối ngoài
+- **Tỷ giá IDR / VND:** Frankfurter, lỗi thì fawazahmed0 (miễn phí, không cần khoá), server lưu tạm 6 giờ; cả hai lỗi thì dùng tỷ giá gần nhất, chưa có thì `FALLBACK_RATE`.
 - **Facebook Ads:** 3 tài khoản ở `FB_AD_ACCOUNTS` (`lib/marketing.ts`). `FB_TOKEN` có hạn; hết hạn hoặc thiếu quyền ở 1 tài khoản là cả số quảng cáo báo lỗi.
 - **SMAX** (`SMAX_TOKEN`), **Pancake** (`PANCAKE_JWT`, khách WhatsApp đến từ quảng cáo nào), **Meta CAPI** (gửi sự kiện Lead / Schedule / Purchase).
 - **Beeknoee** (`BEEKNOEE_API_KEY`, chuẩn OpenAI, **trả phí theo token từ 24/12/2026**): Kiểm tra booking, Lý do chưa đặt lịch và Trợ lý CRM. Model ở `lib/beeknoee.ts`. Hết số dư thì cả ba ngừng chạy.
@@ -75,6 +76,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-28 — Chọn loại tiền và tỷ giá theo ngày ở header (openspec header-currency)
+- **Thay đổi:** header có ô chọn VND / IDR kèm tỷ giá đang dùng (điện thoại: tỷ giá trong danh sách mở ra). Mặc định VND ở mọi ngôn ngữ, nhớ bằng cookie. Tỷ giá cố định 1,6 thay bằng tỷ giá lấy hằng ngày (khoảng 1,41), nên số VND thấp hơn trước khoảng 12%. Marketing, công và giá tour của Master, số liệu Trợ lý CRM cùng theo ô chọn; công Master không còn làm tròn nghìn.
+- **File ảnh hưởng:** `lib/currency.ts`, `lib/exchange-rate.ts`, `components/common/currency.tsx`, `components/layout/currency-select.tsx`, `components/layout/app-shell.tsx`, `hooks/use-money.ts`, `lib/{reports,assistant-data,assistant-server,assistant-knowledge}.ts`, các màn Báo cáo / Marketing / Tour / Lịch sử, `messages/*.json`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Số VND của kỳ cũ đổi theo tỷ giá hôm nay vì không lưu tỷ giá từng ngày. Không có migration.
+
 ### 2026-12-28 — Trợ lý CRM: lệnh gạch chéo /new, /help… (openspec assistant-commands)
 - **Thay đổi:** gõ `/` ở ô nhập hiện danh sách lệnh: `/help`, `/new` (phiên mới, dùng lại API xoá hội thoại, không hỏi lại), `/feedback`; quản trị viên thêm `/revenue`, `/ads`. Nhận cả chữ bị Telex thêm dấu (`/ád`). Lệnh sai không gửi cho AI. Đang xoá hội thoại thì chưa nhận câu mới.
 - **File ảnh hưởng:** `lib/assistant-commands.ts` (+ test), `components/layout/assistant.tsx`, `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/assistant-commands/`
