@@ -34,7 +34,7 @@ export function LanguageSelect() {
     <Select
       value={locale}
       aria-label="Language"
-      className="w-20 shrink-0"
+      className="w-26 shrink-0"
       popupMatchSelectWidth={false}
       onChange={(v: Locale) => {
         try {
