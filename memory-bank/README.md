@@ -75,6 +75,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-28 — Trợ lý CRM: lệnh gạch chéo /new, /help… (openspec assistant-commands)
+- **Thay đổi:** gõ `/` ở ô nhập hiện danh sách lệnh: `/help`, `/new` (phiên mới, dùng lại API xoá hội thoại, không hỏi lại), `/feedback`; quản trị viên thêm `/revenue`, `/ads`. Nhận cả chữ bị Telex thêm dấu (`/ád`). Lệnh sai không gửi cho AI. Đang xoá hội thoại thì chưa nhận câu mới.
+- **File ảnh hưởng:** `lib/assistant-commands.ts` (+ test), `components/layout/assistant.tsx`, `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/assistant-commands/`
+- **Còn dở / ghi chú:** đã xem trên trang tĩnh với dữ liệu mẫu (máy tính, điện thoại); chưa thử trên CRM thật. Thêm lệnh: thêm vào `COMMANDS`, nhãn `assistant.commands`, xử lý ở `run`.
+
 ### 2026-12-28 — Nâng cấp dịch vụ khi Master đã nhận tour (openspec upgrade-after-claim)
 - **Thay đổi:** Master đã nhận tour, chưa xác nhận: Sales đổi được dòng thẻ sang dịch vụ khác cùng nhóm có giá cao hơn, tour đổi theo và giữ Master. Tour đã xác nhận thì khoá. Tour tới ngày vẫn hỏi khách đã làm dịch vụ cũ chưa.
 - **File ảnh hưởng:** `supabase/migrations/20261228100000_upgrade_after_claim.sql`, `components/cards/edit-item-button.tsx`, `app/(app)/cards/actions.ts`, `messages/*.json`, `lib/assistant-knowledge.ts`, `openspec/changes/upgrade-after-claim/`

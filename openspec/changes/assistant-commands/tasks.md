@@ -1,0 +1,5 @@
+- [x] 1.1 `lib/assistant-commands.ts` + test
+- [x] 1.2 Danh sách lệnh trong khung chat, 3 ngôn ngữ
+- [x] 1.3 Kho kiến thức chatbot
+- [x] 2.1 typecheck, lint, test
+- [x] 2.2 Xem trên trình duyệt: máy tính, điện thoại (trang tĩnh, dữ liệu mẫu)
