@@ -227,6 +227,15 @@ type Period = { from: string; to: string };
 
 /** Vạch dọc ngăn các nhóm cột. */
 const GROUP_LINE = "border-l! border-l-border!";
+/**
+ * Nền nhạt của từng nhóm cột: tiêu đề nhóm đậm nhất, rồi cột tổng, rồi cột thường. Phủ bằng background-image
+ * để nền khi rê chuột và nền dòng Tổng vẫn hiện bên dưới.
+ */
+const TINT = {
+  messages: { head: "from-info/20 to-info/20", strong: "from-info/12 to-info/12", cell: "from-info/5 to-info/5" },
+  booking: { head: "from-success/20 to-success/20", strong: "from-success/12 to-success/12", cell: "from-success/5 to-success/5" },
+  results: { head: "from-warning/20 to-warning/20", strong: "from-warning/12 to-warning/12", cell: "from-warning/5 to-warning/5" },
+};
 /** Số 0 trong bảng nhân viên (chủ dự án yêu cầu 26/12/2026). */
 const ZERO = <span className="text-muted-foreground">-</span>;
 
@@ -300,7 +309,7 @@ function StaffTable({
   const messages = (r: Row) => (r.data == null ? null : r.data + (r.followUp ?? 0));
   const result = (key: "scheduled" | "arrived" | "cancelled" | "rescheduled" | "waiting", title: string, strong?: boolean): Cell =>
     ({ key, title, strong, sort: (r) => r[key], render: (r) => count(r[key], r[key], r.scheduled) });
-  const groups: { key: string; title: string; cells: Cell[] }[] = [
+  const groups: { key: keyof typeof TINT; title: string; cells: Cell[] }[] = [
     { key: "messages", title: t("group.messages"), cells: [
       { key: "data", title: t("col.data"), sort: (r) => r.data ?? -1, render: (r) => smaxCell(r.data, messages(r)) },
       { key: "followUp", title: t("col.followUp"), sort: (r) => r.followUp ?? -1, render: (r) => smaxCell(r.followUp, messages(r)) },
@@ -322,8 +331,9 @@ function StaffTable({
       result("waiting", tp("notArrived")),
     ] },
   ];
-  const cellClass = (c: Cell, first: boolean) => cn(first && GROUP_LINE, c.strong && "font-semibold!");
-  const cells = groups.flatMap((g) => g.cells.map((c, i) => ({ ...c, className: cellClass(c, i === 0) })));
+  const cellClass = (g: keyof typeof TINT, c: Cell, first: boolean) =>
+    cn("bg-linear-to-r", c.strong ? TINT[g].strong : TINT[g].cell, first && GROUP_LINE, c.strong && "font-semibold!");
+  const cells = groups.flatMap((g) => g.cells.map((c, i) => ({ ...c, className: cellClass(g.key, c, i === 0) })));
   const person = (r: StaffRow) => (
     <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
       {badge(r)}
@@ -355,9 +365,9 @@ function StaffTable({
   const columns: TableProps<StaffRow>["columns"] = [
     { key: "name", title: t("col.staff"), fixed: "left", width: 180, render: (_, r) => person(r) },
     ...groups.map((g) => ({
-      key: g.key, title: g.title, align: "center" as const, className: GROUP_LINE,
+      key: g.key, title: g.title, align: "center" as const, className: cn("bg-linear-to-r font-semibold!", TINT[g.key].head, GROUP_LINE),
       children: g.cells.map((c, i) => ({
-        key: c.key, title: c.title, align: "right" as const, className: cellClass(c, i === 0),
+        key: c.key, title: c.title, align: "right" as const, className: cellClass(g.key, c, i === 0),
         sorter: overview ? (a: StaffRow, b: StaffRow) => c.sort(a) - c.sort(b) : undefined,
         render: (_: unknown, r: StaffRow) => c.render(r, r),
       })),
