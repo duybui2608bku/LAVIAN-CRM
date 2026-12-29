@@ -80,7 +80,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 ### 2026-12-29 — Xoá bảng, cột không dùng (openspec drop-unused-db)
 - **Thay đổi:** migration xoá 3 bảng 0 dòng (`appointment_performers`, `appointment_photos`, `customer_reminders`) cùng hàm, trigger, policy, cron đi kèm và 5 cột (`customers.rating` / `voucher_code` / `voucher_date`, `clinic_appointments.service_ids`, `customer_portrait_entries.message_ref`). Code thôi đọc các chỗ này; popup 360° bỏ khung "Việc tiếp theo" (luôn trống).
 - **File ảnh hưởng:** `supabase/migrations/20261229150000_drop_unused.sql`, `app/(app)/{appointments,customers,services}/*`, `components/{appointments,customers}/*`, `lib/{appointments,customers,customer-options,chat-summary}.ts`, `types/{appointment,customer,customer-360}.ts`, `messages/*.json`, `openspec/changes/drop-unused-db/`
-- **Còn dở / ghi chú:** migration CHƯA chạy, phải chạy SAU khi code lên production (bản cũ còn đọc cột). Xoá tay bucket `ba-photos` ở Dashboard. Chưa xem trên trình duyệt.
+- **Còn dở / ghi chú:** PR #349 đã merge; migration ĐÃ chạy trên DB thật 29/12 sau khi production lên bản mới (qua Supabase MCP, theo yêu cầu người dùng). Còn xoá tay bucket `ba-photos` ở Dashboard. Chưa xem trên trình duyệt.
 
 ### 2026-12-29 — Thẻ đã hoàn hết tiền không còn tính là Đã mua (openspec refunded-card-no-purchase)
 - **Thay đổi:** thẻ hoàn hết số đã thu (gồm cọc) thì lịch hiện lại Đã đến, Sales chọn được Đã đến không mua; hoàn một phần vẫn là Đã mua. Luật ở `isSoldCard`, server hỏi qua `soldAppointmentIds`. Khách mua / Trung bình đơn ở dải số liệu Quản lý bán hàng cũng bỏ các thẻ này. Không có migration.
