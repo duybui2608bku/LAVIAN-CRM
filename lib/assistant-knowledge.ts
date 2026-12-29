@@ -342,7 +342,7 @@ Hoàn và huỷ:
 - {assistant.title} trả lời số liệu thật (doanh thu, thẻ, lịch hẹn, khách, tour, nghỉ phép) cho quản trị viên, chỉ xem, không sửa được dữ liệu. Các vai trò khác xem số ở trang báo cáo của bộ phận mình.
 - Quản trị viên hỏi {assistant.title} về quảng cáo Facebook thì hỏi gì trả lời nấy. "Nay tiêu bao nhiêu": một câu gồm chi tiêu, tin nhắn, chi phí mỗi tin. Hỏi thêm khách tiềm năng, Booking, so với kỳ trước: có thẻ số liệu và biểu đồ theo ngày. "Camp nào ổn": thẻ có thêm chiến dịch chia nhóm {assistant.ads.good}, {assistant.ads.weak}, {assistant.ads.normal}, {assistant.ads.few}. Nhóm tính theo chi tiêu / tin nhắn so với trung bình cả kỳ: rẻ hơn 15% là tốt, đắt hơn 30% là nên xem lại, có Booking với chi phí hợp lý cũng là tốt. Trên máy tính bấm {assistant.expand} để xem rộng hơn. Bật, tắt chiến dịch vẫn làm ở trang {nav.marketing}.
 - Lệnh nhanh: gõ / ở ô nhập của {assistant.title} rồi chọn. /help: {assistant.commands.help}. /new: {assistant.commands.new}, {assistant.title} cũng quên các câu cũ. /feedback: {assistant.commands.feedback}. Chỉ quản trị viên có /revenue: {assistant.commands.revenue}, và /ads: {assistant.commands.ads}.
-- Câu hỏi gửi {assistant.title} được lưu lại; quản trị viên xem ở {nav.assistantLog} để bổ sung hướng dẫn.`,
+- Câu hỏi gửi {assistant.title} được lưu lại để bổ sung hướng dẫn.`,
   },
   {
     id: "ratings",

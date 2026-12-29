@@ -55,7 +55,7 @@ test("quản trị viên thấy đủ 2 nhóm", () => {
   assert.deepEqual(admin[0].children, []);
   for (const [parent, report] of [["customers", "telesales"], ["appointments", "salesReport"], ["tour", "masterReport"]])
     assert.equal(main.find((i) => i.key === parent)?.children.at(-1)?.key, report);
-  assert.deepEqual(main.at(-1)?.children.map((c) => c.key), ["assistantLog"]);
+  assert.deepEqual(main.at(-1)?.children, []); // Câu hỏi trợ lý ẩn khỏi menu
 });
 
 test("gõ thẳng địa chỉ: cùng luật với menu", () => {
