@@ -3,8 +3,8 @@ import "server-only";
 import { BEEKNOEE_API, BEEKNOEE_MODEL } from "@/lib/beeknoee";
 import { AppError, normalizeError } from "@/lib/errors";
 import { te } from "@/lib/errors/translate";
-import { confirmFake, localDayTime, mergeChats, numberedChat, parseAnswers, uniqueRefs, type Answer, type ChatToJudge, type ThreadRef } from "@/lib/booking-check";
-import { fetchMessagesByRef, threadRef, type ChatMessage } from "@/lib/smax-messages";
+import { channelOf, confirmFake, localDayTime, mergeChats, numberedChat, parseAnswers, uniqueRefs, type Answer, type ChatToJudge, type ThreadRef } from "@/lib/booking-check";
+import { fetchMessagesByRef, threadLink, threadRef, type ChatMessage, type OtherChat } from "@/lib/smax-messages";
 import { threadRefsByPhone } from "@/lib/smax-threads";
 
 /** Gộp nhiều booking 1 request: đỡ gửi lại phần hướng dẫn, đỡ chạm hạn mức request / phút. */
@@ -65,7 +65,20 @@ export async function customerChat({ link, phone, created_at, until }: { link: s
   })));
 }
 
-export async function askAi(system: string, content: string, timeout = AI_TIMEOUT): Promise<string> {
+/** Hội thoại ở kênh WA / IG khác của khách (cùng SĐT, không tính hội thoại đang gắn), chỉ các kênh có tin. */
+export async function otherChats(link: string | null, phone: string): Promise<OtherChat[]> {
+  const linked = threadRef(link);
+  const refs = uniqueRefs(linked, await threadRefsByPhone(phone)).filter((ref) => ref !== linked);
+  const chats = await Promise.all(refs.map(async (ref) => {
+    const load = () => fetchMessagesByRef(ref);
+    // 404 = khách chưa nhắn kênh này. Lỗi khác thì thử lại 1 lần, như `readChat`.
+    const messages = await load().catch((e: Error) => (e.cause === 404 ? [] : load()));
+    return { link: threadLink(ref), channel: channelOf(ref.page), messages };
+  }));
+  return chats.filter((c) => c.messages.length);
+}
+
+export async function askAi(system: string, content: string, timeout = AI_TIMEOUT, maxTokens = 4000): Promise<string> {
   const key = process.env.BEEKNOEE_API_KEY;
   if (!key) throw new AppError(await te("missingBeeknoeeKey"));
   const res = await fetch(BEEKNOEE_API, {
@@ -76,7 +89,7 @@ export async function askAi(system: string, content: string, timeout = AI_TIMEOU
     body: JSON.stringify({
       model: CHECK_MODEL,
       temperature: 0,
-      max_tokens: 4000,
+      max_tokens: maxTokens,
       reasoning_effort: "none", // xếp loại ngắn, không cần suy nghĩ dài
       response_format: { type: "json_object" },
       messages: [{ role: "system", content: system }, { role: "user", content }],

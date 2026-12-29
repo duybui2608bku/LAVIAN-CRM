@@ -8,11 +8,14 @@ import dayjs from "dayjs";
 import { cn } from "@/lib/utils";
 import type { ChatMessage } from "@/lib/smax-messages";
 
+// Hàm cố định: React chỉ gọi lúc mount, đổi nội dung (dịch / bản gốc) không làm nhảy chỗ đang đọc.
+const toLatest = (el: HTMLDivElement | null) => { if (el) el.scrollTop = el.scrollHeight; };
+
 /** Bong bóng chat SMAX (cũ → mới): khách bên trái, Lavian bên phải, vạch ngày. Mount là cuộn xuống tin mới nhất. */
 export function ChatBubbles({ messages, className }: { messages: ChatMessage[]; className?: string }) {
   const t = useTranslations("appointments");
   return <Image.PreviewGroup>
-    <div ref={(el) => { if (el) el.scrollTop = el.scrollHeight; }}
+    <div ref={toLatest}
       className={cn("max-h-[65vh] space-y-1.5 overflow-y-auto bg-muted px-4 py-3", className)}>
       {messages.map((m, i) => {
         const day = dayjs(m.at).format("DD/MM/YYYY");

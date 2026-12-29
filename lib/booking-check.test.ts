@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { confirmFake, countGroups, groupOf, localTime, maskPrivate, mergeChats, numberedChat, parseAnswers, resultOf, uniqueRefs, type BookingCheck } from "./booking-check.ts";
+import { confirmFake, countGroups, groupOf, localTime, maskPrivate, mergeChats, numberedChat, parseAnswers, resultOf, reversibleMask, uniqueRefs, type BookingCheck } from "./booking-check.ts";
 import type { ChatMessage } from "./smax-messages.ts";
 
 const msg = (id: string, out: boolean, text: string): ChatMessage => ({ id, out, text, at: "2026-12-20T18:30:00Z", images: [], files: 0 });
@@ -104,4 +104,13 @@ test("ảo phải được kết luận 2 lần", () => {
   assert.equal(confirmFake(a("no_date"), a("agreed"))?.verdict, "agreed");
   assert.equal(confirmFake(null, a("no_date"))?.verdict, "unclear");
   assert.equal(confirmFake(a("no_date"), null), null);
+});
+
+test("che rồi điền lại được khi dịch", () => {
+  const { mask, restore } = reversibleMask();
+  const a = mask("Bunga / 81200000001, wa 0812-3456-7890"), b = mask("https://x.co/a");
+  assert.equal(a, "Bunga / ⟦2⟧, wa ⟦1⟧");
+  assert.equal(restore(`Link: ${b}`), "Link: https://x.co/a");
+  assert.equal(restore(a), "Bunga / 81200000001, wa 0812-3456-7890");
+  assert.equal(restore("⟦9⟧"), "⟦9⟧");
 });

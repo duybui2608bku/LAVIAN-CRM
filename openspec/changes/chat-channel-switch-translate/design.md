@@ -1,0 +1,4 @@
+- **Tìm kênh khác:** `threadRefsByPhone` (đang dùng cho Kiểm tra booking, Tóm tắt AI), bỏ hội thoại đang gắn. Tải riêng ở nền để hội thoại chính vẫn hiện nhanh. Kênh trống hoặc 404 thì không hiện nút; lỗi khác thì báo, không coi là "không có tin".
+- **Dịch:** gửi `{số thứ tự: {from, text}}`, nhận `{số thứ tự: bản dịch}`. AI bỏ sót tin nào thì tin đó giữ bản gốc.
+- **Riêng tư:** SĐT, email, link đổi thành `⟦n⟧` trước khi gửi AI, nhận về thì điền lại (`maskPrivate` có tham số `hide`).
+- **Lưu tạm** ở trình duyệt theo tin cuối của hội thoại, không ghi DB. Đổi khách thì trở về bản gốc, để mở tin nhắn không tự gọi AI trả phí.

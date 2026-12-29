@@ -1,0 +1,5 @@
+- [x] Server: tin ở kênh khác, dịch tin nhắn
+- [x] Cửa sổ Tin nhắn: nút chuyển kênh, nút Dịch tiếng Việt
+- [x] 3 ngôn ngữ, `lib/assistant-knowledge.ts`
+- [x] typecheck, lint, test
+- [ ] Xem trên trình duyệt

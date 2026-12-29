@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-29 — Cửa sổ Tin nhắn: chuyển kênh WA / IG, AI dịch sang tiếng Việt (openspec chat-channel-switch-translate)
+- **Thay đổi:** khách có tin ở kênh khác (tìm theo SĐT) thì có nút chuyển `IG` / `WA-xxxx`, "Mở trong SMAX" theo kênh đang xem. Giao diện tiếng Việt có nút Dịch tiếng Việt / Xem bản gốc: dịch từng tin bằng Beeknoee, chỉ chạy khi bấm, không lưu DB; SĐT, email, link được che trước khi gửi rồi điền lại (`reversibleMask`). Nhãn "Có tin mới" ở tóm tắt AI tính theo mọi kênh. Không có migration.
+- **File ảnh hưởng:** `lib/{booking-check,booking-check-server,chat-summary,smax-messages,assistant-knowledge}.ts`, `app/(app)/appointments/actions.ts`, `components/appointments/{messages-modal,chat-bubbles}.tsx`, `messages/*.json`
+- **Còn dở / ghi chú:** đã thử dịch với AI thật bằng đoạn chat tự soạn; chưa xem trên trình duyệt. Tab Hội thoại ở hồ sơ 360° chưa có 2 nút này.
+
 ### 2026-12-29 — Xoá bảng, cột không dùng (openspec drop-unused-db)
 - **Thay đổi:** migration xoá 3 bảng 0 dòng (`appointment_performers`, `appointment_photos`, `customer_reminders`) cùng hàm, trigger, policy, cron đi kèm và 5 cột (`customers.rating` / `voucher_code` / `voucher_date`, `clinic_appointments.service_ids`, `customer_portrait_entries.message_ref`). Code thôi đọc các chỗ này; popup 360° bỏ khung "Việc tiếp theo" (luôn trống).
 - **File ảnh hưởng:** `supabase/migrations/20261229150000_drop_unused.sql`, `app/(app)/{appointments,customers,services}/*`, `components/{appointments,customers}/*`, `lib/{appointments,customers,customer-options,chat-summary}.ts`, `types/{appointment,customer,customer-360}.ts`, `messages/*.json`, `openspec/changes/drop-unused-db/`
