@@ -50,3 +50,10 @@ Số khách từ SMAX SHALL tải riêng; lỗi thì chỉ phần đó hiện g�
 #### Scenario: Tên không có tag trên SMAX
 - **WHEN** tài khoản không ghép được tag nhân viên
 - **THEN** ô Tin nhắn, Khách tiềm năng và bảng kênh báo lý do, các số khác vẫn hiện
+
+### Requirement: Năng suất làm việc
+Thời gian phản hồi SHALL là trung vị từ lúc khách mới nhắn tới câu trả lời đầu tiên. Booking ảo SHALL đếm Booking tạo trong kỳ thuộc nhóm ảo của trang Kiểm tra booking, tỉ lệ chia số lịch đã kiểm tra. Server SHALL chỉ trả số đếm cho Telesales, không trả kết quả từng lịch.
+
+#### Scenario: Khách nhắn ban đêm
+- **WHEN** 3 khách được trả lời sau 10 giây, 30 giây và 10 giờ
+- **THEN** Thời gian phản hồi là 30 giây

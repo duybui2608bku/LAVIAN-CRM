@@ -732,6 +732,16 @@
     "showAllSources": "Lihat semua sumber"
   },
   "performance": {
+    "productivity": "Produktivitas kerja",
+    "reply": "Waktu respons",
+    "replyCount": "{n} pelanggan baru sudah dibalas",
+    "followUpLate": "Follow-up terlambat",
+    "followUpLateSub": "Jatuh tempo pada periode ini, belum ditangani",
+    "fakeBookings": "Booking fiktif",
+    "fakeSub": "{pct} dari {n} janji yang sudah diperiksa",
+    "sec": "{s} detik",
+    "minSec": "{m} menit {s} detik",
+    "hourMin": "{h} jam {m} menit",
     "messages": "Pesan",
     "potential": "Pelanggan potensial",
     "ofMessages": "{pct} dari pesan",

@@ -1,8 +1,8 @@
 import { normalizeError } from "@/lib/errors";
 import { te } from "@/lib/errors/translate";
 import { rangeError } from "@/lib/reports";
-import { staffAlias, type ChannelCounts } from "@/lib/smax-inbox";
-import { fetchInboxReport } from "@/lib/smax-threads";
+import { staffAlias, type ChannelCounts, type ReplyStats } from "@/lib/smax-inbox";
+import { fetchInboxReport, fetchReplyStats } from "@/lib/smax-threads";
 import { must } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 import { personalStaffId } from "@/lib/telesales-personal-server";
@@ -12,9 +12,9 @@ export const maxDuration = 60; // kỳ dài phải đọc nhiều hội thoại 
 const MAX_DAYS = 92;
 
 /** `data` null mà không có `error` = tên không có tag nhân viên trên SMAX. */
-export type TelesalesChannelsResponse = { data: ChannelCounts | null; error?: string };
+export type TelesalesChannelsResponse = { data: ChannelCounts | null; reply?: ReplyStats; error?: string };
 
-/** Khách mới SMAX theo kênh và trạng thái của 1 Telesales (bỏ trống `staff` = cả đội), `?from=&to=&staff=`. Route Handler: chạy song song với báo cáo. */
+/** Khách mới SMAX theo kênh, trạng thái và thời gian trả lời của 1 Telesales (bỏ trống `staff` = cả đội), `?from=&to=&staff=`. Route Handler: chạy song song với báo cáo. */
 export async function GET(request: Request): Promise<Response> {
   try {
     const params = new URL(request.url).searchParams;
@@ -29,9 +29,9 @@ export async function GET(request: Request): Promise<Response> {
       alias = staffAlias(person?.user_name ?? "");
       if (!alias) return Response.json({ data: null } satisfies TelesalesChannelsResponse);
     }
-    const report = await fetchInboxReport(from, to);
+    const [report, reply] = await Promise.all([fetchInboxReport(from, to), fetchReplyStats(from, to, alias)]);
     const data = alias ? report.staff.find((s) => s.alias === alias)?.counts ?? null : report.total;
-    return Response.json({ data } satisfies TelesalesChannelsResponse);
+    return Response.json({ data, reply } satisfies TelesalesChannelsResponse);
   } catch (error) {
     const e = normalizeError(error);
     return Response.json({ data: null, error: e.message } satisfies TelesalesChannelsResponse, { status: e.status ?? 500 });

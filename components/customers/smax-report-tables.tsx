@@ -6,6 +6,7 @@ import { Table, Tooltip, type TableProps } from "antd";
 import { useLocale, useTranslations } from "next-intl";
 
 import { MetricList } from "@/components/common/metric-list";
+import { SourceIcon } from "@/components/common/source-icon";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
@@ -70,7 +71,13 @@ export function StaffName({ alias, name, avatars }: { alias: string; name: strin
   );
 }
 
-type ChannelRow = { key: string; label: string; counts: InboxCounts; strong?: boolean };
+/** Icon + tên kênh. `source` = value nguồn khách; dòng Khác / Tổng thì bỏ trống. */
+export function ChannelName({ source, label }: { source?: "whatsapp" | "instagrams"; label: string }) {
+  return <span className="inline-flex items-center gap-2 whitespace-nowrap">{source ? <SourceIcon source={source} className="size-4" /> : null}{label}</span>;
+}
+const CHANNEL_SOURCE = { wa: "whatsapp", ig: "instagrams" } as const;
+
+type ChannelRow = { key: string; label: React.ReactNode; counts: InboxCounts; strong?: boolean };
 
 /** Bảng theo kênh (mẫu "Inbox destination"): WA / IG / Tổng × trạng thái, ô kèm % theo dòng. */
 export function ChannelTable({ scope, channel, loading }: { scope: ChannelCounts | null; channel: InboxChannel | ""; loading: boolean }) {
@@ -81,9 +88,9 @@ export function ChannelTable({ scope, channel, loading }: { scope: ChannelCounts
   const rows: ChannelRow[] = !scope
     ? []
     : channel
-      ? [{ key: channel, label: CHANNEL_LABEL[channel], counts: scope[channel] }]
+      ? [{ key: channel, label: <ChannelName source={CHANNEL_SOURCE[channel]} label={CHANNEL_LABEL[channel]} />, counts: scope[channel] }]
       : [
-          ...INBOX_CHANNELS.map((c) => ({ key: c, label: CHANNEL_LABEL[c], counts: scope[c] })),
+          ...INBOX_CHANNELS.map((c) => ({ key: c, label: <ChannelName source={CHANNEL_SOURCE[c]} label={CHANNEL_LABEL[c]} />, counts: scope[c] })),
           { key: "total", label: t("total"), counts: sumChannels(scope), strong: true },
         ];
 

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Alert, Table, Tooltip, type TableProps } from "antd";
 import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeftRight, Bookmark, CalendarCheck, CalendarDays, ChartColumn, ClipboardList, Clock, CreditCard, Inbox, ListTodo, MessageSquareText, ShoppingBag, Star, UserCheck, X } from "lucide-react";
+import { ArrowLeftRight, Bookmark, CalendarCheck, CalendarDays, ChartColumn, ClipboardList, Clock, CreditCard, Gauge, Inbox, ListTodo, MessageSquareText, ShoppingBag, Star, UserCheck, X } from "lucide-react";
 
 import { getPersonalData, type PersonalData } from "@/app/(app)/customers/performance/actions";
 import type { TelesalesChannelsResponse } from "@/app/api/telesales-channels/route";
@@ -15,18 +15,23 @@ import { DataTable } from "@/components/common/data-table";
 import { FilterTabs } from "@/components/common/filter-tabs";
 import { NamePhone } from "@/components/common/name-phone";
 import { Section } from "@/components/common/section";
+import { StatCard } from "@/components/common/stat-card";
 import { staffLabel, staffName, type StaffRef } from "@/components/common/user-avatar";
 import { useMounted } from "@/hooks/use-mounted";
 import { ChannelTable } from "@/components/customers/smax-report-tables";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { DayBarChart } from "@/components/reports/telesales-charts";
-import { KpiCard, VisitReport } from "@/components/reports/telesales-personal-parts";
+import { Productivity, VisitReport } from "@/components/reports/telesales-personal-parts";
 import type { DateRange } from "@/lib/date-presets";
+import { vnDay } from "@/lib/kpi";
 import { formatPct } from "@/lib/percent";
 import { ratio } from "@/lib/reports";
 import { potentialOf, sumChannels } from "@/lib/smax-inbox";
 import { OUTCOMES, TODO_KINDS, type PersonalDay, type PersonalStats, type Todo, type TodoKind } from "@/lib/telesales-personal";
 import { cn } from "@/lib/utils";
+
+/** Giữ chỗ dòng gợi ý khi chưa có số: SMAX về sau không làm ô nhảy chiều cao. */
+const BLANK = "\u00a0";
 
 /** Khách mới SMAX của kỳ và người đang xem; null = đang tải. Gọi riêng vì SMAX mất vài giây, `reloads` tăng = bấm Tải lại. */
 function useChannels({ from, to }: DateRange, staff: string, reloads: number): TelesalesChannelsResponse | null {
@@ -74,7 +79,7 @@ export function TelesalesPersonalView({ staff, initialStaff, initialRange, initi
     setStaffId(nextStaff);
     setPending(true);
     const next = await getPersonalData(nextRange.from, nextRange.to, nextStaff || null)
-      .catch((e: Error): PersonalData => ({ report: null, todos: null, error: e.message }));
+      .catch((e: Error): PersonalData => ({ report: null, todos: null, fakes: null, error: e.message }));
     if (current !== requestId.current) return; // đã chọn kỳ / người khác
     setResult(next);
     setPending(false);
@@ -111,35 +116,41 @@ export function TelesalesPersonalView({ staff, initialStaff, initialRange, initi
       {result.error ? <Alert type="error" showIcon title={result.error} /> : null}
 
       <div className={cn("fade-load flex flex-col gap-4", pending && "is-loading")}>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5 compact:gap-2">
-          <KpiCard label={t("messages")} icon={MessageSquareText} iconTone="info" loading={!smax} value={fromSmax(messages)}
-            sub={smax?.data ? `${num(smax.data.ig.conversations)} Instagram · ${num(smax.data.wa.conversations)} WhatsApp` : null} />
-          <KpiCard label={t("potential")} icon={Star} loading={!smax} value={fromSmax(potential)} sub={share("ofMessages", potential, messages)} />
-          <KpiCard label={tt("card.bookings")} icon={Bookmark} value={count(cur?.bookings)} sub={share("ofMessages", cur?.bookings, messages)} />
-          <KpiCard label={t("deposits")} icon={CreditCard} iconTone="success" value={count(cur?.deposits)} sub={share("ofBookings", cur?.deposits, cur?.bookings)} />
-          <KpiCard label={t("scheduled")} icon={CalendarDays} iconTone="info" value={count(cur?.scheduled)}
-            sub={cur ? t("confirmSplit", { yes: num(cur.confirmed), no: num(cur.scheduled - cur.confirmed) }) : null} />
-          <KpiCard label={t("outcome.arrived")} icon={UserCheck} fill="primary" value={count(cur?.arrived)} sub={cur ? t("sameDay", { n: num(cur.sameDay) }) : null} />
-          <KpiCard label={t("bought")} icon={ShoppingBag} fill="success" value={count(cur?.bought)} sub={share("ofArrived", cur?.bought, cur?.arrived)} />
-          <KpiCard label={t("outcome.rescheduled")} icon={ArrowLeftRight} iconTone="warning" value={count(cur?.rescheduled)} sub={share("ofScheduled", cur?.rescheduled, cur?.scheduled)} />
-          <KpiCard label={t("outcome.cancelled")} icon={X} iconTone="destructive" value={count(cur?.cancelled)} sub={share("ofScheduled", cur?.cancelled, cur?.scheduled)} />
-          <KpiCard label={t("notArrived")} icon={Clock} value={count(cur ? cur.upcoming + cur.overdue : null)}
-            sub={cur ? t("notArrivedSplit", { upcoming: num(cur.upcoming), overdue: num(cur.overdue) }) : null} />
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-5 compact:gap-2">
+          <StatCard label={t("messages")} icon={MessageSquareText} iconTone="info" loading={!smax} value={fromSmax(messages)}
+            hint={smax?.data ? `${num(smax.data.ig.conversations)} Instagram · ${num(smax.data.wa.conversations)} WhatsApp` : BLANK} />
+          <StatCard label={t("potential")} icon={Star} loading={!smax} value={fromSmax(potential)} hint={share("ofMessages", potential, messages) ?? BLANK} />
+          <StatCard label={tt("card.bookings")} icon={Bookmark} value={count(cur?.bookings)} hint={share("ofMessages", cur?.bookings, messages) ?? BLANK} />
+          <StatCard label={t("deposits")} icon={CreditCard} iconTone="success" value={count(cur?.deposits)} hint={share("ofBookings", cur?.deposits, cur?.bookings) ?? BLANK} />
+          <StatCard label={t("scheduled")} icon={CalendarDays} iconTone="info" value={count(cur?.scheduled)}
+            hint={cur ? t("confirmSplit", { yes: num(cur.confirmed), no: num(cur.scheduled - cur.confirmed) }) : BLANK} />
+          <StatCard label={t("outcome.arrived")} icon={UserCheck} iconTone="success" value={count(cur?.arrived)} hint={cur ? t("sameDay", { n: num(cur.sameDay) }) : BLANK} />
+          <StatCard label={t("bought")} icon={ShoppingBag} iconTone="success" value={count(cur?.bought)} hint={share("ofArrived", cur?.bought, cur?.arrived) ?? BLANK} />
+          <StatCard label={t("outcome.rescheduled")} icon={ArrowLeftRight} iconTone="warning" value={count(cur?.rescheduled)} hint={share("ofScheduled", cur?.rescheduled, cur?.scheduled) ?? BLANK} />
+          <StatCard label={t("outcome.cancelled")} icon={X} iconTone="destructive" value={count(cur?.cancelled)} hint={share("ofScheduled", cur?.cancelled, cur?.scheduled) ?? BLANK} />
+          <StatCard label={t("notArrived")} icon={Clock} value={count(cur ? cur.upcoming + cur.overdue : null)}
+            hint={cur ? t("notArrivedSplit", { upcoming: num(cur.upcoming), overdue: num(cur.overdue) }) : BLANK} />
         </div>
       </div>
 
       <TodoSection todos={result.todos} loading={pending} staff={staffId ? null : staff} />
 
       <div className={cn("fade-load flex flex-col gap-4", pending && "is-loading")}>
-        <Section className="surface p-4" icon={ChartColumn} title={t("byDay")}>
-          {data ? (
-            <DayBarChart ariaLabel={t("byDay")} labels={data.days.map((d) => dayjs(d.date).format("DD/MM"))}
-              series={[
-                { label: tt("card.bookings"), data: data.days.map((d) => d.bookings) },
-                { label: t("outcome.arrived"), data: data.days.map((d) => d.arrived) },
-              ]} />
-          ) : <div className="h-64 rounded-lg bg-muted/60" />}
-        </Section>
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <Section className="surface p-4" icon={ChartColumn} title={t("byDay")}>
+            {data ? (
+              <DayBarChart ariaLabel={t("byDay")} labels={data.days.map((d) => dayjs(d.date).format("DD/MM"))}
+                series={[
+                  { label: tt("card.bookings"), data: data.days.map((d) => d.bookings) },
+                  { label: t("outcome.arrived"), data: data.days.map((d) => d.arrived) },
+                ]} />
+            ) : <div className="h-64 rounded-lg bg-muted/60" />}
+          </Section>
+          <Section className="surface p-4" icon={Gauge} title={t("productivity")}>
+            <Productivity reply={smax?.reply ?? null} replyLoading={!smax} fakes={result.fakes} canCheck={Boolean(staff)} num={num} pct={pct}
+              late={result.todos?.filter((x) => x.kind === "followUp" && vnDay(x.at) >= range.from && vnDay(x.at) <= range.to).length ?? null} />
+          </Section>
+        </div>
 
         <div className="grid gap-4 xl:grid-cols-2">
           <Section className="surface p-4" icon={Inbox} title={t("channels")}>
