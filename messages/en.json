@@ -1954,7 +1954,7 @@
     "previous": "Compared with the previous period",
     "seller": "Sales",
     "unassigned": "Unassigned",
-    "value": "Card value sold",
+    "value": "Revenue",
     "collected": "Collected",
     "cards": "Cards",
     "average": "Avg {value} / card",
@@ -1981,7 +1981,21 @@
     "total": "Total",
     "empty": "No data in this period",
     "mine": "Commission this period {commission}. Voucher discounts {discount} ({n} cards).",
-    "overdue": "{n} past appointments across the team are still marked Not arrived. Update them for a correct close rate."
+    "overdue": "{n} past appointments across the team are still marked Not arrived. Update them for a correct close rate.",
+    "bought": "Buyers",
+    "allSellers": "All staff",
+    "revenueShare": "Revenue share",
+    "group": {
+      "customers": "Customers",
+      "revenue": "Revenue and payments",
+      "performance": "Sales performance",
+      "income": "Income"
+    },
+    "sub": {
+      "bought": "{pct} bought",
+      "paid": "{pct} collected",
+      "cards": "{n} cards"
+    }
   },
   "masterReport": {
     "master": "Master",

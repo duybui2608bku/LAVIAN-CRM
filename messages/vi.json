@@ -1954,8 +1954,8 @@
     "previous": "So với kỳ trước",
     "seller": "Sales",
     "unassigned": "Chưa gán",
-    "value": "G.Trị thẻ bán",
-    "collected": "Đã thu",
+    "value": "Doanh thu",
+    "collected": "Thực thu",
     "cards": "Số thẻ",
     "average": "TB {value} / thẻ",
     "arrived": "KH đến",
@@ -1981,7 +1981,21 @@
     "total": "Tổng",
     "empty": "Chưa có số liệu trong kỳ",
     "mine": "Hoa hồng trong kỳ {commission}. Voucher đã giảm {discount} ({n} thẻ).",
-    "overdue": "{n} lịch hẹn của cả team đã qua ngày mà còn Chưa đến. Cập nhật trạng thái thì tỉ lệ chốt mới đúng."
+    "overdue": "{n} lịch hẹn của cả team đã qua ngày mà còn Chưa đến. Cập nhật trạng thái thì tỉ lệ chốt mới đúng.",
+    "bought": "Khách mua",
+    "allSellers": "Tất cả nhân viên",
+    "revenueShare": "Tỷ trọng doanh thu",
+    "group": {
+      "customers": "Khách hàng",
+      "revenue": "Doanh thu và thanh toán",
+      "performance": "Hiệu quả bán hàng",
+      "income": "Thu nhập"
+    },
+    "sub": {
+      "bought": "{pct} mua",
+      "paid": "{pct} đã thu",
+      "cards": "{n} thẻ"
+    }
   },
   "masterReport": {
     "master": "Master",
