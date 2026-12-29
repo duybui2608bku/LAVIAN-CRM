@@ -298,6 +298,7 @@
     "openProfile": "Mở hồ sơ khách 360°"
   },
   "nav": {
+    "performance": "Hiệu suất cá nhân",
     "permissions": "Phân quyền",
     "tour": "Tour",
     "appointments": "Quản lý bán hàng",
@@ -729,6 +730,37 @@
     "funnelNote": "Tỉ lệ mỗi bước tính trên Tin nhắn. Đếm theo việc xảy ra trong kỳ, gồm cả khách đặt từ kỳ trước, đến kỳ này.",
     "hidden": "Kỳ này còn dữ liệu sheet cũ chưa tính: {customers} khách, {bookings} lịch hẹn, {revenue} tiền thu.",
     "showAllSources": "Xem tất cả nguồn"
+  },
+  "performance": {
+    "team": "Cả đội",
+    "deposits": "Booking có cọc",
+    "scheduled": "Lịch hẹn",
+    "showRate": "Tỉ lệ đến",
+    "ofSettled": "{n} lịch đã tới giờ",
+    "sameDay": "{n} đến trong ngày",
+    "bought": "Khách mua",
+    "outcomes": "Kết quả lịch hẹn",
+    "outcome": {
+      "arrived": "Khách đến",
+      "rescheduled": "Đổi lịch",
+      "cancelled": "Khách huỷ",
+      "overdue": "Quá giờ chưa đến",
+      "upcoming": "Chưa tới giờ"
+    },
+    "channels": "Khách mới theo kênh",
+    "daily": "Chi tiết từng ngày",
+    "date": "Ngày",
+    "empty": "Chưa có số liệu trong kỳ",
+    "todo": "Việc cần làm",
+    "todoKind": {
+      "overdue": "Quá giờ hẹn",
+      "unconfirmed": "Chưa xác nhận đến hết ngày mai",
+      "followUp": "Quá hạn liên hệ lại"
+    },
+    "todoEmpty": "Đã xong hết việc ở mục này",
+    "visitAt": "Giờ hẹn",
+    "dueAt": "Hạn liên hệ",
+    "customer": "Khách hàng"
   },
   "telesales": {
     "title": "Báo cáo Telesales",

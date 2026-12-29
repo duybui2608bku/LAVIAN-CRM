@@ -83,3 +83,11 @@ export const salesReportScope = (p: { role?: string | null; department?: string 
 /** Ai xem được Báo cáo Master (/tour/report): quản trị viên + Master Leader (Telesales Leader có tour.view nhưng không xem công Master). */
 export const canViewMasterReport = (p: { role?: string | null; department?: string | null } | null | undefined): boolean =>
   p?.role === "admin" || p?.department === "technician_leader";
+
+/** Ai xem được Hiệu suất cá nhân của Telesales (/customers/performance): "team" = chọn từng người hoặc cả đội, "own" = chỉ số của mình. */
+export const telesalesReportScope = (p: { department?: string | null; permissions: readonly string[] }): "team" | "own" | null =>
+  p.permissions.includes("telesales.view") ? "team" : p.department === "telesales" ? "own" : null;
+
+/** Người được tính số: phạm vi "own" thì luôn là chính mình, bỏ qua id gửi lên. null = cả đội. */
+export const reportStaffId = (scope: "team" | "own", me: string, asked: string | null): string | null =>
+  scope === "own" ? me : asked || null;

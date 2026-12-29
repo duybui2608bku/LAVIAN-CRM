@@ -298,6 +298,7 @@
     "openProfile": "Open customer 360° profile"
   },
   "nav": {
+    "performance": "Personal performance",
     "permissions": "Permissions",
     "tour": "Tours",
     "appointments": "Sales Management",
@@ -729,6 +730,37 @@
     "funnelNote": "Each rate is relative to Messages. Counts what happened in the period, including customers who booked last period and arrived in this one.",
     "hidden": "This period has old sheet data that is not counted: {customers} customers, {bookings} appointments, {revenue} collected.",
     "showAllSources": "Show all sources"
+  },
+  "performance": {
+    "team": "Whole team",
+    "deposits": "Bookings with deposit",
+    "scheduled": "Appointments",
+    "showRate": "Show-up rate",
+    "ofSettled": "{n} appointments due",
+    "sameDay": "{n} same-day",
+    "bought": "Buyers",
+    "outcomes": "Appointment outcomes",
+    "outcome": {
+      "arrived": "Showed up",
+      "rescheduled": "Rescheduled",
+      "cancelled": "Cancelled",
+      "overdue": "Past due, not arrived",
+      "upcoming": "Not yet due"
+    },
+    "channels": "New customers by channel",
+    "daily": "Daily details",
+    "date": "Date",
+    "empty": "No data in this period",
+    "todo": "To do",
+    "todoKind": {
+      "overdue": "Past appointment time",
+      "unconfirmed": "Unconfirmed through tomorrow",
+      "followUp": "Follow-up overdue"
+    },
+    "todoEmpty": "Nothing left to do here",
+    "visitAt": "Appointment",
+    "dueAt": "Follow-up due",
+    "customer": "Customer"
   },
   "telesales": {
     "title": "Leader Telesales",

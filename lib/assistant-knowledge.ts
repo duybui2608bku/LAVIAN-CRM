@@ -418,6 +418,21 @@ Hoàn và huỷ:
 - Tour đã qua ngày mà chưa Master nào nhận thì không được tính vào báo cáo: quản trị viên gán Master ở trang {nav.tour}.`,
   },
   {
+    id: "telesales_performance",
+    href: "/customers/performance",
+    overview: "{nav.performance}: kết quả làm việc của từng Telesales và danh sách việc cần làm ngay. Trong menu nằm dưới {nav.customers}.",
+    detail: `
+- Telesales chỉ thấy số của mình. Trưởng nhóm Telesales và quản trị viên chọn được từng người ở ô chọn nhân viên, bỏ trống là {performance.team}. Bấm tên nhân viên ở bảng {telesales.staffTitle} cũng mở trang này, đúng khoảng ngày đang xem.
+- {performance.todo}: tính theo lúc này, không theo khoảng ngày. {performance.todoKind.overdue}: lịch đã qua giờ hẹn mà còn {appointments.visitStatus.waiting}; khách không đến thì đổi sang {appointments.visitStatus.rescheduled} hoặc {appointments.visitStatus.cancelled}, khách đã đến thì nhờ Sales cập nhật. {performance.todoKind.unconfirmed}: lịch từ giờ tới hết ngày mai còn {appointments.bookingStatus.pending}. {performance.todoKind.followUp}: khách ở trang {nav.potential} đã quá hạn liên hệ lại. Bấm tên khách để mở hồ sơ.
+- {telesales.col.data}: khách mới trên SMAX mang tag tên nhân viên, tải sau vài giây, xem tối đa 92 ngày. Hiện gạch ngang thì rê chuột để xem lý do.
+- {telesales.card.bookings}: lịch tạo trong kỳ, phần trăm là chia {telesales.col.data}. {performance.deposits}: trong số đó, khách có tiền cọc, phần trăm là chia {telesales.card.bookings}.
+- {performance.scheduled}: lịch có ngày hẹn trong kỳ, kể cả lịch tạo từ kỳ trước. Mỗi lịch thuộc đúng một kết quả: {performance.outcome.arrived}, {performance.outcome.rescheduled}, {performance.outcome.cancelled}, {performance.outcome.overdue}, {performance.outcome.upcoming}.
+- {performance.showRate} = {performance.outcome.arrived} chia lịch đã tới giờ (bỏ {performance.outcome.upcoming}, vẫn gồm lịch huỷ và đổi). Khác với {telesales.col.showUp} ở trang {nav.telesales}, số đó chia cho Booking tạo trong kỳ.
+- {performance.bought}: khách đến trong kỳ mà lịch đó có thẻ chưa huỷ, chưa hoàn hết tiền; phần trăm là chia {performance.outcome.arrived}. Trang này không hiện số tiền.
+- {performance.channels}: khách mới theo trạng thái tag trên SMAX, giống bảng {smaxReport.byChannel} ở trang {nav.smaxReport}.
+- Xem {performance.team} thì gồm cả lịch và khách chưa gán Telesales, nên có thể cao hơn các người cộng lại.`,
+  },
+  {
     id: "telesales_report",
     href: "/reports/telesales",
     overview: "{nav.telesales}: hiệu suất nhóm Telesales, dành cho Trưởng nhóm Telesales và quản trị viên. Trong menu nằm dưới {nav.customers}.",
