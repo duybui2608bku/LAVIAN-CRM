@@ -120,7 +120,7 @@ function periodStats(
   return s;
 }
 
-const sourceOf = (s: string | null): BookingSource =>
+export const sourceOf = (s: string | null): BookingSource =>
   s === "instagrams" || s === "whatsapp" ? s : "other";
 
 export type BookingDetail = { created_at: string; customer: TelesalesAppointment["customer"] | null };

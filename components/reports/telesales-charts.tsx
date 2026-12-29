@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import {
+  BarElement,
   CategoryScale,
   Chart as ChartJS,
   Filler,
@@ -15,9 +16,9 @@ import {
   type Plugin,
 } from "chart.js";
 import { FunnelController, TrapezoidElement } from "chartjs-chart-funnel";
-import { Chart, Line } from "react-chartjs-2";
+import { Bar, Chart, Line } from "react-chartjs-2";
 
-ChartJS.register(FunnelController, TrapezoidElement, LineElement, PointElement, LinearScale, CategoryScale, Filler, Tooltip, Legend);
+ChartJS.register(BarElement, FunnelController, TrapezoidElement, LineElement, PointElement, LinearScale, CategoryScale, Filler, Tooltip, Legend);
 
 type Palette = { primary: string; series2: string; fg: string; muted: string; border: string; card: string; font: string };
 const FALLBACK: Palette = {
@@ -243,6 +244,74 @@ export function TrendChart({ labels, series, ariaLabel }: { labels: string[]; se
           })),
         }}
       />
+    </div>
+  );
+}
+
+/** In số lên đầu cột khi cột đủ rộng (kỳ dài cột hẹp thì xem ở tooltip). */
+const barValues = (color: string, font: string): Plugin<"bar"> => ({
+  id: "barValues",
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart;
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.font = `600 11px ${font}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    chart.data.datasets.forEach((set, i) => {
+      if (!chart.isDatasetVisible(i)) return;
+      chart.getDatasetMeta(i).data.forEach((el, j) => {
+        const { x, y, base, width } = el.getProps(["x", "y", "base", "width"], true) as { x: number; y: number; base: number; width: number };
+        const text = String(set.data[j]);
+        if (base - y >= 18 && ctx.measureText(text).width + 2 <= width) ctx.fillText(text, x, y + 4);
+      });
+    });
+    ctx.restore();
+  },
+});
+
+/** Biểu đồ cột đôi theo ngày (2 series, 1 trục). */
+export function DayBarChart({ labels, series, ariaLabel }: { labels: string[]; series: [TrendSeries, TrendSeries]; ariaLabel: string }) {
+  const p = usePalette();
+  const colors = [p.primary, p.series2];
+  const plugins = React.useMemo(() => [barValues(p.card, p.font)], [p]);
+  const options: ChartOptions<"bar"> = {
+    maintainAspectRatio: false,
+    animation: { duration: 400 },
+    interaction: { mode: "index", intersect: false },
+    font: { family: p.font },
+    scales: {
+      x: {
+        grid: { display: false },
+        border: { color: p.border },
+        ticks: { color: p.muted, font: { size: 11, family: p.font }, maxRotation: 0, autoSkipPadding: 12 },
+      },
+      y: {
+        beginAtZero: true,
+        grid: { color: alpha(p.border, 0.8) },
+        border: { display: false },
+        ticks: { color: p.muted, font: { size: 11, family: p.font }, precision: 0, maxTicksLimit: 5 },
+      },
+    },
+    plugins: {
+      legend: {
+        position: "top",
+        align: "start",
+        labels: { color: p.fg, usePointStyle: true, pointStyle: "circle", boxWidth: 8, boxHeight: 8, font: { size: 12, family: p.font } },
+      },
+      tooltip: { usePointStyle: true, boxPadding: 4 },
+    },
+  };
+  return (
+    <div className="relative h-64">
+      {/* key: react-chartjs-2 chỉ đọc `plugins` lúc tạo biểu đồ → đổi theme thì tạo lại. */}
+      <Bar key={p.card} aria-label={ariaLabel} role="img" options={options} plugins={plugins}
+        data={{
+          labels,
+          datasets: series.map((s, i) => ({
+            label: s.label, data: s.data, backgroundColor: colors[i], borderRadius: 4, maxBarThickness: 24, categoryPercentage: 0.7, barPercentage: 0.9,
+          })),
+        }} />
     </div>
   );
 }

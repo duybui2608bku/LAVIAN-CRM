@@ -5,151 +5,155 @@ import Link from "next/link";
 import { Alert, Table, Tooltip, type TableProps } from "antd";
 import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
-import { CalendarCheck, CalendarDays, CalendarPlus, Inbox, ListTodo, Percent, PieChart, ShoppingBag, Target, TrendingUp, UserCheck, UserPlus, Wallet } from "lucide-react";
+import { ArrowLeftRight, Bookmark, CalendarCheck, CalendarDays, ChartColumn, ClipboardList, Clock, CreditCard, Inbox, ListTodo, MessageSquareText, ShoppingBag, Star, UserCheck, X } from "lucide-react";
 
-import { getPersonalReport, getPersonalTodos } from "@/app/(app)/customers/performance/actions";
+import { getPersonalData, type PersonalData } from "@/app/(app)/customers/performance/actions";
 import type { TelesalesChannelsResponse } from "@/app/api/telesales-channels/route";
 import { DASH, DateTimeCell } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { DataTable } from "@/components/common/data-table";
-import { initialRange as presetToday } from "@/components/common/date-range-filter";
 import { FilterTabs } from "@/components/common/filter-tabs";
 import { NamePhone } from "@/components/common/name-phone";
 import { Section } from "@/components/common/section";
-import { StatCard, StatRow } from "@/components/common/stat-card";
 import { staffLabel, staffName, type StaffRef } from "@/components/common/user-avatar";
+import { useMounted } from "@/hooks/use-mounted";
 import { ChannelTable } from "@/components/customers/smax-report-tables";
-import { CountShare } from "@/components/reports/count-share";
-import { DeltaHint } from "@/components/reports/delta-hint";
-import { Donut } from "@/components/reports/donut";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
-import { TrendChart } from "@/components/reports/telesales-charts";
+import { DayBarChart } from "@/components/reports/telesales-charts";
+import { KpiCard, VisitReport } from "@/components/reports/telesales-personal-parts";
 import type { DateRange } from "@/lib/date-presets";
 import { formatPct } from "@/lib/percent";
 import { ratio } from "@/lib/reports";
-import { sumChannels } from "@/lib/smax-inbox";
-import { OUTCOMES, settled, TODO_KINDS, type Outcome, type PersonalDay, type PersonalStats, type Todo, type TodoKind } from "@/lib/telesales-personal";
+import { potentialOf, sumChannels } from "@/lib/smax-inbox";
+import { OUTCOMES, TODO_KINDS, type PersonalDay, type PersonalStats, type Todo, type TodoKind } from "@/lib/telesales-personal";
 import { cn } from "@/lib/utils";
 
-const OUTCOME_COLOR: Record<Outcome, string> = {
-  arrived: "var(--success)",
-  rescheduled: "var(--warning)",
-  cancelled: "var(--destructive)",
-  overdue: "var(--chart-5)",
-  upcoming: "var(--muted-foreground)",
-};
-
-/** Tải lại mỗi khi `fetcher` đổi; giữ dữ liệu cũ trong lúc chờ, bỏ kết quả của lượt cũ về muộn. */
-function useLoad<T>(fetcher: () => Promise<T>) {
-  const [result, setResult] = React.useState<T | null>(null);
-  const [pending, startTransition] = React.useTransition();
-  const requestId = React.useRef(0);
-  const load = React.useCallback(() => {
-    const current = ++requestId.current;
-    startTransition(async () => {
-      const next = await fetcher();
-      if (current === requestId.current) setResult(next);
-    });
-  }, [fetcher]);
-  React.useEffect(load, [load]);
-  return { result, pending, load };
+/** Khách mới SMAX của kỳ và người đang xem; null = đang tải. Gọi riêng vì SMAX mất vài giây, `reloads` tăng = bấm Tải lại. */
+function useChannels({ from, to }: DateRange, staff: string, reloads: number): TelesalesChannelsResponse | null {
+  const query = new URLSearchParams({ from, to, staff }).toString();
+  const key = `${query}|${reloads}`;
+  const [state, setState] = React.useState<{ key: string; res: TelesalesChannelsResponse } | null>(null);
+  React.useEffect(() => {
+    let live = true;
+    void fetchChannels(query).then((res) => { if (live) setState({ key, res }); });
+    return () => { live = false; };
+  }, [query, key]);
+  return state?.key === key ? state.res : null;
 }
 
-const fetchChannels = (range: DateRange, staff: string): Promise<TelesalesChannelsResponse> =>
-  fetch(`/api/telesales-channels?${new URLSearchParams({ ...range, staff })}`, { cache: "no-store" })
+const fetchChannels = (query: string): Promise<TelesalesChannelsResponse> =>
+  fetch(`/api/telesales-channels?${query}`, { cache: "no-store" })
     .then(async (r) => ((await r.json().catch(() => null)) as TelesalesChannelsResponse | null) ?? { data: null, error: `HTTP ${r.status}` })
     .catch((e: Error) => ({ data: null, error: e.message }));
 
 /** Hiệu suất cá nhân của Telesales. `staff` null = chỉ xem số của mình (server khoá); có danh sách = chọn từng người, bỏ trống là cả đội. */
-export function TelesalesPersonalView({ staff, initialStaff, initialRange }: {
+export function TelesalesPersonalView({ staff, initialStaff, initialRange, initial }: {
   staff: StaffRef[] | null;
   initialStaff: string;
-  initialRange: DateRange | null;
+  initialRange: DateRange;
+  /** Số liệu của `initialRange` + `initialStaff`, tải sẵn ở server. */
+  initial: PersonalData;
 }) {
   const t = useTranslations("performance");
   const tt = useTranslations("telesales");
   const locale = useLocale();
-  const [range, setRange] = React.useState(() => initialRange ?? presetToday("thisMonth"));
+  const [range, setRange] = React.useState(initialRange);
   const [staffId, setStaffId] = React.useState(initialStaff);
 
-  const report = useLoad(React.useCallback(() => getPersonalReport(range.from, range.to, staffId || null), [range, staffId]));
-  const todos = useLoad(React.useCallback(() => getPersonalTodos(staffId || null), [staffId]));
-  // SMAX trả chậm hơn DB → tải riêng, không bắt cả trang chờ.
-  const channels = useLoad(React.useCallback(() => fetchChannels(range, staffId), [range, staffId]));
+  const [result, setResult] = React.useState(initial);
+  const [reloads, setReloads] = React.useState(0);
+  // Không dùng useTransition: React gộp các lượt chờ, số của DB về rồi mà trang vẫn mờ tới khi SMAX xong.
+  const [pending, setPending] = React.useState(false);
+  const requestId = React.useRef(0);
+  const channels = useChannels(range, staffId, reloads);
+  const smax = pending ? null : channels; // không ghép số SMAX mới với số DB của kỳ / người cũ
+
+  const load = async (nextRange: DateRange, nextStaff: string) => {
+    const current = ++requestId.current;
+    setRange(nextRange);
+    setStaffId(nextStaff);
+    setPending(true);
+    const next = await getPersonalData(nextRange.from, nextRange.to, nextStaff || null)
+      .catch((e: Error): PersonalData => ({ report: null, todos: null, error: e.message }));
+    if (current !== requestId.current) return; // đã chọn kỳ / người khác
+    setResult(next);
+    setPending(false);
+  };
 
   const num = (v: number) => v.toLocaleString(locale);
   const pct = (v: number | null) => (v == null ? "—" : formatPct(v, locale));
-  const data = report.result?.data ?? null;
+  const data = result.report;
   const cur = data?.cur;
-  const prev = data?.prev;
-  const loading = !report.result;
-  // Đổi người / đổi kỳ: số SMAX cũ không được ghép với số mới của DB.
-  const smax = channels.pending ? null : channels.result;
-  const leads = smax?.data ? sumChannels(smax.data).conversations : null;
+  const inbox = smax?.data ? sumChannels(smax.data) : null;
+  const messages = inbox?.conversations ?? null;
+  const potential = inbox ? potentialOf(inbox) : null;
 
-  const count = (v: number | undefined, of?: number | null) => {
-    if (v == null) return "—";
-    const share = ratio(v, of ?? null);
-    return <CountShare value={num(v)} share={share == null ? null : pct(share)} />;
+  const count = (v: number | null | undefined) => (v == null ? "—" : num(v));
+  /** Dòng tỉ lệ dưới số, vd "20% tin nhắn"; chưa có mẫu số thì bỏ trống. */
+  const share = (key: "ofMessages" | "ofBookings" | "ofScheduled" | "ofArrived", v?: number | null, of?: number | null) => {
+    const r = ratio(v ?? null, of ?? null);
+    return r == null ? null : t(key, { pct: pct(r) });
   };
-  const delta = (k: keyof PersonalStats, note?: React.ReactNode) => <DeltaHint cur={cur?.[k]} prev={prev?.[k]} note={note} />;
+  const fromSmax = (v: number | null) =>
+    v == null ? <Tooltip title={smax?.error ?? tt("noTag")}><span className="cursor-help">—</span></Tooltip> : num(v);
 
   return (
     <>
-      <ReportToolbar range={range} onRangeChange={setRange} pending={report.pending || todos.pending || channels.pending}
-        onReload={() => { report.load(); todos.load(); channels.load(); }}>
+      <ReportToolbar range={range} onRangeChange={(r) => load(r, staffId)} pending={pending || !smax}
+        onReload={() => { setReloads((n) => n + 1); void load(range, staffId); }}>
         {staff ? (
-          <ClearableSelect value={staffId} onChange={setStaffId} placeholder={t("team")} ariaLabel={tt("col.staff")} searchable="title"
+          <ClearableSelect value={staffId} onChange={(id) => load(range, id)} placeholder={t("team")} ariaLabel={tt("col.staff")} searchable="title"
             className="min-w-44 max-sm:order-last max-sm:w-full"
             options={staff.map((s) => ({ value: s.id, title: s.user_name, label: staffLabel(s) }))} />
         ) : null}
       </ReportToolbar>
 
-      {report.result?.error ? <Alert type="error" showIcon title={report.result.error} /> : null}
+      {result.error ? <Alert type="error" showIcon title={result.error} /> : null}
 
-      <div className={cn("fade-load flex flex-col gap-4", report.pending && report.result && "is-loading")}>
-        <StatRow>
-          <StatCard label={tt("col.data")} icon={UserPlus} iconTone="info" loading={!smax}
-            value={leads == null ? <Tooltip title={smax?.error ?? tt("noTag")}><span className="cursor-help">—</span></Tooltip> : num(leads)} />
-          <StatCard label={tt("card.bookings")} icon={CalendarPlus} loading={loading} value={count(cur?.bookings, leads)} hint={delta("bookings")} />
-          <StatCard label={t("deposits")} icon={Wallet} loading={loading} value={count(cur?.deposits, cur?.bookings)} hint={delta("deposits")} />
-          <StatCard label={t("scheduled")} icon={CalendarDays} loading={loading} value={count(cur?.scheduled)} hint={delta("scheduled")} />
-          <StatCard label={t("outcome.arrived")} icon={UserCheck} iconTone="success" loading={loading} value={count(cur?.arrived)}
-            hint={delta("arrived", cur?.sameDay ? t("sameDay", { n: num(cur.sameDay) }) : null)} />
-          <StatCard label={t("showRate")} icon={Target} iconTone="success" loading={loading} value={pct(cur ? ratio(cur.arrived, settled(cur)) : null)}
-            hint={cur ? t("ofSettled", { n: num(settled(cur)) }) : null} />
-          <StatCard label={t("bought")} icon={ShoppingBag} iconTone="success" loading={loading} value={count(cur?.bought, cur?.arrived)} hint={delta("bought")} />
-          <StatCard label={tt("col.arrivedData")} icon={Percent} iconTone="info" loading={loading || !smax} value={pct(ratio(cur?.arrived ?? null, leads))} />
-        </StatRow>
+      <div className={cn("fade-load flex flex-col gap-4", pending && "is-loading")}>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5 compact:gap-2">
+          <KpiCard label={t("messages")} icon={MessageSquareText} iconTone="info" loading={!smax} value={fromSmax(messages)}
+            sub={smax?.data ? `${num(smax.data.ig.conversations)} Instagram · ${num(smax.data.wa.conversations)} WhatsApp` : null} />
+          <KpiCard label={t("potential")} icon={Star} loading={!smax} value={fromSmax(potential)} sub={share("ofMessages", potential, messages)} />
+          <KpiCard label={tt("card.bookings")} icon={Bookmark} value={count(cur?.bookings)} sub={share("ofMessages", cur?.bookings, messages)} />
+          <KpiCard label={t("deposits")} icon={CreditCard} iconTone="success" value={count(cur?.deposits)} sub={share("ofBookings", cur?.deposits, cur?.bookings)} />
+          <KpiCard label={t("scheduled")} icon={CalendarDays} iconTone="info" value={count(cur?.scheduled)}
+            sub={cur ? t("confirmSplit", { yes: num(cur.confirmed), no: num(cur.scheduled - cur.confirmed) }) : null} />
+          <KpiCard label={t("outcome.arrived")} icon={UserCheck} fill="primary" value={count(cur?.arrived)} sub={cur ? t("sameDay", { n: num(cur.sameDay) }) : null} />
+          <KpiCard label={t("bought")} icon={ShoppingBag} fill="success" value={count(cur?.bought)} sub={share("ofArrived", cur?.bought, cur?.arrived)} />
+          <KpiCard label={t("outcome.rescheduled")} icon={ArrowLeftRight} iconTone="warning" value={count(cur?.rescheduled)} sub={share("ofScheduled", cur?.rescheduled, cur?.scheduled)} />
+          <KpiCard label={t("outcome.cancelled")} icon={X} iconTone="destructive" value={count(cur?.cancelled)} sub={share("ofScheduled", cur?.cancelled, cur?.scheduled)} />
+          <KpiCard label={t("notArrived")} icon={Clock} value={count(cur ? cur.upcoming + cur.overdue : null)}
+            sub={cur ? t("notArrivedSplit", { upcoming: num(cur.upcoming), overdue: num(cur.overdue) }) : null} />
+        </div>
       </div>
 
-      <TodoSection todos={todos.result?.data ?? null} error={todos.result?.error} loading={todos.pending} staff={staffId ? null : staff} />
+      <TodoSection todos={result.todos} loading={pending} staff={staffId ? null : staff} />
 
-      <div className={cn("fade-load flex flex-col gap-4", report.pending && report.result && "is-loading")}>
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
-          <Section className="surface p-4" icon={TrendingUp} title={tt("trend")}>
-            {data ? (
-              <TrendChart ariaLabel={tt("trend")} labels={data.days.map((d) => dayjs(d.date).format("DD/MM"))}
-                series={[
-                  { label: tt("card.bookings"), data: data.days.map((d) => d.bookings) },
-                  { label: t("outcome.arrived"), data: data.days.map((d) => d.arrived) },
-                ]} />
-            ) : <div className={cn("h-60 rounded-lg bg-muted/60", loading && "animate-pulse")} />}
+      <div className={cn("fade-load flex flex-col gap-4", pending && "is-loading")}>
+        <Section className="surface p-4" icon={ChartColumn} title={t("byDay")}>
+          {data ? (
+            <DayBarChart ariaLabel={t("byDay")} labels={data.days.map((d) => dayjs(d.date).format("DD/MM"))}
+              series={[
+                { label: tt("card.bookings"), data: data.days.map((d) => d.bookings) },
+                { label: t("outcome.arrived"), data: data.days.map((d) => d.arrived) },
+              ]} />
+          ) : <div className="h-64 rounded-lg bg-muted/60" />}
+        </Section>
+
+        <div className="grid gap-4 xl:grid-cols-2">
+          <Section className="surface p-4" icon={Inbox} title={t("channels")}>
+            {smax && !smax.data
+              ? <Alert type={smax.error ? "warning" : "info"} showIcon title={smax.error ? tt("smaxUnavailable") : tt("noTag")} description={smax.error} />
+              : <ChannelTable scope={smax?.data ?? null} channel="" loading={!smax} />}
           </Section>
-          <Section className="surface p-4" icon={PieChart} title={t("outcomes")}>
-            <Donut ariaLabel={t("outcomes")} label={t("scheduled")}
-              slices={cur ? OUTCOMES.map((k) => ({ key: k, label: t(`outcome.${k}`), value: cur[k], color: OUTCOME_COLOR[k] })) : null} />
+          <Section className="surface p-4" icon={ClipboardList} title={t("visitReport")}>
+            <VisitReport report={data} num={num} pct={pct} />
           </Section>
         </div>
 
-        <Section className="surface p-4" icon={Inbox} title={t("channels")}>
-          {smax && !smax.data
-            ? <Alert type={smax.error ? "warning" : "info"} showIcon title={smax.error ? tt("smaxUnavailable") : tt("noTag")} description={smax.error} />
-            : <ChannelTable scope={smax?.data ?? null} channel="" loading={!smax} />}
-        </Section>
-
         <Section icon={CalendarCheck} title={t("daily")}>
-          <DailyTable days={data?.days ?? []} total={cur} loading={loading} num={num} pct={pct} />
+          <DailyTable days={data?.days ?? []} total={cur} loading={pending} num={num} pct={pct} />
         </Section>
       </div>
     </>
@@ -157,9 +161,10 @@ export function TelesalesPersonalView({ staff, initialStaff, initialRange }: {
 }
 
 /** Việc cần làm lúc này. `staff` có danh sách = đang xem cả đội → thêm cột người phụ trách. */
-function TodoSection({ todos, error, loading, staff }: { todos: Todo[] | null; error?: string; loading: boolean; staff: StaffRef[] | null }) {
+function TodoSection({ todos, loading, staff }: { todos: Todo[] | null; loading: boolean; staff: StaffRef[] | null }) {
   const t = useTranslations("performance");
   const tt = useTranslations("telesales");
+  const mounted = useMounted(); // giờ hẹn theo múi giờ máy người xem, server (UTC) dựng trước sẽ lệch
   const [picked, setPicked] = React.useState<TodoKind | null>(null);
   const [page, setPage] = React.useState(1);
   const of = (kind: TodoKind) => (todos ?? []).filter((x) => x.kind === kind);
@@ -169,7 +174,7 @@ function TodoSection({ todos, error, loading, staff }: { todos: Todo[] | null; e
 
   const columns: TableProps<Todo>["columns"] = [
     { key: "at", title: t(kind === "followUp" ? "dueAt" : "visitAt"), width: 130,
-      render: (_, r) => <DateTimeCell value={r.at} className={kind === "unconfirmed" ? undefined : "text-destructive"} /> },
+      render: (_, r) => <DateTimeCell value={mounted ? r.at : null} className={kind === "unconfirmed" ? undefined : "text-destructive"} /> },
     { key: "customer", title: t("customer"), render: (_, r) => (
       <NamePhone title={r.customer.full_name} phone={r.customer.phone} name={
         // `?customer=` mở sẵn hồ sơ 360° của khách ở trang đó.
@@ -182,11 +187,9 @@ function TodoSection({ todos, error, loading, staff }: { todos: Todo[] | null; e
 
   return (
     <Section icon={ListTodo} title={t("todo")}>
-      {error ? <Alert type="error" showIcon title={error} /> : <>
-        <FilterTabs value={kind} onChange={(k) => { setPicked(k); setPage(1); }} ariaLabel={t("todo")}
-          items={TODO_KINDS.map((k) => ({ value: k, label: t(`todoKind.${k}`), count: todos ? of(k).length : undefined }))} />
-        <DataTable<Todo> pageSize={5} page={page} onPageChange={setPage} loading={loading} columns={columns} dataSource={rows} empty={t("todoEmpty")} />
-      </>}
+      <FilterTabs value={kind} onChange={(k) => { setPicked(k); setPage(1); }} ariaLabel={t("todo")}
+        items={TODO_KINDS.map((k) => ({ value: k, label: t(`todoKind.${k}`), count: todos ? of(k).length : undefined }))} />
+      <DataTable<Todo> pageSize={5} page={page} onPageChange={setPage} loading={loading} columns={columns} dataSource={rows} empty={t("todoEmpty")} />
     </Section>
   );
 }
@@ -202,7 +205,7 @@ function DailyTable({ days, total, loading, num, pct }: {
     { key: "deposits", title: t("deposits"), render: (s) => n(s.deposits) },
     { key: "scheduled", title: t("scheduled"), render: (s) => n(s.scheduled) },
     ...OUTCOMES.map((k) => ({ key: k, title: t(`outcome.${k}`), render: (s: PersonalStats) => n(s[k]) })),
-    { key: "showRate", title: t("showRate"), render: (s) => <span className="tabular-nums">{pct(ratio(s.arrived, settled(s)))}</span> },
+    { key: "showRate", title: t("showRate"), render: (s) => <span className="tabular-nums">{pct(ratio(s.arrived, s.scheduled))}</span> },
     { key: "bought", title: t("bought"), render: (s) => n(s.bought) },
   ];
   return (

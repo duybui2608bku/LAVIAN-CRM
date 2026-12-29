@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 export type IconTone = "primary" | "info" | "success" | "warning" | "destructive";
-const ICON_TONE: Record<IconTone, string> = {
+export const ICON_TONE: Record<IconTone, string> = {
   primary: "bg-primary/10 text-primary",
   info: "bg-info/10 text-info",
   success: "bg-success/10 text-success",

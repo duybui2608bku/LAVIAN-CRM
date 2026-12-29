@@ -3,18 +3,20 @@
  * Ngày là `YYYY-MM-DD` theo UTC+7. Lịch đã lọc theo người ở server.
  *  - Booking, Booking có cọc = lịch TẠO trong kỳ (cọc: khách có tiền cọc > 0).
  *  - Lịch hẹn = lịch có NGÀY HẸN trong kỳ, mỗi lịch đúng 1 kết quả (`OUTCOMES`).
- *  - Tỉ lệ đến = Khách đến / lịch đã có kết quả (bỏ lịch chưa tới giờ).
+ *  - Tỉ lệ đến = Khách đến / Lịch hẹn, gồm cả lịch chưa tới giờ (theo bản demo của chủ dự án).
  *  - Khách mua = khách đến mà lịch có thẻ (`soldAppointmentIds`).
  */
 import { addDays } from "./date-presets.ts";
 import { hasDeposit, isArrived, vnDay } from "./kpi.ts";
+import { BOOKING_SOURCES, sourceOf, type BookingSource } from "./telesales-report.ts";
 
 export type PersonalAppointment = {
   id: string;
   created_at: string;
   scheduled_at: string;
   visit_status: string;
-  customer: { deposit_amount: number | null };
+  booking_confirm: string;
+  customer: { deposit_amount: number | null; source: string | null };
 };
 
 /** Kết quả của 1 lịch: overdue = quá giờ hẹn mà còn Chưa đến, upcoming = chưa tới giờ. */
@@ -25,15 +27,17 @@ export type PersonalStats = Record<Outcome, number> & {
   bookings: number;
   deposits: number;
   scheduled: number;
+  /** Trong số lịch hẹn: đã xác nhận, hoặc khách đã đến. */
+  confirmed: number;
   /** Trong số khách đến: lịch tạo đúng ngày hẹn. */
   sameDay: number;
   bought: number;
 };
 export type PersonalDay = PersonalStats & { date: string };
-export type PersonalReport = { cur: PersonalStats; prev: PersonalStats; days: PersonalDay[] };
+export type PersonalReport = { cur: PersonalStats; days: PersonalDay[]; sources: Record<BookingSource, PersonalStats> };
 
 const empty = (): PersonalStats => ({
-  bookings: 0, deposits: 0, scheduled: 0, arrived: 0, rescheduled: 0, cancelled: 0, overdue: 0, upcoming: 0, sameDay: 0, bought: 0,
+  bookings: 0, deposits: 0, scheduled: 0, confirmed: 0, arrived: 0, rescheduled: 0, cancelled: 0, overdue: 0, upcoming: 0, sameDay: 0, bought: 0,
 });
 
 export function outcomeOf(a: Pick<PersonalAppointment, "scheduled_at" | "visit_status">, now: number): Outcome {
@@ -42,49 +46,49 @@ export function outcomeOf(a: Pick<PersonalAppointment, "scheduled_at" | "visit_s
   return Date.parse(a.scheduled_at) < now ? "overdue" : "upcoming";
 }
 
-/** Lịch đã có kết quả = mẫu số của Tỉ lệ đến. */
-export const settled = (s: PersonalStats) => s.scheduled - s.upcoming;
-
 const sum = (days: readonly PersonalDay[]): PersonalStats => {
   const out = empty();
   for (const d of days) for (const k of Object.keys(out) as (keyof PersonalStats)[]) out[k] += d[k];
   return out;
 };
 
-export function buildPersonalReport({ from, to, prev, now, appointments, sold }: {
+export function buildPersonalReport({ from, to, now, appointments, sold }: {
   from: string;
   to: string;
-  prev: { from: string; to: string };
   now: number;
-  /** Lịch tạo hoặc hẹn trong [prev.from, to]. */
+  /** Lịch tạo hoặc hẹn trong [from, to]. */
   appointments: readonly PersonalAppointment[];
   sold: ReadonlySet<string>;
 }): PersonalReport {
   const byDay = new Map<string, PersonalDay>();
-  for (let d = prev.from; d <= to; d = addDays(d, 1)) byDay.set(d, { date: d, ...empty() });
+  for (let d = from; d <= to; d = addDays(d, 1)) byDay.set(d, { date: d, ...empty() });
+  const sources = Object.fromEntries(BOOKING_SOURCES.map((s) => [s, empty()])) as Record<BookingSource, PersonalStats>;
 
   // Lịch trùng id (có lịch mới chen vào giữa 2 lô đang đọc) chỉ đếm 1 lần.
   for (const a of new Map(appointments.map((x) => [x.id, x])).values()) {
     const created = vnDay(a.created_at);
     const visit = vnDay(a.scheduled_at);
+    const source = sources[sourceOf(a.customer.source)];
     const booked = byDay.get(created);
-    if (booked) {
-      booked.bookings++;
-      if (hasDeposit(a.customer.deposit_amount)) booked.deposits++;
+    if (booked) for (const s of [booked, source]) {
+      s.bookings++;
+      if (hasDeposit(a.customer.deposit_amount)) s.deposits++;
     }
     const day = byDay.get(visit);
     if (!day) continue;
     const outcome = outcomeOf(a, now);
-    day.scheduled++;
-    day[outcome]++;
-    if (outcome !== "arrived") continue;
-    if (created === visit) day.sameDay++;
-    if (sold.has(a.id)) day.bought++;
+    const arrived = outcome === "arrived";
+    for (const s of [day, source]) {
+      s.scheduled++;
+      s[outcome]++;
+      if (arrived || a.booking_confirm === "confirmed") s.confirmed++;
+      if (arrived && created === visit) s.sameDay++;
+      if (arrived && sold.has(a.id)) s.bought++;
+    }
   }
 
-  const all = [...byDay.values()];
-  const days = all.filter((d) => d.date >= from);
-  return { cur: sum(days), prev: sum(all.filter((d) => d.date <= prev.to)), days };
+  const days = [...byDay.values()];
+  return { cur: sum(days), days, sources };
 }
 
 export const TODO_KINDS = ["overdue", "unconfirmed", "followUp"] as const;
