@@ -14,11 +14,21 @@ Server SHALL chỉ trả số liệu của chính người gọi cho Telesales, 
 - **THEN** mở trang này đúng người đó và đúng khoảng ngày đang xem
 
 ### Requirement: Kết quả lịch hẹn
-Mỗi lịch có ngày hẹn trong kỳ SHALL thuộc đúng 1 loại: Khách đến, Đổi lịch, Khách huỷ, Quá giờ chưa đến, Chưa tới giờ. Tỉ lệ đến SHALL bằng Khách đến chia số lịch hẹn trừ lịch Chưa tới giờ.
+Mỗi lịch có ngày hẹn trong kỳ SHALL thuộc đúng 1 loại: Khách đến, Đổi lịch, Khách huỷ, Quá giờ chưa đến, Chưa tới giờ. Tỉ lệ đến SHALL bằng Khách đến chia tổng lịch hẹn, gồm cả lịch Chưa tới giờ.
 
 #### Scenario: Kỳ đang diễn ra
 - **WHEN** kỳ có 10 lịch: 5 đã đến, 1 huỷ, 2 quá giờ, 2 chưa tới giờ
-- **THEN** Tỉ lệ đến là 5/8
+- **THEN** Tỉ lệ đến là 5/10
+
+### Requirement: Tin nhắn và Khách tiềm năng
+Tin nhắn SHALL đếm khách mới SMAX của kỳ, mỗi khách 1 lần. Khách tiềm năng SHALL đếm trong số đó khách có tag Tiềm năng hoặc đã Booking, và SHALL NOT gồm Booking của khách cũ.
+
+#### Scenario: Tỉ lệ thành tiềm năng
+- **WHEN** 187 khách mới, 62 có tag Tiềm năng, 38 đã Booking
+- **THEN** Khách tiềm năng là 100, bằng 100/187 tin nhắn
+
+### Requirement: Báo cáo lịch hẹn theo kênh
+Bảng SHALL chia lịch hẹn trong kỳ theo nguồn khách (WhatsApp, Instagram, Khác). Tỉ lệ huỷ, đổi, đến SHALL chia lịch hẹn; tỉ lệ mua SHALL chia khách đến. Dòng Tổng SHALL bằng các ô số đầu trang.
 
 ### Requirement: Khách mua
 Khách mua SHALL đếm lịch đã đến trong kỳ có thẻ chưa huỷ, chưa hoàn hết tiền, và SHALL NOT trả số tiền.
@@ -39,4 +49,4 @@ Số khách từ SMAX SHALL tải riêng; lỗi thì chỉ phần đó hiện g�
 
 #### Scenario: Tên không có tag trên SMAX
 - **WHEN** tài khoản không ghép được tag nhân viên
-- **THEN** ô Data và bảng kênh báo lý do, các số khác vẫn hiện
+- **THEN** ô Tin nhắn, Khách tiềm năng và bảng kênh báo lý do, các số khác vẫn hiện

@@ -1,12 +1,16 @@
 import { Page } from "@/components/layout/page";
 import { TelesalesPersonalView } from "@/components/reports/telesales-personal-view";
 import { openPage } from "@/lib/auth";
+import { vnToday } from "@/lib/cards";
+import { presetRange } from "@/lib/date-presets";
 import { telesalesReportScope } from "@/lib/permissions";
 import { rangeError } from "@/lib/reports";
 import { createClient } from "@/lib/supabase/server";
 import { must } from "@/lib/supabase/fetch-all";
 import { TELESALES_DEPARTMENTS } from "@/types/user";
 import type { StaffRef } from "@/components/common/user-avatar";
+
+import { getPersonalData } from "./actions";
 
 /** `?staff=&from=&to=`: bấm tên ở bảng Hiệu suất nhân viên Telesales. */
 export default async function PerformancePage({ searchParams }: { searchParams: Promise<{ staff?: string; from?: string; to?: string }> }) {
@@ -25,11 +29,14 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
   // Trưởng nhóm cũng là Telesales: mở ra là số của mình. Quản trị viên: cả đội.
   const own = TELESALES_DEPARTMENTS.includes(me.department ?? "") ? me.id : "";
   const initialStaff = staff?.find((s) => s.id === asked)?.id ?? own;
+  const range = rangeError(from, to) ? presetRange("thisMonth", vnToday()) : { from, to };
+  // Tải sẵn ở server: trang hiện ra là có số, không chờ trình duyệt gọi thêm lượt nữa.
+  const initial = await getPersonalData(range.from, range.to, initialStaff || null);
 
   return (
     <Page className="report-page">
-      <TelesalesPersonalView key={`${initialStaff}|${from}|${to}`} staff={staff} initialStaff={initialStaff}
-        initialRange={rangeError(from, to) ? null : { from, to }} />
+      <TelesalesPersonalView key={`${initialStaff}|${range.from}|${range.to}`} staff={staff} initialStaff={initialStaff}
+        initialRange={range} initial={initial} />
     </Page>
   );
 }

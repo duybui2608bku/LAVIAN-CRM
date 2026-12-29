@@ -242,6 +242,8 @@ export const staffData = (report: InboxReport): Record<string, StaffSmax> =>
 
 /** Tổng các trạng thái (dùng cho thanh phân bổ). */
 export const statusTotal = (c: InboxCounts) => INBOX_STATUSES.reduce((n, s) => n + c[s], 0);
+/** Khách mới đã thành tiềm năng = tag Tiềm năng hoặc đã Booking (trừ các trạng thái còn lại, nên không lẫn Booking của khách cũ). */
+export const potentialOf = (c: InboxCounts) => c.conversations - c.followUp - c.pending - c.spam - c.untagged;
 /** Cộng WA + IG. */
 export const sumChannels = (c: ChannelCounts): InboxCounts => {
   const out = emptyCounts();

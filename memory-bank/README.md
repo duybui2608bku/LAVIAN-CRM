@@ -77,6 +77,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-29 — Hiệu suất cá nhân: ô số, biểu đồ, báo cáo lịch hẹn theo demo (openspec telesales-personal-report)
+- **Thay đổi:** 8 ô số thành 10 ô như demo, thêm Tin nhắn và Khách tiềm năng (`potentialOf`: khách mới có tag Tiềm năng hoặc đã Booking); tỉ lệ xuống dòng dưới, chữ bằng nửa số. Biểu đồ đường thành cột (`DayBarChart`), bỏ biểu đồ tròn, thêm bảng Báo cáo lịch hẹn theo kênh. Tỉ lệ đến nay chia mọi lịch hẹn (trước bỏ lịch chưa tới giờ). Bỏ % so với kỳ trước nên không còn đọc lịch kỳ trước.
+- **File ảnh hưởng:** `components/reports/{telesales-personal-view,telesales-personal-parts,telesales-charts}.tsx`, `lib/{telesales-personal,telesales-report,smax-inbox,assistant-knowledge}.ts`, `app/(app)/customers/performance/actions.ts`, `messages/*.json`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập. Bảng Chi tiết từng ngày chưa có cột Tin nhắn, Tiềm năng như demo.
+
+### 2026-12-29 — Hiệu suất cá nhân: tải nhanh hơn, % chữ nhỏ (openspec telesales-personal-report)
+- **Thay đổi:** số từ DB tải sẵn ở server, trang mở ra là có; việc cần làm gộp chung 1 lượt gọi (`getPersonalData`) vì trình duyệt chạy server action lần lượt. Bỏ `useTransition`: React gộp các lượt chờ nên cả trang mờ tới khi SMAX xong. Chỉ ô Data, KH đến / Data và bảng kênh còn chờ SMAX (đo từ máy, cả tháng 12: 5–7 giây). 
+- **File ảnh hưởng:** `app/(app)/customers/performance/*`, `components/reports/{telesales-personal-view,count-share}.tsx`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt, chưa đo trên Vercel. PR #352 của trang này đã merge 29/12.
+
 ### 2026-12-29 — Trang Hiệu suất cá nhân của Telesales (openspec telesales-personal-report)
 - **Thay đổi:** trang mới `/customers/performance` theo bản demo của chủ dự án, chỉ lấy chỉ số có dữ liệu thật: việc cần làm ngay, 8 ô số, xu hướng, kết quả lịch hẹn, khách mới theo kênh, chi tiết từng ngày. Telesales chỉ nhận số của mình (`personalStaffId` khoá ở server); Trưởng nhóm, quản trị viên chọn từng người hoặc cả đội. Bấm tên ở bảng Hiệu suất nhân viên Telesales mở đúng người, đúng kỳ. Không có migration.
 - **File ảnh hưởng:** `lib/{telesales-personal,telesales-personal-server,permissions,menu,assistant-knowledge}.ts`, `app/(app)/customers/performance/*`, `app/api/telesales-channels/route.ts`, `components/reports/{telesales-personal-view,telesales-report-view}.tsx`, `components/layout/app-shell.tsx`, `messages/*.json`

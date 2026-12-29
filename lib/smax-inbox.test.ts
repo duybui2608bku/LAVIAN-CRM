@@ -8,6 +8,7 @@ import {
   findPhones,
   igPhoneIndex,
   inboxDateRange,
+  potentialOf,
   staffAlias,
   staffAvatars,
   staffData,
@@ -42,6 +43,7 @@ test("buildInboxReport: khách mới theo kênh, trạng thái, nhân viên", ()
 
   assert.deepEqual(r.total.wa, { ...zero, potential: 1, followUp: 2, conversations: 4 });
   assert.deepEqual(r.total.ig, { ...zero, pending: 1, spam: 1, conversations: 3, untagged: 1 });
+  assert.deepEqual([potentialOf(r.total.wa), potentialOf(r.total.ig)], [2, 0]); // gồm khách đã có tag Booking
   assert.equal(sumChannels(r.total).conversations, 7);
 
   const row = (alias: string) => r.staff.find((s) => s.alias === alias)!.counts;
