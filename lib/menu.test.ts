@@ -21,13 +21,13 @@ const keys = (v: Viewer) => visibleMenu(v).main.flatMap((i) => [i.group ? `[${i.
 const SHARED = ["documents", "leave", "leaveCalendar", "feedback"];
 
 test("mỗi bộ phận chỉ thấy trang của mình", () => {
-  assert.deepEqual(keys(viewer("telesales")), ["customers", "potential", "bookings", "smaxReport", "care", "services", ...SHARED]);
+  assert.deepEqual(keys(viewer("telesales")), ["customers", "potential", "bookings", "smaxReport", "performance", "care", "services", ...SHARED]);
   assert.deepEqual(keys(viewer("sales")), ["appointments", "cards", "salesReport", "upsells", ...SHARED]);
   assert.deepEqual(keys(viewer("sales_leader")), ["customers", "appointments", "cards", "salesReport", "upsells", "services", ...SHARED]);
   assert.deepEqual(keys(viewer("technician")), ["tour", "upsells", ...SHARED]);
   assert.deepEqual(keys(viewer("technician_leader")), ["tour", "upsells", "masterReport", ...SHARED]);
   assert.deepEqual(keys(viewer("customer_care")), ["care", ...SHARED]);
-  assert.deepEqual(keys(viewer("telesales_leader")), ["customers", "potential", "bookings", "smaxReport", "telesales", "appointments", "cards", "tour", "upsells",
+  assert.deepEqual(keys(viewer("telesales_leader")), ["customers", "potential", "bookings", "smaxReport", "performance", "telesales", "appointments", "cards", "tour", "upsells",
     "care", "services", "documents", "leave", "leaveCalendar", "leaveApprovals", "feedback"]);
 });
 
@@ -63,7 +63,7 @@ test("gõ thẳng địa chỉ: cùng luật với menu", () => {
   for (const p of ["/cards", "/cards/report", "/upsells", "/documents/abc"]) assert.equal(canOpenPath(p, sales), true, p);
   for (const p of ["/customers", "/tour", "/reports", "/reports/telesales", "/users", "/users/permissions", "/vouchers", "/leave/approvals", "/care/cards", "/feedback/assistant", "/ratings"])
     assert.equal(canOpenPath(p, sales), false, p);
-  for (const p of ["/customers/bookings", "/customers/potential", "/customers/smax-report"]) assert.equal(canOpenPath(p, viewer("sales_leader")), false, p);
+  for (const p of ["/customers/bookings", "/customers/potential", "/customers/smax-report", "/customers/performance"]) assert.equal(canOpenPath(p, viewer("sales_leader")), false, p);
   for (const p of ["/cards/report", "/tour/report", "/reports"]) assert.equal(canOpenPath(p, viewer("telesales_leader")), false, p);
   assert.equal(canOpenPath("/tour/report", viewer("technician")), false);
   for (const d of Object.keys(DEPTS)) for (const i of visibleMenu(viewer(d)).main.flatMap((x) => [x, ...x.children])) assert.equal(canOpenPath(i.href, viewer(d)), true);

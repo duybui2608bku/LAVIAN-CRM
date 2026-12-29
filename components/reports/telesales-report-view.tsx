@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { Alert, Button, Segmented, Table, Tooltip, type TableProps } from "antd";
 import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
@@ -28,6 +29,7 @@ import { Section } from "@/components/common/section";
 import { StatCard, type IconTone } from "@/components/common/stat-card";
 import { useSheetData } from "@/components/common/sheet-data";
 import { SHEET_ENABLED } from "@/lib/sheet-data";
+import { useCan } from "@/components/common/permissions";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { CountShare, VoucherCell } from "@/components/reports/count-share";
@@ -263,6 +265,7 @@ function StaffTable({
 }) {
   const t = useTranslations("telesales");
   const mobile = useIsMobile();
+  const canOpen = useCan()("telesales.view");
   const smax = useStaffData(period);
   const active = withData(people, smax?.data ?? null).filter(hasActivity);
   const staff = comparableStaff(active);
@@ -317,7 +320,9 @@ function StaffTable({
     <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
       {badge(r)}
       <UserAvatar src={r.avatar_url} size={22} />
-      <span className="truncate font-medium">{r.name || "-"}</span>
+      {canOpen && period
+        ? <Link className="truncate font-medium hover:text-primary hover:underline" href={`/customers/performance?${new URLSearchParams({ staff: r.id, ...period })}`}>{r.name || "-"}</Link>
+        : <span className="truncate font-medium">{r.name || "-"}</span>}
     </span>
   );
 

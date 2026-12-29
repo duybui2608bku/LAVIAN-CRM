@@ -1,0 +1,35 @@
+import { Page } from "@/components/layout/page";
+import { TelesalesPersonalView } from "@/components/reports/telesales-personal-view";
+import { openPage } from "@/lib/auth";
+import { telesalesReportScope } from "@/lib/permissions";
+import { rangeError } from "@/lib/reports";
+import { createClient } from "@/lib/supabase/server";
+import { must } from "@/lib/supabase/fetch-all";
+import { TELESALES_DEPARTMENTS } from "@/types/user";
+import type { StaffRef } from "@/components/common/user-avatar";
+
+/** `?staff=&from=&to=`: bấm tên ở bảng Hiệu suất nhân viên Telesales. */
+export default async function PerformancePage({ searchParams }: { searchParams: Promise<{ staff?: string; from?: string; to?: string }> }) {
+  const me = await openPage("/customers/performance");
+  const { staff: asked, from = "", to = "" } = await searchParams;
+  let staff: StaffRef[] | null = null; // null = chỉ xem số của mình, không có ô chọn người
+  if (telesalesReportScope(me) === "team") {
+    const db = await createClient();
+    const rows = must(await db.from("profiles").select("id, user_name, avatar_url, smax_user_id, department, status").order("user_name")) as
+      (StaffRef & { smax_user_id: string | null })[];
+    // Cùng danh sách với bảng nhân viên của Báo cáo Telesales.
+    staff = rows
+      .filter((p) => p.smax_user_id || (p.status === "active" && TELESALES_DEPARTMENTS.includes(p.department ?? "")))
+      .map(({ id, user_name, avatar_url }) => ({ id, user_name, avatar_url }));
+  }
+  // Trưởng nhóm cũng là Telesales: mở ra là số của mình. Quản trị viên: cả đội.
+  const own = TELESALES_DEPARTMENTS.includes(me.department ?? "") ? me.id : "";
+  const initialStaff = staff?.find((s) => s.id === asked)?.id ?? own;
+
+  return (
+    <Page className="report-page">
+      <TelesalesPersonalView key={`${initialStaff}|${from}|${to}`} staff={staff} initialStaff={initialStaff}
+        initialRange={rangeError(from, to) ? null : { from, to }} />
+    </Page>
+  );
+}

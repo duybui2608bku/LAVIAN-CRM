@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { reportStaffId, telesalesReportScope } from "./permissions.ts";
+import { buildPersonalReport, OUTCOMES, outcomeOf, settled, type PersonalAppointment } from "./telesales-personal.ts";
+
+const NOW = Date.parse("2026-12-15T05:00:00Z"); // 12:00 ngày 15 giờ VN
+const RANGE = { from: "2026-12-14", to: "2026-12-16", prev: { from: "2026-12-11", to: "2026-12-13" }, now: NOW };
+let seq = 0;
+const appt = (p: Partial<PersonalAppointment>): PersonalAppointment => ({
+  id: `a${++seq}`, created_at: "2026-12-14T03:00:00Z", scheduled_at: "2026-12-15T03:00:00Z", visit_status: "waiting",
+  customer: { deposit_amount: null }, ...p,
+});
+
+test("mỗi lịch đúng 1 kết quả; tỉ lệ đến bỏ lịch chưa tới giờ", () => {
+  const appointments = [
+    ...["arrived", "in_progress", "done", "no_purchase", "arrived"].map((visit_status) => appt({ visit_status })),
+    appt({ visit_status: "cancelled" }), appt({}), appt({}),
+    appt({ scheduled_at: "2026-12-15T06:00:00Z" }), appt({ scheduled_at: "2026-12-16T03:00:00Z" }),
+  ];
+  const { cur } = buildPersonalReport({ ...RANGE, appointments, sold: new Set() });
+  assert.equal(cur.scheduled, 10);
+  assert.equal(OUTCOMES.reduce((n, k) => n + cur[k], 0), cur.scheduled);
+  assert.deepEqual([cur.arrived, settled(cur)], [5, 8]);
+});
+
+test("lịch huỷ, đổi ở ngày sắp tới vẫn là đã có kết quả", () => {
+  const scheduled_at = "2026-12-16T03:00:00Z";
+  assert.equal(outcomeOf({ scheduled_at, visit_status: "cancelled" }, NOW), "cancelled");
+  assert.equal(outcomeOf({ scheduled_at, visit_status: "rescheduled" }, NOW), "rescheduled");
+});
+
+test("Booking theo ngày tạo, lịch hẹn theo ngày hẹn; kỳ trước tách riêng", () => {
+  const early = appt({ created_at: "2026-12-13T16:59:00Z", visit_status: "done" }); // 23:59 ngày 13 → Booking kỳ trước, đến kỳ này
+  const today = appt({ created_at: "2026-12-14T17:00:00Z", visit_status: "done", customer: { deposit_amount: 500_000 } }); // 00:00 ngày 15
+  const { cur, prev, days } = buildPersonalReport({ ...RANGE, appointments: [early, today, today], sold: new Set([early.id]) });
+  assert.deepEqual([prev.bookings, prev.scheduled], [1, 0]);
+  assert.deepEqual([cur.bookings, cur.deposits, cur.arrived, cur.sameDay, cur.bought], [1, 1, 2, 1, 1]);
+  assert.deepEqual(days.map((d) => d.date), ["2026-12-14", "2026-12-15", "2026-12-16"]);
+});
+
+test("thẻ ở lịch chưa đến không tính là khách mua", () => {
+  const a = appt({ visit_status: "waiting" });
+  assert.equal(buildPersonalReport({ ...RANGE, appointments: [a], sold: new Set([a.id]) }).cur.bought, 0);
+});
+
+test("Telesales luôn nhận số của mình dù gửi id người khác; bộ phận khác không có phạm vi", () => {
+  assert.equal(telesalesReportScope({ department: "telesales", permissions: ["customers.view"] }), "own");
+  assert.equal(telesalesReportScope({ department: "telesales_leader", permissions: ["telesales.view"] }), "team");
+  assert.equal(telesalesReportScope({ department: "sales_leader", permissions: ["customers.view"] }), null);
+  assert.equal(reportStaffId("own", "me", "other"), "me");
+  assert.equal(reportStaffId("own", "me", null), "me");
+  assert.equal(reportStaffId("team", "me", "other"), "other");
+  assert.equal(reportStaffId("team", "me", null), null);
+});

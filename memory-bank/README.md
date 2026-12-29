@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-29 — Trang Hiệu suất cá nhân của Telesales (openspec telesales-personal-report)
+- **Thay đổi:** trang mới `/customers/performance` theo bản demo của chủ dự án, chỉ lấy chỉ số có dữ liệu thật: việc cần làm ngay, 8 ô số, xu hướng, kết quả lịch hẹn, khách mới theo kênh, chi tiết từng ngày. Telesales chỉ nhận số của mình (`personalStaffId` khoá ở server); Trưởng nhóm, quản trị viên chọn từng người hoặc cả đội. Bấm tên ở bảng Hiệu suất nhân viên Telesales mở đúng người, đúng kỳ. Không có migration.
+- **File ảnh hưởng:** `lib/{telesales-personal,telesales-personal-server,permissions,menu,assistant-knowledge}.ts`, `app/(app)/customers/performance/*`, `app/api/telesales-channels/route.ts`, `components/reports/{telesales-personal-view,telesales-report-view}.tsx`, `components/layout/app-shell.tsx`, `messages/*.json`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Chưa làm điểm KPI, xếp hạng (chờ chủ dự án chốt mục tiêu, trọng số) và thu nhập (chờ luật hoa hồng Telesales); lý do bỏ các chỉ số khác của demo ở `proposal.md`.
+
 ### 2026-12-29 — Cửa sổ Tin nhắn: chuyển kênh WA / IG, AI dịch sang tiếng Việt (openspec chat-channel-switch-translate)
 - **Thay đổi:** khách có tin ở kênh khác (tìm theo SĐT) thì có nút chuyển `IG` / `WA-xxxx`, "Mở trong SMAX" theo kênh đang xem. Giao diện tiếng Việt có nút Dịch tiếng Việt / Xem bản gốc: dịch từng tin bằng Beeknoee, chỉ chạy khi bấm, không lưu DB; SĐT, email, link được che trước khi gửi rồi điền lại (`reversibleMask`). Nhãn "Có tin mới" ở tóm tắt AI tính theo mọi kênh. Không có migration.
 - **File ảnh hưởng:** `lib/{booking-check,booking-check-server,chat-summary,smax-messages,assistant-knowledge}.ts`, `app/(app)/appointments/actions.ts`, `components/appointments/{messages-modal,chat-bubbles}.tsx`, `messages/*.json`

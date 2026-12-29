@@ -3,7 +3,7 @@
  * không thấy trong menu thì gõ địa chỉ cũng không vào được. Thuần, có test theo từng bộ phận (lib/menu.test.ts).
  */
 import { canReviewLeave } from "./leave.ts";
-import { canViewMasterReport, moduleOfPath, salesReportScope, type Permission } from "./permissions.ts";
+import { canViewMasterReport, moduleOfPath, salesReportScope, telesalesReportScope, type Permission } from "./permissions.ts";
 
 export type Viewer = { role?: string | null; department?: string | null; extra_department?: string | null; permissions: readonly Permission[] };
 /** "all" = mọi người đã đăng nhập (RLS lọc dòng); "admin" = chỉ quản trị viên. */
@@ -26,6 +26,8 @@ const MAIN: readonly Entry[] = [
       { key: "potential", href: "/customers/potential", rule: "customers.edit" },
       { key: "bookings", href: "/customers/bookings", rule: "customers.edit" },
       { key: "smaxReport", href: "/customers/smax-report", rule: "customers.edit" },
+      // Telesales xem số của mình; Trưởng nhóm, quản trị viên chọn được từng người.
+      { key: "performance", href: "/customers/performance", rule: (v) => v.permissions.includes("customers.view") && !!telesalesReportScope(v) },
       { key: "telesales", href: "/reports/telesales", rule: "telesales.view" },
     ],
   },
