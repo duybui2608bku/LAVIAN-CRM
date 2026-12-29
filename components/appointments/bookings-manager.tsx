@@ -110,18 +110,8 @@ export function BookingsManager({
   const rows = appointments;
 
   const customerMap = useMemo(() => new Map(customers.map((c) => [c.id, c])), [customers]);
-  const serviceMap = useMemo(() => new Map(services.map((s) => [s.id, s])), [services]);
-  // Dịch vụ chi tiết nếu đã điền, chưa thì nhóm dịch vụ Telesales chọn.
-  const serviceText = (a: Appointment) =>
-    (a.service_ids.length
-      ? a.service_ids.map((id) => {
-          const s = serviceMap.get(id);
-          return s ? s.name : "";
-        })
-      : a.service_categories.map(groups.name)
-    )
-      .filter(Boolean)
-      .join(", ");
+  // Nhóm dịch vụ Telesales chọn.
+  const serviceText = (a: Appointment) => a.service_categories.map(groups.name).filter(Boolean).join(", ");
 
   const statusLabel = (s: Status) => (s === "show_up" ? ta("showUp") : ta(`bookingStatus.${s}`));
   const statusTag = (s: Status) =>

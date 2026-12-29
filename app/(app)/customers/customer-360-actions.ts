@@ -16,19 +16,17 @@ import { createClient } from "@/lib/supabase/server";
 import type { AppointmentLog } from "@/types/appointment";
 import {
   NEED_ORIGINS, NEED_STATUSES, PORTRAIT_FIELDS, PORTRAIT_SOURCES,
-  type AppointmentPhoto, type ChatSummary, type Customer360, type CustomerNeed, type NeedStatus, type PortraitField,
+  type ChatSummary, type Customer360, type CustomerNeed, type NeedStatus, type PortraitField,
 } from "@/types/customer-360";
 import type { NoteInput } from "@/types/note";
 import { te } from "@/lib/errors/translate";
 
 type Result = { error?: string };
-const BUCKET = "ba-photos";
-const SIGNED_URL_TTL = 3600; // 1 giờ
 
 /** Xem hồ sơ 360°: user đang hoạt động có quyền xem khách hoặc lịch hẹn. */
 const viewer = () => requireAnyPermission("customers.view", "appointments.view", "appointments.edit");
 
-const APPT_FIELDS = "id,customer_id,scheduled_at,booking_confirm,checked_in,visit_status,no_purchase_reason,no_purchase_note,service_categories,service_ids,staff_id,sales_id,technician_id,notes,sales_notes,performers:appointment_performers(profile_id,role)";
+const APPT_FIELDS = "id,customer_id,scheduled_at,booking_confirm,checked_in,visit_status,no_purchase_reason,no_purchase_note,service_categories,staff_id,sales_id,technician_id,notes,sales_notes";
 const MONEY_LOG_FIELDS = ["bill_amount", "paid_amount"];
 // Thẻ + tour nối theo customer_id (RLS lọc theo quyền cards.* / tour.*). Cột tiền chỉ select khi được xem tài chính,
 // ảnh tour chỉ khi được xem ảnh B/A — server không trả dữ liệu bị ẩn.
@@ -37,20 +35,6 @@ const cardFields = (finance: boolean) => `id,appointment_id,code,cancelled_at,re
   + (finance ? ",payments:treatment_card_payments(id,amount,method,paid_at,note,images,created_by)" : "");
 const tourFields = (photos: boolean) => "id,tour_date,service_id,card_item_id,service_detail,service_session,technician_id,confirmed_at,planned"
   + (photos ? ",before_images,after_images,extra_images" : "");
-
-type PhotoRow = Omit<AppointmentPhoto, "url"> & { path: string };
-const PHOTO_FIELDS = "id,appointment_id,kind,path,created_by,created_at";
-
-async function signPhotos(db: Awaited<ReturnType<typeof createClient>>, rows: PhotoRow[]): Promise<AppointmentPhoto[]> {
-  if (!rows.length) return [];
-  const { data, error } = await db.storage.from(BUCKET).createSignedUrls(rows.map((r) => r.path), SIGNED_URL_TTL);
-  if (error) throw error;
-  // Không trả path ra client — chỉ signed URL.
-  return rows.flatMap((r, i) => (data[i]?.signedUrl ? [{
-    id: r.id, appointment_id: r.appointment_id, kind: r.kind, created_by: r.created_by, created_at: r.created_at, url: data[i].signedUrl,
-  }] : []));
-}
-
 
 /**
  * Toàn bộ hồ sơ 1 khách (popup 360°) theo ma trận `c360Access` (lib/customer-360.ts).
@@ -64,7 +48,7 @@ export async function getCustomer360(customerId: string): Promise<{ data?: Custo
     const access = c360Access(profile);
     const { finance, photos, messages } = access;
     const db = createAdminClient();
-    const [customer, appts, cards, tours, logs, portrait, needs, reminders, services, photoRows, summary, sold] = await Promise.all([
+    const [customer, appts, cards, tours, logs, portrait, needs, services, summary, sold] = await Promise.all([
       db.from("customers").select(`id,full_name,phone,picture,source,stage,staff_id,sales_id,first_contact,created_at,notes,sheet_sessions${messages ? ",thread_link:thread->>link,smax_messages,smax_messages_at" : ""}${finance ? ",deposit_amount,payment_confirm_url" : ""}`)
         .eq("id", customerId).is("deleted_at", null).single(),
       crmOnly(db.from("clinic_appointments").select(APPT_FIELDS)
@@ -74,28 +58,23 @@ export async function getCustomer360(customerId: string): Promise<{ data?: Custo
       crmOnly(db.from("clinic_appointment_logs")
         .select("id,appointment_id,action,changes,actor_id,created_at,appointment:clinic_appointments!inner(scheduled_at)")
         .eq("customer_id", customerId), "appointment.sheet_ref").order("created_at", { ascending: false }).limit(200),
-      db.from("customer_portrait_entries").select("id,field,text,text_en,source,message_ref,created_by,created_at")
+      db.from("customer_portrait_entries").select("id,field,text,text_en,source,created_by,created_at")
         .eq("customer_id", customerId).in("field", PORTRAIT_FIELDS).order("created_at", { ascending: false }),
       db.from("customer_needs").select("id,title,service_id,origin,status,history,created_by,created_at")
         .eq("customer_id", customerId).order("created_at", { ascending: false }),
-      db.from("customer_reminders").select("id,remind_at,note")
-        .eq("customer_id", customerId).is("done_at", null).order("remind_at"),
       db.from("services").select("id,name,group_id,is_active").order("sort_order"),
-      photos
-        ? db.from("appointment_photos").select(PHOTO_FIELDS).eq("customer_id", customerId).order("created_at")
-        : Promise.resolve({ data: null, error: null }),
       messages
         ? db.from("customer_chat_summaries").select(SUMMARY_FIELDS).eq("customer_id", customerId).maybeSingle()
         : Promise.resolve({ data: null, error: null }),
       soldAppointmentIds({ customer_id: customerId }), // lịch đã bán thẻ → Đã mua
     ]);
-    const error = customer.error ?? appts.error ?? cards.error ?? tours.error ?? logs.error ?? portrait.error ?? needs.error ?? reminders.error ?? services.error ?? photoRows.error ?? summary.error;
+    const error = customer.error ?? appts.error ?? cards.error ?? tours.error ?? logs.error ?? portrait.error ?? needs.error ?? services.error ?? summary.error;
     if (error) throw error;
     const allAppts = ((appts.data ?? []) as unknown as Customer360["appointments"]).map((a) => ({ ...a, has_card: sold.has(a.id) }));
     // Master: chỉ khách có tour; chỉ lịch hẹn mình làm Master / người thực hiện (+ log của các lịch đó).
     if (access.ownAppointments && !tours.data?.length) return { error: (await getTranslations("c360"))("forbidden") };
     const visible = access.ownAppointments
-      ? allAppts.filter((a) => a.technician_id === profile.id || a.performers?.some((x) => x.profile_id === profile.id))
+      ? allAppts.filter((a) => a.technician_id === profile.id)
       : allAppts;
     const visibleIds = new Set(visible.map((a) => a.id));
     const { smax_messages = null, ...info } = customer.data as unknown as Customer360["customer"] & { smax_messages?: Customer360["smax_messages"] };
@@ -116,9 +95,7 @@ export async function getCustomer360(customerId: string): Promise<{ data?: Custo
         }).filter((l) => (Object.keys(l.changes).length || l.action !== "update") && (!access.ownAppointments || visibleIds.has(l.appointment_id))),
         portrait: (portrait.data ?? []) as Customer360["portrait"],
         needs: (needs.data ?? []) as CustomerNeed[],
-        reminders: reminders.data ?? [],
         services: (services.data ?? []) as Customer360["services"],
-        photos: photos ? await signPhotos(db, (photoRows.data ?? []) as PhotoRow[]) : null,
         smax_messages,
         chat_summary: (summary.data ?? null) as ChatSummary | null,
         can: { finance, photos, messages, edit: access.edit },
@@ -146,7 +123,7 @@ export async function addPortraitNote(customerId: string, input: z.input<typeof 
     z.uuid().parse(customerId);
     const { text, source } = portraitNoteSchema.parse(input);
     const db = await createClient();
-    const row = { customer_id: customerId, source, message_ref: null, created_by: profile.id };
+    const row = { customer_id: customerId, source, created_by: profile.id };
     const { error } = await db.from("customer_portrait_entries").insert({ ...row, field: "general", text });
     if (error) throw error;
 

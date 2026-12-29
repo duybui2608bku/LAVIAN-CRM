@@ -50,7 +50,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **Tiền** chỉ ở thẻ liệu trình và tiền cọc của khách; lịch hẹn và tour không có cột tiền.
 - **Dữ liệu nhập từ Google Sheet** có `sheet_ref`; mặc định ẩn, bật ở công tắc "Hiện dữ liệu sheet cũ". Chủ dự án chốt 16/12/2026 tạm tắt hẳn, coi như chưa nhập: cờ `SHEET_ENABLED` ở `lib/sheet-data.ts` (change `hide-sheet-data`, PR #253). Bật lại phải gộp khách trùng số trước, xem `design.md` của change.
 - **Ảnh khách** ở bucket riêng tư, mở qua `/api/files`. Tài liệu và video hướng dẫn ở bucket `documents`.
-- **Bảng / cột có trong DB nhưng chưa dùng** (chưa xoá, 14/12/2026): `appointment_performers`, `appointment_photos`, `customer_reminders` 0 dòng (giao diện nhắc hẹn đã gỡ 12/12); `customers.rating` 0 khách có giá trị và đã ẩn khỏi giao diện.
+- **Bảng / cột thừa** gỡ ở openspec `drop-unused-db`. Còn giữ có chủ ý: `customers.tags` (lead-form vẫn ghi tag SMAX, chưa màn nào đọc), `customers.sheet_ref` / `sheet_sessions` (dữ liệu sheet đang tạm tắt).
 
 ### Trợ lý CRM
 - **Đổi luật nghiệp vụ, tên nút hay cách làm thì sửa luôn `lib/assistant-knowledge.ts`**, không thì trợ lý trả lời sai. Tên nút viết bằng khoá dịch `{nav.customers}`; `overview` không ghi công thức, tỷ lệ.
@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-29 — Xoá bảng, cột không dùng (openspec drop-unused-db)
+- **Thay đổi:** migration xoá 3 bảng 0 dòng (`appointment_performers`, `appointment_photos`, `customer_reminders`) cùng hàm, trigger, policy, cron đi kèm và 5 cột (`customers.rating` / `voucher_code` / `voucher_date`, `clinic_appointments.service_ids`, `customer_portrait_entries.message_ref`). Code thôi đọc các chỗ này; popup 360° bỏ khung "Việc tiếp theo" (luôn trống).
+- **File ảnh hưởng:** `supabase/migrations/20261229150000_drop_unused.sql`, `app/(app)/{appointments,customers,services}/*`, `components/{appointments,customers}/*`, `lib/{appointments,customers,customer-options,chat-summary}.ts`, `types/{appointment,customer,customer-360}.ts`, `messages/*.json`, `openspec/changes/drop-unused-db/`
+- **Còn dở / ghi chú:** migration CHƯA chạy, phải chạy SAU khi code lên production (bản cũ còn đọc cột). Xoá tay bucket `ba-photos` ở Dashboard. Chưa xem trên trình duyệt.
+
 ### 2026-12-29 — Thẻ đã hoàn hết tiền không còn tính là Đã mua (openspec refunded-card-no-purchase)
 - **Thay đổi:** thẻ hoàn hết số đã thu (gồm cọc) thì lịch hiện lại Đã đến, Sales chọn được Đã đến không mua; hoàn một phần vẫn là Đã mua. Luật ở `isSoldCard`, server hỏi qua `soldAppointmentIds`. Khách mua / Trung bình đơn ở dải số liệu Quản lý bán hàng cũng bỏ các thẻ này. Không có migration.
 - **File ảnh hưởng:** `lib/{cards,sold-appointments,ratings-server,assistant-knowledge}.ts`, `app/(app)/appointments/*`, `app/(app)/customers/customer-360-actions.ts`, `components/appointments/*`, `messages/*.json`

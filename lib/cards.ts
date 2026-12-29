@@ -14,7 +14,7 @@ export const VOUCHER_AMOUNT = 500_000;
 export const VOUCHER_LATE_AMOUNT = 300_000;
 /** Voucher lead-form của khách: mã + ngày phát (YYYY-MM-DD, UTC+7). */
 export type LeadVoucher = { code: string; date: string };
-/** Hôm nay giờ VN (= WIB, UTC+7) dạng YYYY-MM-DD — khớp `customers.voucher_date`. */
+/** Hôm nay giờ VN (= WIB, UTC+7) dạng YYYY-MM-DD. */
 export const vnToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
 /** Số tiền giảm của voucher phát ngày `issued` (YYYY-MM-DD) nếu dùng vào `today`. */
 export const voucherAmount = (issued: string, today = vnToday()) => (issued >= today ? VOUCHER_AMOUNT : VOUCHER_LATE_AMOUNT);

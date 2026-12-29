@@ -43,19 +43,13 @@ export async function updateService(
   }
 }
 
-/** Xóa cứng — nhưng chặn nếu dịch vụ đã dùng trong lịch hẹn/tour (pattern deleteOption). */
+/** Xóa cứng — nhưng chặn nếu dịch vụ đã dùng trong tour/thẻ (pattern deleteOption). */
 export async function deleteService(id: string): Promise<Result> {
   try {
     await requirePermission("services.delete");
     const supabase = await createClient();
 
-    // Đếm cả lịch đã soft-delete — giữ được tên dịch vụ cho dữ liệu cũ.
-    const { count: appointments, error: appointmentError } = await supabase
-      .from("clinic_appointments").select("id", { count: "exact", head: true })
-      .contains("service_ids", [id]);
-    if (appointmentError) throw appointmentError;
-    if ((appointments ?? 0) > 0)
-      return { error: await te("serviceInAppointments") };
+    // Đếm cả tour đã soft-delete — giữ được tên dịch vụ cho dữ liệu cũ.
     const { count: tours, error: tourError } = await supabase
       .from("tours").select("id", { count: "exact", head: true }).eq("service_id", id);
     if (tourError) throw tourError;

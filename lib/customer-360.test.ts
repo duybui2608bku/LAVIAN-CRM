@@ -29,7 +29,7 @@ test("đơn hiện tại: lịch sắp tới sớm nhất, không có thì lịc
 
 test("chân dung mới nhất từng mục; nhu cầu tiếp theo; dòng thời gian mới nhất trước", () => {
   const e = (id: string, field: "wish" | "pain", created_at: string) =>
-    ({ id, field, text: id, source: "customer" as const, message_ref: null, created_by: null, created_at });
+    ({ id, field, text: id, source: "customer" as const, created_by: null, created_at });
   const latest = latestPortrait([e("p1", "pain", "2026-11-01T00:00:00Z"), e("p2", "pain", "2026-11-02T00:00:00Z"), e("w1", "wish", "2026-11-01T00:00:00Z")]);
   assert.equal(latest.pain?.id, "p2");
   assert.equal(latest.wish?.id, "w1");

@@ -5,9 +5,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Alert, Avatar, Button, Modal, Skeleton, Tabs } from "antd";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellRing, ChevronLeft, ChevronRight, NotebookPen, PanelRightOpen, Phone, UserRound } from "lucide-react";
+import { ChevronLeft, ChevronRight, NotebookPen, PanelRightOpen, Phone, UserRound } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import dayjs from "dayjs";
 import { getCustomer360 } from "@/app/(app)/customers/customer-360-actions";
 import { DASH, StatusTag } from "@/components/common/cells";
 import { useCan } from "@/components/common/permissions";
@@ -162,14 +161,6 @@ function SideColumn({ data }: { data: Customer360 }) {
             : DASH}</dd>
         </div>)}
       </dl>
-    </Section>
-    <Section title={t("nextTasks")} icon={BellRing} className="border-t border-border pt-4">
-      {data.reminders.length ? <ul className="flex flex-col gap-2 text-sm">
-        {data.reminders.map((r) => <li key={r.id} className="rounded-md border border-border bg-card px-3 py-2">
-          <span className={`text-xs font-medium tabular-nums ${Date.parse(r.remind_at) < data.now ? "text-destructive" : "text-muted-foreground"}`}>{dayjs(r.remind_at).format("DD/MM HH:mm")}</span>
-          <p className="mt-0.5 line-clamp-3 whitespace-pre-wrap">{r.note}</p>
-        </li>)}
-      </ul> : <p className="text-sm text-muted-foreground">{t("noTasks")}</p>}
     </Section>
   </aside>;
 }

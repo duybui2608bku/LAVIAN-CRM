@@ -122,17 +122,6 @@
       "noPurchaseHasCard": "Janji temu ini punya kartu yang belum direfund penuh, tidak bisa dipilih Datang, tidak beli"
     },
     "dueUnknown": "Belum ditentukan",
-    "performers": "Pelaksana tambahan",
-    "addPerformer": "Tambah pelaksana",
-    "performer": "Pelaksana",
-    "performerRole": "Peran",
-    "performerDuplicate": "Setiap orang hanya bisa ditambahkan sekali",
-    "performerRoles": {
-      "mapping": "Mapping",
-      "tattoo": "Tattoo",
-      "assist": "Asisten",
-      "sales": "Sales"
-    },
     "openProfile": "Buka profil pelanggan 360°",
     "sellCard": "Jual kartu perawatan",
     "sellCardNeedsArrival": "Pelanggan belum datang",
@@ -1121,8 +1110,6 @@
     "toEdit": "Beralih ke input data",
     "noteSuggestions": "Konsultasi|Teknis|Layanan pelanggan|Masukan",
     "quickPortrait": "Potret singkat",
-    "nextTasks": "Tugas berikutnya",
-    "noTasks": "Tidak ada pengingat terbuka",
     "stage": "Status",
     "source": "Sumber",
     "appointments": "Janji temu ({count})",
@@ -1191,13 +1178,7 @@
       "depositSplit": "Dipakai untuk kartu {used} · sisa {left}"
     },
     "photos": {
-      "before": "Sebelum",
-      "after": "Sesudah",
-      "empty": "Belum ada foto B/A",
-      "upload": "Unggah {kind}",
-      "deleteConfirm": "Hapus foto ini?",
-      "delete": "Hapus foto",
-      "deleted": "Foto dihapus"
+      "empty": "Belum ada foto B/A"
     },
     "messages": {
       "search": "Cari di percakapan",
@@ -1889,7 +1870,6 @@
     "appointmentRequired": "Pilih jadwal janji.",
     "salesOnlyStatus": "Hanya Sales yang bisa mengubah status janji (Master hanya bisa memilih Sudah dikerjakan).",
     "alreadyShowedUp": "Pelanggan sudah datang — tidak bisa membatalkan / mengubah jadwal di sini.",
-    "badService": "Layanan tidak valid.",
     "dateRequired": "Pilih tanggal.",
     "sessionExpired": "Sesi sudah habis — muat ulang halaman lalu coba lagi.",
     "imageRequired": "Pilih file gambar.",
@@ -1903,7 +1883,6 @@
     "potentialGone": "Pelanggan sudah punya janji temu atau sudah keluar dari daftar. Muat ulang halaman.",
     "smaxPaging": "Tidak bisa memuat halaman percakapan SMAX.",
     "tooManyThreads": "Terlalu banyak percakapan — pilih rentang tanggal yang lebih pendek.",
-    "serviceInAppointments": "Layanan dipakai di janji — matikan Aktif, jangan dihapus.",
     "serviceInTours": "Layanan dipakai di tour — matikan Aktif, jangan dihapus.",
     "serviceInCards": "Layanan sudah terjual di kartu perawatan — matikan Aktif, jangan dihapus.",
     "cannotBanSelf": "Anda tidak bisa memblokir diri sendiri.",

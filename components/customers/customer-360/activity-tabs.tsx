@@ -19,33 +19,21 @@ import { mergeTimeline } from "@/lib/customer-360";
 import { toast } from "@/lib/toast";
 import type { AppointmentLog, AppointmentLogField } from "@/types/appointment";
 import type { Customer360 } from "@/types/customer-360";
-import { useServiceGroups } from "@/components/common/service-groups";
 
-// ─────────────────────────── Ảnh B/A (chỉ xem): ảnh tour + ảnh cũ gắn lịch hẹn, mới nhất trước ───────────────────────────
+// ─────────────────────────── Ảnh B/A (chỉ xem): ảnh tour, mới nhất trước ───────────────────────────
 
 type PhotoGroup = { key: string; at: string; title: string; kinds: [string, string[]][] };
 
 export function PhotosTab({ data }: { data: Customer360 }) {
-  const sg = useServiceGroups();
   const t = useTranslations("c360.photos");
   const tt = useTranslations("tour");
-  const photos = data.photos ?? [];
   const serviceName = (id: string) => data.services.find((s) => s.id === id)?.name;
-  const groups: PhotoGroup[] = [
-    ...data.tours.map((r) => ({
-      key: r.id, at: r.tour_date,
-      title: [dayjs(r.tour_date).format("DD/MM/YYYY"), serviceName(r.service_id), kindText(tt, r)].filter(Boolean).join(" · "),
-      kinds: [[tt("beforePhotos"), r.before_images ?? []], [tt("afterPhotos"), r.after_images ?? []], [tt("extraPhotos"), r.extra_images ?? []]] as [string, string[]][],
-    })),
-    ...data.appointments.map((a) => {
-      const urls = (kind: "before" | "after") => photos.filter((p) => p.appointment_id === a.id && p.kind === kind).map((p) => p.url);
-      const services = a.service_ids.map(serviceName).filter(Boolean).join(", ") || sg.label(a.service_categories);
-      return {
-        key: a.id, at: a.scheduled_at, title: [dayjs(a.scheduled_at).format("DD/MM/YYYY"), services].filter(Boolean).join(" · "),
-        kinds: [[t("before"), urls("before")], [t("after"), urls("after")]] as [string, string[]][],
-      };
-    }),
-  ].map((g) => ({ ...g, kinds: g.kinds.filter(([, urls]) => urls.length) })).filter((g) => g.kinds.length)
+  const groups: PhotoGroup[] = data.tours.map((r) => ({
+    key: r.id, at: r.tour_date,
+    title: [dayjs(r.tour_date).format("DD/MM/YYYY"), serviceName(r.service_id), kindText(tt, r)].filter(Boolean).join(" · "),
+    kinds: ([[tt("beforePhotos"), r.before_images ?? []], [tt("afterPhotos"), r.after_images ?? []], [tt("extraPhotos"), r.extra_images ?? []]] as [string, string[]][])
+      .filter(([, urls]) => urls.length),
+  })).filter((g) => g.kinds.length)
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   if (!groups.length) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("empty")} />;
   return <Image.PreviewGroup>

@@ -170,7 +170,7 @@ export async function summarizeAndSave(db: SupabaseClient, customerId: string, m
       return !cur || (cur.source === "ai" && cur.text !== portrait[f]!.vi);
     }).map((f) => ({
       customer_id: customerId, field: f, text: portrait[f]!.vi, text_en: portrait[f]!.en,
-      source: "ai", message_ref: null, created_by: createdBy,
+      source: "ai", created_by: createdBy,
     }));
     if (inserts.length) {
       const { error: insErr } = await db.from("customer_portrait_entries").insert(inserts);

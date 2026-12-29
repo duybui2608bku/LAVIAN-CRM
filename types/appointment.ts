@@ -51,7 +51,6 @@ export interface Appointment {
   no_purchase_note?: string | null;
   no_purchase_log?: { at: string; by_id: string | null }; // lần ghi lý do gần nhất (từ nhật ký) — trang Quản lý bán hàng ghép vào
   service_categories: string[]; // nhóm dịch vụ Telesales chọn khi tạo lịch
-  service_ids: string[]; // dịch vụ chi tiết — điền sau
   staff_id: string | null; // chăm sóc khách hàng
   sales_id: string | null; // nhân viên bộ phận Sales phụ trách lịch
   technician_id: string | null; // Master / KTV làm lịch (bộ phận technician)
@@ -77,7 +76,7 @@ export type AppointmentCustomer = {
   address_detail?: string | null; // địa chỉ chi tiết — sửa ở drawer lịch hẹn
 };
 
-/** Trường lịch hẹn được log (khớp trigger `log_clinic_appointment_change`; tiền + note/sales_note chỉ còn ở log cũ). */
+/** Trường lịch hẹn được log (khớp trigger `log_clinic_appointment_change`; tiền, service_ids, note/sales_note chỉ còn ở log cũ). */
 export type AppointmentLogField = "scheduled_at" | "booking_confirm" | "checked_in" | "visit_status" | "no_purchase_reason" | "no_purchase_note"
   | "service_categories" | "service_ids" | "staff_id" | "sales_id" | "technician_id" | "bill_amount" | "paid_amount" | "note" | "sales_note";
 
@@ -94,5 +93,5 @@ export interface AppointmentLog {
 
 /** Patch gửi server: `booking_confirm` dạng 4 trạng thái của cột Xác nhận lịch — server tự ghi Huỷ / Đổi lịch vào visit_status. */
 export type AppointmentPatch = Partial<Pick<Appointment,
-  "scheduled_at" | "visit_status" | "no_purchase_reason" | "no_purchase_note" | "service_categories" | "service_ids" | "staff_id" | "sales_id" | "technician_id"
+  "scheduled_at" | "visit_status" | "no_purchase_reason" | "no_purchase_note" | "service_categories" | "staff_id" | "sales_id" | "technician_id"
 >> & { booking_confirm?: BookingStatus };

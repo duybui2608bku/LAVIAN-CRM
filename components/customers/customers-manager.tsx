@@ -49,7 +49,6 @@ type Staff = AppointmentStaff;
 type Filters = {
   search: string;
   stage: string;
-  rating: string;
   source: string;
   staffId: string;
   province: string;
@@ -60,7 +59,6 @@ type Filters = {
 const EMPTY_FILTERS: Filters = {
   search: "",
   stage: "",
-  rating: "",
   source: "",
   staffId: "",
   province: "",
@@ -347,7 +345,7 @@ export function CustomersManager({
   const editing = target && target !== "new" ? target : null;
   // Số lọc đang bật (khoảng ngày tính 1) — có lọc thì hiện nút "Xoá bộ lọc".
   const activeCount =
-    [filters.search, filters.stage, filters.rating, filters.source, filters.staffId, filters.province].filter(Boolean)
+    [filters.search, filters.stage, filters.source, filters.staffId, filters.province].filter(Boolean)
       .length + (filters.from || filters.to ? 1 : 0);
 
   return (

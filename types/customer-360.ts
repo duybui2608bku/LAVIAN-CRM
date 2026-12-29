@@ -1,7 +1,6 @@
 import type { Appointment, AppointmentLog } from "./appointment";
 import type { CardItem, CardPayment, TreatmentCard } from "./card";
 import type { CustomerNote } from "./customer";
-import type { Reminder } from "./reminder";
 import type { Service } from "./service";
 import type { Tour } from "./tour";
 import type { ChatMessage } from "@/lib/smax-messages";
@@ -16,9 +15,6 @@ export const PORTRAIT_SOURCES = ["customer", "staff"] as const;
 /** + "ai": bản AI rút ra từ hội thoại (tóm tắt AI tự điền) — không chọn tay được. */
 export type PortraitSource = (typeof PORTRAIT_SOURCES)[number] | "ai";
 
-/** Tin SMAX gốc gắn kèm chân dung — chụp lại nội dung để không mất khi SMAX đổi. */
-export type MessageRef = { id: string; at: string; text: string };
-
 /** 1 lần nhập chân dung (bảng chỉ thêm): bản hiện tại = dòng mới nhất của mỗi mục. */
 export interface PortraitEntry {
   id: string;
@@ -28,7 +24,6 @@ export interface PortraitEntry {
   /** Bản tiếng Anh — chỉ AI điền; null = dùng `text`. */
   text_en: string | null;
   source: PortraitSource;
-  message_ref: MessageRef | null;
   created_by: string | null;
   created_at: string;
 }
@@ -53,25 +48,6 @@ export interface CustomerNeed {
   created_by: string | null;
   created_at: string;
 }
-
-/** Vai trò người thực hiện thêm: Mapping / Phun-xăm / Hỗ trợ (bộ phận technician) hoặc Sales. */
-export type PerformerRole = "mapping" | "tattoo" | "assist" | "sales";
-export type AppointmentPerformer = { profile_id: string; role: PerformerRole };
-
-/** Ảnh Trước/Sau (bucket riêng tư `ba-photos`) — `url` là signed URL 1 giờ. */
-export interface AppointmentPhoto {
-  id: string;
-  appointment_id: string;
-  kind: "before" | "after";
-  url: string;
-  created_by: string | null;
-  created_at: string;
-}
-
-/** Lịch hẹn trong hồ sơ: kèm người thực hiện thêm. Tiền đã chuyển sang thẻ liệu trình. */
-export type Customer360Appointment = Appointment & {
-  performers: AppointmentPerformer[];
-};
 
 /** 1 dòng buổi làm trên sheet cũ (`customers.sheet_sessions`) — chỉ xem. */
 export type SheetSession = { date: string | null; tab: string; row: number; service: string; steps: string[]; note: string };
@@ -111,16 +87,13 @@ export interface Customer360 {
     deposit_amount?: number | null;
     payment_confirm_url?: string | null;
   };
-  appointments: Customer360Appointment[]; // mới nhất trước
+  appointments: Appointment[]; // mới nhất trước
   cards: Customer360Card[]; // mới nhất trước (gồm thẻ đã huỷ)
   tours: Customer360Tour[]; // mới nhất trước
   logs: AppointmentLog[];
   portrait: PortraitEntry[]; // mới nhất trước
   needs: CustomerNeed[]; // mới nhất trước
-  reminders: Pick<Reminder, "id" | "remind_at" | "note">[]; // đang mở, sớm nhất trước
   services: Pick<Service, "id" | "name" | "group_id" | "is_active">[];
-  /** null = không được xem (Telesales). */
-  photos: AppointmentPhoto[] | null;
   /** Bản chụp tin SMAX lúc gửi lead-form (dự phòng khi SMAX lỗi). */
   smax_messages: ChatMessage[] | null;
   /** Bản tóm tắt AI hội thoại SMAX gần nhất (null = chưa tóm tắt). */

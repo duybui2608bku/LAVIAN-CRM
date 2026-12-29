@@ -18,7 +18,7 @@ test("lý do không mua nằm chung ghi chú Sales, xếp theo giờ ghi", () =>
 
 test("appointment edits validate dates, IDs and whitelist; no tour fields", () => {
   for (const patch of [{}, { scheduled_at: "tomorrow" }, { scheduled_at: "2026-10-31" },
-    { staff_id: "invalid" }, { checked_in: true }, { service_ids: ["invalid"] },
+    { staff_id: "invalid" }, { checked_in: true }, { service_ids: [] },
     { customer_id: "another" }, { payment_method: "cash" }, { service_detail: "new" }]) {
     assert.equal(appointmentPatchSchema.safeParse(patch).success, false);
   }
@@ -26,8 +26,6 @@ test("appointment edits validate dates, IDs and whitelist; no tour fields", () =
     { scheduled_at: "2026-10-31T10:00:00+07:00" });
   // Ghi chú không sửa qua patch (thêm từng ghi chú vào timeline).
   assert.equal(appointmentPatchSchema.safeParse({ note: "hello" }).success, false);
-  const id = "b102ac72-d890-479b-a51b-126494cf73ac";
-  assert.deepEqual(appointmentPatchSchema.parse({ service_ids: [id, id] }), { service_ids: [id] });
   assert.equal(appointmentPatchSchema.safeParse({ staff_id: null, visit_status: "waiting" }).success, true);
 });
 

@@ -9,7 +9,6 @@ import {
   phoneOptional,
   sourceValue,
   validPotentialStatus,
-  validRating,
 } from "@/lib/customer-options";
 import { formatPhone, isValidPhone } from "@/lib/phone";
 import { revalidatePath } from "next/cache";
@@ -61,7 +60,7 @@ export async function getCustomerAppointments(
     const [appts, logs, services] = await Promise.all([
       crmOnly(supabase
         .from("clinic_appointments")
-        .select("id, customer_id, scheduled_at, booking_confirm, checked_in, visit_status, service_categories, service_ids, staff_id, sales_id, notes")
+        .select("id, customer_id, scheduled_at, booking_confirm, checked_in, visit_status, service_categories, staff_id, sales_id, notes")
         .eq("customer_id", customerId)
         .is("deleted_at", null))
         .order("scheduled_at", { ascending: false }),
@@ -137,7 +136,6 @@ async function clean(input: CustomerInput, noPhoneOk = false) {
     phone: noPhone ? "" : formatPhone(input.phone),
     social_name: nz(input.social_name),
     stage: input.stage,
-    rating: validRating(input.rating),
     staff_id: nz(input.staff_id),
     sales_id: nz(input.sales_id),
     first_contact: nz(input.first_contact),
