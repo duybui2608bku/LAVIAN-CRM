@@ -78,7 +78,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ## Nhật ký session
 ### 2026-12-29 — Bảng Hiệu suất nhân viên Telesales chia nhóm theo demo (openspec telesales-table-groups)
-- **Thay đổi:** tiêu đề 2 tầng: Tin nhắn (khách SMAX mới, cũ, tổng), Booking (lịch CRM), Kết quả lịch hẹn (Lịch hẹn, Khách đến, Đến trong ngày, Khách mua, Khách huỷ, Đổi lịch, Chưa đến). Bỏ cột KH đến / Booking, KH đến / Data, Voucher. Tổng Booking nay chia Tổng tin nhắn (trước chia Data). Chủ dự án bỏ nhóm Trạng thái của demo. Báo cáo Telesales: bảng rộng hết trang, biểu đồ nguồn lên hàng phễu. Không có migration.
+- **Thay đổi:** tiêu đề 2 tầng: Tin nhắn (khách SMAX mới, cũ, tổng), Booking (lịch CRM), Kết quả lịch hẹn (Lịch hẹn, Khách đến, Đến trong ngày, Khách mua, Khách huỷ, Đổi lịch, Chưa đến). Bỏ cột KH đến / Booking, KH đến / Data, Voucher. Tổng Booking nay chia Tổng tin nhắn (trước chia Data). Chủ dự án bỏ nhóm Trạng thái của demo. Báo cáo Telesales: bảng rộng hết trang, biểu đồ nguồn lên hàng phễu. Mỗi nhóm cột có nền nhạt riêng (`TINT`). Không có migration.
 - **File ảnh hưởng:** `lib/{telesales-report,telesales-report.test,assistant-knowledge}.ts`, `app/(app)/reports/telesales/actions.ts`, `components/reports/telesales-report-view.tsx`, `messages/*.json`
 - **Còn dở / ghi chú:** mới xem khung bảng bằng số minh hoạ, chưa xem trên trang thật có đăng nhập.
 
