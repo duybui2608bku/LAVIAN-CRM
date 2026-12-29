@@ -270,6 +270,13 @@ const barValues = (color: string, font: string): Plugin<"bar"> => ({
   },
 });
 
+/**
+ * Kỳ ít ngày: ô mỗi ngày rộng hơn 2 cột nhiều, để tỉ lệ cố định thì 2 cột cùng ngày bị tách xa.
+ * Bó nhóm lại vừa 2 cột (26px mỗi cột, gồm khe hở). ~40px là trục dọc.
+ */
+const pairWidth = ({ chart }: { chart: { width: number; data: { labels?: unknown[] } } }) =>
+  Math.min(0.7, (52 * (chart.data.labels?.length || 1)) / Math.max(chart.width - 40, 1));
+
 /** Biểu đồ cột đôi theo ngày (2 series, 1 trục). */
 export function DayBarChart({ labels, series, ariaLabel }: { labels: string[]; series: [TrendSeries, TrendSeries]; ariaLabel: string }) {
   const p = usePalette();
@@ -309,7 +316,9 @@ export function DayBarChart({ labels, series, ariaLabel }: { labels: string[]; s
         data={{
           labels,
           datasets: series.map((s, i) => ({
-            label: s.label, data: s.data, backgroundColor: colors[i], borderRadius: 4, maxBarThickness: 24, categoryPercentage: 0.7, barPercentage: 0.9,
+            label: s.label, data: s.data, backgroundColor: colors[i], borderRadius: 4, maxBarThickness: 24, barPercentage: 0.9,
+            // Chart.js nhận hàm ở đây nhưng kiểu chỉ khai báo số.
+            categoryPercentage: pairWidth as unknown as number,
           })),
         }} />
     </div>

@@ -768,17 +768,7 @@
     "channels": "New customers by channel",
     "daily": "Daily details",
     "date": "Date",
-    "empty": "No data in this period",
-    "todo": "To do",
-    "todoKind": {
-      "overdue": "Past appointment time",
-      "unconfirmed": "Unconfirmed through tomorrow",
-      "followUp": "Follow-up overdue"
-    },
-    "todoEmpty": "Nothing left to do here",
-    "visitAt": "Appointment",
-    "dueAt": "Follow-up due",
-    "customer": "Customer"
+    "empty": "No data in this period"
   },
   "telesales": {
     "title": "Leader Telesales",

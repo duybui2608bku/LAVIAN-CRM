@@ -768,17 +768,7 @@
     "channels": "Khách mới theo kênh",
     "daily": "Chi tiết từng ngày",
     "date": "Ngày",
-    "empty": "Chưa có số liệu trong kỳ",
-    "todo": "Việc cần làm",
-    "todoKind": {
-      "overdue": "Quá giờ hẹn",
-      "unconfirmed": "Chưa xác nhận đến hết ngày mai",
-      "followUp": "Quá hạn liên hệ lại"
-    },
-    "todoEmpty": "Đã xong hết việc ở mục này",
-    "visitAt": "Giờ hẹn",
-    "dueAt": "Hạn liên hệ",
-    "customer": "Khách hàng"
+    "empty": "Chưa có số liệu trong kỳ"
   },
   "telesales": {
     "title": "Báo cáo Telesales",
