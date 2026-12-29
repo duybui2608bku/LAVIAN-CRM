@@ -271,7 +271,7 @@ function StaffTable({
   const staff = comparableStaff(active);
   if (overview) staff.sort((a, b) => b.bookings - a.bookings || b.arrived - a.arrived);
   const total = staffTotals(active); // gồm cả người bị ẩn vì số quá nhỏ, khớp các ô số
-  /** Ô "số - tỉ lệ": số 0 → "-"; tỉ lệ `a / b` bằng 0 hoặc không chia được → chỉ hiện số. */
+  /** Ô số, tỉ lệ ở dòng dưới: số 0 → "-"; tỉ lệ `a / b` bằng 0 hoặc không chia được → chỉ hiện số. */
   const count = (value: number, a: number, b: number | null) => {
     if (!value) return ZERO;
     const v = ratio(a, b);

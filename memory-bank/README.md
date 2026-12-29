@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-29 — Tỉ lệ trong bảng xuống dòng dưới số, căn phải
+- **Thay đổi:** mọi bảng có số kèm tỉ lệ dùng chung `CountShare`: số ở trên, tỉ lệ nhỏ ở dưới, căn phải (Báo cáo theo ngày, bảng Telesales, Báo cáo SMAX, Báo cáo lịch hẹn ở Hiệu suất cá nhân). Bản điện thoại (`MetricList`) cũng để tỉ lệ ở dòng dưới. Ô số thống kê giữ nguyên.
+- **File ảnh hưởng:** `components/reports/{count-share,reports-view,telesales-report-view,telesales-personal-parts}.tsx`, `components/customers/smax-report-tables.tsx`, `components/common/metric-list.tsx`, `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
 ### 2026-12-29 — Hiệu suất cá nhân: bỏ khối Việc cần làm (openspec telesales-personal-report)
 - **Thay đổi:** bỏ bảng Việc cần làm. Ô Quá hạn liên hệ lại ở Năng suất làm việc giữ nguyên cách tính, giờ server đếm thẳng (`countLate`), không tải danh sách khách nữa. Biểu đồ Booking theo ngày: 2 cột cùng ngày sát nhau khi kỳ ít ngày (`pairWidth`). Hàng Khách mới theo kênh / Báo cáo lịch hẹn chia 6:4 như hàng trên.
 - **File ảnh hưởng:** `components/reports/{telesales-personal-view,telesales-charts}.tsx`, `app/(app)/customers/performance/actions.ts`, `lib/{telesales-personal,assistant-knowledge}.ts`, `messages/*.json`
