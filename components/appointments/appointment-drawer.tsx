@@ -10,6 +10,7 @@ import { useSalesNotes } from "@/components/appointments/status-tags";
 import type { AppointmentStaff } from "@/types/appointment";
 import { CardPanel, type CardMe } from "@/components/cards/card-drawer";
 import { shownVisitStatus } from "@/lib/appointments";
+import { isSoldCard } from "@/lib/cards";
 import { canSellAt, confirmStatus, isArrived } from "@/lib/kpi";
 import { useMoney } from "@/hooks/use-money";
 import { StatusTag } from "@/components/common/cells";
@@ -79,6 +80,7 @@ function AppointmentDrawerBody({
   // Trạng thái đang chọn (chưa lưu) — chọn "Đã đến" là bật nút Bán thẻ ngay.
   const visitStatus = Form.useWatch("visit_status", form) ?? a.visit_status;
   const noPurchaseReason = Form.useWatch("no_purchase_reason", form);
+  const sold = !!card && isSoldCard(card);
   // Chỉ những trường đã đổi so với lịch đã lưu.
   const changes = (values: Values) => Object.fromEntries(FIELDS
     .map((f) => [f, values[f] ?? null] as const)
@@ -143,7 +145,7 @@ function AppointmentDrawerBody({
       {/* Status: Sales/admin đổi mọi trạng thái; Master chỉ chọn được Đã thực hiện. */}
       <Form.Item name="visit_status" label={t("confirmation")}>
         <Select disabled={!visitChoices.length} options={VISIT_STATUSES.map((value) => ({
-          value, label: t(`visitStatus.${shownVisitStatus({ visit_status: value, has_card: !!card })}`), disabled: value !== a.visit_status && (!visitChoices.includes(value) || (value === "no_purchase" && !!card)),
+          value, label: t(`visitStatus.${shownVisitStatus({ visit_status: value, has_card: sold })}`), disabled: value !== a.visit_status && (!visitChoices.includes(value) || (value === "no_purchase" && sold)),
         }))} />
       </Form.Item>
       {visitStatus === "no_purchase" ? <>

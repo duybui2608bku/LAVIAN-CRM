@@ -36,7 +36,7 @@ import { useMoney } from "@/hooks/use-money";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { appointmentStats, matchesVisitStatus, newCustomerAppointmentIds } from "@/lib/appointments";
 import { canSellAt, confirmStatus, isArrived } from "@/lib/kpi";
-import { cardMoney, upsaleItems } from "@/lib/cards";
+import { cardMoney, isSoldCard, upsaleItems } from "@/lib/cards";
 import { StatCard, StatRow } from "@/components/common/stat-card";
 import { FitMoney } from "@/components/common/fit-money";
 import { DeltaHint } from "@/components/reports/delta-hint";
@@ -149,7 +149,7 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
   const openCard = cardId ? cards.find((c) => c.id === cardId) ?? (sheetCard?.id === cardId ? sheetCard : undefined) : undefined;
   const moneyOf = (row: Appointment) => {
     const card = cardByAppointment.get(row.id);
-    return card ? { ...cardMoney(card), upsale: upsaleItems(card).reduce((s, i) => s + i.price, 0) } : null;
+    return card && isSoldCard(card) ? { ...cardMoney(card), upsale: upsaleItems(card).reduce((s, i) => s + i.price, 0) } : null;
   };
   const stats = appointmentStats(filtered, moneyOf);
   // So với kỳ liền trước cùng số ngày, cùng các bộ lọc khác; đang xem tất cả ngày hoặc kỳ trước không có lịch → không so.

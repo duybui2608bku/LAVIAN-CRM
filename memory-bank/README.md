@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-29 — Thẻ đã hoàn hết tiền không còn tính là Đã mua (openspec refunded-card-no-purchase)
+- **Thay đổi:** thẻ hoàn hết số đã thu (gồm cọc) thì lịch hiện lại Đã đến, Sales chọn được Đã đến không mua; hoàn một phần vẫn là Đã mua. Luật ở `isSoldCard`, server hỏi qua `soldAppointmentIds`. Khách mua / Trung bình đơn ở dải số liệu Quản lý bán hàng cũng bỏ các thẻ này. Không có migration.
+- **File ảnh hưởng:** `lib/{cards,sold-appointments,ratings-server,assistant-knowledge}.ts`, `app/(app)/appointments/*`, `app/(app)/customers/customer-360-actions.ts`, `components/appointments/*`, `messages/*.json`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. ALIS0344 cần ghi hoàn tiền rồi Sales đổi trạng thái lịch. Trang báo cáo Sales vẫn đếm thẻ đã hoàn hết vào số khách mua.
+
 ### 2026-12-29 — Link đánh giá riêng cho từng khách đã mua (openspec review-link-per-visit)
 - **Thay đổi:** `/customers/bookings` thêm cột Link đánh giá, icon copy, chỉ ở lịch có thẻ chưa huỷ. Link `/review?visit=<id lịch>` hiện sẵn Sales, Master của lịch (thiếu ai thì khách chọn người đó), mỗi lịch 1 lượt, lưu `ratings.appointment_id`. Link chung `/review` giữ nguyên.
 - **File ảnh hưởng:** `supabase/migrations/20261229100000_ratings_appointment.sql`, `app/review/*`, `lib/{ratings,ratings-server,assistant-knowledge}.ts`, `components/ratings/review-form.tsx`, `components/appointments/bookings-manager.tsx`, `messages/*.json`, `openspec/changes/review-link-per-visit/`

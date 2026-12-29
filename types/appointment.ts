@@ -46,7 +46,7 @@ export interface Appointment {
   booking_confirm: BookingConfirm; // Telesales gọi lại xác nhận lịch — Huỷ / Đổi lịch xem visit_status
   checked_in: boolean; // chỉ đọc — DB tính từ visit_status
   visit_status: VisitStatus;
-  has_card?: boolean; // lịch có thẻ chưa huỷ, server ghép vào (không phải cột DB)
+  has_card?: boolean; // lịch có thẻ chưa huỷ, chưa hoàn hết tiền (`isSoldCard`), server ghép vào (không phải cột DB)
   no_purchase_reason?: NoPurchaseReason | null; // chỉ có khi visit_status = no_purchase (trigger DB tự xoá)
   no_purchase_note?: string | null;
   no_purchase_log?: { at: string; by_id: string | null }; // lần ghi lý do gần nhất (từ nhật ký) — trang Quản lý bán hàng ghép vào

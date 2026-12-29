@@ -10,6 +10,7 @@ import { normalizeError } from "@/lib/errors";
 import { appendNotes, newNote } from "@/lib/notes";
 import { latestMaster } from "@/lib/tours";
 import { crmOnly, SHEET_ENABLED, withoutSheetNotes } from "@/lib/sheet-data";
+import { soldAppointmentIds } from "@/lib/sold-appointments";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { AppointmentLog } from "@/types/appointment";
@@ -63,7 +64,7 @@ export async function getCustomer360(customerId: string): Promise<{ data?: Custo
     const access = c360Access(profile);
     const { finance, photos, messages } = access;
     const db = createAdminClient();
-    const [customer, appts, cards, tours, logs, portrait, needs, reminders, services, photoRows, summary] = await Promise.all([
+    const [customer, appts, cards, tours, logs, portrait, needs, reminders, services, photoRows, summary, sold] = await Promise.all([
       db.from("customers").select(`id,full_name,phone,picture,source,stage,staff_id,sales_id,first_contact,created_at,notes,sheet_sessions${messages ? ",thread_link:thread->>link,smax_messages,smax_messages_at" : ""}${finance ? ",deposit_amount,payment_confirm_url" : ""}`)
         .eq("id", customerId).is("deleted_at", null).single(),
       crmOnly(db.from("clinic_appointments").select(APPT_FIELDS)
@@ -86,12 +87,10 @@ export async function getCustomer360(customerId: string): Promise<{ data?: Custo
       messages
         ? db.from("customer_chat_summaries").select(SUMMARY_FIELDS).eq("customer_id", customerId).maybeSingle()
         : Promise.resolve({ data: null, error: null }),
+      soldAppointmentIds({ customer_id: customerId }), // lịch đã bán thẻ → Đã mua
     ]);
     const error = customer.error ?? appts.error ?? cards.error ?? tours.error ?? logs.error ?? portrait.error ?? needs.error ?? reminders.error ?? services.error ?? photoRows.error ?? summary.error;
     if (error) throw error;
-    // Lịch đã bán thẻ (chưa huỷ) → trạng thái Đã mua.
-    const sold = new Set(((cards.data ?? []) as unknown as { appointment_id: string | null; cancelled_at: string | null }[])
-      .filter((c) => !c.cancelled_at).map((c) => c.appointment_id));
     const allAppts = ((appts.data ?? []) as unknown as Customer360["appointments"]).map((a) => ({ ...a, has_card: sold.has(a.id) }));
     // Master: chỉ khách có tour; chỉ lịch hẹn mình làm Master / người thực hiện (+ log của các lịch đó).
     if (access.ownAppointments && !tours.data?.length) return { error: (await getTranslations("c360"))("forbidden") };

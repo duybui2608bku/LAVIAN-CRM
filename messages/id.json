@@ -119,7 +119,7 @@
       "salesRequired": "Sales wajib diisi",
       "noPurchaseNeedsReason": "Pilih alasan pelanggan tidak beli",
       "otherNeedsNote": "Tuliskan alasannya",
-      "noPurchaseHasCard": "Janji temu ini sudah punya kartu, tidak bisa dipilih Datang, tidak beli"
+      "noPurchaseHasCard": "Janji temu ini punya kartu yang belum direfund penuh, tidak bisa dipilih Datang, tidak beli"
     },
     "dueUnknown": "Belum ditentukan",
     "performers": "Pelaksana tambahan",

@@ -2,6 +2,7 @@ import { cardMe, loadCards } from "@/app/(app)/cards/data";
 import { AppointmentsManager } from "@/components/appointments/appointments-manager";
 import { openPage } from "@/lib/auth";
 import { canSetVisitStatus } from "@/lib/appointments";
+import { isSoldCard } from "@/lib/cards";
 import { instagramUsername } from "@/lib/customer-options";
 import { SHEET_ENABLED, withoutSheetNotes } from "@/lib/sheet-data";
 import { showSheetData } from "@/lib/sheet-data-server";
@@ -42,7 +43,7 @@ export default async function AppointmentsPage({ searchParams }: {
     .in("appointment_id", chunk).or("changes->no_purchase_reason.not.is.null,changes->no_purchase_note.not.is.null").order("created_at"))]);
   const customers = { data: customerRows, error: null };
   const reasonLog = new Map(reasonLogs.map((l) => [l.appointment_id as string, { at: l.created_at as string, by_id: l.actor_id as string | null }]));
-  const sold = new Set(cardData.cards.filter((c) => !c.cancelled_at).map((c) => c.appointment_id)); // lịch đã bán thẻ → Đã mua
+  const sold = new Set(cardData.cards.filter(isSoldCard).map((c) => c.appointment_id)); // lịch đã bán thẻ → Đã mua
   for (const result of [appointments, customers, staff, services]) {
     if (result.error) throw new Error(result.error.message);
   }

@@ -119,7 +119,7 @@
       "salesRequired": "Bắt buộc chọn Sales",
       "noPurchaseNeedsReason": "Cần chọn lý do khách không mua",
       "otherNeedsNote": "Cần ghi rõ lý do",
-      "noPurchaseHasCard": "Lịch này đã có thẻ, không chọn Đã đến không mua được"
+      "noPurchaseHasCard": "Lịch này có thẻ chưa hoàn hết tiền, không chọn Đã đến không mua được"
     },
     "dueUnknown": "Chưa xác định",
     "performers": "Người thực hiện thêm",

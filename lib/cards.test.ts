@@ -1,11 +1,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  auditEntries, voucherAmount, cardDone, cardItemSessionsSchema, cardMoney, cardRefundRange, cardStatus, customerCardMoney, cardPaymentSchema, cardTourSchema, extendsLaser, groupTaken, journeyDue, paymentRange, planRoadmap, splitPrices, suggestRefund, suggestTourKind, tourKindDetail, swappable,
+  auditEntries, voucherAmount, cardDone, cardItemSessionsSchema, cardMoney, cardRefundRange, cardStatus, customerCardMoney, isSoldCard, cardPaymentSchema, cardTourSchema, extendsLaser, groupTaken, journeyDue, paymentRange, planRoadmap, splitPrices, suggestRefund, suggestTourKind, tourKindDetail, swappable,
 } from "./cards.ts";
 
 const id = "b102ac72-d890-479b-a51b-126494cf73ac";
 const id2 = "c102ac72-d890-479b-a51b-126494cf73ac";
+
+test("thẻ tính là đã mua: chưa huỷ, chưa hoàn hết tiền", () => {
+  const card = { cancelled_at: null, deposit_used: 500_000, payments: [{ amount: 2_000_000 }], refund_amount: null };
+  assert.equal(isSoldCard(card), true);
+  assert.equal(isSoldCard({ ...card, deposit_used: 0, payments: [] }), true); // mới bán, chưa thu
+  assert.equal(isSoldCard({ ...card, refund_amount: 2_000_000 }), true); // hoàn một phần, còn giữ cọc
+  assert.equal(isSoldCard({ ...card, refund_amount: 2_500_000 }), false);
+  assert.equal(isSoldCard({ ...card, cancelled_at: "2026-12-29T00:00:00Z" }), false);
+});
 
 test("tiền thẻ: giá trị − hoàn, cọc + thu, công nợ (âm = phải hoàn khách)", () => {
   const card = {
