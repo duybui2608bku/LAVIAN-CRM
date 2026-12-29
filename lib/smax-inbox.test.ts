@@ -9,6 +9,7 @@ import {
   igPhoneIndex,
   inboxDateRange,
   potentialOf,
+  replyStats,
   staffAlias,
   staffAvatars,
   staffData,
@@ -389,4 +390,15 @@ test("staffAlias / staffData: Data = khách mới, Follow-up = khách cũ mang t
   assert.deepEqual(data.zila, { data: 1, followUp: 0 });
   assert.deepEqual(data.ica, { data: 0, followUp: 0 });
   assert.equal(UNASSIGNED in data, false);
+});
+
+test("replyStats: trung vị của khách mới, theo tag nhân viên; chưa trả lời thì bỏ", () => {
+  const at = (id: string, wait: number | null, tags: string[] = ["zila"], seen?: string) => ({
+    ...t(id, "whatsappweb", tags), created_at: "2026-12-14T03:00:00Z", customer: { id, created_at: seen },
+    ...(wait == null ? {} : { replied_first: new Date(Date.parse("2026-12-14T03:00:00Z") + wait * 1000).toISOString() }),
+  });
+  const list = [at("1", 10), at("2", 30), at("3", 36_000), at("4", null), at("5", 20, ["ken"]), at("6", 5, ["zila"], "2026-12-01T00:00:00Z")];
+  assert.deepEqual(replyStats(list, "2026-12-14", "zila"), { seconds: 30, count: 3 }); // bỏ khách cũ và khách chưa trả lời
+  assert.deepEqual(replyStats(list, "2026-12-14"), { seconds: 25, count: 4 });
+  assert.deepEqual(replyStats([], "2026-12-14"), { seconds: null, count: 0 });
 });

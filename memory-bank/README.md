@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-29 — Hiệu suất cá nhân: Năng suất làm việc, icon kênh, ô số theo thẻ chung (openspec telesales-personal-report)
+- **Thay đổi:** ô số dùng lại `StatCard` (bỏ thẻ tô màu riêng). Thêm khối Năng suất làm việc: thời gian phản hồi (`replyStats`, trung vị, từ `replied_first` có sẵn trên hội thoại SMAX, không tốn lượt gọi), quá hạn liên hệ lại trong kỳ, Booking ảo (nhóm của Kiểm tra booking, đọc bằng admin client, chỉ trả số đếm). Icon WhatsApp / Instagram ở bảng kênh, gồm cả Báo cáo SMAX.
+- **File ảnh hưởng:** `components/reports/{telesales-personal-view,telesales-personal-parts}.tsx`, `components/customers/smax-report-tables.tsx`, `lib/{smax-inbox,smax-threads,assistant-knowledge}.ts`, `app/(app)/customers/performance/actions.ts`, `app/api/telesales-channels/route.ts`, `messages/*.json`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập. PR #353 đã merge.
+
 ### 2026-12-29 — Hiệu suất cá nhân: ô số, biểu đồ, báo cáo lịch hẹn theo demo (openspec telesales-personal-report)
 - **Thay đổi:** 8 ô số thành 10 ô như demo, thêm Tin nhắn và Khách tiềm năng (`potentialOf`: khách mới có tag Tiềm năng hoặc đã Booking); tỉ lệ xuống dòng dưới, chữ bằng nửa số. Biểu đồ đường thành cột (`DayBarChart`), bỏ biểu đồ tròn, thêm bảng Báo cáo lịch hẹn theo kênh. Tỉ lệ đến nay chia mọi lịch hẹn (trước bỏ lịch chưa tới giờ). Bỏ % so với kỳ trước nên không còn đọc lịch kỳ trước.
 - **File ảnh hưởng:** `components/reports/{telesales-personal-view,telesales-personal-parts,telesales-charts}.tsx`, `lib/{telesales-personal,telesales-report,smax-inbox,assistant-knowledge}.ts`, `app/(app)/customers/performance/actions.ts`, `messages/*.json`

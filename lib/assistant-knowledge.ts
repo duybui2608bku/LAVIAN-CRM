@@ -430,6 +430,7 @@ Hoàn và huỷ:
 - {performance.visitReport}: các lịch hẹn đó chia theo kênh của khách (WhatsApp, Instagram). Phần trăm huỷ, đổi, đến chia {performance.scheduled}; phần trăm mua chia {performance.outcome.arrived}.
 - {performance.showRate} = {performance.outcome.arrived} chia {performance.scheduled}, gồm cả lịch chưa tới giờ nên kỳ đang chạy còn tăng. Khác với {telesales.col.showUp} ở trang {nav.telesales}, số đó chia cho Booking tạo trong kỳ.
 - {performance.bought}: khách đến trong kỳ mà lịch đó có thẻ chưa huỷ, chưa hoàn hết tiền; phần trăm là chia {performance.outcome.arrived}. Trang này không hiện số tiền.
+- {performance.productivity}: {performance.reply} là từ lúc khách mới nhắn tới câu trả lời đầu tiên trên SMAX, lấy trung vị (một nửa số khách được trả lời nhanh hơn mức này) để khách nhắn ban đêm không làm lệch số. {performance.followUpLate}: khách ở trang {nav.potential} có hạn liên hệ nằm trong kỳ, đã qua hạn mà chưa xử lý; {performance.todoKind.followUp} ở {performance.todo} thì gồm mọi ngày nên thường cao hơn. {performance.fakeBookings}: Booking tạo trong kỳ mà AI thấy khách chưa chốt ngày nào hoặc Trưởng nhóm kết luận là ảo, phần trăm chia số lịch đã kiểm tra; kết quả của AI chỉ là gợi ý.
 - {performance.channels}: khách mới theo trạng thái tag trên SMAX, giống bảng {smaxReport.byChannel} ở trang {nav.smaxReport}.
 - Xem {performance.team} thì gồm cả lịch và khách chưa gán Telesales, nên có thể cao hơn các người cộng lại.`,
   },

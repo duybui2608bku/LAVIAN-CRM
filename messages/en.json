@@ -732,6 +732,16 @@
     "showAllSources": "Show all sources"
   },
   "performance": {
+    "productivity": "Productivity",
+    "reply": "Response time",
+    "replyCount": "{n} new customers answered",
+    "followUpLate": "Follow-ups overdue",
+    "followUpLateSub": "Due in this period, not handled",
+    "fakeBookings": "Fake bookings",
+    "fakeSub": "{pct} of {n} checked appointments",
+    "sec": "{s} sec",
+    "minSec": "{m} min {s} sec",
+    "hourMin": "{h} hr {m} min",
     "messages": "Messages",
     "potential": "Potential customers",
     "ofMessages": "{pct} of messages",

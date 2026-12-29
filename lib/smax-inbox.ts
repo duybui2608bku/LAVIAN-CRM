@@ -60,6 +60,8 @@ export type InboxThread = {
   last_message_at?: string;
   /** Lúc khách nhắn lần đầu (dùng cho trang Follow up). */
   created_at?: string;
+  /** Lúc Lavian trả lời lần đầu; chưa trả lời → không có. */
+  replied_first?: string;
   /**
    * Khách của hội thoại. 1 khách IG có thể có 2 hội thoại (tin nhắn + bình luận) dùng CHUNG `tags` của khách.
    * `tags` kèm thời điểm gắn; `created_at` = lúc SMAX biết khách lần đầu.
@@ -318,6 +320,24 @@ export function buildInboxReport(
       { alias: UNASSIGNED, name: "", counts: staff.get(UNASSIGNED)! },
     ],
   };
+}
+
+/** Thời gian trả lời khách mới: `seconds` = trung vị (null = chưa trả lời ai), `count` = số khách đã được trả lời. */
+export type ReplyStats = { seconds: number | null; count: number };
+
+/**
+ * Từ lúc khách mới nhắn tới câu trả lời đầu tiên, của khách mang tag `alias` (bỏ trống = mọi khách). `created` = hội thoại tạo trong kỳ.
+ * Dùng trung vị: khách nhắn đêm chờ tới sáng kéo trung bình lên hơn 80 phút dù phần lớn được trả lời trong 1 phút (đo 23–27/12/2026).
+ */
+export function replyStats(created: InboxThread[], from: string, alias?: string): ReplyStats {
+  const start = Date.parse(inboxDateRange(from, from)[0]);
+  const waits = byCustomer(created)
+    .filter((t) => CHANNEL_OF[t.platform ?? ""] && !(firstSeen(t) < start) && (!alias || t.tag_aliases?.includes(alias)))
+    .map((t) => (Date.parse(t.replied_first ?? "") - Date.parse(t.created_at ?? "")) / 1000)
+    .filter((s) => s >= 0)
+    .sort((a, b) => a - b);
+  const mid = waits.length >> 1;
+  return { seconds: waits.length ? Math.round(waits.length % 2 ? waits[mid] : (waits[mid - 1] + waits[mid]) / 2) : null, count: waits.length };
 }
 
 /**

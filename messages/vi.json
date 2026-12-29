@@ -732,6 +732,16 @@
     "showAllSources": "Xem tất cả nguồn"
   },
   "performance": {
+    "productivity": "Năng suất làm việc",
+    "reply": "Thời gian phản hồi",
+    "replyCount": "{n} khách mới đã trả lời",
+    "followUpLate": "Quá hạn liên hệ lại",
+    "followUpLateSub": "Đến hạn trong kỳ, chưa xử lý",
+    "fakeBookings": "Booking ảo",
+    "fakeSub": "{pct} của {n} lịch đã kiểm tra",
+    "sec": "{s} giây",
+    "minSec": "{m} phút {s} giây",
+    "hourMin": "{h} giờ {m} phút",
     "messages": "Tin nhắn",
     "potential": "Khách tiềm năng",
     "ofMessages": "{pct} tin nhắn",
