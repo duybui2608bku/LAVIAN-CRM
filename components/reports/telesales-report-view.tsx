@@ -228,13 +228,13 @@ type Period = { from: string; to: string };
 /** Vạch dọc ngăn các nhóm cột. */
 const GROUP_LINE = "border-l! border-l-border!";
 /**
- * Nền nhạt của từng nhóm cột: tiêu đề nhóm đậm nhất, rồi cột tổng, rồi cột thường. Phủ bằng background-image
+ * Nền của từng nhóm cột: chỉ tô tiêu đề nhóm và cột tổng, cột thường để trắng. Phủ bằng background-image
  * để nền khi rê chuột và nền dòng Tổng vẫn hiện bên dưới.
  */
 const TINT = {
-  messages: { head: "from-info/20 to-info/20", strong: "from-info/12 to-info/12", cell: "from-info/5 to-info/5" },
-  booking: { head: "from-success/20 to-success/20", strong: "from-success/12 to-success/12", cell: "from-success/5 to-success/5" },
-  results: { head: "from-warning/20 to-warning/20", strong: "from-warning/12 to-warning/12", cell: "from-warning/5 to-warning/5" },
+  messages: { head: "from-info/20 to-info/20", strong: "from-info/12 to-info/12" },
+  booking: { head: "from-success/20 to-success/20", strong: "from-success/12 to-success/12" },
+  results: { head: "from-warning/20 to-warning/20", strong: "from-warning/12 to-warning/12" },
 };
 /** Số 0 trong bảng nhân viên (chủ dự án yêu cầu 26/12/2026). */
 const ZERO = <span className="text-muted-foreground">-</span>;
@@ -332,7 +332,7 @@ function StaffTable({
     ] },
   ];
   const cellClass = (g: keyof typeof TINT, c: Cell, first: boolean) =>
-    cn("bg-linear-to-r", c.strong ? TINT[g].strong : TINT[g].cell, first && GROUP_LINE, c.strong && "font-semibold!");
+    cn(first && GROUP_LINE, c.strong && ["bg-linear-to-r font-semibold!", TINT[g].strong]);
   const cells = groups.flatMap((g) => g.cells.map((c, i) => ({ ...c, className: cellClass(g.key, c, i === 0) })));
   const person = (r: StaffRow) => (
     <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
