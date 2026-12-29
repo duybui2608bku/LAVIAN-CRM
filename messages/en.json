@@ -119,7 +119,7 @@
       "salesRequired": "Sales is required",
       "noPurchaseNeedsReason": "Choose why the customer did not buy",
       "otherNeedsNote": "Describe the reason",
-      "noPurchaseHasCard": "This appointment already has a card, so it cannot be marked Arrived, no purchase"
+      "noPurchaseHasCard": "This appointment has a card that is not fully refunded, so it cannot be marked Arrived, no purchase"
     },
     "dueUnknown": "Not determined",
     "performers": "Additional performers",

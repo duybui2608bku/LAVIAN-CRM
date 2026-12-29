@@ -40,6 +40,10 @@ export function cardMoney(card: MoneyCard) {
   return { value, collected: paid, due: value - paid };
 }
 
+/** Thẻ còn tính là đã mua: chưa huỷ và chưa hoàn hết tiền (hoàn một phần vẫn là đã mua). */
+export const isSoldCard = (card: Pick<MoneyCard, "deposit_used" | "payments" | "refund_amount"> & { cancelled_at: string | null }) =>
+  !card.cancelled_at && (card.refund_amount == null || cardMoney({ ...card, items: [] }).collected > 0);
+
 /** DV bán thêm vào thẻ (upsale) còn tính tiền: bỏ DV đã hoàn và cả thẻ đã hoàn. */
 export function upsaleItems<T extends MoneyItem & { is_upsale: boolean }>(card: { refund_amount?: number | null; items: T[] }): T[] {
   return card.refund_amount != null ? [] : card.items.filter((i) => i.is_upsale && i.refund_amount == null);

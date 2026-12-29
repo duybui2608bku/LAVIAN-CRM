@@ -1,0 +1,4 @@
+- [x] `isSoldCard`, dùng chung cho mọi chỗ hiện Đã mua và chỗ chặn Đã đến không mua
+- [x] Cập nhật câu báo lỗi 3 ngôn ngữ, `lib/assistant-knowledge.ts`, spec `appointments-status`
+- [x] typecheck, lint, test
+- [ ] Xem trên trình duyệt

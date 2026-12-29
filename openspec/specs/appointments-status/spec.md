@@ -7,18 +7,33 @@ Lịch hẹn lưu việc khách tới cơ sở, không lưu tiền. Luật ở `
 ## Requirements
 
 ### Requirement: Trạng thái khách đến
-`visit_status` SHALL là một trong: Chưa đến, Đã đến, Đang thực hiện, Đã thực hiện, Đổi lịch, Huỷ. Đã đến, Đang thực hiện và Đã thực hiện đều tính là khách đã đến; `checked_in` do trigger tự đồng bộ.
+`visit_status` SHALL là một trong: Chưa đến, Đã đến, Đang thực hiện, Đã thực hiện, Đã đến không mua, Đổi lịch, Huỷ. Đã đến, Đang thực hiện, Đã thực hiện và Đã đến không mua đều tính là khách đã đến; `checked_in` do trigger tự đồng bộ.
 
 #### Scenario: Chuyển sang Đang thực hiện
 - **WHEN** Sales đổi lịch sang Đang thực hiện
 - **THEN** `checked_in` thành true
 
 ### Requirement: Hiện Đã mua
-Lịch có `visit_status` = arrived và có thẻ chưa huỷ SHALL hiện là Đã mua ở mọi bảng, bộ lọc và hồ sơ 360° (`shownVisitStatus`). Đã mua không lưu DB, không chọn tay, vẫn tính là khách đã đến trong mọi số liệu; lọc Đã đến SHALL gồm cả Đã mua. Đang thực hiện và Đã thực hiện giữ nguyên dù có thẻ.
+Lịch có `visit_status` = arrived và có thẻ chưa huỷ, chưa hoàn hết tiền (`isSoldCard`) SHALL hiện là Đã mua ở mọi bảng, bộ lọc và hồ sơ 360° (`shownVisitStatus`). Đã mua không lưu DB, không chọn tay, vẫn tính là khách đã đến trong mọi số liệu; lọc Đã đến SHALL gồm cả Đã mua. Đang thực hiện và Đã thực hiện giữ nguyên dù có thẻ.
 
 #### Scenario: Bán thẻ rồi huỷ thẻ
 - **WHEN** lịch Đã đến được bán thẻ
 - **THEN** trạng thái hiện Đã mua; huỷ thẻ thì hiện lại Đã đến
+
+#### Scenario: Hoàn tiền thẻ
+- **WHEN** quản trị viên duyệt hoàn hết số đã thu (gồm cọc)
+- **THEN** lịch hiện lại Đã đến; hoàn một phần thì vẫn hiện Đã mua
+
+### Requirement: Đã đến không mua
+Đã đến không mua SHALL cần lý do, và SHALL NOT chọn được khi lịch còn thẻ chưa huỷ, chưa hoàn hết tiền.
+
+#### Scenario: Mua rồi không làm được
+- **WHEN** thẻ của lịch đã hoàn hết tiền
+- **THEN** Sales đổi được lịch sang Đã đến không mua
+
+#### Scenario: Chưa ghi hoàn tiền
+- **WHEN** thẻ còn tiền đã thu, chọn Đã đến không mua
+- **THEN** bị chặn với lỗi `noPurchaseHasCard`
 
 ### Requirement: Ai đổi được trạng thái
 Sales, Sales Leader và quản trị viên SHALL đổi được mọi trạng thái; Master và Master Leader chỉ chọn được Đã thực hiện; người khác có quyền sửa lịch chỉ đổi được giữa Chưa đến, Đổi lịch và Huỷ.

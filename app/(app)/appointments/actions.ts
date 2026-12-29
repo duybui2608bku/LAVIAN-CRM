@@ -15,6 +15,7 @@ import { regionNames } from "@/lib/id-regions";
 import { formatPhone, isValidPhone } from "@/lib/phone";
 import type { MetaCustomer } from "@/lib/meta-capi";
 import { NEW_LEAD, sendCustomerMetaEvent, sendLeadIfNew, sendMetaEvent, type LeadState } from "@/lib/meta-customer";
+import { soldAppointmentIds } from "@/lib/sold-appointments";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAll, must } from "@/lib/supabase/fetch-all";
@@ -198,10 +199,9 @@ export async function patchAppointment(id: string, input: AppointmentPatch): Pro
       : undefined;
     const patch = await resolveConfirm(parsed, current);
     await Promise.all([validateReferences(db, patch), checkRules(patch, current)]);
-    // Lịch đã bán thẻ thì không thể là "Đã đến không mua".
+    // Lịch đã bán thẻ thì không thể là "Đã đến không mua", trừ khi thẻ đã hoàn hết tiền.
     if (patch.visit_status === "no_purchase") {
-      const sold = must(await db.from("treatment_cards").select("id").eq("appointment_id", id).is("cancelled_at", null).limit(1));
-      if (sold.length) throw new AppError((await getTranslations("appointments.rule"))("noPurchaseHasCard"), { code: "VALIDATION", status: 400 });
+      if ((await soldAppointmentIds({ appointment_id: id })).size) throw new AppError((await getTranslations("appointments.rule"))("noPurchaseHasCard"), { code: "VALIDATION", status: 400 });
     }
     // Chỉ gửi ShowUp 1 lần: chưa đến → đến.
     const arriving = patch.visit_status !== undefined && ARRIVED_STATUSES.includes(patch.visit_status);
