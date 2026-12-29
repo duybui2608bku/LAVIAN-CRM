@@ -20,6 +20,9 @@ export type ChatMessage = {
   via?: string;
 };
 
+/** 1 hội thoại khác của khách: `channel` = `IG` / `WA-4943`. */
+export type OtherChat = { link: string; channel: string; messages: ChatMessage[] };
+
 type RawAttachment = { url?: string; thumbnail?: string; url_preview?: string; type?: string; mime_type?: string };
 type RawMessage = {
   id: string;
@@ -44,6 +47,10 @@ export function threadRef(link: string | null | undefined): { page: string; tid:
     return null;
   }
 }
+
+/** Ngược với `threadRef`: link mở hội thoại trên SMAX. */
+export const threadLink = ({ page, tid }: { page: string; tid: string }) =>
+  `https://smax.ai/bizs/lavianbeautycenter/chats/${page}?tid=${encodeURIComponent(tid)}`;
 
 /** Payload SMAX (mới nhất trước) → tin gọn, cũ nhất trước; bỏ tin rỗng. Ảnh nằm ở `<platform>.attachments`. */
 export function toChatMessages(raw: RawMessage[]): ChatMessage[] {

@@ -70,13 +70,23 @@ export function countGroups(rows: readonly Checked[]): CheckCounts {
 }
 
 /** Che link, email, SĐT và dãy ≥ 9 chữ số (tài khoản, CCCD) trước khi gửi bên thứ ba. Giá tiền "Rp 1.500.000", giờ, ngày giữ nguyên. */
-export function maskPrivate(text: string): string {
+export function maskPrivate(text: string, hide: (label: string, value: string) => string = (label) => label): string {
+  const as = (label: string) => (value: string) => hide(label, value);
   return text
-    .replace(/https?:\/\/\S+/gi, "[link]")
-    .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email]")
-    .replace(/(?<!\d)(?:\+?62|0)[\s().-]*8(?:[\s().-]*\d){7,12}(?!\d)/g, "[số]")
-    .replace(/\+\d(?:[\s().-]*\d){7,14}/g, "[số]")
-    .replace(/\d{9,}|\b\d{4}(?:[ -]\d{2,6}){2,}\b/g, "[số]");
+    .replace(/https?:\/\/\S+/gi, as("[link]"))
+    .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, as("[email]"))
+    .replace(/(?<!\d)(?:\+?62|0)[\s().-]*8(?:[\s().-]*\d){7,12}(?!\d)/g, as("[số]"))
+    .replace(/\+\d(?:[\s().-]*\d){7,14}/g, as("[số]"))
+    .replace(/\d{9,}|\b\d{4}(?:[ -]\d{2,6}){2,}\b/g, as("[số]"));
+}
+
+/** Che như `maskPrivate` nhưng điền lại được: chỗ che thành `⟦1⟧`, `⟦2⟧`…; `restore` trả lại chữ gốc (dùng khi dịch tin nhắn). */
+export function reversibleMask() {
+  const values: string[] = [];
+  return {
+    mask: (text: string) => maskPrivate(text, (_, value) => `⟦${values.push(value)}⟧`),
+    restore: (text: string) => text.replace(/⟦\s*(\d+)\s*⟧/g, (all, n) => values[Number(n) - 1] ?? all),
+  };
 }
 
 /** Giờ VN/WIB (UTC+7) "DD/MM/YYYY HH:mm" — không phụ thuộc múi giờ máy chủ. */

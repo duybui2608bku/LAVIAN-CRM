@@ -19,8 +19,9 @@ import { soldAppointmentIds } from "@/lib/sold-appointments";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAll, must } from "@/lib/supabase/fetch-all";
-import { fetchThreadMessages, type ChatMessage } from "@/lib/smax-messages";
-import { scanBookedCustomer, SUMMARY_FIELDS } from "@/lib/chat-summary";
+import { fetchThreadMessages, type ChatMessage, type OtherChat } from "@/lib/smax-messages";
+import { otherChats } from "@/lib/booking-check-server";
+import { scanBookedCustomer, SUMMARY_FIELDS, translateMessages } from "@/lib/chat-summary";
 import type { ChatSummary } from "@/types/customer-360";
 import { appendNotes, newNote, initialNotes, removeNote, withoutNote } from "@/lib/notes";
 import type { AppointmentLog, AppointmentPatch } from "@/types/appointment";
@@ -307,6 +308,32 @@ export async function getCustomerMessages(customerId: string): Promise<{ message
     const { data, error } = await db.from("customers").select("link:thread->>link").eq("id", customerId).single();
     if (error) throw error;
     return { messages: await fetchThreadMessages(data.link as string | null) };
+  } catch (error) {
+    return { error: normalizeError(error).message };
+  }
+}
+
+/** Tin của khách ở kênh WA / IG khác (cùng SĐT) để chuyển qua lại trong modal Tin nhắn. Không có → []. */
+export async function getOtherChats(customerId: string): Promise<{ chats?: OtherChat[]; error?: string }> {
+  try {
+    await requireAnyPermission("appointments.view", "customers.view");
+    z.uuid().parse(customerId);
+    const db = await createClient();
+    const { data, error } = await db.from("customers").select("phone,link:thread->>link").eq("id", customerId).single();
+    if (error) throw error;
+    return { chats: await otherChats(data.link as string | null, data.phone ?? "") };
+  } catch (error) {
+    return { error: normalizeError(error).message };
+  }
+}
+
+const translateSchema = z.array(z.object({ id: z.string(), out: z.boolean(), text: z.string().min(1).max(5000) })).min(1).max(60);
+
+/** AI dịch các tin đang xem sang tiếng Việt (id tin → bản dịch), không lưu DB. */
+export async function translateChat(messages: z.input<typeof translateSchema>): Promise<{ texts?: Record<string, string>; error?: string }> {
+  try {
+    await requireAnyPermission("appointments.view", "customers.view");
+    return { texts: await translateMessages(translateSchema.parse(messages)) };
   } catch (error) {
     return { error: normalizeError(error).message };
   }

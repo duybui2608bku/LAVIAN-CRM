@@ -73,6 +73,8 @@ Ai làm việc gì:
 - Telesales và chăm sóc khách hàng: xem tin nhắn và sửa được, không xem tiền và ảnh trước / sau.
 - Master và Master Leader: chỉ xem; có ảnh trước / sau, không có tiền và tin nhắn. Master chỉ thấy lịch hẹn của mình.
 - {c360.messages.ai.run} (tab {c360.tabs.messages}): AI đọc 30 tin gần nhất ở mỗi kênh WhatsApp, Instagram của khách (tìm theo hội thoại đang gắn và SĐT), viết tóm tắt và điền chân dung. Mỗi lần tạo Booking, AI tự làm việc này sau khoảng 1 phút; khách chưa nhắn gì hoặc không có tin mới thì bỏ qua. Khách chưa có bản tóm tắt thì tạo được ngay trong cửa sổ {appointments.messages}, cột {c360.messages.ai.title}.
+- Cửa sổ {appointments.messages}: khách có tin ở cả Instagram và WhatsApp (tìm theo SĐT) thì có nút chuyển kênh như IG, WA-4943 ở trên khung chat; {appointments.openSmax} mở đúng hội thoại đang xem. Không thấy nút chuyển là SĐT đó chưa nhắn kênh khác, hoặc SMAX chưa lưu SĐT của hội thoại Instagram.
+- {appointments.translateChat} (chỉ có khi giao diện tiếng Việt): AI dịch sát nghĩa từng tin của hội thoại đang xem; bấm {appointments.showOriginal} để xem lại tin gốc. Bản dịch không được lưu, AI có thể dịch sai nên việc quan trọng thì xem bản gốc.
 - {c360.portrait.add} (tab {c360.tabs.portrait}): gõ điều khách nói hoặc bạn nhận thấy, AI tự xếp vào đúng mục. Nội dung người nhập luôn được giữ, AI không ghi đè.`,
   },
   {
