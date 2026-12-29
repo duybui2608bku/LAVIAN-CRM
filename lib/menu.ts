@@ -14,6 +14,8 @@ type Entry = {
   rule: Rule;
   /** Tên khi mục con đứng một mình (người xem không có trang cha). */
   solo?: string;
+  /** Không hiện trong menu, vẫn chặn đường dẫn theo `rule`. */
+  hidden?: boolean;
   children?: readonly Entry[];
 };
 
@@ -60,8 +62,8 @@ const MAIN: readonly Entry[] = [
   },
   {
     key: "feedback", href: "/feedback", rule: "all",
-    // Nhân viên hỏi trợ lý những gì (openspec `crm-assistant`).
-    children: [{ key: "assistantLog", href: "/feedback/assistant", rule: "admin" }],
+    // Nhân viên hỏi trợ lý những gì (openspec `crm-assistant`). Ẩn khỏi menu 2026-12-29, trang vẫn mở được bằng địa chỉ.
+    children: [{ key: "assistantLog", href: "/feedback/assistant", rule: "admin", hidden: true }],
   },
 ];
 
@@ -85,7 +87,7 @@ export type MenuItem = MenuLink & { children: MenuLink[]; group?: boolean };
 
 const visible = (items: readonly Entry[], v: Viewer): MenuItem[] =>
   items.flatMap((i): MenuItem[] => {
-    const open = (i.children ?? []).filter((c) => allowed(c, v));
+    const open = (i.children ?? []).filter((c) => !c.hidden && allowed(c, v));
     const children = open.map(({ key, href }) => ({ key, href }));
     if (allowed(i, v)) return [{ key: i.key, href: i.href, children }];
     // Không được vào trang cha: 1 con thì con đứng riêng, không bày tên trang cha ra.

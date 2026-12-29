@@ -342,7 +342,7 @@ Hoàn và huỷ:
 - {assistant.title} trả lời số liệu thật (doanh thu, thẻ, lịch hẹn, khách, tour, nghỉ phép) cho quản trị viên, chỉ xem, không sửa được dữ liệu. Các vai trò khác xem số ở trang báo cáo của bộ phận mình.
 - Quản trị viên hỏi {assistant.title} về quảng cáo Facebook thì hỏi gì trả lời nấy. "Nay tiêu bao nhiêu": một câu gồm chi tiêu, tin nhắn, chi phí mỗi tin. Hỏi thêm khách tiềm năng, Booking, so với kỳ trước: có thẻ số liệu và biểu đồ theo ngày. "Camp nào ổn": thẻ có thêm chiến dịch chia nhóm {assistant.ads.good}, {assistant.ads.weak}, {assistant.ads.normal}, {assistant.ads.few}. Nhóm tính theo chi tiêu / tin nhắn so với trung bình cả kỳ: rẻ hơn 15% là tốt, đắt hơn 30% là nên xem lại, có Booking với chi phí hợp lý cũng là tốt. Trên máy tính bấm {assistant.expand} để xem rộng hơn. Bật, tắt chiến dịch vẫn làm ở trang {nav.marketing}.
 - Lệnh nhanh: gõ / ở ô nhập của {assistant.title} rồi chọn. /help: {assistant.commands.help}. /new: {assistant.commands.new}, {assistant.title} cũng quên các câu cũ. /feedback: {assistant.commands.feedback}. Chỉ quản trị viên có /revenue: {assistant.commands.revenue}, và /ads: {assistant.commands.ads}.
-- Câu hỏi gửi {assistant.title} được lưu lại; quản trị viên xem ở {nav.assistantLog} để bổ sung hướng dẫn.`,
+- Câu hỏi gửi {assistant.title} được lưu lại để bổ sung hướng dẫn.`,
   },
   {
     id: "ratings",
@@ -420,17 +420,16 @@ Hoàn và huỷ:
   {
     id: "telesales_performance",
     href: "/customers/performance",
-    overview: "{nav.performance}: kết quả làm việc của từng Telesales và danh sách việc cần làm ngay. Trong menu nằm dưới {nav.customers}.",
+    overview: "{nav.performance}: kết quả làm việc của từng Telesales. Trong menu nằm dưới {nav.customers}.",
     detail: `
 - Telesales chỉ thấy số của mình. Trưởng nhóm Telesales và quản trị viên chọn được từng người ở ô chọn nhân viên, bỏ trống là {performance.team}. Bấm tên nhân viên ở bảng {telesales.staffTitle} cũng mở trang này, đúng khoảng ngày đang xem.
-- {performance.todo}: tính theo lúc này, không theo khoảng ngày. {performance.todoKind.overdue}: lịch đã qua giờ hẹn mà còn {appointments.visitStatus.waiting}; khách không đến thì đổi sang {appointments.visitStatus.rescheduled} hoặc {appointments.visitStatus.cancelled}, khách đã đến thì nhờ Sales cập nhật. {performance.todoKind.unconfirmed}: lịch từ giờ tới hết ngày mai còn {appointments.bookingStatus.pending}. {performance.todoKind.followUp}: khách ở trang {nav.potential} đã quá hạn liên hệ lại. Bấm tên khách để mở hồ sơ.
 - {performance.messages}: khách mới trên SMAX mang tag tên nhân viên, mỗi khách tính một lần, tải sau vài giây, xem tối đa 92 ngày. Hiện gạch ngang thì rê chuột để xem lý do. {performance.potential}: trong số đó, khách có tag {smaxReport.status.potential} hoặc đã Booking, phần trăm là chia {performance.messages}. Vì gồm cả khách đã Booking nên cao hơn cột {smaxReport.status.potential} ở bảng {performance.channels}.
 - {telesales.card.bookings}: lịch tạo trong kỳ, gồm cả khách cũ, phần trăm là chia {performance.messages}. {performance.deposits}: trong số đó, khách có tiền cọc, phần trăm là chia {telesales.card.bookings}.
 - {performance.scheduled}: lịch có ngày hẹn trong kỳ, kể cả lịch tạo từ kỳ trước. Mỗi lịch thuộc đúng một kết quả: {performance.outcome.arrived}, {performance.outcome.rescheduled}, {performance.outcome.cancelled}, {performance.outcome.overdue}, {performance.outcome.upcoming}. Ô {performance.notArrived} gộp hai loại cuối. Khách đã đến thì tính là đã xác nhận.
 - {performance.visitReport}: các lịch hẹn đó chia theo kênh của khách (WhatsApp, Instagram). Phần trăm huỷ, đổi, đến chia {performance.scheduled}; phần trăm mua chia {performance.outcome.arrived}.
 - {performance.showRate} = {performance.outcome.arrived} chia {performance.scheduled}, gồm cả lịch chưa tới giờ nên kỳ đang chạy còn tăng. Khác với {telesales.col.showUp} ở trang {nav.telesales}, số đó chia cho Booking tạo trong kỳ.
 - {performance.bought}: khách đến trong kỳ mà lịch đó có thẻ chưa huỷ, chưa hoàn hết tiền; phần trăm là chia {performance.outcome.arrived}. Trang này không hiện số tiền.
-- {performance.productivity}: {performance.reply} là từ lúc khách mới nhắn tới câu trả lời đầu tiên trên SMAX, lấy trung vị (một nửa số khách được trả lời nhanh hơn mức này) để khách nhắn ban đêm không làm lệch số. {performance.followUpLate}: khách ở trang {nav.potential} có hạn liên hệ nằm trong kỳ, đã qua hạn mà chưa xử lý; {performance.todoKind.followUp} ở {performance.todo} thì gồm mọi ngày nên thường cao hơn. {performance.fakeBookings}: Booking tạo trong kỳ mà AI thấy khách chưa chốt ngày nào hoặc Trưởng nhóm kết luận là ảo, phần trăm chia số lịch đã kiểm tra; kết quả của AI chỉ là gợi ý.
+- {performance.productivity}: {performance.reply} là từ lúc khách mới nhắn tới câu trả lời đầu tiên trên SMAX, lấy trung vị (một nửa số khách được trả lời nhanh hơn mức này) để khách nhắn ban đêm không làm lệch số. {performance.followUpLate}: khách ở trang {nav.potential} có hạn liên hệ nằm trong kỳ, đã qua hạn mà chưa xử lý. {performance.fakeBookings}: Booking tạo trong kỳ mà AI thấy khách chưa chốt ngày nào hoặc Trưởng nhóm kết luận là ảo, phần trăm chia số lịch đã kiểm tra; kết quả của AI chỉ là gợi ý.
 - {performance.channels}: khách mới theo trạng thái tag trên SMAX, giống bảng {smaxReport.byChannel} ở trang {nav.smaxReport}.
 - Xem {performance.team} thì gồm cả lịch và khách chưa gán Telesales, nên có thể cao hơn các người cộng lại.`,
   },

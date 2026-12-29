@@ -327,7 +327,6 @@
     "vouchers": "Log voucher",
     "salesReport": "Laporan Sales",
     "upsellHistory": "Riwayat upsell",
-    "assistantLog": "Pertanyaan asisten",
     "masterReport": "Laporan Master",
     "ratings": "Penilaian pelanggan"
   },
@@ -769,17 +768,7 @@
     "channels": "Pelanggan baru per kanal",
     "daily": "Detail harian",
     "date": "Tanggal",
-    "empty": "Belum ada data pada periode ini",
-    "todo": "Yang harus dikerjakan",
-    "todoKind": {
-      "overdue": "Lewat jam janji",
-      "unconfirmed": "Belum dikonfirmasi s/d besok",
-      "followUp": "Follow-up terlambat"
-    },
-    "todoEmpty": "Semua sudah selesai di bagian ini",
-    "visitAt": "Jam janji",
-    "dueAt": "Batas follow-up",
-    "customer": "Pelanggan"
+    "empty": "Belum ada data pada periode ini"
   },
   "telesales": {
     "title": "Leader Telesales",

@@ -90,8 +90,3 @@ export function buildPersonalReport({ from, to, now, appointments, sold }: {
   const days = [...byDay.values()];
   return { cur: sum(days), days, sources };
 }
-
-export const TODO_KINDS = ["overdue", "unconfirmed", "followUp"] as const;
-export type TodoKind = (typeof TODO_KINDS)[number];
-/** `at` = giờ hẹn, hoặc hạn liên hệ lại (followUp). */
-export type Todo = { id: string; kind: TodoKind; at: string; staff_id: string | null; customer: { id: string; full_name: string; phone: string | null } };

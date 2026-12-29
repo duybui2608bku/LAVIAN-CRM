@@ -37,13 +37,6 @@ Khách mua SHALL đếm lịch đã đến trong kỳ có thẻ chưa huỷ, ch�
 - **WHEN** lịch đã đến có thẻ đã hoàn hết
 - **THEN** tính Khách đến, không tính Khách mua
 
-### Requirement: Việc cần làm
-Trang SHALL liệt kê theo thời điểm hiện tại, không theo khoảng ngày: lịch quá giờ hẹn còn Chưa đến; lịch từ giờ tới hết ngày mai chưa xác nhận; khách tiềm năng quá hạn liên hệ lại. Bấm tên khách SHALL mở hồ sơ khách.
-
-#### Scenario: Không còn việc
-- **WHEN** một nhóm không có dòng nào
-- **THEN** nhóm hiện số 0 và bảng báo đã xong
-
 ### Requirement: SMAX lỗi hoặc chậm
 Số khách từ SMAX SHALL tải riêng; lỗi thì chỉ phần đó hiện gạch ngang, phần còn lại vẫn dùng được.
 

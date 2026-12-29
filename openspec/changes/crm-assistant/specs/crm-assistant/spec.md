@@ -91,7 +91,7 @@ Mỗi lượt hỏi đáp SHALL được lưu cùng người hỏi và loại c�
 - **THEN** người hỏi vẫn nhận được câu trả lời
 
 ### Requirement: Trang Câu hỏi trợ lý
-Quản trị viên SHALL xem được câu hỏi của mọi người theo khoảng ngày, lọc theo loại câu trả lời và người hỏi. Người khác SHALL không mở được trang.
+Quản trị viên SHALL xem được câu hỏi của mọi người theo khoảng ngày, lọc theo loại câu trả lời và người hỏi. Người khác SHALL không mở được trang. Trang SHALL không hiện trong menu, chỉ mở bằng địa chỉ `/feedback/assistant`.
 
 #### Scenario: Tìm chỗ thiếu kiến thức
 - **WHEN** quản trị viên chọn "Chưa có thông tin"

@@ -1,33 +1,28 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { Alert, Table, Tooltip, type TableProps } from "antd";
+import { Alert, Table, Tooltip } from "antd";
 import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeftRight, Bookmark, CalendarCheck, CalendarDays, ChartColumn, ClipboardList, Clock, CreditCard, Gauge, Inbox, ListTodo, MessageSquareText, ShoppingBag, Star, UserCheck, X } from "lucide-react";
+import { ArrowLeftRight, Bookmark, CalendarCheck, CalendarDays, ChartColumn, ClipboardList, Clock, CreditCard, Gauge, Inbox, MessageSquareText, ShoppingBag, Star, UserCheck, X } from "lucide-react";
 
 import { getPersonalData, type PersonalData } from "@/app/(app)/customers/performance/actions";
 import type { TelesalesChannelsResponse } from "@/app/api/telesales-channels/route";
-import { DASH, DateTimeCell } from "@/components/common/cells";
+import { DASH } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { DataTable } from "@/components/common/data-table";
-import { FilterTabs } from "@/components/common/filter-tabs";
-import { NamePhone } from "@/components/common/name-phone";
 import { Section } from "@/components/common/section";
 import { StatCard } from "@/components/common/stat-card";
-import { staffLabel, staffName, type StaffRef } from "@/components/common/user-avatar";
-import { useMounted } from "@/hooks/use-mounted";
+import { staffLabel, type StaffRef } from "@/components/common/user-avatar";
 import { ChannelTable } from "@/components/customers/smax-report-tables";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { DayBarChart } from "@/components/reports/telesales-charts";
 import { Productivity, VisitReport } from "@/components/reports/telesales-personal-parts";
 import type { DateRange } from "@/lib/date-presets";
-import { vnDay } from "@/lib/kpi";
 import { formatPct } from "@/lib/percent";
 import { ratio } from "@/lib/reports";
 import { potentialOf, sumChannels } from "@/lib/smax-inbox";
-import { OUTCOMES, TODO_KINDS, type PersonalDay, type PersonalStats, type Todo, type TodoKind } from "@/lib/telesales-personal";
+import { OUTCOMES, type PersonalDay, type PersonalStats } from "@/lib/telesales-personal";
 import { cn } from "@/lib/utils";
 
 /** Giữ chỗ dòng gợi ý khi chưa có số: SMAX về sau không làm ô nhảy chiều cao. */
@@ -79,7 +74,7 @@ export function TelesalesPersonalView({ staff, initialStaff, initialRange, initi
     setStaffId(nextStaff);
     setPending(true);
     const next = await getPersonalData(nextRange.from, nextRange.to, nextStaff || null)
-      .catch((e: Error): PersonalData => ({ report: null, todos: null, fakes: null, error: e.message }));
+      .catch((e: Error): PersonalData => ({ report: null, late: null, fakes: null, error: e.message }));
     if (current !== requestId.current) return; // đã chọn kỳ / người khác
     setResult(next);
     setPending(false);
@@ -131,11 +126,7 @@ export function TelesalesPersonalView({ staff, initialStaff, initialRange, initi
           <StatCard label={t("notArrived")} icon={Clock} value={count(cur ? cur.upcoming + cur.overdue : null)}
             hint={cur ? t("notArrivedSplit", { upcoming: num(cur.upcoming), overdue: num(cur.overdue) }) : BLANK} />
         </div>
-      </div>
 
-      <TodoSection todos={result.todos} loading={pending} staff={staffId ? null : staff} />
-
-      <div className={cn("fade-load flex flex-col gap-4", pending && "is-loading")}>
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <Section className="surface p-4" icon={ChartColumn} title={t("byDay")}>
             {data ? (
@@ -147,12 +138,11 @@ export function TelesalesPersonalView({ staff, initialStaff, initialRange, initi
             ) : <div className="h-64 rounded-lg bg-muted/60" />}
           </Section>
           <Section className="surface p-4" icon={Gauge} title={t("productivity")}>
-            <Productivity reply={smax?.reply ?? null} replyLoading={!smax} fakes={result.fakes} canCheck={Boolean(staff)} num={num} pct={pct}
-              late={result.todos?.filter((x) => x.kind === "followUp" && vnDay(x.at) >= range.from && vnDay(x.at) <= range.to).length ?? null} />
+            <Productivity reply={smax?.reply ?? null} replyLoading={!smax} fakes={result.fakes} canCheck={Boolean(staff)} num={num} pct={pct} late={result.late} />
           </Section>
         </div>
 
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <Section className="surface p-4" icon={Inbox} title={t("channels")}>
             {smax && !smax.data
               ? <Alert type={smax.error ? "warning" : "info"} showIcon title={smax.error ? tt("smaxUnavailable") : tt("noTag")} description={smax.error} />
@@ -168,40 +158,6 @@ export function TelesalesPersonalView({ staff, initialStaff, initialRange, initi
         </Section>
       </div>
     </>
-  );
-}
-
-/** Việc cần làm lúc này. `staff` có danh sách = đang xem cả đội → thêm cột người phụ trách. */
-function TodoSection({ todos, loading, staff }: { todos: Todo[] | null; loading: boolean; staff: StaffRef[] | null }) {
-  const t = useTranslations("performance");
-  const tt = useTranslations("telesales");
-  const mounted = useMounted(); // giờ hẹn theo múi giờ máy người xem, server (UTC) dựng trước sẽ lệch
-  const [picked, setPicked] = React.useState<TodoKind | null>(null);
-  const [page, setPage] = React.useState(1);
-  const of = (kind: TodoKind) => (todos ?? []).filter((x) => x.kind === kind);
-  // Chưa chọn thì mở nhóm đầu tiên còn việc.
-  const kind = picked ?? TODO_KINDS.find((k) => of(k).length) ?? "overdue";
-  const rows = of(kind);
-
-  const columns: TableProps<Todo>["columns"] = [
-    { key: "at", title: t(kind === "followUp" ? "dueAt" : "visitAt"), width: 130,
-      render: (_, r) => <DateTimeCell value={mounted ? r.at : null} className={kind === "unconfirmed" ? undefined : "text-destructive"} /> },
-    { key: "customer", title: t("customer"), render: (_, r) => (
-      <NamePhone title={r.customer.full_name} phone={r.customer.phone} name={
-        // `?customer=` mở sẵn hồ sơ 360° của khách ở trang đó.
-        <Link className="hover:text-primary hover:underline" href={`/customers/${kind === "followUp" ? "potential" : "bookings"}?customer=${r.customer.id}`}>
-          {r.customer.full_name}
-        </Link>} />
-    ) },
-    ...(staff ? [{ key: "staff", title: tt("col.staff"), render: (_: unknown, r: Todo) => staffName(staff, r.staff_id) }] : []),
-  ];
-
-  return (
-    <Section icon={ListTodo} title={t("todo")}>
-      <FilterTabs value={kind} onChange={(k) => { setPicked(k); setPage(1); }} ariaLabel={t("todo")}
-        items={TODO_KINDS.map((k) => ({ value: k, label: t(`todoKind.${k}`), count: todos ? of(k).length : undefined }))} />
-      <DataTable<Todo> pageSize={5} page={page} onPageChange={setPage} loading={loading} columns={columns} dataSource={rows} empty={t("todoEmpty")} />
-    </Section>
   );
 }
 
