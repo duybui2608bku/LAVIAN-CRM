@@ -46,6 +46,7 @@
     "visitStatus": {
       "waiting": "Chưa đến",
       "arrived": "Đã đến",
+      "purchased": "Đã mua",
       "in_progress": "Đang thực hiện",
       "done": "Đã thực hiện",
       "no_purchase": "Đã đến không mua",
@@ -1085,6 +1086,7 @@
     "colTele": "Telesales",
     "colSource": "Nguồn",
     "colStatus": "Trạng thái",
+    "copyReview": "Copy link đánh giá của khách",
     "colNote": "Ghi chú",
     "empty": "Không có lịch hẹn nào"
   },

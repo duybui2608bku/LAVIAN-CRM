@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fetchAllResult, must } from "@/lib/supabase/fetch-all";
 import { SHEET_ENABLED, withoutSheetNotes } from "@/lib/sheet-data";
 import { showSheetData } from "@/lib/sheet-data-server";
+import { soldAppointmentIds } from "@/lib/sold-appointments";
 import { CustomersManager } from "@/components/customers/customers-manager";
 import type { PipelineAppointment } from "@/components/customers/customer-pipeline";
 import type { AppointmentStaff } from "@/types/appointment";
@@ -18,7 +19,7 @@ export const CUSTOMER_LIST_FIELDS =
 export async function CustomersView() {
   const supabase = await createClient();
   const showSheet = await showSheetData();
-  const [customersRes, staffRes, appointmentsRes] = await Promise.all([
+  const [customersRes, staffRes, appointmentsRes, sold] = await Promise.all([
     // fetchAllResult: đọc đủ mọi trang (PostgREST trả tối đa 1000 dòng/lần), id làm khoá phụ để phân trang ổn định.
     // Builder tạo mới mỗi lô (các lô chạy song song — dùng chung 1 builder sẽ bị ghi đè range).
     fetchAllResult((a, b) => {
@@ -36,10 +37,11 @@ export async function CustomersView() {
     // Lịch hẹn sheet cũ (~9.300 dòng) chỉ tải khi bật "Hiện dữ liệu sheet cũ" (lịch sử luôn xem ở 360°).
     fetchAllResult((a, b) => {
       const q = supabase.from("clinic_appointments")
-        .select("customer_id, created_at, scheduled_at, checked_in, visit_status, service_categories")
+        .select("id, customer_id, created_at, scheduled_at, checked_in, visit_status, service_categories")
         .is("deleted_at", null);
       return (showSheet ? q : q.is("sheet_ref", null)).order("id").range(a, b);
     }),
+    soldAppointmentIds(),
     openPage("/customers"),
   ]);
 
@@ -54,7 +56,7 @@ export async function CustomersView() {
       customers={customers}
       staff={must(staffRes) as AppointmentStaff[]}
       options={CUSTOMER_OPTIONS}
-      appointments={(appointmentsRes.data as PipelineAppointment[]) ?? []}
+      appointments={(appointmentsRes.data as (PipelineAppointment & { id: string })[]).map(({ id, ...a }) => ({ ...a, has_card: sold.has(id) }))}
     />
   );
 }

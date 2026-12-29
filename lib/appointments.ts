@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { Appointment, BookingStatus, NoPurchaseReason, VisitStatus } from "@/types/appointment";
+import type { Appointment, BookingStatus, NoPurchaseReason, ShownVisitStatus, VisitStatus } from "@/types/appointment";
 import type { TimelineNote } from "@/types/note";
 import { ARRIVED_STATUSES } from "./kpi.ts";
 
@@ -50,6 +50,14 @@ export function validateVisitStatus(patch: Partial<RuleFields>, current: RuleFie
   }
   return null;
 }
+
+/** Trạng thái hiện trên màn hình: Đã đến mà lịch đã bán thẻ → Đã mua (huỷ thẻ thì tự về Đã đến). Đang / Đã thực hiện giữ nguyên. */
+export const shownVisitStatus = (a: { visit_status: VisitStatus; has_card?: boolean }): ShownVisitStatus =>
+  a.visit_status === "arrived" && a.has_card ? "purchased" : a.visit_status;
+
+/** Lọc theo trạng thái: "Đã đến" gồm cả Đã mua (khách mua là khách đã đến), "Đã mua" chỉ lịch có thẻ. */
+export const matchesVisitStatus = (a: { visit_status: VisitStatus; has_card?: boolean }, status: string) =>
+  a.visit_status === status || shownVisitStatus(a) === status;
 
 /** Lý do "Đã đến không mua" + chi tiết trên 1 dòng; lịch trạng thái khác → null. */
 export function noPurchaseText(a: Pick<Appointment, "visit_status" | "no_purchase_reason" | "no_purchase_note">, label: (r: NoPurchaseReason) => string) {

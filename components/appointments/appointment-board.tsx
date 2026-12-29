@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 
 import { patchAppointment } from "@/app/(app)/appointments/actions";
-import { CustomerDot, NoPurchaseReasonText, useSalesNotes } from "@/components/appointments/status-tags";
+import { CustomerDot, NoPurchaseReasonText, useSalesNotes, VisitStatusTag } from "@/components/appointments/status-tags";
 import { DueText } from "@/components/cards/card-drawer";
 import { runAction } from "@/components/tour/tour-drawer";
 import { StatusTag } from "@/components/common/cells";
@@ -21,7 +21,7 @@ import { canSellAt, confirmStatus } from "@/lib/kpi";
 import { withoutSheetNotes } from "@/lib/sheet-data";
 import { cn } from "@/lib/utils";
 import {
-  BOOKING_STATUS_COLORS, VISIT_STATUS_COLORS, type Appointment, type AppointmentCustomer,
+  BOOKING_STATUS_COLORS, type Appointment, type AppointmentCustomer,
 } from "@/types/appointment";
 import type { TreatmentCard } from "@/types/card";
 import { SALES_DEPARTMENTS } from "@/types/user";
@@ -132,7 +132,7 @@ function AppointmentCard({ row, customerMap, staff, newIds, cardByAppointment, d
         <p className="truncate text-sm text-muted-foreground">{[customer.phone, cats].filter(Boolean).join(" · ")}</p>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">
-        <StatusTag color={VISIT_STATUS_COLORS[row.visit_status]} label={t(`visitStatus.${row.visit_status}`)} />
+        <VisitStatusTag appointment={row} />
         {/* Trước khi khách đến, xác nhận lịch mới đáng xem. */}
         {row.visit_status === "waiting" && <StatusTag color={BOOKING_STATUS_COLORS[confirmStatus(row)]}
           label={t(`bookingStatus.${confirmStatus(row)}`)} />}

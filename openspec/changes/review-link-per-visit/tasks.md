@@ -1,0 +1,7 @@
+- [x] Migration `ratings.appointment_id`
+- [x] `/review?visit=`: Sales, Master hiện sẵn, server ghi đè người được chấm, 1 lượt mỗi lịch
+- [x] Cột copy link ở Booking Management
+- [x] Cập nhật `lib/assistant-knowledge.ts`
+- [x] typecheck, lint, test
+- [x] Chạy migration trên Supabase (29/12/2026)
+- [ ] Xem trên trình duyệt

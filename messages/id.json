@@ -46,6 +46,7 @@
     "visitStatus": {
       "waiting": "Belum datang",
       "arrived": "Sudah datang",
+      "purchased": "Sudah beli",
       "in_progress": "Sedang dikerjakan",
       "done": "Selesai",
       "no_purchase": "Datang, tidak beli",
@@ -1085,6 +1086,7 @@
     "colTele": "Tele",
     "colSource": "Sumber",
     "colStatus": "Status",
+    "copyReview": "Salin link ulasan pelanggan",
     "colNote": "Catatan",
     "empty": "Tidak ada janji temu"
   },

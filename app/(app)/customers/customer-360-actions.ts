@@ -31,7 +31,7 @@ const APPT_FIELDS = "id,customer_id,scheduled_at,booking_confirm,checked_in,visi
 const MONEY_LOG_FIELDS = ["bill_amount", "paid_amount"];
 // Thẻ + tour nối theo customer_id (RLS lọc theo quyền cards.* / tour.*). Cột tiền chỉ select khi được xem tài chính,
 // ảnh tour chỉ khi được xem ảnh B/A — server không trả dữ liệu bị ẩn.
-const cardFields = (finance: boolean) => `id,code,cancelled_at,refunded_at,created_by,created_at,sheet_ref${finance ? ",deposit_used,voucher_amount,refund_amount" : ""},`
+const cardFields = (finance: boolean) => `id,appointment_id,code,cancelled_at,refunded_at,created_by,created_at,sheet_ref${finance ? ",deposit_used,voucher_amount,refund_amount" : ""},`
   + `items:treatment_card_items(id,service_id,sessions,refunded_at,is_upsale${finance ? ",price,refund_amount" : ""},service:services(group_id,tourable))`
   + (finance ? ",payments:treatment_card_payments(id,amount,method,paid_at,note,images,created_by)" : "");
 const tourFields = (photos: boolean) => "id,tour_date,service_id,card_item_id,service_detail,service_session,technician_id,confirmed_at,planned"
@@ -89,7 +89,10 @@ export async function getCustomer360(customerId: string): Promise<{ data?: Custo
     ]);
     const error = customer.error ?? appts.error ?? cards.error ?? tours.error ?? logs.error ?? portrait.error ?? needs.error ?? reminders.error ?? services.error ?? photoRows.error ?? summary.error;
     if (error) throw error;
-    const allAppts = (appts.data ?? []) as unknown as Customer360["appointments"];
+    // Lịch đã bán thẻ (chưa huỷ) → trạng thái Đã mua.
+    const sold = new Set(((cards.data ?? []) as unknown as { appointment_id: string | null; cancelled_at: string | null }[])
+      .filter((c) => !c.cancelled_at).map((c) => c.appointment_id));
+    const allAppts = ((appts.data ?? []) as unknown as Customer360["appointments"]).map((a) => ({ ...a, has_card: sold.has(a.id) }));
     // Master: chỉ khách có tour; chỉ lịch hẹn mình làm Master / người thực hiện (+ log của các lịch đó).
     if (access.ownAppointments && !tours.data?.length) return { error: (await getTranslations("c360"))("forbidden") };
     const visible = access.ownAppointments

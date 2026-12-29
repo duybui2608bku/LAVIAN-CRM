@@ -21,9 +21,13 @@ export const BOOKING_STATUS_COLORS: Record<BookingStatus, string> = {
 /** Status lịch hẹn (cột `visit_status`, Sales đổi). arrived/in_progress/done/no_purchase = đã đến (`checked_in`, trigger DB tính). */
 export const VISIT_STATUSES = ["waiting", "arrived", "in_progress", "done", "no_purchase", "rescheduled", "cancelled"] as const;
 export type VisitStatus = (typeof VISIT_STATUSES)[number];
-export const VISIT_STATUS_COLORS: Record<VisitStatus, string> = {
+/** Trạng thái hiện trên màn hình (`shownVisitStatus` ở lib/appointments.ts): thêm "Đã mua" = Đã đến + lịch có thẻ. Không lưu DB. */
+export const SHOWN_VISIT_STATUSES = ["waiting", "arrived", "purchased", "in_progress", "done", "no_purchase", "rescheduled", "cancelled"] as const;
+export type ShownVisitStatus = (typeof SHOWN_VISIT_STATUSES)[number];
+export const VISIT_STATUS_COLORS: Record<ShownVisitStatus, string> = {
   waiting: "default",
   arrived: "blue",
+  purchased: "cyan",
   in_progress: "gold",
   done: "green",
   no_purchase: "volcano",
@@ -42,6 +46,7 @@ export interface Appointment {
   booking_confirm: BookingConfirm; // Telesales gọi lại xác nhận lịch — Huỷ / Đổi lịch xem visit_status
   checked_in: boolean; // chỉ đọc — DB tính từ visit_status
   visit_status: VisitStatus;
+  has_card?: boolean; // lịch có thẻ chưa huỷ, server ghép vào (không phải cột DB)
   no_purchase_reason?: NoPurchaseReason | null; // chỉ có khi visit_status = no_purchase (trigger DB tự xoá)
   no_purchase_note?: string | null;
   no_purchase_log?: { at: string; by_id: string | null }; // lần ghi lý do gần nhất (từ nhật ký) — trang Quản lý bán hàng ghép vào

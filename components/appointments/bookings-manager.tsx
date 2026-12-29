@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Button, Form, Image, Select, Skeleton, type TableProps } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
-import { CalendarDays, CalendarPlus, CircleAlert, CircleCheck, Clock, MessageCircleMore, PanelRightOpen } from "lucide-react";
+import { CalendarDays, CalendarPlus, CircleAlert, CircleCheck, Clock, Copy, MessageCircleMore, PanelRightOpen } from "lucide-react";
 
 import { addAppointmentNote, deleteAppointmentNote, getAppointmentLogs, patchAppointment } from "@/app/(app)/appointments/actions";
 import { AppointmentLogTimeline } from "@/components/customers/appointment-history-drawer";
@@ -13,7 +13,7 @@ import { BookingTabs } from "@/components/appointments/booking-tabs";
 import { AppointmentDate } from "@/components/appointments/appointment-date";
 import { AppointmentNotesDrawer } from "@/components/appointments/appointments-manager";
 import { CreateAppointmentDrawer } from "@/components/appointments/create-appointment-drawer";
-import { BookingStatusTag } from "@/components/appointments/status-tags";
+import { BookingStatusTag, VisitStatusTag } from "@/components/appointments/status-tags";
 import { DASH, DateTimeCell, StatusTag } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { DataTable } from "@/components/common/data-table";
@@ -84,6 +84,7 @@ export function BookingsManager({
   const t = useTranslations("bookings");
   const ta = useTranslations("appointments");
   const tc = useTranslations("customers");
+  const tm = useTranslations("common");
   const can = useCan();
   const canEdit = can("appointments.edit");
 
@@ -173,6 +174,16 @@ export function BookingsManager({
   // Popup 360°: Trước/Tiếp theo khách của danh sách đang lọc.
   const c360 = useCustomer360({ ids: filtered.map((a) => a.customer_id), staff, fromUrl: true });
   const [chatFor, setChatFor] = useState<MessagesCustomer | null>(null); // modal tin SMAX
+
+  const copyReview = async (id: string) => {
+    const url = `${window.location.origin}/review?visit=${id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success(tm("reviewLinkCopied"));
+    } catch {
+      toast.info(url); // trình duyệt chặn copy → hiện link để copy tay
+    }
+  };
 
   const columns: TableProps<Appointment>["columns"] = [
     {
@@ -295,6 +306,30 @@ export function BookingsManager({
       // Chỉ xem — đổi trong drawer; Đã đến do Sales xác nhận ở trang Lịch hẹn.
       render: (_, a) => statusTag(statusOf(a)),
     },
+    // Trạng thái Sales của chính lịch này, chỉ xem: Sales đổi ở trang Lịch hẹn.
+    {
+      title: tc("colSalesStatus"),
+      key: "salesStatus",
+      width: 150,
+      render: (_, a) => <VisitStatusTag appointment={a} />,
+    },
+    // Link đánh giá riêng của lịch (/review?visit=): khách mở ra thấy sẵn Sales, Master. Chỉ lịch đã mua.
+    {
+      title: tm("reviewLink"),
+      key: "review",
+      width: 120,
+      align: "center",
+      render: (_, a) => a.has_card ? (
+        <Button
+          type="text"
+          size="small"
+          aria-label={t("copyReview")}
+          title={t("copyReview")}
+          icon={<Copy className="size-4" />}
+          onClick={() => void copyReview(a.id)}
+        />
+      ) : DASH,
+    },
     // Ghi chú lịch hẹn: ô chung (ghi chú cuối · người ghi · ngày giờ · +N), bấm mở drawer ghi chú. Drawer sửa lịch vẫn có khối ghi chú.
     {
       title: t("colNote"),
@@ -375,7 +410,7 @@ export function BookingsManager({
         columns={columns}
         dataSource={filtered}
         onChange={c360.onTableChange}
-        scroll={{ x: 1580 }}
+        scroll={{ x: 1850 }}
         page={page}
         onPageChange={setPage}
         pageSize={30}

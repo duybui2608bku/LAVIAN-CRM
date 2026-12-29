@@ -3,6 +3,7 @@ import { BookingsManager, type BookingCustomer } from "@/components/appointments
 import { instagramUsername } from "@/lib/customer-options";
 import { openPage } from "@/lib/auth";
 import { showSheetData } from "@/lib/sheet-data-server";
+import { soldAppointmentIds } from "@/lib/sold-appointments";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllResult, fetchByIds } from "@/lib/supabase/fetch-all";
 import type { Appointment } from "@/types/appointment";
@@ -12,7 +13,7 @@ import type { Service } from "@/types/service";
 export default async function BookingsPage() {
   const db = await createClient();
   const showSheet = await showSheetData();
-  const [appointments, staff, services] = await Promise.all([
+  const [appointments, staff, services, sold] = await Promise.all([
     // fetchAllResult: đọc đủ mọi trang (PostgREST trả tối đa 1000 dòng/lần), id làm khoá phụ để phân trang ổn định.
     fetchAllResult((a, b) => {
       const q = db.from("clinic_appointments")
@@ -22,6 +23,7 @@ export default async function BookingsPage() {
     }),
     db.from("profiles").select("id,user_name,avatar_url,status,department").order("user_name"),
     db.from("services").select("*").order("sort_order"),
+    soldAppointmentIds(),
     openPage("/customers/bookings"),
   ]);
   // Chỉ khách mà lịch hẹn đang tải tham chiếu — cột của bảng. Ô chọn khách ở form Tạo lịch hẹn tự tải danh sách đủ khi mở.
@@ -34,7 +36,7 @@ export default async function BookingsPage() {
   }
   return (
     <BookingsManager
-      appointments={(appointments.data ?? []) as Appointment[]}
+      appointments={((appointments.data ?? []) as Appointment[]).map((a) => ({ ...a, has_card: sold.has(a.id) }))}
       customers={((customers.data ?? []) as BookingCustomer[]).map((c) => ({
         ...c,
         instagram_username: instagramUsername(c.instagram_username),

@@ -13,6 +13,13 @@ Lịch hẹn lưu việc khách tới cơ sở, không lưu tiền. Luật ở `
 - **WHEN** Sales đổi lịch sang Đang thực hiện
 - **THEN** `checked_in` thành true
 
+### Requirement: Hiện Đã mua
+Lịch có `visit_status` = arrived và có thẻ chưa huỷ SHALL hiện là Đã mua ở mọi bảng, bộ lọc và hồ sơ 360° (`shownVisitStatus`). Đã mua không lưu DB, không chọn tay, vẫn tính là khách đã đến trong mọi số liệu; lọc Đã đến SHALL gồm cả Đã mua. Đang thực hiện và Đã thực hiện giữ nguyên dù có thẻ.
+
+#### Scenario: Bán thẻ rồi huỷ thẻ
+- **WHEN** lịch Đã đến được bán thẻ
+- **THEN** trạng thái hiện Đã mua; huỷ thẻ thì hiện lại Đã đến
+
 ### Requirement: Ai đổi được trạng thái
 Sales, Sales Leader và quản trị viên SHALL đổi được mọi trạng thái; Master và Master Leader chỉ chọn được Đã thực hiện; người khác có quyền sửa lịch chỉ đổi được giữa Chưa đến, Đổi lịch và Huỷ.
 
