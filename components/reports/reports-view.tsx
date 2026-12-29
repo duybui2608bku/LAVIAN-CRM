@@ -184,7 +184,7 @@ export function ReportsView() {
   };
   const dayMetrics = (v: Totals) => DAY_METRICS.map((m) => {
     const share = shareOf(m, v);
-    return { label: t(`metric.${m}`), value: fmt(m, v[m]), sub: share == null ? undefined : `- ${pct(share)}` };
+    return { label: t(`metric.${m}`), value: fmt(m, v[m]), sub: share == null ? undefined : pct(share) };
   });
   /** Mũi tên tăng / giảm so với kỳ trước; thiếu số → null. */
   const deltaOf = (m: Metric) => {

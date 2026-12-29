@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 export type Metric = {
   label: React.ReactNode;
   value: React.ReactNode;
-  /** Chữ phụ nhỏ cạnh giá trị (vd %). */
+  /** Chữ phụ nhỏ ở dòng dưới giá trị (vd %). */
   sub?: React.ReactNode;
 };
 
@@ -74,7 +74,7 @@ export function MetricList({
                 <dt className="truncate text-xs text-muted-foreground">{m.label}</dt>
                 <dd className={cn("truncate tabular-nums", r.strong ? "font-semibold" : "font-medium")}>
                   {m.value}
-                  {m.sub != null ? <span className="ml-1 text-xs font-normal text-muted-foreground">{m.sub}</span> : null}
+                  {m.sub != null ? <span className="block text-xs font-normal text-muted-foreground">{m.sub}</span> : null}
                 </dd>
               </div>
             ))}

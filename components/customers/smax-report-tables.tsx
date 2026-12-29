@@ -8,6 +8,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { MetricList } from "@/components/common/metric-list";
 import { SourceIcon } from "@/components/common/source-icon";
 import { UserAvatar } from "@/components/common/user-avatar";
+import { CountShare } from "@/components/reports/count-share";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
   INBOX_CHANNELS,
@@ -125,10 +126,7 @@ export function ChannelTable({ scope, channel, loading }: { scope: ChannelCounts
       title: t(`status.${s}`),
       align: "right" as const,
       render: (_: unknown, r: ChannelRow) => (
-        <span className="whitespace-nowrap tabular-nums">
-          <span className={cn(r.strong && "font-semibold")}>{num(r.counts[s])}</span>
-          <span className="ml-1.5 text-xs text-muted-foreground">{pct(r.counts[s], r.counts.conversations)}</span>
-        </span>
+        <CountShare value={num(r.counts[s])} share={pct(r.counts[s], r.counts.conversations)} className={cn(r.strong && "font-semibold")} />
       ),
     })),
     {
@@ -299,14 +297,7 @@ export function ConversionTable({
     // Nhiều khách nhất lên đầu; "Chưa gán" luôn cuối.
     .sort((a, b) => Number(a.alias === UNASSIGNED) - Number(b.alias === UNASSIGNED) || b.fresh + b.old - (a.fresh + a.old));
   const name = (r: ConversionRow) => <StaffName alias={r.alias} name={r.name} avatars={avatars} />;
-  const rated = (n: number, of: number, title: string) => (
-    <span className="whitespace-nowrap tabular-nums">
-      {num(n)}
-      <span className="ml-1.5 text-xs text-muted-foreground" title={title}>
-        {pct(n, of)}
-      </span>
-    </span>
-  );
+  const rated = (n: number, of: number, title: string) => <CountShare value={num(n)} share={pct(n, of)} title={title} />;
 
   if (mobile)
     return (

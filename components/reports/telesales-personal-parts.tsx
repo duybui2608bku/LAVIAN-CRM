@@ -9,6 +9,7 @@ import { ArrowUpRight, CalendarX2, PhoneMissed, Timer } from "lucide-react";
 import type { FakeBookings } from "@/app/(app)/customers/performance/actions";
 import { ICON_TONE, type IconTone } from "@/components/common/stat-card";
 import { ChannelName } from "@/components/customers/smax-report-tables";
+import { CountShare } from "@/components/reports/count-share";
 import { ratio } from "@/lib/reports";
 import type { ReplyStats } from "@/lib/smax-inbox";
 import type { PersonalReport, PersonalStats } from "@/lib/telesales-personal";
@@ -63,17 +64,14 @@ export function VisitReport({ report, num, pct }: { report: PersonalReport | nul
     { key: "total", label: tt("total"), stats: report.cur },
   ] : [];
   const col = (key: "cancelled" | "rescheduled" | "arrived" | "bought", title: string, of: "scheduled" | "arrived", color?: string) => ({
-    key, title, align: "center" as const,
+    key, title, align: "right" as const,
     render: (_: unknown, { stats }: Row) => (
-      <div className="tabular-nums">
-        <div className={cn("font-semibold", color)}>{num(stats[key])}</div>
-        <div className="text-xs text-muted-foreground">{pct(ratio(stats[key], stats[of]))}</div>
-      </div>
+      <CountShare value={num(stats[key])} share={pct(ratio(stats[key], stats[of]))} className={cn("font-semibold", color)} />
     ),
   });
   const columns: TableProps<Row>["columns"] = [
     { key: "label", title: tr("channel"), render: (_, r) => <span className={r.key === "total" ? "font-semibold" : "font-medium"}>{r.label}</span> },
-    { key: "scheduled", title: t("scheduled"), align: "center", render: (_, r) => <span className="font-semibold tabular-nums">{num(r.stats.scheduled)}</span> },
+    { key: "scheduled", title: t("scheduled"), align: "right", render: (_, r) => <span className="font-semibold tabular-nums">{num(r.stats.scheduled)}</span> },
     col("cancelled", t("outcome.cancelled"), "scheduled", "text-destructive"),
     col("rescheduled", t("outcome.rescheduled"), "scheduled", "text-warning"),
     col("arrived", t("outcome.arrived"), "scheduled"),
