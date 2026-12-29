@@ -44,11 +44,12 @@ test("thẻ tháng trước: trả nốt, bán thêm, hoàn trong kỳ chỉ và
   const r = run([
     card({ id: "a", created_at: old, payments: [{ amount: 4_000_000, paid_at: old }, { amount: 1_000_000, paid_at: "2026-12-02T03:00:00Z" }],
       items: [{ price: 5_000_000, refund_amount: null, is_upsale: false, created_at: old },
-        { price: 2_000_000, refund_amount: null, is_upsale: true, created_at: "2026-12-02T03:00:00Z" }] }),
+        { price: 1_500_000, refund_amount: null, is_upsale: true, created_at: "2026-12-02T03:00:00Z" },
+        { price: 500_000, refund_amount: null, is_upsale: true, created_at: "2026-12-03T03:00:00Z" }] }),
     card({ id: "b", created_at: old, payments: [{ amount: 5_000_000, paid_at: old }], refund_amount: 2_000_000, refunded_at: "2026-12-03T03:00:00Z" }),
   ]);
   assert.deepEqual([r.cur.cards, r.cur.value], [0, 0]);
-  assert.equal(r.cur.upsale, 2_000_000);
+  assert.deepEqual([r.cur.upsale, r.cur.upsaleCards, r.prev.upsaleCards], [2_000_000, 1, 0]);
   assert.equal(r.cur.collected, 1_000_000 - 2_000_000);
   assert.deepEqual([r.prev.cards, r.prev.collected], [2, 9_000_000]);
   // Công nợ không theo kỳ; thẻ đã hoàn không còn nợ.

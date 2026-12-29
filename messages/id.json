@@ -1954,8 +1954,8 @@
     "previous": "Dibanding periode sebelumnya",
     "seller": "Sales",
     "unassigned": "Belum ditetapkan",
-    "value": "Nilai kartu terjual",
-    "collected": "Diterima",
+    "value": "Pendapatan",
+    "collected": "Uang diterima",
     "cards": "Jumlah kartu",
     "average": "Rata-rata {value} / kartu",
     "arrived": "Pelanggan datang",
@@ -1981,7 +1981,21 @@
     "total": "Total",
     "empty": "Belum ada data pada periode ini",
     "mine": "Komisi periode ini {commission}. Diskon voucher {discount} ({n} kartu).",
-    "overdue": "{n} janji temu tim sudah lewat tetapi masih Belum datang. Perbarui statusnya agar tingkat closing benar."
+    "overdue": "{n} janji temu tim sudah lewat tetapi masih Belum datang. Perbarui statusnya agar tingkat closing benar.",
+    "bought": "Pelanggan membeli",
+    "allSellers": "Semua staf",
+    "revenueShare": "Porsi pendapatan",
+    "group": {
+      "customers": "Pelanggan",
+      "revenue": "Pendapatan dan pembayaran",
+      "performance": "Kinerja penjualan",
+      "income": "Penghasilan"
+    },
+    "sub": {
+      "bought": "{pct} membeli",
+      "paid": "{pct} diterima",
+      "cards": "{n} kartu"
+    }
   },
   "masterReport": {
     "master": "Master",

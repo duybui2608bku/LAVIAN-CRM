@@ -32,6 +32,7 @@ import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { useCan } from "@/components/common/permissions";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { groupCellClass, groupHeadClass, type GroupTone } from "@/components/reports/column-tint";
 import { CountShare } from "@/components/reports/count-share";
 import { Donut } from "@/components/reports/donut";
 import { Rank } from "@/components/reports/rank-badge";
@@ -225,17 +226,6 @@ export function TelesalesSummary({ staff, period, loading, error }: {
 
 type Period = { from: string; to: string };
 
-/** Vạch dọc ngăn các nhóm cột. */
-const GROUP_LINE = "border-l! border-l-border!";
-/**
- * Nền của từng nhóm cột: chỉ tô tiêu đề nhóm và cột tổng, cột thường để trắng. Phủ bằng background-image
- * để nền khi rê chuột và nền dòng Tổng vẫn hiện bên dưới.
- */
-const TINT = {
-  messages: { head: "from-info/20 to-info/20", strong: "from-info/12 to-info/12" },
-  booking: { head: "from-success/20 to-success/20", strong: "from-success/12 to-success/12" },
-  results: { head: "from-warning/20 to-warning/20", strong: "from-warning/12 to-warning/12" },
-};
 /** Số 0 trong bảng nhân viên (chủ dự án yêu cầu 26/12/2026). */
 const ZERO = <span className="text-muted-foreground">-</span>;
 
@@ -309,18 +299,18 @@ function StaffTable({
   const messages = (r: Row) => (r.data == null ? null : r.data + (r.followUp ?? 0));
   const result = (key: "scheduled" | "arrived" | "cancelled" | "rescheduled" | "waiting", title: string, strong?: boolean): Cell =>
     ({ key, title, strong, sort: (r) => r[key], render: (r) => count(r[key], r[key], r.scheduled) });
-  const groups: { key: keyof typeof TINT; title: string; cells: Cell[] }[] = [
-    { key: "messages", title: t("group.messages"), cells: [
+  const groups: { key: string; tone: GroupTone; title: string; cells: Cell[] }[] = [
+    { key: "messages", tone: "info", title: t("group.messages"), cells: [
       { key: "data", title: t("col.data"), sort: (r) => r.data ?? -1, render: (r) => smaxCell(r.data, messages(r)) },
       { key: "followUp", title: t("col.followUp"), sort: (r) => r.followUp ?? -1, render: (r) => smaxCell(r.followUp, messages(r)) },
       { key: "allMessages", title: t("col.allMessages"), strong: true, sort: (r) => messages(r) ?? -1, render: (r) => smaxCell(messages(r), messages(r)) },
     ] },
-    { key: "booking", title: t("group.booking"), cells: [
+    { key: "booking", tone: "success", title: t("group.booking"), cells: [
       { key: "newBookings", title: t("card.newBookings"), sort: (r) => r.newBookings, render: (r, n) => count(r.newBookings, n.newBookings, r.data) },
       { key: "oldBookings", title: t("col.oldBookings"), sort: old, render: (r, n) => count(old(r), old(n), r.followUp) },
       { key: "bookings", title: t("card.bookings"), strong: true, sort: (r) => r.bookings, render: (r, n) => count(r.bookings, n.bookings, messages(r)) },
     ] },
-    { key: "results", title: t("group.results"), cells: [
+    { key: "results", tone: "warning", title: t("group.results"), cells: [
       result("scheduled", tp("scheduled"), true),
       result("arrived", tp("outcome.arrived")),
       { key: "arrivedSameDay", title: t("card.arrivedSameDay"), sort: (r) => r.arrivedSameDay,
@@ -331,9 +321,7 @@ function StaffTable({
       result("waiting", tp("notArrived")),
     ] },
   ];
-  const cellClass = (g: keyof typeof TINT, c: Cell, first: boolean) =>
-    cn(first && GROUP_LINE, c.strong && ["bg-linear-to-r font-semibold!", TINT[g].strong]);
-  const cells = groups.flatMap((g) => g.cells.map((c, i) => ({ ...c, className: cellClass(g.key, c, i === 0) })));
+  const cells = groups.flatMap((g) => g.cells.map((c, i) => ({ ...c, className: groupCellClass(g.tone, i === 0, c.strong) })));
   const person = (r: StaffRow) => (
     <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
       {badge(r)}
@@ -365,9 +353,9 @@ function StaffTable({
   const columns: TableProps<StaffRow>["columns"] = [
     { key: "name", title: t("col.staff"), fixed: "left", width: 180, render: (_, r) => person(r) },
     ...groups.map((g) => ({
-      key: g.key, title: g.title, align: "center" as const, className: cn("bg-linear-to-r font-semibold!", TINT[g.key].head, GROUP_LINE),
+      key: g.key, title: g.title, align: "center" as const, className: groupHeadClass(g.tone),
       children: g.cells.map((c, i) => ({
-        key: c.key, title: c.title, align: "right" as const, className: cellClass(g.key, c, i === 0),
+        key: c.key, title: c.title, align: "right" as const, className: groupCellClass(g.tone, i === 0, c.strong),
         sorter: overview ? (a: StaffRow, b: StaffRow) => c.sort(a) - c.sort(b) : undefined,
         render: (_: unknown, r: StaffRow) => c.render(r, r),
       })),

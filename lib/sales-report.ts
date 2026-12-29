@@ -2,11 +2,12 @@
  * Báo cáo Sales (/cards/report, openspec `sales-report`) — hàm thuần, có test.
  * Ngày là `YYYY-MM-DD` theo UTC+7, kỳ = [from, to]. Đã đến / Mua theo lib/kpi.ts, tiền thẻ theo `cardMoney`.
  *  - Giá trị, Số thẻ, Voucher = thẻ TẠO trong kỳ (giá trị hiện tại của thẻ).
- *  - Bán thêm = dịch vụ bán thêm TRONG kỳ, kể cả trên thẻ kỳ trước; bỏ dịch vụ / thẻ đã hoàn (khớp trang Lịch sử).
+ *  - Bán thêm = dịch vụ bán thêm TRONG kỳ, kể cả trên thẻ kỳ trước; bỏ dịch vụ / thẻ đã hoàn (khớp trang Lịch sử); `upsaleCards` = số thẻ có bán thêm đó.
  *  - Trung bình đơn = Giá trị / số khách có thẻ tạo trong kỳ (mỗi khách đếm 1 lần dù mua nhiều thẻ, kể cả mua của 2 Sales ở dòng Tổng).
  *  - Không mua = lịch "Đã đến không mua", cộng khách có hẹn mà tới nay chưa có thẻ (chủ dự án chốt 2026-12-26): kể cả lịch còn
  *    Chưa đến, trừ khách có cọc, trừ lịch hôm nay và hôm qua. Mỗi khách tính 1 lần, ở lịch gần nhất chưa huỷ / đổi.
  *  - Tỉ lệ chốt = Số thẻ / Khách có hẹn (`expected`) = Khách đến + khách không mua mà lịch còn Chưa đến.
+ *  - Tỉ lệ mua ở bảng từng Sales = khách có thẻ tạo trong kỳ (`buyers`) / Khách đến (openspec sales-table-groups).
  *  - Đã thu   = cọc trừ vào thẻ + khoản thu − hoàn, theo ngày có tiền. Hoa hồng = 0,5% Đã thu.
  *  - Công nợ  = số dư hiện tại của mọi thẻ, không theo kỳ.
  * Trang chỉ hiện số liệu tổng hợp, không có danh sách khách / thẻ (chủ dự án chốt 2026-12-17).
@@ -50,7 +51,7 @@ export type SalesVisit = {
   sales: SalesPerson | null;
 };
 
-const TOTALS = ["arrived", "expected", "noPurchase", "cards", "buyers", "value", "upsale", "vouchers", "discount", "collected", "commission", "due", "dueCards"] as const;
+const TOTALS = ["arrived", "expected", "noPurchase", "cards", "buyers", "value", "upsale", "upsaleCards", "vouchers", "discount", "collected", "commission", "due", "dueCards"] as const;
 export type SalesTotals = Record<(typeof TOTALS)[number], number>;
 export type SellerRow = SalesTotals & {
   /** null = thẻ / lịch chưa gán được cho ai. */
@@ -131,6 +132,7 @@ export function buildSalesReport(input: {
       const came = booked.filter((v) => arrivedIn(v, a, b));
       const lost = booked.filter(noPurchase);
       const owing = own.map((c) => cardMoney(c).due).filter((due) => due > 0);
+      const upsales = own.map((c) => upsaleItems(c).filter((i) => within(i.created_at))).filter((items) => items.length);
       const sum = (xs: number[]) => xs.reduce((s, x) => s + x, 0);
       return {
         id,
@@ -142,7 +144,8 @@ export function buildSalesReport(input: {
         cards: sold.length,
         buyers: buyers(sold),
         value: sum(sold.map((c) => cardMoney(c).value)),
-        upsale: sum(own.flatMap(upsaleItems).filter((i) => within(i.created_at)).map((i) => i.price)),
+        upsale: sum(upsales.flat().map((i) => i.price)),
+        upsaleCards: upsales.length,
         vouchers: sold.filter((c) => c.voucher_amount > 0).length,
         discount: sum(sold.map((c) => c.voucher_amount)),
         collected: paid.get(id ?? "")?.collected ?? 0,

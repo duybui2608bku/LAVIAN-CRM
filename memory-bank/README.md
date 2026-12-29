@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-29 — Bảng Theo từng Sales chia nhóm theo demo (openspec sales-table-groups)
+- **Thay đổi:** tiêu đề 2 tầng Khách hàng, Doanh thu và thanh toán, Hiệu quả bán hàng, Thu nhập ở Báo cáo Sales và Báo cáo; thêm Khách mua (chia Khách đến), số thẻ bán thêm (`upsaleCards`), thanh Tỷ trọng doanh thu; Báo cáo Sales có ô chọn 1 nhân viên. Bỏ cột Không mua, Tỉ lệ chốt. Đổi nhãn G.Trị thẻ bán → Doanh thu, Đã thu → Thực thu. Màu nhóm cột dùng chung với bảng Telesales ở `column-tint.ts`. Cách tính Thực thu, Công nợ giữ nguyên (chủ dự án chốt). Không có migration.
+- **File ảnh hưởng:** `components/reports/{sales-report-view,telesales-report-view,count-share}.tsx`, `components/reports/column-tint.ts`, `lib/{sales-report,sales-report.test,assistant-knowledge}.ts`, `messages/*.json`
+- **Còn dở / ghi chú:** đã dựng thử bảng thật với số minh hoạ, chưa xem trên trang thật có đăng nhập.
+
 ### 2026-12-29 — Bảng Hiệu suất nhân viên Telesales chia nhóm theo demo (openspec telesales-table-groups)
 - **Thay đổi:** tiêu đề 2 tầng: Tin nhắn (khách SMAX mới, cũ, tổng), Booking (lịch CRM), Kết quả lịch hẹn (Lịch hẹn, Khách đến, Đến trong ngày, Khách mua, Khách huỷ, Đổi lịch, Chưa đến). Bỏ cột KH đến / Booking, KH đến / Data, Voucher. Tổng Booking nay chia Tổng tin nhắn (trước chia Data). Chủ dự án bỏ nhóm Trạng thái của demo. Báo cáo Telesales: bảng rộng hết trang, biểu đồ nguồn lên hàng phễu. Tiêu đề nhóm và cột tổng có nền màu riêng (`TINT`). Không có migration.
 - **File ảnh hưởng:** `lib/{telesales-report,telesales-report.test,assistant-knowledge}.ts`, `app/(app)/reports/telesales/actions.ts`, `components/reports/telesales-report-view.tsx`, `messages/*.json`
