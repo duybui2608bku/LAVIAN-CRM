@@ -2,7 +2,7 @@
 - [x] Gỡ code đọc / ghi các bảng, cột sắp xoá
 - [x] Migration `20261229150000_drop_unused.sql`, tự dừng nếu có dữ liệu phát sinh
 - [x] typecheck, lint, test
-- [ ] Lên production
-- [ ] Sao lưu DB, chạy migration, chạy `supabase/checks/money.sql`
+- [x] Lên production (PR #349, 29/12/2026)
+- [x] Chạy migration, chạy `supabase/checks/money.sql` (29/12/2026; không sao lưu cả DB: bảng, cột xoá đều rỗng, 46 mã voucher đã có đủ trong bảng `vouchers`)
 - [ ] Xoá bucket `ba-photos` ở Dashboard
 - [ ] Xem trên trình duyệt
