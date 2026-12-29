@@ -789,15 +789,17 @@
     "trend": "Booking trend",
     "staffTitle": "Telesales staff performance",
     "rank": "Rank {n}",
+    "group": {
+      "messages": "Messages",
+      "booking": "Bookings",
+      "results": "Appointment results"
+    },
     "col": {
       "staff": "Staff",
-      "data": "Data",
-      "followUp": "Follow-up customers",
-      "bookings": "Total bookings",
-      "oldBookings": "Returning bookings",
-      "showUp": "Show-ups / Booking",
-      "arrivedData": "Show-ups / Data",
-      "voucher": "Voucher"
+      "data": "New messages",
+      "followUp": "Returning messages",
+      "allMessages": "Total messages",
+      "oldBookings": "Returning bookings"
     },
     "total": "Total",
     "smaxUnavailable": "Could not load customers from SMAX",

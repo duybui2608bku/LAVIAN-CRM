@@ -789,15 +789,17 @@
     "trend": "Xu hướng Booking",
     "staffTitle": "Hiệu suất nhân viên Telesales",
     "rank": "Hạng {n}",
+    "group": {
+      "messages": "Tin nhắn",
+      "booking": "Booking",
+      "results": "Kết quả lịch hẹn"
+    },
     "col": {
       "staff": "Nhân viên",
-      "data": "Data",
-      "followUp": "KH Follow-up",
-      "bookings": "Tổng Booking",
-      "oldBookings": "Booking cũ",
-      "showUp": "KH đến / Booking",
-      "arrivedData": "KH đến / Data",
-      "voucher": "Voucher"
+      "data": "Tin nhắn mới",
+      "followUp": "Tin nhắn cũ",
+      "allMessages": "Tổng tin nhắn",
+      "oldBookings": "Booking cũ"
     },
     "total": "Tổng",
     "smaxUnavailable": "Chưa tải được số khách từ SMAX",

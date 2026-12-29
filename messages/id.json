@@ -789,15 +789,17 @@
     "trend": "Tren booking",
     "staffTitle": "Kinerja staf Telesales",
     "rank": "Peringkat {n}",
+    "group": {
+      "messages": "Pesan",
+      "booking": "Booking",
+      "results": "Hasil janji temu"
+    },
     "col": {
       "staff": "Staf",
-      "data": "Data",
-      "followUp": "Pelanggan follow-up",
-      "bookings": "Total booking",
-      "oldBookings": "Booking lama",
-      "showUp": "Datang / Booking",
-      "arrivedData": "Datang / Data",
-      "voucher": "Voucher"
+      "data": "Pesan baru",
+      "followUp": "Pesan lama",
+      "allMessages": "Total pesan",
+      "oldBookings": "Booking lama"
     },
     "total": "Total",
     "smaxUnavailable": "Jumlah pelanggan dari SMAX gagal dimuat",

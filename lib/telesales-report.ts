@@ -8,12 +8,11 @@
  *  - Đã xác nhận / Khách hủy / Đổi lịch = booking theo `confirmStatus` (Huỷ / Đổi lịch = visit_status) — lib/kpi.ts.
  *  - Lịch hẹn      = lịch có NGÀY HẸN trong kỳ; Khách đến = trong số đó đã đến (`isArrived`).
  *  - Đến trong ngày = khách đến mà lịch được TẠO đúng ngày hẹn (đặt và đến cùng ngày) — nằm trong Khách đến.
- *  - Khách đến / Booking = Khách đến / tổng Booking (chủ dự án chốt 26/12/2026); khác mốc ngày nên có thể hơn 100%.
- *  - Khách đến / Data = Khách đến / khách mới SMAX.
- *  - Data          = khách mới trong kỳ mang tag tên nhân viên trên SMAX (tải riêng: /api/telesales-data).
- *  - Follow-up     = khách cũ mang tag tên đó, trong kỳ có tin nhắn hoặc gắn tag Booking / đã đến (cột Khách cũ của Báo cáo SMAX).
- *  - Tỉ lệ Tổng Booking, Booking mới, Đến trong ngày = chia Data; Booking cũ (Booking − Booking mới) = chia Follow-up (chủ dự án chốt 26/12/2026).
- *  - Voucher       = tiền voucher đã giảm trên thẻ chưa huỷ TẠO trong kỳ, tính cho Telesales trên lịch của thẻ (openspec voucher-by-telesales).
+ *  - Data (cột Tin nhắn mới) = khách mới trong kỳ mang tag tên nhân viên trên SMAX (tải riêng: /api/telesales-data).
+ *  - Follow-up (cột Tin nhắn cũ) = khách cũ mang tag tên đó, trong kỳ có tin nhắn hoặc gắn tag Booking / đã đến (cột Khách cũ của Báo cáo SMAX).
+ *  - Bảng nhân viên (openspec telesales-table-groups, chủ dự án chốt 29/12/2026): Booking mới, Đến trong ngày chia Data; Booking cũ
+ *    (Booking − Booking mới) chia Follow-up; Tổng Booking chia Data + Follow-up. Mỗi lịch hẹn đúng 1 kết quả: đến / huỷ / đổi lịch /
+ *    chưa đến (gồm lịch chưa tới giờ), chia Lịch hẹn. Khách mua = khách đến mà lịch có thẻ (`soldAppointmentIds`), chia Khách đến.
  */
 import { addDays } from "./date-presets.ts";
 import { confirmStatus, isArrived, vnDay } from "./kpi.ts";
@@ -30,9 +29,6 @@ export type TelesalesAppointment = {
   staff_id: string | null;
   customer: { created_at: string; source: string | null };
 };
-
-/** Thẻ có voucher; `appointment.staff_id` = Telesales của thẻ. */
-export type VoucherCard = { created_at: string; voucher_amount: number; appointment: { staff_id: string | null } | null };
 
 export type TelesalesStaff = { id: string; user_name: string; avatar_url: string | null };
 
@@ -54,11 +50,9 @@ export type DayStat = { date: string; bookings: number; newBookings: number; arr
 export const BOOKING_SOURCES = ["instagrams", "whatsapp", "other"] as const;
 export type BookingSource = (typeof BOOKING_SOURCES)[number];
 
-export type StaffCounts = { bookings: number; newBookings: number; scheduled: number; arrived: number; arrivedSameDay: number };
+const COUNT_KEYS = ["bookings", "newBookings", "scheduled", "arrived", "arrivedSameDay", "bought", "cancelled", "rescheduled", "waiting"] as const;
+export type StaffCounts = Record<(typeof COUNT_KEYS)[number], number>;
 export type StaffPerf = StaffCounts & {
-  /** Số thẻ dùng voucher và tiền đã giảm (Rupiah); `discount` null = người xem không có quyền xem thẻ. */
-  vouchers: number;
-  discount: number | null;
   id: string;
   name: string;
   avatar_url: string | null;
@@ -146,8 +140,8 @@ export function buildTelesalesReport(input: {
   /** Tin nhắn FB theo ngày; null = FB lỗi. */
   fb: ReadonlyMap<string, number> | null;
   staff: readonly TelesalesStaff[];
-  /** null = người xem không có quyền xem thẻ. */
-  vouchers: readonly VoucherCard[] | null;
+  /** Id các lịch đã bán thẻ. */
+  sold: ReadonlySet<string>;
 }): TelesalesReportData {
   const { from, to, appointments } = input;
   // Lịch trùng id (có lịch mới chen vào giữa 2 lô đang đọc) chỉ đếm 1 lần.
@@ -162,7 +156,7 @@ export function buildTelesalesReport(input: {
   }
 
   const sources: Record<BookingSource, number> = { instagrams: 0, whatsapp: 0, other: 0 };
-  const counts = new Map<string, StaffCounts>(input.staff.map((s) => [s.id, { bookings: 0, newBookings: 0, scheduled: 0, arrived: 0, arrivedSameDay: 0 }]));
+  const counts = new Map<string, StaffCounts>(input.staff.map((s) => [s.id, sumCounts([])]));
 
   for (const a of appts) {
     const perf = a.staff_id ? counts.get(a.staff_id) : undefined;
@@ -185,16 +179,11 @@ export function buildTelesalesReport(input: {
         if (perf) {
           perf.arrived++;
           if (isSameDayArrival(a)) perf.arrivedSameDay++;
+          if (input.sold.has(a.id)) perf.bought++;
         }
         dayIndex.get(scheduled)!.arrived++;
-      }
+      } else if (perf) perf[a.visit_status === "cancelled" || a.visit_status === "rescheduled" ? a.visit_status : "waiting"]++;
     }
-  }
-
-  const discounts = new Map<string, number[]>();
-  for (const c of input.vouchers ?? []) {
-    const id = c.appointment?.staff_id;
-    if (id && inPeriod(vnDay(c.created_at), from, to)) discounts.set(id, [...(discounts.get(id) ?? []), c.voucher_amount]);
   }
 
   return {
@@ -202,14 +191,7 @@ export function buildTelesalesReport(input: {
     prev: periodStats(appts, input.fb, input.prev.from, input.prev.to),
     days,
     sources,
-    staff: input.staff.map((s) => ({
-      id: s.id,
-      name: s.user_name,
-      avatar_url: s.avatar_url,
-      ...counts.get(s.id)!,
-      vouchers: discounts.get(s.id)?.length ?? 0,
-      discount: input.vouchers && (discounts.get(s.id) ?? []).reduce((n, v) => n + v, 0),
-    })),
+    staff: input.staff.map((s) => ({ id: s.id, name: s.user_name, avatar_url: s.avatar_url, ...counts.get(s.id)! })),
   };
 }
 
@@ -217,8 +199,8 @@ export function buildTelesalesReport(input: {
 export const withData = (staff: readonly StaffPerf[], smax: Readonly<Record<string, StaffSmax>> | null): StaffRow[] =>
   staff.map((s) => ({ ...s, data: null, followUp: null, ...smax?.[staffAlias(s.name) ?? ""] }));
 
-/** Có số liệu trong kỳ: có đặt lịch, có lịch hẹn (kể cả khách không đến), có Data hoặc có voucher. Không có gì thì bảng ẩn nhân viên đó. */
-export const hasActivity = (s: StaffRow) => s.bookings > 0 || s.scheduled > 0 || (s.data ?? 0) > 0 || s.vouchers > 0;
+/** Có số liệu trong kỳ: có đặt lịch, có lịch hẹn (kể cả khách không đến), hoặc có Data. Không có gì thì bảng ẩn nhân viên đó. */
+export const hasActivity = (s: StaffRow) => s.bookings > 0 || s.scheduled > 0 || (s.data ?? 0) > 0;
 
 /** Dưới mức này so với người cao nhất thì coi là chênh quá xa. */
 const TINY_SHARE = 0.05;
@@ -233,10 +215,8 @@ export function comparableStaff(staff: readonly StaffRow[]): StaffRow[] {
   return staff.filter((s) => VOLUMES.some((v, i) => v(s) > 0 && v(s) >= tops[i] * TINY_SHARE));
 }
 
-const sumCounts = (staff: readonly StaffCounts[]): StaffCounts => {
-  const sum = (k: keyof StaffCounts) => staff.reduce((n, s) => n + s[k], 0);
-  return { bookings: sum("bookings"), newBookings: sum("newBookings"), scheduled: sum("scheduled"), arrived: sum("arrived"), arrivedSameDay: sum("arrivedSameDay") };
-};
+const sumCounts = (staff: readonly StaffCounts[]) =>
+  Object.fromEntries(COUNT_KEYS.map((k) => [k, staff.reduce((n, s) => n + s[k], 0)])) as StaffCounts;
 
 /**
  * Tổng bảng nhân viên. Data, Follow-up = tổng các NV có tag SMAX (null nếu không ai có số); `tagged` = số liệu của chính
@@ -249,7 +229,5 @@ export function staffTotals(staff: readonly StaffRow[]) {
     data: tagged.length ? tagged.reduce((n, s) => n + s.data!, 0) : null,
     followUp: tagged.length ? tagged.reduce((n, s) => n + (s.followUp ?? 0), 0) : null,
     tagged: sumCounts(tagged),
-    vouchers: staff.reduce((n, s) => n + s.vouchers, 0),
-    discount: staff.reduce((n, s) => n + (s.discount ?? 0), 0),
   };
 }
