@@ -32,7 +32,7 @@ import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { useCan } from "@/components/common/permissions";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { useIsMobile } from "@/hooks/use-is-mobile";
-import { CountShare, VoucherCell } from "@/components/reports/count-share";
+import { CountShare } from "@/components/reports/count-share";
 import { Donut } from "@/components/reports/donut";
 import { Rank } from "@/components/reports/rank-badge";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
@@ -156,8 +156,8 @@ export function TelesalesReportView() {
           })}
         </div>
 
-        {/* Phễu · Xu hướng — 2 : 8 */}
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,8fr)]">
+        {/* Phễu · Xu hướng · Nguồn */}
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] xl:grid-cols-[minmax(0,2fr)_minmax(0,5fr)_minmax(0,3fr)]">
           <Section className="surface p-4" icon={Filter} title={t("funnel")}>
             {!report ? (
               <ChartSkeleton />
@@ -186,18 +186,15 @@ export function TelesalesReportView() {
               />
             )}
           </Section>
-        </div>
-
-        {/* Hiệu suất NV · Nguồn */}
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
-          <Section className="surface p-4" icon={UsersRound} title={t("staffTitle")}>
-            <StaffTable staff={data?.staff ?? []} period={data ? report!.period : undefined} loading={!report} num={num} pct={pct} />
-          </Section>
-          <Section className="surface p-4" icon={PieChart} title={t("sources")}>
+          <Section className="surface p-4 lg:max-xl:col-span-2" icon={PieChart} title={t("sources")}>
             <Donut ariaLabel={t("sources")} label={t("card.bookings")}
               slices={data && BOOKING_SOURCES.map((s) => ({ key: s, label: t(`source.${s}`), value: data.sources[s], color: SOURCE_COLOR[s] }))} />
           </Section>
         </div>
+
+        <Section className="surface p-4" icon={UsersRound} title={t("staffTitle")}>
+          <StaffTable staff={data?.staff ?? []} period={data ? report!.period : undefined} loading={!report} num={num} pct={pct} />
+        </Section>
       </div>
     </>
   );
@@ -228,6 +225,8 @@ export function TelesalesSummary({ staff, period, loading, error }: {
 
 type Period = { from: string; to: string };
 
+/** Vạch dọc ngăn các nhóm cột. */
+const GROUP_LINE = "border-l! border-l-border!";
 /** Số 0 trong bảng nhân viên (chủ dự án yêu cầu 26/12/2026). */
 const ZERO = <span className="text-muted-foreground">-</span>;
 
@@ -264,6 +263,7 @@ function StaffTable({
   pct: (v: number | null) => string;
 }) {
   const t = useTranslations("telesales");
+  const tp = useTranslations("performance");
   const mobile = useIsMobile();
   const canOpen = useCan()("telesales.view");
   const smax = useStaffData(period);
@@ -281,41 +281,49 @@ function StaffTable({
   const badge = (r: StaffRow) =>
     overview ? <Rank values={staff.map((s) => s.bookings)} value={r.bookings} /> : null;
 
-  /** Ô lấy từ SMAX: đang tải → vệt xám; không có số → "-" kèm lý do; số 0 → "-". */
-  const smaxCell = (data: number | null) =>
+  /** Ô lấy từ SMAX: đang tải → vệt xám; không có số → "-" kèm lý do; số 0 → "-". Tỉ lệ chia `of` (Tổng tin nhắn). */
+  const smaxCell = (value: number | null, of: number | null) =>
     !smax ? (
       <span className="inline-block h-3 w-8 animate-pulse rounded bg-muted align-middle" />
-    ) : data == null ? (
+    ) : value == null ? (
       <Tooltip title={smax.error ?? t("noTag")}>
         <span className="cursor-help text-muted-foreground">-</span>
       </Tooltip>
-    ) : data === 0 ? ZERO : (
-      <span className="tabular-nums">{num(data)}</span>
-    );
+    ) : count(value, value, of);
   const smaxError = smax?.error ? <Alert className="mt-3" type="warning" showIcon title={t("smaxUnavailable")} description={smax.error} /> : null;
 
-  // Cột số của bảng, dùng chung cho dòng nhân viên, dòng Tổng và điện thoại. `n` = tử số khi chia cho khách SMAX
-  // (dòng Tổng chỉ tính NV có tag SMAX). Chia khách mới, riêng Booking cũ chia khách Follow-up.
-  type Row = StaffCounts & Pick<StaffRow, "data" | "followUp" | "vouchers" | "discount">;
+  // Cột số của bảng theo nhóm, dùng chung cho dòng nhân viên, dòng Tổng và điện thoại. `n` = tử số khi chia cho tin nhắn SMAX
+  // (dòng Tổng chỉ tính NV có tag SMAX). `strong` = cột tổng của nhóm.
+  type Row = StaffCounts & Pick<StaffRow, "data" | "followUp">;
+  type Cell = { key: string; title: string; strong?: boolean; sort: (r: Row) => number; render: (r: Row, n: StaffCounts) => React.ReactNode };
   const old = (r: StaffCounts) => r.bookings - r.newBookings;
-  const cells: { key: string; title: string; sort: (r: Row) => number; render: (r: Row, n: StaffCounts) => React.ReactNode }[] = [
-    { key: "data", title: t("col.data"), sort: (r) => r.data ?? -1, render: (r) => smaxCell(r.data) },
-    { key: "followUp", title: t("col.followUp"), sort: (r) => r.followUp ?? -1, render: (r) => smaxCell(r.followUp) },
-    { key: "bookings", title: t("col.bookings"), sort: (r) => r.bookings,
-      render: (r, n) => <span className={cn(overview && "font-semibold")}>{count(r.bookings, n.bookings, r.data)}</span> },
-    { key: "newBookings", title: t("card.newBookings"), sort: (r) => r.newBookings,
-      render: (r, n) => count(r.newBookings, n.newBookings, r.data) },
-    { key: "oldBookings", title: t("col.oldBookings"), sort: old,
-      render: (r, n) => count(old(r), old(n), r.followUp) },
-    { key: "showUp", title: t("col.showUp"), sort: (r) => r.arrived,
-      render: (r) => count(r.arrived, r.arrived, r.bookings) },
-    { key: "arrivedData", title: t("col.arrivedData"), sort: (r) => ratio(r.arrived, r.data) ?? -1,
-      render: (r, n) => count(r.arrived, n.arrived, r.data) },
-    { key: "arrivedSameDay", title: t("card.arrivedSameDay"), sort: (r) => r.arrivedSameDay,
-      render: (r, n) => count(r.arrivedSameDay, n.arrivedSameDay, r.data) },
-    ...(people.some((s) => s.discount != null) ? [{ key: "voucher", title: t("col.voucher"), sort: (r: Row) => r.discount ?? 0,
-      render: (r: Row) => r.discount ? <VoucherCell discount={r.discount} cards={num(r.vouchers)} /> : ZERO }] : []),
+  const messages = (r: Row) => (r.data == null ? null : r.data + (r.followUp ?? 0));
+  const result = (key: "scheduled" | "arrived" | "cancelled" | "rescheduled" | "waiting", title: string, strong?: boolean): Cell =>
+    ({ key, title, strong, sort: (r) => r[key], render: (r) => count(r[key], r[key], r.scheduled) });
+  const groups: { key: string; title: string; cells: Cell[] }[] = [
+    { key: "messages", title: t("group.messages"), cells: [
+      { key: "data", title: t("col.data"), sort: (r) => r.data ?? -1, render: (r) => smaxCell(r.data, messages(r)) },
+      { key: "followUp", title: t("col.followUp"), sort: (r) => r.followUp ?? -1, render: (r) => smaxCell(r.followUp, messages(r)) },
+      { key: "allMessages", title: t("col.allMessages"), strong: true, sort: (r) => messages(r) ?? -1, render: (r) => smaxCell(messages(r), messages(r)) },
+    ] },
+    { key: "booking", title: t("group.booking"), cells: [
+      { key: "newBookings", title: t("card.newBookings"), sort: (r) => r.newBookings, render: (r, n) => count(r.newBookings, n.newBookings, r.data) },
+      { key: "oldBookings", title: t("col.oldBookings"), sort: old, render: (r, n) => count(old(r), old(n), r.followUp) },
+      { key: "bookings", title: t("card.bookings"), strong: true, sort: (r) => r.bookings, render: (r, n) => count(r.bookings, n.bookings, messages(r)) },
+    ] },
+    { key: "results", title: t("group.results"), cells: [
+      result("scheduled", tp("scheduled"), true),
+      result("arrived", tp("outcome.arrived")),
+      { key: "arrivedSameDay", title: t("card.arrivedSameDay"), sort: (r) => r.arrivedSameDay,
+        render: (r, n) => count(r.arrivedSameDay, n.arrivedSameDay, r.data) },
+      { key: "bought", title: tp("bought"), sort: (r) => r.bought, render: (r) => count(r.bought, r.bought, r.arrived) },
+      result("cancelled", tp("outcome.cancelled")),
+      result("rescheduled", tp("outcome.rescheduled")),
+      result("waiting", tp("notArrived")),
+    ] },
   ];
+  const cellClass = (c: Cell, first: boolean) => cn(first && GROUP_LINE, c.strong && "font-semibold!");
+  const cells = groups.flatMap((g) => g.cells.map((c, i) => ({ ...c, className: cellClass(c, i === 0) })));
   const person = (r: StaffRow) => (
     <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
       {badge(r)}
@@ -345,11 +353,14 @@ function StaffTable({
   }
 
   const columns: TableProps<StaffRow>["columns"] = [
-    { key: "name", title: t("col.staff"), fixed: "left", render: (_, r) => person(r) },
-    ...cells.map((c) => ({
-      key: c.key, title: c.title, align: "right" as const,
-      sorter: overview ? (a: StaffRow, b: StaffRow) => c.sort(a) - c.sort(b) : undefined,
-      render: (_: unknown, r: StaffRow) => c.render(r, r),
+    { key: "name", title: t("col.staff"), fixed: "left", width: 180, render: (_, r) => person(r) },
+    ...groups.map((g) => ({
+      key: g.key, title: g.title, align: "center" as const, className: GROUP_LINE,
+      children: g.cells.map((c, i) => ({
+        key: c.key, title: c.title, align: "right" as const, className: cellClass(c, i === 0),
+        sorter: overview ? (a: StaffRow, b: StaffRow) => c.sort(a) - c.sort(b) : undefined,
+        render: (_: unknown, r: StaffRow) => c.render(r, r),
+      })),
     })),
   ];
 
@@ -362,13 +373,13 @@ function StaffTable({
         columns={columns}
         dataSource={staff}
         pagination={false}
-        scroll={{ x: "max-content" }}
+        scroll={{ x: 1100 }}
         locale={{ emptyText: t("noStaff") }}
         summary={() =>
           staff.length ? (
             <Table.Summary.Row className="bg-muted/40 font-semibold">
               <Table.Summary.Cell index={0}>{t("total")}</Table.Summary.Cell>
-              {cells.map((c, i) => <Table.Summary.Cell key={c.key} index={i + 1} align="right">{c.render(total, total.tagged)}</Table.Summary.Cell>)}
+              {cells.map((c, i) => <Table.Summary.Cell key={c.key} index={i + 1} align="right" className={c.className}>{c.render(total, total.tagged)}</Table.Summary.Cell>)}
             </Table.Summary.Row>
           ) : null
         }
