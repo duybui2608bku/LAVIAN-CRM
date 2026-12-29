@@ -3,13 +3,14 @@
 import { useTranslations } from "next-intl";
 
 import { StatusTag } from "@/components/common/cells";
-import { noPurchaseText, salesNotesOf } from "@/lib/appointments";
+import { noPurchaseText, salesNotesOf, shownVisitStatus } from "@/lib/appointments";
 import { cn } from "@/lib/utils";
-import { BOOKING_STATUS_COLORS, VISIT_STATUS_COLORS, type Appointment, type BookingStatus, type VisitStatus } from "@/types/appointment";
+import { BOOKING_STATUS_COLORS, VISIT_STATUS_COLORS, type Appointment, type BookingStatus } from "@/types/appointment";
 
-/** Status lịch hẹn (Chưa đến / Đã đến / Đang thực hiện / Đã thực hiện / Đã đến không mua / Đổi lịch) — dùng chung cột Sales Status. */
-export function VisitStatusTag({ status }: { status: VisitStatus }) {
+/** Status lịch hẹn (Chưa đến / Đã đến / Đã mua / Đang thực hiện / Đã thực hiện / Đã đến không mua / Đổi lịch) — dùng chung cột Sales Status. */
+export function VisitStatusTag({ appointment }: { appointment: Pick<Appointment, "visit_status" | "has_card"> }) {
   const t = useTranslations("appointments.visitStatus");
+  const status = shownVisitStatus(appointment);
   return <StatusTag color={VISIT_STATUS_COLORS[status]} label={t(status)} />;
 }
 

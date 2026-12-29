@@ -29,6 +29,9 @@ export type Rating = Omit<RatingInput, "sales_id" | "master_id"> & {
 /** Người khách chọn được ở /review. */
 export type RatingStaff = { id: string; name: string; avatar_url: string | null };
 
+/** Lịch của link riêng `/review?visit=`; null = lịch chưa gán người đó, khách tự chọn. */
+export type ReviewVisit = { id: string; sales: RatingStaff | null; master: RatingStaff | null; rated: boolean };
+
 /** Tên hiện cho khách: bỏ đuôi "KTV" (viết tắt nội bộ). */
 export const publicName = (userName: string) => userName.replace(/\s+KTV$/i, "").trim();
 

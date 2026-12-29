@@ -47,7 +47,7 @@ async function run(action: (t: T, db: Awaited<ReturnType<typeof createClient>>) 
     const error = await action(t, await createClient());
     if (error) return { error };
     // Thẻ hiện ở Thẻ liệu trình, Sales Management (cột Thẻ + Tài chính), Tour (lộ trình), Lịch sử upsale.
-    for (const path of ["/cards", "/appointments", "/tour", "/upsells"]) revalidatePath(path);
+    for (const path of ["/cards", "/appointments", "/customers", "/customers/bookings", "/tour", "/upsells"]) revalidatePath(path);
     return {};
   } catch (error) {
     const message = normalizeError(error).message;
@@ -93,7 +93,6 @@ export async function createCard(input: z.input<typeof cardCreateSchema>) {
       if (visitError) return console.error("[meta-capi] ShowUp đọc lịch lỗi:", visitError.message);
       for (const v of visits) await sendCustomerMetaEvent(db, "ShowUp", v.id, values.customer_id);
     });
-    revalidatePath("/customers");
   });
 }
 
@@ -103,7 +102,6 @@ export async function adoptSheetCard(cardId: string) {
     z.uuid().parse(cardId);
     await requirePermission("cards.edit");
     must(await db.rpc("adopt_sheet_card", { p_card_id: cardId }));
-    revalidatePath("/customers"); // cọc còn lại của khách có thể đổi
   });
 }
 
@@ -215,7 +213,6 @@ export async function refundCard(cardId: string, input: z.input<typeof cardRefun
     const rpc = profile.role === "admin" ? "refund_treatment_card" : "request_card_refund";
     const { error } = await db.rpc(rpc, { p_card_id: cardId, p_amount: amount, p_method: method, p_note: note });
     if (error) throw error;
-    revalidatePath("/customers");
   });
 }
 

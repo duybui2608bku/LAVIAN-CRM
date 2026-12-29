@@ -46,6 +46,7 @@
     "visitStatus": {
       "waiting": "Not arrived",
       "arrived": "Arrived",
+      "purchased": "Purchased",
       "in_progress": "In progress",
       "done": "Done",
       "no_purchase": "Arrived, no purchase",
@@ -1085,6 +1086,7 @@
     "colTele": "Tele",
     "colSource": "Source",
     "colStatus": "Status",
+    "copyReview": "Copy customer's review link",
     "colNote": "Note",
     "empty": "No appointments"
   },

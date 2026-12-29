@@ -77,6 +77,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-29 — Link đánh giá riêng cho từng khách đã mua (openspec review-link-per-visit)
+- **Thay đổi:** `/customers/bookings` thêm cột Link đánh giá, icon copy, chỉ ở lịch có thẻ chưa huỷ. Link `/review?visit=<id lịch>` hiện sẵn Sales, Master của lịch (thiếu ai thì khách chọn người đó), mỗi lịch 1 lượt, lưu `ratings.appointment_id`. Link chung `/review` giữ nguyên.
+- **File ảnh hưởng:** `supabase/migrations/20261229100000_ratings_appointment.sql`, `app/review/*`, `lib/{ratings,ratings-server,assistant-knowledge}.ts`, `components/ratings/review-form.tsx`, `components/appointments/bookings-manager.tsx`, `messages/*.json`, `openspec/changes/review-link-per-visit/`
+- **Còn dở / ghi chú:** migration ĐÃ chạy trên DB thật 29/12 (qua Supabase MCP, theo yêu cầu người dùng). Chưa xem trên trình duyệt. Trang `/ratings` chưa hiện tên khách của lượt gửi từ link riêng.
+
+### 2026-12-29 — Trạng thái "Đã mua", cột Trạng thái Sales ở Booking (openspec bookings-sales-status)
+- **Thay đổi:** bảng `/customers/bookings` thêm cột Trạng thái Sales sau cột Trạng thái, hiện trạng thái của chính lịch đó, chỉ xem. Lịch Đã đến mà có thẻ chưa huỷ thì hiện "Đã mua" ở mọi bảng, bộ lọc và hồ sơ 360° (`shownVisitStatus`), không lưu DB.
+- **File ảnh hưởng:** `components/appointments/*`, `lib/{appointments,sold-appointments,assistant-knowledge}.ts`, `types/appointment.ts`, trang Khách hàng / Booking / Quản lý bán hàng / 360°, `messages/*.json`, `openspec/changes/bookings-sales-status/`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. Không có migration, lịch cũ có thẻ tự hiện Đã mua. Khách mua vẫn tính là khách đến, lọc Đã đến gồm cả Đã mua. Đã nối tay thẻ SH01747 (thẻ duy nhất chưa có lịch) vào lịch CRM 03/12 11:35 và gán Sales cho lịch đó, theo yêu cầu chủ dự án; bản cũ ở `~/lavian-backup/link-SH01747-20261229.json` và `move-SH01747-20261229.json`.
+
 ### 2026-12-28 — Khách đánh giá Sales, Master, cơ sở qua link (openspec customer-ratings)
 - **Thay đổi:** trang công khai `/review` (chọn Sales, chọn Master, chấm 1–5 sao 3 mục, góp ý không bắt buộc, luôn tiếng Indonesia, màu theo logo). Trang `/ratings` cho quản trị viên: lọc ngày / Sales / Master, điểm trung bình, chi tiết kèm giờ gửi và thiết bị. Menu tài khoản có "Link đánh giá" cho mọi nhân viên.
 - **File ảnh hưởng:** `supabase/migrations/20261228150000_ratings.sql`, `app/review/*`, `app/(app)/ratings/page.tsx`, `components/ratings/*`, `lib/{ratings,ratings-server,menu,assistant-knowledge}.ts`, `proxy.ts`, `app/providers.tsx`, `components/layout/app-shell.tsx`, `messages/*.json`

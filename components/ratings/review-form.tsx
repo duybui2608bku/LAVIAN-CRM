@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 import { submitRating } from "@/app/review/actions";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { Logo } from "@/components/layout/logo";
-import { COMMENT_MAX, missingParts, RATING_PARTS, type RatingInput, type RatingPart, type RatingStaff } from "@/lib/ratings";
+import { COMMENT_MAX, missingParts, RATING_PARTS, type RatingInput, type RatingPart, type RatingStaff, type ReviewVisit } from "@/lib/ratings";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -28,13 +28,16 @@ const Mark = ({ className }: { className: string }) => (
   <span className={cn("block overflow-hidden rounded-full ring-1 ring-[#d6a324]/60", className)}><Logo className="size-full scale-[1.2]" /></span>
 );
 
-/** Form đánh giá cho khách: 1 trang, ít chữ. Chọn người xong mới hiện sao, chấm sao xong mới hiện ô góp ý. */
-export function ReviewForm({ staff }: { staff: Record<"sales" | "master", RatingStaff[]> }) {
+/**
+ * Form đánh giá cho khách: 1 trang, ít chữ. Chọn người xong mới hiện sao, chấm sao xong mới hiện ô góp ý.
+ * `visit` = link riêng của lịch: người đã biết hiện sẵn, chỉ chọn người còn thiếu.
+ */
+export function ReviewForm({ staff, visit }: { staff: Record<"sales" | "master", RatingStaff[]>; visit: ReviewVisit | null }) {
   const t = useTranslations("review");
-  const [form, setForm] = useState(EMPTY);
+  const [form, setForm] = useState<RatingInput>({ ...EMPTY, sales_id: visit?.sales?.id ?? "", master_id: visit?.master?.id ?? "" });
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState(visit?.rated ?? false);
   const sections = useRef<Partial<Record<RatingPart, HTMLElement | null>>>({});
   const set = (patch: Partial<RatingInput>) => setForm((f) => ({ ...f, ...patch }));
   const missing = missingParts(form);
@@ -49,7 +52,7 @@ export function ReviewForm({ staff }: { staff: Record<"sales" | "master", Rating
     }
     setSending(true);
     try {
-      const { error } = await submitRating(form);
+      const { error } = await submitRating(form, visit?.id);
       if (error) toast.error(error);
       else setDone(true);
     } catch {
@@ -82,11 +85,17 @@ export function ReviewForm({ staff }: { staff: Record<"sales" | "master", Rating
             const error = tried && lack;
             const label = t(part);
             const stars = form[`${part}_stars`];
+            const known = part !== "place" && visit?.[part];
             return (
               <section key={part} ref={(el) => { sections.current[part] = el; }} tabIndex={-1} aria-label={label}
                 className="flex flex-col items-center gap-2 py-3.5 outline-none">
                 <h2 className="text-center text-lg font-semibold">{label}</h2>
-                {part !== "place" && (
+                {known ? (
+                  <div className="flex flex-col items-center gap-1.5">
+                    <UserAvatar src={known.avatar_url} size={64} />
+                    <span className="font-semibold text-primary">{known.name}</span>
+                  </div>
+                ) : part !== "place" && (
                   <StaffPicker name={part} label={t(`${part}Pick`)} staff={staff[part]} value={form[`${part}_id`]} onChange={(id) => set({ [`${part}_id`]: id })} />
                 )}
                 {/* Câu nhắc và hàng sao thay nhau trong cùng 1 chỗ → chọn người không làm trang nhảy. */}

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  appointmentStats, canConfirmShowUp, canSetVisitStatus, validateVisitStatus, appointmentPatchSchema, nearestByCustomer, newCustomerAppointmentIds, salesNotesOf, ARRIVED_STATUSES, BOOKING_STATUS_VALUES, NO_PURCHASE_REASON_VALUES, VISIT_STATUS_VALUES,
+  appointmentStats, canConfirmShowUp, canSetVisitStatus, validateVisitStatus, appointmentPatchSchema, nearestByCustomer, newCustomerAppointmentIds, salesNotesOf, shownVisitStatus, matchesVisitStatus, ARRIVED_STATUSES, BOOKING_STATUS_VALUES, NO_PURCHASE_REASON_VALUES, VISIT_STATUS_VALUES,
 } from "./appointments.ts";
 
 test("lý do không mua nằm chung ghi chú Sales, xếp theo giờ ghi", () => {
@@ -98,6 +98,21 @@ test("khách mới: chưa có lịch đã đến nào sớm hơn lịch này", (
     appt("again", "c", "2026-11-18T03:00:00Z", "waiting"), // chưa từng đến → vẫn mới
   ]);
   assert.deepEqual([...ids].sort(), ["again", "first", "missed", "old1"]);
+});
+
+test("Đã đến + lịch có thẻ → hiện Đã mua; trạng thái khác giữ nguyên", () => {
+  assert.equal(shownVisitStatus({ visit_status: "arrived", has_card: true }), "purchased");
+  assert.equal(shownVisitStatus({ visit_status: "arrived", has_card: false }), "arrived");
+  assert.equal(shownVisitStatus({ visit_status: "arrived" }), "arrived");
+  for (const s of ["in_progress", "done"] as const) assert.equal(shownVisitStatus({ visit_status: s, has_card: true }), s);
+});
+
+test("Đã mua vẫn là khách đã đến: lọc Đã đến gồm cả Đã mua, số khách đến không giảm", () => {
+  const bought = { visit_status: "arrived" as const, has_card: true }, came = { visit_status: "arrived" as const, has_card: false };
+  assert.deepEqual([bought, came].map((a) => matchesVisitStatus(a, "arrived")), [true, true]);
+  assert.deepEqual([bought, came].map((a) => matchesVisitStatus(a, "purchased")), [true, false]);
+  assert.equal(matchesVisitStatus({ visit_status: "in_progress", has_card: true }, "purchased"), false);
+  assert.equal(appointmentStats([bought, came], () => null).arrived, 2);
 });
 
 test("ARRIVED_STATUSES là tập con của VISIT_STATUSES", async () => {

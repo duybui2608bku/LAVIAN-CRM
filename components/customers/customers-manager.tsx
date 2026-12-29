@@ -246,7 +246,7 @@ export function CustomersManager({
       width: 150,
       render: (_, c) => {
         const a = nearestAppt.get(c.id);
-        return a ? <VisitStatusTag status={a.visit_status} /> : DASH;
+        return a ? <VisitStatusTag appointment={a} /> : DASH;
       },
     },
     {

@@ -9,6 +9,7 @@ import { AppointmentDate } from "@/components/appointments/appointment-date";
 import { useSalesNotes } from "@/components/appointments/status-tags";
 import type { AppointmentStaff } from "@/types/appointment";
 import { CardPanel, type CardMe } from "@/components/cards/card-drawer";
+import { shownVisitStatus } from "@/lib/appointments";
 import { canSellAt, confirmStatus, isArrived } from "@/lib/kpi";
 import { useMoney } from "@/hooks/use-money";
 import { StatusTag } from "@/components/common/cells";
@@ -142,7 +143,7 @@ function AppointmentDrawerBody({
       {/* Status: Sales/admin đổi mọi trạng thái; Master chỉ chọn được Đã thực hiện. */}
       <Form.Item name="visit_status" label={t("confirmation")}>
         <Select disabled={!visitChoices.length} options={VISIT_STATUSES.map((value) => ({
-          value, label: t(`visitStatus.${value}`), disabled: value !== a.visit_status && (!visitChoices.includes(value) || (value === "no_purchase" && !!card)),
+          value, label: t(`visitStatus.${shownVisitStatus({ visit_status: value, has_card: !!card })}`), disabled: value !== a.visit_status && (!visitChoices.includes(value) || (value === "no_purchase" && !!card)),
         }))} />
       </Form.Item>
       {visitStatus === "no_purchase" ? <>

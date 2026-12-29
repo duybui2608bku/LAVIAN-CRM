@@ -67,7 +67,7 @@ export function OverviewTab({ data, staff }: { data: Customer360; staff: StaffRe
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="font-medium tabular-nums">{d.format("HH:mm")}</span>
                 <span className="min-w-0 truncate">{services(a) || DASH}</span>
-                <span className="ms-auto"><VisitStatusTag status={a.visit_status} /></span>
+                <span className="ms-auto"><VisitStatusTag appointment={a} /></span>
               </div>
               <NoPurchaseReasonText appointment={a} className="mt-1" />
               {/* Người thực hiện: Telesales · Sales · Master + người thực hiện thêm kèm vai trò. */}

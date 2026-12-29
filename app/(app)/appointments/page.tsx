@@ -42,12 +42,13 @@ export default async function AppointmentsPage({ searchParams }: {
     .in("appointment_id", chunk).or("changes->no_purchase_reason.not.is.null,changes->no_purchase_note.not.is.null").order("created_at"))]);
   const customers = { data: customerRows, error: null };
   const reasonLog = new Map(reasonLogs.map((l) => [l.appointment_id as string, { at: l.created_at as string, by_id: l.actor_id as string | null }]));
+  const sold = new Set(cardData.cards.filter((c) => !c.cancelled_at).map((c) => c.appointment_id)); // lịch đã bán thẻ → Đã mua
   for (const result of [appointments, customers, staff, services]) {
     if (result.error) throw new Error(result.error.message);
   }
   return <AppointmentsManager
     key={params.customer ?? ""} // đang ở trang này mà bấm thông báo khách khác → lọc lại theo khách đó
-    appointments={((appointments.data ?? []) as Appointment[]).map((a) => reasonLog.has(a.id) ? { ...a, no_purchase_log: reasonLog.get(a.id) } : a)}
+    appointments={((appointments.data ?? []) as Appointment[]).map((a) => ({ ...a, has_card: sold.has(a.id), no_purchase_log: reasonLog.get(a.id) }))}
     // Chỉ lấy link hội thoại + username IG (không kéo nội dung) — cột Tin nhắn tải tin khi mở modal.
     customers={((customers.data ?? []) as AppointmentCustomer[]).map((c) => ({
       ...c,

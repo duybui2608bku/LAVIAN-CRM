@@ -33,6 +33,7 @@ export type PipelineAppointment = {
   scheduled_at: string;
   checked_in: boolean;
   visit_status: VisitStatus; // cột Sales Status
+  has_card: boolean; // lịch đã bán thẻ → Đã mua
   service_categories: string[]; // nhóm dịch vụ — hiện sau SĐT ở ô Khách hàng
 };
 

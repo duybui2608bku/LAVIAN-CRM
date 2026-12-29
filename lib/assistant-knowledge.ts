@@ -30,7 +30,7 @@ export const TOPICS: readonly Topic[] = [
     detail: `
 - Menu chỉ hiện trang mà bộ phận của bạn được cấp quyền. Thiếu menu hoặc thấy "{common.noAccessTitle}": nhờ quản trị viên kiểm tra bộ phận và quyền của tài khoản.
 - Bấm ảnh đại diện (góc trên bên phải) để mở {auth.myProfile} (đổi tên hiển thị, ảnh), {common.reviewLink}, {common.darkMode}, {common.language} (Việt, Anh, Indonesia), {auth.signOut}. Trên điện thoại các mục này nằm trong {nav.more}.
-- {common.reviewLink}: link gửi khách sau khi làm xong để khách đánh giá, một link dùng chung cho mọi khách. Điện thoại, iPad: mở bảng chia sẻ để gửi qua WhatsApp; máy tính: tự copy link. Khách không cần đăng nhập: chọn Sales, chọn Master, chấm 1 đến 5 sao cho 3 mục {review.sales}, {review.master}, {review.place}; góp ý không bắt buộc. Chọn người xong mới hiện hàng sao. Trang luôn bằng tiếng Indonesia; khách nước ngoài thì thêm ?lang=en (hoặc ?lang=vi) vào cuối link. Khách không thấy tên một nhân viên: tài khoản đó đang bị khoá, chưa gán đúng bộ phận, hoặc vừa thêm chưa quá 5 phút.
+- {common.reviewLink}: link gửi khách sau khi làm xong để khách đánh giá, một link dùng chung cho mọi khách. Muốn khách khỏi chọn Sales, Master thì dùng link riêng ở trang {nav.bookings}. Điện thoại, iPad: mở bảng chia sẻ để gửi qua WhatsApp; máy tính: tự copy link. Khách không cần đăng nhập: chọn Sales, chọn Master, chấm 1 đến 5 sao cho 3 mục {review.sales}, {review.master}, {review.place}; góp ý không bắt buộc. Chọn người xong mới hiện hàng sao. Trang luôn bằng tiếng Indonesia; khách nước ngoài thì thêm ?lang=en (hoặc ?lang=vi) vào cuối link. Khách không thấy tên một nhân viên: tài khoản đó đang bị khoá, chưa gán đúng bộ phận, hoặc vừa thêm chưa quá 5 phút.
 - Quên hoặc muốn đổi mật khẩu: nhờ quản trị viên đặt lại; nhân viên không tự đổi được trong CRM.
 - Chuông: có 2 tab {common.notificationPanel.unread} và {common.notificationPanel.read} (20 thông báo đã đọc mới nhất). Bấm vào một thông báo để mở đúng trang; thông báo đó chuyển sang {common.notificationPanel.read}. Chỉ mở chuông thì chưa tính là đã đọc. Muốn xoá hết số ở chuông: bấm {common.notificationPanel.markAllRead}.
 - {weather.title}: nút cạnh chuông, hiện thời tiết hôm nay ở khu vực chi nhánh (Kramat Pela, Jakarta Selatan) theo 2 buổi: {weather.morning} (08:00–12:00) và {weather.afternoon} (12:00–20:00), số độ là nhiệt độ cao nhất của buổi. Bấm vào để xem {weather.today} hoặc {weather.tomorrow}, mỗi ngày cũng 2 buổi đó: nhiệt độ thấp nhất đến cao nhất, độ ẩm, thời tiết xấu nhất trong buổi. Nguồn BMKG, cập nhật mỗi 30 phút. Không thấy nút là BMKG đang lỗi, lát sau tải lại trang.
@@ -139,6 +139,8 @@ Ai làm việc gì:
 - {bookings.tab.action} = lịch từ hôm nay trở đi, khách chưa đến, còn {appointments.bookingStatus.pending} hoặc {appointments.bookingStatus.rescheduled}.
 - {appointments.bookingConfirm} do Telesales chọn: {appointments.bookingStatus.pending}, {appointments.bookingStatus.confirmed}, {appointments.bookingStatus.rescheduled}, {appointments.bookingStatus.cancelled}. Khách đã đến thì tự tính là {appointments.bookingStatus.confirmed} và không huỷ / đổi lịch ở cột này.
 - Telesales không chọn được {appointments.visitStatus.arrived}: việc đó của Sales tại cơ sở.
+- Cột {customers.colSalesStatus}: tình trạng khách tại cơ sở của chính lịch đó, ví dụ {appointments.visitStatus.arrived}, {appointments.visitStatus.purchased}, {appointments.visitStatus.in_progress}, {appointments.visitStatus.no_purchase}. Cột này chỉ xem, Sales đổi ở {nav.appointments}.
+- Cột {common.reviewLink}: bấm biểu tượng copy để lấy link đánh giá riêng của lịch đó rồi dán gửi khách. Chỉ lịch đã mua (có thẻ chưa huỷ) mới có. Khách mở ra thấy sẵn Sales, Master của mình, chỉ cần chấm sao; lịch chưa gán Sales hoặc Master thì khách tự chọn người còn thiếu. Mỗi link gửi được 1 lượt, mở lại sẽ thấy câu cảm ơn.
 - Nên gọi xác nhận lịch ngày mai vào buổi chiều hôm trước.`,
   },
   {
@@ -174,6 +176,7 @@ Ai làm việc gì:
 - Ô tìm nhận tên, SĐT hoặc mã thẻ (gõ CB0157 hay chỉ 0157), trong khoảng ngày đang lọc. Tìm thẻ của ngày khác thì bấm {appointments.allDates} trước.
 - Khách tới: mở lịch, đổi trạng thái sang {appointments.visitStatus.arrived}, chọn tên bạn ở ô Sales (bắt buộc), bấm {appointments.saveUpdate}.
 - Trạng thái: {appointments.visitStatus.waiting}, {appointments.visitStatus.arrived}, {appointments.visitStatus.in_progress} (cần Master hoặc Sales), {appointments.visitStatus.done} (bắt buộc có Master), {appointments.visitStatus.no_purchase} (bắt buộc chọn lý do), {appointments.visitStatus.rescheduled}, {appointments.visitStatus.cancelled}.
+- {appointments.visitStatus.purchased}: tự hiện khi lịch {appointments.visitStatus.arrived} đã bán thẻ, không chọn tay; huỷ thẻ thì về lại {appointments.visitStatus.arrived}. Lịch {appointments.visitStatus.in_progress}, {appointments.visitStatus.done} giữ nguyên tên dù đã có thẻ. Khách mua vẫn tính là khách đã đến trong mọi số liệu; lọc {appointments.visitStatus.arrived} thì ra cả lịch {appointments.visitStatus.purchased}.
 - Khách đến, tư vấn xong mà không mua: chọn {appointments.visitStatus.no_purchase} rồi chọn {appointments.noPurchaseReasonLabel}. Chọn {appointments.noPurchaseReason.other} thì phải ghi {appointments.noPurchaseNote}. Lý do hiện như một ghi chú trong {appointments.salesNotesColumn}, kèm người ghi và giờ; muốn sửa thì mở lịch đổi {appointments.noPurchaseReasonLabel}, không xoá riêng ghi chú đó được. Khách vẫn tính là đã đến. Lịch đã có thẻ thì không chọn được trạng thái này. Khách đổi ý mua thì đổi lại {appointments.visitStatus.arrived} rồi bán thẻ.
 - Sales, Sales Leader, quản trị viên đổi được mọi trạng thái. Master chỉ chọn được {appointments.visitStatus.done}. Telesales chỉ đổi giữa {appointments.visitStatus.waiting}, {appointments.visitStatus.rescheduled}, {appointments.visitStatus.cancelled}.
 - Hệ thống tự đổi: bán thẻ thì lịch hôm đó thành {appointments.visitStatus.arrived}; quản trị viên xác nhận tour thì lịch cùng ngày thành {appointments.visitStatus.done}.
@@ -344,10 +347,10 @@ Hoàn và huỷ:
     href: "/ratings",
     overview: "{nav.ratings}: khách chấm sao Sales, Master và cơ sở qua link; quản trị viên xem kết quả.",
     detail: `
-- Chỉ quản trị viên mở được {nav.ratings}. Mỗi dòng là một lượt khách gửi từ {common.reviewLink}.
+- Chỉ quản trị viên mở được {nav.ratings}. Mỗi dòng là một lượt khách gửi từ {common.reviewLink}, link chung hoặc link riêng ở {nav.bookings}.
 - Lọc theo ngày gửi, Sales, Master. {ratings.count} và điểm trung bình của từng mục tính theo đúng bộ lọc đang chọn.
 - Từ 2 sao trở xuống tô đỏ. Bấm vào dòng để đọc đủ góp ý, lúc gửi, ngôn ngữ và thiết bị của khách.
-- Đánh giá là ẩn danh, không gắn với hồ sơ khách. Không sửa hay xoá được trong CRM.
+- Lượt gửi từ link chung là ẩn danh. Lượt từ link riêng có lưu lịch hẹn, nhưng trang này chưa hiện tên khách. Không sửa hay xoá được trong CRM.
 - Một mạng gửi tối đa 20 lượt mỗi giờ; quá thì khách thấy câu {review.tooMany}`,
   },
   {

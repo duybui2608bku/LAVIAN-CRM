@@ -1,0 +1,5 @@
+- [x] Cột Trạng thái Sales ở bảng Booking Management
+- [x] Đã đến + có thẻ → hiện Đã mua ở mọi bảng, bộ lọc, hồ sơ 360°
+- [x] Cập nhật `lib/assistant-knowledge.ts`
+- [x] typecheck, lint, test
+- [ ] Xem trên trình duyệt
