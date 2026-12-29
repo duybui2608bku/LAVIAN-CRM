@@ -122,17 +122,6 @@
       "noPurchaseHasCard": "Lịch này có thẻ chưa hoàn hết tiền, không chọn Đã đến không mua được"
     },
     "dueUnknown": "Chưa xác định",
-    "performers": "Người thực hiện thêm",
-    "addPerformer": "Thêm người thực hiện",
-    "performer": "Người thực hiện",
-    "performerRole": "Vai trò",
-    "performerDuplicate": "Mỗi người chỉ thêm 1 lần",
-    "performerRoles": {
-      "mapping": "Mapping",
-      "tattoo": "Phun-xăm",
-      "assist": "Hỗ trợ",
-      "sales": "Sales"
-    },
     "openProfile": "Mở hồ sơ khách 360°",
     "sellCard": "Bán thẻ liệu trình",
     "sellCardNeedsArrival": "Khách chưa đến — chưa bán thẻ được",
@@ -1121,8 +1110,6 @@
     "toEdit": "Chuyển sang nhập liệu",
     "noteSuggestions": "Tư vấn|Kỹ thuật|Chăm sóc|Phản hồi",
     "quickPortrait": "Chân dung nhanh",
-    "nextTasks": "Việc tiếp theo",
-    "noTasks": "Không có lịch nhắc đang mở",
     "stage": "Trạng thái",
     "source": "Nguồn",
     "appointments": "Lịch hẹn ({count})",
@@ -1191,13 +1178,7 @@
       "depositSplit": "Đã trừ vào thẻ {used} · còn lại {left}"
     },
     "photos": {
-      "before": "Trước",
-      "after": "Sau",
-      "empty": "Chưa có ảnh B/A",
-      "upload": "Tải ảnh {kind}",
-      "deleteConfirm": "Xoá ảnh này?",
-      "delete": "Xoá ảnh",
-      "deleted": "Đã xoá ảnh"
+      "empty": "Chưa có ảnh B/A"
     },
     "messages": {
       "search": "Tìm trong hội thoại",
@@ -1889,7 +1870,6 @@
     "appointmentRequired": "Vui lòng chọn lịch hẹn.",
     "salesOnlyStatus": "Chỉ Sales được đổi trạng thái lịch hẹn (Master chỉ chọn được Đã thực hiện).",
     "alreadyShowedUp": "Khách đã đến — không huỷ / đổi lịch ở đây.",
-    "badService": "Dịch vụ không hợp lệ.",
     "dateRequired": "Vui lòng chọn ngày.",
     "sessionExpired": "Phiên đã hết hạn — tải lại trang rồi thử lại.",
     "imageRequired": "Vui lòng chọn tệp ảnh.",
@@ -1903,7 +1883,6 @@
     "potentialGone": "Khách đã có lịch hẹn hoặc đã rời danh sách. Tải lại trang.",
     "smaxPaging": "Không phân trang được hội thoại SMAX.",
     "tooManyThreads": "Quá nhiều hội thoại — chọn khoảng ngày ngắn hơn.",
-    "serviceInAppointments": "Dịch vụ đã dùng trong lịch hẹn — hãy tắt Kích hoạt thay vì xóa.",
     "serviceInTours": "Dịch vụ đã dùng trong tour — hãy tắt Kích hoạt thay vì xóa.",
     "serviceInCards": "Dịch vụ đã bán trong thẻ liệu trình — hãy tắt Kích hoạt thay vì xóa.",
     "cannotBanSelf": "Không thể tự cấm chính mình.",

@@ -83,7 +83,6 @@ export const appointmentPatchSchema = z.object({
   no_purchase_reason: z.enum(NO_PURCHASE_REASON_VALUES).nullable(),
   no_purchase_note: z.string().trim().max(500).transform((v) => v || null).nullable(),
   service_categories: serviceCategoriesSchema,
-  service_ids: z.array(z.uuid()).max(100).transform((ids) => [...new Set(ids)]),
   staff_id: z.uuid().nullable(),
   sales_id: z.uuid().nullable(),
   technician_id: z.uuid().nullable(),

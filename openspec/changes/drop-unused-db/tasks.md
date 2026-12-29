@@ -1,0 +1,8 @@
+- [x] Đối chiếu bảng, cột với code, hàm, view, trigger, policy, cron, dữ liệu
+- [x] Gỡ code đọc / ghi các bảng, cột sắp xoá
+- [x] Migration `20261229150000_drop_unused.sql`, tự dừng nếu có dữ liệu phát sinh
+- [x] typecheck, lint, test
+- [ ] Lên production
+- [ ] Sao lưu DB, chạy migration, chạy `supabase/checks/money.sql`
+- [ ] Xoá bucket `ba-photos` ở Dashboard
+- [ ] Xem trên trình duyệt

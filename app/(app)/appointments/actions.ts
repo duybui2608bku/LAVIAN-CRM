@@ -89,13 +89,6 @@ async function validateReferences(db: Awaited<ReturnType<typeof client>>, patch:
     checks.push(db.from("profiles").select("id").eq("id", patch.technician_id).eq("status", "active")
       .in("department", TECHNICIAN_DEPARTMENTS).single().then(({ error }) => { if (error) throw error; }));
   }
-  const serviceIds = patch.service_ids;
-  if (serviceIds?.length) {
-    checks.push(db.from("services").select("id").in("id", serviceIds).then(async ({ data, error }) => {
-      if (error) throw error;
-      if (data?.length !== serviceIds.length) throw new Error(await te("badService"));
-    }));
-  }
   await Promise.all(checks);
 }
 
@@ -162,7 +155,7 @@ export async function createAppointment(
 
     // Dịch vụ chỉ chọn trên lịch hẹn (khách không còn gắn dịch vụ).
     const { data: appt, error } = await db.from("clinic_appointments").insert({
-      customer_id: customerId, ...patch, service_ids: patch.service_ids ?? [],
+      customer_id: customerId, ...patch,
       staff_id: patch.staff_id || customerStaff || null,
       created_by: profile.id,
       notes: initialNotes(note, profile, note_title), // ô Ghi chú ở form tạo → ghi chú đầu tiên của timeline

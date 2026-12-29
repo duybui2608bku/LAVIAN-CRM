@@ -122,17 +122,6 @@
       "noPurchaseHasCard": "This appointment has a card that is not fully refunded, so it cannot be marked Arrived, no purchase"
     },
     "dueUnknown": "Not determined",
-    "performers": "Additional performers",
-    "addPerformer": "Add performer",
-    "performer": "Performer",
-    "performerRole": "Role",
-    "performerDuplicate": "Each person can only be added once",
-    "performerRoles": {
-      "mapping": "Mapping",
-      "tattoo": "Tattoo",
-      "assist": "Assist",
-      "sales": "Sales"
-    },
     "openProfile": "Open 360° customer profile",
     "sellCard": "Sell treatment card",
     "sellCardNeedsArrival": "Customer hasn't arrived yet",
@@ -1121,8 +1110,6 @@
     "toEdit": "Switch to data entry",
     "noteSuggestions": "Consulting|Technical|Customer care|Feedback",
     "quickPortrait": "Quick portrait",
-    "nextTasks": "Next tasks",
-    "noTasks": "No open reminders",
     "stage": "Status",
     "source": "Source",
     "appointments": "Appointments ({count})",
@@ -1191,13 +1178,7 @@
       "depositSplit": "Applied to cards {used} · remaining {left}"
     },
     "photos": {
-      "before": "Before",
-      "after": "After",
-      "empty": "No B/A photos yet",
-      "upload": "Upload {kind}",
-      "deleteConfirm": "Delete this photo?",
-      "delete": "Delete photo",
-      "deleted": "Photo deleted"
+      "empty": "No B/A photos yet"
     },
     "messages": {
       "search": "Search conversation",
@@ -1889,7 +1870,6 @@
     "appointmentRequired": "Please pick an appointment.",
     "salesOnlyStatus": "Only Sales can change the appointment status (Master can only choose Done).",
     "alreadyShowedUp": "The customer has already arrived — can't cancel or reschedule here.",
-    "badService": "Invalid service.",
     "dateRequired": "Please pick a date.",
     "sessionExpired": "Your session has expired — reload the page and try again.",
     "imageRequired": "Please choose an image file.",
@@ -1903,7 +1883,6 @@
     "potentialGone": "The customer already has an appointment or has left the list. Reload the page.",
     "smaxPaging": "Couldn't page through SMAX conversations.",
     "tooManyThreads": "Too many conversations — choose a shorter date range.",
-    "serviceInAppointments": "This service is used in appointments — turn off Active instead of deleting.",
     "serviceInTours": "This service is used in tours — turn off Active instead of deleting.",
     "serviceInCards": "This service has been sold on treatment cards — turn off Active instead of deleting.",
     "cannotBanSelf": "You can't ban yourself.",

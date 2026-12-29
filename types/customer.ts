@@ -1,8 +1,8 @@
 // Danh mục khách hàng cố định trong code (lib/customer-options.ts).
-export const ENUM_KINDS = ["stage", "source", "rating", "potential_status"] as const;
+export const ENUM_KINDS = ["stage", "source", "potential_status"] as const;
 export type EnumKind = (typeof ENUM_KINDS)[number];
 
-/** Một giá trị danh mục (stage/source/rating) — định nghĩa trong `CUSTOMER_OPTIONS`. */
+/** Một giá trị danh mục (stage/source/potential_status) — định nghĩa trong `CUSTOMER_OPTIONS`. */
 export interface EnumOption {
   id: string;
   kind: EnumKind;
@@ -57,7 +57,6 @@ export interface CustomerInput {
   phone: string;
   social_name?: string | null;
   stage: string;
-  rating?: string | null; // đánh giá khách (CUSTOMER_OPTIONS kind "rating")
   staff_id?: string | null;
   sales_id?: string | null;
   first_contact?: string | null; // "YYYY-MM-DD"
@@ -89,7 +88,6 @@ export interface Customer {
   other_channel?: OtherChannel | null;
   source: string | null;
   stage: string;
-  rating: string | null; // đánh giá khách: potential | price_only | far | spam
   staff_id: string | null;
   sales_id: string | null; // nhân viên Sales phụ trách (profiles)
   /** Suy ra lúc nạp (không còn cột DB): Master của tour thật gần nhất — chỉ drawer thông tin khách có. */

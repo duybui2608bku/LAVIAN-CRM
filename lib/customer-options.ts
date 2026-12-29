@@ -9,10 +9,6 @@ const definitions: [EnumKind, string, string, string, string, string][] = [
   ["stage", "booked", "Đã Booking", "Booking", "Booking", "geekblue"], // tự chuyển khi có lịch hẹn chờ
   ["stage", "show_up", "Đã đến", "Showed up", "Sudah datang", "green"], // tự động khi lịch Đã đến — không chọn tay
   ["stage", "purchase", "Đã mua", "Purchase", "Sudah beli", "volcano"], // tự động khi bán thẻ — không chọn tay
-  ["rating", "potential", "Tiềm năng", "Potential", "Potensial", "green"],
-  ["rating", "price_only", "Chỉ hỏi giá", "Price only", "Hanya tanya harga", "gold"],
-  ["rating", "far", "Ở xa", "Far away", "Jauh", "orange"],
-  ["rating", "spam", "Spam", "Spam", "Spam", "red"],
   ["source", "instagrams", "Instagram", "Instagram", "Instagram", "magenta"],
   ["source", "whatsapp", "WhatsApp", "WhatsApp", "WhatsApp", "green"],
   // Tình trạng ở trang Khách tiềm năng; "converted" = mở form tạo lịch hẹn rồi chuyển Booking.
@@ -76,11 +72,6 @@ export const needsServiceGroup = (stage: string | null | undefined) => !!stage &
 /** Stage hợp lệ (kể cả show_up đang giữ nguyên khi sửa khách). */
 export function isStage(v: string | null | undefined): boolean {
   return CUSTOMER_OPTIONS.some((o) => o.kind === "stage" && o.value === v);
-}
-
-/** Giá trị đánh giá hợp lệ → giữ; "" / lạ → null (chưa đánh giá). */
-export function validRating(v: string | null | undefined): string | null {
-  return v && CUSTOMER_OPTIONS.some((o) => o.kind === "rating" && o.value === v) ? v : null;
 }
 
 /** Nguồn khách: có hội thoại WhatsApp (link SMAX `/chats/waw…`) → WA, còn lại mặc định Instagram. */

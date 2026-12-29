@@ -34,7 +34,6 @@ type Values = {
   social_name?: string;
   source?: string;
   stage: string;
-  rating?: string;
   staff_id?: string;
   first_contact?: string;
   deposit_amount?: number | null;
@@ -105,7 +104,6 @@ export function CustomerDialog({
           ? { full_name: editing.full_name, phone: editing.phone, social_name: editing.social_name, stage: editing.stage }
           : { full_name: v.full_name.trim(), phone: formatPhone(v.phone), social_name: v.social_name || null, stage: v.stage }),
         ...(editSource && v.source !== oldSource ? { source: v.source } : {}),
-        rating: v.rating || null,
         staff_id: v.staff_id || null,
         // Sales đã ẩn khỏi form → giữ nguyên giá trị đang có. Master lấy từ tour.
         sales_id: editing?.sales_id ?? null,
@@ -172,7 +170,6 @@ export function CustomerDialog({
           social_name: editing?.social_name ?? "",
           source: oldSource,
           stage: editing?.stage ?? "", // khách mới: bắt buộc chọn, không mặc định
-          rating: editing?.rating ?? "",
           staff_id: editing?.staff_id ?? "",
           first_contact: editing ? editing.first_contact?.slice(0, 10) ?? "" : dayjs().format("YYYY-MM-DD"), // khách mới: hôm nay
           deposit_amount: editing?.deposit_amount ?? null,
@@ -235,10 +232,6 @@ export function CustomerDialog({
         <Form.Item name="service_categories" label={t("serviceCategories")} dependencies={["stage"]}
           rules={[{ required: needsServiceGroup(stage), type: "array", min: 1, message: t("serviceGroupRequired") }]}>
           <Select mode="multiple" allowClear placeholder={t("chooseServiceGroup")} options={groups.options} />
-        </Form.Item>
-        {/* Đánh giá đang ẩn khỏi UI — giữ field ẩn để lưu form không xoá giá trị cũ. */}
-        <Form.Item name="rating" hidden>
-          <Input />
         </Form.Item>
         <Form.Item name="staff_id" label={t("colStaff")}>
           <ClearableSelect

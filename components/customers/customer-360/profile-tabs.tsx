@@ -19,7 +19,7 @@ import { toast } from "@/lib/toast";
 import { useServiceGroups } from "@/components/common/service-groups";
 import {
   NEED_ORIGINS, NEED_STATUSES, NEED_STATUS_COLORS, PORTRAIT_FIELDS, PORTRAIT_SOURCES,
-  type Customer360, type Customer360Appointment, type Customer360Card, type NeedOrigin, type NeedStatus, type PortraitSource,
+  type Customer360, type Customer360Card, type NeedOrigin, type NeedStatus, type PortraitSource,
 } from "@/types/customer-360";
 
 const fmt = (iso: string, f = "DD/MM/YYYY HH:mm") => dayjs(iso).format(f);
@@ -34,22 +34,13 @@ export function SourceTag({ source }: { source: PortraitSource }) {
 /** Tên nhân viên dạng chuỗi (ghép vào dòng chữ); không có → "—". */
 const nameOf = (staff: StaffRef[], id: string | null | undefined) => (id && staff.find((s) => s.id === id)?.user_name) || "—";
 
-/** Dòng tên dịch vụ của lịch: "Sulam Alis – 9D Brows". */
-function useApptServices(data: Customer360) {
-  const groups = useServiceGroups();
-  return (a: Customer360Appointment) => [
-    groups.label(a.service_categories),
-    a.service_ids.map((id) => { const s = data.services.find((x) => x.id === id); return s ? s.name : ""; }).filter(Boolean).join(", "),
-  ].filter(Boolean).join(" – ");
-}
-
 // ─────────────────────────── Tổng quan ───────────────────────────
 
 export function OverviewTab({ data, staff }: { data: Customer360; staff: StaffRef[] }) {
   const t = useTranslations("c360");
   const ta = useTranslations("appointments");
   const tt = useTranslations("tour");
-  const services = useApptServices(data);
+  const groups = useServiceGroups();
   // Thông tin cơ bản (nguồn, liên hệ đầu, người phụ trách) nằm ở đầu popup (Header).
   return <div className="flex flex-col gap-6">
     {data.can.finance && <FinanceTotal data={data} />}
@@ -66,17 +57,16 @@ export function OverviewTab({ data, staff }: { data: Customer360; staff: StaffRe
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="font-medium tabular-nums">{d.format("HH:mm")}</span>
-                <span className="min-w-0 truncate">{services(a) || DASH}</span>
+                <span className="min-w-0 truncate">{groups.label(a.service_categories) || DASH}</span>
                 <span className="ms-auto"><VisitStatusTag appointment={a} /></span>
               </div>
               <NoPurchaseReasonText appointment={a} className="mt-1" />
-              {/* Người thực hiện: Telesales · Sales · Master + người thực hiện thêm kèm vai trò. */}
+              {/* Người thực hiện: Telesales · Sales · Master. */}
               <p className="mt-1 text-xs text-muted-foreground">
                 {t("performers")}: {[
                   a.staff_id && `${nameOf(staff, a.staff_id)} · ${ta("staff")}`,
                   a.sales_id && `${nameOf(staff, a.sales_id)} · ${ta("sales")}`,
                   a.technician_id && `${nameOf(staff, a.technician_id)} · ${ta("master")}`,
-                  ...a.performers.map((p) => `${nameOf(staff, p.profile_id)} · ${ta(`performerRoles.${p.role}`)}`),
                 ].filter(Boolean).join(", ") || "—"}
               </p>
             </div>
@@ -164,7 +154,6 @@ export function PortraitTab({ data, staff, onSaved }: { data: Customer360; staff
           <h4 className="font-semibold">{t(`fields.${f}`)}</h4>
           {cur ? <>
             <p className="mt-1 whitespace-pre-wrap">{portraitText(cur, locale)} <SourceTag source={cur.source} /></p>
-            {cur.message_ref && <blockquote className="mt-1 border-s-2 border-border ps-2 text-xs text-muted-foreground">“{cur.message_ref.text}”</blockquote>}
             <p className="mt-1 text-xs text-muted-foreground tabular-nums">{nameOf(staff, cur.created_by)} · {fmt(cur.created_at)}</p>
             {all.length > 1 && <Collapse ghost size="small" className="-mx-3 mt-1" items={[{
               key: "h", label: <span className="text-xs">{t("history", { count: all.length })}</span>,

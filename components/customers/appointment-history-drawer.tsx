@@ -18,7 +18,7 @@ import {
 } from "@/types/appointment";
 import type { Service } from "@/types/service";
 
-// checked_in: log cũ (trước khi có Status 5 bước) — log mới ghi visit_status.
+// Chỉ còn ở log cũ: checked_in (trước khi có Status 5 bước, log mới ghi visit_status), service_ids (cột đã xoá).
 const FIELDS: AppointmentLogField[] = ["scheduled_at", "booking_confirm", "visit_status", "no_purchase_reason", "no_purchase_note", "checked_in", "service_categories", "service_ids",
   "staff_id", "sales_id", "technician_id", "bill_amount", "paid_amount", "note", "sales_note"];
 const ACTION_COLOR = { create: "green", update: "blue", delete: "red" } as const;
@@ -168,10 +168,6 @@ export function AppointmentHistoryDrawer({
         <p className="text-sm">
           <span className="text-muted-foreground">{t("field.service_categories")}: </span>
           {categoriesOf(a.service_categories)}
-        </p>
-        <p className="text-sm">
-          <span className="text-muted-foreground">{t("field.service_ids")}: </span>
-          {namesOf(data?.services ?? [], a.service_ids)}
         </p>
         <div className="flex items-center gap-1.5 text-sm">
           <span className="text-muted-foreground">{t("field.staff_id")}:</span>
