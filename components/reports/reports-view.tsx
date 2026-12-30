@@ -9,6 +9,7 @@ import {
   ArrowUpRight,
   Banknote,
   CalendarCheck,
+  CalendarClock,
   CalendarX2,
   CircleCheck,
   ChevronDown,
@@ -17,7 +18,6 @@ import {
   Info,
   MessageCircle,
   Percent,
-  UserPlus,
   ReceiptText,
   ShoppingBag,
   UserX,
@@ -76,9 +76,9 @@ const TEAMS = {
 type Stat = { metric: Metric; team: keyof typeof TEAMS; icon: React.ElementType; of?: "messages" | "bookings" | "arrivals"; sub?: Metric };
 const STATS: readonly Stat[] = [
   { metric: "messages", team: "tele", icon: MessageCircle },
-  { metric: "data", team: "tele", icon: UserPlus, of: "messages" },
   { metric: "bookings", team: "tele", icon: CalendarCheck, of: "messages" },
   { metric: "deposits", team: "tele", icon: HandCoins, of: "bookings" },
+  { metric: "scheduled", team: "tele", icon: CalendarClock, of: "bookings" },
   { metric: "arrivals", team: "tele", icon: CircleCheck, sub: "arrivedSameDay" },
   { metric: "purchases", team: "sales", icon: ShoppingBag, of: "arrivals" },
   { metric: "cancelled", team: "sales", icon: CalendarX2, of: "bookings" },
@@ -105,7 +105,7 @@ const WIDE_TREND_DAYS = 14;
 const OF_MESSAGES: ReadonlySet<Metric> = new Set(["data", "bookings", "deposits", "arrivals", "purchases"]);
 
 /** Cột bảng Chi tiết từng ngày; %Ads đứng cuối, sau Thực thu. */
-const STAT_ONLY: readonly Metric[] = ["costPerBooking", "costPerArrival", "costPerPurchase", "avgOrder", "arrivedSameDay", "cancelled", "noShows"];
+const STAT_ONLY: readonly Metric[] = ["costPerBooking", "costPerArrival", "costPerPurchase", "avgOrder", "scheduled", "arrivedSameDay", "cancelled", "noShows"];
 const DAY_METRICS: Metric[] = [...METRICS.filter((m) => !STAT_ONLY.includes(m) && m !== "adsPct"), "adsPct"];
 
 export function ReportsView() {

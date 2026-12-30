@@ -6,7 +6,9 @@
  *  - Booking       = lịch có NGÀY TẠO trong kỳ.
  *  - Booking mới   = booking mà khách được TẠO trong kỳ.
  *  - Đã xác nhận / Khách hủy / Đổi lịch = booking theo `confirmStatus` (Huỷ / Đổi lịch = visit_status) — lib/kpi.ts.
- *  - Lịch hẹn      = lịch có NGÀY HẸN trong kỳ; Khách đến = trong số đó đã đến (`isArrived`).
+ *  - Lịch hẹn      = trong số Booking của kỳ, lịch có NGÀY HẸN cũng trong kỳ (`scheduledIn`, chủ dự án chốt 30/12/2026).
+ *  - Đã đến (thẻ số liệu, biểu đồ) = mọi lịch có NGÀY HẸN trong kỳ mà khách đã đến, kể cả Booking từ kỳ trước.
+ *    Khách đến (bảng nhân viên) = trong số Lịch hẹn, đã đến — nên có thể thấp hơn thẻ Đã đến.
  *  - Đến trong ngày = khách đến mà lịch được TẠO đúng ngày hẹn (đặt và đến cùng ngày) — nằm trong Khách đến.
  *  - Data (cột Tin nhắn mới) = khách mới trong kỳ mang tag tên nhân viên trên SMAX (tải riêng: /api/telesales-data).
  *  - Follow-up (cột Tin nhắn cũ) = khách cũ mang tag tên đó, trong kỳ có tin nhắn hoặc gắn tag Booking / đã đến (cột Khách cũ của Báo cáo SMAX).
@@ -16,7 +18,7 @@
  *    Cột cuối Khách đến / Data = Khách đến chia Data (openspec telesales-arrived-data).
  */
 import { addDays } from "./date-presets.ts";
-import { confirmStatus, isArrived, vnDay } from "./kpi.ts";
+import { confirmStatus, isArrived, scheduledIn, vnDay } from "./kpi.ts";
 import { staffAlias, type StaffSmax } from "./smax-inbox.ts";
 
 export { vnDay };
@@ -106,8 +108,8 @@ function periodStats(
       else if (confirm === "cancelled") s.cancelled++;
       else if (confirm === "rescheduled") s.rescheduled++;
     }
+    if (scheduledIn(a, from, to)) s.scheduled++;
     if (inPeriod(vnDay(a.scheduled_at), from, to)) {
-      s.scheduled++;
       if (isArrived(a.visit_status)) s.arrived++;
       if (isSameDayArrival(a)) s.arrivedSameDay++;
     }
@@ -174,16 +176,15 @@ export function buildTelesalesReport(input: {
       }
     }
     const scheduled = vnDay(a.scheduled_at);
-    if (inPeriod(scheduled, from, to)) {
-      if (perf) perf.scheduled++;
+    if (inPeriod(scheduled, from, to) && isArrived(a.visit_status)) dayIndex.get(scheduled)!.arrived++;
+    // Kết quả là con của Lịch hẹn, Lịch hẹn là con của Booking.
+    if (perf && scheduledIn(a, from, to)) {
+      perf.scheduled++;
       if (isArrived(a.visit_status)) {
-        if (perf) {
-          perf.arrived++;
-          if (isSameDayArrival(a)) perf.arrivedSameDay++;
-          if (input.sold.has(a.id)) perf.bought++;
-        }
-        dayIndex.get(scheduled)!.arrived++;
-      } else if (perf) perf[a.visit_status === "cancelled" || a.visit_status === "rescheduled" ? a.visit_status : "waiting"]++;
+        perf.arrived++;
+        if (isSameDayArrival(a)) perf.arrivedSameDay++;
+        if (input.sold.has(a.id)) perf.bought++;
+      } else perf[a.visit_status === "cancelled" || a.visit_status === "rescheduled" ? a.visit_status : "waiting"]++;
     }
   }
 

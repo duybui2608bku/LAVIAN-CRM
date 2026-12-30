@@ -690,6 +690,7 @@
       "data": "Potential",
       "adsPct": "%Ads",
       "deposits": "Bookings with deposit",
+      "scheduled": "Appointments",
       "avgOrder": "Average order",
       "bookings": "Bookings",
       "revenue": "Revenue",

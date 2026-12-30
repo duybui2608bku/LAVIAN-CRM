@@ -69,7 +69,7 @@ test("thẻ số liệu: booking theo ngày tạo, khách đến theo ngày hẹ
   const r = buildTelesalesReport({ ...RANGE, appointments, fb, staff: STAFF, sold: new Set() });
 
   assert.deepEqual(r.cur, {
-    messages: 30, bookings: 3, newBookings: 1, confirmed: 1, cancelled: 1, rescheduled: 1, scheduled: 2, arrived: 1, arrivedSameDay: 0,
+    messages: 30, bookings: 3, newBookings: 1, confirmed: 1, cancelled: 1, rescheduled: 1, scheduled: 1, arrived: 1, arrivedSameDay: 0,
   });
   assert.deepEqual(r.prev, {
     messages: 12, bookings: 1, newBookings: 0, confirmed: 1, cancelled: 0, rescheduled: 0, scheduled: 0, arrived: 0, arrivedSameDay: 0,
@@ -120,14 +120,17 @@ test("hiệu suất nhân viên: Data theo tag SMAX, đặt lịch mới, tổng
 });
 
 test("kết quả lịch hẹn: mỗi lịch đúng 1 cột; Khách mua chỉ tính lịch đã đến có thẻ", () => {
-  const at = { created_at: "2026-11-01T02:00:00Z", scheduled_at: "2026-11-13T05:00:00Z" };
+  const at = { created_at: "2026-11-13T02:00:00Z", scheduled_at: "2026-11-13T05:00:00Z" };
   const statuses = ["arrived", "in_progress", "done", "no_purchase", "cancelled", "rescheduled", "rescheduled", "waiting"];
   const appointments = [
     ...statuses.map((visit_status) => appt({ ...at, visit_status })),
-    appt({ ...at, visit_status: "arrived", scheduled_at: "2026-11-15T05:00:00Z" }), // ngoài kỳ
+    appt({ ...at, visit_status: "arrived", scheduled_at: "2026-11-15T05:00:00Z" }), // Booking trong kỳ, hẹn sau kỳ
+    appt({ ...at, visit_status: "arrived", created_at: "2026-11-01T02:00:00Z" }), // Booking từ kỳ trước
   ];
   const sold = new Set([0, 1, 4, 8].map((i) => appointments[i].id)); // 4 = lịch huỷ, 8 = ngoài kỳ
-  const [s] = buildTelesalesReport({ ...RANGE, appointments, fb: null, staff: STAFF, sold }).staff;
+  const r = buildTelesalesReport({ ...RANGE, appointments, fb: null, staff: STAFF, sold });
+  const [s] = r.staff;
+  assert.deepEqual([s.bookings, r.cur.scheduled, r.cur.arrived], [9, 8, 5]); // thẻ Đã đến vẫn gồm Booking kỳ trước
   assert.deepEqual([s.scheduled, s.arrived, s.cancelled, s.rescheduled, s.waiting, s.bought], [8, 4, 1, 2, 1, 2]);
   assert.equal(s.arrived + s.cancelled + s.rescheduled + s.waiting, s.scheduled);
 });
