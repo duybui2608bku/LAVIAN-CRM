@@ -5,11 +5,11 @@
  */
 import { convertMoney, FALLBACK_RATE, IDR_CURRENCY } from "./currency.ts";
 import { addDays } from "./date-presets.ts";
-import { hasDeposit, isArrived, scheduledIn, vnDay } from "./kpi.ts";
+import { confirmStatus, hasDeposit, isArrived, scheduledIn, vnDay } from "./kpi.ts";
 
 export { vnDay };
 
-/** Mọi chỉ số, theo thứ tự cột bảng ngày. Thứ tự và bộ phận của ô số: `STATS` ở reports-view.tsx. */
+/** Mọi chỉ số, theo thứ tự cột bảng ngày. Ô số và bộ phận: components/reports/report-overview.tsx. */
 export const METRICS = [
   "spend",
   "messages",
@@ -22,14 +22,18 @@ export const METRICS = [
   "bookings",
   "deposits",
   "scheduled",
+  "confirmed",
+  "due",
   "arrivals",
   "arrivedSameDay",
   "cancelled",
+  "rescheduled",
   "noShows",
   "purchases",
   "avgOrder",
   "revenue",
   "collected",
+  "debt",
 ] as const;
 export type Metric = (typeof METRICS)[number];
 
@@ -49,9 +53,9 @@ export function bySource<Q>(q: Q, source: ReportSource, col = "sheet_ref"): Q {
 
 /** Chỉ số tiền theo currency FB; doanh thu, thực thu, trung bình đơn là Rupiah (`IDR_MONEY`). */
 export const AD_MONEY: ReadonlySet<Metric> = new Set(["spend", "costPerMessage", "costPerBooking", "costPerArrival", "costPerPurchase"]);
-export const IDR_MONEY: ReadonlySet<Metric> = new Set(["avgOrder", "revenue", "collected"]);
+export const IDR_MONEY: ReadonlySet<Metric> = new Set(["avgOrder", "revenue", "collected", "debt"]);
 /** Chi phí, lịch hỏng: giảm = tốt. */
-export const LOWER_IS_BETTER: ReadonlySet<Metric> = new Set(["costPerMessage", "costPerBooking", "costPerArrival", "costPerPurchase", "adsPct", "cancelled", "noShows"]);
+export const LOWER_IS_BETTER: ReadonlySet<Metric> = new Set(["costPerMessage", "costPerBooking", "costPerArrival", "costPerPurchase", "adsPct", "cancelled", "rescheduled", "noShows", "debt"]);
 
 /** Dòng 1 ngày. `null` = nguồn lỗi. */
 export type DayRow = {
@@ -64,16 +68,23 @@ export type DayRow = {
   deposits: number | null;
   /** Trong số Booking tạo ngày này: lịch có ngày hẹn nằm trong kỳ. */
   scheduled: number | null;
+  /** Trong số Lịch hẹn: Telesales đã xác nhận hoặc khách đã đến. */
+  confirmed: number | null;
+  /** Mọi lịch có ngày hẹn là ngày này, trạng thái nào cũng tính: mẫu số của Đã đến, Huỷ, Đổi lịch, Không đến. */
+  due: number | null;
   arrivals: number | null;
   /** Trong số Đã đến: lịch được tạo đúng ngày hẹn. */
   arrivedSameDay: number | null;
   cancelled: number | null;
+  rescheduled: number | null;
   noShows: number | null;
   purchases: number | null;
   /** Doanh thu: giá trị thẻ bán trong ngày. */
   revenue: number | null;
   /** Thực thu: tiền thu trong ngày, kể cả của thẻ bán trước đó. */
   collected: number | null;
+  /** Công nợ: phần khách còn nợ tới nay của thẻ bán trong ngày. */
+  debt: number | null;
 };
 type Base = Omit<DayRow, "date">;
 export type Totals = Record<Metric, number | null>;
@@ -114,11 +125,11 @@ export type ReportSources = {
   /** Khách tạo trong khoảng (Data). null = DB lỗi. */
   customers: { created_at: string }[] | null;
   /** Lịch hẹn (ngày tạo) — Đặt lịch = số lịch TẠO trong ngày; Booking có cọc = trong số đó khách có tiền cọc > 0. null = DB lỗi. */
-  appointments: { created_at: string; scheduled_at: string; customer: { deposit_amount: number | null } | null }[] | null;
+  appointments: { created_at: string; scheduled_at: string; booking_confirm: string; visit_status: string; customer: { deposit_amount: number | null } | null }[] | null;
   /** Mọi lịch theo ngày hẹn — Đã đến, Huỷ / Đổi lịch, Không đến. null = DB lỗi. */
   visits: { scheduled_at: string; created_at: string; visit_status: string }[] | null;
-  /** Thẻ chưa huỷ (theo ngày tạo) — Mua, Doanh thu (`value` = `cardMoney().value`). null = DB lỗi. */
-  purchases: { created_at: string; value: number }[] | null;
+  /** Thẻ chưa huỷ (theo ngày tạo) — Mua, Doanh thu (`value` = `cardMoney().value`), Công nợ (`due`, âm = phải hoàn khách nên không tính). null = DB lỗi. */
+  purchases: { created_at: string; value: number; due: number }[] | null;
   /** Tiền thu ở thẻ liệu trình (thẻ chưa huỷ): cọc trừ vào thẻ theo giờ bán thẻ + từng lần thu (âm = hoàn) theo giờ thu. */
   money: { at: string; amount: number }[] | null;
 };
@@ -139,13 +150,17 @@ export function buildDays(from: string, to: string, src: ReportSources, now = Da
       bookings: src.appointments ? 0 : null,
       deposits: src.appointments ? 0 : null,
       scheduled: src.appointments ? 0 : null,
+      confirmed: src.appointments ? 0 : null,
+      due: src.visits ? 0 : null,
       arrivals: src.visits ? 0 : null,
       arrivedSameDay: src.visits ? 0 : null,
       cancelled: src.visits ? 0 : null,
+      rescheduled: src.visits ? 0 : null,
       noShows: src.visits ? 0 : null,
       purchases: src.purchases ? 0 : null,
       revenue: src.purchases ? 0 : null,
       collected: src.money ? 0 : null,
+      debt: src.purchases ? 0 : null,
     });
   }
   const add = (key: keyof Base, at: string, n = 1) => {
@@ -156,18 +171,23 @@ export function buildDays(from: string, to: string, src: ReportSources, now = Da
   for (const a of src.appointments ?? []) {
     add("bookings", a.created_at);
     if (hasDeposit(a.customer?.deposit_amount)) add("deposits", a.created_at);
-    if (scheduledIn(a, current, to) || scheduledIn(a, from, addDays(current, -1))) add("scheduled", a.created_at);
+    if (scheduledIn(a, current, to) || scheduledIn(a, from, addDays(current, -1))) {
+      add("scheduled", a.created_at);
+      if (confirmStatus(a) === "confirmed") add("confirmed", a.created_at);
+    }
   }
   for (const v of src.visits ?? []) {
+    add("due", v.scheduled_at);
     if (isArrived(v.visit_status)) {
       add("arrivals", v.scheduled_at);
       if (vnDay(v.created_at) === vnDay(v.scheduled_at)) add("arrivedSameDay", v.scheduled_at);
-    } else if (v.visit_status === "cancelled" || v.visit_status === "rescheduled") add("cancelled", v.scheduled_at);
+    } else if (v.visit_status === "cancelled" || v.visit_status === "rescheduled") add(v.visit_status, v.scheduled_at);
     else if (v.visit_status === "waiting" && Date.parse(v.scheduled_at) < now) add("noShows", v.scheduled_at);
   }
   for (const c of src.purchases ?? []) {
     add("purchases", c.created_at);
     add("revenue", c.created_at, c.value);
+    add("debt", c.created_at, Math.max(c.due, 0));
   }
   for (const m of src.money ?? []) add("collected", m.at, m.amount);
   return [...rows.values()];
@@ -216,14 +236,18 @@ export function totals(rows: DayRow[], currency?: string | null, rate = FALLBACK
     bookings,
     deposits: sum(rows, "deposits"),
     scheduled: sum(rows, "scheduled"),
+    confirmed: sum(rows, "confirmed"),
+    due: sum(rows, "due"),
     arrivals,
     arrivedSameDay: sum(rows, "arrivedSameDay"),
     cancelled: sum(rows, "cancelled"),
+    rescheduled: sum(rows, "rescheduled"),
     noShows: sum(rows, "noShows"),
     purchases,
     avgOrder: ratio(revenue, purchases),
     revenue,
     collected: sum(rows, "collected"),
+    debt: sum(rows, "debt"),
   };
 }
 

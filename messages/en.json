@@ -697,14 +697,25 @@
       "collected": "Collected",
       "arrivals": "Arrived",
       "arrivedSameDay": "Same-day show-up",
-      "cancelled": "Cancelled / Rescheduled",
+      "cancelled": "Cancelled",
       "noShows": "No-show",
-      "purchases": "Buyers"
+      "purchases": "Buyers",
+      "rescheduled": "Rescheduled",
+      "confirmed": "Confirmed",
+      "due": "Visits due",
+      "debt": "Outstanding",
+      "arrivalRate": "Arrivals / Messages",
+      "showRate": "Arrivals / Visits due",
+      "closeRate": "Close rate",
+      "buyRate": "Buyers / Messages",
+      "collectedRate": "Collected / Revenue",
+      "revenuePerArrival": "Revenue / Arrival",
+      "mer": "Revenue / Spend"
     },
     "hint": {
       "messages": "{pct} of messages",
       "bookings": "{pct} of bookings",
-      "arrivals": "{pct} of arrivals"
+      "due": "{pct} of visits due"
     },
     "vsPrevious": "Previous period: {value}",
     "sourceError": "Some data sources failed — affected figures show “—”.",
@@ -729,7 +740,46 @@
     "salesEmpty": "No card payments in this period.",
     "funnelNote": "Each rate is relative to Messages. Counts what happened in the period, including customers who booked last period and arrived in this one.",
     "hidden": "This period has old sheet data that is not counted: {customers} customers, {bookings} appointments, {revenue} collected.",
-    "showAllSources": "Show all sources"
+    "showAllSources": "Show all sources",
+    "unit": {
+      "messages": "{n} messages",
+      "bookings": "{n} bookings",
+      "due": "{n} visits due",
+      "arrivals": "{n} arrivals",
+      "purchases": "{n} buyers"
+    },
+    "journey": "Customer journey",
+    "allTeams": "Overall",
+    "perDay": "{n} / day",
+    "times": "{n}x",
+    "goal": {
+      "title": "Monthly target",
+      "unset": "No revenue KPI set",
+      "kpi": "KPI {value}",
+      "met": "KPI met",
+      "reached": "{pct} reached",
+      "over": "{pct} over",
+      "missing": "Remaining",
+      "daysLeft": "{n} days left",
+      "perDay": "Needed per day",
+      "forecast": "Month-end forecast",
+      "above": "{pct} above target",
+      "below": "{pct} below target",
+      "time": "To {date} · {pct} of the month"
+    },
+    "kpi": {
+      "title": "Set KPIs",
+      "month": "month",
+      "saved": "KPIs saved"
+    },
+    "experience": {
+      "title": "Customer experience",
+      "total": "Total reviews",
+      "good": "Good",
+      "neutral": "Neutral",
+      "bad": "Bad",
+      "refunds": "Refunds"
+    }
   },
   "performance": {
     "productivity": "Productivity",

@@ -4,25 +4,7 @@ import * as React from "react";
 import { Alert, Button, Segmented, Table, Tooltip } from "antd";
 import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  ArrowDownRight,
-  ArrowUpRight,
-  Banknote,
-  CalendarCheck,
-  CalendarClock,
-  CalendarX2,
-  CircleCheck,
-  ChevronDown,
-  Filter,
-  HandCoins,
-  Info,
-  MessageCircle,
-  Percent,
-  ReceiptText,
-  ShoppingBag,
-  UserX,
-  Wallet,
-} from "lucide-react";
+import { ChevronDown, Filter, Info, Target } from "lucide-react";
 
 import { getReport, type Report } from "@/app/(app)/reports/actions";
 import { useCurrency } from "@/components/common/currency";
@@ -32,7 +14,6 @@ import { DataTable } from "@/components/common/data-table";
 import { MetricList } from "@/components/common/metric-list";
 import { staffLabel } from "@/components/common/user-avatar";
 import { Section } from "@/components/common/section";
-import { StatCard, type IconTone } from "@/components/common/stat-card";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { initialRange, todayYmd } from "@/components/common/date-range-filter";
 import { TelesalesSummary } from "@/components/reports/telesales-report-view";
@@ -42,17 +23,18 @@ import { CountShare } from "@/components/reports/count-share";
 import { ReportBreakdown } from "@/components/reports/report-breakdown";
 import { FunnelChart } from "@/components/reports/telesales-charts";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
+import { KpiDrawer } from "@/components/reports/kpi-drawer";
+import { ReportOverview } from "@/components/reports/report-overview";
 import { TrendSection } from "@/components/reports/trend-section";
+import { monthOf, statsOf } from "@/lib/report-kpi";
 import { formatPct } from "@/lib/percent";
 import { presetRange, type DatePreset } from "@/lib/date-presets";
-import { convertMoney, formatAdMoney, formatCompactFromIdr, formatFromIdr, IDR_CURRENCY } from "@/lib/currency";
+import { formatAdMoney, formatFromIdr } from "@/lib/currency";
 import {
   AD_MONEY,
-  change,
   dayCount,
   FUNNEL,
   IDR_MONEY,
-  LOWER_IS_BETTER,
   METRICS,
   ratio,
   REPORT_SOURCES,
@@ -65,37 +47,6 @@ import {
 } from "@/lib/reports";
 import { cn } from "@/lib/utils";
 
-/** Màu biểu tượng theo bộ phận: Telesales tím, Marketing cam, Sales hồng. */
-const TEAMS = {
-  tele: { name: "Telesales", tone: "primary" },
-  marketing: { name: "Marketing", tone: "warning" },
-  sales: { name: "Sales", tone: "pink" },
-} as const satisfies Record<string, { name: string; tone: IconTone }>;
-
-/** Ô số theo thứ tự hiện: `of` = tỉ lệ so với chỉ số nào, đứng cạnh số chính (khoá `reports.hint`), `sub` = chỉ số phụ dưới số chính. */
-type Stat = { metric: Metric; team: keyof typeof TEAMS; icon: React.ElementType; of?: "messages" | "bookings" | "arrivals"; sub?: Metric };
-const STATS: readonly Stat[] = [
-  { metric: "messages", team: "tele", icon: MessageCircle },
-  { metric: "bookings", team: "tele", icon: CalendarCheck, of: "messages" },
-  { metric: "deposits", team: "tele", icon: HandCoins, of: "bookings" },
-  { metric: "scheduled", team: "tele", icon: CalendarClock, of: "bookings" },
-  { metric: "arrivals", team: "tele", icon: CircleCheck, sub: "arrivedSameDay" },
-  { metric: "purchases", team: "sales", icon: ShoppingBag, of: "arrivals" },
-  { metric: "cancelled", team: "sales", icon: CalendarX2, of: "bookings" },
-  { metric: "noShows", team: "sales", icon: UserX, of: "bookings" },
-  { metric: "spend", team: "marketing", icon: Wallet },
-  // Chi phí mỗi bước dùng lại biểu tượng của bước đó, khác màu.
-  { metric: "costPerMessage", team: "marketing", icon: MessageCircle },
-  { metric: "costPerBooking", team: "marketing", icon: CalendarCheck },
-  { metric: "costPerArrival", team: "marketing", icon: CircleCheck },
-  { metric: "costPerPurchase", team: "marketing", icon: ShoppingBag },
-  { metric: "revenue", team: "sales", icon: ReceiptText, sub: "avgOrder" },
-  { metric: "collected", team: "sales", icon: Banknote },
-  { metric: "adsPct", team: "sales", icon: Percent },
-];
-
-const FB_METRICS: ReadonlySet<Metric> = new Set(["spend", "messages", "costPerMessage", "costPerBooking", "costPerArrival", "costPerPurchase", "adsPct"]);
-
 /** Chi tiết từng ngày: số dòng hiện sẵn, còn lại sau nút "Xem thêm". */
 const DAYS_SHOWN = 7;
 /** Biểu đồ Theo ngày dài hơn số ngày này → phễu và biểu đồ tròn thu nhỏ, nhường chỗ cho cột. */
@@ -105,10 +56,10 @@ const WIDE_TREND_DAYS = 14;
 const OF_MESSAGES: ReadonlySet<Metric> = new Set(["data", "bookings", "deposits", "arrivals", "purchases"]);
 
 /** Cột bảng Chi tiết từng ngày; %Ads đứng cuối, sau Thực thu. */
-const STAT_ONLY: readonly Metric[] = ["costPerBooking", "costPerArrival", "costPerPurchase", "avgOrder", "scheduled", "arrivedSameDay", "cancelled", "noShows"];
+const STAT_ONLY: readonly Metric[] = ["costPerBooking", "costPerArrival", "costPerPurchase", "avgOrder", "scheduled", "confirmed", "due", "arrivedSameDay", "cancelled", "rescheduled", "noShows", "debt"];
 const DAY_METRICS: Metric[] = [...METRICS.filter((m) => !STAT_ONLY.includes(m) && m !== "adsPct"), "adsPct"];
 
-export function ReportsView() {
+export function ReportsView({ canEditKpi }: { canEditKpi: boolean }) {
   const t = useTranslations("reports");
   const ts = useTranslations("salesReport");
   const locale = useLocale();
@@ -121,6 +72,7 @@ export function ReportsView() {
   const [trendTab, setTrendTab] = React.useState<DatePreset | null>("last7");
   const [reloads, setReloads] = React.useState(0);
   const [allDays, setAllDays] = React.useState(false);
+  const [editing, setEditing] = React.useState(false);
   const requestId = React.useRef(0);
 
   const load = React.useCallback(() => {
@@ -146,16 +98,6 @@ export function ReportsView() {
     if (AD_MONEY.has(m)) return formatAdMoney(v, adCurrency, locale, shown);
     return v.toLocaleString(locale);
   };
-  /** Số tiền dài trong ô quá hẹp thì viết gọn để không bị cắt; rê chuột vẫn thấy số đầy đủ. */
-  const moneyStat = (m: Metric, v: number | null) => {
-    const full = fmt(m, v);
-    const idr = IDR_MONEY.has(m) ? v : convertMoney(v, currency, IDR_CURRENCY, shown.rate);
-    if (idr == null || full.length <= 13) return full;
-    return <>
-      <span className="@max-[110px]:hidden">{full}</span>
-      <span className="hidden text-[14px] @max-[110px]:inline">{formatCompactFromIdr(idr, locale, shown)}</span>
-    </>;
-  };
   const pct = (v: number | null) =>
     v == null ? "—" : formatPct(v, locale);
   /** Tỉ lệ so với Tin nhắn; chỉ số không có tỉ lệ / thiếu số → null. */
@@ -172,8 +114,6 @@ export function ReportsView() {
   const prev = report ? totals(prevRows, currency, shown.rate) : null;
   const trend = trendTab ? presetRange(trendTab, todayYmd()) : trendRange(range.from, to);
   const wideTrend = dayCount(trend.from, trend.to) > WIDE_TREND_DAYS;
-  const errorOf = (m: Metric) => ((FB_METRICS.has(m) ? report?.errors.fb : null) ?? report?.errors.db);
-
   const sales = report?.sales ?? [];
   const salesMetrics = (row: { collected: number }) => [
     { label: t("collected"), value: money(row.collected) },
@@ -186,24 +126,6 @@ export function ReportsView() {
     const share = shareOf(m, v);
     return { label: t(`metric.${m}`), value: fmt(m, v[m]), sub: share == null ? undefined : pct(share) };
   });
-  /** Mũi tên tăng / giảm so với kỳ trước; thiếu số → null. */
-  const deltaOf = (m: Metric) => {
-    const delta = change(cur?.[m] ?? null, prev?.[m] ?? null);
-    if (delta == null) return null;
-    const good = delta === 0 ? null : LOWER_IS_BETTER.has(m) ? delta < 0 : delta > 0;
-    return (
-      <span
-        className={cn(
-          "inline-flex items-center gap-0.5 font-medium tabular-nums",
-          good != null && m !== "spend" && (good ? "text-success" : "text-destructive"),
-        )}
-        title={t("vsPrevious", { value: fmt(m, prev?.[m] ?? null) })}
-      >
-        {delta === 0 ? null : delta > 0 ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}
-        {pct(Math.abs(delta))}
-      </span>
-    );
-  };
   // Ngày mới nhất trước; dòng Tổng vẫn tính cả kỳ.
   const days = [...rows].reverse();
   const shownDays = allDays ? days : days.slice(0, DAYS_SHOWN);
@@ -220,10 +142,11 @@ export function ReportsView() {
         {/* Nguồn: CRM / dữ liệu cũ import từ Google Sheet (khách, lịch hẹn, thẻ có sheet_ref). */}
         {SHEET_ENABLED && <Segmented<ReportSource> aria-label={t("dataSource")} value={source} onChange={setSource}
           options={REPORT_SOURCES.map((s) => ({ value: s, label: t(`dataSources.${s}`) }))} />}
+        {canEditKpi ? <Button icon={<Target className="size-4" />} disabled={!report?.kpis} onClick={() => setEditing(true)}>{t("kpi.title")}</Button> : null}
       </ReportToolbar>
 
       {report?.error ? <Alert type="error" showIcon title={report.error} /> : null}
-      {report && (report.errors.fb || report.errors.db) ? (
+      {report && (report.errors.fb || report.errors.db || report.errors.kpi) ? (
         <Alert
           type="warning"
           showIcon
@@ -231,6 +154,7 @@ export function ReportsView() {
           description={[
             report.errors.fb && `Facebook Ads: ${report.errors.fb}`,
             report.errors.db && `CRM: ${report.errors.db}`,
+            report.errors.kpi && `KPI: ${report.errors.kpi}`,
           ]
             .filter(Boolean)
             .join(" · ")}
@@ -251,50 +175,8 @@ export function ReportsView() {
         />
       ) : null}
 
-      {/* 16 ô, mỗi hàng 5 + 3: Telesales + Sales, rồi Marketing + Sales. iPad để dọc 4 ô, điện thoại 2 ô mỗi hàng. */}
-      <div className="@container">
-        <div
-          className={cn(
-            "fade-load grid grid-cols-2 gap-3 @min-[700px]:grid-cols-4 @min-[840px]:grid-cols-8 compact:gap-2 [&>.surface]:@container [&>.surface>p:last-child]:mt-auto [&_p.truncate]:whitespace-normal [&_.truncate.tabular-nums]:whitespace-normal",
-            pending && report && "is-loading",
-          )}
-        >
-          {STATS.map(({ metric: m, team, icon, of, sub }) => {
-            const value = cur?.[m] ?? null;
-            const share = of ? ratio(value, cur?.[of] ?? null) : null;
-            const subValue = sub ? (cur?.[sub] ?? null) : null;
-            const isMoney = AD_MONEY.has(m) || IDR_MONEY.has(m);
-            return (
-              <StatCard
-                key={m}
-                label={<span title={TEAMS[team].name}>{t(`metric.${m}`)}</span>}
-                icon={icon}
-                iconTone={TEAMS[team].tone}
-                loading={!report}
-                value={
-                  value == null && errorOf(m) ? (
-                    <Tooltip title={errorOf(m)}>
-                      <span className="text-muted-foreground">—</span>
-                    </Tooltip>
-                  ) : (
-                    // Tỉ lệ đứng cạnh số; ô hẹp không đủ chỗ thì tự xuống dòng.
-                    <span className="flex flex-wrap items-baseline gap-x-2">
-                      <span className={isMoney ? "text-[clamp(12px,11cqw,1em)]" : undefined} title={fmt(m, value)}>{isMoney ? moneyStat(m, value) : fmt(m, value)}</span>
-                      {of && share != null ? <span className="text-xs font-normal tracking-normal text-muted-foreground">{t(`hint.${of}`, { pct: pct(share) })}</span> : null}
-                    </span>
-                  )
-                }
-                hint={
-                  <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                    {sub && subValue != null ? <span>{t(`metric.${sub}`)}: <span className="tabular-nums">{fmt(sub, subValue)}</span></span> : null}
-                    {deltaOf(m)}
-                  </span>
-                }
-              />
-            );
-          })}
-        </div>
-      </div>
+      <ReportOverview report={report} cur={cur && statsOf(cur)} prev={prev && statsOf(prev)} from={range.from} to={to} pending={pending} />
+      {editing ? <KpiDrawer rows={report?.kpis ?? []} month={monthOf(to)} onClose={() => setEditing(false)} onSaved={load} /> : null}
 
       <div className={cn("grid gap-4 md:grid-cols-2", wideTrend
         ? "xl:grid-cols-[minmax(230px,2fr)_minmax(0,8fr)_minmax(230px,2fr)]"
