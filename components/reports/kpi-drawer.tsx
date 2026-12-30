@@ -9,7 +9,7 @@ import { saveKpis } from "@/app/(app)/reports/actions";
 import { FormDrawer } from "@/components/common/form-drawer";
 import { MoneyInput } from "@/components/common/money-input";
 import { Section } from "@/components/common/section";
-import { TEAMS } from "@/components/reports/report-overview";
+import { TEAM_KEYS, TEAMS } from "@/components/reports/report-overview";
 import { useIsTouch } from "@/hooks/use-is-mobile";
 import { KPI_KEYS, kpiDef, targetsOf, type KpiKey, type KpiRow, type Targets } from "@/lib/report-kpi";
 import { toast } from "@/lib/toast";
@@ -67,7 +67,7 @@ export function KpiDrawer({ rows, month: initial, onClose, onSaved }: {
       <div className="flex flex-col gap-6">
         <DatePicker picker="month" className="w-full" format="MM/YYYY" allowClear={false} inputReadOnly={touch} aria-label={t("kpi.month")}
           value={dayjs(month)} onChange={(d) => { if (d) { setMonth(d.format("YYYY-MM-01")); setEdits({}); } }} />
-        {(["sales", "tele", "marketing"] as const).map((team) => (
+        {TEAM_KEYS.map((team) => (
           <Section key={team} icon={TEAMS[team].icon} title={TEAMS[team].name}>
             {KPI_KEYS.filter((k) => kpiDef(k).team === team).map(field)}
           </Section>

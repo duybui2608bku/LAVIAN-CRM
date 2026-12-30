@@ -5,53 +5,46 @@
 import { addDays } from "./date-presets.ts";
 import { dayCount, ratio, type Metric, type Totals } from "./reports.ts";
 
-/** Chỉ số ghép từ 2 tổng của kỳ: [tử, mẫu]. */
-const RATIOS = {
-  arrivalRate: ["arrivals", "messages"],
-  showRate: ["arrivals", "due"],
-  closeRate: ["purchases", "arrivals"],
-  buyRate: ["purchases", "messages"],
-  collectedRate: ["collected", "revenue"],
-  revenuePerArrival: ["revenue", "arrivals"],
-} as const satisfies Record<string, readonly [Metric, Metric]>;
-export type Stat = Metric | keyof typeof RATIOS | "mer";
+/** Chỉ số ghép từ các tổng của kỳ. `broken` = Huỷ + Đổi lịch; `arrivalRate` chỉ tính khách mới: khách cũ không đến từ tin nhắn trong kỳ. */
+export type Stat = Metric | "oldBookings" | "broken" | "notBought" | "showRate" | "closeRate" | "arrivalRate";
 export type Stats = Record<Stat, number | null>;
 
-/** Mọi ô số của kỳ: tổng + chỉ số ghép. MER = Doanh thu / Chi tiêu (đã cùng loại tiền trong %Ads). */
+const minus = (a: number | null, b: number | null) => (a == null || b == null ? null : a - b);
 export function statsOf(t: Totals): Stats {
-  const ratios = Object.fromEntries(Object.entries(RATIOS).map(([k, [a, b]]) => [k, ratio(t[a], t[b])])) as Record<keyof typeof RATIOS, number | null>;
-  return { ...t, ...ratios, mer: ratio(1, t.adsPct) };
+  return {
+    ...t,
+    oldBookings: minus(t.bookings, t.newBookings),
+    broken: t.cancelled == null || t.rescheduled == null ? null : t.cancelled + t.rescheduled,
+    notBought: minus(t.arrivals, t.purchases),
+    showRate: ratio(t.arrivals, t.due),
+    closeRate: ratio(t.purchases, t.arrivals),
+    arrivalRate: ratio(t.newArrivals, t.messages),
+  };
 }
 
 /**
  * Chỉ số đặt được KPI, theo nhóm trong form. `total` = cộng dồn cả tháng (xem kỳ ngắn hơn thì chia theo ngày), còn lại so thẳng.
  * `down` = càng thấp càng tốt. Tiền luôn là Rupiah, phần trăm lưu dạng 0,12.
  */
-type Kpi = { team: "marketing" | "tele" | "sales"; unit: "count" | "money" | "pct" | "times"; total?: true; down?: true };
+type Kpi = { team: "tele" | "sales" | "marketing"; unit: "count" | "money" | "pct"; total?: true; down?: true };
 export const KPIS = {
+  messages: { team: "tele", unit: "count", total: true },
+  bookings: { team: "tele", unit: "count", total: true },
+  due: { team: "tele", unit: "count", total: true },
   revenue: { team: "sales", unit: "money", total: true },
   collected: { team: "sales", unit: "money", total: true },
+  avgOrder: { team: "sales", unit: "money" },
+  arrivals: { team: "sales", unit: "count", total: true },
+  showRate: { team: "sales", unit: "pct" },
   purchases: { team: "sales", unit: "count", total: true },
   closeRate: { team: "sales", unit: "pct" },
-  avgOrder: { team: "sales", unit: "money" },
-  revenuePerArrival: { team: "sales", unit: "money" },
-  collectedRate: { team: "sales", unit: "pct" },
-  buyRate: { team: "sales", unit: "pct" },
-  data: { team: "tele", unit: "count", total: true },
-  bookings: { team: "tele", unit: "count", total: true },
-  deposits: { team: "tele", unit: "count", total: true },
-  scheduled: { team: "tele", unit: "count", total: true },
-  arrivals: { team: "tele", unit: "count", total: true },
-  arrivalRate: { team: "tele", unit: "pct" },
-  showRate: { team: "tele", unit: "pct" },
   spend: { team: "marketing", unit: "money", total: true, down: true },
-  messages: { team: "marketing", unit: "count", total: true },
   costPerMessage: { team: "marketing", unit: "money", down: true },
   costPerBooking: { team: "marketing", unit: "money", down: true },
+  costPerVisit: { team: "marketing", unit: "money", down: true },
   costPerArrival: { team: "marketing", unit: "money", down: true },
-  costPerPurchase: { team: "marketing", unit: "money", down: true },
+  arrivalRate: { team: "marketing", unit: "pct" },
   adsPct: { team: "marketing", unit: "pct", down: true },
-  mer: { team: "marketing", unit: "times" },
 } as const satisfies Partial<Record<Stat, Kpi>>;
 export type KpiKey = keyof typeof KPIS;
 export const KPI_KEYS = Object.keys(KPIS) as KpiKey[];
