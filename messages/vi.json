@@ -799,7 +799,8 @@
       "data": "Tin nhắn mới",
       "followUp": "Tin nhắn cũ",
       "allMessages": "Tổng tin nhắn",
-      "oldBookings": "Booking cũ"
+      "oldBookings": "Booking cũ",
+      "arrivedData": "Khách đến / Data"
     },
     "total": "Tổng",
     "smaxUnavailable": "Chưa tải được số khách từ SMAX",

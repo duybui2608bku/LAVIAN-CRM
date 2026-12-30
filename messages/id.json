@@ -799,7 +799,8 @@
       "data": "Pesan baru",
       "followUp": "Pesan lama",
       "allMessages": "Total pesan",
-      "oldBookings": "Booking lama"
+      "oldBookings": "Booking lama",
+      "arrivedData": "Datang / Data"
     },
     "total": "Total",
     "smaxUnavailable": "Jumlah pelanggan dari SMAX gagal dimuat",
