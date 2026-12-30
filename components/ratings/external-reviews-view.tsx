@@ -106,6 +106,8 @@ export function ExternalReviewsView({ source, sources, rows, range, pending }: {
   const needle = query.trim().toLowerCase();
   const shown = rows.filter((r) => (!stars || r.stars === stars)
     && (!needle || [r.author, text(r, "content"), text(r, "details")].some((s) => s.toLowerCase().includes(needle))));
+  // Bảng chỉ hiện bài có chữ; ô số vẫn tính cả bài chỉ chấm sao để khớp điểm trên Google.
+  const written = shown.filter((r) => r.content);
   const average = shown.length ? shown.reduce((n, r) => n + r.stars, 0) / shown.length : null;
   const low = shown.filter((r) => r.stars <= LOW_STARS).length;
   const day = (r: ExternalReview) => dayjs(r.reviewed_on).format("DD/MM/YYYY");
@@ -117,7 +119,7 @@ export function ExternalReviewsView({ source, sources, rows, range, pending }: {
       <div className="truncate text-xs text-muted-foreground">{text(r, "author_info")}</div>
     </div> },
     { title: t("stars"), width: 80, render: (_, r) => <Stars value={r.stars} /> },
-    { title: t("content"), render: (_, r) => <div className="line-clamp-2 max-w-2xl wrap-break-word">{text(r, "content") || DASH}</div> },
+    { title: t("content"), render: (_, r) => <div className="line-clamp-2 max-w-2xl wrap-break-word">{text(r, "content")}</div> },
     { title: t("details"), width: 280, render: (_, r) => <div className="line-clamp-2 text-xs text-muted-foreground">{text(r, "details") || DASH}</div> },
   ];
 
@@ -144,11 +146,11 @@ export function ExternalReviewsView({ source, sources, rows, range, pending }: {
       <StatCard label={t("average")} value={<AverageStars value={average} />} />
       <StatCard label={t("low")} value={format.number(low)} tone={low ? "destructive" : "muted"} />
     </div>
-    <DataTable<ExternalReview> columns={columns} dataSource={shown} loading={loading} empty={t("empty")}
+    <DataTable<ExternalReview> columns={columns} dataSource={written} loading={loading} empty={t("empty")}
       mobileCard={(r) => <div className="flex min-w-0 flex-col gap-1.5">
         <div className="flex min-w-0 items-center justify-between gap-2"><span className="truncate font-medium">{r.author}</span><Stars value={r.stars} /></div>
         <span className="text-xs text-muted-foreground tabular-nums">{day(r)}</span>
-        {text(r, "content") && <div className="line-clamp-3 text-sm wrap-break-word">{text(r, "content")}</div>}
+        <div className="line-clamp-3 text-sm wrap-break-word">{text(r, "content")}</div>
       </div>}
       onRow={(r) => ({ onClick: () => setOpen(r), className: "cursor-pointer" })} />
     <AppDrawer open={!!open} onClose={() => setOpen(null)} size={480} title={t("detail")}>
@@ -158,7 +160,7 @@ export function ExternalReviewsView({ source, sources, rows, range, pending }: {
             <div className="text-xs text-muted-foreground">{text(open, "author_info")}</div></div>
           <Stars value={open.stars} />
         </div>
-        {text(open, "content") && <p className="m-0 wrap-break-word whitespace-pre-line">{text(open, "content")}</p>}
+        <p className="m-0 wrap-break-word whitespace-pre-line">{text(open, "content")}</p>
         <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-border pt-4 text-xs">
           <dt className="text-muted-foreground">{t("reviewedOn")}</dt><dd className="m-0 tabular-nums">{day(open)}</dd>
           <dt className="text-muted-foreground">{t("details")}</dt><dd className="m-0 wrap-break-word">{text(open, "details") || DASH}</dd>

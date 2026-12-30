@@ -357,7 +357,7 @@ Hoàn và huỷ:
 - Một mạng gửi tối đa 20 lượt mỗi giờ; quá thì khách thấy câu {review.tooMany}
 - Tab Google Maps: mỗi đánh giá có một số sao chung, không gắn với Sales hay Master. CRM không tự lấy từ Google: bấm {ratings.import} để đưa file .xlsx vào. Nhập lại file mới thì thêm người mới, cập nhật người cũ, không bị trùng. Đánh giá đã xoá trên Google vẫn còn trong CRM.
 - Nhập xong, AI tự dịch sang tiếng Việt, Anh, Indonesia; đổi ngôn ngữ CRM là nội dung đổi theo. Đang dịch dở mà đóng trang thì mở lại trang sẽ dịch tiếp. Góp ý ở tab {ratings.linkTab} không được dịch.
-- {ratings.reviewedOn} ở tab Google Maps là ngày ước tính vì Google chỉ ghi kiểu "2 tháng trước", có thể lệch vài tuần. Tab này mặc định hiện mọi ngày; {ratings.average} và {ratings.low} tính theo bộ lọc đang chọn.`,
+- {ratings.reviewedOn} ở tab Google Maps là ngày ước tính vì Google chỉ ghi kiểu "2 tháng trước", có thể lệch vài tuần. Tab này mặc định hiện mọi ngày. Bảng chỉ hiện đánh giá có nội dung; đánh giá chỉ chấm sao bị ẩn khỏi bảng nhưng vẫn tính vào các ô số, nên {ratings.count} có thể nhiều hơn số dòng; {ratings.average} và {ratings.low} tính theo bộ lọc đang chọn.`,
   },
   {
     id: "services",

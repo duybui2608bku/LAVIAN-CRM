@@ -22,3 +22,10 @@ Nhập file SHALL khớp theo nguồn và tên người đánh giá (người tr
 #### Scenario: Đổi ngôn ngữ
 - **WHEN** quản trị viên chuyển CRM sang tiếng Anh
 - **THEN** nội dung đánh giá hiện bản tiếng Anh, không gọi AI lại
+
+### Requirement: Ẩn đánh giá không có nội dung
+Bảng của nguồn ngoài SHALL chỉ hiện đánh giá có nội dung. Số lượt và điểm trung bình SHALL vẫn tính cả đánh giá chỉ chấm sao.
+
+#### Scenario: Khách chỉ chấm sao
+- **WHEN** một đánh giá Google Maps không có chữ
+- **THEN** bảng không hiện đánh giá đó, điểm trung bình vẫn tính số sao của nó
