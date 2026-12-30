@@ -7,6 +7,8 @@ export type RatingPart = (typeof RATING_PARTS)[number];
 export const COMMENT_MAX = 500;
 /** Từ mức này trở xuống là đánh giá thấp (tô đỏ ở trang quản trị). */
 export const LOW_STARS = 2;
+/** Từ mức này trở lên là tốt; ở giữa là trung tính (chủ dự án chốt 30/12/2026). */
+export const GOOD_STARS = 4;
 
 const stars = z.number().int().min(1).max(5);
 const comment = z.string().trim().max(COMMENT_MAX);

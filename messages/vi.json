@@ -2001,7 +2001,7 @@
     "master": "Master",
     "tours": "Tour đã làm",
     "bill": "Hoá đơn",
-    "commission": "Công tour",
+    "commission": "Hoa hồng",
     "customers": "KH đã làm",
     "upsale": "Bán thêm",
     "upsales": "{n} dịch vụ",
@@ -2011,11 +2011,27 @@
     "byDay": "Tour theo ngày",
     "byKind": "Tour theo loại",
     "unit": "Tour",
-    "byMaster": "Theo từng Master",
+    "byMaster": "Chi tiết theo Master",
     "total": "Tổng",
     "empty": "Chưa có số liệu trong kỳ",
     "note": "Hoá đơn là giá trọn gói, chỉ ghi ở tour đầu tiên của mỗi dịch vụ. Công tính trên giá dịch vụ sau voucher: Làm mới {fresh}%, Dặm {retouch}%, Laser và Plasma 0%, gồm cả tour chưa xác nhận. Bán thêm chỉ tính dịch vụ do Master tự thêm vào thẻ.",
-    "unclaimed": "{n} tour đã qua ngày mà chưa Master nào nhận. Gán Master ở trang Tour thì số tour và công mới đủ."
+    "unclaimed": "{n} tour đã qua ngày mà chưa Master nào nhận. Gán Master ở trang Tour thì số tour và công mới đủ.",
+    "totalTours": "Tổng tour",
+    "bills": "{n} hoá đơn",
+    "allMasters": "Mọi Master",
+    "group": {
+      "work": "Lượt thực hiện",
+      "revenue": "Doanh thu",
+      "revenueCommission": "Doanh thu và hoa hồng",
+      "rating": "Đánh giá của khách hàng"
+    },
+    "rating": {
+      "good": "Tốt",
+      "neutral": "Trung tính",
+      "bad": "Xấu",
+      "total": "Tổng khách đánh giá",
+      "people": "{n} khách"
+    }
   },
   "assistant": {
     "title": "Trợ lý CRM",

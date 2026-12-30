@@ -2001,7 +2001,7 @@
     "master": "Master",
     "tours": "Tours done",
     "bill": "Bill",
-    "commission": "Tour commission",
+    "commission": "Commission",
     "customers": "Customers served",
     "upsale": "Upsell",
     "upsales": "{n} services",
@@ -2011,11 +2011,27 @@
     "byDay": "Tours by day",
     "byKind": "Tours by type",
     "unit": "Tours",
-    "byMaster": "By Master",
+    "byMaster": "Details by Master",
     "total": "Total",
     "empty": "No data in this period",
     "note": "Bill is the package price, counted only on the first tour of each service. Commission is based on the service price after voucher: New {fresh}%, Retouch {retouch}%, Laser and Plasma 0%, including unconfirmed tours. Upsell only counts services the Master added to a card.",
-    "unclaimed": "{n} past tours have no Master. Assign one on the Tours page to complete the tour and commission figures."
+    "unclaimed": "{n} past tours have no Master. Assign one on the Tours page to complete the tour and commission figures.",
+    "totalTours": "Total tours",
+    "bills": "{n} bills",
+    "allMasters": "All Masters",
+    "group": {
+      "work": "Sessions done",
+      "revenue": "Revenue",
+      "revenueCommission": "Revenue and commission",
+      "rating": "Customer ratings"
+    },
+    "rating": {
+      "good": "Good",
+      "neutral": "Neutral",
+      "bad": "Bad",
+      "total": "Customers who rated",
+      "people": "{n} customers"
+    }
   },
   "assistant": {
     "title": "CRM assistant",
