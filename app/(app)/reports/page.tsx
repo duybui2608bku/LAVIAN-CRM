@@ -3,11 +3,11 @@ import { ReportsView } from "@/components/reports/reports-view";
 import { openPage } from "@/lib/auth";
 
 export default async function ReportsPage() {
-  await openPage("/reports");
+  const me = await openPage("/reports");
 
   return (
     <Page className="report-page">
-      <ReportsView />
+      <ReportsView canEditKpi={me.role === "admin"} />
     </Page>
   );
 }

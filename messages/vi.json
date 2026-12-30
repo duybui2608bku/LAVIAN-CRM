@@ -697,14 +697,25 @@
       "collected": "Thực thu",
       "arrivals": "Đã đến",
       "arrivedSameDay": "Đến trong ngày",
-      "cancelled": "Hủy / Đổi lịch",
+      "cancelled": "Hủy lịch",
       "noShows": "Không đến",
-      "purchases": "KH mua"
+      "purchases": "KH mua",
+      "rescheduled": "Đổi lịch",
+      "confirmed": "Đã xác nhận",
+      "due": "Lịch theo ngày hẹn",
+      "debt": "Công nợ",
+      "arrivalRate": "Khách đến / Tin nhắn",
+      "showRate": "Khách đến / Lịch",
+      "closeRate": "Tỉ lệ chốt",
+      "buyRate": "Khách mua / Tin nhắn",
+      "collectedRate": "Thực thu / Doanh thu",
+      "revenuePerArrival": "Doanh thu / Khách đến",
+      "mer": "Doanh thu / C.Tiêu"
     },
     "hint": {
       "messages": "{pct} tin nhắn",
       "bookings": "{pct} Booking",
-      "arrivals": "{pct} khách đến"
+      "due": "{pct} lịch"
     },
     "vsPrevious": "Kỳ trước: {value}",
     "sourceError": "Một số nguồn dữ liệu bị lỗi — các ô liên quan hiện “—”.",
@@ -729,7 +740,46 @@
     "salesEmpty": "Chưa có tiền thu ở thẻ trong kỳ.",
     "funnelNote": "Tỉ lệ mỗi bước tính trên Tin nhắn. Đếm theo việc xảy ra trong kỳ, gồm cả khách đặt từ kỳ trước, đến kỳ này.",
     "hidden": "Kỳ này còn dữ liệu sheet cũ chưa tính: {customers} khách, {bookings} lịch hẹn, {revenue} tiền thu.",
-    "showAllSources": "Xem tất cả nguồn"
+    "showAllSources": "Xem tất cả nguồn",
+    "unit": {
+      "messages": "{n} tin nhắn",
+      "bookings": "{n} Booking",
+      "due": "{n} lịch",
+      "arrivals": "{n} khách đến",
+      "purchases": "{n} KH mua"
+    },
+    "journey": "Hành trình khách hàng",
+    "allTeams": "Tổng thể",
+    "perDay": "{n} / ngày",
+    "times": "{n} lần",
+    "goal": {
+      "title": "Mục tiêu tháng",
+      "unset": "Chưa đặt KPI doanh thu",
+      "kpi": "KPI {value}",
+      "met": "Đạt KPI",
+      "reached": "Đạt {pct}",
+      "over": "Vượt {pct}",
+      "missing": "Còn thiếu",
+      "daysLeft": "{n} ngày còn lại",
+      "perDay": "Cần đạt mỗi ngày",
+      "forecast": "Dự báo cuối tháng",
+      "above": "Cao hơn mục tiêu {pct}",
+      "below": "Thấp hơn mục tiêu {pct}",
+      "time": "Đến {date} · {pct} thời gian"
+    },
+    "kpi": {
+      "title": "Đặt KPI",
+      "month": "tháng",
+      "saved": "Đã lưu KPI"
+    },
+    "experience": {
+      "title": "Trải nghiệm khách hàng",
+      "total": "Tổng đánh giá",
+      "good": "Tốt",
+      "neutral": "Trung lập",
+      "bad": "Xấu",
+      "refunds": "Hoàn tiền"
+    }
   },
   "performance": {
     "productivity": "Năng suất làm việc",

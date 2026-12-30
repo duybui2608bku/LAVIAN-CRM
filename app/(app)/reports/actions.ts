@@ -1,5 +1,7 @@
 "use server";
 
+import { z } from "zod";
+
 import { getSalesReport } from "@/app/(app)/cards/report/actions";
 import type { SalesReportData } from "@/lib/sales-report";
 import { bookingBreakdown, type BookingDetail } from "@/lib/telesales-report";
@@ -7,11 +9,15 @@ import { getTelesalesStaff } from "@/app/(app)/reports/telesales/actions";
 import { getMasterReport } from "@/app/(app)/tour/report/actions";
 import { canViewMasterReport, salesReportScope } from "@/lib/permissions";
 import type { MasterReportData } from "@/lib/master-report";
-import { requirePermission } from "@/lib/auth";
-import { cardMoney } from "@/lib/cards";
+import { requireAdmin, requirePermission } from "@/lib/auth";
+import { cardMoney, vnToday } from "@/lib/cards";
 import { normalizeError } from "@/lib/errors";
+import { dayInRange } from "@/lib/kpi";
 import { fetchFbAdsDaily, supaRange } from "@/lib/marketing";
+import { countLevels } from "@/lib/ratings";
+import { isKpi, KPI_KEYS, monthEnd, monthOf, type KpiKey, type KpiRow } from "@/lib/report-kpi";
 import { buildDays, bySource, previousRange, rangeError, REPORT_SOURCES, salesCommission, type DayRow, type ReportSource } from "@/lib/reports";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchAll } from "@/lib/supabase/fetch-all";
 import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { createClient } from "@/lib/supabase/server";
@@ -24,7 +30,7 @@ type Seller = { id: string; user_name: string; avatar_url: string | null } | nul
 type CardPeople = { seller: Seller; appointment: { sales: Seller } | null };
 const PEOPLE = "seller:profiles!created_by(id, user_name, avatar_url), appointment:clinic_appointments(sales:profiles!sales_id(id, user_name, avatar_url))";
 
-type Booked = BookingDetail & { scheduled_at: string; customer: { deposit_amount: number | null } | null };
+type Booked = BookingDetail & { scheduled_at: string; booking_confirm: string; visit_status: string; customer: { deposit_amount: number | null } | null };
 
 export interface Report {
   /** Currency tài khoản ads (vd. "IDR"); null khi FB lỗi. */
@@ -40,9 +46,17 @@ export interface Report {
   master?: Pick<MasterReportData, "cur" | "masters">;
   masterError?: string;
   previous: { from: string; to: string };
+  /** Mọi dòng KPI đã đặt; null = chưa đọc được (vd. chưa chạy migration `report_kpis`). */
+  kpis: KpiRow[] | null;
+  /** Doanh thu từ ngày 1 tới `asOf` của tháng chứa ngày cuối kỳ (tháng này thì tới hôm nay). */
+  month: { asOf: string; revenue: number | null };
+  /** Đánh giá của khách trong kỳ (link /review + nguồn ngoài); null = DB lỗi. */
+  reviews: ReturnType<typeof countLevels> | null;
+  /** Thẻ hoàn tiền trong kỳ. */
+  refunds: { count: number; amount: number } | null;
   /** Nguồn "CRM": dữ liệu sheet cũ có trong kỳ nhưng không tính; null = nguồn khác / không có gì bị ẩn. */
   hidden: { customers: number; bookings: number; revenue: number } | null;
-  errors: { fb?: string; db?: string };
+  errors: { fb?: string; db?: string; kpi?: string };
   error?: string;
 }
 
@@ -65,6 +79,51 @@ async function hiddenSheet(db: Awaited<ReturnType<typeof createClient>>, range: 
   return customers || bookings || revenue ? { customers, bookings, revenue } : null;
 }
 
+type Db = Awaited<ReturnType<typeof createClient>>;
+
+/** Doanh thu (giá trị thẻ chưa huỷ) từ ngày 1 của tháng tới `asOf`. */
+async function monthRevenue(db: Db, asOf: string, source: ReportSource) {
+  const range = supaRange(monthOf(asOf), asOf);
+  const cards = await fetchAll<Parameters<typeof cardMoney>[0]>((a, b) => bySource(db.from("treatment_cards")
+    .select("deposit_used, voucher_amount, refund_amount, items:treatment_card_items(price, refund_amount), payments:treatment_card_payments(amount)")
+    .is("cancelled_at", null).gte("created_at", range.start).lt("created_at", range.end), source)
+    .order("id").range(a, b));
+  return cards.reduce((sum, c) => sum + cardMoney(c).value, 0);
+}
+
+/** Admin client: RLS chỉ cho quản trị viên đọc đánh giá; người xem Báo cáo chỉ nhận số đếm. */
+async function loadReviews(from: string, to: string) {
+  const db = createAdminClient();
+  const range = supaRange(from, to);
+  const [own, external] = await Promise.all([
+    fetchAll<{ sales_stars: number; master_stars: number; place_stars: number }>((a, b) => db.from("ratings")
+      .select("sales_stars, master_stars, place_stars").gte("created_at", range.start).lt("created_at", range.end).order("id").range(a, b)),
+    fetchAll<{ stars: number }>((a, b) => db.from("external_reviews")
+      .select("stars").gte("reviewed_on", from).lte("reviewed_on", to).order("id").range(a, b)),
+  ]);
+  return countLevels([...own.map((r) => (r.sales_stars + r.master_stars + r.place_stars) / 3), ...external.map((r) => r.stars)]);
+}
+
+const kpiSchema = z.object({
+  month: z.iso.date().refine((d) => d.endsWith("-01")),
+  targets: z.array(z.object({ metric: z.string().refine(isKpi), target: z.number().positive().max(1e13).nullable() })).min(1).max(KPI_KEYS.length),
+});
+
+/** Đặt KPI của 1 tháng: chỉ gửi chỉ số vừa đổi. `target` null = thôi đặt từ tháng đó. */
+export async function saveKpis(month: string, targets: { metric: KpiKey; target: number | null }[]): Promise<{ error?: string }> {
+  try {
+    await requireAdmin();
+    const input = kpiSchema.parse({ month, targets });
+    const updated_at = new Date().toISOString();
+    const { error } = await (await createClient()).from("report_kpis")
+      .upsert(input.targets.map((k) => ({ ...k, month: input.month, updated_at })), { onConflict: "month,metric" });
+    if (error) throw error;
+    return {};
+  } catch (e) {
+    return { error: normalizeError(e).message };
+  }
+}
+
 /** Số từng ngày của [start, to]: quảng cáo + CRM. `current` = ngày đầu kỳ đang xem. Nguồn nào lỗi thì cột đó null, câu báo ở `errors`. */
 async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, start: string, to: string, source: ReportSource, current = start) {
   const by = <Q,>(q: Q, col?: string) => bySource(q, source, col);
@@ -85,7 +144,7 @@ async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, sta
     fetchAll<Booked>((a, b) =>
       by(supabase
         .from("clinic_appointments")
-        .select("created_at, scheduled_at, customer:customers(created_at, source, deposit_amount)")
+        .select("created_at, scheduled_at, booking_confirm, visit_status, customer:customers(created_at, source, deposit_amount)")
         .is("deleted_at", null)
         .gte("created_at", range.start)
         .lt("created_at", range.end))
@@ -104,7 +163,7 @@ async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, sta
         .order("id")
         .range(a, b),
     ),
-    // Mua, Doanh thu = số thẻ, giá trị thẻ chưa huỷ tạo trong kỳ. Thực thu = tiền thu ở thẻ (cọc trừ vào thẻ + các lần thu). Kèm Sales của thẻ (hoa hồng).
+    // Mua, Doanh thu, Công nợ = số thẻ, giá trị, phần còn nợ của thẻ chưa huỷ tạo trong kỳ. Thực thu = tiền thu ở thẻ (cọc trừ vào thẻ + các lần thu). Kèm Sales của thẻ (hoa hồng).
     fetchAll((a, b) =>
       by(supabase
         .from("treatment_cards")
@@ -166,7 +225,7 @@ async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, sta
     appointments: booked.status === "fulfilled" ? booked.value : null,
     visits: visits.status === "fulfilled" ? visits.value : null,
     purchases: cards.status === "fulfilled"
-      ? (cards.value as unknown as (Parameters<typeof cardMoney>[0] & { created_at: string })[]).map((c) => ({ created_at: c.created_at, value: cardMoney(c).value }))
+      ? (cards.value as unknown as (Parameters<typeof cardMoney>[0] & { created_at: string })[]).map((c) => ({ created_at: c.created_at, ...cardMoney(c) }))
       : null,
     money,
   }, Date.now(), current);
@@ -174,6 +233,7 @@ async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, sta
     rows, errors, money, sellers,
     currency: fb.status === "fulfilled" ? fb.value.currency : null,
     booked: booked.status === "fulfilled" ? booked.value : null,
+    refunds: refunds.status === "fulfilled" ? refunds.value as unknown as { refunded_at: string; refund_amount: number }[] : null,
   };
 }
 
@@ -196,11 +256,14 @@ export async function getReport(from: string, to: string, source: ReportSource =
   const badRange = rangeError(from, to, MAX_DAYS);
   const error = badRange ? await te(...badRange) : null;
   const previous = error ? { from, to } : previousRange(from, to);
-  const report: Report = { currency: null, rows: [], sales: null, previous, hidden: null, errors: {} };
+  const report: Report = { currency: null, rows: [], sales: null, previous, hidden: null, errors: {}, kpis: null, month: { asOf: to, revenue: null }, reviews: null, refunds: null };
   if (error) return { ...report, error };
 
   const supabase = await createClient();
-  const [daily, [hidden, master, telesales, team]] = await Promise.all([
+  const today = vnToday();
+  // Tháng đã qua: tới hết tháng. Tháng này (hoặc kỳ lấn sang tháng sau): tới hôm nay.
+  const asOf = monthEnd(to) < today ? monthEnd(to) : today;
+  const [daily, [hidden, master, telesales, team, kpis, month, reviews]] = await Promise.all([
     loadDaily(supabase, previous.from, to, source, from),
     Promise.allSettled([
       SHEET_ENABLED && source === "crm" ? hiddenSheet(supabase, supaRange(from, to)) : null,
@@ -208,12 +271,23 @@ export async function getReport(from: string, to: string, source: ReportSource =
       me.permissions.includes("telesales.view") ? getTelesalesStaff(from, to, source) : null,
       source !== "sheet" && me.permissions.includes("cards.view") && salesReportScope(me) === "team"
         ? getSalesReport(from, to) : null,
+      fetchAll<KpiRow>((a, b) => supabase.from("report_kpis").select("month, metric, target").order("month").order("metric").range(a, b)),
+      monthRevenue(supabase, asOf, source),
+      loadReviews(from, to),
     ]),
   ]);
   const { money, sellers } = daily;
   report.rows = daily.rows;
   report.currency = daily.currency;
   report.errors = daily.errors;
+  if (kpis.status === "fulfilled") report.kpis = kpis.value;
+  else report.errors.kpi = normalizeError(kpis.reason).message;
+  report.month = { asOf, revenue: month.status === "fulfilled" ? month.value : null };
+  if (month.status === "rejected") report.errors.db ??= normalizeError(month.reason).message;
+  if (reviews.status === "fulfilled") report.reviews = reviews.value;
+  else report.errors.db ??= normalizeError(reviews.reason).message;
+  const refunded = daily.refunds?.filter((r) => dayInRange(r.refunded_at, from, to));
+  if (refunded) report.refunds = { count: refunded.length, amount: refunded.reduce((sum, r) => sum + r.refund_amount, 0) };
 
   if (daily.booked) report.bookings = bookingBreakdown(daily.booked, from, to);
   if (team.status === "rejected") report.salesError = normalizeError(team.reason).message;

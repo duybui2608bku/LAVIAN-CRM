@@ -697,14 +697,25 @@
       "collected": "Uang diterima",
       "arrivals": "Datang",
       "arrivedSameDay": "Datang di hari sama",
-      "cancelled": "Dibatalkan / Dijadwal ulang",
+      "cancelled": "Dibatalkan",
       "noShows": "Tidak datang",
-      "purchases": "Pelanggan membeli"
+      "purchases": "Pelanggan membeli",
+      "rescheduled": "Dijadwal ulang",
+      "confirmed": "Terkonfirmasi",
+      "due": "Jadwal di periode ini",
+      "debt": "Piutang",
+      "arrivalRate": "Datang / Pesan",
+      "showRate": "Datang / Jadwal",
+      "closeRate": "Tingkat closing",
+      "buyRate": "Pembeli / Pesan",
+      "collectedRate": "Diterima / Pendapatan",
+      "revenuePerArrival": "Pendapatan / Pelanggan datang",
+      "mer": "Pendapatan / Biaya iklan"
     },
     "hint": {
       "messages": "{pct} dari pesan",
       "bookings": "{pct} dari booking",
-      "arrivals": "{pct} dari yang datang"
+      "due": "{pct} dari jadwal"
     },
     "vsPrevious": "Periode sebelumnya: {value}",
     "sourceError": "Beberapa sumber data gagal — angka terkait ditampilkan “—”.",
@@ -729,7 +740,46 @@
     "salesEmpty": "Tidak ada pembayaran kartu pada periode ini.",
     "funnelNote": "Persentase tiap langkah dihitung dari Pesan. Dihitung dari kejadian dalam periode, termasuk pelanggan yang booking periode lalu dan datang periode ini.",
     "hidden": "Periode ini masih punya data sheet lama yang belum dihitung: {customers} pelanggan, {bookings} janji temu, {revenue} pembayaran.",
-    "showAllSources": "Lihat semua sumber"
+    "showAllSources": "Lihat semua sumber",
+    "unit": {
+      "messages": "{n} pesan",
+      "bookings": "{n} booking",
+      "due": "{n} jadwal",
+      "arrivals": "{n} datang",
+      "purchases": "{n} pembeli"
+    },
+    "journey": "Perjalanan pelanggan",
+    "allTeams": "Semua",
+    "perDay": "{n} / hari",
+    "times": "{n}x",
+    "goal": {
+      "title": "Target bulan",
+      "unset": "KPI pendapatan belum diatur",
+      "kpi": "KPI {value}",
+      "met": "KPI tercapai",
+      "reached": "Tercapai {pct}",
+      "over": "Lebih {pct}",
+      "missing": "Kekurangan",
+      "daysLeft": "Sisa {n} hari",
+      "perDay": "Perlu per hari",
+      "forecast": "Perkiraan akhir bulan",
+      "above": "{pct} di atas target",
+      "below": "{pct} di bawah target",
+      "time": "Sampai {date} · {pct} waktu"
+    },
+    "kpi": {
+      "title": "Atur KPI",
+      "month": "bulan",
+      "saved": "KPI tersimpan"
+    },
+    "experience": {
+      "title": "Pengalaman pelanggan",
+      "total": "Total ulasan",
+      "good": "Baik",
+      "neutral": "Netral",
+      "bad": "Buruk",
+      "refunds": "Pengembalian dana"
+    }
   },
   "performance": {
     "productivity": "Produktivitas kerja",

@@ -9,7 +9,7 @@
  */
 import { addDays } from "./date-presets.ts";
 import { vnDay } from "./kpi.ts";
-import { GOOD_STARS, LOW_STARS } from "./ratings.ts";
+import { starLevel } from "./ratings.ts";
 import { firstTourIds, SERVICE_DETAILS, tourBill, tourCommission, type ServiceDetail } from "./tours.ts";
 
 export type MasterPerson = { id: string; user_name: string | null; avatar_url: string | null };
@@ -109,7 +109,7 @@ export function buildMasterReport(input: {
     }
     for (const stars of latest.values()) {
       s.ratings.total++;
-      s.ratings[stars >= GOOD_STARS ? "good" : stars > LOW_STARS ? "neutral" : "bad"]++;
+      s.ratings[starLevel(stars)]++;
     }
     return { ...s, customers: customers.size };
   };

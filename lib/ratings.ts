@@ -9,6 +9,14 @@ export const COMMENT_MAX = 500;
 export const LOW_STARS = 2;
 /** Từ mức này trở lên là tốt; ở giữa là trung tính (chủ dự án chốt 30/12/2026). */
 export const GOOD_STARS = 4;
+export const starLevel = (stars: number) => (stars >= GOOD_STARS ? "good" : stars > LOW_STARS ? "neutral" : "bad");
+
+/** Đếm đánh giá theo mức; lượt chấm nhiều mục thì truyền điểm trung bình các mục. */
+export function countLevels(stars: readonly number[]) {
+  const n = { total: stars.length, good: 0, neutral: 0, bad: 0 };
+  for (const s of stars) n[starLevel(s)]++;
+  return n;
+}
 
 const stars = z.number().int().min(1).max(5);
 const comment = z.string().trim().max(COMMENT_MAX);
