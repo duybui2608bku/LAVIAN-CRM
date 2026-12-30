@@ -707,8 +707,7 @@
       "newBookings": "Booking baru",
       "oldBookings": "Booking lama",
       "broken": "Batal / Jadwal ulang",
-      "notBought": "Tidak membeli",
-      "newArrivals": "Pelanggan baru datang"
+      "notBought": "Tidak membeli"
     },
     "vsPrevious": "Periode sebelumnya: {value}",
     "sourceError": "Beberapa sumber data gagal — angka terkait ditampilkan “—”.",
@@ -762,7 +761,7 @@
       "arrivals": "{pct} yang datang"
     },
     "byVisitDate": "Sesuai tanggal janji",
-    "newArrivals": "{n} / {total} pelanggan baru",
+    "ofMessages": "{n} / {total} pesan",
     "experience": {
       "title": "Pengalaman pelanggan",
       "total": "Total ulasan",

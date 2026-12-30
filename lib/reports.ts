@@ -24,7 +24,6 @@ export const METRICS = [
   "deposits",
   "due",
   "arrivals",
-  "newArrivals",
   "cancelled",
   "rescheduled",
   "noShows",
@@ -70,8 +69,6 @@ export type DayRow = {
   /** Lịch hẹn: mọi lịch có ngày hẹn là ngày này, trạng thái nào cũng tính: mẫu số của Đã đến, Huỷ, Đổi lịch, Không đến. */
   due: number | null;
   arrivals: number | null;
-  /** Trong số Đã đến: khách được tạo trong kỳ. */
-  newArrivals: number | null;
   cancelled: number | null;
   rescheduled: number | null;
   noShows: number | null;
@@ -127,7 +124,7 @@ export type ReportSources = {
   /** Lịch hẹn (ngày tạo) — Đặt lịch = số lịch TẠO trong ngày; Booking có cọc = trong số đó khách có tiền cọc > 0. null = DB lỗi. */
   appointments: { created_at: string; customer: { created_at: string; deposit_amount: number | null } | null }[] | null;
   /** Mọi lịch theo ngày hẹn — Lịch hẹn, Đã đến, Mua (`sold` = lịch đã bán thẻ), Huỷ, Đổi lịch, Không đến. null = DB lỗi. */
-  visits: { scheduled_at: string; visit_status: string; sold: boolean; customer: { created_at: string } | null }[] | null;
+  visits: { scheduled_at: string; visit_status: string; sold: boolean }[] | null;
   /** Thẻ chưa huỷ (theo ngày tạo) — số thẻ, Doanh thu (`value` = `cardMoney().value`), Công nợ (`due`, âm = phải hoàn khách nên không tính). null = DB lỗi. */
   cards: { created_at: string; value: number; due: number }[] | null;
   /** Tiền thu ở thẻ liệu trình (thẻ chưa huỷ): cọc trừ vào thẻ theo giờ bán thẻ + từng lần thu (âm = hoàn) theo giờ thu. */
@@ -152,7 +149,6 @@ export function buildDays(from: string, to: string, src: ReportSources, now = Da
       deposits: src.appointments ? 0 : null,
       due: src.visits ? 0 : null,
       arrivals: src.visits ? 0 : null,
-      newArrivals: src.visits ? 0 : null,
       cancelled: src.visits ? 0 : null,
       rescheduled: src.visits ? 0 : null,
       noShows: src.visits ? 0 : null,
@@ -183,7 +179,6 @@ export function buildDays(from: string, to: string, src: ReportSources, now = Da
     add("due", v.scheduled_at);
     if (isArrived(v.visit_status)) {
       add("arrivals", v.scheduled_at);
-      if (isNew(v.customer, v.scheduled_at)) add("newArrivals", v.scheduled_at);
       if (v.sold) add("purchases", v.scheduled_at);
     } else if (v.visit_status === "cancelled" || v.visit_status === "rescheduled") add(v.visit_status, v.scheduled_at);
     else if (v.visit_status === "waiting" && Date.parse(v.scheduled_at) < now) add("noShows", v.scheduled_at);
@@ -242,7 +237,6 @@ export function totals(rows: DayRow[], currency?: string | null, rate = FALLBACK
     deposits: sum(rows, "deposits"),
     due,
     arrivals,
-    newArrivals: sum(rows, "newArrivals"),
     cancelled: sum(rows, "cancelled"),
     rescheduled: sum(rows, "rescheduled"),
     noShows: sum(rows, "noShows"),

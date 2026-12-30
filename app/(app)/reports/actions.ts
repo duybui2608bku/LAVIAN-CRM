@@ -33,7 +33,7 @@ const PEOPLE = "seller:profiles!created_by(id, user_name, avatar_url), appointme
 
 type Booked = BookingDetail & { customer: { created_at: string; deposit_amount: number | null } | null };
 
-type Visit = { id: string; scheduled_at: string; visit_status: string; customer: { created_at: string } | null };
+type Visit = { id: string; scheduled_at: string; visit_status: string };
 
 export interface Report {
   /** Currency tài khoản ads (vd. "IDR"); null khi FB lỗi. */
@@ -159,13 +159,12 @@ async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, sta
     fetchAll<Visit>((a, b) =>
       by(supabase
         .from("clinic_appointments")
-        .select("id, scheduled_at, visit_status, customer:customers(created_at)")
+        .select("id, scheduled_at, visit_status")
         .is("deleted_at", null)
         .gte("scheduled_at", range.start)
         .lt("scheduled_at", range.end))
         .order("id")
-        .range(a, b)
-        .overrideTypes<Visit[], { merge: false }>(),
+        .range(a, b),
     ),
     // Doanh thu, Công nợ, trung bình đơn = giá trị, phần còn nợ của thẻ chưa huỷ tạo trong kỳ. Thực thu = tiền thu ở thẻ (cọc trừ vào thẻ + các lần thu). Kèm Sales của thẻ (hoa hồng).
     fetchAll((a, b) =>

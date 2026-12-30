@@ -5,7 +5,7 @@
 import { addDays } from "./date-presets.ts";
 import { dayCount, ratio, type Metric, type Totals } from "./reports.ts";
 
-/** Chỉ số ghép từ các tổng của kỳ. `broken` = Huỷ + Đổi lịch; `arrivalRate` chỉ tính khách mới: khách cũ không đến từ tin nhắn trong kỳ. */
+/** Chỉ số ghép từ các tổng của kỳ. `broken` = Huỷ + Đổi lịch. */
 export type Stat = Metric | "oldBookings" | "broken" | "notBought" | "showRate" | "closeRate" | "arrivalRate";
 export type Stats = Record<Stat, number | null>;
 
@@ -18,7 +18,7 @@ export function statsOf(t: Totals): Stats {
     notBought: minus(t.arrivals, t.purchases),
     showRate: ratio(t.arrivals, t.due),
     closeRate: ratio(t.purchases, t.arrivals),
-    arrivalRate: ratio(t.newArrivals, t.messages),
+    arrivalRate: ratio(t.arrivals, t.messages),
   };
 }
 
