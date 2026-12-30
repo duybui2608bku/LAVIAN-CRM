@@ -707,8 +707,7 @@
       "newBookings": "New bookings",
       "oldBookings": "Returning bookings",
       "broken": "Cancelled / Rescheduled",
-      "notBought": "Did not buy",
-      "newArrivals": "New customers arrived"
+      "notBought": "Did not buy"
     },
     "vsPrevious": "Previous period: {value}",
     "sourceError": "Some data sources failed — affected figures show “—”.",
@@ -762,7 +761,7 @@
       "arrivals": "{pct} of arrivals"
     },
     "byVisitDate": "By appointment date",
-    "newArrivals": "{n} / {total} new customers",
+    "ofMessages": "{n} / {total} messages",
     "experience": {
       "title": "Customer experience",
       "total": "Total reviews",

@@ -43,12 +43,12 @@ test("monthProgress: số của demo (27/12, 1,6 / 2 tỷ)", () => {
 });
 
 test("statsOf: số thật tháng 12/2026, các ô cộng khớp nhau", () => {
-  const t = { ...Object.fromEntries(METRICS.map((m) => [m, 0])), messages: 4000, bookings: 658, newBookings: 618, due: 594, arrivals: 368, newArrivals: 326,
+  const t = { ...Object.fromEntries(METRICS.map((m) => [m, 0])), messages: 4000, bookings: 658, newBookings: 618, due: 594, arrivals: 368,
     cancelled: 59, rescheduled: 125, noShows: 41, purchases: 325 } as Totals;
   const s = statsOf(t);
   assert.deepEqual([s.oldBookings, s.broken, s.notBought], [40, 184, 43]);
   assert.equal(s.arrivals! + s.broken! + s.noShows! + 1, s.due); // 1 lịch chưa tới giờ
-  assert.deepEqual([s.arrivalRate, s.closeRate!.toFixed(2)], [0.0815, "0.88"]);
+  assert.deepEqual([s.arrivalRate, s.closeRate!.toFixed(2)], [0.092, "0.88"]);
   assert.equal(statsOf({ ...t, arrivals: 0 }).closeRate, null);
   assert.deepEqual([statsOf({ ...t, purchases: null }).notBought, statsOf({ ...t, rescheduled: null }).broken], [null, null]);
   for (const k of KPI_KEYS) assert.ok(k in s, k);

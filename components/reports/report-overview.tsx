@@ -52,10 +52,10 @@ const ROWS: Record<keyof typeof TEAMS, readonly Tile[]> = {
     { stat: "notBought", icon: CircleX, share: { of: "arrivals", key: "arrivals" } },
   ],
   marketing: [
+    { stat: "adsPct", icon: Percent, goals: ["adsPct"] },
     { stat: "spend", icon: Wallet, goals: ["spend"] },
     { stat: "costPerMessage", icon: Calculator, goals: ["costPerMessage"] },
     { stat: "costPerBooking", icon: Calculator, goals: ["costPerBooking"] },
-    { stat: "adsPct", icon: Percent, goals: ["adsPct"] },
     { stat: "costPerVisit", icon: Calculator, goals: ["costPerVisit"] },
     { stat: "costPerArrival", icon: Calculator, goals: ["costPerArrival"] },
     { stat: "arrivalRate", icon: Percent, goals: ["arrivalRate"] },
@@ -124,8 +124,8 @@ export function ReportOverview({ report, cur, prev, from, to, pending }: {
     if (!cur) return null;
     if (parts) return parts.map((p) => `${t(`metric.${p}`)}: ${fmt(p, cur[p])}`).join(" · ");
     if (stat === "due") return t("byVisitDate");
-    if (stat === "arrivalRate") return cur.newArrivals == null || cur.messages == null ? null
-      : t("newArrivals", { n: fmt("newArrivals", cur.newArrivals), total: fmt("messages", cur.messages) });
+    if (stat === "arrivalRate") return cur.arrivals == null || cur.messages == null ? null
+      : t("ofMessages", { n: fmt("arrivals", cur.arrivals), total: fmt("messages", cur.messages) });
     if (!share) return null;
     const of = share.stat ?? stat;
     const v = ratio(cur[of], cur[share.of]);

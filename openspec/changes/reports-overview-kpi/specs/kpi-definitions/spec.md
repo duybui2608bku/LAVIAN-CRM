@@ -25,9 +25,9 @@ Khách mua ở trang Báo cáo SHALL đếm khách đến trong kỳ có lịch 
 - **WHEN** khách đến 30/11, thẻ tạo 01/12
 - **THEN** tính Khách mua của tháng 11, doanh thu của tháng 12
 
-### Requirement: Khách mới đến trên Tin nhắn
-% Khách đến / Tin nhắn SHALL chỉ lấy khách đến được tạo trong kỳ làm tử số.
+### Requirement: Khách đến trên Tin nhắn
+% Khách đến / Tin nhắn SHALL lấy mọi khách đến trong kỳ chia cho Tin nhắn, cùng tử số với ô Khách đến.
 
-#### Scenario: Có khách cũ
-- **WHEN** kỳ có 4.000 tin nhắn, 368 khách đến, 326 người được tạo trong kỳ
-- **THEN** ô hiện 9% (326 / 4.000)
+#### Scenario: Khớp ô Khách đến
+- **WHEN** ngày có 135 tin nhắn và 10 khách đến, trong đó 2 người được tạo cùng ngày
+- **THEN** ô hiện 8% (10 / 135)

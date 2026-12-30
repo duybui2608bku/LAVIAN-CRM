@@ -707,8 +707,7 @@
       "newBookings": "Booking mới",
       "oldBookings": "Booking cũ",
       "broken": "Hủy / Đổi lịch",
-      "notBought": "Không mua",
-      "newArrivals": "Khách mới đến"
+      "notBought": "Không mua"
     },
     "vsPrevious": "Kỳ trước: {value}",
     "sourceError": "Một số nguồn dữ liệu bị lỗi — các ô liên quan hiện “—”.",
@@ -762,7 +761,7 @@
       "arrivals": "{pct} khách đến"
     },
     "byVisitDate": "Theo ngày hẹn",
-    "newArrivals": "{n} / {total} khách mới",
+    "ofMessages": "{n} / {total} tin nhắn",
     "experience": {
       "title": "Trải nghiệm khách hàng",
       "total": "Tổng đánh giá",
