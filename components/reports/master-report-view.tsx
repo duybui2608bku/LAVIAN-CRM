@@ -8,6 +8,7 @@ import { ClipboardCheck, PieChart, ReceiptText, Sparkles, TrendingUp, UsersRound
 
 import { getMasterReport } from "@/app/(app)/tour/report/actions";
 import { DASH } from "@/components/common/cells";
+import { ClearableSelect } from "@/components/common/clearable-select";
 import { MetricList } from "@/components/common/metric-list";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { DataTable } from "@/components/common/data-table";
@@ -15,6 +16,8 @@ import { initialRange } from "@/components/common/date-range-filter";
 import { Section } from "@/components/common/section";
 import { StatCard } from "@/components/common/stat-card";
 import { UserAvatar } from "@/components/common/user-avatar";
+import { groupCellClass, groupHeadClass, type GroupTone } from "@/components/reports/column-tint";
+import { CountShare } from "@/components/reports/count-share";
 import { DeltaHint } from "@/components/reports/delta-hint";
 import { Donut } from "@/components/reports/donut";
 import { Rank } from "@/components/reports/rank-badge";
@@ -22,6 +25,7 @@ import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { TrendChart } from "@/components/reports/telesales-charts";
 import { useMoney } from "@/hooks/use-money";
 import type { MasterReportData, MasterRow, MasterStats } from "@/lib/master-report";
+import { formatPct } from "@/lib/percent";
 import { TOUR_RATES, type ServiceDetail } from "@/lib/tours";
 import { cn } from "@/lib/utils";
 
@@ -112,57 +116,88 @@ export function MasterReportView() {
 export function MasterTable({ data, loading, brief }: {
   data: Pick<MasterReportData, "cur" | "masters"> | null;
   loading: boolean;
-  /** Trang Báo cáo: bỏ cột Công tour và Chưa xác nhận, thêm hạng theo số tour. */
+  /** Trang Báo cáo: bỏ cột Hoa hồng và ô chọn Master, thêm hạng theo số tour. */
   brief?: boolean;
 }) {
   const fmtMoney = useMoney();
-  const money = (v: number) => (v ? <span className="whitespace-nowrap tabular-nums">{fmtMoney(v)}</span> : DASH);
   const t = useTranslations("masterReport");
   const tt = useTranslations("tour");
   const locale = useLocale();
   const mobile = useIsMobile();
-  const cur = data?.cur;
-  const kinds = KINDS.filter((k) => k.key !== "debt" || cur?.kinds.debt);
-  const count = (v: number) => (v ? <span className="tabular-nums">{v.toLocaleString(locale)}</span> : DASH);
+  const [only, setOnly] = React.useState("");
+  const num = (v: number) => v.toLocaleString(locale);
+  const count = (v: number) => (v ? <span className="tabular-nums">{num(v)}</span> : DASH);
+  const money = (v: number, sub: string | null = null) => (v ? <CountShare value={fmtMoney(v)} share={sub} /> : DASH);
 
-  // Cột số của bảng — dùng cho cả dòng Tổng.
-  const cells: { key: string; title: string; render: (s: MasterStats) => React.ReactNode }[] = [
-    { key: "tours", title: t("tours"), render: (s) => count(s.tours) },
-    ...kinds.map(({ key }) => ({ key, title: tt(`detail_${key}`), render: (s: MasterStats) => count(s.kinds[key]) })),
-    { key: "bill", title: t("bill"), render: (s) => money(s.bill) },
-    { key: "upsale", title: t("upsale"), render: (s) => money(s.upsale) },
-    ...(brief ? [] : [
-      { key: "commission", title: t("commission"), render: (s: MasterStats) => <span className="font-medium">{money(s.commission)}</span> },
-      { key: "unconfirmed", title: t("unconfirmed"), render: (s: MasterStats) => count(s.unconfirmed) },
-    ]),
-  ];
-  const mobileMetrics = (r: MasterStats) => cells.map((c) => ({ label: c.title, value: c.render(r) }));
-  const tours = (data?.masters ?? []).map((m) => m.tours);
+  const all = data?.masters ?? [];
+  // Người đang chọn không có trong kỳ mới → hiện lại mọi người.
+  const picked = all.filter((m) => m.id === only);
+  const masters = picked.length ? picked : all;
+  const total = !picked.length && all.length > 1 ? data?.cur : undefined;
+  const kinds = KINDS.filter((k) => k.key !== "debt" || data?.cur.kinds.debt);
+  const tours = all.map((m) => m.tours);
   const person = (r: MasterRow) => (
     <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
       {brief ? <Rank values={tours} value={r.tours} /> : null}
       <UserAvatar src={r.avatar_url} size={22} /><span className="truncate font-medium">{r.name || "—"}</span>
     </span>
   );
+
+  // Cột theo nhóm, dùng chung cho dòng Master, dòng Tổng và điện thoại. `strong` = cột chính của nhóm.
+  type Cell = { key: string; title: string; strong?: boolean; sort: (s: MasterStats) => number; render: (s: MasterStats) => React.ReactNode };
+  const rating = (key: "good" | "neutral" | "bad", className: string): Cell => ({
+    key, title: t(`rating.${key}`), sort: (s) => s.ratings[key],
+    // Có đánh giá thì hiện cả số 0: "0 khách xấu" khác với chưa ai đánh giá.
+    render: ({ ratings: r }) => r.total
+      ? <CountShare value={t("rating.people", { n: num(r[key]) })} share={formatPct(r[key] / r.total, locale)} className={className} /> : DASH,
+  });
+  const groups: { key: string; tone: GroupTone; title: string; cells: Cell[] }[] = [
+    { key: "work", tone: "info", title: t("group.work"), cells: [
+      ...kinds.map(({ key }): Cell => ({ key, title: tt(`detail_${key}`), sort: (s) => s.kinds[key], render: (s) => count(s.kinds[key]) })),
+      { key: "tours", title: t("totalTours"), strong: true, sort: (s) => s.tours, render: (s) => count(s.tours) },
+    ] },
+    { key: "revenue", tone: "primary", title: t(brief ? "group.revenue" : "group.revenueCommission"), cells: [
+      { key: "bill", title: t("bill"), sort: (s) => s.bill, render: (s) => money(s.bill, t("bills", { n: num(s.bills) })) },
+      { key: "upsale", title: t("upsale"), sort: (s) => s.upsale, render: (s) => money(s.upsale) },
+      ...(brief ? [] : [{ key: "commission", title: t("commission"), strong: true, sort: (s: MasterStats) => s.commission, render: (s: MasterStats) => money(s.commission) }]),
+    ] },
+    { key: "rating", tone: "success", title: t("group.rating"), cells: [
+      rating("good", "text-success"), rating("neutral", "text-warning"), rating("bad", "text-destructive"),
+      { key: "rated", title: t("rating.total"), strong: true, sort: (s) => s.ratings.total, render: (s) => count(s.ratings.total) },
+    ] },
+  ];
+  const cells = groups.flatMap((g) => g.cells.map((c, i) => ({ ...c, className: groupCellClass(g.tone, i === 0, c.strong) })));
+  const metrics = (s: MasterStats) => cells.map((c) => ({ label: c.title, value: c.render(s) }));
+
   const columns: TableProps<MasterRow>["columns"] = [
     { key: "name", title: t("master"), fixed: "left", render: (_, r) => person(r) },
-    ...cells.map((c) => ({ key: c.key, title: c.title, align: "right" as const, render: (_: unknown, r: MasterRow) => c.render(r) })),
+    ...groups.map((g) => ({
+      key: g.key, title: g.title, align: "center" as const, className: groupHeadClass(g.tone),
+      children: g.cells.map((c, i) => ({
+        key: c.key, title: c.title, align: "right" as const, className: groupCellClass(g.tone, i === 0, c.strong),
+        sorter: (a: MasterRow, b: MasterRow) => c.sort(a) - c.sort(b),
+        render: (_: unknown, r: MasterRow) => c.render(r),
+      })),
+    })),
   ];
 
   return (
-    <Section title={t("byMaster")}>
+    <Section title={t("byMaster")} extra={brief || all.length < 2 ? null : (
+      <ClearableSelect value={only} onChange={setOnly} placeholder={t("allMasters")} ariaLabel={t("master")}
+        options={all.map((m) => ({ value: m.id, label: m.name || "—" }))} />
+    )}>
       {mobile ? (
         <MetricList className="surface overflow-hidden [&_dl]:grid-cols-2 [&_dd]:text-[clamp(12px,3.5vw,14px)]" loading={loading} empty={t("empty")}
           rows={[
-            ...(data?.masters ?? []).map((r) => ({ key: r.id, title: person(r), metrics: mobileMetrics(r) })),
-            ...(data && data.masters.length > 1 ? [{ key: "total", title: t("total"), strong: true, metrics: mobileMetrics(data.cur) }] : []),
+            ...masters.map((r) => ({ key: r.id, title: person(r), metrics: metrics(r) })),
+            ...(total ? [{ key: "total", title: t("total"), strong: true, metrics: metrics(total) }] : []),
           ]} />
       ) : (
-        <DataTable<MasterRow> pageSize={0} loading={loading} columns={columns} dataSource={data?.masters ?? []} empty={t("empty")}
-          summary={() => data && data.masters.length > 1 ? (
+        <DataTable<MasterRow> pageSize={0} loading={loading} columns={columns} dataSource={masters} empty={t("empty")}
+          summary={() => total ? (
             <Table.Summary.Row className="bg-muted/50 font-semibold">
               <Table.Summary.Cell index={0}>{t("total")}</Table.Summary.Cell>
-              {cells.map((c, i) => <Table.Summary.Cell key={c.key} index={i + 1} align="right">{c.render(data.cur)}</Table.Summary.Cell>)}
+              {cells.map((c, i) => <Table.Summary.Cell key={c.key} index={i + 1} align="right" className={c.className}>{c.render(total)}</Table.Summary.Cell>)}
             </Table.Summary.Row>
           ) : null} />
       )}

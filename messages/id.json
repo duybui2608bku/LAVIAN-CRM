@@ -2001,7 +2001,7 @@
     "master": "Master",
     "tours": "Tour selesai",
     "bill": "Tagihan",
-    "commission": "Komisi tour",
+    "commission": "Komisi",
     "customers": "Pelanggan ditangani",
     "upsale": "Upsell",
     "upsales": "{n} layanan",
@@ -2011,11 +2011,27 @@
     "byDay": "Tour per hari",
     "byKind": "Tour per jenis",
     "unit": "Tour",
-    "byMaster": "Per Master",
+    "byMaster": "Rincian per Master",
     "total": "Total",
     "empty": "Belum ada data pada periode ini",
     "note": "Tagihan adalah harga paket, hanya dicatat pada tour pertama setiap layanan. Komisi dihitung dari harga layanan setelah voucher: Baru {fresh}%, Retouch {retouch}%, Laser dan Plasma 0%, termasuk tour yang belum dikonfirmasi. Upsell hanya menghitung layanan yang ditambahkan Master ke kartu.",
-    "unclaimed": "{n} tour sudah lewat tetapi belum ada Master. Tetapkan Master di halaman Tour agar jumlah tour dan komisi lengkap."
+    "unclaimed": "{n} tour sudah lewat tetapi belum ada Master. Tetapkan Master di halaman Tour agar jumlah tour dan komisi lengkap.",
+    "totalTours": "Total tour",
+    "bills": "{n} tagihan",
+    "allMasters": "Semua Master",
+    "group": {
+      "work": "Tour dikerjakan",
+      "revenue": "Pendapatan",
+      "revenueCommission": "Pendapatan dan komisi",
+      "rating": "Penilaian pelanggan"
+    },
+    "rating": {
+      "good": "Baik",
+      "neutral": "Netral",
+      "bad": "Buruk",
+      "total": "Total pelanggan menilai",
+      "people": "{n} pelanggan"
+    }
   },
   "assistant": {
     "title": "Asisten CRM",

@@ -394,7 +394,7 @@ Hoàn và huỷ:
 - Cuối trang có bảng từng nhân viên của Telesales, Sales và Master trong cùng khoảng ngày. Cách tính giống trang {nav.telesales}, {nav.salesReport}, {nav.masterReport}. Cả ba bảng có hạng cạnh tên, hạng 1, 2, 3 là huy hiệu: Telesales xếp theo {telesales.card.bookings}, Sales theo {salesReport.value}, Master theo {masterReport.tours}; bằng nhau thì cùng hạng, chưa có số thì không xếp hạng.
 - Mọi số tiền ở trang này dùng một loại tiền chọn ở thanh trên cùng, mặc định Rupiah. Quy đổi theo tỷ giá đang hiện ở đó.
 - Trang không hiện ROAS. Cần ROAS thì lấy {reports.metric.revenue} chia {reports.metric.spend} trên trang; hai số đã cùng loại tiền. Ví dụ 8,85: chi 1 đồng quảng cáo thu về 8,85 đồng. Doanh thu gồm mọi khách trong kỳ, không chỉ khách từ quảng cáo.
-- Bảng Sales có cột hoa hồng 0,5% tiền đã thu, giống trang {nav.salesReport}. Bảng Master ở trang này không có {masterReport.commission} và {masterReport.unconfirmed}: xem ở trang {nav.masterReport}. Thẻ tính cho Sales trên lịch hẹn; không có thì tính cho người tạo thẻ.
+- Bảng Sales có cột hoa hồng 0,5% tiền đã thu, giống trang {nav.salesReport}. Bảng Master ở trang này không có {masterReport.commission}: xem ở trang {nav.masterReport}. Thẻ tính cho Sales trên lịch hẹn; không có thì tính cho người tạo thẻ.
 - Chi tiêu và tin nhắn lấy từ Facebook Ads. Ô hiện gạch ngang là nguồn đó đang lỗi, thường do token hết hạn.`,
   },
   {
@@ -415,11 +415,15 @@ Hoàn và huỷ:
   {
     id: "master_report",
     href: "/tour/report",
-    overview: "{nav.masterReport}: số tour, hoá đơn, công và bán thêm theo từng Master, dành cho Master Leader và quản trị viên. Trong menu nằm dưới {nav.tour}.",
+    overview: "{nav.masterReport}: số tour, hoá đơn, hoa hồng, bán thêm và đánh giá của khách theo từng Master, dành cho Master Leader và quản trị viên. Trong menu nằm dưới {nav.tour}.",
     detail: `
 - {masterReport.tours}: tour có Master nhận, ngày tour trong kỳ và không quá hôm nay, gồm cả tour chưa xác nhận.
 - {masterReport.bill}: giá trọn gói, chỉ ghi ở tour đầu tiên của mỗi dịch vụ. {masterReport.commission}: tính từng tour, cùng cách với trang {nav.tour}.
 - {masterReport.upsale}: dịch vụ do chính Master thêm vào thẻ, không gồm dịch vụ Sales bán thêm.
+- Bảng {masterReport.byMaster} chia 3 nhóm: {masterReport.group.work}, {masterReport.group.revenueCommission}, {masterReport.group.rating}. Dưới {masterReport.bill} là số tour có ghi hoá đơn. Bấm tên cột để sắp xếp, chọn một Master ở ô góc phải bảng.
+- {masterReport.group.rating}: lấy sao mục {ratings.master} ở {nav.ratings}, tab {ratings.linkTab}, theo ngày khách gửi. {masterReport.rating.good} là 4 đến 5 sao, {masterReport.rating.neutral} là 3 sao, {masterReport.rating.bad} là 1 đến 2 sao; tỉ lệ chia {masterReport.rating.total}. Khách đánh giá cùng một Master nhiều lần thì tính 1 khách, lấy lần mới nhất trong kỳ; gửi qua link chung thì mỗi lượt là 1 khách, nên số này có thể khác {ratings.count}. Không gồm Google Maps vì ở đó không ghi Master.
+- Master Leader chỉ thấy số khách và tỉ lệ; góp ý và từng đánh giá chỉ quản trị viên xem ở {nav.ratings}.
+- {masterReport.unconfirmed} chỉ còn ở ô số đầu trang, tính cho mọi Master.
 - Tour đã qua ngày mà chưa Master nào nhận thì không được tính vào báo cáo: quản trị viên gán Master ở trang {nav.tour}.`,
   },
   {

@@ -5,9 +5,10 @@ import { vnToday } from "@/lib/cards";
 import { AppError, normalizeError } from "@/lib/errors";
 import { te } from "@/lib/errors/translate";
 import { supaRange } from "@/lib/marketing";
-import { buildMasterReport, type MasterPerson, type MasterReportData, type MasterTour, type MasterUpsale } from "@/lib/master-report";
+import { buildMasterReport, type MasterPerson, type MasterRating, type MasterReportData, type MasterTour, type MasterUpsale } from "@/lib/master-report";
 import { canViewMasterReport } from "@/lib/permissions";
 import { previousRange, rangeError } from "@/lib/reports";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchAll, must } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 import { TECHNICIAN_DEPARTMENTS } from "@/types/user";
@@ -25,7 +26,7 @@ export async function getMasterReport(from: string, to: string): Promise<{ data:
   const prev = previousRange(from, to);
   const range = supaRange(prev.from, to);
   try {
-    const [tours, upsells, staff] = await Promise.all([
+    const [tours, upsells, ratings, staff] = await Promise.all([
       // ponytail: đọc mọi tour tới cuối kỳ vì hoá đơn ghi ở tour đầu của dòng dịch vụ, có thể thuộc kỳ cũ; vài nghìn tour mà chậm thì chuyển sang RPC.
       fetchAll<MasterTour>((a, b) => db.from("tours")
         .select("id, tour_date, created_at, technician_id, customer_id, card_item_id, service_detail, confirmed_at, "
@@ -40,12 +41,20 @@ export async function getMasterReport(from: string, to: string): Promise<{ data:
         .gte("created_at", range.start).lt("created_at", range.end)
         .order("id").range(a, b)
         .overrideTypes<MasterUpsale[], { merge: false }>()),
+      // Admin client: RLS chỉ cho quản trị viên đọc `ratings`; Master Leader được xem số tổng nên không trả góp ý hay từng lượt ra ngoài.
+      fetchAll<Omit<MasterRating, "customer_id"> & { visit: { customer_id: string } | null }>((a, b) => createAdminClient().from("ratings")
+        .select("id, master_id, master_stars, created_at, visit:clinic_appointments(customer_id)")
+        .not("master_id", "is", null)
+        .gte("created_at", range.start).lt("created_at", range.end)
+        .order("id").range(a, b)
+        .overrideTypes<(Omit<MasterRating, "customer_id"> & { visit: { customer_id: string } | null })[], { merge: false }>()),
       // Không lọc bộ phận: người đã đổi bộ phận vẫn có dòng cho tour cũ.
       db.from("profiles").select("id, user_name, avatar_url, status, department").order("user_name"),
     ]);
     return {
       data: buildMasterReport({
         from, to, prev, today: vnToday(), tours, upsells,
+        ratings: ratings.map(({ visit, ...r }) => ({ ...r, customer_id: visit?.customer_id ?? null })),
         staff: (must(staff) as (MasterPerson & { status: string; department: string | null })[]).map((p) => ({
           id: p.id, user_name: p.user_name, avatar_url: p.avatar_url,
           master: p.status === "active" && TECHNICIAN_DEPARTMENTS.includes(p.department ?? ""),

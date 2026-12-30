@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-30 — Bảng Chi tiết theo Master chia nhóm theo demo (openspec master-table-groups)
+- **Thay đổi:** tiêu đề 2 tầng Lượt thực hiện, Doanh thu và hoa hồng, Đánh giá của khách hàng ở Báo cáo Master và Báo cáo; thêm số hoá đơn, đánh giá theo Master (Tốt 4–5 sao, Trung tính 3, Xấu 1–2; mỗi khách 1 lần cho mỗi Master, lấy lần mới nhất), ô chọn 1 Master. Bỏ cột Chưa xác nhận (còn ở ô số). "Công tour" → "Hoa hồng" ở báo cáo này. Master Leader thấy số tổng đánh giá: server đọc `ratings` bằng admin client sau khi kiểm quyền, RLS giữ nguyên. Không có migration.
+- **File ảnh hưởng:** `lib/{master-report,master-report.test,ratings,assistant-knowledge}.ts`, `app/(app)/tour/report/actions.ts`, `components/reports/{master-report-view,reports-view}.tsx`, `messages/*.json`
+- **Còn dở / ghi chú:** chưa xem trên trang thật. Lúc làm mới có 2 lượt đánh giá trong CRM nên nhóm Đánh giá gần như trống.
+
 ### 2026-12-30 — Đánh giá Google Maps, tự dịch 3 ngôn ngữ (openspec external-reviews)
 - **Thay đổi:** `/ratings` chia tab: Link đánh giá (như cũ) và mỗi nguồn ngoài một tab, trước mắt là Google Maps. DB: `review_sources` (thêm nguồn = thêm 1 dòng, không sửa mã) và `external_reviews`. Nút Nhập Excel; nhập lại không nhân đôi. AI (Beeknoee) dịch sang vi / en / id rồi lưu ở `translations`, đổi ngôn ngữ không gọi AI lại.
 - **File ảnh hưởng:** `supabase/migrations/20261230100000_external_reviews.sql`, `app/(app)/ratings/*`, `components/ratings/*`, `lib/{external-reviews,external-reviews-server,assistant-knowledge}.ts`, `hooks/use-range-nav.ts`, `messages/*.json`

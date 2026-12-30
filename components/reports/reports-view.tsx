@@ -328,7 +328,7 @@ export function ReportsView() {
 
       {report?.telesales ? <TelesalesSummary {...report.telesales} loading={pending} /> : null}
 
-      {/* Công tour và Chưa xác nhận chỉ xem ở Báo cáo Master. */}
+      {/* Hoa hồng Master chỉ xem ở Báo cáo Master. */}
       <Section title={ts("bySeller")}>
         {report?.salesError ? <Alert type="error" showIcon title={report.salesError} /> : null}
         {report?.salesTeam ? (

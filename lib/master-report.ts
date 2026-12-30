@@ -3,10 +3,13 @@
  * Ngày là `YYYY-MM-DD` theo UTC+7, kỳ = [from, to]. Hoá đơn / Công theo lib/tours.ts nên khớp trang Tour.
  *  - Tour đã làm = tour thật có Master, ngày tour trong kỳ và không quá hôm nay (gồm tour chưa xác nhận).
  *  - Hoá đơn     = giá trọn gói, chỉ ở tour thật đầu tiên của dòng dịch vụ (kể cả khi tour đầu thuộc kỳ khác / chưa ai nhận).
+ *  - Số hoá đơn  = tour có ghi hoá đơn (> 0).
+ *  - Đánh giá    = sao mục Master ở link đánh giá, theo ngày gửi; mỗi khách tính 1 lần cho mỗi Master, lấy lần mới nhất trong kỳ.
  *  - Bán thêm    = dịch vụ chính Master thêm vào thẻ trong kỳ (Báo cáo Sales tính mọi dịch vụ bán thêm cho Sales của thẻ).
  */
 import { addDays } from "./date-presets.ts";
 import { vnDay } from "./kpi.ts";
+import { GOOD_STARS, LOW_STARS } from "./ratings.ts";
 import { firstTourIds, SERVICE_DETAILS, tourBill, tourCommission, type ServiceDetail } from "./tours.ts";
 
 export type MasterPerson = { id: string; user_name: string | null; avatar_url: string | null };
@@ -25,15 +28,20 @@ export type MasterTour = {
 
 export type MasterUpsale = { created_by: string | null; price: number; created_at: string };
 
+/** `customer_id` null = gửi qua link chung, không biết khách nào → mỗi lượt là 1 khách. */
+export type MasterRating = { id: string; master_id: string | null; master_stars: number; created_at: string; customer_id: string | null };
+
 export type MasterStats = {
   tours: number;
   customers: number;
   kinds: Record<ServiceDetail, number>;
   bill: number;
+  bills: number;
   commission: number;
   upsale: number;
   upsales: number;
   unconfirmed: number;
+  ratings: { good: number; neutral: number; bad: number; total: number };
 };
 export type MasterRow = MasterStats & { id: string; name: string | null; avatar_url: string | null };
 
@@ -55,6 +63,8 @@ export function buildMasterReport(input: {
   tours: readonly MasterTour[];
   /** Dịch vụ bán thêm còn hiệu lực trong 2 kỳ, của mọi người. */
   upsells: readonly MasterUpsale[];
+  /** Đánh giá có Master trong 2 kỳ. */
+  ratings: readonly MasterRating[];
   /** `master`: đang làm Master → luôn có dòng dù kỳ này chưa có tour. */
   staff: readonly (MasterPerson & { master: boolean })[];
 }): MasterReportData {
@@ -65,18 +75,24 @@ export function buildMasterReport(input: {
   const masters = new Set([...working, ...done.map((t) => t.technician_id!)]);
   const upsells = input.upsells.filter((u) => u.created_by && masters.has(u.created_by));
 
+  const ratings = input.ratings.filter((r) => r.master_id).sort((x, y) => x.created_at.localeCompare(y.created_at));
+  const rated = new Set(ratings.map((r) => r.master_id!));
+
   const statsOf = (a: string, b: string, id?: string): MasterStats => {
     const within = (day: string) => day >= a && day <= b;
     const s: MasterStats = {
       tours: 0, customers: 0, kinds: Object.fromEntries(SERVICE_DETAILS.map((k) => [k, 0])) as MasterStats["kinds"],
-      bill: 0, commission: 0, upsale: 0, upsales: 0, unconfirmed: 0,
+      bill: 0, bills: 0, commission: 0, upsale: 0, upsales: 0, unconfirmed: 0,
+      ratings: { good: 0, neutral: 0, bad: 0, total: 0 },
     };
     const customers = new Set<string>();
     for (const t of done) {
       if (!within(t.tour_date) || (id && t.technician_id !== id)) continue;
       s.tours++;
       s.kinds[t.service_detail]++;
-      s.bill += tourBill({ bill_amount: t.bill_amount, billed: !t.card_item_id || first.has(t.id) }) ?? 0;
+      const bill = tourBill({ bill_amount: t.bill_amount, billed: !t.card_item_id || first.has(t.id) }) ?? 0;
+      s.bill += bill;
+      if (bill) s.bills++;
       s.commission += tourCommission(t);
       if (!t.confirmed_at) s.unconfirmed++;
       customers.add(t.customer_id);
@@ -85,6 +101,15 @@ export function buildMasterReport(input: {
       if (!within(vnDay(u.created_at)) || (id && u.created_by !== id)) continue;
       s.upsale += u.price;
       s.upsales++;
+    }
+    const latest = new Map<string, number>();
+    for (const r of ratings) {
+      if (!within(vnDay(r.created_at)) || (id && r.master_id !== id)) continue;
+      latest.set(r.customer_id ? `${r.master_id}|${r.customer_id}` : r.id, r.master_stars);
+    }
+    for (const stars of latest.values()) {
+      s.ratings.total++;
+      s.ratings[stars >= GOOD_STARS ? "good" : stars > LOW_STARS ? "neutral" : "bad"]++;
     }
     return { ...s, customers: customers.size };
   };
@@ -102,9 +127,9 @@ export function buildMasterReport(input: {
     cur: statsOf(from, to),
     prev: statsOf(input.prev.from, input.prev.to),
     days: [...days.values()],
-    masters: input.staff.filter((p) => masters.has(p.id))
+    masters: input.staff.filter((p) => masters.has(p.id) || rated.has(p.id))
       .map((p) => ({ id: p.id, name: p.user_name, avatar_url: p.avatar_url, ...statsOf(from, to, p.id) }))
-      .filter((r) => working.has(r.id) || r.tours || r.upsales)
+      .filter((r) => working.has(r.id) || r.tours || r.upsales || r.ratings.total)
       .sort((x, y) => y.tours - x.tours || y.commission - x.commission),
     unclaimed: input.tours.filter((t) => !t.technician_id && t.tour_date >= from && t.tour_date <= to && t.tour_date < today).length,
   };
