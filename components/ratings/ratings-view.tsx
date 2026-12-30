@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Select, type TableProps } from "antd";
 import dayjs from "dayjs";
-import { Star } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { AppDrawer } from "@/components/common/app-drawer";
@@ -14,24 +13,18 @@ import { ClearFilters } from "@/components/common/filter-controls";
 import { StatCard } from "@/components/common/stat-card";
 import { staffLabel, staffName, type StaffRef } from "@/components/common/user-avatar";
 import { Page, PageToolbar } from "@/components/layout/page";
+import { AverageStars, RatingTabs, Stars } from "@/components/ratings/rating-parts";
 import { useRangeNav } from "@/hooks/use-range-nav";
 import { isLocale, localeLabels } from "@/i18n/config";
 import type { DateRange } from "@/lib/date-presets";
-import { averageStars, LOW_STARS, RATING_PARTS, type Rating, type RatingPart } from "@/lib/ratings";
+import type { ReviewSource } from "@/lib/external-reviews";
+import { averageStars, RATING_PARTS, type Rating, type RatingPart } from "@/lib/ratings";
 import { cn } from "@/lib/utils";
 
 const personOf = (r: Rating, part: RatingPart) => (part === "place" ? null : r[`${part}_id`]);
 
-function Stars({ value }: { value: number }) {
-  return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1 font-semibold tabular-nums", value <= LOW_STARS && "text-destructive")}>
-      {value}<Star className="size-3.5 fill-warning text-warning" aria-hidden />
-    </span>
-  );
-}
-
 /** Trang Đánh giá của khách (openspec `customer-ratings`), chỉ quản trị viên. */
-export function RatingsView({ rows, staff, range }: { rows: Rating[]; staff: StaffRef[]; range: DateRange }) {
+export function RatingsView({ rows, staff, range, sources }: { rows: Rating[]; staff: StaffRef[]; range: DateRange; sources: ReviewSource[] }) {
   const t = useTranslations("ratings");
   const format = useFormatter();
   const { range: shownRange, pending: loading, goRange } = useRangeNav("/ratings", range);
@@ -40,12 +33,6 @@ export function RatingsView({ rows, staff, range }: { rows: Rating[]; staff: Sta
   const [open, setOpen] = useState<Rating | null>(null);
 
   const shown = rows.filter((r) => (!sales || r.sales_id === sales) && (!master || r.master_id === master));
-  const average = (part: RatingPart) => {
-    const avg = averageStars(shown, part);
-    return avg === null ? DASH : <span className="inline-flex items-center gap-1.5">
-      {format.number(avg, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}<Star className="size-4 fill-warning text-warning" aria-hidden />
-    </span>;
-  };
   // Chỉ người có đánh giá trong khoảng ngày.
   const people = (key: "sales_id" | "master_id") => {
     const ids = new Set(rows.map((r) => r[key]));
@@ -67,6 +54,7 @@ export function RatingsView({ rows, staff, range }: { rows: Rating[]; staff: Sta
   ];
 
   return <Page>
+    <RatingTabs active="link" sources={sources} />
     <PageToolbar>
       <DateRangeFilter value={shownRange} onChange={goRange} />
       <Select allowClear showSearch={{ optionFilterProp: "title" }} placeholder={t("allSales")} value={sales} onChange={setSales} options={people("sales_id")} />
@@ -75,7 +63,7 @@ export function RatingsView({ rows, staff, range }: { rows: Rating[]; staff: Sta
     </PageToolbar>
     <div className={cn("fade-load grid grid-cols-2 gap-3 lg:grid-cols-4", loading && "is-loading")}>
       <StatCard label={t("count")} value={format.number(shown.length)} />
-      {RATING_PARTS.map((part) => <StatCard key={part} label={t(part)} value={average(part)} />)}
+      {RATING_PARTS.map((part) => <StatCard key={part} label={t(part)} value={<AverageStars value={averageStars(shown, part)} />} />)}
     </div>
     <DataTable<Rating> columns={columns} dataSource={shown} loading={loading} empty={t("empty")}
       mobileCard={(r) => <div className="flex min-w-0 flex-col gap-2">

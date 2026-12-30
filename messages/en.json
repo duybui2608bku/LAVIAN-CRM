@@ -2148,6 +2148,25 @@
     "empty": "No ratings in this date range",
     "detail": "Rating details",
     "language": "Language",
-    "device": "Device"
+    "device": "Device",
+    "linkTab": "Review link",
+    "import": "Import Excel",
+    "imported": "{count} new or changed reviews imported",
+    "skipped": "Skipped {count} rows without a name, stars or date",
+    "badFile": "Wrong file format: the columns Người đánh giá, Số sao, Ngày ước tính and Nội dung are required",
+    "importFailed": "Could not import. Please try again",
+    "translating": "Translating {count} reviews",
+    "translateFailed": "Some reviews are not translated yet. Reopen the page to continue",
+    "reviewedOn": "Review date",
+    "author": "Reviewer",
+    "stars": "Stars",
+    "content": "Review",
+    "details": "Service",
+    "reply": "Reply",
+    "search": "Search name or review",
+    "allStars": "All stars",
+    "starsOption": "{count} stars",
+    "average": "Average",
+    "low": "2 stars or lower"
   }
 }
