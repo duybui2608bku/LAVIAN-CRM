@@ -45,3 +45,15 @@ test("hedge: lượt đầu lỗi ngay → ném lỗi, không gọi thêm", asyn
   await assert.rejects(hedge(f.send, 60), /lỗi 0/);
   assert.equal(f.sent(), 1);
 });
+
+test("hedge: nhiều lượt liền nhau treo → gọi tiếp tới lượt trả lời được, huỷ các lượt treo", async () => {
+  const f = fake([5_000, 5_000, 5_000, 5]);
+  assert.equal(await hedge(f.send, 20, 5), 3);
+  assert.deepEqual(f.aborted, [0, 1, 2]);
+});
+
+test("hedge: không gọi quá số lượt tối đa", async () => {
+  const f = fake([250, 5_000, 5_000, 5]);
+  assert.equal(await hedge(f.send, 20, 3), 0);
+  assert.equal(f.sent(), 3);
+});

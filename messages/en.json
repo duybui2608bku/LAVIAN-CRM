@@ -1927,6 +1927,7 @@
     "aiBadAnswer": "The AI answered in the wrong format. Try again.",
     "potentialGone": "The customer already has an appointment or has left the list. Reload the page.",
     "smaxPaging": "Couldn't page through SMAX conversations.",
+    "smaxEmpty": "SMAX is overloaded and returned an empty list. Try again in a few minutes.",
     "tooManyThreads": "Too many conversations — choose a shorter date range.",
     "serviceInTours": "This service is used in tours — turn off Active instead of deleting.",
     "serviceInCards": "This service has been sold on treatment cards — turn off Active instead of deleting.",

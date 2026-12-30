@@ -1927,6 +1927,7 @@
     "aiBadAnswer": "Format jawaban AI salah. Coba lagi.",
     "potentialGone": "Pelanggan sudah punya janji temu atau sudah keluar dari daftar. Muat ulang halaman.",
     "smaxPaging": "Tidak bisa memuat halaman percakapan SMAX.",
+    "smaxEmpty": "SMAX sedang kelebihan beban dan mengembalikan daftar kosong. Coba lagi beberapa menit lagi.",
     "tooManyThreads": "Terlalu banyak percakapan — pilih rentang tanggal yang lebih pendek.",
     "serviceInTours": "Layanan dipakai di tour — matikan Aktif, jangan dihapus.",
     "serviceInCards": "Layanan sudah terjual di kartu perawatan — matikan Aktif, jangan dihapus.",

@@ -25,27 +25,33 @@ const SLICE_MS = 86_400_000; // chia khoảng ngày theo từng ngày để tả
 // Đo 2026-11-17 (30 ngày ~5000 hội thoại): tuần tự ~20s → 8 luồng ~4s. Cao hơn dễ bị SMAX trả 502.
 const CONCURRENCY = 8;
 const RETRIES = 3;
-const TIMEOUT = 10_000;
+const TIMEOUT = 45_000; // tổng thời gian cho 1 lượt đọc, gồm mọi lần thử lại (route tối đa 60 giây)
 // SMAX treo ngẫu nhiên từng lượt (đo 2026-12-25: ~1/30 lượt mất 6–10 giây, các lượt cùng lúc vẫn ~0,3 giây)
-// → quá mốc này chưa trả lời thì gọi thêm 1 lượt song song, lấy lượt về trước.
+// Đo 2026-12-30: có đợt SMAX nghẽn cả loạt 40 giây tới hơn 2 phút, lượt gửi sau có khi về trước lượt cũ.
+// → chưa trả lời thì gọi thêm lượt song song ở giây 2,5 / 7,5 / 17,5 / 37,5 (thưa dần để không dồn tải), lấy lượt về trước.
 const HEDGE_AFTER = 2_500;
+const HEDGE_MAX = 5;
+// Lúc nghẽn SMAX còn trả danh sách rỗng kèm mã 201 (đo 2026-12-30). Cả 7 kênh không có hội thoại nào chỉ đúng với
+// vài giờ đầu ngày (0h–6h có thể rỗng thật) → ngày bắt đầu từ 10 giờ tới 14 ngày trước mà rỗng thì báo lỗi, không ra số 0 sai.
+const EMPTY_OK_MS = 10 * 3_600_000;
+const EMPTY_CHECK_MS = 14 * 86_400_000;
 const IG_GRACE = 2_000; // báo cáo chờ lượt tra SĐT IG (phụ) thêm tối đa ngần này
 
 type ThreadsRes = { status?: number; message?: string; data?: InboxThread[] };
 
 /** POST có thử lại khi SMAX quá tải (429/5xx), treo hoặc rớt mạng. */
 async function post(body: string, token: string): Promise<Response> {
+  const deadline = AbortSignal.timeout(TIMEOUT);
   for (let attempt = 1; ; attempt++) {
     const res = await hedge((signal) => fetch(THREADS_API, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       cache: "no-store",
       body,
-      signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT)]),
-    }), HEDGE_AFTER)
+      signal: AbortSignal.any([signal, deadline]),
       // Đọc hết nội dung ngay ở đây để đứt giữa chừng cũng được thử lại.
-      .then(async (r) => new Response(await r.arrayBuffer(), { status: r.status }))
-      .catch((e: Error) => (attempt < RETRIES ? null : Promise.reject(e)));
+    }).then(async (r) => new Response(await r.arrayBuffer(), { status: r.status })), HEDGE_AFTER, HEDGE_MAX)
+      .catch((e: Error) => (attempt < RETRIES && !deadline.aborted ? null : Promise.reject(e)));
     if (res && (res.ok || attempt >= RETRIES || (res.status !== 429 && res.status < 500))) return res;
     await new Promise((r) => setTimeout(r, 400 * attempt));
   }
@@ -106,6 +112,9 @@ async function loadInboxThreads(from: string, to: string, { byCreated = false, t
           res.status === 401 ? await te("badSmaxToken") : (json?.message ?? `SMAX API ${res.status}`),
         );
       const data = json.data;
+      const age = Date.now() - Date.parse(start);
+      if (!data.length && !page && !tags.length && pages === PAGE_PIDS && age > EMPTY_OK_MS && age < EMPTY_CHECK_MS)
+        throw new Error(await te("smaxEmpty"));
       let added = 0;
       for (const t of data)
         if (!out.has(t.id)) {

@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-30 — Đọc SMAX qua được đợt treo nhiều lượt liền (openspec smax-hedge-retries)
+- **Thay đổi:** `/api/telesales-data` báo hết giờ vì SMAX nghẽn từng đợt (đo 30/12: 40 giây tới hơn 2 phút). Nay gọi thêm lượt ở giây 2,5 / 7,5 / 17,5 / 37,5, lấy lượt về trước; tổng chờ tối đa 45 giây. Lúc nghẽn SMAX còn trả danh sách rỗng kèm mã 201: cả 7 kênh rỗng thì báo lỗi, không ra số 0. Câu báo hết giờ bỏ số 15 giây.
+- **File ảnh hưởng:** `lib/{hedge,smax-threads}.ts` (+ test), `lib/errors/index.ts`, `messages/*.json`
+- **Còn dở / ghi chú:** chưa xem trên trang thật. SMAX nghẽn quá 45 giây thì vẫn báo lỗi.
+
 ### 2026-12-30 — Bảng Telesales không chờ lượt tra SĐT Instagram khi SMAX treo (openspec smax-ig-lookup-timeout)
 - **Thay đổi:** SMAX treo chập chờn làm cột Tin nhắn tải mãi. Có hội thoại rồi thì chỉ chờ lượt "Instagram có SĐT" thêm 2 giây (`IG_GRACE`); quá thì có thể đếm dư vài khách nhắn cả hai kênh.
 - **File ảnh hưởng:** `lib/smax-threads.ts`
