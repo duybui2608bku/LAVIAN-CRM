@@ -79,7 +79,7 @@ export function DocumentEditor({ doc }: { doc: DocumentRecord | null }) {
         title={doc ? t("editTitle") : t("newTitle")}
         actions={
           <>
-            <Button icon={<FileText className="size-4 text-info" />} onClick={() => setImportOpen(true)}>
+            <Button icon={<FileText className="size-4 text-primary" />} onClick={() => setImportOpen(true)}>
               {t("importGoogle")}
             </Button>
             <Link href={doc ? `/documents/${doc.id}` : "/documents"}>

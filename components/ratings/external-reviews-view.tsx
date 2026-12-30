@@ -119,7 +119,7 @@ export function ExternalReviewsView({ source, sources, rows, range, pending }: {
       <div className="truncate text-xs text-muted-foreground">{text(r, "author_info")}</div>
     </div> },
     { title: t("stars"), width: 80, render: (_, r) => <Stars value={r.stars} /> },
-    { title: t("content"), render: (_, r) => <div className="line-clamp-2 max-w-2xl wrap-break-word">{text(r, "content")}</div> },
+    { title: t("content"), render: (_, r) => <div className="wrap-break-word whitespace-pre-line">{text(r, "content")}</div> },
     { title: t("details"), width: 280, render: (_, r) => <div className="line-clamp-2 text-xs text-muted-foreground">{text(r, "details") || DASH}</div> },
   ];
 

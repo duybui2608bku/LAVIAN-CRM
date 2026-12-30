@@ -24,7 +24,7 @@ export function Productivity({ reply, replyLoading, late, fakes, canCheck, num, 
   const duration = (s: number) =>
     s < 60 ? t("sec", { s }) : s < 3600 ? t("minSec", { m: Math.floor(s / 60), s: s % 60 }) : t("hourMin", { h: Math.floor(s / 3600), m: Math.floor((s % 3600) / 60) });
   const rows: { key: string; label: string; icon: React.ElementType; tone: IconTone; value: string; sub: string | null; href?: string; loading?: boolean }[] = [
-    { key: "reply", label: t("reply"), icon: Timer, tone: "info", loading: replyLoading, value: reply?.seconds == null ? "—" : duration(reply.seconds),
+    { key: "reply", label: t("reply"), icon: Timer, tone: "primary", loading: replyLoading, value: reply?.seconds == null ? "—" : duration(reply.seconds),
       sub: reply ? t("replyCount", { n: num(reply.count) }) : null },
     { key: "late", label: t("followUpLate"), icon: PhoneMissed, tone: "warning", value: late == null ? "—" : num(late), sub: t("followUpLateSub"), href: "/customers/potential" },
     { key: "fake", label: t("fakeBookings"), icon: CalendarX2, tone: "destructive", value: fakes?.checked ? num(fakes.fake) : "—",

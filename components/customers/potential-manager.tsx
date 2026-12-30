@@ -252,7 +252,7 @@ export function PotentialManager({
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label={t("kpiTotal")} value={rows.length} icon={Users} />
         <StatCard label={t("kpiOverdue")} value={counts.overdue} tone={counts.overdue ? "destructive" : "muted"} icon={CircleAlert} iconTone="destructive" />
-        <StatCard label={t("kpiToday")} value={counts.today} icon={PhoneCall} iconTone="info" />
+        <StatCard label={t("kpiToday")} value={counts.today} icon={PhoneCall} />
         <StatCard label={t("kpiConverted")} value={convertedToday} icon={CalendarCheck} iconTone="success" />
       </div>
 

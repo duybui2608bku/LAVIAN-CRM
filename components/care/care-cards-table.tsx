@@ -149,7 +149,7 @@ export function CareCardsTable({ rows, journeys, chats, checkins, today, now, st
     { key: "notSent", value: sms("open"), icon: Clock, tone: "warning" },
     { key: "overdue", value: sms("overdue"), icon: TriangleAlert, tone: "destructive" },
     { key: "sent", value: sms("sent"), icon: CheckCheck, tone: "success" },
-    { key: "journeyDue", value: typed.filter((r) => isJourney(r.task) && bucket(r) === "todo").length, icon: CalendarClock, tone: "info" },
+    { key: "journeyDue", value: typed.filter((r) => isJourney(r.task) && bucket(r) === "todo").length, icon: CalendarClock, tone: "primary" },
     { key: "checked", value: doneRows.length, icon: HeartHandshake, tone: "primary" },
   ] as const;
   const count = (v: (typeof RANGES)[number]) =>

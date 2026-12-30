@@ -21,7 +21,7 @@ const TREND_PRESETS = ["today", "yesterday", "thisWeek", "lastWeek", "last7", "t
 type Series = { metric: TrendMetric; color: string };
 
 /** Mỗi ô 1 màu: bỏ bớt chỉ số thì chỉ số còn lại giữ màu. Số ô = số chỉ số so sánh tối đa. */
-const COLORS = ["var(--chart-1)", "var(--chart-4)", "var(--chart-5)"];
+const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)"];
 
 /**
  * Biểu đồ Theo ngày: tab kỳ riêng (không đổi ô số, phễu, bảng) + so sánh tối đa 3 chỉ số.

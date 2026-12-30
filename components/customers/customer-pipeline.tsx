@@ -37,9 +37,8 @@ export type PipelineAppointment = {
   service_categories: string[]; // nhóm dịch vụ — hiện sau SĐT ở ô Khách hàng
 };
 
-type Tone = "info" | "warning" | "primary" | "success";
+type Tone = "warning" | "primary" | "success";
 const TONE: Record<Tone, string> = {
-  info: "bg-info/10 text-info",
   warning: "bg-warning/10 text-warning",
   primary: "bg-primary/10 text-primary",
   success: "bg-success/10 text-success",
@@ -108,11 +107,11 @@ export function CustomerPipeline({
     {
       key: "messages",
       icon: MessageCircle,
-      tone: "info",
+      tone: "primary",
       value: loading || !messages ? null : (messages.value ?? null),
       error: loading ? undefined : messages?.error,
     },
-    { key: "data", icon: UserPlus, tone: "info", value: data.length },
+    { key: "data", icon: UserPlus, tone: "primary", value: data.length },
     { key: "booked", icon: CalendarDays, tone: "primary", value: appointments.filter((a) => bookedIn(a, rangeFrom, rangeTo)).length },
     {
       key: "deposited",
@@ -186,7 +185,7 @@ export function CustomerPipeline({
           <span className="font-normal text-muted-foreground"> · {rangeLabel}</span>
         </>,
         BarChart3,
-        "info",
+        "primary",
         dataCards,
       )}
       {group(t("appointmentGroup"), CalendarDays, "primary", appointmentCards)}

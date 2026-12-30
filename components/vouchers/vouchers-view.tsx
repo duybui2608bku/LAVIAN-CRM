@@ -74,7 +74,7 @@ export function VouchersView({ range, rows, staff }: { range: DateRange; rows: V
   return <Page>
     <div className={`fade-load grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 ${loading ? "is-loading" : ""}`}>
       <StatCard label={t("countCreated")} value={shown.length} icon={TicketPlus} />
-      <StatCard label={t("countUsed")} value={used.length} icon={TicketCheck} iconTone="info" />
+      <StatCard label={t("countUsed")} value={used.length} icon={TicketCheck} />
       <div className="col-span-2 sm:col-span-1">
         <StatCard label={t("totalDiscount")} value={fmtMoney(used.reduce((s, r) => s + (r.voucher_amount ?? 0), 0))}
           icon={HandCoins} iconTone="success" />

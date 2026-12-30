@@ -65,11 +65,11 @@ import {
 } from "@/lib/reports";
 import { cn } from "@/lib/utils";
 
-/** Màu biểu tượng theo bộ phận: Telesales xanh dương, Marketing tím, Sales xanh lá. */
+/** Màu biểu tượng theo bộ phận: Telesales tím, Marketing cam, Sales hồng. */
 const TEAMS = {
-  tele: { name: "Telesales", tone: "info" },
-  marketing: { name: "Marketing", tone: "primary" },
-  sales: { name: "Sales", tone: "success" },
+  tele: { name: "Telesales", tone: "primary" },
+  marketing: { name: "Marketing", tone: "warning" },
+  sales: { name: "Sales", tone: "pink" },
 } as const satisfies Record<string, { name: string; tone: IconTone }>;
 
 /** Ô số theo thứ tự hiện: `of` = tỉ lệ so với chỉ số nào, đứng cạnh số chính (khoá `reports.hint`), `sub` = chỉ số phụ dưới số chính. */

@@ -29,14 +29,14 @@ import { cn } from "@/lib/utils";
 type Result = Awaited<ReturnType<typeof getSmaxReport>>;
 
 // Cùng màu nguồn với donut trang Leader Telesales.
-const CHANNEL_COLOR: Record<InboxChannel, string> = { wa: "var(--chart-3)", ig: "var(--chart-5)" };
+const CHANNEL_COLOR: Record<InboxChannel, string> = { wa: "var(--chart-1)", ig: "var(--chart-3)" };
 // Icon + màu thẻ số liệu.
 const CARD_ICON: Record<string, [React.ElementType, IconTone]> = {
-  reEngaged: [Repeat, "info"],
+  reEngaged: [Repeat, "primary"],
   newCustomers: [UserPlus, "primary"],
   bookingTotal: [CalendarCheck, "primary"],
   bookingNew: [CalendarPlus, "warning"],
-  bookingOld: [CalendarClock, "info"],
+  bookingOld: [CalendarClock, "primary"],
   showUp: [CircleCheck, "success"],
 };
 

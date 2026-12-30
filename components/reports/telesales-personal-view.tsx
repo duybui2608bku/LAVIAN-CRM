@@ -112,12 +112,12 @@ export function TelesalesPersonalView({ staff, initialStaff, initialRange, initi
 
       <div className={cn("fade-load flex flex-col gap-4", pending && "is-loading")}>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5 compact:gap-2">
-          <StatCard label={t("messages")} icon={MessageSquareText} iconTone="info" loading={!smax} value={fromSmax(messages)}
+          <StatCard label={t("messages")} icon={MessageSquareText} loading={!smax} value={fromSmax(messages)}
             hint={smax?.data ? `${num(smax.data.ig.conversations)} Instagram · ${num(smax.data.wa.conversations)} WhatsApp` : BLANK} />
           <StatCard label={t("potential")} icon={Star} loading={!smax} value={fromSmax(potential)} hint={share("ofMessages", potential, messages) ?? BLANK} />
           <StatCard label={tt("card.bookings")} icon={Bookmark} value={count(cur?.bookings)} hint={share("ofMessages", cur?.bookings, messages) ?? BLANK} />
           <StatCard label={t("deposits")} icon={CreditCard} iconTone="success" value={count(cur?.deposits)} hint={share("ofBookings", cur?.deposits, cur?.bookings) ?? BLANK} />
-          <StatCard label={t("scheduled")} icon={CalendarDays} iconTone="info" value={count(cur?.scheduled)}
+          <StatCard label={t("scheduled")} icon={CalendarDays} value={count(cur?.scheduled)}
             hint={cur ? t("confirmSplit", { yes: num(cur.confirmed), no: num(cur.scheduled - cur.confirmed) }) : BLANK} />
           <StatCard label={t("outcome.arrived")} icon={UserCheck} iconTone="success" value={count(cur?.arrived)} hint={cur ? t("sameDay", { n: num(cur.sameDay) }) : BLANK} />
           <StatCard label={t("bought")} icon={ShoppingBag} iconTone="success" value={count(cur?.bought)} hint={share("ofArrived", cur?.bought, cur?.arrived) ?? BLANK} />

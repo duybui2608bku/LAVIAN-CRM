@@ -12,8 +12,8 @@ import type { IconTone } from "@/components/common/stat-card";
 // Icon + màu thẻ số liệu — cùng bộ với trang Báo cáo.
 const CARD_ICON: Record<string, [React.ElementType, IconTone]> = {
   spend: [Wallet, "primary"],
-  messages: [MessageCircle, "info"],
-  costPerMessage: [Calculator, "info"],
+  messages: [MessageCircle, "primary"],
+  costPerMessage: [Calculator, "primary"],
   leads: [Sparkles, "success"],
   costPerLead: [Calculator, "success"],
   colBooking: [CalendarCheck, "primary"],

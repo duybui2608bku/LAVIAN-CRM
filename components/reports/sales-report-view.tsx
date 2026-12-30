@@ -22,6 +22,7 @@ import { DeltaHint } from "@/components/reports/delta-hint";
 import { Rank } from "@/components/reports/rank-badge";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { useMoney } from "@/hooks/use-money";
+import { chartColor } from "@/lib/chart-colors";
 import { formatPct } from "@/lib/percent";
 import { ratio, SALES_RATE } from "@/lib/reports";
 import type { SalesReportData, SalesTotals, SellerRow } from "@/lib/sales-report";
@@ -73,11 +74,11 @@ export function SalesReportView({ team }: { team: boolean }) {
             hint={<DeltaHint cur={total?.cards} prev={data?.prev.cards} note={avg == null ? null : t("average", { value: fmtMoney(Math.round(avg)) })} />} />
           <StatCard label={t("perBuyer")} icon={ShoppingBag} loading={!report} value={value(avgBuyer == null ? undefined : Math.round(avgBuyer))}
             hint={<DeltaHint cur={avgBuyer} prev={perBuyer(data?.prev)} note={total ? t("buyers", { n: num(total.buyers) }) : null} />} />
-          <StatCard label={t("closeRate")} icon={Target} iconTone="info" loading={!report} value={pct(total ? ratio(total.cards, total.expected) : null)}
+          <StatCard label={t("closeRate")} icon={Target} loading={!report} value={pct(total ? ratio(total.cards, total.expected) : null)}
             hint={total ? t("ofExpected", { n: num(total.expected) }) : null} />
           <StatCard label={t("noPurchase")} icon={UserX} iconTone="destructive" loading={!report} value={total ? num(total.noPurchase) : "—"}
             hint={total?.expected ? t("shareOfExpected", { pct: pct(ratio(total.noPurchase, total.expected)) }) : null} />
-          <StatCard label={t("upsale")} icon={TrendingUp} iconTone="info" loading={!report} value={value(total?.upsale)}
+          <StatCard label={t("upsale")} icon={TrendingUp} loading={!report} value={value(total?.upsale)}
             hint={<DeltaHint cur={total?.upsale} prev={data?.prev.upsale} />} />
           <StatCard label={t("dueNow")} icon={HandCoins} iconTone="warning" loading={!report} value={value(total?.due)}
             hint={total ? t("dueCards", { n: num(total.dueCards) }) : null} />
@@ -118,9 +119,6 @@ function NoPurchaseTable({ reasons, loading }: { reasons: SalesReportData["reaso
   );
 }
 
-/** Màu thanh tỷ trọng, theo thứ tự dòng. */
-const SHARE_COLORS = ["var(--chart-2)", "var(--chart-5)", "var(--chart-3)", "var(--chart-4)", "var(--chart-1)"];
-
 export function SalesTeamTable({ data, loading, ranked, only }: {
   data: Pick<SalesReportData, "cur" | "sellers"> | null;
   loading: boolean;
@@ -158,22 +156,22 @@ export function SalesTeamTable({ data, loading, ranked, only }: {
   // Cột theo nhóm, dùng chung cho dòng Sales, dòng Tổng và điện thoại. `strong` = cột chính của nhóm.
   type Cell = { key: string; title: string; strong?: boolean; sort: (r: SalesTotals) => number; render: (r: SalesTotals) => React.ReactNode };
   const groups: { key: string; tone: GroupTone; title: string; cells: Cell[] }[] = [
-    { key: "customers", tone: "info", title: t("group.customers"), cells: [
+    { key: "customers", tone: "primary", title: t("group.customers"), cells: [
       { key: "arrived", title: t("arrived"), sort: (r) => r.arrived, render: (r) => cell(r.arrived, num(r.arrived)) },
       { key: "bought", title: t("bought"), sort: (r) => r.buyers, render: (r) => cell(r.buyers, num(r.buyers), share("bought", ratio(r.buyers, r.arrived))) },
     ] },
-    { key: "revenue", tone: "success", title: t("group.revenue"), cells: [
+    { key: "revenue", tone: "warning", title: t("group.revenue"), cells: [
       { key: "value", title: t("value"), strong: true, sort: (r) => r.value, render: (r) => money(r.value) },
       { key: "collected", title: t("collected"), sort: (r) => r.collected,
         render: (r) => money(r.collected, share("paid", ratio(r.collected, r.value)), "text-success") },
       { key: "due", title: t("due"), sort: (r) => r.due, render: (r) => money(r.due, null, "text-warning") },
     ] },
-    { key: "performance", tone: "primary", title: t("group.performance"), cells: [
+    { key: "performance", tone: "pink", title: t("group.performance"), cells: [
       { key: "perBuyer", title: t("perBuyer"), sort: aov, render: (r) => money(aov(r), t("sub.cards", { n: num(r.cards) })) },
       { key: "upsale", title: t("upsale"), sort: (r) => r.upsale, render: (r) => money(r.upsale, t("sub.cards", { n: num(r.upsaleCards) })) },
       { key: "voucher", title: t("voucher"), sort: (r) => r.discount, render: (r) => money(r.discount, t("sub.cards", { n: num(r.vouchers) })) },
     ] },
-    { key: "income", tone: "warning", title: t("group.income"), cells: [
+    { key: "income", tone: "primary", title: t("group.income"), cells: [
       { key: "commission", title: t("commission", { rate: SALES_RATE * 100 }), strong: true, sort: (r) => r.commission, render: (r) => money(r.commission) },
     ] },
   ];
@@ -226,7 +224,7 @@ export function SalesTeamTable({ data, loading, ranked, only }: {
 function RevenueShare({ sellers }: { sellers: readonly SellerRow[] }) {
   const t = useTranslations("salesReport");
   const locale = useLocale();
-  const rows = sellers.filter((s) => s.value > 0).map((s, i) => ({ ...s, color: SHARE_COLORS[i % SHARE_COLORS.length] }));
+  const rows = sellers.filter((s) => s.value > 0).map((s, i) => ({ ...s, color: chartColor(i) }));
   const sum = rows.reduce((n, s) => n + s.value, 0);
   if (rows.length < 2) return null;
   return (

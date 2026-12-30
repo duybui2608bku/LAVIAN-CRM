@@ -70,7 +70,7 @@ export function ReferralsView({ referrers, customers, payouts, staff, isAdmin }:
     <PageHeader title={t("title")} />
     <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
       <StatCard label={t("count")} value={shown.length} icon={Handshake} />
-      <StatCard label={t("commission", { rate: REFERRAL_RATE * 100 })} value={fmtMoney(sum("commission"))} icon={ReceiptText} iconTone="info" />
+      <StatCard label={t("commission", { rate: REFERRAL_RATE * 100 })} value={fmtMoney(sum("commission"))} icon={ReceiptText} />
       <StatCard label={t("paid")} value={fmtMoney(sum("paid"))} icon={HandCoins} iconTone="success" />
       <StatCard label={t("owed")} value={fmtMoney(sum("owed"))} icon={Wallet} iconTone="warning" />
     </div>

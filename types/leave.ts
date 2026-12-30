@@ -19,10 +19,10 @@ export const LEAVE_STATUS_COLOR: Record<LeaveStatus, string> = {
 
 /** Màu loại nghỉ (thanh trên lịch + chấm) — luôn đi kèm chữ, không chỉ dựa vào màu. */
 export const LEAVE_KIND_COLOR: Record<LeaveKind, string> = {
-  annual: "#684fd4",
-  sick: "#e5484d",
-  unpaid: "#d97706",
-  other: "#64748b",
+  annual: "var(--primary)",
+  sick: "var(--destructive)",
+  unpaid: "var(--warning)",
+  other: "var(--muted-foreground)",
 };
 
 /** Điều kiện tự duyệt chưa đạt lúc gửi đơn (trigger DB ghi, migration 20261222100000); rỗng = đủ điều kiện. */

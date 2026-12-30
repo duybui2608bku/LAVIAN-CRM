@@ -19,7 +19,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 
 ### Kỹ thuật
 - **Next.js 16** App Router, `app/` ở gốc, alias `@/*`. Middleware đổi thành `proxy.ts`; `cookies()` là async; trang lỗi dùng `unstable_retry`. Đọc `node_modules/next/dist/docs/` trước khi viết.
-- **Giao diện = Ant Design 6** (không còn shadcn, Radix, sonner, react-hook-form). Tailwind chỉ để bố cục. Toast ở `lib/toast.ts`. Màu chỉ lấy từ token.
+- **Giao diện = Ant Design 6** (không còn shadcn, Radix, sonner, react-hook-form). Tailwind chỉ để bố cục. Toast ở `lib/toast.ts`. Màu chỉ lấy từ token: số liệu, nhóm cột dùng 3 màu tím / cam / hồng (`--chart-1..3`, thêm thì `chartColor`), xanh lá = tốt, đỏ = xấu; không thêm màu khác.
 - **Supabase** `fghnzykhcbvkfyxqehcd` là DB thật, không có DB thử. Client chỉ dùng publishable key; secret key chỉ ở server (`lib/supabase/admin.ts`).
 - **Migration** chạy tay ở SQL Editor. Trước khi chạy: `scripts/db-dump.ps1`. Sau khi chạy: `supabase/checks/money.sql`.
 - **Kiểm tra:** `npm run typecheck`, `npm run lint`, `npm test`; GitHub Actions chạy cả ba ở mỗi PR (`.github/workflows/ci.yml`).
@@ -81,6 +81,12 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **Thay đổi:** SMAX treo chập chờn làm cột Tin nhắn tải mãi. Có hội thoại rồi thì chỉ chờ lượt "Instagram có SĐT" thêm 2 giây (`IG_GRACE`); quá thì có thể đếm dư vài khách nhắn cả hai kênh.
 - **File ảnh hưởng:** `lib/smax-threads.ts`
 - **Còn dở / ghi chú:** chưa xem trên trang thật. Lượt tải hội thoại chính bị treo thì vẫn chờ tới khoảng 30 giây rồi báo lỗi.
+
+### 2026-12-30 — Cả hệ thống dùng chung 3 màu tím, cam, hồng (openspec unified-colors)
+- **Thay đổi:** nhóm cột ở bảng Telesales, Sales, Master dùng đúng 3 màu của biểu đồ Theo ngày. Bỏ xanh dương (`--info`), bỏ `--chart-4`, `--chart-5`; biểu đồ hơn 3 mục dùng sắc nhạt của 3 màu (`chartColor`). Màu Tag của antd, kể cả màu lưu trong DB, quy về bảng màu này ở `antd-provider.tsx`. Xanh lá, đỏ chỉ còn nghĩa tốt / xấu. Không có migration.
+- **File ảnh hưởng:** `app/globals.css`, `components/common/{antd-provider,stat-card}.tsx`, `components/reports/*`, `components/customers/*`, `lib/{chart-colors,assistant-knowledge}.ts`, `types/leave.ts`
+- **Kèm theo:** cột Nội dung ở tab Google Maps (`external-reviews-view.tsx`) hiện đủ chữ, rộng hết bảng.
+- **Còn dở / ghi chú:** chưa xem trên trang thật. Giữ nguyên màu logo WhatsApp / Instagram, huy hiệu hạng, trang `/review`, ảnh voucher, hình thời tiết.
 
 ### 2026-12-30 — Bảng Chi tiết theo Master chia nhóm theo demo (openspec master-table-groups)
 - **Thay đổi:** tiêu đề 2 tầng Lượt thực hiện, Doanh thu và hoa hồng, Đánh giá của khách hàng ở Báo cáo Master và Báo cáo; thêm số hoá đơn, đánh giá theo Master (Tốt 4–5 sao, Trung tính 3, Xấu 1–2; mỗi khách 1 lần cho mỗi Master, lấy lần mới nhất), ô chọn 1 Master. Bỏ cột Chưa xác nhận (còn ở ô số). "Công tour" → "Hoa hồng" ở báo cáo này. Master Leader thấy số tổng đánh giá: server đọc `ratings` bằng admin client sau khi kiểm quyền, RLS giữ nguyên. Không có migration.

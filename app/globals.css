@@ -29,7 +29,7 @@
   --color-destructive: var(--destructive);
   --color-success: var(--success);
   --color-warning: var(--warning);
-  --color-info: var(--info);
+  --color-pink: var(--chart-3);
   --radius-sm: 6px;
   --radius-md: var(--radius);
   --radius-lg: var(--radius);
@@ -81,12 +81,11 @@
   --destructive: #d92d20;
   --success: #16834a;
   --warning: #d97706;
-  --info: #2563eb;
+  /* Cả hệ thống chỉ 3 màu số liệu: tím, cam, hồng. Cần thêm màu thì lấy sắc nhạt bằng `chartColor` (lib/chart-colors.ts).
+     Xanh lá = tốt, đỏ = xấu / lỗi, không dùng để trang trí. */
   --chart-1: #684fd4;
-  --chart-2: #2563eb;
-  --chart-3: #16834a;
-  --chart-4: #d97706;
-  --chart-5: #db2777;
+  --chart-2: #d97706;
+  --chart-3: #db2777;
   --radius: 8px;
   color-scheme: light;
 }
@@ -106,12 +105,9 @@
   --destructive: #ff6b6b;
   --success: #48d58b;
   --warning: #f6b94a;
-  --info: #72a7ff;
   --chart-1: #9b87f5;
-  --chart-2: #72a7ff;
-  --chart-3: #48d58b;
-  --chart-4: #f6b94a;
-  --chart-5: #f47fb3;
+  --chart-2: #f6b94a;
+  --chart-3: #f47fb3;
 }
 
 @layer base {
