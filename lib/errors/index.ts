@@ -45,8 +45,8 @@ export function normalizeError(err: unknown): AppError {
 
   // AbortSignal.timeout(15_000) ở các lời gọi dịch vụ ngoài (SMAX, Facebook, Pancake, Google).
   if (isRecord(err) && err.name === "TimeoutError") {
-    report("error", "TIMEOUT", "dịch vụ ngoài không trả lời sau 15 giây");
-    return new AppError("Không trả lời sau 15 giây. Thử lại sau ít phút.", { code: "TIMEOUT", cause: err });
+    report("error", "TIMEOUT", "dịch vụ ngoài không trả lời");
+    return new AppError("Dịch vụ ngoài chưa trả lời. Thử lại sau ít phút.", { code: "TIMEOUT", cause: err });
   }
 
   if (err instanceof ZodError) {

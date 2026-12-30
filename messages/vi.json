@@ -1927,6 +1927,7 @@
     "aiBadAnswer": "AI trả lời sai định dạng, hãy thử lại.",
     "potentialGone": "Khách đã có lịch hẹn hoặc đã rời danh sách. Tải lại trang.",
     "smaxPaging": "Không phân trang được hội thoại SMAX.",
+    "smaxEmpty": "SMAX đang quá tải, trả về danh sách rỗng. Thử lại sau ít phút.",
     "tooManyThreads": "Quá nhiều hội thoại — chọn khoảng ngày ngắn hơn.",
     "serviceInTours": "Dịch vụ đã dùng trong tour — hãy tắt Kích hoạt thay vì xóa.",
     "serviceInCards": "Dịch vụ đã bán trong thẻ liệu trình — hãy tắt Kích hoạt thay vì xóa.",
