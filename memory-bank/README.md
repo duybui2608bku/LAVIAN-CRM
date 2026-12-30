@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-30 — Lịch hẹn là con của Booking (openspec appointment-child-of-booking)
+- **Thay đổi:** Lịch hẹn = Booking tạo trong kỳ và hẹn trong kỳ (`scheduledIn`, `lib/kpi.ts`). Báo cáo: bỏ ô Tiềm năng, thêm ô Lịch hẹn. Bảng Hiệu suất nhân viên Telesales (cả Báo cáo Telesales): Lịch hẹn và cột kết quả theo cách này; trang Hiệu suất cá nhân cũng vậy. Ô Đã đến vẫn theo ngày hẹn, gồm Booking kỳ trước, nên cao hơn bảng. Không có migration.
+- **File ảnh hưởng:** `lib/{kpi,reports,telesales-report,telesales-personal,assistant-knowledge}.ts` (+ test), `app/(app)/{reports,customers/performance}/actions.ts`, `components/reports/reports-view.tsx`, `messages/*.json`
+- **Còn dở / ghi chú:** chưa xem trên trang thật.
+
 ### 2026-12-30 — Bảng Telesales thêm cột Khách đến / Data (openspec telesales-arrived-data)
 - **Thay đổi:** cột cuối bảng Hiệu suất nhân viên Telesales (Báo cáo Telesales và Báo cáo) = Khách đến chia Tin nhắn mới (Data). Dòng Tổng chỉ lấy khách đến của nhân viên có tag SMAX. Không có migration.
 - **File ảnh hưởng:** `components/reports/telesales-report-view.tsx`, `lib/{telesales-report,assistant-knowledge}.ts`, `messages/*.json`

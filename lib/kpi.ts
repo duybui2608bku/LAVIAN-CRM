@@ -2,6 +2,8 @@
  * Định nghĩa KPI dùng chung (sếp chốt 2026-11-27) — /reports, Báo cáo Telesales, pipeline /customers, Đặt lịch,
  * Quản lý bán hàng đều tính theo file này. Đổi định nghĩa → chỉ sửa ở đây.
  *  - Đặt lịch       = lịch hẹn có NGÀY TẠO trong kỳ (`bookedIn`).
+ *  - Lịch hẹn       = trong số Booking tạo trong kỳ, lịch có ngày hẹn cũng trong kỳ (`scheduledIn`) — con của Booking, không trừ khỏi
+ *                     Booking (chủ dự án chốt 2026-12-30; /reports, bảng nhân viên Telesales, Hiệu suất cá nhân).
  *  - Đã đến         = lịch có NGÀY HẸN trong kỳ và `visit_status` đã đến (`arrivedIn`).
  *  - Mua            = thẻ liệu trình chưa huỷ TẠO trong kỳ. Tỉ lệ chốt ở Báo cáo Sales = Mua / khách có hẹn (lib/sales-report.ts).
  *  - Data           = khách TẠO trong kỳ, theo nguồn đang chọn (CRM / sheet cũ) — không trang nào tự cộng thêm nguồn khác.
@@ -38,6 +40,10 @@ export const bookedIn = (a: { created_at: string }, from: string, to: string) =>
   const day = vnDay(a.created_at);
   return day >= from && day <= to;
 };
+
+/** Lịch được tính "Lịch hẹn" trong kỳ [from, to]: Booking tạo trong kỳ và hẹn trong kỳ. */
+export const scheduledIn = (a: { created_at: string; scheduled_at: string }, from: string, to: string) =>
+  bookedIn(a, from, to) && dayInRange(a.scheduled_at, from, to);
 
 /** Lịch được tính "Đã đến" trong kỳ [from, to]: ngày hẹn trong kỳ và khách đã đến. */
 export const arrivedIn = (a: { scheduled_at: string; visit_status: string }, from: string, to: string) => {

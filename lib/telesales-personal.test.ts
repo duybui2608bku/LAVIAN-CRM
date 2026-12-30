@@ -30,13 +30,14 @@ test("lịch huỷ, đổi ở ngày sắp tới vẫn là đã có kết quả"
   assert.equal(outcomeOf({ scheduled_at, visit_status: "rescheduled" }, NOW), "rescheduled");
 });
 
-test("Booking theo ngày tạo, lịch hẹn theo ngày hẹn", () => {
+test("Lịch hẹn là con của Booking: bỏ Booking kỳ trước và lịch hẹn sau kỳ", () => {
   const early = appt({ created_at: "2026-12-13T16:59:00Z", visit_status: "done" }); // 23:59 ngày 13 → đặt trước kỳ, đến trong kỳ
+  const later = appt({ scheduled_at: "2027-03-01T03:00:00Z" });
   const today = appt({ created_at: "2026-12-14T17:00:00Z", visit_status: "done", customer: { deposit_amount: 500_000, source: "whatsapp" } }); // 00:00 ngày 15
-  const { cur, days, sources } = buildPersonalReport({ ...RANGE, appointments: [early, today, today], sold: new Set([early.id]) });
-  assert.deepEqual([cur.bookings, cur.deposits, cur.arrived, cur.sameDay, cur.bought], [1, 1, 2, 1, 1]);
-  assert.deepEqual([sources.instagrams.arrived, sources.whatsapp.arrived, sources.other.arrived], [1, 1, 0]);
-  assert.deepEqual([sources.instagrams.bookings, sources.instagrams.bought, sources.whatsapp.bookings], [0, 1, 1]);
+  const { cur, days, sources } = buildPersonalReport({ ...RANGE, appointments: [early, later, today, today], sold: new Set([early.id, today.id]) });
+  assert.deepEqual([cur.bookings, cur.deposits, cur.scheduled, cur.arrived, cur.sameDay, cur.bought], [2, 1, 1, 1, 1, 1]);
+  assert.deepEqual([sources.instagrams.arrived, sources.whatsapp.arrived, sources.other.arrived], [0, 1, 0]);
+  assert.deepEqual([sources.instagrams.bookings, sources.instagrams.bought, sources.whatsapp.bookings], [1, 0, 1]);
   assert.deepEqual(days.map((d) => d.date), ["2026-12-14", "2026-12-15", "2026-12-16"]);
 });
 

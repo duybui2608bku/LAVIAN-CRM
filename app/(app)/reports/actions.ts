@@ -24,7 +24,7 @@ type Seller = { id: string; user_name: string; avatar_url: string | null } | nul
 type CardPeople = { seller: Seller; appointment: { sales: Seller } | null };
 const PEOPLE = "seller:profiles!created_by(id, user_name, avatar_url), appointment:clinic_appointments(sales:profiles!sales_id(id, user_name, avatar_url))";
 
-type Booked = BookingDetail & { customer: { deposit_amount: number | null } | null };
+type Booked = BookingDetail & { scheduled_at: string; customer: { deposit_amount: number | null } | null };
 
 export interface Report {
   /** Currency tài khoản ads (vd. "IDR"); null khi FB lỗi. */
@@ -65,8 +65,8 @@ async function hiddenSheet(db: Awaited<ReturnType<typeof createClient>>, range: 
   return customers || bookings || revenue ? { customers, bookings, revenue } : null;
 }
 
-/** Số từng ngày của [start, to]: quảng cáo + CRM. Nguồn nào lỗi thì cột đó null, câu báo ở `errors`. */
-async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, start: string, to: string, source: ReportSource) {
+/** Số từng ngày của [start, to]: quảng cáo + CRM. `current` = ngày đầu kỳ đang xem. Nguồn nào lỗi thì cột đó null, câu báo ở `errors`. */
+async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, start: string, to: string, source: ReportSource, current = start) {
   const by = <Q,>(q: Q, col?: string) => bySource(q, source, col);
   const range = supaRange(start, to);
   const [fb, customers, booked, visits, cards, payments, refunds] = await Promise.allSettled([
@@ -85,7 +85,7 @@ async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, sta
     fetchAll<Booked>((a, b) =>
       by(supabase
         .from("clinic_appointments")
-        .select("created_at, customer:customers(created_at, source, deposit_amount)")
+        .select("created_at, scheduled_at, customer:customers(created_at, source, deposit_amount)")
         .is("deleted_at", null)
         .gte("created_at", range.start)
         .lt("created_at", range.end))
@@ -169,7 +169,7 @@ async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, sta
       ? (cards.value as unknown as (Parameters<typeof cardMoney>[0] & { created_at: string })[]).map((c) => ({ created_at: c.created_at, value: cardMoney(c).value }))
       : null,
     money,
-  });
+  }, Date.now(), current);
   return {
     rows, errors, money, sellers,
     currency: fb.status === "fulfilled" ? fb.value.currency : null,
@@ -201,7 +201,7 @@ export async function getReport(from: string, to: string, source: ReportSource =
 
   const supabase = await createClient();
   const [daily, [hidden, master, telesales, team]] = await Promise.all([
-    loadDaily(supabase, previous.from, to, source),
+    loadDaily(supabase, previous.from, to, source, from),
     Promise.allSettled([
       SHEET_ENABLED && source === "crm" ? hiddenSheet(supabase, supaRange(from, to)) : null,
       source !== "sheet" && canViewMasterReport(me) ? getMasterReport(from, to) : null,

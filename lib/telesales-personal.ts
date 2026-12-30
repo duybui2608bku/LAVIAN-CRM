@@ -2,7 +2,7 @@
  * Hiệu suất cá nhân của Telesales (/customers/performance, openspec `telesales-personal-report`) — hàm thuần, có test.
  * Ngày là `YYYY-MM-DD` theo UTC+7. Lịch đã lọc theo người ở server.
  *  - Booking, Booking có cọc = lịch TẠO trong kỳ (cọc: khách có tiền cọc > 0).
- *  - Lịch hẹn = lịch có NGÀY HẸN trong kỳ, mỗi lịch đúng 1 kết quả (`OUTCOMES`).
+ *  - Lịch hẹn = trong số Booking đó, lịch có NGÀY HẸN cũng trong kỳ (`scheduledIn` ở lib/kpi.ts); theo ngày thì xếp vào ngày hẹn. Mỗi lịch đúng 1 kết quả (`OUTCOMES`).
  *  - Tỉ lệ đến = Khách đến / Lịch hẹn, gồm cả lịch chưa tới giờ (theo bản demo của chủ dự án).
  *  - Khách mua = khách đến mà lịch có thẻ (`soldAppointmentIds`).
  */
@@ -56,7 +56,7 @@ export function buildPersonalReport({ from, to, now, appointments, sold }: {
   from: string;
   to: string;
   now: number;
-  /** Lịch tạo hoặc hẹn trong [from, to]. */
+  /** Lịch tạo trong [from, to]. */
   appointments: readonly PersonalAppointment[];
   sold: ReadonlySet<string>;
 }): PersonalReport {
@@ -70,7 +70,8 @@ export function buildPersonalReport({ from, to, now, appointments, sold }: {
     const visit = vnDay(a.scheduled_at);
     const source = sources[sourceOf(a.customer.source)];
     const booked = byDay.get(created);
-    if (booked) for (const s of [booked, source]) {
+    if (!booked) continue; // Booking từ kỳ trước: cả lịch hẹn, kết quả đều không tính
+    for (const s of [booked, source]) {
       s.bookings++;
       if (hasDeposit(a.customer.deposit_amount)) s.deposits++;
     }
