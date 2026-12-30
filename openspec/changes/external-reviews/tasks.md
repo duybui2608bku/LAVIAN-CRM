@@ -1,0 +1,9 @@
+- [x] Migration `review_sources`, `external_reviews`
+- [x] Đọc file Excel, gộp với dữ liệu cũ (có test)
+- [x] Dịch AI vi / en / id, lưu DB
+- [x] Tab theo nguồn ở `/ratings`
+- [x] Cập nhật `lib/assistant-knowledge.ts`
+- [x] typecheck, lint, test
+- [x] Chạy migration trên Supabase (30/12/2026)
+- [x] Nhập file Google Maps 29/12/2026
+- [ ] Xem trên trình duyệt

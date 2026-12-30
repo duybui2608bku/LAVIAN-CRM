@@ -2148,6 +2148,25 @@
     "empty": "Không có đánh giá nào trong khoảng ngày này",
     "detail": "Chi tiết đánh giá",
     "language": "Ngôn ngữ",
-    "device": "Thiết bị"
+    "device": "Thiết bị",
+    "linkTab": "Link đánh giá",
+    "import": "Nhập Excel",
+    "imported": "Đã nhập {count} đánh giá mới hoặc có thay đổi",
+    "skipped": "Bỏ qua {count} dòng thiếu tên, số sao hoặc ngày",
+    "badFile": "File không đúng mẫu: cần các cột Người đánh giá, Số sao, Ngày ước tính, Nội dung",
+    "importFailed": "Chưa nhập được, hãy thử lại",
+    "translating": "Đang dịch {count} đánh giá",
+    "translateFailed": "Chưa dịch hết, mở lại trang để dịch tiếp",
+    "reviewedOn": "Ngày đánh giá",
+    "author": "Người đánh giá",
+    "stars": "Số sao",
+    "content": "Nội dung",
+    "details": "Dịch vụ",
+    "reply": "Phản hồi",
+    "search": "Tìm tên, nội dung",
+    "allStars": "Mọi số sao",
+    "starsOption": "{count} sao",
+    "average": "Điểm trung bình",
+    "low": "Từ 2 sao trở xuống"
   }
 }

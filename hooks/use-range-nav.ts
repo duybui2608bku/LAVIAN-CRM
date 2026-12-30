@@ -18,7 +18,7 @@ export function useRangeNav(path: string, current: DateRange) {
     const next = { from, to: to || from };
     start(() => {
       setRange(next);
-      router.push(`${path}?from=${next.from}&to=${next.to}`, { scroll: false });
+      router.push(`${path}${path.includes("?") ? "&" : "?"}from=${next.from}&to=${next.to}`, { scroll: false });
     });
   };
   return { range, pending, goRange };

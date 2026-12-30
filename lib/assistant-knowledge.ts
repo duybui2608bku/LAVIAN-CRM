@@ -347,13 +347,17 @@ Hoàn và huỷ:
   {
     id: "ratings",
     href: "/ratings",
-    overview: "{nav.ratings}: khách chấm sao Sales, Master và cơ sở qua link; quản trị viên xem kết quả.",
+    overview: "{nav.ratings}: khách chấm sao Sales, Master và cơ sở qua link, cùng đánh giá trên Google Maps; quản trị viên xem kết quả.",
     detail: `
-- Chỉ quản trị viên mở được {nav.ratings}. Mỗi dòng là một lượt khách gửi từ {common.reviewLink}, link chung hoặc link riêng ở {nav.bookings}.
+- Chỉ quản trị viên mở được {nav.ratings}. Trang chia tab theo loại: {ratings.linkTab} và Google Maps.
+- Tab {ratings.linkTab}: mỗi dòng là một lượt khách gửi từ {common.reviewLink}, link chung hoặc link riêng ở {nav.bookings}.
 - Lọc theo ngày gửi, Sales, Master. {ratings.count} và điểm trung bình của từng mục tính theo đúng bộ lọc đang chọn.
 - Từ 2 sao trở xuống tô đỏ. Bấm vào dòng để đọc đủ góp ý, lúc gửi, ngôn ngữ và thiết bị của khách.
 - Lượt gửi từ link chung là ẩn danh. Lượt từ link riêng có lưu lịch hẹn, nhưng trang này chưa hiện tên khách. Không sửa hay xoá được trong CRM.
-- Một mạng gửi tối đa 20 lượt mỗi giờ; quá thì khách thấy câu {review.tooMany}`,
+- Một mạng gửi tối đa 20 lượt mỗi giờ; quá thì khách thấy câu {review.tooMany}
+- Tab Google Maps: mỗi đánh giá có một số sao chung, không gắn với Sales hay Master. CRM không tự lấy từ Google: bấm {ratings.import} để đưa file .xlsx vào. Nhập lại file mới thì thêm người mới, cập nhật người cũ, không bị trùng. Đánh giá đã xoá trên Google vẫn còn trong CRM.
+- Nhập xong, AI tự dịch sang tiếng Việt, Anh, Indonesia; đổi ngôn ngữ CRM là nội dung đổi theo. Đang dịch dở mà đóng trang thì mở lại trang sẽ dịch tiếp. Góp ý ở tab {ratings.linkTab} không được dịch.
+- {ratings.reviewedOn} ở tab Google Maps là ngày ước tính vì Google chỉ ghi kiểu "2 tháng trước", có thể lệch vài tuần. Tab này mặc định hiện mọi ngày; {ratings.average} và {ratings.low} tính theo bộ lọc đang chọn.`,
   },
   {
     id: "services",

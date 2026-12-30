@@ -63,7 +63,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **Tỷ giá IDR / VND:** Frankfurter, lỗi thì fawazahmed0 (miễn phí, không cần khoá), server lưu tạm 6 giờ; cả hai lỗi thì dùng tỷ giá gần nhất, chưa có thì `FALLBACK_RATE`.
 - **Facebook Ads:** 3 tài khoản ở `FB_AD_ACCOUNTS` (`lib/marketing.ts`). `FB_TOKEN` có hạn; hết hạn hoặc thiếu quyền ở 1 tài khoản là cả số quảng cáo báo lỗi.
 - **SMAX** (`SMAX_TOKEN`), **Pancake** (`PANCAKE_JWT`, khách WhatsApp đến từ quảng cáo nào), **Meta CAPI** (gửi sự kiện Lead / Schedule / Purchase).
-- **Beeknoee** (`BEEKNOEE_API_KEY`, chuẩn OpenAI, **trả phí theo token từ 24/12/2026**): Kiểm tra booking, Lý do chưa đặt lịch và Trợ lý CRM. Model ở `lib/beeknoee.ts`. Hết số dư thì cả ba ngừng chạy.
+- **Beeknoee** (`BEEKNOEE_API_KEY`, chuẩn OpenAI, **trả phí theo token từ 24/12/2026**): Kiểm tra booking, Lý do chưa đặt lịch, Trợ lý CRM và dịch đánh giá Google Maps. Model ở `lib/beeknoee.ts`. Hết số dư thì tất cả ngừng chạy.
 - **`/lead-form`** nhúng trong SMAX, có đăng nhập riêng vì iframe không gửi cookie.
 - **`/review`** công khai, khách không đăng nhập: chỉ server action `submitRating` ghi bảng `ratings`, kiểm lại mọi thứ gửi lên. Quản trị viên xem ở `/ratings`.
 
@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-30 — Đánh giá Google Maps, tự dịch 3 ngôn ngữ (openspec external-reviews)
+- **Thay đổi:** `/ratings` chia tab: Link đánh giá (như cũ) và mỗi nguồn ngoài một tab, trước mắt là Google Maps. DB: `review_sources` (thêm nguồn = thêm 1 dòng, không sửa mã) và `external_reviews`. Nút Nhập Excel; nhập lại không nhân đôi. AI (Beeknoee) dịch sang vi / en / id rồi lưu ở `translations`, đổi ngôn ngữ không gọi AI lại.
+- **File ảnh hưởng:** `supabase/migrations/20261230100000_external_reviews.sql`, `app/(app)/ratings/*`, `components/ratings/*`, `lib/{external-reviews,external-reviews-server,assistant-knowledge}.ts`, `hooks/use-range-nav.ts`, `messages/*.json`
+- **Còn dở / ghi chú:** migration ĐÃ chạy trên DB thật 30/12 (qua Supabase MCP, theo yêu cầu người dùng), đã nhập và dịch đủ 63 bài của file 29/12. Chưa xem trên trình duyệt. File Excel có tên khách, không đưa vào repo.
+
 ### 2026-12-29 — Bảng Theo từng Sales chia nhóm theo demo (openspec sales-table-groups)
 - **Thay đổi:** tiêu đề 2 tầng Khách hàng, Doanh thu và thanh toán, Hiệu quả bán hàng, Thu nhập ở Báo cáo Sales và Báo cáo; thêm Khách mua (chia Khách đến), số thẻ bán thêm (`upsaleCards`), thanh Tỷ trọng doanh thu; Báo cáo Sales có ô chọn 1 nhân viên. Bỏ cột Không mua, Tỉ lệ chốt. Đổi nhãn G.Trị thẻ bán → Doanh thu, Đã thu → Thực thu. Màu nhóm cột dùng chung với bảng Telesales ở `column-tint.ts`. Cách tính Thực thu, Công nợ giữ nguyên (chủ dự án chốt). Không có migration.
 - **File ảnh hưởng:** `components/reports/{sales-report-view,telesales-report-view,count-share}.tsx`, `components/reports/column-tint.ts`, `lib/{sales-report,sales-report.test,assistant-knowledge}.ts`, `messages/*.json`

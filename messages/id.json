@@ -2148,6 +2148,25 @@
     "empty": "Tidak ada penilaian pada rentang tanggal ini",
     "detail": "Detail penilaian",
     "language": "Bahasa",
-    "device": "Perangkat"
+    "device": "Perangkat",
+    "linkTab": "Link ulasan",
+    "import": "Impor Excel",
+    "imported": "{count} ulasan baru atau berubah telah diimpor",
+    "skipped": "{count} baris dilewati karena tanpa nama, bintang, atau tanggal",
+    "badFile": "Format file salah: perlu kolom Người đánh giá, Số sao, Ngày ước tính, dan Nội dung",
+    "importFailed": "Gagal mengimpor. Silakan coba lagi",
+    "translating": "Menerjemahkan {count} ulasan",
+    "translateFailed": "Sebagian ulasan belum diterjemahkan. Buka lagi halaman ini untuk melanjutkan",
+    "reviewedOn": "Tanggal ulasan",
+    "author": "Pengulas",
+    "stars": "Bintang",
+    "content": "Ulasan",
+    "details": "Layanan",
+    "reply": "Balasan",
+    "search": "Cari nama atau ulasan",
+    "allStars": "Semua bintang",
+    "starsOption": "{count} bintang",
+    "average": "Rata-rata",
+    "low": "2 bintang ke bawah"
   }
 }
