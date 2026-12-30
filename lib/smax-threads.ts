@@ -29,6 +29,7 @@ const TIMEOUT = 10_000;
 // SMAX treo ngẫu nhiên từng lượt (đo 2026-12-25: ~1/30 lượt mất 6–10 giây, các lượt cùng lúc vẫn ~0,3 giây)
 // → quá mốc này chưa trả lời thì gọi thêm 1 lượt song song, lấy lượt về trước.
 const HEDGE_AFTER = 2_500;
+const IG_GRACE = 2_000; // báo cáo chờ lượt tra SĐT IG (phụ) thêm tối đa ngần này
 
 type ThreadsRes = { status?: number; message?: string; data?: InboxThread[] };
 
@@ -171,8 +172,10 @@ export async function fetchIgByPhone(from: string, loaded: Promise<InboxThread[]
  * (43 lượt gọi). Đo tuần 19–25/12/2026: lệch 5 trên 1829 khách mới.
  */
 async function lightIgByPhone(loaded: Promise<InboxThread[]>): Promise<IgByPhone> {
-  // Lượt IG lỗi thì chỉ đếm dư vài khách nhắn cả IG lẫn WA.
-  const [threads, ig] = await Promise.all([loaded, igWithPhone().catch(() => [])]);
+  // Lượt IG lỗi hoặc treo thì chỉ đếm dư vài khách nhắn cả IG lẫn WA → có hội thoại rồi chỉ chờ thêm IG_GRACE.
+  const igP = igWithPhone().catch(() => []);
+  const threads = await loaded;
+  const ig = await Promise.race([igP, new Promise<InboxThread[]>((r) => setTimeout(r, IG_GRACE, []))]);
   return igPhoneIndex([...threads, ...ig]);
 }
 
