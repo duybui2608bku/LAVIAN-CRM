@@ -799,7 +799,8 @@
       "data": "New messages",
       "followUp": "Returning messages",
       "allMessages": "Total messages",
-      "oldBookings": "Returning bookings"
+      "oldBookings": "Returning bookings",
+      "arrivedData": "Show-ups / Data"
     },
     "total": "Total",
     "smaxUnavailable": "Could not load customers from SMAX",

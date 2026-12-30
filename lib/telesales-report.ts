@@ -13,6 +13,7 @@
  *  - Bảng nhân viên (openspec telesales-table-groups, chủ dự án chốt 29/12/2026): Booking mới, Đến trong ngày chia Data; Booking cũ
  *    (Booking − Booking mới) chia Follow-up; Tổng Booking chia Data + Follow-up. Mỗi lịch hẹn đúng 1 kết quả: đến / huỷ / đổi lịch /
  *    chưa đến (gồm lịch chưa tới giờ), chia Lịch hẹn. Khách mua = khách đến mà lịch có thẻ (`soldAppointmentIds`), chia Khách đến.
+ *    Cột cuối Khách đến / Data = Khách đến chia Data (openspec telesales-arrived-data).
  */
 import { addDays } from "./date-presets.ts";
 import { confirmStatus, isArrived, vnDay } from "./kpi.ts";

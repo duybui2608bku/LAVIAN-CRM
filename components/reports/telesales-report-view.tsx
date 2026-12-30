@@ -280,15 +280,17 @@ function StaffTable({
   const badge = (r: StaffRow) =>
     overview ? <Rank values={staff.map((s) => s.bookings)} value={r.bookings} /> : null;
 
-  /** Ô lấy từ SMAX: đang tải → vệt xám; không có số → "-" kèm lý do; số 0 → "-". Tỉ lệ chia `of` (Tổng tin nhắn). */
-  const smaxCell = (value: number | null, of: number | null) =>
+  /** Ô lấy từ SMAX: đang tải → vệt xám; không có số → "-" kèm lý do; số 0 → "-". */
+  const smaxCell = (value: number | null, show: (v: number) => React.ReactNode) =>
     !smax ? (
       <span className="inline-block h-3 w-8 animate-pulse rounded bg-muted align-middle" />
     ) : value == null ? (
       <Tooltip title={smax.error ?? t("noTag")}>
         <span className="cursor-help text-muted-foreground">-</span>
       </Tooltip>
-    ) : count(value, value, of);
+    ) : show(value);
+  /** Số khách SMAX, tỉ lệ chia Tổng tin nhắn. */
+  const smaxCount = (value: number | null, of: number | null) => smaxCell(value, (v) => count(v, v, of));
   const smaxError = smax?.error ? <Alert className="mt-3" type="warning" showIcon title={t("smaxUnavailable")} description={smax.error} /> : null;
 
   // Cột số của bảng theo nhóm, dùng chung cho dòng nhân viên, dòng Tổng và điện thoại. `n` = tử số khi chia cho tin nhắn SMAX
@@ -301,9 +303,9 @@ function StaffTable({
     ({ key, title, strong, sort: (r) => r[key], render: (r) => count(r[key], r[key], r.scheduled) });
   const groups: { key: string; tone: GroupTone; title: string; cells: Cell[] }[] = [
     { key: "messages", tone: "primary", title: t("group.messages"), cells: [
-      { key: "data", title: t("col.data"), sort: (r) => r.data ?? -1, render: (r) => smaxCell(r.data, messages(r)) },
-      { key: "followUp", title: t("col.followUp"), sort: (r) => r.followUp ?? -1, render: (r) => smaxCell(r.followUp, messages(r)) },
-      { key: "allMessages", title: t("col.allMessages"), strong: true, sort: (r) => messages(r) ?? -1, render: (r) => smaxCell(messages(r), messages(r)) },
+      { key: "data", title: t("col.data"), sort: (r) => r.data ?? -1, render: (r) => smaxCount(r.data, messages(r)) },
+      { key: "followUp", title: t("col.followUp"), sort: (r) => r.followUp ?? -1, render: (r) => smaxCount(r.followUp, messages(r)) },
+      { key: "allMessages", title: t("col.allMessages"), strong: true, sort: (r) => messages(r) ?? -1, render: (r) => smaxCount(messages(r), messages(r)) },
     ] },
     { key: "booking", tone: "warning", title: t("group.booking"), cells: [
       { key: "newBookings", title: t("card.newBookings"), sort: (r) => r.newBookings, render: (r, n) => count(r.newBookings, n.newBookings, r.data) },
@@ -319,6 +321,11 @@ function StaffTable({
       result("cancelled", tp("outcome.cancelled")),
       result("rescheduled", tp("outcome.rescheduled")),
       result("waiting", tp("notArrived")),
+      { key: "arrivedData", title: t("col.arrivedData"), sort: (r) => ratio(r.arrived, r.data) ?? -1,
+        render: (r, n) => smaxCell(r.data, (data) => {
+          const v = ratio(n.arrived, data);
+          return v ? <span className="tabular-nums">{pct(v)}</span> : ZERO;
+        }) },
     ] },
   ];
   const cells = groups.flatMap((g) => g.cells.map((c, i) => ({ ...c, className: groupCellClass(g.tone, i === 0, c.strong) })));
@@ -371,7 +378,7 @@ function StaffTable({
         columns={columns}
         dataSource={staff}
         pagination={false}
-        scroll={{ x: 1100 }}
+        scroll={{ x: 1180 }}
         locale={{ emptyText: t("noStaff") }}
         summary={() =>
           staff.length ? (
