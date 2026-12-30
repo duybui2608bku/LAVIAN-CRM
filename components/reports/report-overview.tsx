@@ -18,9 +18,9 @@ import { addDays } from "@/lib/date-presets";
 import { AD_MONEY, change, IDR_MONEY, LOWER_IS_BETTER, ratio, type Metric } from "@/lib/reports";
 import { cn } from "@/lib/utils";
 
-/** Màu bộ phận dùng chung cả trang: Telesales tím, Sales hồng, Marketing cam. `bar` = thanh tiến độ. */
+/** Màu 4 ô bên trái mỗi hàng: Telesales xanh, Sales hồng, Marketing cam; tím để riêng cho 3 cột bên phải. `bar` = thanh tiến độ. */
 export const TEAMS = {
-  tele: { name: "Telesales", tone: "primary", icon: Headset, bar: "bg-primary" },
+  tele: { name: "Telesales", tone: "success", icon: Headset, bar: "bg-success" },
   sales: { name: "Sales", tone: "pink", icon: TrendingUp, bar: "bg-pink" },
   marketing: { name: "Marketing", tone: "warning", icon: Megaphone, bar: "bg-warning" },
 } as const satisfies Record<string, { name: string; tone: IconTone; icon: React.ElementType; bar: string }>;
@@ -55,8 +55,8 @@ const ROWS: Record<keyof typeof TEAMS, readonly Tile[]> = {
     { stat: "spend", icon: Wallet, goals: ["spend"] },
     { stat: "costPerMessage", icon: Calculator, goals: ["costPerMessage"] },
     { stat: "costPerBooking", icon: Calculator, goals: ["costPerBooking"] },
-    { stat: "costPerVisit", icon: Calculator, goals: ["costPerVisit"] },
     { stat: "adsPct", icon: Percent, goals: ["adsPct"] },
+    { stat: "costPerVisit", icon: Calculator, goals: ["costPerVisit"] },
     { stat: "costPerArrival", icon: Calculator, goals: ["costPerArrival"] },
     { stat: "arrivalRate", icon: Percent, goals: ["arrivalRate"] },
   ],
