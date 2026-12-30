@@ -3,135 +3,120 @@
 import * as React from "react";
 import { Tooltip } from "antd";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  ArrowDownRight, ArrowUpRight, Banknote, CalendarCheck, CalendarClock, CalendarX2, CircleCheck, HandCoins, Headset, Megaphone,
-  MessageCircle, Percent, ReceiptText, ShoppingBag, TrendingUp, UserCheck, UserPlus, UserX, Wallet,
-} from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Headset, Megaphone, TrendingUp } from "lucide-react";
 
 import type { Report } from "@/app/(app)/reports/actions";
 import { useCurrency } from "@/components/common/currency";
-import { FilterTabs } from "@/components/common/filter-tabs";
 import { Section } from "@/components/common/section";
 import { ICON_TONE, type IconTone } from "@/components/common/stat-card";
-import { convertMoney, formatAdMoney, formatCompactFromIdr, formatFromIdr, IDR_CURRENCY } from "@/lib/currency";
+import { convertMoney, formatAdMoney, formatFromIdr, IDR_CURRENCY, type Money } from "@/lib/currency";
 import { formatPct } from "@/lib/percent";
-import { isKpi, kpiDef, kpiResult, monthOf, monthProgress, targetFor, targetsOf, type Stat, type Stats } from "@/lib/report-kpi";
-import { AD_MONEY, change, dayCount, IDR_MONEY, LOWER_IS_BETTER, ratio, type Metric } from "@/lib/reports";
+import { kpiDef, kpiResult, monthEnd, monthOf, monthProgress, targetFor, targetsOf, type KpiKey, type Stat, type Stats } from "@/lib/report-kpi";
+import { addDays } from "@/lib/date-presets";
+import { AD_MONEY, change, IDR_MONEY, LOWER_IS_BETTER, ratio, type Metric } from "@/lib/reports";
 import { cn } from "@/lib/utils";
 
-/** Màu bộ phận dùng chung cả trang: Marketing cam, Telesales tím, Sales hồng. */
+/** Màu bộ phận dùng chung cả trang: Telesales tím, Sales hồng, Marketing cam. `bar` = thanh tiến độ, `main` = ô chính của hàng. */
 export const TEAMS = {
-  marketing: { name: "Marketing", tone: "warning", icon: Megaphone, color: "var(--chart-2)" },
-  tele: { name: "Telesales", tone: "primary", icon: Headset, color: "var(--chart-1)" },
-  sales: { name: "Sales", tone: "pink", icon: TrendingUp, color: "var(--chart-3)" },
-} as const satisfies Record<string, { name: string; tone: IconTone; icon: React.ElementType; color: string }>;
-type Team = keyof typeof TEAMS;
-const TEAM_KEYS = Object.keys(TEAMS) as Team[];
-/** Nền và màu biểu tượng đầu khối, viết đủ class để Tailwind nhận ra. */
-const HEAD: Record<Team, string> = {
-  marketing: "bg-warning/10 [&_h3_svg]:text-warning", tele: "bg-primary/10 [&_h3_svg]:text-primary", sales: "bg-pink/10 [&_h3_svg]:text-pink",
+  tele: { name: "Telesales", tone: "primary", icon: Headset, bar: "bg-primary", main: "border-primary/25! bg-primary/10!", text: "text-primary" },
+  sales: { name: "Sales", tone: "pink", icon: TrendingUp, bar: "bg-pink", main: "border-pink/25! bg-pink/10!", text: "text-pink" },
+  marketing: { name: "Marketing", tone: "warning", icon: Megaphone, bar: "bg-warning", main: "border-warning/25! bg-warning/10!", text: "text-warning" },
+} as const satisfies Record<string, { name: string; tone: IconTone; icon: React.ElementType; bar: string; main: string; text: string }>;
+export const TEAM_KEYS = Object.keys(TEAMS) as (keyof typeof TEAMS)[];
+
+/** Dòng phụ: `share` = tỉ lệ `stat` chia `of`, `bar` = kèm thanh; `parts` = các chỉ số con. `goals` = KPI hiện ở ô này. */
+type Tile = {
+  stat: Stat; main?: true; goals?: readonly KpiKey[];
+  share?: { stat?: Stat; of: Stat; key: "deposits" | "bookings" | "due" | "revenue" | "closed" | "arrivals"; bar?: true };
+  parts?: readonly Stat[];
+};
+const ROWS: Record<keyof typeof TEAMS, readonly Tile[]> = {
+  tele: [
+    { stat: "messages", parts: ["data"], goals: ["messages"] },
+    { stat: "bookings", main: true, share: { stat: "deposits", of: "bookings", key: "deposits", bar: true }, goals: ["bookings"] },
+    { stat: "newBookings", share: { of: "bookings", key: "bookings" } },
+    { stat: "oldBookings", share: { of: "bookings", key: "bookings" } },
+    { stat: "due", goals: ["due"] },
+    { stat: "broken", parts: ["cancelled", "rescheduled"] },
+    { stat: "noShows", share: { of: "due", key: "due" } },
+  ],
+  sales: [
+    { stat: "revenue", main: true, goals: ["revenue"] },
+    { stat: "collected", share: { of: "revenue", key: "revenue" }, goals: ["collected"] },
+    { stat: "debt", share: { of: "revenue", key: "revenue" } },
+    { stat: "avgOrder", goals: ["avgOrder"] },
+    { stat: "arrivals", share: { of: "due", key: "due", bar: true }, goals: ["arrivals", "showRate"] },
+    { stat: "purchases", share: { of: "arrivals", key: "closed", bar: true }, goals: ["purchases", "closeRate"] },
+    { stat: "notBought", share: { of: "arrivals", key: "arrivals" } },
+  ],
+  marketing: [
+    { stat: "spend", goals: ["spend"] },
+    { stat: "costPerMessage", goals: ["costPerMessage"] },
+    { stat: "costPerBooking", goals: ["costPerBooking"] },
+    { stat: "costPerVisit", goals: ["costPerVisit"] },
+    { stat: "costPerArrival", goals: ["costPerArrival"] },
+    { stat: "arrivalRate", goals: ["arrivalRate"] },
+    { stat: "adsPct", main: true, goals: ["adsPct"] },
+  ],
 };
 
-type Unit = "messages" | "bookings" | "due" | "arrivals" | "purchases";
-/** Dòng phụ: `per` = số lượng dùng để chia, `share` = tỉ lệ so với, `parts` = "tử / mẫu". */
-type Hint = { per: Unit } | { share: Unit } | { parts: [Metric, Unit] };
-type Cell = { stat: Stat; icon: React.ElementType; hint?: Hint };
-
-const JOURNEY: readonly { stat: Metric; teams: readonly Team[]; share?: Unit; sub?: Metric }[] = [
-  { stat: "messages", teams: ["marketing", "tele"] },
-  { stat: "bookings", teams: ["marketing", "tele"], share: "messages" },
-  { stat: "scheduled", teams: TEAM_KEYS, sub: "confirmed" },
-  { stat: "arrivals", teams: ["tele", "sales"], sub: "arrivedSameDay" },
-  { stat: "purchases", teams: ["sales"] },
-  { stat: "revenue", teams: ["sales"] },
-];
-
-const PANELS: Record<Team, { main: Cell; cells: readonly Cell[] }> = {
-  marketing: {
-    main: { stat: "spend", icon: Wallet },
-    cells: [
-      { stat: "costPerMessage", icon: MessageCircle, hint: { per: "messages" } },
-      { stat: "costPerBooking", icon: CalendarCheck, hint: { per: "bookings" } },
-      { stat: "costPerArrival", icon: UserCheck, hint: { per: "arrivals" } },
-      { stat: "costPerPurchase", icon: ShoppingBag, hint: { per: "purchases" } },
-      { stat: "adsPct", icon: Percent },
-      { stat: "mer", icon: TrendingUp },
-    ],
-  },
-  tele: {
-    main: { stat: "arrivalRate", icon: CircleCheck, hint: { parts: ["arrivals", "messages"] } },
-    cells: [
-      { stat: "data", icon: UserPlus, hint: { share: "messages" } },
-      { stat: "deposits", icon: HandCoins, hint: { share: "bookings" } },
-      { stat: "showRate", icon: UserCheck, hint: { parts: ["arrivals", "due"] } },
-      { stat: "noShows", icon: UserX, hint: { share: "due" } },
-      { stat: "cancelled", icon: CalendarX2, hint: { share: "due" } },
-      { stat: "rescheduled", icon: CalendarClock, hint: { share: "due" } },
-    ],
-  },
-  sales: {
-    main: { stat: "closeRate", icon: ShoppingBag, hint: { parts: ["purchases", "arrivals"] } },
-    cells: [
-      { stat: "avgOrder", icon: ShoppingBag, hint: { per: "purchases" } },
-      { stat: "revenuePerArrival", icon: ReceiptText, hint: { per: "arrivals" } },
-      { stat: "collected", icon: Banknote },
-      { stat: "collectedRate", icon: Percent },
-      { stat: "debt", icon: HandCoins },
-      { stat: "buyRate", icon: Percent, hint: { parts: ["purchases", "messages"] } },
-    ],
-  },
-};
-
-const FB_STATS: ReadonlySet<Stat> = new Set(["spend", "messages", "costPerMessage", "costPerBooking", "costPerArrival", "costPerPurchase", "adsPct", "mer", "arrivalRate", "buyRate"]);
-const PCT_STATS: ReadonlySet<Stat> = new Set(["adsPct", "arrivalRate", "showRate", "closeRate", "buyRate", "collectedRate"]);
+const FB_STATS: ReadonlySet<Stat> = new Set(["spend", "messages", "costPerMessage", "costPerBooking", "costPerVisit", "costPerArrival", "adsPct", "arrivalRate"]);
+const PCT_STATS: ReadonlySet<Stat> = new Set(["adsPct", "arrivalRate", "showRate", "closeRate"]);
 const has = (set: ReadonlySet<Metric>, s: Stat) => (set as ReadonlySet<Stat>).has(s);
-const isIdr = (s: Stat) => has(IDR_MONEY, s) || s === "revenuePerArrival";
 
-const Bone = ({ className }: { className?: string }) => <span className={cn("inline-block h-6 w-24 max-w-full animate-pulse rounded-md bg-muted", className)} />;
+const Bone = ({ className }: { className?: string }) => <span className={cn("inline-block h-6 w-20 max-w-full animate-pulse rounded-md bg-muted", className)} />;
 
-/** Phần đầu trang Báo cáo: mục tiêu tháng, hành trình khách hàng, 3 khối bộ phận, trải nghiệm khách hàng. */
+/** Tiền viết gọn 4 chữ số có nghĩa, đơn vị chữ nhỏ: "Rp 1,935 tỷ"; rê chuột thấy số đầy đủ. `flat` = cùng cỡ chữ, dùng ở dòng chữ nhỏ. */
+function ShortMoney({ idr, money, flat }: { idr: number; money: Money; flat?: boolean }) {
+  const locale = useLocale();
+  const parts = new Intl.NumberFormat(locale, { notation: "compact", compactDisplay: "long", maximumSignificantDigits: 4 })
+    .formatToParts(money.currency === "VND" ? idr * money.rate : idr);
+  const unit = parts.filter((p) => p.type === "compact").map((p) => p.value).join("");
+  const small = flat ? undefined : "text-[0.65em] font-medium";
+  return (
+    <span className="whitespace-nowrap" title={formatFromIdr(idr, money)}>
+      {money.currency === "IDR" ? <span className={small}>Rp </span> : null}
+      {parts.filter((p) => p.type !== "compact" && p.type !== "literal").map((p) => p.value).join("")}
+      {unit ? <span className={small}> {unit}</span> : null}
+      {money.currency === "VND" ? <span className={small}> ₫</span> : null}
+    </span>
+  );
+}
+
+/** Phần đầu trang Báo cáo: thanh mục tiêu tháng, rồi 3 hàng Telesales, Sales, Marketing, mỗi hàng 7 ô, cuối cùng là trải nghiệm khách hàng. */
 export function ReportOverview({ report, cur, prev, from, to, pending }: {
   report: Report | null; cur: Stats | null; prev: Stats | null; from: string; to: string; pending: boolean;
 }) {
   const t = useTranslations("reports");
   const locale = useLocale();
   const shown = useCurrency();
-  const [team, setTeam] = React.useState<Team | "all">("all");
   const kpis = report?.kpis ?? [];
-  const days = dayCount(from, to);
 
-  const num = (v: number) => v.toLocaleString(locale);
   const pct = (v: number) => formatPct(v, locale);
-  const money = (idr: number) => formatFromIdr(idr, shown);
-  const times = (v: number) => t("times", { n: v.toLocaleString(locale, { maximumFractionDigits: 2 }) });
+  const isAd = (s: Stat) => has(AD_MONEY, s);
+  const isMoney = (s: Stat) => isAd(s) || has(IDR_MONEY, s);
+  /** Tiền quảng cáo đổi về Rupiah (để viết gọn và so KPI); tiền lạ không có tỷ giá → null. */
+  const toIdr = (s: Stat, v: number | null) => (isAd(s) ? convertMoney(v, report?.currency, IDR_CURRENCY, shown.rate) : v);
+  /** Số đầy đủ. */
   const fmt = (s: Stat, v: number | null) =>
-    v == null ? "—" : PCT_STATS.has(s) ? pct(v) : s === "mer" ? times(v) : isIdr(s) ? money(v)
-      : has(AD_MONEY, s) ? formatAdMoney(v, report?.currency, locale, shown) : num(v);
-  /** Số để so với KPI: tiền quảng cáo đổi về Rupiah. */
-  const toIdr = (s: Stat, v: number | null) => (has(AD_MONEY, s) ? convertMoney(v, report?.currency, IDR_CURRENCY, shown.rate) : v);
+    v == null ? "—" : PCT_STATS.has(s) ? pct(v) : isAd(s) ? formatAdMoney(v, report?.currency, locale, shown)
+      : isMoney(s) ? formatFromIdr(v, shown) : v.toLocaleString(locale);
 
-  /** Số chính. Tiền dài hơn ô thì viết gọn, rê chuột vẫn thấy đủ; nguồn lỗi thì gạch ngang kèm lý do. */
-  const valueOf = (s: Stat, wide = false) => {
+  const valueOf = (s: Stat) => {
     if (!cur) return <Bone />;
     const v = cur[s];
     const error = v == null ? ((FB_STATS.has(s) ? report?.errors.fb : null) ?? report?.errors.db) : null;
     if (error) return <Tooltip title={error}><span className="text-muted-foreground">—</span></Tooltip>;
-    const full = fmt(s, v);
-    const idr = isIdr(s) || has(AD_MONEY, s) ? toIdr(s, v) : null;
-    if (idr == null || full.length <= 11) return full;
-    return (
-      <span title={full}>
-        <span className={wide ? "@max-[9em]:hidden" : "@max-[8em]:hidden"}>{full}</span>
-        <span className={cn("hidden", wide ? "@max-[9em]:inline" : "@max-[8em]:inline")}>{formatCompactFromIdr(idr, locale, shown)}</span>
-      </span>
-    );
+    const idr = isMoney(s) ? toIdr(s, v) : null;
+    return idr == null ? fmt(s, v) : <ShortMoney idr={idr} money={shown} />;
   };
 
   /** Tăng, giảm so với kỳ trước. Công nợ không so: thẻ kỳ trước đã có thêm thời gian để trả. */
   const deltaOf = (s: Stat) => {
     const delta = s === "debt" ? null : change(cur?.[s] ?? null, prev?.[s] ?? null);
     if (delta == null) return null;
-    const good = delta === 0 || s === "spend" ? null : has(LOWER_IS_BETTER, s) ? delta < 0 : delta > 0;
+    const lower = has(LOWER_IS_BETTER, s) || s === "broken" || s === "notBought";
+    const good = delta === 0 || s === "spend" ? null : lower ? delta < 0 : delta > 0;
     return (
       <span title={t("vsPrevious", { value: fmt(s, prev?.[s] ?? null) })}
         className={cn("inline-flex shrink-0 items-center gap-0.5 text-xs font-medium tabular-nums text-muted-foreground",
@@ -142,144 +127,93 @@ export function ReportOverview({ report, cur, prev, from, to, pending }: {
     );
   };
 
+  const hintOf = ({ stat, share, parts }: Tile) => {
+    if (!cur) return null;
+    if (parts) return parts.map((p) => `${t(`metric.${p}`)}: ${fmt(p, cur[p])}`).join(" · ");
+    if (stat === "due") return t("byVisitDate");
+    if (stat === "arrivalRate") return cur.newArrivals == null || cur.messages == null ? null
+      : t("newArrivals", { n: fmt("newArrivals", cur.newArrivals), total: fmt("messages", cur.messages) });
+    if (!share) return null;
+    const of = share.stat ?? stat;
+    const v = ratio(cur[of], cur[share.of]);
+    return v == null ? null : t(`share.${share.key}`, { n: fmt(of, cur[of]), pct: pct(v) });
+  };
+
   /** Mục tiêu của kỳ và mức đạt; chỉ số chưa đặt KPI → không hiện. */
-  const goalOf = (s: Stat, bar = false) => {
-    if (!cur || !isKpi(s)) return null;
-    const target = targetFor(kpis, s, from, to);
+  const goalOf = (key: KpiKey) => {
+    if (!cur) return null;
+    const target = targetFor(kpis, key, from, to);
     if (target == null) return null;
-    const value = toIdr(s, cur[s]);
-    const res = value == null ? null : kpiResult(s, value, target);
-    const { down, unit } = kpiDef(s);
-    const text = unit === "money" ? formatCompactFromIdr(target, locale, shown) : unit === "pct" ? targetPct(target, locale) : unit === "times" ? times(target) : num(Math.ceil(target));
-    return (
-      <div className="flex flex-col gap-1 text-xs">
-        {bar && res ? <Bar share={res.share} label={t("goal.kpi", { value: text })} tone={res.met ? "bg-success" : "bg-primary"} /> : null}
-        <div className="flex flex-wrap items-center justify-between gap-x-2 tabular-nums">
-          <span className="text-muted-foreground">{t("goal.kpi", { value: `${down ? "≤ " : ""}${text}` })}</span>
+    const value = toIdr(key, cur[key]);
+    const res = value == null ? null : kpiResult(key, value, target);
+    const { down, unit } = kpiDef(key);
+    return {
+      key, share: res?.share, met: res?.met,
+      node: (
+        <div key={key} className="flex flex-wrap items-center justify-between gap-x-2 text-xs tabular-nums text-muted-foreground">
+          <span>KPI {down ? "≤ " : ""}{unit === "money" ? <ShortMoney idr={target} money={shown} flat />
+            : unit === "pct" ? `${(target * 100).toLocaleString(locale, { maximumFractionDigits: 1 })}%` : Math.ceil(target).toLocaleString(locale)}</span>
           {res && value != null ? (
             <span className={cn("font-medium", res.met ? "text-success" : "text-destructive")}>
               {res.met ? t("goal.met") : down ? t("goal.over", { pct: pct(value / target - 1) }) : t("goal.reached", { pct: pct(res.share) })}
             </span>
           ) : null}
         </div>
-      </div>
-    );
+      ),
+    };
   };
 
-  const hintOf = (s: Stat, hint?: Hint) => {
-    if (!cur || !hint) return null;
-    if ("share" in hint) {
-      const share = ratio(cur[s], cur[hint.share]);
-      return share == null ? null : t(`hint.${hint.share}`, { pct: pct(share) });
-    }
-    const unit = "per" in hint ? hint.per : hint.parts[1];
-    const n = cur[unit];
-    if (n == null) return null;
-    const text = t(`unit.${unit}`, { n: num(n) });
-    return "per" in hint ? text : `${fmt(hint.parts[0], cur[hint.parts[0]])} / ${text}`;
-  };
-
-  const shownTeams = team === "all" ? TEAM_KEYS : [team];
-  const steps = JOURNEY.filter((j) => team === "all" || j.teams.includes(team));
   const fade = cn("fade-load", pending && report && "is-loading");
-
   return (
     <>
-      <MonthGoal report={report} money={money} className={fade} />
-
-      <Section title={t("journey")} extra={
-        <FilterTabs<Team | "all"> ariaLabel={t("journey")} value={team} onChange={setTeam}
-          items={[{ value: "all", label: t("allTeams") }, ...TEAM_KEYS.map((k) => ({ value: k, label: TEAMS[k].name }))]} />
-      }>
-        <div className="@container">
-          <div className={cn(fade, "grid grid-cols-2 gap-3 @min-[560px]:grid-cols-3 compact:gap-2", team === "all" ? "@min-[840px]:grid-cols-6" : steps.length === 4 ? "@min-[840px]:grid-cols-4" : null)}>
-            {steps.map(({ stat, teams, share, sub }) => {
-              const value = cur?.[stat] ?? null;
-              const subValue = sub ? cur?.[sub] : null;
-              const hint = share ? hintOf(stat, { share }) : sub ? (subValue == null ? null : `${t(`metric.${sub}`)}: ${num(subValue)}`)
-                : value != null && days > 1 ? t("perDay", { n: stat === "revenue" ? formatCompactFromIdr(value / days, locale, shown) : num(Math.round(value / days)) }) : null;
-              return (
-                <div key={stat} className="surface flex min-w-0 flex-col gap-1.5 p-3 sm:px-4 compact:gap-1 compact:px-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="text-sm font-medium">{t(`metric.${stat}`)}</span>
-                    {deltaOf(stat)}
-                  </div>
-                  <div className="@container text-2xl font-semibold tracking-tight whitespace-nowrap tabular-nums">{valueOf(stat)}</div>
-                  {hint ? <p className="text-xs text-muted-foreground tabular-nums">{hint}</p> : null}
-                  {goalOf(stat, true)}
-                  <div className="mt-auto flex flex-wrap gap-x-2.5 gap-y-1 pt-1 text-xs text-muted-foreground">
-                    {teams.map((k) => <span key={k} className="inline-flex items-center gap-1"><Dot color={TEAMS[k].color} />{TEAMS[k].name}</span>)}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </Section>
-
-      <div className="@container">
-        <div className={cn(fade, "grid gap-4 compact:gap-3", team === "all" && "@min-[840px]:grid-cols-3")}>
-          {shownTeams.map((k) => {
-            const { name, tone, icon: Icon } = TEAMS[k];
-            const { main, cells } = PANELS[k];
-            return (
-              <section key={k} className="surface @container flex min-w-0 flex-col overflow-hidden" aria-label={name}>
-                <div className={cn("flex flex-col gap-3 p-4 compact:gap-2 compact:p-3", HEAD[k])}>
-                  <h3 className="flex items-center gap-2 text-lg font-semibold">
-                    <span className="grid size-8 place-items-center rounded-lg bg-card"><Icon className="size-4" /></span>
-                    {name}
-                  </h3>
-                  <div className="flex flex-col gap-1">
-                    <span className="text-sm text-muted-foreground">{t(`metric.${main.stat}`)}</span>
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                      <span className="text-3xl font-semibold tracking-tight tabular-nums">{valueOf(main.stat, true)}</span>
-                      {deltaOf(main.stat)}
+      <MonthGoal report={report} className={fade} />
+      {TEAM_KEYS.map((team) => {
+        const { name, tone, icon: Icon, bar, main: mainBox, text } = TEAMS[team];
+        return (
+          <section key={team} className="@container flex flex-col gap-2.5" aria-label={name}>
+            <h3 className="flex items-center gap-2 text-lg font-semibold">
+              <span className={cn("grid size-7 place-items-center rounded-lg", ICON_TONE[tone])}><Icon className="size-4" /></span>
+              {name}
+            </h3>
+            <div className={cn(fade, "grid grid-cols-2 gap-3 @min-[560px]:grid-cols-4 @min-[840px]:grid-cols-7 compact:gap-2")}>
+              {ROWS[team].map((tile) => {
+                const { stat, main, share, goals } = tile;
+                const reached = (goals ?? []).flatMap((g) => goalOf(g) ?? []);
+                const total = reached.find((g) => kpiDef(g.key).total);
+                // Có KPI cộng dồn thì thanh theo KPI, không thì theo tỉ lệ của ô.
+                const fill = total ? total.share : share?.bar && cur ? ratio(cur[share.stat ?? stat], cur[share.of]) : null;
+                const hint = hintOf(tile);
+                return (
+                  // 7 ô trong lưới 2 hoặc 4 cột: ô chính lên đầu, rộng 2 cột cho khỏi hở ô.
+                  <div key={stat} className={cn("surface flex min-w-0 flex-col gap-1.5 p-3 sm:p-4 compact:gap-1 compact:p-3", main && cn(mainBox, "@max-[840px]:order-first @max-[840px]:col-span-2"))}>
+                    <div className="flex items-start justify-between gap-1.5">
+                      <span className={cn("min-w-0 text-sm font-medium", main && text)}>{t(`metric.${stat}`)}</span>
+                      {deltaOf(stat)}
                     </div>
-                    <p className="min-h-4 text-xs text-muted-foreground tabular-nums">
-                      {hintOf(main.stat, main.hint) ?? (main.stat === "spend" && cur?.spend != null && days > 1 ? t("perDay", { n: fmt("spend", cur.spend / days) }) : null)}
-                    </p>
-                    {goalOf(main.stat)}
-                  </div>
-                </div>
-                {/* Kẻ vạch giữa các ô bằng nền + khe 1px, không phụ thuộc số cột. */}
-                <div className="grid flex-1 grid-cols-2 gap-px border-t border-border bg-border @min-[700px]:grid-cols-3">
-                  {cells.map(({ stat, icon: CellIcon, hint }) => (
-                    <div key={stat} className="flex min-w-0 flex-col gap-1 bg-card p-3 sm:px-4 compact:px-3 compact:py-2">
-                      <span className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
-                        <span className={cn("grid size-6 shrink-0 place-items-center rounded-md compact:size-5", ICON_TONE[tone])}><CellIcon className="size-3.5 compact:size-3" /></span>
-                        <span className="min-w-0">{t(`metric.${stat}`)}</span>
-                      </span>
-                      <div className="@container text-xl font-semibold tracking-tight whitespace-nowrap tabular-nums">{valueOf(stat)}</div>
-                      <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs text-muted-foreground tabular-nums">
-                        <span>{hintOf(stat, hint)}</span>
-                        {deltaOf(stat)}
-                      </div>
-                      {goalOf(stat)}
+                    <div className={cn("text-3xl font-semibold tracking-tight tabular-nums", main && text)}>{valueOf(stat)}</div>
+                    <div className="mt-auto flex flex-col gap-1">
+                      {fill == null ? null : <Bar share={fill} tone={bar} label={t(`metric.${stat}`)} />}
+                      {hint ? <p className="text-xs text-muted-foreground tabular-nums">{hint}</p> : null}
+                      {reached.map((g) => g.node)}
                     </div>
-                  ))}
-                </div>
-              </section>
-            );
-          })}
-        </div>
-      </div>
-
-      <Experience report={report} money={money} className={fade} />
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
+      <Experience report={report} className={fade} />
     </>
   );
 }
 
-/** Mục tiêu người dùng nhập giữ 1 số lẻ (7,5%), không làm tròn lên như số liệu. */
-const targetPct = (v: number, locale: string) => `${(v * 100).toLocaleString(locale, { maximumFractionDigits: 1 })}%`;
-
-const Dot = ({ color }: { color: string }) => <span className="size-1.5 shrink-0 rounded-full" style={{ background: color }} aria-hidden />;
-
 /** Thanh tiến độ; `mark` = vạch thời gian đã qua. */
-function Bar({ share, label, tone = "bg-primary", mark, className }: { share: number; label: string; tone?: string; mark?: number; className?: string }) {
+function Bar({ share, label, tone, mark, className }: { share: number; label: string; tone: string; mark?: number; className?: string }) {
   const width = Math.min(Math.max(share, 0), 1) * 100;
   return (
     <div className="relative" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(width)}>
-      <div className={cn("h-1 overflow-hidden rounded-full bg-muted", className)}>
+      <div className={cn("h-1 overflow-hidden rounded-full bg-foreground/10", className)}>
         <div className={cn("h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none", tone)} style={{ width: `${width}%` }} />
       </div>
       {mark == null ? null : <span className="absolute -inset-y-1 w-0.5 rounded-full bg-foreground" style={{ left: `calc(${Math.min(mark, 1) * 100}% - 1px)` }} aria-hidden />}
@@ -288,9 +222,10 @@ function Bar({ share, label, tone = "bg-primary", mark, className }: { share: nu
 }
 
 /** Doanh thu tháng so với KPI: tháng của ngày cuối kỳ đang lọc. */
-function MonthGoal({ report, money, className }: { report: Report | null; money: (idr: number) => string; className?: string }) {
+function MonthGoal({ report, className }: { report: Report | null; className?: string }) {
   const t = useTranslations("reports");
   const locale = useLocale();
+  const shown = useCurrency();
   if (!report) return <div className="surface p-4"><Bone className="h-16 w-full" /></div>;
   const { asOf, revenue } = report.month;
   if (revenue == null) return null; // DB lỗi: đã báo ở đầu trang
@@ -298,21 +233,25 @@ function MonthGoal({ report, money, className }: { report: Report | null; money:
   const p = monthProgress(revenue, target, asOf);
   const pct = (v: number) => formatPct(v, locale);
   // Làm tròn xuống: chưa đủ thì không hiện 100%.
-  const share = p.share == null ? null : kpiResult("revenue", revenue, target!).share;
+  const share = target == null ? null : kpiResult("revenue", revenue, target).share;
   const gap = target == null ? null : p.forecast / target - 1;
-  const [year, month, day] = asOf.split("-");
+  const [year, month] = asOf.split("-");
   const title = `${t("goal.title")} ${Number(month)}/${year}`;
+  const ddmm = (d: string) => `${d.slice(8)}/${d.slice(5, 7)}`;
+  const next = addDays(asOf, 1);
+  const end = monthEnd(asOf);
   const tiles = [
     ...(p.missing == null ? [] : [
-      { label: t("goal.missing"), value: money(p.missing), hint: t("goal.daysLeft", { n: p.left }) },
-      { label: t("goal.perDay"), value: p.perDay == null ? "—" : money(Math.ceil(p.perDay)), hint: null },
+      { label: t("goal.missing"), value: <ShortMoney idr={p.missing} money={shown} />, hint: t("goal.daysLeft", { n: p.left }) },
+      { label: t("goal.perDay"), value: p.perDay == null ? "—" : <ShortMoney idr={p.perDay} money={shown} />,
+        hint: !p.left ? null : next === end ? ddmm(end) : `${ddmm(next)} – ${ddmm(end)}` },
     ]),
-    { label: t("goal.forecast"), value: money(Math.round(p.forecast)), hint: gap == null ? null : (
+    { label: t("goal.forecast"), value: <ShortMoney idr={p.forecast} money={shown} />, hint: gap == null ? null : (
       <span className={cn("font-medium", gap >= 0 ? "text-success" : "text-destructive")}>{t(gap >= 0 ? "goal.above" : "goal.below", { pct: pct(Math.abs(gap)) })}</span>
     ) },
   ];
   return (
-    <section className="surface @container" aria-label={title}>
+    <section className="surface @container border-primary/20! bg-linear-to-r from-primary/10 to-card to-50%" aria-label={title}>
       <div className={cn(className, "grid gap-4 p-4 @min-[840px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] @min-[840px]:gap-6 compact:p-3")}>
         <div className="flex flex-col justify-center gap-2.5">
           <div className="flex items-baseline justify-between gap-3">
@@ -322,15 +261,15 @@ function MonthGoal({ report, money, className }: { report: Report | null; money:
           </div>
           {share == null ? null : <Bar share={share} mark={p.time} className="h-2" tone={share >= 1 ? "bg-success" : "bg-primary"} label={title} />}
           <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground tabular-nums">
-            <span><span className="font-medium text-foreground">{money(revenue)}</span>{target == null ? null : ` / ${money(target)}`}</span>
-            <span>{t("goal.time", { date: `${day}/${month}`, pct: pct(p.time) })}</span>
+            <span><span className="font-medium text-foreground"><ShortMoney idr={revenue} money={shown} flat /></span>{target == null ? null : <> / <ShortMoney idr={target} money={shown} flat /></>}</span>
+            <span>{t("goal.time", { date: ddmm(asOf), pct: pct(p.time) })}</span>
           </div>
         </div>
         <dl className={cn("grid gap-3", tiles.length > 1 && "grid-cols-2 @min-[560px]:grid-cols-3")}>
           {tiles.map((x) => (
             <div key={x.label} className="flex min-w-0 flex-col gap-1 border-s border-border ps-4 compact:ps-3">
               <dt className="text-xs text-muted-foreground">{x.label}</dt>
-              <dd className="text-lg font-semibold tabular-nums">{x.value}</dd>
+              <dd className="text-xl font-semibold tabular-nums">{x.value}</dd>
               {x.hint ? <dd className="text-xs text-muted-foreground tabular-nums">{x.hint}</dd> : null}
             </div>
           ))}
@@ -347,22 +286,23 @@ const LEVELS = [
 ] as const;
 
 /** Đánh giá của khách trong kỳ (link /review + Google Maps) và thẻ hoàn tiền. */
-function Experience({ report, money, className }: { report: Report | null; money: (idr: number) => string; className?: string }) {
+function Experience({ report, className }: { report: Report | null; className?: string }) {
   const t = useTranslations("reports");
   const locale = useLocale();
+  const shown = useCurrency();
   const reviews = report?.reviews;
   const refunds = report?.refunds;
   const num = (v: number | undefined) => (!report ? <Bone className="h-5 w-10" /> : v == null ? "—" : v.toLocaleString(locale));
+  const shares = LEVELS.map((l) => (reviews?.total ? formatPct(reviews[l.key] / reviews.total, locale) : null));
   const tiles = [
     { key: "total", border: "border-primary", value: num(reviews?.total), hint: null },
-    ...LEVELS.map((l) => {
-      const share = reviews ? ratio(reviews[l.key], reviews.total) : null;
-      return { key: l.key, border: l.border, value: num(reviews?.[l.key]), hint: share == null ? null : formatPct(share, locale) };
-    }),
-    { key: "refunds", border: "border-pink", value: num(refunds?.count), hint: refunds?.count ? money(refunds.amount) : null },
+    ...LEVELS.map((l, i) => ({ key: l.key, border: l.border, value: num(reviews?.[l.key]), hint: shares[i] })),
+    { key: "refunds", border: "border-pink", value: num(refunds?.count), hint: refunds?.count ? <ShortMoney idr={refunds.amount} money={shown} flat /> : null },
   ];
   return (
-    <Section title={t("experience.title")}>
+    <Section title={<span className="text-lg">{t("experience.title")}</span>} extra={reviews?.total ? (
+      <span className="text-xs text-muted-foreground tabular-nums">{LEVELS.map((l, i) => `${shares[i]} ${t(`experience.${l.key}`).toLocaleLowerCase(locale)}`).join(" · ")}</span>
+    ) : null}>
       <div className="surface @container p-4 compact:p-3">
         <div className={cn(className, "flex flex-col gap-4")}>
           <div className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-muted" aria-hidden>
@@ -372,7 +312,7 @@ function Experience({ report, money, className }: { report: Report | null; money
             {tiles.map((x) => (
               <div key={x.key} className={cn("flex min-w-0 flex-col gap-1 border-s-2 ps-3", x.border)}>
                 <dt className="text-xs text-muted-foreground">{t(`experience.${x.key}`)}</dt>
-                <dd className="text-lg font-semibold tabular-nums">{x.value}</dd>
+                <dd className="text-xl font-semibold tabular-nums">{x.value}</dd>
                 {x.hint ? <dd className="text-xs text-muted-foreground tabular-nums">{x.hint}</dd> : null}
               </div>
             ))}

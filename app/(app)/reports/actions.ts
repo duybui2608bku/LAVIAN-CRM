@@ -18,6 +18,7 @@ import { countLevels } from "@/lib/ratings";
 import { isKpi, KPI_KEYS, monthEnd, monthOf, type KpiKey, type KpiRow } from "@/lib/report-kpi";
 import { buildDays, bySource, previousRange, rangeError, REPORT_SOURCES, salesCommission, type DayRow, type ReportSource } from "@/lib/reports";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { soldAppointmentIds } from "@/lib/sold-appointments";
 import { fetchAll } from "@/lib/supabase/fetch-all";
 import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { createClient } from "@/lib/supabase/server";
@@ -30,7 +31,9 @@ type Seller = { id: string; user_name: string; avatar_url: string | null } | nul
 type CardPeople = { seller: Seller; appointment: { sales: Seller } | null };
 const PEOPLE = "seller:profiles!created_by(id, user_name, avatar_url), appointment:clinic_appointments(sales:profiles!sales_id(id, user_name, avatar_url))";
 
-type Booked = BookingDetail & { scheduled_at: string; booking_confirm: string; visit_status: string; customer: { deposit_amount: number | null } | null };
+type Booked = BookingDetail & { customer: { created_at: string; deposit_amount: number | null } | null };
+
+type Visit = { id: string; scheduled_at: string; visit_status: string; customer: { created_at: string } | null };
 
 export interface Report {
   /** Currency tài khoản ads (vd. "IDR"); null khi FB lỗi. */
@@ -128,7 +131,7 @@ export async function saveKpis(month: string, targets: { metric: KpiKey; target:
 async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, start: string, to: string, source: ReportSource, current = start) {
   const by = <Q,>(q: Q, col?: string) => bySource(q, source, col);
   const range = supaRange(start, to);
-  const [fb, customers, booked, visits, cards, payments, refunds] = await Promise.allSettled([
+  const [fb, customers, booked, visits, cards, payments, refunds, sold] = await Promise.allSettled([
     fetchFbAdsDaily(start, to),
     fetchAll<{ created_at: string }>((a, b) =>
       by(supabase
@@ -144,7 +147,7 @@ async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, sta
     fetchAll<Booked>((a, b) =>
       by(supabase
         .from("clinic_appointments")
-        .select("created_at, scheduled_at, booking_confirm, visit_status, customer:customers(created_at, source, deposit_amount)")
+        .select("created_at, customer:customers(created_at, source, deposit_amount)")
         .is("deleted_at", null)
         .gte("created_at", range.start)
         .lt("created_at", range.end))
@@ -152,18 +155,19 @@ async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, sta
         .range(a, b)
         .overrideTypes<Booked[], { merge: false }>(),
     ),
-    // Lịch có ngày hẹn trong kỳ: Đã đến, Huỷ / Đổi lịch, Không đến.
-    fetchAll<{ scheduled_at: string; created_at: string; visit_status: string }>((a, b) =>
+    // Lịch có ngày hẹn trong kỳ: Lịch hẹn, Đã đến, Mua, Huỷ, Đổi lịch, Không đến.
+    fetchAll<Visit>((a, b) =>
       by(supabase
         .from("clinic_appointments")
-        .select("scheduled_at, created_at, visit_status")
+        .select("id, scheduled_at, visit_status, customer:customers(created_at)")
         .is("deleted_at", null)
         .gte("scheduled_at", range.start)
         .lt("scheduled_at", range.end))
         .order("id")
-        .range(a, b),
+        .range(a, b)
+        .overrideTypes<Visit[], { merge: false }>(),
     ),
-    // Mua, Doanh thu, Công nợ = số thẻ, giá trị, phần còn nợ của thẻ chưa huỷ tạo trong kỳ. Thực thu = tiền thu ở thẻ (cọc trừ vào thẻ + các lần thu). Kèm Sales của thẻ (hoa hồng).
+    // Doanh thu, Công nợ, trung bình đơn = giá trị, phần còn nợ của thẻ chưa huỷ tạo trong kỳ. Thực thu = tiền thu ở thẻ (cọc trừ vào thẻ + các lần thu). Kèm Sales của thẻ (hoa hồng).
     fetchAll((a, b) =>
       by(supabase
         .from("treatment_cards")
@@ -196,11 +200,12 @@ async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, sta
         .order("id")
         .range(a, b),
     ),
+    soldAppointmentIds(),
   ]);
 
   const errors: Report["errors"] = {};
   if (fb.status === "rejected") errors.fb = normalizeError(fb.reason).message;
-  const dbError = [customers, booked, visits, cards, payments, refunds].find((r) => r.status === "rejected");
+  const dbError = [customers, booked, visits, cards, payments, refunds, sold].find((r) => r.status === "rejected");
   if (dbError) errors.db = normalizeError(dbError.reason).message;
 
   // Join many-to-one trả object (kiểu suy ra của supabase-js là mảng).
@@ -223,8 +228,9 @@ async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, sta
     fb: fb.status === "fulfilled" ? fb.value.days : null,
     customers: customers.status === "fulfilled" ? customers.value : null,
     appointments: booked.status === "fulfilled" ? booked.value : null,
-    visits: visits.status === "fulfilled" ? visits.value : null,
-    purchases: cards.status === "fulfilled"
+    visits: visits.status === "fulfilled" && sold.status === "fulfilled"
+      ? visits.value.map((v) => ({ ...v, sold: sold.value.has(v.id) })) : null,
+    cards: cards.status === "fulfilled"
       ? (cards.value as unknown as (Parameters<typeof cardMoney>[0] & { created_at: string })[]).map((c) => ({ created_at: c.created_at, ...cardMoney(c) }))
       : null,
     money,
