@@ -79,6 +79,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 ## Nhật ký session
 ### 2026-12-30 — Báo cáo: 3 hàng 7 ô theo demo mới (openspec reports-overview-kpi)
 - **Thay đổi:** giữ thanh Mục tiêu tháng; bỏ Hành trình khách hàng và 3 khối, giữ Trải nghiệm khách hàng ở cuối (chưa có khiếu nại vì CRM chưa ghi), thay bằng 3 hàng Telesales / Sales / Marketing, mỗi hàng 7 ô. Ô Lịch hẹn = mọi lịch có ngày hẹn trong kỳ. Khách mua = khách đến đã bán thẻ (cả phễu, biểu đồ, bảng ngày của trang), Không mua = phần còn lại. Thêm Booking mới / cũ, CP / Lịch hẹn, Công nợ. KPI còn 17 chỉ số. Không có migration mới.
+- **Sửa tiếp cùng ngày:** bỏ nền màu ở thanh mục tiêu và ô chính; các ô dùng `StatCard` / `StatRow` chung của hệ thống (icon, nhãn xám, số), tiêu đề hàng dùng `Section`.
 - **File ảnh hưởng:** `lib/{reports,report-kpi,kpi,assistant-knowledge}.ts` (+ test), `app/(app)/reports/actions.ts`, `components/reports/{report-overview,kpi-drawer,reports-view}.tsx`, `messages/*.json`
 - **Còn dở / ghi chú:** chi phí mỗi bước chia cho mọi khách, vì CRM chưa lưu khách nào đến từ quảng cáo. Chưa xem trên trang thật có đăng nhập.
 
