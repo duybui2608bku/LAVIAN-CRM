@@ -56,9 +56,9 @@ const ROWS: Record<keyof typeof TEAMS, readonly Tile[]> = {
     { stat: "costPerMessage", icon: Calculator, goals: ["costPerMessage"] },
     { stat: "costPerBooking", icon: Calculator, goals: ["costPerBooking"] },
     { stat: "costPerVisit", icon: Calculator, goals: ["costPerVisit"] },
+    { stat: "adsPct", icon: Percent, goals: ["adsPct"] },
     { stat: "costPerArrival", icon: Calculator, goals: ["costPerArrival"] },
     { stat: "arrivalRate", icon: Percent, goals: ["arrivalRate"] },
-    { stat: "adsPct", icon: Percent, goals: ["adsPct"] },
   ],
 };
 
@@ -160,26 +160,28 @@ export function ReportOverview({ report, cur, prev, from, to, pending }: {
   return (
     <>
       <MonthGoal report={report} className={fade} />
-      {TEAM_KEYS.map((team) => {
-        const { name, tone, icon, bar } = TEAMS[team];
-        return (
-          <Section key={team} icon={icon} title={name}>
-            <div className={fade}>
+      <div className="flex flex-col gap-3 compact:gap-2">
+        {TEAM_KEYS.map((team) => {
+          const { name, tone, bar } = TEAMS[team];
+          return (
+            <section key={team} aria-label={name} className={fade}>
               <StatRow cols={7}>
-                {ROWS[team].map((tile) => {
+                {ROWS[team].map((tile, i) => {
                   const { stat, share, goals } = tile;
                   const reached = (goals ?? []).flatMap((g) => goalOf(g) ?? []);
                   const total = reached.find((g) => kpiDef(g.key).total);
                   // Có KPI cộng dồn thì thanh theo KPI, không thì theo tỉ lệ của ô.
                   const fill = total ? total.share : share?.bar && cur ? ratio(cur[share.stat ?? stat], cur[share.of]) : null;
+                  // 3 cột bên phải (từ lịch hẹn đến khách mua) cùng một màu ở cả 3 hàng.
+                  const right = i >= ROWS[team].length - 3;
                   const text = hintOf(tile);
                   const delta = deltaOf(stat);
                   return (
-                    <StatCard key={stat} icon={tile.icon} iconTone={tone} label={t(`metric.${stat}`)}
+                    <StatCard key={stat} icon={tile.icon} iconTone={right ? "primary" : tone} label={t(`metric.${stat}`)}
                       value={<span className="block text-[clamp(12px,13cqw,1em)]">{valueOf(stat)}</span>}
                       hint={fill == null && !text && !delta && !reached.length ? null : (
                         <span className="flex flex-col gap-1 tabular-nums">
-                          {fill == null ? null : <Bar share={fill} tone={bar} label={t(`metric.${stat}`)} />}
+                          {fill == null ? null : <Bar share={fill} tone={right ? "bg-primary" : bar} label={t(`metric.${stat}`)} />}
                           {text || delta ? <span className="flex flex-wrap items-center justify-between gap-x-2"><span>{text}</span>{delta}</span> : null}
                           {reached.map((g) => g.node)}
                         </span>
@@ -187,10 +189,10 @@ export function ReportOverview({ report, cur, prev, from, to, pending }: {
                   );
                 })}
               </StatRow>
-            </div>
-          </Section>
-        );
-      })}
+            </section>
+          );
+        })}
+      </div>
       <Experience report={report} className={fade} />
     </>
   );
