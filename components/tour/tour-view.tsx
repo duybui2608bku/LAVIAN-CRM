@@ -196,7 +196,7 @@ function TechnicianTours({ me, shownRange, loading, tours, pending, services, st
       {/* 3 thẻ 1 hàng; điện thoại bỏ icon + chữ số tiền nhỏ lại cho vừa ô. */}
       <div className={`fade-load grid grid-cols-3 gap-2 sm:gap-3 ${loading ? "is-loading" : ""}`}>
         <StatCard label={t("count")} value={items.length} icon={mobile ? undefined : ClipboardList} />
-        <StatCard label={t("status_claimed")} value={unconfirmed} icon={mobile ? undefined : CircleDashed} iconTone="info" />
+        <StatCard label={t("status_claimed")} value={unconfirmed} icon={mobile ? undefined : CircleDashed} />
         <StatCard label={t("commission")} value={<span className="text-sm sm:text-2xl">{fmtMoney(total)}</span>}
           icon={mobile ? undefined : HandCoins} iconTone="success"
           hint={t("confirmedAmount", { amount: fmtMoney(confirmedTotal) })} />
@@ -372,9 +372,9 @@ function TourTable({ me, range, shownRange, loading, tours, services, staff, onO
     </>} />
     <div className={`fade-load grid grid-cols-2 gap-3 lg:grid-cols-6 ${loading ? "is-loading" : ""}`}>
       <StatCard label={t("count")} value={all.length - count("planned")} icon={ClipboardList} />
-      <StatCard label={t("status_planned")} value={count("planned")} icon={CalendarClock} iconTone="info" />
+      <StatCard label={t("status_planned")} value={count("planned")} icon={CalendarClock} />
       <StatCard label={t("status_pending")} value={count("pending")} icon={Hourglass} iconTone="warning" />
-      <StatCard label={t("status_claimed")} value={count("claimed")} icon={CircleDashed} iconTone="info" />
+      <StatCard label={t("status_claimed")} value={count("claimed")} icon={CircleDashed} />
       <StatCard label={t("bill")} value={fmtMoney(total)} icon={ReceiptText} iconTone="primary" />
       <StatCard label={t("commission")} value={fmtMoney(commission)} icon={HandCoins} iconTone="success" />
     </div>

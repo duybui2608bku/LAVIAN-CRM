@@ -22,6 +22,7 @@ import {
   type InboxReport,
   type InboxStatus,
 } from "@/lib/smax-inbox";
+import { chartColor } from "@/lib/chart-colors";
 import { formatPct } from "@/lib/percent";
 import { cn } from "@/lib/utils";
 
@@ -36,10 +37,10 @@ export const bookingNew = (c: InboxCounts) => c.booking - c.bookingOld;
 
 // Màu trạng thái dùng chung cho thanh phân bổ + chấm chú thích.
 export const STATUS_COLOR: Record<InboxStatus, string> = {
-  booking: "var(--success)",
-  potential: "var(--destructive)",
-  followUp: "var(--info)",
-  pending: "var(--warning)",
+  booking: chartColor(1),
+  potential: chartColor(0),
+  followUp: chartColor(2),
+  pending: chartColor(3),
   spam: "var(--muted-foreground)",
 };
 

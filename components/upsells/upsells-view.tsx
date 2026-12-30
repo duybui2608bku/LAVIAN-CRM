@@ -93,7 +93,7 @@ export function UpsellsView({ me, range, rows, tours, staff }: {
 
   const columns: TableProps<Row>["columns"] = [
     { title: t("kind"), width: 100, hidden: !hasTours, render: (_, r) => r.kind === "tour"
-      ? <StatusTag color="blue" label={t("kindTour")} /> : <StatusTag color="purple" label={t("kindUpsale")} /> },
+      ? <StatusTag color="magenta" label={t("kindTour")} /> : <StatusTag color="purple" label={t("kindUpsale")} /> },
     { title: t("date"), width: 130, render: (_, r) => <span className="tabular-nums">
       {r.kind === "tour" ? dayjs(r.tour.tour_date).format("DD/MM/YYYY") : dayjs(r.upsale.created_at).format("DD/MM/YYYY HH:mm")}
     </span> },
@@ -131,10 +131,10 @@ export function UpsellsView({ me, range, rows, tours, staff }: {
     <div className={`fade-load grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 ${loading ? "is-loading" : ""} ${hasTours ? "lg:grid-cols-5" : ""}`}>
       {hasTours ? <>
         <StatCard label={t("tourCount")} value={shownTours.length} icon={ClipboardList} />
-        <StatCard label={t("commissionTotal")} value={money(shownTours.reduce((s, x) => s + commission(x), 0))} icon={ReceiptText} iconTone="info" />
+        <StatCard label={t("commissionTotal")} value={money(shownTours.reduce((s, x) => s + commission(x), 0))} icon={ReceiptText} />
       </> : null}
       <StatCard label={t("count")} value={valid.length} icon={TrendingUp} />
-      <StatCard label={t("sharedCount")} value={shared} icon={Users} iconTone="info" />
+      <StatCard label={t("sharedCount")} value={shared} icon={Users} />
       <div className="col-span-2 sm:col-span-1">
         <StatCard label={t("total")} value={money(total)} icon={HandCoins} iconTone="success" />
       </div>
@@ -193,7 +193,7 @@ function CompactTable({ rows, hasTours, onOpen }: { rows: Row[]; hasTours: boole
             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(r); } }}
             className="cursor-pointer border-b border-border last:border-0 active:bg-muted/60">
             <td className="px-2 py-2.5 whitespace-nowrap tabular-nums text-muted-foreground">{dayjs(r.at).format("DD/MM")}</td>
-            {hasTours ? <td className={`px-2 py-2.5 font-medium whitespace-nowrap ${tour ? "text-info" : "text-primary"}`}>
+            {hasTours ? <td className={`px-2 py-2.5 font-medium whitespace-nowrap ${tour ? "text-pink" : "text-primary"}`}>
               {tour ? t("kindTour") : t("kindUpsale")}</td> : null}
             {/* max-w-0 + w-full: cột Khách chiếm phần còn lại, tên dài thì cắt "…". */}
             <td className="w-full max-w-0 truncate px-2 py-2.5 text-sm">{customerOf(r)?.full_name ?? "—"}</td>

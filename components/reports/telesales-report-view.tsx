@@ -56,14 +56,14 @@ import { cn } from "@/lib/utils";
 
 // Màu theo nguồn (cố định, không theo hạng). Đã chạy validator: cần nhãn + số trực tiếp (có ở legend).
 const SOURCE_COLOR: Record<BookingSource, string> = {
-  instagrams: "var(--chart-5)",
-  whatsapp: "var(--chart-3)",
+  instagrams: "var(--chart-3)",
+  whatsapp: "var(--chart-1)",
   other: "var(--muted-foreground)",
 };
 
 type CardKey = "messages" | "bookings" | "newBookings" | "confirmed" | "arrived" | "arrivedSameDay" | "cancelled";
 const CARDS: { key: CardKey; icon: React.ElementType; tone: IconTone; lowerIsBetter?: boolean }[] = [
-  { key: "messages", icon: MessageCircle, tone: "info" },
+  { key: "messages", icon: MessageCircle, tone: "primary" },
   { key: "bookings", icon: CalendarPlus, tone: "primary" },
   { key: "newBookings", icon: UserPlus, tone: "primary" },
   { key: "confirmed", icon: CalendarCheck, tone: "success" },
@@ -300,17 +300,17 @@ function StaffTable({
   const result = (key: "scheduled" | "arrived" | "cancelled" | "rescheduled" | "waiting", title: string, strong?: boolean): Cell =>
     ({ key, title, strong, sort: (r) => r[key], render: (r) => count(r[key], r[key], r.scheduled) });
   const groups: { key: string; tone: GroupTone; title: string; cells: Cell[] }[] = [
-    { key: "messages", tone: "info", title: t("group.messages"), cells: [
+    { key: "messages", tone: "primary", title: t("group.messages"), cells: [
       { key: "data", title: t("col.data"), sort: (r) => r.data ?? -1, render: (r) => smaxCell(r.data, messages(r)) },
       { key: "followUp", title: t("col.followUp"), sort: (r) => r.followUp ?? -1, render: (r) => smaxCell(r.followUp, messages(r)) },
       { key: "allMessages", title: t("col.allMessages"), strong: true, sort: (r) => messages(r) ?? -1, render: (r) => smaxCell(messages(r), messages(r)) },
     ] },
-    { key: "booking", tone: "success", title: t("group.booking"), cells: [
+    { key: "booking", tone: "warning", title: t("group.booking"), cells: [
       { key: "newBookings", title: t("card.newBookings"), sort: (r) => r.newBookings, render: (r, n) => count(r.newBookings, n.newBookings, r.data) },
       { key: "oldBookings", title: t("col.oldBookings"), sort: old, render: (r, n) => count(old(r), old(n), r.followUp) },
       { key: "bookings", title: t("card.bookings"), strong: true, sort: (r) => r.bookings, render: (r, n) => count(r.bookings, n.bookings, messages(r)) },
     ] },
-    { key: "results", tone: "warning", title: t("group.results"), cells: [
+    { key: "results", tone: "pink", title: t("group.results"), cells: [
       result("scheduled", tp("scheduled"), true),
       result("arrived", tp("outcome.arrived")),
       { key: "arrivedSameDay", title: t("card.arrivedSameDay"), sort: (r) => r.arrivedSameDay,

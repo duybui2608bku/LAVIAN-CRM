@@ -25,16 +25,17 @@ import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { TrendChart } from "@/components/reports/telesales-charts";
 import { useMoney } from "@/hooks/use-money";
 import type { MasterReportData, MasterRow, MasterStats } from "@/lib/master-report";
+import { chartColor } from "@/lib/chart-colors";
 import { formatPct } from "@/lib/percent";
 import { TOUR_RATES, type ServiceDetail } from "@/lib/tours";
 import { cn } from "@/lib/utils";
 
 // Màu theo loại tour (cố định, không theo hạng). Debt chỉ còn ở dữ liệu cũ → chỉ hiện khi có.
 const KINDS: { key: ServiceDetail; color: string }[] = [
-  { key: "new", color: "var(--chart-1)" },
-  { key: "retouch", color: "var(--chart-3)" },
-  { key: "laser", color: "var(--chart-4)" },
-  { key: "plasma", color: "var(--chart-5)" },
+  { key: "new", color: chartColor(0) },
+  { key: "retouch", color: chartColor(1) },
+  { key: "laser", color: chartColor(2) },
+  { key: "plasma", color: chartColor(3) },
   { key: "debt", color: "var(--muted-foreground)" },
 ];
 
@@ -85,8 +86,8 @@ export function MasterReportView() {
           {card("tours", Sparkles, false)}
           {card("bill", ReceiptText, true, null, "success")}
           {card("commission", Wallet, true, t("rates", rates))}
-          {card("customers", UsersRound, false, null, "info")}
-          {card("upsale", TrendingUp, true, cur ? t("upsales", { n: num(cur.upsales) }) : null, "info")}
+          {card("customers", UsersRound, false)}
+          {card("upsale", TrendingUp, true, cur ? t("upsales", { n: num(cur.upsales) }) : null)}
           <StatCard label={t("unconfirmed")} icon={ClipboardCheck} iconTone="warning" loading={!report}
             value={cur ? num(cur.unconfirmed) : "—"} hint={t("unconfirmedHint")} />
         </div>
@@ -152,16 +153,16 @@ export function MasterTable({ data, loading, brief }: {
       ? <CountShare value={t("rating.people", { n: num(r[key]) })} share={formatPct(r[key] / r.total, locale)} className={className} /> : DASH,
   });
   const groups: { key: string; tone: GroupTone; title: string; cells: Cell[] }[] = [
-    { key: "work", tone: "info", title: t("group.work"), cells: [
+    { key: "work", tone: "primary", title: t("group.work"), cells: [
       ...kinds.map(({ key }): Cell => ({ key, title: tt(`detail_${key}`), sort: (s) => s.kinds[key], render: (s) => count(s.kinds[key]) })),
       { key: "tours", title: t("totalTours"), strong: true, sort: (s) => s.tours, render: (s) => count(s.tours) },
     ] },
-    { key: "revenue", tone: "primary", title: t(brief ? "group.revenue" : "group.revenueCommission"), cells: [
+    { key: "revenue", tone: "warning", title: t(brief ? "group.revenue" : "group.revenueCommission"), cells: [
       { key: "bill", title: t("bill"), sort: (s) => s.bill, render: (s) => money(s.bill, t("bills", { n: num(s.bills) })) },
       { key: "upsale", title: t("upsale"), sort: (s) => s.upsale, render: (s) => money(s.upsale) },
       ...(brief ? [] : [{ key: "commission", title: t("commission"), strong: true, sort: (s: MasterStats) => s.commission, render: (s: MasterStats) => money(s.commission) }]),
     ] },
-    { key: "rating", tone: "success", title: t("group.rating"), cells: [
+    { key: "rating", tone: "pink", title: t("group.rating"), cells: [
       rating("good", "text-success"), rating("neutral", "text-warning"), rating("bad", "text-destructive"),
       { key: "rated", title: t("rating.total"), strong: true, sort: (s) => s.ratings.total, render: (s) => count(s.ratings.total) },
     ] },

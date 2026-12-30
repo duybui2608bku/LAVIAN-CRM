@@ -10,11 +10,11 @@ import { useCurrency } from "@/components/common/currency";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { Donut, type DonutSlice } from "@/components/reports/donut";
 import { BOOKING_SOURCES } from "@/lib/telesales-report";
+import { chartColor } from "@/lib/chart-colors";
 import { convertMoney, formatFromIdr, IDR_CURRENCY } from "@/lib/currency";
 
 const MODES = ["sources", "sales", "tours", "customers"] as const;
 type Mode = (typeof MODES)[number];
-const chart = (i: number) => "var(--chart-" + i + ")";
 
 export function ReportBreakdown({ report, small }: { report: Report | null; small?: boolean }) {
   const t = useTranslations("reports");
@@ -35,21 +35,21 @@ export function ReportBreakdown({ report, small }: { report: Report | null; smal
       case "sources":
         return bookings ? BOOKING_SOURCES.map((key) => ({
           key, label: tele(`source.${key}`), value: bookings.sources[key],
-          color: key === "instagrams" ? chart(5) : key === "whatsapp" ? chart(3) : "var(--muted-foreground)",
+          color: key === "instagrams" ? chartColor(2) : key === "whatsapp" ? chartColor(0) : "var(--muted-foreground)",
         })) : [];
       case "customers":
         return bookings ? (["fresh", "returning", "unknown"] as const)
           .filter((key) => key !== "unknown" || bookings.customers.unknown)
-          .map((key, i) => ({ key, label: t(`breakdown.${key}`), value: bookings.customers[key], color: chart([1, 3, 4][i]) })) : [];
+          .map((key, i) => ({ key, label: t(`breakdown.${key}`), value: bookings.customers[key], color: chartColor(i) })) : [];
       case "tours":
         return kinds ? (["new", "retouch", "laser", "plasma", "debt"] as const)
           .filter((key) => key !== "debt" || kinds.debt)
-          .map((key, i) => ({ key, label: tt(`detail_${key}`), value: kinds[key], color: chart([1, 3, 4, 5, 2][i]) })) : [];
+          .map((key, i) => ({ key, label: tt(`detail_${key}`), value: kinds[key], color: chartColor(i) })) : [];
       case "sales":
         return (sales ?? []).filter((s) => s.collected !== 0).sort((a, b) => b.collected - a.collected)
           .map((s, i) => ({
             key: s.id ?? "none", label: s.name || ts("unassigned"), value: s.collected,
-            color: i < 5 ? chart(i + 1) : `hsl(${(i * 137.5) % 360} 60% 48%)`,
+            color: chartColor(i),
             avatar: s.id ? <UserAvatar src={s.avatar_url} size={20} /> : null,
           }));
     }

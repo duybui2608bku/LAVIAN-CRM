@@ -23,7 +23,7 @@ ChartJS.register(BarElement, FunnelController, TrapezoidElement, LineElement, Po
 type Palette = { primary: string; series2: string; fg: string; muted: string; border: string; card: string; font: string };
 const FALLBACK: Palette = {
   primary: "#684fd4",
-  series2: "#16834a",
+  series2: "#d97706",
   fg: "#18181b",
   muted: "#71717a",
   border: "#e7e7ec",
@@ -31,7 +31,7 @@ const FALLBACK: Palette = {
   font: "system-ui, sans-serif",
 };
 
-const VARS = ["--chart-1", "--chart-3", "--foreground", "--muted-foreground", "--border", "--card"] as const;
+const VARS = ["--chart-1", "--chart-2", "--foreground", "--muted-foreground", "--border", "--card"] as const;
 
 /** Đổi theme (next-themes đổi class/style trên <html>) → đọc lại màu. */
 function subscribe(onChange: () => void) {

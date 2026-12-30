@@ -26,7 +26,10 @@ const LIGHT = {
   colorSuccess: "#16834a",
   colorWarning: "#d97706",
   colorError: "#d92d20",
-  colorInfo: "#2563eb",
+  colorInfo: "#684fd4",
+  pink: "#db2777",
+  // Sáng hơn colorSuccess cùng tông: antd suy nền tag từ màu này, xanh đậm quá thì nền ra xám.
+  tagGreen: "#1ca65d",
   colorText: "#18181b",
   colorTextSecondary: "#71717a",
   colorBorder: "#dcdce3",
@@ -41,7 +44,9 @@ const DARK = {
   colorSuccess: "#48d58b",
   colorWarning: "#f6b94a",
   colorError: "#ff6b6b",
-  colorInfo: "#72a7ff",
+  colorInfo: "#9b87f5",
+  pink: "#f47fb3",
+  tagGreen: "#48d58b",
   colorText: "#ececf1",
   colorTextSecondary: "#a1a1aa",
   colorBorder: "#34343c",
@@ -52,8 +57,17 @@ const DARK = {
   colorFillTertiary: "#232329",
 };
 
+/** Tên màu của Tag (kể cả màu lưu trong DB) quy về bảng màu dự án: tím, cam, hồng + xanh lá, đỏ cho nghĩa tốt / xấu. */
+const tagPresets = (c: Pick<typeof LIGHT, "colorPrimary" | "colorWarning" | "colorError" | "pink" | "tagGreen">) => ({
+  purple: c.colorPrimary, blue: c.colorPrimary, geekblue: c.colorPrimary,
+  orange: c.colorWarning, gold: c.colorWarning, yellow: c.colorWarning, volcano: c.colorWarning,
+  magenta: c.pink, cyan: c.pink,
+  green: c.tagGreen, lime: c.tagGreen,
+  red: c.colorError,
+});
+
 function buildTheme(dark: boolean, touch: boolean): ThemeConfig {
-  const c = dark ? DARK : LIGHT;
+  const { tagGreen, ...c } = dark ? DARK : LIGHT;
   return {
     algorithm: dark ? theme.darkAlgorithm : theme.defaultAlgorithm,
     // Mỗi theme 1 key biến CSS riêng. Mặc định antd dùng chung `css-var-root` → biến
@@ -62,6 +76,7 @@ function buildTheme(dark: boolean, touch: boolean): ThemeConfig {
     cssVar: { key: dark ? "css-var-dark" : "css-var-light" },
     token: {
       ...c,
+      ...tagPresets({ ...c, tagGreen }),
       borderRadius: 8,
       borderRadiusSM: 6,
       borderRadiusLG: 12,

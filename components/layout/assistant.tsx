@@ -21,7 +21,7 @@ const DATA_SUGGESTIONS = ["revenue", "ads", "combo"] as const;
 
 type Turn = { id: string; question: string; reply?: AssistantReply; error?: string };
 
-const GRADIENT = "bg-linear-to-br from-primary to-[color-mix(in_oklab,var(--primary)_70%,#c026d3)] text-primary-foreground";
+const GRADIENT = "bg-linear-to-br from-primary to-[color-mix(in_oklab,var(--primary)_70%,var(--chart-3))] text-primary-foreground";
 const HEAD_BUTTON = "flex size-9 max-lg:size-12 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-primary-foreground/15 active:bg-primary-foreground/15 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary-foreground";
 
 /** Câu hỏi bấm là gửi: gợi ý lúc mở khung và gợi ý hỏi tiếp dưới câu trả lời. */
