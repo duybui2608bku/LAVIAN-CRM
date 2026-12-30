@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-30 — Bảng Telesales không chờ lượt tra SĐT Instagram khi SMAX treo (openspec smax-ig-lookup-timeout)
+- **Thay đổi:** SMAX treo chập chờn làm cột Tin nhắn tải mãi. Có hội thoại rồi thì chỉ chờ lượt "Instagram có SĐT" thêm 2 giây (`IG_GRACE`); quá thì có thể đếm dư vài khách nhắn cả hai kênh.
+- **File ảnh hưởng:** `lib/smax-threads.ts`
+- **Còn dở / ghi chú:** chưa xem trên trang thật. Lượt tải hội thoại chính bị treo thì vẫn chờ tới khoảng 30 giây rồi báo lỗi.
+
 ### 2026-12-30 — Cả hệ thống dùng chung 3 màu tím, cam, hồng (openspec unified-colors)
 - **Thay đổi:** nhóm cột ở bảng Telesales, Sales, Master dùng đúng 3 màu của biểu đồ Theo ngày. Bỏ xanh dương (`--info`), bỏ `--chart-4`, `--chart-5`; biểu đồ hơn 3 mục dùng sắc nhạt của 3 màu (`chartColor`). Màu Tag của antd, kể cả màu lưu trong DB, quy về bảng màu này ở `antd-provider.tsx`. Xanh lá, đỏ chỉ còn nghĩa tốt / xấu. Không có migration.
 - **File ảnh hưởng:** `app/globals.css`, `components/common/{antd-provider,stat-card}.tsx`, `components/reports/*`, `components/customers/*`, `lib/{chart-colors,assistant-knowledge}.ts`, `types/leave.ts`
