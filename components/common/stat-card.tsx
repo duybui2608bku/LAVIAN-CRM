@@ -65,11 +65,12 @@ export function StatCard({
   );
 }
 
-/** 8 ô số trên 1 hàng từ iPad để ngang (vùng nội dung ≥ 840px); hẹp hơn 4 ô, điện thoại 2 ô mỗi hàng. Ô tiền dùng `<FitMoney shrink>`. */
-export function StatRow({ children }: { children: React.ReactNode }) {
+/** 8 ô số trên 1 hàng từ iPad để ngang (vùng nội dung ≥ 840px); hẹp hơn 4 ô, điện thoại 2 ô mỗi hàng. Ô tiền dùng `<FitMoney shrink>`. `cols={7}`: 7 ô, màn hẹp thì ô cuối rộng 2 cột cho khỏi hở. */
+export function StatRow({ children, cols = 8 }: { children: React.ReactNode; cols?: 7 | 8 }) {
   return (
     <div className="report-page @container">
-      <div className="grid grid-cols-2 gap-3 @min-[700px]:grid-cols-4 @min-[840px]:grid-cols-8 compact:gap-2 [&>.surface]:@container [&>.surface>p:last-child]:mt-auto [&_p.truncate]:whitespace-normal">
+      <div className={cn("grid grid-cols-2 gap-3 @min-[700px]:grid-cols-4 compact:gap-2 [&>.surface]:@container [&>.surface>p:last-child]:mt-auto [&_p.truncate]:whitespace-normal",
+        cols === 7 ? "@min-[840px]:grid-cols-7 @max-[840px]:[&>:last-child]:col-span-2" : "@min-[840px]:grid-cols-8")}>
         {children}
       </div>
     </div>

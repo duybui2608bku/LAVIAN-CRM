@@ -3,12 +3,14 @@
 import * as React from "react";
 import { Tooltip } from "antd";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowDownRight, ArrowUpRight, Headset, Megaphone, TrendingUp } from "lucide-react";
+import {
+  ArrowDownRight, ArrowUpRight, Calculator, CalendarCheck, CalendarDays, CalendarX2, CircleCheck, CircleX, HandCoins, Headset, Megaphone, MessageCircle, Percent, ReceiptText, ShoppingBag, Smile, TrendingUp, UserCheck, UserPlus, UserX, Wallet,
+} from "lucide-react";
 
 import type { Report } from "@/app/(app)/reports/actions";
 import { useCurrency } from "@/components/common/currency";
 import { Section } from "@/components/common/section";
-import { ICON_TONE, type IconTone } from "@/components/common/stat-card";
+import { StatCard, StatRow, type IconTone } from "@/components/common/stat-card";
 import { convertMoney, formatAdMoney, formatFromIdr, IDR_CURRENCY, type Money } from "@/lib/currency";
 import { formatPct } from "@/lib/percent";
 import { kpiDef, kpiResult, monthEnd, monthOf, monthProgress, targetFor, targetsOf, type KpiKey, type Stat, type Stats } from "@/lib/report-kpi";
@@ -16,47 +18,47 @@ import { addDays } from "@/lib/date-presets";
 import { AD_MONEY, change, IDR_MONEY, LOWER_IS_BETTER, ratio, type Metric } from "@/lib/reports";
 import { cn } from "@/lib/utils";
 
-/** Màu bộ phận dùng chung cả trang: Telesales tím, Sales hồng, Marketing cam. `bar` = thanh tiến độ, `main` = ô chính của hàng. */
+/** Màu bộ phận dùng chung cả trang: Telesales tím, Sales hồng, Marketing cam. `bar` = thanh tiến độ. */
 export const TEAMS = {
-  tele: { name: "Telesales", tone: "primary", icon: Headset, bar: "bg-primary", main: "border-primary/25! bg-primary/10!", text: "text-primary" },
-  sales: { name: "Sales", tone: "pink", icon: TrendingUp, bar: "bg-pink", main: "border-pink/25! bg-pink/10!", text: "text-pink" },
-  marketing: { name: "Marketing", tone: "warning", icon: Megaphone, bar: "bg-warning", main: "border-warning/25! bg-warning/10!", text: "text-warning" },
-} as const satisfies Record<string, { name: string; tone: IconTone; icon: React.ElementType; bar: string; main: string; text: string }>;
+  tele: { name: "Telesales", tone: "primary", icon: Headset, bar: "bg-primary" },
+  sales: { name: "Sales", tone: "pink", icon: TrendingUp, bar: "bg-pink" },
+  marketing: { name: "Marketing", tone: "warning", icon: Megaphone, bar: "bg-warning" },
+} as const satisfies Record<string, { name: string; tone: IconTone; icon: React.ElementType; bar: string }>;
 export const TEAM_KEYS = Object.keys(TEAMS) as (keyof typeof TEAMS)[];
 
 /** Dòng phụ: `share` = tỉ lệ `stat` chia `of`, `bar` = kèm thanh; `parts` = các chỉ số con. `goals` = KPI hiện ở ô này. */
 type Tile = {
-  stat: Stat; main?: true; goals?: readonly KpiKey[];
+  stat: Stat; icon: React.ElementType; goals?: readonly KpiKey[];
   share?: { stat?: Stat; of: Stat; key: "deposits" | "bookings" | "due" | "revenue" | "closed" | "arrivals"; bar?: true };
   parts?: readonly Stat[];
 };
 const ROWS: Record<keyof typeof TEAMS, readonly Tile[]> = {
   tele: [
-    { stat: "messages", parts: ["data"], goals: ["messages"] },
-    { stat: "bookings", main: true, share: { stat: "deposits", of: "bookings", key: "deposits", bar: true }, goals: ["bookings"] },
-    { stat: "newBookings", share: { of: "bookings", key: "bookings" } },
-    { stat: "oldBookings", share: { of: "bookings", key: "bookings" } },
-    { stat: "due", goals: ["due"] },
-    { stat: "broken", parts: ["cancelled", "rescheduled"] },
-    { stat: "noShows", share: { of: "due", key: "due" } },
+    { stat: "messages", icon: MessageCircle, parts: ["data"], goals: ["messages"] },
+    { stat: "bookings", icon: CalendarCheck, share: { stat: "deposits", of: "bookings", key: "deposits", bar: true }, goals: ["bookings"] },
+    { stat: "newBookings", icon: UserPlus, share: { of: "bookings", key: "bookings" } },
+    { stat: "oldBookings", icon: UserCheck, share: { of: "bookings", key: "bookings" } },
+    { stat: "due", icon: CalendarDays, goals: ["due"] },
+    { stat: "broken", icon: CalendarX2, parts: ["cancelled", "rescheduled"] },
+    { stat: "noShows", icon: UserX, share: { of: "due", key: "due" } },
   ],
   sales: [
-    { stat: "revenue", main: true, goals: ["revenue"] },
-    { stat: "collected", share: { of: "revenue", key: "revenue" }, goals: ["collected"] },
-    { stat: "debt", share: { of: "revenue", key: "revenue" } },
-    { stat: "avgOrder", goals: ["avgOrder"] },
-    { stat: "arrivals", share: { of: "due", key: "due", bar: true }, goals: ["arrivals", "showRate"] },
-    { stat: "purchases", share: { of: "arrivals", key: "closed", bar: true }, goals: ["purchases", "closeRate"] },
-    { stat: "notBought", share: { of: "arrivals", key: "arrivals" } },
+    { stat: "revenue", icon: ReceiptText, goals: ["revenue"] },
+    { stat: "collected", icon: HandCoins, share: { of: "revenue", key: "revenue" }, goals: ["collected"] },
+    { stat: "debt", icon: Wallet, share: { of: "revenue", key: "revenue" } },
+    { stat: "avgOrder", icon: Calculator, goals: ["avgOrder"] },
+    { stat: "arrivals", icon: CircleCheck, share: { of: "due", key: "due", bar: true }, goals: ["arrivals", "showRate"] },
+    { stat: "purchases", icon: ShoppingBag, share: { of: "arrivals", key: "closed", bar: true }, goals: ["purchases", "closeRate"] },
+    { stat: "notBought", icon: CircleX, share: { of: "arrivals", key: "arrivals" } },
   ],
   marketing: [
-    { stat: "spend", goals: ["spend"] },
-    { stat: "costPerMessage", goals: ["costPerMessage"] },
-    { stat: "costPerBooking", goals: ["costPerBooking"] },
-    { stat: "costPerVisit", goals: ["costPerVisit"] },
-    { stat: "costPerArrival", goals: ["costPerArrival"] },
-    { stat: "arrivalRate", goals: ["arrivalRate"] },
-    { stat: "adsPct", main: true, goals: ["adsPct"] },
+    { stat: "spend", icon: Wallet, goals: ["spend"] },
+    { stat: "costPerMessage", icon: Calculator, goals: ["costPerMessage"] },
+    { stat: "costPerBooking", icon: Calculator, goals: ["costPerBooking"] },
+    { stat: "costPerVisit", icon: Calculator, goals: ["costPerVisit"] },
+    { stat: "costPerArrival", icon: Calculator, goals: ["costPerArrival"] },
+    { stat: "arrivalRate", icon: Percent, goals: ["arrivalRate"] },
+    { stat: "adsPct", icon: Percent, goals: ["adsPct"] },
   ],
 };
 
@@ -66,21 +68,12 @@ const has = (set: ReadonlySet<Metric>, s: Stat) => (set as ReadonlySet<Stat>).ha
 
 const Bone = ({ className }: { className?: string }) => <span className={cn("inline-block h-6 w-20 max-w-full animate-pulse rounded-md bg-muted", className)} />;
 
-/** Tiền viết gọn 4 chữ số có nghĩa, đơn vị chữ nhỏ: "Rp 1,935 tỷ"; rê chuột thấy số đầy đủ. `flat` = cùng cỡ chữ, dùng ở dòng chữ nhỏ. */
-function ShortMoney({ idr, money, flat }: { idr: number; money: Money; flat?: boolean }) {
+/** Tiền viết gọn 4 chữ số có nghĩa: "Rp 1,935 tỷ"; rê chuột thấy số đầy đủ. */
+function ShortMoney({ idr, money }: { idr: number; money: Money }) {
   const locale = useLocale();
-  const parts = new Intl.NumberFormat(locale, { notation: "compact", compactDisplay: "long", maximumSignificantDigits: 4 })
-    .formatToParts(money.currency === "VND" ? idr * money.rate : idr);
-  const unit = parts.filter((p) => p.type === "compact").map((p) => p.value).join("");
-  const small = flat ? undefined : "text-[0.65em] font-medium";
-  return (
-    <span className="whitespace-nowrap" title={formatFromIdr(idr, money)}>
-      {money.currency === "IDR" ? <span className={small}>Rp </span> : null}
-      {parts.filter((p) => p.type !== "compact" && p.type !== "literal").map((p) => p.value).join("")}
-      {unit ? <span className={small}> {unit}</span> : null}
-      {money.currency === "VND" ? <span className={small}> ₫</span> : null}
-    </span>
-  );
+  const text = new Intl.NumberFormat(locale, { notation: "compact", compactDisplay: "long", maximumSignificantDigits: 4 })
+    .format(money.currency === "VND" ? idr * money.rate : idr);
+  return <span className="whitespace-nowrap" title={formatFromIdr(idr, money)}>{money.currency === "VND" ? `${text} ₫` : `Rp ${text}`}</span>;
 }
 
 /** Phần đầu trang Báo cáo: thanh mục tiêu tháng, rồi 3 hàng Telesales, Sales, Marketing, mỗi hàng 7 ô, cuối cùng là trải nghiệm khách hàng. */
@@ -150,15 +143,15 @@ export function ReportOverview({ report, cur, prev, from, to, pending }: {
     return {
       key, share: res?.share, met: res?.met,
       node: (
-        <div key={key} className="flex flex-wrap items-center justify-between gap-x-2 text-xs tabular-nums text-muted-foreground">
-          <span>KPI {down ? "≤ " : ""}{unit === "money" ? <ShortMoney idr={target} money={shown} flat />
+        <span key={key} className="flex flex-wrap items-center justify-between gap-x-2">
+          <span>KPI {down ? "≤ " : ""}{unit === "money" ? <ShortMoney idr={target} money={shown} />
             : unit === "pct" ? `${(target * 100).toLocaleString(locale, { maximumFractionDigits: 1 })}%` : Math.ceil(target).toLocaleString(locale)}</span>
           {res && value != null ? (
             <span className={cn("font-medium", res.met ? "text-success" : "text-destructive")}>
               {res.met ? t("goal.met") : down ? t("goal.over", { pct: pct(value / target - 1) }) : t("goal.reached", { pct: pct(res.share) })}
             </span>
           ) : null}
-        </div>
+        </span>
       ),
     };
   };
@@ -168,39 +161,34 @@ export function ReportOverview({ report, cur, prev, from, to, pending }: {
     <>
       <MonthGoal report={report} className={fade} />
       {TEAM_KEYS.map((team) => {
-        const { name, tone, icon: Icon, bar, main: mainBox, text } = TEAMS[team];
+        const { name, tone, icon, bar } = TEAMS[team];
         return (
-          <section key={team} className="@container flex flex-col gap-2.5" aria-label={name}>
-            <h3 className="flex items-center gap-2 text-lg font-semibold">
-              <span className={cn("grid size-7 place-items-center rounded-lg", ICON_TONE[tone])}><Icon className="size-4" /></span>
-              {name}
-            </h3>
-            <div className={cn(fade, "grid grid-cols-2 gap-3 @min-[560px]:grid-cols-4 @min-[840px]:grid-cols-7 compact:gap-2")}>
-              {ROWS[team].map((tile) => {
-                const { stat, main, share, goals } = tile;
-                const reached = (goals ?? []).flatMap((g) => goalOf(g) ?? []);
-                const total = reached.find((g) => kpiDef(g.key).total);
-                // Có KPI cộng dồn thì thanh theo KPI, không thì theo tỉ lệ của ô.
-                const fill = total ? total.share : share?.bar && cur ? ratio(cur[share.stat ?? stat], cur[share.of]) : null;
-                const hint = hintOf(tile);
-                return (
-                  // 7 ô trong lưới 2 hoặc 4 cột: ô chính lên đầu, rộng 2 cột cho khỏi hở ô.
-                  <div key={stat} className={cn("surface flex min-w-0 flex-col gap-1.5 p-3 sm:p-4 compact:gap-1 compact:p-3", main && cn(mainBox, "@max-[840px]:order-first @max-[840px]:col-span-2"))}>
-                    <div className="flex items-start justify-between gap-1.5">
-                      <span className={cn("min-w-0 text-sm font-medium", main && text)}>{t(`metric.${stat}`)}</span>
-                      {deltaOf(stat)}
-                    </div>
-                    <div className={cn("text-3xl font-semibold tracking-tight tabular-nums", main && text)}>{valueOf(stat)}</div>
-                    <div className="mt-auto flex flex-col gap-1">
-                      {fill == null ? null : <Bar share={fill} tone={bar} label={t(`metric.${stat}`)} />}
-                      {hint ? <p className="text-xs text-muted-foreground tabular-nums">{hint}</p> : null}
-                      {reached.map((g) => g.node)}
-                    </div>
-                  </div>
-                );
-              })}
+          <Section key={team} icon={icon} title={name}>
+            <div className={fade}>
+              <StatRow cols={7}>
+                {ROWS[team].map((tile) => {
+                  const { stat, share, goals } = tile;
+                  const reached = (goals ?? []).flatMap((g) => goalOf(g) ?? []);
+                  const total = reached.find((g) => kpiDef(g.key).total);
+                  // Có KPI cộng dồn thì thanh theo KPI, không thì theo tỉ lệ của ô.
+                  const fill = total ? total.share : share?.bar && cur ? ratio(cur[share.stat ?? stat], cur[share.of]) : null;
+                  const text = hintOf(tile);
+                  const delta = deltaOf(stat);
+                  return (
+                    <StatCard key={stat} icon={tile.icon} iconTone={tone} label={t(`metric.${stat}`)}
+                      value={<span className="block text-[clamp(12px,13cqw,1em)]">{valueOf(stat)}</span>}
+                      hint={fill == null && !text && !delta && !reached.length ? null : (
+                        <span className="flex flex-col gap-1 tabular-nums">
+                          {fill == null ? null : <Bar share={fill} tone={bar} label={t(`metric.${stat}`)} />}
+                          {text || delta ? <span className="flex flex-wrap items-center justify-between gap-x-2"><span>{text}</span>{delta}</span> : null}
+                          {reached.map((g) => g.node)}
+                        </span>
+                      )} />
+                  );
+                })}
+              </StatRow>
             </div>
-          </section>
+          </Section>
         );
       })}
       <Experience report={report} className={fade} />
@@ -212,12 +200,12 @@ export function ReportOverview({ report, cur, prev, from, to, pending }: {
 function Bar({ share, label, tone, mark, className }: { share: number; label: string; tone: string; mark?: number; className?: string }) {
   const width = Math.min(Math.max(share, 0), 1) * 100;
   return (
-    <div className="relative" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(width)}>
-      <div className={cn("h-1 overflow-hidden rounded-full bg-foreground/10", className)}>
-        <div className={cn("h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none", tone)} style={{ width: `${width}%` }} />
-      </div>
+    <span className="relative block" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(width)}>
+      <span className={cn("block h-1 overflow-hidden rounded-full bg-foreground/10", className)}>
+        <span className={cn("block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none", tone)} style={{ width: `${width}%` }} />
+      </span>
       {mark == null ? null : <span className="absolute -inset-y-1 w-0.5 rounded-full bg-foreground" style={{ left: `calc(${Math.min(mark, 1) * 100}% - 1px)` }} aria-hidden />}
-    </div>
+    </span>
   );
 }
 
@@ -251,7 +239,7 @@ function MonthGoal({ report, className }: { report: Report | null; className?: s
     ) },
   ];
   return (
-    <section className="surface @container border-primary/20! bg-linear-to-r from-primary/10 to-card to-50%" aria-label={title}>
+    <section className="surface @container" aria-label={title}>
       <div className={cn(className, "grid gap-4 p-4 @min-[840px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] @min-[840px]:gap-6 compact:p-3")}>
         <div className="flex flex-col justify-center gap-2.5">
           <div className="flex items-baseline justify-between gap-3">
@@ -261,7 +249,7 @@ function MonthGoal({ report, className }: { report: Report | null; className?: s
           </div>
           {share == null ? null : <Bar share={share} mark={p.time} className="h-2" tone={share >= 1 ? "bg-success" : "bg-primary"} label={title} />}
           <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground tabular-nums">
-            <span><span className="font-medium text-foreground"><ShortMoney idr={revenue} money={shown} flat /></span>{target == null ? null : <> / <ShortMoney idr={target} money={shown} flat /></>}</span>
+            <span><span className="font-medium text-foreground"><ShortMoney idr={revenue} money={shown} /></span>{target == null ? null : <> / <ShortMoney idr={target} money={shown} /></>}</span>
             <span>{t("goal.time", { date: ddmm(asOf), pct: pct(p.time) })}</span>
           </div>
         </div>
@@ -297,10 +285,10 @@ function Experience({ report, className }: { report: Report | null; className?: 
   const tiles = [
     { key: "total", border: "border-primary", value: num(reviews?.total), hint: null },
     ...LEVELS.map((l, i) => ({ key: l.key, border: l.border, value: num(reviews?.[l.key]), hint: shares[i] })),
-    { key: "refunds", border: "border-pink", value: num(refunds?.count), hint: refunds?.count ? <ShortMoney idr={refunds.amount} money={shown} flat /> : null },
+    { key: "refunds", border: "border-pink", value: num(refunds?.count), hint: refunds?.count ? <ShortMoney idr={refunds.amount} money={shown} /> : null },
   ];
   return (
-    <Section title={<span className="text-lg">{t("experience.title")}</span>} extra={reviews?.total ? (
+    <Section icon={Smile} title={t("experience.title")} extra={reviews?.total ? (
       <span className="text-xs text-muted-foreground tabular-nums">{LEVELS.map((l, i) => `${shares[i]} ${t(`experience.${l.key}`).toLocaleLowerCase(locale)}`).join(" · ")}</span>
     ) : null}>
       <div className="surface @container p-4 compact:p-3">
