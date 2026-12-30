@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-30 — Bảng Telesales không chờ lượt tra SĐT Instagram khi SMAX treo (openspec smax-ig-lookup-timeout)
+- **Thay đổi:** SMAX treo chập chờn làm cột Tin nhắn tải mãi. Có hội thoại rồi thì chỉ chờ lượt "Instagram có SĐT" thêm 2 giây (`IG_GRACE`); quá thì có thể đếm dư vài khách nhắn cả hai kênh.
+- **File ảnh hưởng:** `lib/smax-threads.ts`
+- **Còn dở / ghi chú:** chưa xem trên trang thật. Lượt tải hội thoại chính bị treo thì vẫn chờ tới khoảng 30 giây rồi báo lỗi.
+
 ### 2026-12-30 — Bảng Chi tiết theo Master chia nhóm theo demo (openspec master-table-groups)
 - **Thay đổi:** tiêu đề 2 tầng Lượt thực hiện, Doanh thu và hoa hồng, Đánh giá của khách hàng ở Báo cáo Master và Báo cáo; thêm số hoá đơn, đánh giá theo Master (Tốt 4–5 sao, Trung tính 3, Xấu 1–2; mỗi khách 1 lần cho mỗi Master, lấy lần mới nhất), ô chọn 1 Master. Bỏ cột Chưa xác nhận (còn ở ô số). "Công tour" → "Hoa hồng" ở báo cáo này. Master Leader thấy số tổng đánh giá: server đọc `ratings` bằng admin client sau khi kiểm quyền, RLS giữ nguyên. Không có migration.
 - **File ảnh hưởng:** `lib/{master-report,master-report.test,ratings,assistant-knowledge}.ts`, `app/(app)/tour/report/actions.ts`, `components/reports/{master-report-view,reports-view}.tsx`, `messages/*.json`
