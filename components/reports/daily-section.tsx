@@ -32,8 +32,8 @@ const has = (set: ReadonlySet<Metric>, s: Stat) => (set as ReadonlySet<Stat>).ha
 const MODES = ["month", "quarter", "custom"] as const;
 type Mode = (typeof MODES)[number];
 
-/** Mọi cột đều có vạch dọc, đậm hơn viền thường để thấy rõ trên nền xám. */
-const cellClass = (strong?: boolean) => cn(groupCellClass(true, strong), "border-l-foreground/15!");
+/** Vạch dọc chỉ ở cột đầu mỗi nhóm, đậm hơn viền thường để thấy rõ trên nền xám. */
+const cellClass = (first: boolean, strong?: boolean) => cn(groupCellClass(first, strong), first && "border-l-foreground/15!");
 
 /** Điện thoại: số ngày hiện sẵn, còn lại sau nút "Xem thêm". */
 const DAYS_SHOWN = 7;
@@ -78,16 +78,17 @@ export function DailySection({ source, reloads }: {
   const statsFor = (list: DayRow[]) => statsOf(totals(list, currency, shown.rate));
   const total = rows.length ? statsFor(rows) : null;
 
-  /** Tiền không kèm ký hiệu: loại tiền đã chọn ở header. */
+  /** Số 0 hiện "-". Tiền không kèm ký hiệu: loại tiền đã chọn ở header. */
   const fmt = (s: Stat, v: number | null) => {
     if (v == null) return "—";
+    if (v === 0) return "-";
     if (PCT.has(s)) return formatPct(v, locale);
     const ad = has(AD_MONEY, s);
     if (!ad && !has(IDR_MONEY, s)) return v.toLocaleString(locale);
     const money = convertMoney(v, ad ? currency : IDR_CURRENCY, shown.currency, shown.rate);
     return money == null ? formatAdMoney(v, currency, locale, shown) : formatIdr(money);
   };
-  const cell = (s: Stat, v: Stats) => <span className="whitespace-nowrap tabular-nums">{fmt(s, v[s])}</span>;
+  const cell = (s: Stat, v: Stats) => <span className={cn("whitespace-nowrap tabular-nums", !v[s] && "text-muted-foreground")}>{fmt(s, v[s])}</span>;
   const day = (d: string) => (
     <span className="whitespace-nowrap">
       <span className="font-semibold tabular-nums">{dayjs(d).format("DD/MM")}</span>{" "}
@@ -144,12 +145,12 @@ export function DailySection({ source, reloads }: {
   }
 
   type Row = { date: string; stats: Stats };
-  const cells = GROUPS.flatMap((g) => g.stats.map((stat) => ({ stat, className: cellClass(STRONG.has(stat)) })));
+  const cells = GROUPS.flatMap((g) => g.stats.map((stat, i) => ({ stat, className: cellClass(i === 0, STRONG.has(stat)) })));
   const columns: TableProps<Row>["columns"] = [
     { key: "date", title: t("date"), fixed: "left", width: 110, render: (_, r) => day(r.date) },
     ...GROUPS.map((g) => ({
       key: g.name, title: g.name, align: "center" as const,
-      className: cn(cellClass(), "border-b! border-b-foreground/15!"), // Ant Design bỏ viền dưới của ô gộp cột
+      className: cn(cellClass(true), "border-b! border-b-foreground/15!"), // Ant Design bỏ viền dưới của ô gộp cột
       children: cells.filter((c) => g.stats.includes(c.stat)).map(({ stat, className }) => ({
         key: stat, align: "right" as const, className,
         title: <span className="whitespace-nowrap">{t(`metric.${stat}`)}</span>,
