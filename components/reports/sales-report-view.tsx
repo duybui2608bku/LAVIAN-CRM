@@ -54,7 +54,7 @@ export function SalesReportView({ team }: { team: boolean }) {
   const num = (v: number) => v.toLocaleString(locale);
   const pct = (v: number | null) => (v == null ? "—" : formatPct(v, locale));
 
-  const value = (v?: number) => (v == null ? "—" : <FitMoney shrink value={v} />);
+  const value = (v?: number) => (v == null ? "—" : <FitMoney value={v} />);
   const avg = total ? ratio(total.value, total.cards) : null;
   const perBuyer = (s?: SalesTotals) => (s ? ratio(s.value, s.buyers) : null) ?? undefined;
   const avgBuyer = perBuyer(total ?? undefined);
@@ -175,7 +175,7 @@ export function SalesTeamTable({ data, loading, ranked, only }: {
       { key: "commission", title: t("commission", { rate: SALES_RATE * 100 }), strong: true, sort: (r) => r.commission, render: (r) => money(r.commission) },
     ] },
   ];
-  const cells = groups.flatMap((g) => g.cells.map((c, i) => ({ ...c, className: groupCellClass(g.tone, i === 0, c.strong) })));
+  const cells = groups.flatMap((g) => g.cells.map((c, i) => ({ ...c, className: groupCellClass(i === 0, c.strong) })));
   const shares = picked.length ? null : <RevenueShare sellers={all} />;
 
   if (mobile) {
@@ -198,7 +198,7 @@ export function SalesTeamTable({ data, loading, ranked, only }: {
     ...groups.map((g) => ({
       key: g.key, title: g.title, align: "center" as const, className: groupHeadClass(g.tone),
       children: g.cells.map((c, i) => ({
-        key: c.key, title: c.title, align: "right" as const, className: groupCellClass(g.tone, i === 0, c.strong),
+        key: c.key, title: c.title, align: "right" as const, className: groupCellClass(i === 0, c.strong),
         sorter: (a: SellerRow, b: SellerRow) => c.sort(a) - c.sort(b),
         render: (_: unknown, r: SellerRow) => c.render(r),
       })),

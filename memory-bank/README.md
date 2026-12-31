@@ -77,6 +77,31 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — Nhãn xanh lá về màu xanh nhạt cũ (openspec unified-colors)
+- **Thay đổi:** nhãn xanh (Đã xác nhận, Đã đến, Hoàn thành…) dùng lại xanh gốc của antd `#52c41a` như trước 30/12; cả sáng và tối.
+- **File ảnh hưởng:** `components/common/antd-provider.tsx`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
+### 2026-12-31 — Báo cáo: Trải nghiệm khách hàng đủ 8 ô theo demo (openspec reports-overview-kpi)
+- **Thay đổi:** thêm ô Khiếu nại, Chưa xử lý, Tỷ lệ khiếu nại; cả 3 hiện "—" (chủ dự án chốt làm giao diện trước). Ô Tổng đánh giá có dòng "n phản hồi". 8 ô 1 hàng từ 840px, hẹp hơn 4 ô, điện thoại 2 ô.
+- **File ảnh hưởng:** `components/reports/report-overview.tsx`, `messages/*.json`, `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** chưa có nơi ghi khiếu nại; có rồi thì nối số vào 3 ô. Chưa xem trên trang thật có đăng nhập.
+
+### 2026-12-31 — Ô số tiền hiện đủ số, chữ tự nhỏ lại khi dài
+- **Thay đổi:** bỏ viết gọn (triệu, nghìn, Tr) ở ô số, KPI, mục tiêu tháng của Báo cáo, Báo cáo Sales, Quản lý bán hàng. `FitMoney` tự chọn cỡ chữ theo độ dài số và bề ngang ô. Tâm biểu đồ tròn và số trên cột biểu đồ vẫn viết gọn.
+- **File ảnh hưởng:** `components/common/{fit-money,stat-card}.tsx`, `components/reports/{report-overview,sales-report-view}.tsx`, `components/appointments/appointments-manager.tsx`, `lib/{currency,reports.test,assistant-knowledge}.ts`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
+### 2026-12-31 — Trang Báo cáo: biểu đồ Theo ngày hiện tối đa 7 ngày, dài hơn thì cuộn ngang
+- **Thay đổi:** mở ra ở ngày mới nhất, cuộn sang trái xem ngày cũ; ngày nào cũng có nhãn.
+- **File ảnh hưởng:** `components/reports/trend-section.tsx`, `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
+### 2026-12-31 — Bảng Telesales, Sales, Master: bỏ nền màu ở cột
+- **Thay đổi:** các cột chính (Tổng tin nhắn, Tổng Booking, Lịch hẹn, Doanh thu, Tổng tour…) nền trắng, vẫn in đậm; tiêu đề nhóm ở tầng trên giữ màu.
+- **File ảnh hưởng:** `components/reports/{column-tint.ts,telesales-report-view.tsx,sales-report-view.tsx,master-report-view.tsx}`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
 ### 2026-12-30 — Báo cáo: 3 hàng 7 ô theo demo mới (openspec reports-overview-kpi)
 - **Thay đổi:** giữ thanh Mục tiêu tháng; bỏ Hành trình khách hàng và 3 khối, giữ Trải nghiệm khách hàng ở cuối (chưa có khiếu nại vì CRM chưa ghi), thay bằng 3 hàng Telesales / Sales / Marketing, mỗi hàng 7 ô. Ô Lịch hẹn = mọi lịch có ngày hẹn trong kỳ. Khách mua = khách đến đã bán thẻ (cả phễu, biểu đồ, bảng ngày của trang), Không mua = phần còn lại. Thêm Booking mới / cũ, CP / Lịch hẹn, Công nợ. KPI còn 17 chỉ số. Không có migration mới.
 - **Sửa tiếp cùng ngày:** bỏ nền màu ở thanh mục tiêu và ô chính; các ô dùng `StatCard` / `StatRow` chung của hệ thống (icon, nhãn xám, số), bỏ tiêu đề Telesales / Sales / Marketing; 3 cột bên phải cùng màu tím, 4 ô Telesales bên trái màu xanh lá cho khỏi trùng; % Ads đứng đầu hàng Marketing. % Khách đến / Tin nhắn tính tất cả khách đến (trước chỉ khách tạo trong kỳ).

@@ -49,11 +49,6 @@ export function formatAdMoney(value: number, from: string | null | undefined, lo
   return idr != null ? formatFromIdr(idr, money)
     : new Intl.NumberFormat(locale, { ...(from && { style: "currency", currency: from }), maximumFractionDigits: 0 }).format(value);
 }
-/** Rupiah viết gọn: 125.350.000 → "176,87 Tr ₫" (VND, vi), "Rp 125,35 jt" (IDR, id), "Rp 125.35M" (IDR, en). */
-export const formatCompactFromIdr = (idr: number, locale: string, { currency, rate }: Money) => {
-  const compact = (v: number) => v.toLocaleString(locale, { notation: "compact", maximumFractionDigits: 2 });
-  return currency === "VND" ? `${compact(idr * rate)} ₫` : `Rp ${compact(idr)}`;
-};
 
 /** Tiền Việt: 1008000 → "1.008.000 ₫". */
 export function formatVnd(value: number | null | undefined) {

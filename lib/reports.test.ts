@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { convertMoney, formatAdMoney, formatCompactFromIdr, formatFromIdr, parseRate, toCurrency } from "./currency.ts";
+import { convertMoney, formatAdMoney, formatFromIdr, parseRate, toCurrency } from "./currency.ts";
 import { arrivedIn } from "./kpi.ts";
 import { buildDays, change, dayCount, previousRange, rangeError, rankOf, ratio, salesCommission, totals, trendRange, vnDay } from "./reports.ts";
 
@@ -136,7 +136,6 @@ test("tiền theo loại tiền đang chọn, ROAS không đổi theo loại ti�
   assert.equal(formatFromIdr(null, vnd), "");
   assert.deepEqual([formatAdMoney(1_600_000, "VND", "vi", vnd), formatAdMoney(1_600_000, "VND", "vi", idr), formatAdMoney(5, "USD", "en", vnd)].map((s) => s.replace(/\s/g, " ")),
     ["1.600.000 ₫", "Rp 1.000.000", "$5"]);
-  assert.deepEqual(([["vi", vnd], ["en", vnd], ["id", idr], ["en", idr]] as const).map(([l, m]) => formatCompactFromIdr(125_350_000, l, m).replace(/\s/g, " ")), ["200,56 Tr ₫", "200.56M ₫", "Rp 125,35 jt", "Rp 125.35M"]);
   for (const to of ["VND", "IDR"] as const) {
     const roas = convertMoney(407_925_000, "IDR", to, 1.6)! / convertMoney(73_718_790, "VND", to, 1.6)!;
     assert.equal(roas.toFixed(2), "8.85");

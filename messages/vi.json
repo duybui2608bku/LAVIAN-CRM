@@ -768,7 +768,11 @@
       "good": "Tốt",
       "neutral": "Trung lập",
       "bad": "Xấu",
-      "refunds": "Hoàn tiền"
+      "refunds": "Hoàn tiền",
+      "responses": "{n} phản hồi",
+      "complaints": "Khiếu nại",
+      "unhandled": "Chưa xử lý",
+      "complaintRate": "Tỷ lệ khiếu nại"
     }
   },
   "performance": {

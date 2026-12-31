@@ -328,7 +328,7 @@ function StaffTable({
         }) },
     ] },
   ];
-  const cells = groups.flatMap((g) => g.cells.map((c, i) => ({ ...c, className: groupCellClass(g.tone, i === 0, c.strong) })));
+  const cells = groups.flatMap((g) => g.cells.map((c, i) => ({ ...c, className: groupCellClass(i === 0, c.strong) })));
   const person = (r: StaffRow) => (
     <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
       {badge(r)}
@@ -362,7 +362,7 @@ function StaffTable({
     ...groups.map((g) => ({
       key: g.key, title: g.title, align: "center" as const, className: groupHeadClass(g.tone),
       children: g.cells.map((c, i) => ({
-        key: c.key, title: c.title, align: "right" as const, className: groupCellClass(g.tone, i === 0, c.strong),
+        key: c.key, title: c.title, align: "right" as const, className: groupCellClass(i === 0, c.strong),
         sorter: overview ? (a: StaffRow, b: StaffRow) => c.sort(a) - c.sort(b) : undefined,
         render: (_: unknown, r: StaffRow) => c.render(r, r),
       })),

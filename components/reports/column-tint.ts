@@ -4,13 +4,12 @@ import { cn } from "@/lib/utils";
 const GROUP_LINE = "border-l! border-l-border!";
 /** Phủ bằng background-image để nền khi rê chuột và nền dòng Tổng vẫn hiện bên dưới. Nhóm xếp tím → cam → hồng, cùng 3 màu với biểu đồ. */
 const TINT = {
-  primary: { head: "from-primary/20 to-primary/20", strong: "from-primary/12 to-primary/12" },
-  warning: { head: "from-warning/20 to-warning/20", strong: "from-warning/12 to-warning/12" },
-  pink: { head: "from-pink/20 to-pink/20", strong: "from-pink/12 to-pink/12" },
+  primary: "from-primary/20 to-primary/20",
+  warning: "from-warning/20 to-warning/20",
+  pink: "from-pink/20 to-pink/20",
 };
 export type GroupTone = keyof typeof TINT;
 
-/** Bảng báo cáo có tiêu đề 2 tầng: chỉ tô tiêu đề nhóm và cột chính (`strong`), cột thường để trắng. */
-export const groupHeadClass = (tone: GroupTone) => cn("bg-linear-to-r font-semibold!", TINT[tone].head, GROUP_LINE);
-export const groupCellClass = (tone: GroupTone, first: boolean, strong?: boolean) =>
-  cn(first && GROUP_LINE, strong && ["bg-linear-to-r font-semibold!", TINT[tone].strong]);
+/** Bảng báo cáo có tiêu đề 2 tầng: chỉ tô tiêu đề nhóm; các cột để trắng, cột chính (`strong`) in đậm. */
+export const groupHeadClass = (tone: GroupTone) => cn("bg-linear-to-r font-semibold!", TINT[tone], GROUP_LINE);
+export const groupCellClass = (first: boolean, strong?: boolean) => cn(first && GROUP_LINE, strong && "font-semibold!");

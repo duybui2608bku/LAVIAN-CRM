@@ -28,8 +28,6 @@ const LIGHT = {
   colorError: "#d92d20",
   colorInfo: "#684fd4",
   pink: "#db2777",
-  // Sáng hơn colorSuccess cùng tông: antd suy nền tag từ màu này, xanh đậm quá thì nền ra xám.
-  tagGreen: "#1ca65d",
   colorText: "#18181b",
   colorTextSecondary: "#71717a",
   colorBorder: "#dcdce3",
@@ -46,7 +44,6 @@ const DARK = {
   colorError: "#ff6b6b",
   colorInfo: "#9b87f5",
   pink: "#f47fb3",
-  tagGreen: "#48d58b",
   colorText: "#ececf1",
   colorTextSecondary: "#a1a1aa",
   colorBorder: "#34343c",
@@ -57,17 +54,20 @@ const DARK = {
   colorFillTertiary: "#232329",
 };
 
+/** Xanh lá gốc của antd: nền tag xanh nhạt tươi. Lấy theo colorSuccess thì nền ra xám (chủ dự án chốt 31/12/2026). */
+const TAG_GREEN = "#52c41a";
+
 /** Tên màu của Tag (kể cả màu lưu trong DB) quy về bảng màu dự án: tím, cam, hồng + xanh lá, đỏ cho nghĩa tốt / xấu. */
-const tagPresets = (c: Pick<typeof LIGHT, "colorPrimary" | "colorWarning" | "colorError" | "pink" | "tagGreen">) => ({
+const tagPresets = (c: Pick<typeof LIGHT, "colorPrimary" | "colorWarning" | "colorError" | "pink">) => ({
   purple: c.colorPrimary, blue: c.colorPrimary, geekblue: c.colorPrimary,
   orange: c.colorWarning, gold: c.colorWarning, yellow: c.colorWarning, volcano: c.colorWarning,
   magenta: c.pink, cyan: c.pink,
-  green: c.tagGreen, lime: c.tagGreen,
+  green: TAG_GREEN, lime: TAG_GREEN,
   red: c.colorError,
 });
 
 function buildTheme(dark: boolean, touch: boolean): ThemeConfig {
-  const { tagGreen, ...c } = dark ? DARK : LIGHT;
+  const c = dark ? DARK : LIGHT;
   return {
     algorithm: dark ? theme.darkAlgorithm : theme.defaultAlgorithm,
     // Mỗi theme 1 key biến CSS riêng. Mặc định antd dùng chung `css-var-root` → biến
@@ -76,7 +76,7 @@ function buildTheme(dark: boolean, touch: boolean): ThemeConfig {
     cssVar: { key: dark ? "css-var-dark" : "css-var-light" },
     token: {
       ...c,
-      ...tagPresets({ ...c, tagGreen }),
+      ...tagPresets(c),
       borderRadius: 8,
       borderRadiusSM: 6,
       borderRadiusLG: 12,

@@ -292,11 +292,11 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
         hint={prev && <DeltaHint lowerIsBetter cur={stats.cancelled} prev={prev.cancelled} />} />
       {/* Chưa đến: kỳ đã qua gần như luôn thấp hơn hôm nay → không so. */}
       <StatCard label={t("statWaiting")} value={stats.waiting.toLocaleString(locale)} icon={Clock} iconTone="warning" />
-      <StatCard label={t("statBill")} value={<FitMoney shrink value={stats.bill} />} icon={ReceiptText}
+      <StatCard label={t("statBill")} value={<FitMoney value={stats.bill} />} icon={ReceiptText}
         hint={<DeltaHint cur={stats.bill} prev={prev?.bill} note={subStat(tc("upsale"), stats.upsale)} />} />
-      <StatCard label={t("statAvgOrder")} value={stats.avgOrder == null ? "—" : <FitMoney shrink value={stats.avgOrder} />} icon={Calculator}
+      <StatCard label={t("statAvgOrder")} value={stats.avgOrder == null ? "—" : <FitMoney value={stats.avgOrder} />} icon={Calculator}
         hint={prev && <DeltaHint cur={stats.avgOrder ?? undefined} prev={prev.avgOrder ?? undefined} />} />
-      <StatCard label={t("statCollected")} value={<FitMoney shrink value={stats.collected} />} icon={HandCoins} iconTone="success"
+      <StatCard label={t("statCollected")} value={<FitMoney value={stats.collected} />} icon={HandCoins} iconTone="success"
         hint={<DeltaHint cur={stats.collected} prev={prev?.collected} note={subStat(t("statDue"), stats.due)} />} />
     </StatRow>
     <FilterTabs value={day} onChange={setDay} ariaLabel={t("date")}

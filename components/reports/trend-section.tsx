@@ -9,7 +9,6 @@ import { getTrend, type Report, type Trend } from "@/app/(app)/reports/actions";
 import { useCurrency } from "@/components/common/currency";
 import { todayYmd } from "@/components/common/date-range-filter";
 import { Section } from "@/components/common/section";
-import { useIsMobile } from "@/hooks/use-is-mobile";
 import { convertMoney, IDR_CURRENCY } from "@/lib/currency";
 import { presetRange, type DatePreset, type DateRange } from "@/lib/date-presets";
 import { AD_MONEY, IDR_MONEY, previousRange, trendRange, type DayRow, type ReportSource } from "@/lib/reports";
@@ -144,6 +143,9 @@ export function TrendSection({ report, pagePending, range, source, reloads, tab,
   );
 }
 
+/** Số ngày thấy cùng lúc; kỳ dài hơn thì cuộn ngang. */
+const VISIBLE_DAYS = 7;
+
 /** Cột nhóm theo ngày bằng CSS (không thêm thư viện chart). Mỗi khung 1 thang; các khung chung trục ngày. */
 function TrendBars({ rows, panels, value, isMoney, label, tick, locale }: {
   rows: DayRow[];
@@ -155,10 +157,10 @@ function TrendBars({ rows, panels, value, isMoney, label, tick, locale }: {
   locale: string;
 }) {
   const t = useTranslations("reports");
-  const mobile = useIsMobile();
   const [width, setWidth] = React.useState(0);
   const measure = React.useCallback((el: HTMLDivElement | null) => {
     if (!el) return;
+    el.scrollLeft = el.scrollWidth; // mở ở ngày mới nhất
     const ro = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
     ro.observe(el);
     return () => ro.disconnect();
@@ -166,52 +168,53 @@ function TrendBars({ rows, panels, value, isMoney, label, tick, locale }: {
   if (!rows.length || panels.every((p) => p.every((s) => rows.every((r) => value(s.metric, r) == null))))
     return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("noData")} />;
 
-  // Nhãn trục: tối đa ~8 mốc để không chồng chữ.
-  const step = Math.ceil(rows.length / (mobile ? 7 : 8));
-  const gap = rows.length > 14 ? "gap-0.5 sm:gap-1" : "gap-2 sm:gap-3";
-  const day = width / rows.length;
+  const day = width / Math.min(rows.length, VISIBLE_DAYS);
+  const inner = rows.length > VISIBLE_DAYS ? `calc((100% + var(--gap)) * ${rows.length / VISIBLE_DAYS} - var(--gap))` : undefined;
   return (
-    <div ref={measure} className="flex flex-col gap-1">
-      {panels.map((series) => {
-        const max = Math.max(0, ...series.flatMap((s) => rows.map((r) => value(s.metric, r) ?? 0)));
-        const money = isMoney(series[0].metric);
-        const text = (v: number) => v.toLocaleString(locale, money ? { notation: "compact", maximumFractionDigits: 1 } : undefined);
-        // Số in trên cột theo chỗ trống thật: đủ rộng thì nằm ngang, hẹp thì xoay dọc, hẹp nữa thì chỉ xem khi rê chuột.
-        const widths = series.map((s) => 3 + 6.5 * Math.max(...rows.map((r) => text(value(s.metric, r) ?? 0).length)));
-        const need = Math.max(...widths);
-        const labels = widths.reduce((a, b) => a + b) <= day ? "flat" : series.length * 12 <= day ? "upright" : null;
-        const top = labels === "upright" ? need + 4 : 20;
-        return (
-          <div key={series[0].metric} className={cn("box-content flex items-end border-b border-border", gap, panels.length > 1 ? "h-24" : "h-40 md:h-52")} style={{ paddingTop: top }}>
-            {rows.map((r) => (
-              <Tooltip key={r.date} title={label(r)}>
-                <div className="group flex min-w-0 flex-1 items-end justify-center gap-px sm:gap-0.5" style={{ height: `calc(100% + ${top}px)`, paddingTop: top }}>
-                  {series.map((s) => {
-                    const v = value(s.metric, r);
-                    return (
-                      <div key={s.metric}
-                        className="relative min-w-0 flex-1 rounded-t-sm opacity-80 transition-[height,opacity] duration-500 group-hover:opacity-100"
-                        style={{ background: s.color, maxWidth: labels === "flat" ? Math.max(48, need) : 48, height: max && v ? `${Math.max((v / max) * 100, 2)}%` : 0 }}
-                      >
-                        {labels && v != null ? (
-                          <span className={cn("absolute bottom-full left-1/2 -translate-x-1/2 text-xs font-medium whitespace-nowrap tabular-nums",
-                            labels === "flat" ? "pb-1" : "rotate-180 pt-1 leading-none [writing-mode:vertical-rl]")}>{text(v)}</span>
-                        ) : null}
-                      </div>
-                    );
-                  })}
-                </div>
-              </Tooltip>
-            ))}
-          </div>
-        );
-      })}
-      <div className={cn("flex", gap)}>
-        {rows.map((r, i) => (
-          <span key={r.date} className="min-w-0 flex-1 overflow-visible text-center text-[10px] whitespace-nowrap text-muted-foreground">
-            {i % step === 0 ? tick(r.date) : ""}
-          </span>
-        ))}
+    // key: đổi kỳ thì dựng lại để về ngày mới nhất.
+    <div key={`${rows[0].date}_${rows.length}`} ref={measure} className="overflow-x-auto [--gap:8px] sm:[--gap:12px]">
+      <div className="flex flex-col gap-1" style={{ width: inner }}>
+        {panels.map((series) => {
+          const max = Math.max(0, ...series.flatMap((s) => rows.map((r) => value(s.metric, r) ?? 0)));
+          const money = isMoney(series[0].metric);
+          const text = (v: number) => v.toLocaleString(locale, money ? { notation: "compact", maximumFractionDigits: 1 } : undefined);
+          // Số in trên cột theo chỗ trống thật: đủ rộng thì nằm ngang, hẹp thì xoay dọc, hẹp nữa thì chỉ xem khi rê chuột.
+          const widths = series.map((s) => 3 + 6.5 * Math.max(...rows.map((r) => text(value(s.metric, r) ?? 0).length)));
+          const need = Math.max(...widths);
+          const labels = widths.reduce((a, b) => a + b) <= day ? "flat" : series.length * 12 <= day ? "upright" : null;
+          const top = labels === "upright" ? need + 4 : 20;
+          return (
+            <div key={series[0].metric} className={cn("box-content flex items-end border-b border-border gap-(--gap)", panels.length > 1 ? "h-24" : "h-40 md:h-52")} style={{ paddingTop: top }}>
+              {rows.map((r) => (
+                <Tooltip key={r.date} title={label(r)}>
+                  <div className="group flex min-w-0 flex-1 items-end justify-center gap-px sm:gap-0.5" style={{ height: `calc(100% + ${top}px)`, paddingTop: top }}>
+                    {series.map((s) => {
+                      const v = value(s.metric, r);
+                      return (
+                        <div key={s.metric}
+                          className="relative min-w-0 flex-1 rounded-t-sm opacity-80 transition-[height,opacity] duration-500 group-hover:opacity-100"
+                          style={{ background: s.color, maxWidth: labels === "flat" ? Math.max(48, need) : 48, height: max && v ? `${Math.max((v / max) * 100, 2)}%` : 0 }}
+                        >
+                          {labels && v != null ? (
+                            <span className={cn("absolute bottom-full left-1/2 -translate-x-1/2 text-xs font-medium whitespace-nowrap tabular-nums",
+                              labels === "flat" ? "pb-1" : "rotate-180 pt-1 leading-none [writing-mode:vertical-rl]")}>{text(v)}</span>
+                          ) : null}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </Tooltip>
+              ))}
+            </div>
+          );
+        })}
+        <div className="flex gap-(--gap)">
+          {rows.map((r) => (
+            <span key={r.date} className="min-w-0 flex-1 overflow-visible text-center text-[10px] whitespace-nowrap text-muted-foreground">
+              {tick(r.date)}
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );
