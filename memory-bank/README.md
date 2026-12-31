@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — Quản lý bán hàng: hàng so le xám nhẹ, cột Nhân sự chia 2 cột
+- **Thay đổi:** bảng có hàng so le nền xám rất nhạt (`table-striped`), rê chuột thì đậm hơn. Cột Nhân sự: Telesales, Sales xếp dọc bên trái, Master sang bên phải (trước cả 3 xếp dọc); cột rộng 260px, bảng cuộn ngang 1950px.
+- **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`, `app/globals.css`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
 ### 2026-12-31 — SMAX nghẽn: trang tự thử lại, không tải lại từ đầu
 - **Thay đổi:** trang Hiệu suất cá nhân và bảng nhân viên Telesales tự gọi lại sau 10 giây, tối đa 3 lần, khi SMAX lỗi. Server giữ tạm (3 phút) các ngày đã tải xong nên lượt sau chỉ tải ngày còn thiếu.
 - **File ảnh hưởng:** `lib/{fetch-smax,fetch-smax.test,smax-threads}.ts`, `components/reports/telesales-{personal,report}-view.tsx`, `lib/assistant-knowledge.ts`

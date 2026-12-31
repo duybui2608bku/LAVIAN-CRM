@@ -62,6 +62,9 @@ import type { Tour } from "@/types/tour";
 // Thứ tự nhóm khi "Nhóm theo xác nhận": Confirmed trước, còn lại giữ thứ tự gốc.
 const GROUP_ORDER = ["confirmed", ...BOOKING_STATUSES.filter((s) => s !== "confirmed")] as const;
 
+/** Hàng chẵn nền xám nhẹ (`.table-striped` ở globals.css). */
+const stripe = (_: unknown, index: number) => (index % 2 ? "group row-alt" : "group");
+
 export function AppointmentsManager({ appointments, customers, staff, services, initialCustomer, visitChoices, cards, cardTours, cardMe }: {
   appointments: Appointment[];
   customers: AppointmentCustomer[];
@@ -261,15 +264,16 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
         {line(t("due"), <DueText due={m.due} />)}
       </div>;
     } },
-    // Nhân sự: Telesales · Sales · Master gộp 1 cột, mỗi người 1 hàng (tối đa 3 hàng, bằng cột Tài chính);
+    // Nhân sự: Telesales, Sales xếp dọc bên trái, Master bên phải (luôn ở bên phải để các dòng thẳng hàng);
     // người chưa gán thì bỏ qua, hover thấy vai trò. Chỉ xem — đổi Sales / Master trong drawer.
-    { title: t("staffColumn"), width: 180, render: (_, row) => {
-      const people = ([["staff", row.staff_id], ["sales", row.sales_id], ["master", row.technician_id]] as const)
-        .filter(([, id]) => id);
-      return people.length
-        ? <div className="flex flex-col gap-1">{people.map(([role, id]) =>
-          <span key={role} title={t(role)} className="flex min-w-0">{staffName(staff, id)}</span>)}</div>
-        : DASH;
+    { title: t("staffColumn"), width: 260, render: (_, row) => {
+      if (!row.staff_id && !row.sales_id && !row.technician_id) return DASH;
+      const person = (role: "staff" | "sales" | "master", id: string | null) =>
+        id ? <span title={t(role)} className="flex min-w-0">{staffName(staff, id)}</span> : null;
+      return <div className="grid grid-cols-2 items-center gap-x-3">
+        <div className="flex min-w-0 flex-col gap-1">{person("staff", row.staff_id)}{person("sales", row.sales_id)}</div>
+        {person("master", row.technician_id)}
+      </div>;
     } },
     // Cột Người tạo tạm ẩn — created_by vẫn ghi trong DB, không tải (hiện lại cột thì thêm vào select của trang).
     // Note Sales: ghi chú gần nhất, tính cả lý do "Đã đến không mua"; bấm mở drawer Ghi chú Sales.
@@ -333,10 +337,10 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
           {t(`bookingStatus.${s}`)}
           <span className="font-normal text-muted-foreground">{t("count", { count: items.length })}</span>
         </h3>
-        <DataTable columns={columns} dataSource={items} scroll={{ x: 1870 }} pageSize={30} rowClassName="group" onChange={c360.onTableChange} />
+        <DataTable columns={columns} dataSource={items} scroll={{ x: 1950 }} pageSize={30} className="table-striped" rowClassName={stripe} onChange={c360.onTableChange} />
       </section> : null;
-    }) : <DataTable columns={columns} dataSource={filtered} scroll={{ x: 1870 }} empty={t("empty")}
-      page={page} onPageChange={setPage} pageSize={30} rowClassName="group" onChange={c360.onTableChange} />}
+    }) : <DataTable columns={columns} dataSource={filtered} scroll={{ x: 1950 }} empty={t("empty")}
+      page={page} onPageChange={setPage} pageSize={30} className="table-striped" rowClassName={stripe} onChange={c360.onTableChange} />}
     <CreateAppointmentDrawer open={creating} onClose={() => setCreating(false)} initialCustomer={customerFilter}
       customers={customers} staff={staff}
       onCreated={() => { setCreating(false); clearFilters(); }} />
