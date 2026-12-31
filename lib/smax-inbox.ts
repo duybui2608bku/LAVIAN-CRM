@@ -337,8 +337,8 @@ export function buildInboxReport(
   };
 }
 
-/** Thời gian trả lời khách mới: `seconds` = trung vị (null = chưa trả lời ai), `count` = số khách đã được trả lời. */
-export type ReplyStats = { seconds: number | null; count: number };
+/** Thời gian trả lời khách mới: `seconds` = trung vị (null = chưa trả lời ai), `count` = số khách đã được trả lời, `unanswered` = chưa trả lời lần nào. */
+export type ReplyStats = { seconds: number | null; count: number; unanswered: number };
 
 /**
  * Từ lúc khách mới nhắn tới câu trả lời đầu tiên, của khách mang tag `alias` (bỏ trống = mọi khách). `created` = hội thoại tạo trong kỳ.
@@ -346,13 +346,15 @@ export type ReplyStats = { seconds: number | null; count: number };
  */
 export function replyStats(created: InboxThread[], from: string, alias?: string): ReplyStats {
   const start = Date.parse(inboxDateRange(from, from)[0]);
-  const waits = byCustomer(created)
-    .filter((t) => CHANNEL_OF[t.platform ?? ""] && !(firstSeen(t) < start) && (!alias || t.tag_aliases?.includes(alias)))
+  const mine = byCustomer(created)
+    .filter((t) => CHANNEL_OF[t.platform ?? ""] && !(firstSeen(t) < start) && (!alias || t.tag_aliases?.includes(alias)));
+  const waits = mine
     .map((t) => (Date.parse(t.replied_first ?? "") - Date.parse(t.created_at ?? "")) / 1000)
     .filter((s) => s >= 0)
     .sort((a, b) => a - b);
   const mid = waits.length >> 1;
-  return { seconds: waits.length ? Math.round(waits.length % 2 ? waits[mid] : (waits[mid - 1] + waits[mid]) / 2) : null, count: waits.length };
+  return { seconds: waits.length ? Math.round(waits.length % 2 ? waits[mid] : (waits[mid - 1] + waits[mid]) / 2) : null, count: waits.length,
+    unanswered: mine.filter((t) => !t.replied_first).length };
 }
 
 /**

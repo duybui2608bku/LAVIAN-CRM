@@ -417,7 +417,7 @@ test("replyStats: trung vị của khách mới, theo tag nhân viên; chưa tr�
     ...(wait == null ? {} : { replied_first: new Date(Date.parse("2026-12-14T03:00:00Z") + wait * 1000).toISOString() }),
   });
   const list = [at("1", 10), at("2", 30), at("3", 36_000), at("4", null), at("5", 20, ["ken"]), at("6", 5, ["zila"], "2026-12-01T00:00:00Z")];
-  assert.deepEqual(replyStats(list, "2026-12-14", "zila"), { seconds: 30, count: 3 }); // bỏ khách cũ và khách chưa trả lời
-  assert.deepEqual(replyStats(list, "2026-12-14"), { seconds: 25, count: 4 });
-  assert.deepEqual(replyStats([], "2026-12-14"), { seconds: null, count: 0 });
+  assert.deepEqual(replyStats(list, "2026-12-14", "zila"), { seconds: 30, count: 3, unanswered: 1 }); // bỏ khách cũ và khách chưa trả lời
+  assert.deepEqual(replyStats(list, "2026-12-14"), { seconds: 25, count: 4, unanswered: 1 });
+  assert.deepEqual(replyStats([], "2026-12-14"), { seconds: null, count: 0, unanswered: 0 });
 });

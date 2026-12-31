@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Button, Segmented, type TableProps } from "antd";
 import { useLocale, useTranslations } from "next-intl";
 import { CalendarCheck, CircleAlert, MessageCircleMore, PanelRightOpen, PhoneCall, Users } from "lucide-react";
@@ -26,6 +27,7 @@ import { PotentialTabs } from "@/components/customers/potential-tabs";
 import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { CONVERTED_STATUS } from "@/lib/customer-options";
 import { matchesNameOrPhone, optionLabel } from "@/lib/customers";
+import { rangeOf } from "@/lib/date-presets";
 import { dayInRange } from "@/lib/kpi";
 import { reminderState } from "@/lib/reminders";
 import { cn } from "@/lib/utils";
@@ -67,11 +69,13 @@ export function PotentialManager({
   const canBook = can("appointments.edit");
 
   const [search, setSearch] = useState("");
-  const [staffId, setStaffId] = useState("");
+  const params = useSearchParams();
+  const fromTodo = params.get("todo") === "followUp"; // mở từ Việc cần làm ở tab KPI
+  const [staffId, setStaffId] = useState((fromTodo && params.get("staff")) || "");
   const [status, setStatus] = useState("");
   const [dateBy, setDateBy] = useState<DateField>("follow_up_at"); // khoảng ngày lọc theo cột nào
-  const [range, setRange] = useState(NO_RANGE);
-  const [tab, setTab] = useState<Tab>("all");
+  const [range, setRange] = useState(() => (fromTodo ? rangeOf(params) : NO_RANGE));
+  const [tab, setTab] = useState<Tab>(fromTodo ? "overdue" : "all");
   const [page, setPage] = useState(1);
   const [editFor, setEditFor] = useState<string | null>(null); // drawer sửa khách
   const [chatFor, setChatFor] = useState<MessagesCustomer | null>(null); // modal tin SMAX

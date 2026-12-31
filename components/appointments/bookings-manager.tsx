@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Button, Form, Image, Select, Skeleton, type TableProps } from "antd";
 import dayjs from "dayjs";
@@ -35,7 +36,9 @@ import { Page, PageHeader, PageToolbar } from "@/components/layout/page";
 import { useMoney } from "@/hooks/use-money";
 import { matchesNameOrPhone } from "@/lib/customers";
 import { formatISODate } from "@/lib/date";
+import { rangeOf } from "@/lib/date-presets";
 import { confirmStatus, isArrived, type ConfirmStatus } from "@/lib/kpi";
+import { TODOS, todoOf, type Todo } from "@/lib/telesales-kpi";
 import { toast } from "@/lib/toast";
 import {
   BOOKING_STATUSES,
@@ -55,7 +58,8 @@ export type BookingCustomer = AppointmentCustomer & {
   instagram_username: string | null;
 };
 
-type Tab = "today" | "tomorrow" | "action" | "all";
+/** `late`, `confirm` chỉ mở từ Việc cần làm ở tab KPI (`?todo=&staff=&from=&to=`), không có sẵn trên hàng tab. */
+type Tab = "today" | "tomorrow" | "action" | "all" | Todo;
 type Status = (typeof BOOKING_STATUSES)[number] | "show_up";
 
 /** Trạng thái hiển thị: đã check-in → Đã đến, còn lại theo xác nhận lịch (Huỷ / Đổi lịch đọc từ visit_status). */
@@ -88,11 +92,14 @@ export function BookingsManager({
   const can = useCan();
   const canEdit = can("appointments.edit");
 
-  const [tab, setTab] = useState<Tab>("today");
-  const [dates, setDates] = useState({ from: "", to: "" }); // khoảng ngày hẹn tự chọn (tab Cần xử lý / Tất cả)
+  const params = useSearchParams();
+  const todo = TODOS.find((k) => k === params.get("todo"));
+  const [now] = useState(() => Date.now());
+  const [tab, setTab] = useState<Tab>(todo ?? "today");
+  const [dates, setDates] = useState(() => (todo ? rangeOf(params) : { from: "", to: "" })); // khoảng ngày hẹn tự chọn (tab Cần xử lý / Tất cả)
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
-  const [staffId, setStaffId] = useState("");
+  const [staffId, setStaffId] = useState((todo && params.get("staff")) || "");
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
   const [editId, setEditId] = useState<string | null>(null); // drawer sửa lịch
@@ -145,6 +152,7 @@ export function BookingsManager({
       return (
         (!range.from || (day >= range.from && day <= (range.to || range.from))) &&
         (tab !== "action" || needsAction(a, today)) &&
+        ((tab !== "late" && tab !== "confirm") || todoOf(a, now) === tab) &&
         (!status || statusOf(a) === status) &&
         (!staffId || a.staff_id === staffId) &&
         (!q || matchesNameOrPhone(c.full_name, c.phone, q) || serviceText(a).toLowerCase().includes(q))
@@ -354,7 +362,7 @@ export function BookingsManager({
       </div>
 
       <FilterTabs<Tab> value={tab} onChange={pickTab}
-        items={(["today", "tomorrow", "action", "all"] as const).map((k) => ({ value: k, label: t(`tab.${k}`) }))} />
+        items={(["today", "tomorrow", "action", "all", ...(todo ? [todo] : [])] as const).map((k) => ({ value: k, label: t(`tab.${k}`) }))} />
       <PageToolbar>
         {canEdit && (
           <Button type="primary" icon={<CalendarPlus className="size-4" />} onClick={() => setCreating(true)}>

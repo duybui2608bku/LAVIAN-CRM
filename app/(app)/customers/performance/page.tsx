@@ -1,4 +1,5 @@
 import { Page } from "@/components/layout/page";
+import { PerformanceTabs } from "@/components/reports/performance-tabs";
 import { TelesalesPersonalView } from "@/components/reports/telesales-personal-view";
 import { openPage } from "@/lib/auth";
 import { vnToday } from "@/lib/cards";
@@ -35,8 +36,8 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
 
   return (
     <Page className="report-page">
-      <TelesalesPersonalView key={`${initialStaff}|${range.from}|${range.to}`} staff={staff} initialStaff={initialStaff}
-        initialRange={range} initial={initial} />
+      <PerformanceTabs key={`${initialStaff}|${range.from}|${range.to}`} staff={staff} initialStaff={initialStaff} canSet={me.role === "admin"}
+        overview={<TelesalesPersonalView staff={staff} initialStaff={initialStaff} initialRange={range} initial={initial} />} />
     </Page>
   );
 }

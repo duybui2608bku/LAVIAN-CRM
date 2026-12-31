@@ -233,7 +233,7 @@ type Period = { from: string; to: string };
 const ZERO = <span className="text-muted-foreground">-</span>;
 
 /** Khách mới, khách cũ theo tag tên SMAX của kỳ, tải sau báo cáo; `null` = đang tải. `period` là object mới ở mỗi lần tải báo cáo → bấm Làm mới thì tải lại. */
-function useStaffData(period: Period | undefined): TelesalesDataResponse | null {
+export function useStaffData(period: Period | undefined): TelesalesDataResponse | null {
   const [state, setState] = React.useState<{ period: Period; res: TelesalesDataResponse } | null>(null);
   React.useEffect(() => {
     if (!period) return;

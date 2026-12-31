@@ -744,6 +744,64 @@
     }
   },
   "performance": {
+    "income": {
+      "title": "Komisi & bonus",
+      "how": "Cara hitung",
+      "estimate": "Perkiraan · {who}",
+      "commission": "Komisi",
+      "bonus": "Bonus hari yang sama",
+      "total": "Komisi + bonus",
+      "modal": "Perkiraan penghasilan",
+      "rule": "Satu tarif berlaku untuk semua pelanggan datang milik tiap orang, menurut rasio datang / pesan baru bulan ini. Ditambah {bonus} untuk setiap pelanggan yang booking dan datang di hari yang sama. Bonus lain belum termasuk.",
+      "note": "Memakai rasio sebelum dibulatkan. Tanpa pesan baru, komisi 0.",
+      "noData": "Jumlah pesan SMAX belum ada, komisi belum bisa dihitung",
+      "partial": "Belum termasuk komisi orang yang belum punya jumlah pesan SMAX",
+      "perVisit": "Komisi per pelanggan",
+      "rate": "Tarif / pelanggan",
+      "sameDay": "Hari sama",
+      "tier": {
+        "under5": "Di bawah 5%",
+        "from5": "5% sampai 8%",
+        "over8": "Di atas 8% sampai di bawah 10%",
+        "from10": "10% sampai di bawah 12%",
+        "from12": "12% sampai 15%",
+        "over15": "Di atas 15%"
+      }
+    },
+    "todo": {
+      "title": "Yang perlu dikerjakan",
+      "late": "Telepon pelanggan yang lewat jam janji",
+      "confirm": "Konfirmasi janji mendatang",
+      "followUp": "Hubungi lagi pelanggan yang terlambat",
+      "reply": "Balas pesan baru"
+    },
+    "tabs": {
+      "overview": "Ringkasan",
+      "kpi": "KPI"
+    },
+    "kpi": {
+      "set": "Atur KPI",
+      "save": "Simpan KPI",
+      "saved": "KPI tersimpan",
+      "month": "Bulan",
+      "wholeTeam": "Seluruh tim (total)",
+      "metric": {
+        "messages": "Pesan baru",
+        "bookings": "Total booking",
+        "scheduled": "Janji temu",
+        "arrived": "Pelanggan datang",
+        "arrivedRate": "Datang / Pesan baru"
+      },
+      "short": "Kurang {n}",
+      "over": "Lebih {n}",
+      "points": "{n} poin %",
+      "met": "KPI tercapai",
+      "unset": "KPI belum diatur",
+      "ranking": "Peringkat tim",
+      "score": "Skor KPI",
+      "dueHint": "Semua janji temu bulan ini, termasuk booking dari bulan lalu",
+      "noScore": "KPI orang ini belum diatur, atau jumlah pesan belum ada"
+    },
     "productivity": "Produktivitas kerja",
     "reply": "Waktu respons",
     "replyCount": "{n} pelanggan baru sudah dibalas",
@@ -1110,6 +1168,8 @@
     "kpiAction": "Perlu tindakan",
     "kpiShowUp": "Sudah datang",
     "tab": {
+      "late": "Lewat jam janji",
+      "confirm": "Akan datang, belum dikonfirmasi",
       "today": "Hari ini",
       "tomorrow": "Besok",
       "action": "Perlu tindakan",

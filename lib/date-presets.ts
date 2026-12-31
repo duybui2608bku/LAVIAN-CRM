@@ -55,6 +55,12 @@ export function presetRange(preset: DatePreset, today: string): DateRange {
 
 const isYmd = (s?: string): s is string => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s) && addDays(s, 0) === s;
 
+/** Khoảng ngày từ `?from=&to=`; thiếu / sai → để trống (không lọc). */
+export function rangeOf(params: { get(key: string): string | null }): DateRange {
+  const [from, to] = [params.get("from") ?? "", params.get("to") ?? ""];
+  return isYmd(from) && isYmd(to) && from <= to ? { from, to } : { from: "", to: "" };
+}
+
 /** Khoảng ngày từ query `?from=&to=` (`YYYY-MM-DD`); thiếu / sai → trọn tháng của `today` (gồm cả ngày sắp tới). */
 export function rangeParam(params: { from?: string; to?: string }, today: string): DateRange {
   const { from, to } = params;
