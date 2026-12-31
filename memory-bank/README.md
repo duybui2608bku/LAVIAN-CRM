@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — Ô số ở Báo cáo không vỡ dòng trên màn nhỏ
+- **Thay đổi:** chữ nhãn, dòng phụ, số trong `StatRow` co theo bề ngang ô (9–11px, số 13–20px) từ 840px; dòng phụ và % tăng giảm luôn cùng 1 dòng, dài quá thì cắt "…" (rê chuột xem đủ). Ô Hủy / Đổi lịch chỉ hiện 2 số "15 / 16". Áp dụng cả Báo cáo Sales, Quản lý bán hàng.
+- **File ảnh hưởng:** `components/common/stat-card.tsx`, `components/reports/report-overview.tsx`, `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** đã chụp thử trang Báo cáo bằng dữ liệu giả ở 1180, 1280, 1440, 1600px; chưa xem trên trang thật có đăng nhập.
+
 ### 2026-12-31 — Nhãn xanh lá về màu xanh nhạt cũ (openspec unified-colors)
 - **Thay đổi:** nhãn xanh (Đã xác nhận, Đã đến, Hoàn thành…) dùng lại xanh gốc của antd `#52c41a` như trước 30/12; cả sáng và tối.
 - **File ảnh hưởng:** `components/common/antd-provider.tsx`

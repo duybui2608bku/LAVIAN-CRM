@@ -40,7 +40,7 @@ const ROWS: Record<keyof typeof TEAMS, readonly Tile[]> = {
     { stat: "newBookings", icon: UserPlus, share: { of: "bookings", key: "bookings" } },
     { stat: "oldBookings", icon: UserCheck, share: { of: "bookings", key: "bookings" } },
     { stat: "due", icon: CalendarDays, goals: ["due"] },
-    { stat: "broken", icon: CalendarX2, parts: ["cancelled", "rescheduled"] },
+    { stat: "broken", icon: CalendarX2 },
     { stat: "noShows", icon: UserX, share: { of: "due", key: "due" } },
   ],
   sales: [
@@ -114,6 +114,8 @@ export function ReportOverview({ report, cur, prev, from, to, pending }: {
 
   const hintOf = ({ stat, share, parts }: Tile) => {
     if (!cur) return null;
+    // Nhãn ô đã ghi "Hủy / Đổi lịch": chỉ hiện 2 số theo đúng thứ tự đó cho gọn 1 dòng.
+    if (stat === "broken") return `${fmt("cancelled", cur.cancelled)} / ${fmt("rescheduled", cur.rescheduled)}`;
     if (parts) return parts.map((p) => `${t(`metric.${p}`)}: ${fmt(p, cur[p])}`).join(" · ");
     if (stat === "due") return t("byVisitDate");
     if (stat === "arrivalRate") return cur.arrivals == null || cur.messages == null ? null
@@ -174,7 +176,7 @@ export function ReportOverview({ report, cur, prev, from, to, pending }: {
                       hint={fill == null && !text && !delta && !reached.length ? null : (
                         <span className="flex flex-col gap-1 tabular-nums">
                           {fill == null ? null : <Bar share={fill} tone={right ? "bg-primary" : bar} label={t(`metric.${stat}`)} />}
-                          {text || delta ? <span className="flex flex-wrap items-center justify-between gap-x-2"><span>{text}</span>{delta}</span> : null}
+                          {text || delta ? <span className="flex flex-wrap items-center justify-between gap-x-1 sm:flex-nowrap"><span className="min-w-0 sm:truncate" title={text ?? undefined}>{text}</span>{delta}</span> : null}
                           {reached.map((g) => g.node)}
                         </span>
                       )} />
