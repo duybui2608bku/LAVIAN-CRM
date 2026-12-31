@@ -29,7 +29,7 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
   // Trưởng nhóm cũng là Telesales: mở ra là số của mình. Quản trị viên: cả đội.
   const own = TELESALES_DEPARTMENTS.includes(me.department ?? "") ? me.id : "";
   const initialStaff = staff?.find((s) => s.id === asked)?.id ?? own;
-  const range = rangeError(from, to) ? presetRange("thisWeek", vnToday()) : { from, to };
+  const range = rangeError(from, to) ? presetRange("last7", vnToday()) : { from, to };
   // Tải sẵn ở server: trang hiện ra là có số, không chờ trình duyệt gọi thêm lượt nữa.
   const initial = await getPersonalData(range.from, range.to, initialStaff || null, staff !== null);
 
