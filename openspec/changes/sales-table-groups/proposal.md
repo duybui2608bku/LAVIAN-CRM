@@ -25,3 +25,6 @@ Bảng ở trang Báo cáo Sales và Báo cáo có tiêu đề 2 tầng, dòng p
 
 ## Impact
 - `lib/sales-report.ts` (+ test), `components/reports/{sales-report-view,telesales-report-view,count-share,column-tint}`, `lib/assistant-knowledge.ts`, `messages/*.json`.
+
+## Sửa lại (31/12/2026)
+Chủ dự án bỏ hàng tiêu đề nhóm có màu ở cả 3 bảng Telesales, Sales, Master; còn 1 hàng tiêu đề nền xám, giữ vạch dọc giữa các nhóm.

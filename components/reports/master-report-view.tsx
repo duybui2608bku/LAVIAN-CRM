@@ -16,7 +16,7 @@ import { initialRange } from "@/components/common/date-range-filter";
 import { Section } from "@/components/common/section";
 import { StatCard } from "@/components/common/stat-card";
 import { UserAvatar } from "@/components/common/user-avatar";
-import { groupCellClass, groupHeadClass, type GroupTone } from "@/components/reports/column-tint";
+import { groupCellClass, HEAD_GRAY } from "@/components/reports/column-tint";
 import { CountShare } from "@/components/reports/count-share";
 import { DeltaHint } from "@/components/reports/delta-hint";
 import { Donut } from "@/components/reports/donut";
@@ -152,33 +152,30 @@ export function MasterTable({ data, loading, brief }: {
     render: ({ ratings: r }) => r.total
       ? <CountShare value={t("rating.people", { n: num(r[key]) })} share={formatPct(r[key] / r.total, locale)} className={className} /> : DASH,
   });
-  const groups: { key: string; tone: GroupTone; title: string; cells: Cell[] }[] = [
-    { key: "work", tone: "primary", title: t("group.work"), cells: [
+  const groups: Cell[][] = [
+    [
       ...kinds.map(({ key }): Cell => ({ key, title: tt(`detail_${key}`), sort: (s) => s.kinds[key], render: (s) => count(s.kinds[key]) })),
       { key: "tours", title: t("totalTours"), strong: true, sort: (s) => s.tours, render: (s) => count(s.tours) },
-    ] },
-    { key: "revenue", tone: "warning", title: t(brief ? "group.revenue" : "group.revenueCommission"), cells: [
+    ],
+    [
       { key: "bill", title: t("bill"), sort: (s) => s.bill, render: (s) => money(s.bill, t("bills", { n: num(s.bills) })) },
       { key: "upsale", title: t("upsale"), sort: (s) => s.upsale, render: (s) => money(s.upsale) },
       ...(brief ? [] : [{ key: "commission", title: t("commission"), strong: true, sort: (s: MasterStats) => s.commission, render: (s: MasterStats) => money(s.commission) }]),
-    ] },
-    { key: "rating", tone: "pink", title: t("group.rating"), cells: [
+    ],
+    [
       rating("good", "text-success"), rating("neutral", "text-warning"), rating("bad", "text-destructive"),
       { key: "rated", title: t("rating.total"), strong: true, sort: (s) => s.ratings.total, render: (s) => count(s.ratings.total) },
-    ] },
+    ],
   ];
-  const cells = groups.flatMap((g) => g.cells.map((c, i) => ({ ...c, className: groupCellClass(i === 0, c.strong) })));
+  const cells = groups.flatMap((g) => g.map((c, i) => ({ ...c, className: groupCellClass(i === 0, c.strong) })));
   const metrics = (s: MasterStats) => cells.map((c) => ({ label: c.title, value: c.render(s) }));
 
   const columns: TableProps<MasterRow>["columns"] = [
     { key: "name", title: t("master"), fixed: "left", render: (_, r) => person(r) },
-    ...groups.map((g) => ({
-      key: g.key, title: g.title, align: "center" as const, className: groupHeadClass(g.tone),
-      children: g.cells.map((c, i) => ({
-        key: c.key, title: c.title, align: "right" as const, className: groupCellClass(i === 0, c.strong),
-        sorter: (a: MasterRow, b: MasterRow) => c.sort(a) - c.sort(b),
-        render: (_: unknown, r: MasterRow) => c.render(r),
-      })),
+    ...cells.map((c) => ({
+      key: c.key, title: c.title, align: "right" as const, className: c.className,
+      sorter: (a: MasterRow, b: MasterRow) => c.sort(a) - c.sort(b),
+      render: (_: unknown, r: MasterRow) => c.render(r),
     })),
   ];
 
@@ -194,7 +191,7 @@ export function MasterTable({ data, loading, brief }: {
             ...(total ? [{ key: "total", title: t("total"), strong: true, metrics: metrics(total) }] : []),
           ]} />
       ) : (
-        <DataTable<MasterRow> pageSize={0} loading={loading} columns={columns} dataSource={masters} empty={t("empty")}
+        <DataTable<MasterRow> className={HEAD_GRAY} pageSize={0} loading={loading} columns={columns} dataSource={masters} empty={t("empty")}
           summary={() => total ? (
             <Table.Summary.Row className="bg-muted/50 font-semibold">
               <Table.Summary.Cell index={0}>{t("total")}</Table.Summary.Cell>

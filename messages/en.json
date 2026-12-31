@@ -836,11 +836,6 @@
     "trend": "Booking trend",
     "staffTitle": "Telesales staff performance",
     "rank": "Rank {n}",
-    "group": {
-      "messages": "Messages",
-      "booking": "Bookings",
-      "results": "Appointment results"
-    },
     "col": {
       "staff": "Staff",
       "data": "New messages",
@@ -2034,12 +2029,6 @@
     "bought": "Buyers",
     "allSellers": "All staff",
     "revenueShare": "Revenue share",
-    "group": {
-      "customers": "Customers",
-      "revenue": "Revenue and payments",
-      "performance": "Sales performance",
-      "income": "Income"
-    },
     "sub": {
       "bought": "{pct} bought",
       "paid": "{pct} collected",
@@ -2068,12 +2057,6 @@
     "totalTours": "Total tours",
     "bills": "{n} bills",
     "allMasters": "All Masters",
-    "group": {
-      "work": "Sessions done",
-      "revenue": "Revenue",
-      "revenueCommission": "Revenue and commission",
-      "rating": "Customer ratings"
-    },
     "rating": {
       "good": "Good",
       "neutral": "Neutral",

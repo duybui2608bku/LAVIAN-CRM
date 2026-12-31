@@ -4,7 +4,7 @@ import * as React from "react";
 import { Button, Tooltip } from "antd";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  ArrowDownRight, ArrowUpRight, Calculator, CalendarCheck, CalendarDays, CalendarPlus, CalendarX2, CircleCheck, CircleX, HandCoins, Headset, Megaphone, MessageCircle, Percent, ReceiptText, ShoppingBag, Smile, TrendingUp, UserCheck, UserPlus, Wallet,
+  ArrowDownRight, ArrowUpRight, Calculator, CalendarCheck, CalendarDays, CalendarPlus, CalendarX2, CircleCheck, CircleX, HandCoins, Headset, Megaphone, MessageCircle, Percent, ReceiptText, Settings, ShoppingBag, Smile, TrendingUp, UserCheck, UserPlus, Wallet,
 } from "lucide-react";
 
 import type { Report } from "@/app/(app)/reports/actions";
@@ -73,11 +73,9 @@ const has = (set: ReadonlySet<Metric>, s: Stat) => (set as ReadonlySet<Stat>).ha
 
 const Bone = ({ className }: { className?: string }) => <span className={cn("inline-block h-6 w-20 max-w-full animate-pulse rounded-md bg-muted", className)} />;
 
-/** Phần đầu trang Báo cáo: thanh mục tiêu tháng, rồi 3 hàng Telesales, Sales, Marketing, mỗi hàng 7 ô, cuối cùng là trải nghiệm khách hàng. */
-export function ReportOverview({ report, cur, prev, from, to, pending, onSetKpi }: {
+/** Phần đầu trang Báo cáo: 3 hàng Telesales, Sales, Marketing, mỗi hàng 7 ô, cuối cùng là trải nghiệm khách hàng. */
+export function ReportOverview({ report, cur, prev, from, to, pending }: {
   report: Report | null; cur: Stats | null; prev: Stats | null; from: string; to: string; pending: boolean;
-  /** Mở form Đặt KPI; không truyền = không có quyền. */
-  onSetKpi?: () => void;
 }) {
   const t = useTranslations("reports");
   const locale = useLocale();
@@ -167,7 +165,6 @@ export function ReportOverview({ report, cur, prev, from, to, pending, onSetKpi 
   const fade = cn("fade-load", pending && report && "is-loading");
   return (
     <>
-      <MonthGoal report={report} className={fade} onSetKpi={onSetKpi} />
       <div className="flex flex-col gap-3 compact:gap-2">
         {TEAM_KEYS.map((team) => {
           const { name, tone, bar } = TEAMS[team];
@@ -206,70 +203,80 @@ export function ReportOverview({ report, cur, prev, from, to, pending, onSetKpi 
   );
 }
 
-/** Thanh tiến độ; `mark` = vạch thời gian đã qua. */
-function Bar({ share, label, tone, mark, className }: { share: number; label: string; tone: string; mark?: number; className?: string }) {
+/** Thanh tiến độ. */
+function Bar({ share, label, tone }: { share: number; label: string; tone: string }) {
   const width = Math.min(Math.max(share, 0), 1) * 100;
   return (
-    <span className="relative block" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(width)}>
-      <span className={cn("block h-1 overflow-hidden rounded-full bg-foreground/10", className)}>
+    <span className="block" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(width)}>
+      <span className="block h-1 overflow-hidden rounded-full bg-foreground/10">
         <span className={cn("block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none", tone)} style={{ width: `${width}%` }} />
       </span>
-      {mark == null ? null : <span className="absolute -inset-y-1 w-0.5 rounded-full bg-foreground" style={{ left: `calc(${Math.min(mark, 1) * 100}% - 1px)` }} aria-hidden />}
     </span>
   );
 }
 
-/** Doanh thu tháng so với KPI: tháng của ngày cuối kỳ đang lọc. Chưa đặt KPI vẫn đủ khung, số hiện "—". */
-function MonthGoal({ report, className, onSetKpi }: { report: Report | null; className?: string; onSetKpi?: () => void }) {
+/** Doanh thu tháng so với KPI (tháng của ngày cuối kỳ đang lọc): 1 dòng, nằm cùng hàng với ô ngày. Hẹp hơn 800px thì tự xuống hàng riêng. */
+export function MonthGoal({ report, pending, onSetKpi }: {
+  report: Report | null; pending: boolean;
+  /** Mở form Đặt KPI; không truyền = không có quyền. */
+  onSetKpi?: () => void;
+}) {
   const t = useTranslations("reports");
   const locale = useLocale();
   const shown = useCurrency();
-  if (!report) return <div className="surface p-4"><Bone className="h-16 w-full" /></div>;
+  const box = "surface @container min-w-0 grow basis-[800px]";
+  if (!report) return <div className={cn(box, "px-3 py-1")}><Bone className="block h-7 w-full" /></div>;
   const { asOf, revenue } = report.month;
   if (revenue == null) return null; // DB lỗi: đã báo ở đầu trang
   const target = targetsOf(report.kpis ?? [], monthOf(asOf)).revenue ?? null;
   const p = monthProgress(revenue, target, asOf);
   const pct = (v: number) => formatPct(v, locale);
+  const money = (v: number | null) => (v == null ? "—" : formatFromIdr(v, shown));
   // Làm tròn xuống: chưa đủ thì không hiện 100%.
   const share = target == null ? null : kpiResult("revenue", revenue, target).share;
+  const met = share != null && share >= 1;
   const gap = target == null ? null : p.forecast / target - 1;
   const title = `${t("goal.title")} ${Number(asOf.slice(5, 7))}`;
   const ddmm = (d: string) => `${d.slice(8)}/${d.slice(5, 7)}`;
   const next = addDays(asOf, 1);
   const end = monthEnd(asOf);
   const tiles = [
-    { label: t("goal.missing"), value: p.missing == null ? "—" : <FitMoney value={p.missing} />, hint: t("goal.daysLeft", { n: p.left }) },
-    { label: t("goal.perDay"), value: p.perDay == null ? "—" : <FitMoney value={p.perDay} />,
-      hint: !p.left ? null : next === end ? ddmm(end) : `${next.slice(8)} – ${ddmm(end)}` },
-    { label: t("goal.forecast"), value: <FitMoney value={p.forecast} />, hint: gap == null ? null : (
-      <span className={cn("font-medium", gap >= 0 ? "text-success" : "text-destructive")}>{t(gap >= 0 ? "goal.above" : "goal.below", { pct: pct(Math.abs(gap)) })}</span>
+    { label: t("goal.missing"), value: money(p.missing), hint: t("goal.daysLeft", { n: p.left }) },
+    { label: t("goal.perDay"), value: money(p.perDay), hint: !p.left ? undefined : next === end ? ddmm(end) : `${next.slice(8)} – ${ddmm(end)}` },
+    { label: t("goal.forecast"), hint: gap == null ? undefined : t(gap >= 0 ? "goal.above" : "goal.below", { pct: pct(Math.abs(gap)) }), value: (
+      <>{money(p.forecast)}{gap == null ? null : (
+        <span className={cn("ms-1.5 text-xs font-medium", gap >= 0 ? "text-success" : "text-destructive")}>{gap >= 0 ? "+" : "-"}{pct(Math.abs(gap))}</span>
+      )}</>
     ) },
   ];
   return (
-    <section className="surface @container border-primary/20! bg-linear-to-r from-primary/10 to-card to-50%" aria-label={title}>
-      <div className={cn(className, "grid gap-4 p-4 @min-[840px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] @min-[840px]:gap-6 compact:p-3")}>
-        <div className="flex flex-col justify-center gap-2.5">
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="text-sm font-semibold">{title}</h3>
-            {share == null ? onSetKpi && report.kpis ? <Button size="small" type="primary" onClick={onSetKpi}>{t("kpi.title")}</Button>
-              : <span className="text-xs text-muted-foreground">{t("goal.unset")}</span>
-              : <span className={cn("text-xl font-semibold tabular-nums", share >= 1 ? "text-success" : "text-primary")}>{pct(share)}</span>}
-          </div>
-          <Bar share={share ?? 0} mark={p.time} className="h-2" tone={share != null && share >= 1 ? "bg-success" : "bg-linear-to-r from-primary to-primary/70"} label={title} />
-          <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground tabular-nums">
-            <span><span className="font-medium text-foreground">{formatFromIdr(revenue, shown)}</span>{` / ${target == null ? "—" : formatFromIdr(target, shown)}`}</span>
-            <span>{t("goal.time", { date: ddmm(asOf), pct: pct(p.time) })}</span>
-          </div>
-        </div>
-        <dl className="grid grid-cols-2 gap-3 @min-[560px]:grid-cols-3">
-          {tiles.map((x) => (
-            <div key={x.label} className="flex min-w-0 flex-col gap-1 border-s border-border ps-4 compact:ps-3">
-              <dt className="text-xs text-muted-foreground">{x.label}</dt>
-              <dd className="text-xl font-semibold tabular-nums">{x.value}</dd>
-              {x.hint ? <dd className="text-xs text-muted-foreground tabular-nums">{x.hint}</dd> : null}
+    <section className={cn(box, "border-primary/20! bg-linear-to-r from-primary/10 to-card to-50%")} aria-label={title}>
+      <div className={cn("fade-load flex items-center gap-2 py-2 ps-3 pe-1 text-xs tabular-nums @min-[760px]:py-0.5", pending && "is-loading")}>
+        <div className="flex min-w-0 flex-1 flex-col gap-2 @min-[760px]:flex-row @min-[760px]:items-center @min-[760px]:gap-4">
+          <div className="min-w-0 flex-1">
+            <div className="flex justify-between gap-3 text-muted-foreground">
+              <h3 className="shrink-0">{title}</h3>
+              <span className="truncate">{t("goal.time", { date: ddmm(asOf), pct: pct(p.time) })}</span>
             </div>
-          ))}
-        </dl>
+            <div className="flex items-center gap-2 font-semibold whitespace-nowrap" title={`${money(revenue)} / ${money(target)}`}>
+              {target == null ? <span className="font-normal text-muted-foreground">{t("goal.unset")}</span> : <span>{money(target)}</span>}
+              <span className="min-w-0 flex-1"><Bar share={share ?? 0} tone={met ? "bg-success" : "bg-linear-to-r from-primary to-primary/70"} label={title} /></span>
+              {share == null ? null : <span className={cn("text-sm leading-4", met ? "text-success" : "text-primary")}>{pct(share)}</span>}
+            </div>
+          </div>
+          <dl className="flex flex-wrap gap-x-4 gap-y-1 whitespace-nowrap @min-[760px]:flex-nowrap">
+            {tiles.map((x) => (
+              <div key={x.label} title={x.hint} className="border-border @min-[760px]:border-s @min-[760px]:ps-4">
+                <dt className="text-muted-foreground">{x.label}</dt>
+                <dd className="font-semibold">{x.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        {onSetKpi ? (
+          <Button type="text" size="small" className="shrink-0" icon={<Settings className="size-4" />} disabled={!report.kpis}
+            onClick={onSetKpi} aria-label={t("kpi.title")} title={t("kpi.title")} />
+        ) : null}
       </div>
     </section>
   );

@@ -836,11 +836,6 @@
     "trend": "Tren booking",
     "staffTitle": "Kinerja staf Telesales",
     "rank": "Peringkat {n}",
-    "group": {
-      "messages": "Pesan",
-      "booking": "Booking",
-      "results": "Hasil janji temu"
-    },
     "col": {
       "staff": "Staf",
       "data": "Pesan baru",
@@ -2034,12 +2029,6 @@
     "bought": "Pelanggan membeli",
     "allSellers": "Semua staf",
     "revenueShare": "Porsi pendapatan",
-    "group": {
-      "customers": "Pelanggan",
-      "revenue": "Pendapatan dan pembayaran",
-      "performance": "Kinerja penjualan",
-      "income": "Penghasilan"
-    },
     "sub": {
       "bought": "{pct} membeli",
       "paid": "{pct} diterima",
@@ -2068,12 +2057,6 @@
     "totalTours": "Total tour",
     "bills": "{n} tagihan",
     "allMasters": "Semua Master",
-    "group": {
-      "work": "Tour dikerjakan",
-      "revenue": "Pendapatan",
-      "revenueCommission": "Pendapatan dan komisi",
-      "rating": "Penilaian pelanggan"
-    },
     "rating": {
       "good": "Baik",
       "neutral": "Netral",

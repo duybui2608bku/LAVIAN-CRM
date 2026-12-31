@@ -16,7 +16,7 @@ import { Section } from "@/components/common/section";
 import { FitMoney } from "@/components/common/fit-money";
 import { StatCard, StatRow } from "@/components/common/stat-card";
 import { UserAvatar } from "@/components/common/user-avatar";
-import { groupCellClass, groupHeadClass, type GroupTone } from "@/components/reports/column-tint";
+import { groupCellClass, HEAD_GRAY } from "@/components/reports/column-tint";
 import { CountShare } from "@/components/reports/count-share";
 import { DeltaHint } from "@/components/reports/delta-hint";
 import { Rank } from "@/components/reports/rank-badge";
@@ -155,27 +155,27 @@ export function SalesTeamTable({ data, loading, ranked, only }: {
 
   // Cột theo nhóm, dùng chung cho dòng Sales, dòng Tổng và điện thoại. `strong` = cột chính của nhóm.
   type Cell = { key: string; title: string; strong?: boolean; sort: (r: SalesTotals) => number; render: (r: SalesTotals) => React.ReactNode };
-  const groups: { key: string; tone: GroupTone; title: string; cells: Cell[] }[] = [
-    { key: "customers", tone: "primary", title: t("group.customers"), cells: [
+  const groups: Cell[][] = [
+    [
       { key: "arrived", title: t("arrived"), sort: (r) => r.arrived, render: (r) => cell(r.arrived, num(r.arrived)) },
       { key: "bought", title: t("bought"), sort: (r) => r.buyers, render: (r) => cell(r.buyers, num(r.buyers), share("bought", ratio(r.buyers, r.arrived))) },
-    ] },
-    { key: "revenue", tone: "warning", title: t("group.revenue"), cells: [
+    ],
+    [
       { key: "value", title: t("value"), strong: true, sort: (r) => r.value, render: (r) => money(r.value) },
       { key: "collected", title: t("collected"), sort: (r) => r.collected,
         render: (r) => money(r.collected, share("paid", ratio(r.collected, r.value)), "text-success") },
       { key: "due", title: t("due"), sort: (r) => r.due, render: (r) => money(r.due, null, "text-warning") },
-    ] },
-    { key: "performance", tone: "pink", title: t("group.performance"), cells: [
+    ],
+    [
       { key: "perBuyer", title: t("perBuyer"), sort: aov, render: (r) => money(aov(r), t("sub.cards", { n: num(r.cards) })) },
       { key: "upsale", title: t("upsale"), sort: (r) => r.upsale, render: (r) => money(r.upsale, t("sub.cards", { n: num(r.upsaleCards) })) },
       { key: "voucher", title: t("voucher"), sort: (r) => r.discount, render: (r) => money(r.discount, t("sub.cards", { n: num(r.vouchers) })) },
-    ] },
-    { key: "income", tone: "primary", title: t("group.income"), cells: [
+    ],
+    [
       { key: "commission", title: t("commission", { rate: SALES_RATE * 100 }), strong: true, sort: (r) => r.commission, render: (r) => money(r.commission) },
-    ] },
+    ],
   ];
-  const cells = groups.flatMap((g) => g.cells.map((c, i) => ({ ...c, className: groupCellClass(i === 0, c.strong) })));
+  const cells = groups.flatMap((g) => g.map((c, i) => ({ ...c, className: groupCellClass(i === 0, c.strong) })));
   const shares = picked.length ? null : <RevenueShare sellers={all} />;
 
   if (mobile) {
@@ -195,19 +195,16 @@ export function SalesTeamTable({ data, loading, ranked, only }: {
 
   const columns: TableProps<SellerRow>["columns"] = [
     { key: "name", title: t("seller"), fixed: "left", render: (_, r) => person(r) },
-    ...groups.map((g) => ({
-      key: g.key, title: g.title, align: "center" as const, className: groupHeadClass(g.tone),
-      children: g.cells.map((c, i) => ({
-        key: c.key, title: c.title, align: "right" as const, className: groupCellClass(i === 0, c.strong),
-        sorter: (a: SellerRow, b: SellerRow) => c.sort(a) - c.sort(b),
-        render: (_: unknown, r: SellerRow) => c.render(r),
-      })),
+    ...cells.map((c) => ({
+      key: c.key, title: c.title, align: "right" as const, className: c.className,
+      sorter: (a: SellerRow, b: SellerRow) => c.sort(a) - c.sort(b),
+      render: (_: unknown, r: SellerRow) => c.render(r),
     })),
   ];
 
   return (
     <div className="surface overflow-hidden">
-      <DataTable<SellerRow> className="rounded-none! border-0! shadow-none!" rowKey={(r) => r.id!} pageSize={0} loading={loading} columns={columns} dataSource={sellers}
+      <DataTable<SellerRow> className={cn("rounded-none! border-0! shadow-none!", HEAD_GRAY)} rowKey={(r) => r.id!} pageSize={0} loading={loading} columns={columns} dataSource={sellers}
         empty={t("empty")}
         summary={() => total ? (
           <Table.Summary.Row className="bg-muted/50 font-semibold">

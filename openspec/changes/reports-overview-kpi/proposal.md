@@ -30,4 +30,6 @@ Chủ dự án gửi demo mới: chỉ giữ thanh Mục tiêu tháng, bỏ Hàn
 - Thực thu + Công nợ không bằng Doanh thu như demo, vì Thực thu gồm tiền trả cho thẻ tháng trước. Giữ định nghĩa đã chốt 26/12.
 - Demo tính chi phí mỗi bước trên riêng khách từ quảng cáo. CRM chưa lưu khách nào đến từ quảng cáo nên vẫn chia cho mọi khách.
 
+Chốt 31/12/2026: thanh Mục tiêu tháng nằm cùng hàng ô ngày, gọn 2 dòng; bánh răng cuối thanh thay nút Đặt KPI.
+
 Chốt 31/12/2026: Trải nghiệm khách hàng đủ 8 ô như demo; Khiếu nại, Chưa xử lý, Tỷ lệ khiếu nại hiện "—" tới khi CRM có chỗ ghi khiếu nại.

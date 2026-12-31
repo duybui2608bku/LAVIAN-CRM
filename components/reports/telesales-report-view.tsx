@@ -32,7 +32,7 @@ import { SHEET_ENABLED } from "@/lib/sheet-data";
 import { useCan } from "@/components/common/permissions";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { useIsMobile } from "@/hooks/use-is-mobile";
-import { groupCellClass, groupHeadClass, type GroupTone } from "@/components/reports/column-tint";
+import { groupCellClass, HEAD_GRAY } from "@/components/reports/column-tint";
 import { CountShare } from "@/components/reports/count-share";
 import { Donut } from "@/components/reports/donut";
 import { Rank } from "@/components/reports/rank-badge";
@@ -301,18 +301,18 @@ function StaffTable({
   const messages = (r: Row) => (r.data == null ? null : r.data + (r.followUp ?? 0));
   const result = (key: "scheduled" | "arrived" | "cancelled" | "rescheduled" | "waiting", title: string, strong?: boolean): Cell =>
     ({ key, title, strong, sort: (r) => r[key], render: (r) => count(r[key], r[key], r.scheduled) });
-  const groups: { key: string; tone: GroupTone; title: string; cells: Cell[] }[] = [
-    { key: "messages", tone: "primary", title: t("group.messages"), cells: [
+  const groups: Cell[][] = [
+    [
       { key: "data", title: t("col.data"), sort: (r) => r.data ?? -1, render: (r) => smaxCount(r.data, messages(r)) },
       { key: "followUp", title: t("col.followUp"), sort: (r) => r.followUp ?? -1, render: (r) => smaxCount(r.followUp, messages(r)) },
       { key: "allMessages", title: t("col.allMessages"), strong: true, sort: (r) => messages(r) ?? -1, render: (r) => smaxCount(messages(r), messages(r)) },
-    ] },
-    { key: "booking", tone: "warning", title: t("group.booking"), cells: [
+    ],
+    [
       { key: "newBookings", title: t("card.newBookings"), sort: (r) => r.newBookings, render: (r, n) => count(r.newBookings, n.newBookings, r.data) },
       { key: "oldBookings", title: t("col.oldBookings"), sort: old, render: (r, n) => count(old(r), old(n), r.followUp) },
       { key: "bookings", title: t("card.bookings"), strong: true, sort: (r) => r.bookings, render: (r, n) => count(r.bookings, n.bookings, messages(r)) },
-    ] },
-    { key: "results", tone: "pink", title: t("group.results"), cells: [
+    ],
+    [
       result("scheduled", tp("scheduled"), true),
       result("arrived", tp("outcome.arrived")),
       { key: "arrivedSameDay", title: t("card.arrivedSameDay"), sort: (r) => r.arrivedSameDay,
@@ -326,9 +326,9 @@ function StaffTable({
           const v = ratio(n.arrived, data);
           return v ? <span className="tabular-nums">{pct(v)}</span> : ZERO;
         }) },
-    ] },
+    ],
   ];
-  const cells = groups.flatMap((g) => g.cells.map((c, i) => ({ ...c, className: groupCellClass(i === 0, c.strong) })));
+  const cells = groups.flatMap((g) => g.map((c, i) => ({ ...c, className: groupCellClass(i === 0, c.strong) })));
   const person = (r: StaffRow) => (
     <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
       {badge(r)}
@@ -359,19 +359,17 @@ function StaffTable({
 
   const columns: TableProps<StaffRow>["columns"] = [
     { key: "name", title: t("col.staff"), fixed: "left", width: 180, render: (_, r) => person(r) },
-    ...groups.map((g) => ({
-      key: g.key, title: g.title, align: "center" as const, className: groupHeadClass(g.tone),
-      children: g.cells.map((c, i) => ({
-        key: c.key, title: c.title, align: "right" as const, className: groupCellClass(i === 0, c.strong),
-        sorter: overview ? (a: StaffRow, b: StaffRow) => c.sort(a) - c.sort(b) : undefined,
-        render: (_: unknown, r: StaffRow) => c.render(r, r),
-      })),
+    ...cells.map((c) => ({
+      key: c.key, title: c.title, align: "right" as const, className: c.className,
+      sorter: overview ? (a: StaffRow, b: StaffRow) => c.sort(a) - c.sort(b) : undefined,
+      render: (_: unknown, r: StaffRow) => c.render(r, r),
     })),
   ];
 
   return (
     <>
       <Table<StaffRow>
+        className={HEAD_GRAY}
         rowKey="id"
         size="small"
         loading={loading}
