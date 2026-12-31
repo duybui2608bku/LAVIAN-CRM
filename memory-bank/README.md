@@ -77,6 +77,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — Bảng Hiệu suất nhân viên Telesales: bỏ card bọc ngoài
+- **Thay đổi:** tiêu đề nằm ngoài, bảng sát khung, bỏ icon, cỡ dòng như bảng Sales và Master (dùng `DataTable`). Áp dụng ở trang Tổng quan báo cáo và trang Telesales, cả điện thoại.
+- **File ảnh hưởng:** `components/reports/telesales-report-view.tsx`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
+### 2026-12-31 — Bảng Chi tiết từng ngày: đường kẻ ngang dưới tên nhóm
+- **Thay đổi:** thêm đường kẻ ngang ngăn hàng Marketing / Telesales / Sales với hàng tên cột, cùng màu vạch dọc.
+- **File ảnh hưởng:** `components/reports/daily-section.tsx`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
 ### 2026-12-31 — Bảng Master: bấm số khách để xem từng đánh giá (openspec master-table-groups)
 - **Thay đổi:** quản trị viên bấm số ở cột Tốt / Trung tính / Xấu / Tổng khách đánh giá thì mở cửa sổ có tên, SĐT, sao, góp ý, lúc gửi. Master Leader vẫn chỉ thấy số tổng (server không trả `reviews`).
 - **File ảnh hưởng:** `components/reports/master-reviews-modal.tsx`, `components/reports/master-report-view.tsx`, `app/(app)/tour/report/actions.ts`, `lib/master-report{,.test}.ts`, `lib/assistant-knowledge.ts`, `messages/*.json`

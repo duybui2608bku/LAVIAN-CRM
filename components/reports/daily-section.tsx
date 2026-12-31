@@ -148,7 +148,8 @@ export function DailySection({ source, reloads }: {
   const columns: TableProps<Row>["columns"] = [
     { key: "date", title: t("date"), fixed: "left", width: 110, render: (_, r) => day(r.date) },
     ...GROUPS.map((g) => ({
-      key: g.name, title: g.name, align: "center" as const, className: cellClass(),
+      key: g.name, title: g.name, align: "center" as const,
+      className: cn(cellClass(), "border-b! border-b-foreground/15!"), // Ant Design bỏ viền dưới của ô gộp cột
       children: cells.filter((c) => g.stats.includes(c.stat)).map(({ stat, className }) => ({
         key: stat, align: "right" as const, className,
         title: <span className="whitespace-nowrap">{t(`metric.${stat}`)}</span>,

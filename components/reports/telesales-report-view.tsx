@@ -18,12 +18,12 @@ import {
   TrendingUp,
   UserCheck,
   UserPlus,
-  UsersRound,
 } from "lucide-react";
 
 import { getTelesalesReport, type TelesalesReport } from "@/app/(app)/reports/telesales/actions";
 import type { TelesalesDataResponse } from "@/app/api/telesales-data/route";
 import { initialRange } from "@/components/common/date-range-filter";
+import { DataTable } from "@/components/common/data-table";
 import { MetricList } from "@/components/common/metric-list";
 import { Section } from "@/components/common/section";
 import { StatCard, type IconTone } from "@/components/common/stat-card";
@@ -193,7 +193,7 @@ export function TelesalesReportView() {
           </Section>
         </div>
 
-        <Section className="surface p-4" icon={UsersRound} title={t("staffTitle")}>
+        <Section title={t("staffTitle")}>
           <StaffTable staff={data?.staff ?? []} period={data ? report!.period : undefined} loading={!report} num={num} pct={pct} />
         </Section>
       </div>
@@ -214,7 +214,7 @@ export function TelesalesSummary({ staff, period, loading, error }: {
   const t = useTranslations("telesales");
   const locale = useLocale();
   return (
-    <Section className="surface p-4" icon={UsersRound} title={t("staffTitle")}>
+    <Section title={t("staffTitle")}>
       {error ? <Alert type="error" showIcon title={error} /> : (
         <StaffTable staff={staff} period={period} loading={loading} overview
           num={(v) => v == null ? "—" : v.toLocaleString(locale)}
@@ -344,7 +344,7 @@ function StaffTable({
     return (
       <>
         <MetricList
-          className={overview ? "-mx-4 [&_dl]:grid-cols-2" : "-mx-4"}
+          className={cn("surface overflow-hidden", overview && "[&_dl]:grid-cols-2")}
           loading={loading}
           empty={t("noStaff")}
           rows={[
@@ -368,16 +368,13 @@ function StaffTable({
 
   return (
     <>
-      <Table<StaffRow>
+      <DataTable<StaffRow>
         className={HEAD_GRAY}
-        rowKey="id"
-        size="small"
+        pageSize={0}
         loading={loading}
         columns={columns}
         dataSource={staff}
-        pagination={false}
-        scroll={{ x: 1180 }}
-        locale={{ emptyText: t("noStaff") }}
+        empty={t("noStaff")}
         summary={() =>
           staff.length ? (
             <Table.Summary.Row className="font-semibold">
