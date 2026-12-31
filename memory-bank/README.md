@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — Bảng Chi tiết từng ngày: bỏ vạch dọc trong từng nhóm, số 0 hiện "-"
+- **Thay đổi:** chỉ còn vạch dọc giữa các nhóm Marketing / Telesales / Sales, các cột trong cùng nhóm không có vạch (thay quyết định vạch dọc mọi cột cùng ngày). Số 0 hiện "-" màu nhạt, cả dòng Tổng và điện thoại; "—" vẫn là không tính được.
+- **File ảnh hưởng:** `components/reports/daily-section.tsx`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
 ### 2026-12-31 — Bảng Hiệu suất nhân viên Telesales: bỏ card bọc ngoài
 - **Thay đổi:** tiêu đề nằm ngoài, bảng sát khung, bỏ icon, cỡ dòng như bảng Sales và Master (dùng `DataTable`). Áp dụng ở trang Tổng quan báo cáo và trang Telesales, cả điện thoại.
 - **File ảnh hưởng:** `components/reports/telesales-report-view.tsx`
