@@ -3,7 +3,8 @@
  * Quản lý bán hàng đều tính theo file này. Đổi định nghĩa → chỉ sửa ở đây.
  *  - Đặt lịch       = lịch hẹn có NGÀY TẠO trong kỳ (`bookedIn`).
  *  - Lịch hẹn       = trong số Booking tạo trong kỳ, lịch có ngày hẹn cũng trong kỳ (`scheduledIn`) — con của Booking, không trừ khỏi
- *                     Booking (chủ dự án chốt 2026-12-30; bảng nhân viên Telesales, Hiệu suất cá nhân). Riêng ô Lịch hẹn ở /reports đếm mọi
+ *                     Booking (chủ dự án chốt 2026-12-30; bảng nhân viên Telesales, Hiệu suất cá nhân). Biểu đồ và bảng ngày ở /reports cũng vậy,
+ *                     xếp vào ngày tạo Booking (chốt 2026-12-31). Riêng ô số Lịch hẹn ở /reports đếm mọi
  *                     lịch có ngày hẹn trong kỳ (demo chốt cùng ngày): = Khách đến + Huỷ + Đổi + Không đến + chưa tới giờ.
  *  - Đã đến         = lịch có NGÀY HẸN trong kỳ và `visit_status` đã đến (`arrivedIn`).
  *  - Khách mua ở /reports = trong số Khách đến, lịch đã bán thẻ (`soldAppointmentIds`) → Khách mua + Không mua = Khách đến.

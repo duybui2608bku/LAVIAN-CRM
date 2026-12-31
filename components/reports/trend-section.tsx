@@ -11,10 +11,10 @@ import { todayYmd } from "@/components/common/date-range-filter";
 import { Section } from "@/components/common/section";
 import { convertMoney, IDR_CURRENCY } from "@/lib/currency";
 import { presetRange, type DatePreset, type DateRange } from "@/lib/date-presets";
-import { AD_MONEY, IDR_MONEY, previousRange, trendRange, type DayRow, type ReportSource } from "@/lib/reports";
+import { AD_MONEY, IDR_MONEY, trendRange, type DayRow, type ReportSource } from "@/lib/reports";
 import { cn } from "@/lib/utils";
 
-const TREND_METRICS = ["spend", "messages", "data", "bookings", "deposits", "due", "arrivals", "purchases", "revenue", "collected"] as const;
+const TREND_METRICS = ["spend", "messages", "data", "bookings", "deposits", "scheduled", "arrivals", "purchases", "revenue", "collected"] as const;
 type TrendMetric = (typeof TREND_METRICS)[number];
 const TREND_PRESETS = ["today", "yesterday", "thisWeek", "lastWeek", "last7", "thisMonth", "lastMonth"] as const satisfies readonly DatePreset[];
 type Series = { metric: TrendMetric; color: string };
@@ -24,7 +24,7 @@ const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)"];
 
 /**
  * Biểu đồ Theo ngày: tab kỳ riêng (không đổi ô số, phễu, bảng) + so sánh tối đa 3 chỉ số.
- * Kỳ nằm trong số đã tải của trang thì dùng luôn, ngoài thì tải thêm bằng `getTrend`.
+ * Trùng kỳ của trang thì dùng luôn số đã tải, khác thì tải thêm bằng `getTrend`.
  */
 export function TrendSection({ report, pagePending, range, source, reloads, tab, onTabChange, format, dayLabel, tick }: {
   report: Report | null;
@@ -54,7 +54,8 @@ export function TrendSection({ report, pagePending, range, source, reloads, tab,
     const r = presetRange(p, today);
     return r.from === from && r.to === to;
   });
-  const outside = from < previousRange(range.from, range.to).from || to > range.to;
+  // Lịch hẹn phụ thuộc kỳ (tạo và hẹn cùng kỳ) nên khác kỳ của trang là tải riêng, không cắt từ số của trang.
+  const outside = from !== range.from || to !== range.to;
 
   React.useEffect(() => {
     if (!outside) return;

@@ -69,8 +69,8 @@ test("buildDays: Data theo ngày tạo khách, Booking + có cọc theo ngày t�
     ],
   }, Date.parse("2026-11-02T06:00:00Z"));
   assert.deepEqual(rows, [
-    { date: "2026-11-01", spend: 100, messages: 4, data: 2, bookings: 1, newBookings: 1, deposits: 1, due: 2, newDue: 0, arrivals: 0, cancelled: 1, rescheduled: 1, noShows: 0, purchases: 0, cards: 0, revenue: 0, collected: 0, debt: 0 },
-    { date: "2026-11-02", spend: 0, messages: 0, data: 1, bookings: 2, newBookings: 0, deposits: 0, due: 4, newDue: 1, arrivals: 2, cancelled: 0, rescheduled: 0, noShows: 1, purchases: 1, cards: 2, revenue: 800, collected: 500, debt: 300 },
+    { date: "2026-11-01", spend: 100, messages: 4, data: 2, bookings: 1, newBookings: 1, deposits: 1, due: 2, newDue: 0, scheduled: 1, arrivals: 0, cancelled: 1, rescheduled: 1, noShows: 0, purchases: 0, cards: 0, revenue: 0, collected: 0, debt: 0 },
+    { date: "2026-11-02", spend: 0, messages: 0, data: 1, bookings: 2, newBookings: 0, deposits: 0, due: 4, newDue: 1, scheduled: 0, arrivals: 2, cancelled: 0, rescheduled: 0, noShows: 1, purchases: 1, cards: 2, revenue: 800, collected: 500, debt: 300 },
   ]);
   const t = totals(rows);
   assert.deepEqual([t.costPerMessage, t.costPerBooking, t.costPerVisit, t.costPerArrival], [25, 100 / 3, 100 / 6, 50]);
@@ -101,7 +101,7 @@ test("Lịch hẹn mới: Booking tạo cùng kỳ với ngày hẹn; Booking c�
     fb: null, customers: null, appointments: null, cards: null, money: null,
     visits: [visit("2026-11-01", "2026-11-02"), visit("2026-10-31", "2026-11-02"), visit("2026-11-02", "2026-11-03"), visit("2026-11-03", "2026-11-04")],
   }, undefined, "2026-11-03");
-  assert.deepEqual(rows.map((r) => [r.due, r.newDue]), [[0, 0], [2, 1], [1, 0], [1, 1]]);
+  assert.deepEqual(rows.map((r) => [r.due, r.newDue, r.scheduled]), [[0, 0, 1], [2, 1, 0], [1, 0, 1], [1, 1, 0]]); // scheduled: theo ngày tạo Booking
 });
 
 test("nguồn lỗi → null, chia cho 0 → null", () => {
