@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — Báo cáo: ô số tạm chỉ còn 2 dòng (nhãn, số)
+- **Thay đổi:** 21 ô số tạm ẩn % so kỳ trước, dòng phụ, thanh tiến độ và mức đạt KPI. Hiện lại: `SHOW_TILE_DETAILS = true`. Thanh Mục tiêu tháng và Trải nghiệm khách hàng giữ nguyên.
+- **File ảnh hưởng:** `components/reports/report-overview.tsx`, `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** hiện lại thì khôi phục câu về phần trăm, mũi tên, số huỷ / đổi trong chatbot. Chưa xem trên trang thật có đăng nhập.
+
 ### 2026-12-31 — Báo cáo: thanh Mục tiêu tháng theo demo
 - **Thay đổi:** thanh luôn đủ khung như demo (nền tím nhạt, thanh tiến độ, vạch thời gian, Còn thiếu, Cần đạt mỗi ngày, Dự báo) kể cả khi chưa đặt KPI: số cần KPI hiện "—", quản trị viên có nút Đặt KPI ngay trên thanh. Nền tím chỉ dùng ở thanh này, các ô số vẫn nền trắng.
 - **File ảnh hưởng:** `components/reports/{report-overview,reports-view}.tsx`, `lib/assistant-knowledge.ts`
@@ -103,7 +108,7 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
 
 ### 2026-12-31 — Trang Báo cáo: biểu đồ Theo ngày hiện tối đa 7 ngày, dài hơn thì cuộn ngang
-- **Thay đổi:** mở ra ở ngày mới nhất, cuộn sang trái xem ngày cũ; ngày nào cũng có nhãn.
+- **Thay đổi:** mở ra ở ngày đầu kỳ (bên trái), cuộn sang phải xem ngày mới hơn; ngày nào cũng có nhãn.
 - **File ảnh hưởng:** `components/reports/trend-section.tsx`, `lib/assistant-knowledge.ts`
 - **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
 

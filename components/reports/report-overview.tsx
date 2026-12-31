@@ -63,6 +63,9 @@ const ROWS: Record<keyof typeof TEAMS, readonly Tile[]> = {
   ],
 };
 
+/** Tạm ẩn từ 31/12/2026: ô số chỉ còn nhãn và số. Đổi thành `true` để hiện lại thanh, dòng phụ, % so kỳ trước, KPI. */
+const SHOW_TILE_DETAILS: boolean = false;
+
 const FB_STATS: ReadonlySet<Stat> = new Set(["spend", "messages", "costPerMessage", "costPerBooking", "costPerVisit", "costPerArrival", "adsPct", "arrivalRate"]);
 const PCT_STATS: ReadonlySet<Stat> = new Set(["adsPct", "arrivalRate", "showRate", "closeRate"]);
 const has = (set: ReadonlySet<Metric>, s: Stat) => (set as ReadonlySet<Stat>).has(s);
@@ -175,7 +178,7 @@ export function ReportOverview({ report, cur, prev, from, to, pending, onSetKpi 
                   return (
                     <StatCard key={stat} icon={tile.icon} iconTone={right ? "primary" : tone} label={t(`metric.${stat}`)}
                       value={<span className="block text-[clamp(12px,13cqw,1em)]">{valueOf(stat)}</span>}
-                      hint={fill == null && !text && !delta && !reached.length ? null : (
+                      hint={!SHOW_TILE_DETAILS || fill == null && !text && !delta && !reached.length ? null : (
                         <span className="flex flex-col gap-1 tabular-nums">
                           {fill == null ? null : <Bar share={fill} tone={right ? "bg-primary" : bar} label={t(`metric.${stat}`)} />}
                           {text || delta ? <span className="flex flex-wrap items-center justify-between gap-x-1 sm:flex-nowrap"><span className="min-w-0 sm:truncate" title={text ?? undefined}>{text}</span>{delta}</span> : null}
