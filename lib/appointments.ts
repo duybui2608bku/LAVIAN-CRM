@@ -139,13 +139,25 @@ export function appointmentStats<T extends { visit_status: string }>(
   rows: T[],
   moneyOf: (row: T) => { value: number; upsale: number; collected: number; due: number } | null | undefined,
 ) {
-  const s = { total: rows.length, arrived: 0, cancelled: 0, waiting: 0, purchases: 0, bill: 0, upsale: 0, collected: 0, due: 0 };
+  const s = { total: rows.length, arrived: 0, cancelled: 0, rescheduled: 0, waiting: 0, purchases: 0, bill: 0, upsale: 0, collected: 0, due: 0 };
   for (const a of rows) {
     if (ARRIVED_STATUSES.includes(a.visit_status)) s.arrived++;
-    else if (a.visit_status === "cancelled" || a.visit_status === "rescheduled") s.cancelled++;
+    else if (a.visit_status === "cancelled") s.cancelled++;
+    else if (a.visit_status === "rescheduled") s.rescheduled++;
     else if (a.visit_status === "waiting") s.waiting++;
     const m = moneyOf(a);
     if (m) { s.purchases++; s.bill += m.value; s.upsale += m.upsale; s.collected += m.collected; s.due += Math.max(m.due, 0); }
   }
   return { ...s, avgOrder: s.purchases ? Math.round(s.bill / s.purchases) : null };
+}
+
+/** Số liệu của mọi lịch đang lọc (ô tiền), riêng khách mới (ô đếm khách) và riêng khách cũ (ô Khách cũ). `newIds` từ `newCustomerAppointmentIds`. */
+export function statsByCustomerType<T extends { id: string; visit_status: string }>(
+  rows: T[], newIds: ReadonlySet<string>, moneyOf: Parameters<typeof appointmentStats<T>>[1],
+) {
+  return {
+    all: appointmentStats(rows, moneyOf),
+    fresh: appointmentStats(rows.filter((r) => newIds.has(r.id)), moneyOf),
+    old: appointmentStats(rows.filter((r) => !newIds.has(r.id)), moneyOf),
+  };
 }

@@ -186,9 +186,9 @@ Ai làm việc gì:
 - Lịch đã có Sales thì đổi sang người khác được, không để trống lại được.
 - {appointments.bookingConfirm} là việc của Telesales.
 - {appointments.statCollected} là tiền đã thu ở thẻ; lịch hẹn không lưu tiền riêng.
-- Các ô số liệu tính theo bộ lọc đang chọn. Ô chỉ hiện số, không kèm tỉ lệ trên tổng. {appointments.statPurchases} = lịch đã bán thẻ; {appointments.statAvgOrder} = {appointments.statBill} chia {appointments.statPurchases}.
-- {appointments.statBill} = giá trị thẻ bán ở các lịch đang lọc, dòng nhỏ {cards.upsale} là phần dịch vụ bán thêm vào các thẻ đó (đã nằm trong {appointments.statBill}, bỏ dịch vụ và thẻ đã hoàn). Dòng nhỏ {appointments.statDue} dưới {appointments.statCollected} là công nợ còn lại của các thẻ đó.
-- Mũi tên tăng, giảm so với kỳ liền trước cùng số ngày, cùng các bộ lọc khác (xem hôm nay thì so với hôm qua). Không hiện khi xem {appointments.allDates}, khi số của kỳ trước bằng 0, và ở ô {appointments.statWaiting}.
+- Các ô số liệu tính theo bộ lọc đang chọn. Ô chỉ hiện số, không kèm tỉ lệ trên tổng. Hàng trên là tiền của mọi lịch, cả khách mới lẫn khách cũ. Hàng dưới ({appointments.statNewBooked}, {appointments.statArrived}, {appointments.statPurchases}, {appointments.statCancelled}, {appointments.statRescheduled}, {appointments.statWaiting}) chỉ đếm khách mới. Khách cũ nằm riêng ở ô {appointments.statOld}, chữ cam: số tiền là {appointments.statBill} từ khách cũ (đã nằm trong ô {appointments.statBill}), {appointments.statOldBooked} là số lịch, {appointments.statOldArrived} là số khách cũ đã đến. {appointments.statPurchases} = lịch đã bán thẻ; {appointments.statAvgOrder} = {appointments.statBill} chia mọi lịch đã bán thẻ, gồm cả khách cũ, nên có thể khác khi tự chia cho ô {appointments.statPurchases}.
+- {appointments.statBill} = giá trị thẻ bán ở các lịch đang lọc, ô {cards.upsale} là phần dịch vụ bán thêm vào các thẻ đó (đã nằm trong {appointments.statBill}, bỏ dịch vụ và thẻ đã hoàn). Ô {appointments.statDue} là tiền khách còn nợ ở các thẻ đó. Trong bảng, thẻ đã trả đủ thì không hiện dòng công nợ.
+- Mũi tên tăng, giảm so với kỳ liền trước cùng số ngày, cùng các bộ lọc khác (xem hôm nay thì so với hôm qua). Không hiện khi xem {appointments.allDates}, khi số của kỳ trước bằng 0, và ở ô {appointments.statWaiting}, {appointments.statOld}.
 - Ô số tiền luôn hiện đủ số; số dài thì chữ tự nhỏ lại cho vừa ô.`,
   },
   {

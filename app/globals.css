@@ -313,6 +313,9 @@
   font-size: var(--text-xs);
   font-weight: 500;
 }
+.table-striped .ant-table-thead > tr > th {
+  font-weight: 700;
+}
 /* Bảng có hàng so le: nền xám rất nhạt, pha đặc (không trong suốt) vì ô ghim trái đè lên cột đang cuộn. Rê chuột thì đậm hơn để vẫn thấy. */
 .table-striped .ant-table-tbody > .row-alt > td {
   background: color-mix(in srgb, var(--muted) 50%, var(--card));

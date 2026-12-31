@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  appointmentStats, canConfirmShowUp, canSetVisitStatus, validateVisitStatus, appointmentPatchSchema, nearestByCustomer, newCustomerAppointmentIds, salesNotesOf, shownVisitStatus, matchesVisitStatus, BOOKING_STATUS_VALUES, NO_PURCHASE_REASON_VALUES, VISIT_STATUS_VALUES,
+  appointmentStats, statsByCustomerType, canConfirmShowUp, canSetVisitStatus, validateVisitStatus, appointmentPatchSchema, nearestByCustomer, newCustomerAppointmentIds, salesNotesOf, shownVisitStatus, matchesVisitStatus, BOOKING_STATUS_VALUES, NO_PURCHASE_REASON_VALUES, VISIT_STATUS_VALUES,
 } from "./appointments.ts";
 import { ARRIVED_STATUSES } from "./kpi.ts";
 
@@ -129,8 +129,19 @@ test("Số liệu Sales Management: đếm theo Status + cộng tiền thẻ (c�
     row("a", "done"), row("b", "in_progress"), row("c", "arrived"),
     row("d", "cancelled"), row("e", "rescheduled"), row("f", "waiting"),
   ], (r) => money[r.id]);
-  assert.deepEqual(s, { total: 6, arrived: 3, cancelled: 2, waiting: 1, purchases: 2, bill: 5_500_000, upsale: 1_000_000, collected: 4_800_000, due: 1_000_000, avgOrder: 2_750_000 });
+  assert.deepEqual(s, { total: 6, arrived: 3, cancelled: 1, rescheduled: 1, waiting: 1, purchases: 2, bill: 5_500_000, upsale: 1_000_000, collected: 4_800_000, due: 1_000_000, avgOrder: 2_750_000 });
   assert.equal(appointmentStats([row("f", "waiting")], () => null).avgOrder, null); // chưa ai mua
+});
+
+test("Số liệu tách khách mới và khách cũ: hai phần cộng lại bằng tổng", () => {
+  const row = (id: string, visit_status: string) => ({ id, visit_status });
+  const card = { value: 1_000_000, upsale: 0, collected: 1_000_000, due: 0 };
+  const { all, fresh, old } = statsByCustomerType(
+    [row("n1", "arrived"), row("n2", "rescheduled"), row("o1", "done"), row("o2", "waiting")],
+    new Set(["n1", "n2"]), (r) => (r.id === "n1" ? { ...card, value: 3_000_000 } : r.id === "o1" ? card : null));
+  assert.deepEqual([fresh.total, fresh.arrived, fresh.rescheduled, fresh.bill], [2, 1, 1, 3_000_000]);
+  assert.deepEqual([old.total, old.arrived, old.waiting, old.bill], [2, 1, 1, 1_000_000]);
+  assert.deepEqual([all.total, all.bill, all.avgOrder], [4, 4_000_000, 2_000_000]);
 });
 
 test("Master chỉ được chọn Đã thực hiện; Sales/admin mọi trạng thái", () => {
