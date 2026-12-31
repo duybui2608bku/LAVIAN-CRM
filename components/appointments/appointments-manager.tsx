@@ -269,13 +269,13 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
         {m.due ? line(t("due"), <DueText due={m.due} />) : null}
       </div>;
     } },
-    // Nhân sự: Telesales, Sales xếp dọc bên trái, Master bên phải (luôn ở bên phải để các dòng thẳng hàng);
+    // Nhân sự: Telesales, Sales xếp dọc bên trái, Master ngay bên phải (cột trái rộng cố định: các dòng thẳng hàng mà không cách xa khi bảng giãn);
     // người chưa gán thì bỏ qua, hover thấy vai trò. Chỉ xem — đổi Sales / Master trong drawer.
-    { title: t("staffColumn"), width: 260, render: (_, row) => {
+    { title: t("staffColumn"), width: 220, render: (_, row) => {
       if (!row.staff_id && !row.sales_id && !row.technician_id) return DASH;
       const person = (role: "staff" | "sales" | "master", id: string | null) =>
         id ? <span title={t(role)} className="flex min-w-0">{staffName(staff, id)}</span> : null;
-      return <div className="grid grid-cols-2 items-center gap-x-3">
+      return <div className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-2">
         <div className="flex min-w-0 flex-col gap-1">{person("staff", row.staff_id)}{person("sales", row.sales_id)}</div>
         {person("master", row.technician_id)}
       </div>;
@@ -342,9 +342,9 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
           {t(`bookingStatus.${s}`)}
           <span className="font-normal text-muted-foreground">{t("count", { count: items.length })}</span>
         </h3>
-        <DataTable columns={columns} dataSource={items} scroll={{ x: 1950 }} pageSize={30} className="table-striped" rowClassName={stripe} onChange={c360.onTableChange} />
+        <DataTable columns={columns} dataSource={items} scroll={{ x: 1910 }} pageSize={30} className="table-striped" rowClassName={stripe} onChange={c360.onTableChange} />
       </section> : null;
-    }) : <DataTable columns={columns} dataSource={filtered} scroll={{ x: 1950 }} empty={t("empty")}
+    }) : <DataTable columns={columns} dataSource={filtered} scroll={{ x: 1910 }} empty={t("empty")}
       page={page} onPageChange={setPage} pageSize={30} className="table-striped" rowClassName={stripe} onChange={c360.onTableChange} />}
     <CreateAppointmentDrawer open={creating} onClose={() => setCreating(false)} initialCustomer={customerFilter}
       customers={customers} staff={staff}

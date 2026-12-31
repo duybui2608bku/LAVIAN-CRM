@@ -26,7 +26,7 @@ Các ô đếm khách ở hàng 2 SHALL chỉ tính lịch của khách mới. �
 
 #### Scenario: 2 lịch khách mới, 1 lịch khách cũ đã đến
 - **WHEN** bộ lọc có 3 lịch này
-- **THEN** Lịch hẹn khách mới hiện 2, ô Khách cũ hiện Lịch 1, Đến 1
+- **THEN** Lịch hẹn khách mới hiện 2, ô Khách cũ hiện Lịch hẹn 1, Đã đến 1
 
 ### Requirement: Upsale và Công nợ
 Ô Upsale SHALL bằng tổng giá dịch vụ bán thêm chưa hoàn của các thẻ ở lịch đang lọc; thẻ đã hoàn thì không tính. Ô Công nợ SHALL bằng tổng công nợ dương.
