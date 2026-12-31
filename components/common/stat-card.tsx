@@ -65,11 +65,14 @@ export function StatCard({
   );
 }
 
+/** Chữ nhãn, dòng phụ co theo bề ngang ô (cqw tính ở từng ô) để nằm gọn 1 dòng, 9–11px. */
+const FIT_TEXT = "@min-[840px]:[--text-xs:clamp(9px,6.6cqw,11px)] @min-[840px]:[--text-sm:clamp(9px,6.6cqw,12px)] @min-[840px]:[--text-2xl:clamp(13px,10cqw,20px)]";
+
 /** 8 ô số trên 1 hàng từ iPad để ngang (vùng nội dung ≥ 840px); hẹp hơn 4 ô, điện thoại 2 ô mỗi hàng. Ô tiền dùng `<FitMoney>`. `cols={7}`: 7 ô, màn hẹp thì ô cuối rộng 2 cột cho khỏi hở. */
 export function StatRow({ children, cols = 8 }: { children: React.ReactNode; cols?: 7 | 8 }) {
   return (
     <div className="report-page @container">
-      <div className={cn("grid grid-cols-2 gap-3 @min-[700px]:grid-cols-4 compact:gap-2 [&>.surface]:@container [&>.surface>p:last-child]:mt-auto [&_p.truncate]:whitespace-normal",
+      <div className={cn("grid grid-cols-2 gap-3 @min-[700px]:grid-cols-4 compact:gap-2 [&>.surface]:@container [&>.surface>p:last-child]:mt-auto [&_p.truncate]:whitespace-normal", FIT_TEXT,
         cols === 7 ? "@min-[840px]:grid-cols-7 @max-[840px]:[&>:last-child]:col-span-2" : "@min-[840px]:grid-cols-8")}>
         {children}
       </div>
