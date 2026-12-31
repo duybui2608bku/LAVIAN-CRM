@@ -11,6 +11,7 @@ Chủ dự án phản ánh (26/12/2026): lọc trang Báo cáo "Hôm nay" thì b
 - Số đếm dùng chung một thang. Chỉ số tiền (Chi tiêu, Doanh thu) nằm khung riêng bên dưới, cùng trục ngày, đổi về cùng loại tiền; không vẽ hai thang trong một khung.
 - Cột có bề rộng tối đa nên 1 ngày không còn phủ kín khung.
 - 26/12: tiêu đề, chỉ số và tab kỳ nằm trên 1 hàng: hàng nút chỉ số đổi thành ô chọn có nhãn màu, tối đa 3. Khung hẹp thì tab kỳ thành ô chọn; điện thoại thì ô chỉ số xuống hàng dưới. Bỏ tab 30 ngày; muốn xem kỳ dài thì đổi ô ngày của trang.
+- 31/12: ô chọn có thêm Lịch hẹn (đếm theo ngày hẹn).
 - 26/12: số trên cột hiện theo chỗ trống thật (nằm ngang, hẹp thì xoay dọc) thay cho ngưỡng 14 cột, nên 7 ngày với 3 chỉ số vẫn có số.
 - 26/12: biểu đồ dài hơn 14 ngày (30 ngày, trọn tháng) thì trên máy tính thẻ phễu và biểu đồ tròn thu hẹp (tỉ lệ 3-6-3 thành 2-8-2), vòng tròn nhỏ hơn, nhường chỗ cho cột. Kỳ ngắn giữ như cũ.
 
