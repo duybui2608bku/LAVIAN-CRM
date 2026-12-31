@@ -19,6 +19,7 @@ import { TelesalesDailyTable } from "@/components/reports/telesales-daily-table"
 import { TelesalesSummary } from "@/components/reports/telesales-report-view";
 import { Productivity, VisitReport } from "@/components/reports/telesales-personal-parts";
 import type { DateRange } from "@/lib/date-presets";
+import { fetchSmax } from "@/lib/fetch-smax";
 import { formatPct } from "@/lib/percent";
 import { ratio } from "@/lib/reports";
 import { potentialOf, sumChannels } from "@/lib/smax-inbox";
@@ -33,17 +34,12 @@ function useChannels({ from, to }: DateRange, staff: string, reloads: number): T
   const key = `${query}|${reloads}`;
   const [state, setState] = React.useState<{ key: string; res: TelesalesChannelsResponse } | null>(null);
   React.useEffect(() => {
-    let live = true;
-    void fetchChannels(query).then((res) => { if (live) setState({ key, res }); });
-    return () => { live = false; };
+    const ctrl = new AbortController();
+    void fetchSmax<TelesalesChannelsResponse>(`/api/telesales-channels?${query}`, ctrl.signal, (res) => setState({ key, res }));
+    return () => ctrl.abort();
   }, [query, key]);
   return state?.key === key ? state.res : null;
 }
-
-const fetchChannels = (query: string): Promise<TelesalesChannelsResponse> =>
-  fetch(`/api/telesales-channels?${query}`, { cache: "no-store" })
-    .then(async (r) => ((await r.json().catch(() => null)) as TelesalesChannelsResponse | null) ?? { data: null, error: `HTTP ${r.status}` })
-    .catch((e: Error) => ({ data: null, error: e.message }));
 
 /** Hiệu suất cá nhân của Telesales. `staff` null = chỉ xem số của mình (server khoá); có danh sách = chọn từng người, bỏ trống là cả đội. */
 export function TelesalesPersonalView({ staff, initialStaff, initialRange, initial }: {

@@ -38,6 +38,7 @@ import { Donut } from "@/components/reports/donut";
 import { Rank } from "@/components/reports/rank-badge";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { FunnelChart, TrendChart } from "@/components/reports/telesales-charts";
+import { fetchSmax } from "@/lib/fetch-smax";
 import { formatPct } from "@/lib/percent";
 import { change, ratio, REPORT_SOURCES, type ReportSource } from "@/lib/reports";
 import {
@@ -237,12 +238,7 @@ function useStaffData(period: Period | undefined): TelesalesDataResponse | null 
   React.useEffect(() => {
     if (!period) return;
     const ctrl = new AbortController();
-    fetch(`/api/telesales-data?${new URLSearchParams(period)}`, { cache: "no-store", signal: ctrl.signal })
-      .then(async (r) => ((await r.json().catch(() => null)) as TelesalesDataResponse | null) ?? { error: `HTTP ${r.status}` })
-      .catch((e: Error) => ({ error: e.message }))
-      .then((res) => {
-        if (!ctrl.signal.aborted) setState({ period, res });
-      });
+    void fetchSmax<TelesalesDataResponse>(`/api/telesales-data?${new URLSearchParams(period)}`, ctrl.signal, (res) => setState({ period, res }));
     return () => ctrl.abort();
   }, [period]);
   return state && state.period === period ? state.res : null;

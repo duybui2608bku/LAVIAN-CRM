@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — SMAX nghẽn: trang tự thử lại, không tải lại từ đầu
+- **Thay đổi:** trang Hiệu suất cá nhân và bảng nhân viên Telesales tự gọi lại sau 10 giây, tối đa 3 lần, khi SMAX lỗi. Server giữ tạm (3 phút) các ngày đã tải xong nên lượt sau chỉ tải ngày còn thiếu.
+- **File ảnh hưởng:** `lib/{fetch-smax,fetch-smax.test,smax-threads}.ts`, `components/reports/telesales-{personal,report}-view.tsx`, `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** đo từ máy 31/12 lúc SMAX bình thường: 7 ngày 1,5–2,1 giây, 1 vòng 6,8 giây. Chưa thử được đúng lúc nghẽn. Vercel đang khoá tài khoản (402).
+
 ### 2026-12-31 — Hiệu suất cá nhân Telesales: bảng Chi tiết từng ngày theo demo (openspec telesales-personal-report)
 - **Thay đổi:** thêm bảng Hiệu suất nhân viên Telesales (chỉ Trưởng nhóm, quản trị viên; bấm tên là chọn người). Trang mở ra ở 7 ngày gần nhất thay cho tháng này. 3 nhóm cột Tin nhắn / Booking / Lịch hẹn & kết quả và cột Khách đến / Data, header chỉ nền xám, cuộn trong bảng, dòng Tổng cố định, nút Xuất CSV. Bỏ cột Booking có cọc, Tỉ lệ đến; Quá giờ + Chưa tới giờ gộp thành Chưa đến. Tin nhắn cũ mỗi khách chỉ nằm 1 ngày (ngày nhắn mới nhất) vì SMAX không lưu lịch sử.
 - **File ảnh hưởng:** `components/reports/{telesales-daily-table,day-label,telesales-personal-view,daily-section}.tsx`, `column-tint.ts`, `lib/{smax-inbox,telesales-personal}{,.test}.ts`, `app/api/telesales-channels/route.ts`, `app/(app)/customers/performance/actions.ts`, `lib/assistant-knowledge.ts`, `messages/*.json`

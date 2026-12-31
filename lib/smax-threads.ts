@@ -72,16 +72,19 @@ const threadsCache = ttlCache<InboxThread[]>(2 * 60_000, 50);
 /** Hội thoại WA + IG trong khoảng ngày (theo ngày tạo hoặc theo tin nhắn mới nhất), đã bỏ trùng. Cache 2 phút; `fresh` tải lại. */
 export function fetchInboxThreads(from: string, to: string, query: ThreadsQuery = {}, fresh = false): Promise<InboxThread[]> {
   const key = JSON.stringify([from, to, query.byCreated ?? false, query.tags ?? [], query.pages ?? PAGE_PIDS]);
-  return memo(threadsCache, key, () => loadInboxThreads(from, to, query), fresh);
+  return memo(threadsCache, key, () => loadInboxThreads(from, to, query, fresh), fresh);
 }
 
-async function loadInboxThreads(from: string, to: string, { byCreated = false, tags = [], pages = PAGE_PIDS }: ThreadsQuery): Promise<InboxThread[]> {
+// Từng ngày đã tải xong, chỉ giữ khi cả khoảng chưa xong: 1 ngày bị SMAX treo thì lượt thử lại chỉ tải ngày còn thiếu.
+const slicesCache = ttlCache<InboxThread[]>(3 * 60_000, 200);
+
+async function loadInboxThreads(from: string, to: string, { byCreated = false, tags = [], pages = PAGE_PIDS }: ThreadsQuery, fresh = false): Promise<InboxThread[]> {
   const token = process.env.SMAX_TOKEN ?? "";
   if (!token) throw new Error(await te("missingSmaxToken"));
-  const out = new Map<string, InboxThread>();
 
   /** Tải hết 1 lát [start, end] (phân trang tuần tự trong lát). */
-  async function fetchSlice(start: string, sliceEnd: string) {
+  async function fetchSlice(start: string, sliceEnd: string): Promise<InboxThread[]> {
+    const out = new Map<string, InboxThread>();
     let end = sliceEnd;
     let after = "";
     for (let page = 0; page < MAX_PAGES; page++) {
@@ -122,14 +125,14 @@ async function loadInboxThreads(from: string, to: string, { byCreated = false, t
           added++;
         }
       const last = data.at(-1);
-      if (data.length < PAGE_SIZE || !last) return;
+      if (data.length < PAGE_SIZE || !last) return [...out.values()];
       if (byCreated) {
         // SMAX áp `after` lên last_message_at kể cả khi sắp theo ngày tạo → rớt khách mới đã nhắn tiếp.
         // Phân trang bằng cách lùi mốc cuối dateRange về created_at của dòng cuối (trùng biên đã bỏ ở trên).
         if (!added || !last.created_at) throw new Error(await te("smaxPaging"));
         end = last.created_at;
       } else {
-        if (!last.last_message_at) return;
+        if (!last.last_message_at) return [...out.values()];
         after = last.last_message_at;
       }
     }
@@ -141,11 +144,19 @@ async function loadInboxThreads(from: string, to: string, { byCreated = false, t
   const slices: [string, string][] = [];
   for (let s = start; s <= end; s += SLICE_MS)
     slices.push([new Date(s).toISOString(), new Date(Math.min(s + SLICE_MS - 1, end)).toISOString()]);
+  const out = new Map<string, InboxThread>();
+  const keys: string[] = [];
   await Promise.all(
     Array.from({ length: Math.min(CONCURRENCY, slices.length) }, async () => {
-      for (let s = slices.shift(); s; s = slices.shift()) await fetchSlice(...s);
+      for (let s = slices.shift(); s; s = slices.shift()) {
+        const slice = s;
+        const key = JSON.stringify([slice, byCreated, tags, pages]);
+        keys.push(key);
+        for (const t of await memo(slicesCache, key, () => fetchSlice(...slice), fresh)) if (!out.has(t.id)) out.set(t.id, t);
+      }
     }),
   );
+  for (const key of keys) slicesCache.store.delete(key); // đủ cả khoảng rồi: threadsCache giữ, số không cũ thêm
   return [...out.values()];
 }
 
