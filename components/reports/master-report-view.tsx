@@ -20,6 +20,7 @@ import { groupCellClass, HEAD_GRAY } from "@/components/reports/column-tint";
 import { CountShare } from "@/components/reports/count-share";
 import { DeltaHint } from "@/components/reports/delta-hint";
 import { Donut } from "@/components/reports/donut";
+import { MasterReviewsModal } from "@/components/reports/master-reviews-modal";
 import { Rank } from "@/components/reports/rank-badge";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { TrendChart } from "@/components/reports/telesales-charts";
@@ -27,6 +28,7 @@ import { useMoney } from "@/hooks/use-money";
 import type { MasterReportData, MasterRow, MasterStats } from "@/lib/master-report";
 import { chartColor } from "@/lib/chart-colors";
 import { formatPct } from "@/lib/percent";
+import { starLevel } from "@/lib/ratings";
 import { TOUR_RATES, type ServiceDetail } from "@/lib/tours";
 import { cn } from "@/lib/utils";
 
@@ -114,8 +116,10 @@ export function MasterReportView() {
   );
 }
 
+type RatingKey = keyof MasterStats["ratings"];
+
 export function MasterTable({ data, loading, brief }: {
-  data: Pick<MasterReportData, "cur" | "masters"> | null;
+  data: Pick<MasterReportData, "cur" | "masters" | "reviews"> | null;
   loading: boolean;
   /** Trang Báo cáo: bỏ cột Hoa hồng và ô chọn Master, thêm hạng theo số tour. */
   brief?: boolean;
@@ -126,6 +130,7 @@ export function MasterTable({ data, loading, brief }: {
   const locale = useLocale();
   const mobile = useIsMobile();
   const [only, setOnly] = React.useState("");
+  const [opened, setOpened] = React.useState<{ master?: string; level: RatingKey } | null>(null);
   const num = (v: number) => v.toLocaleString(locale);
   const count = (v: number) => (v ? <span className="tabular-nums">{num(v)}</span> : DASH);
   const money = (v: number, sub: string | null = null) => (v ? <CountShare value={fmtMoney(v)} share={sub} /> : DASH);
@@ -137,6 +142,7 @@ export function MasterTable({ data, loading, brief }: {
   const total = !picked.length && all.length > 1 ? data?.cur : undefined;
   const kinds = KINDS.filter((k) => k.key !== "debt" || data?.cur.kinds.debt);
   const tours = all.map((m) => m.tours);
+  const nameOf = (id: string) => all.find((m) => m.id === id)?.name;
   const person = (r: MasterRow) => (
     <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
       {brief ? <Rank values={tours} value={r.tours} /> : null}
@@ -144,13 +150,20 @@ export function MasterTable({ data, loading, brief }: {
     </span>
   );
 
+  // `id` = Master của dòng, không có ở dòng Tổng.
+  type Shown = MasterStats & { id?: string };
   // Cột theo nhóm, dùng chung cho dòng Master, dòng Tổng và điện thoại. `strong` = cột chính của nhóm.
-  type Cell = { key: string; title: string; strong?: boolean; sort: (s: MasterStats) => number; render: (s: MasterStats) => React.ReactNode };
+  type Cell = { key: string; title: string; strong?: boolean; sort: (s: MasterStats) => number; render: (s: Shown) => React.ReactNode };
+  // Có `reviews` (quản trị viên) và số khác 0 → bấm vào số để xem từng đánh giá.
+  const openable = (s: Shown, level: RatingKey, node: React.ReactNode) => data?.reviews && s.ratings[level]
+    ? <button type="button" title={t("rating.view")} className="cursor-pointer underline decoration-dotted underline-offset-4 hover:decoration-solid"
+        onClick={() => setOpened({ master: s.id, level })}>{node}</button>
+    : node;
   const rating = (key: "good" | "neutral" | "bad", className: string): Cell => ({
     key, title: t(`rating.${key}`), sort: (s) => s.ratings[key],
     // Có đánh giá thì hiện cả số 0: "0 khách xấu" khác với chưa ai đánh giá.
-    render: ({ ratings: r }) => r.total
-      ? <CountShare value={t("rating.people", { n: num(r[key]) })} share={formatPct(r[key] / r.total, locale)} className={className} /> : DASH,
+    render: (s) => s.ratings.total
+      ? <CountShare value={openable(s, key, t("rating.people", { n: num(s.ratings[key]) }))} share={formatPct(s.ratings[key] / s.ratings.total, locale)} className={className} /> : DASH,
   });
   const groups: Cell[][] = [
     [
@@ -160,15 +173,15 @@ export function MasterTable({ data, loading, brief }: {
     [
       { key: "bill", title: t("bill"), sort: (s) => s.bill, render: (s) => money(s.bill, t("bills", { n: num(s.bills) })) },
       { key: "upsale", title: t("upsale"), sort: (s) => s.upsale, render: (s) => money(s.upsale) },
-      ...(brief ? [] : [{ key: "commission", title: t("commission"), strong: true, sort: (s: MasterStats) => s.commission, render: (s: MasterStats) => money(s.commission) }]),
+      ...(brief ? [] : [{ key: "commission", title: t("commission"), strong: true, sort: (s: MasterStats) => s.commission, render: (s: Shown) => money(s.commission) }]),
     ],
     [
       rating("good", "text-success"), rating("neutral", "text-warning"), rating("bad", "text-destructive"),
-      { key: "rated", title: t("rating.total"), strong: true, sort: (s) => s.ratings.total, render: (s) => count(s.ratings.total) },
+      { key: "rated", title: t("rating.total"), strong: true, sort: (s) => s.ratings.total, render: (s) => openable(s, "total", count(s.ratings.total)) },
     ],
   ];
   const cells = groups.flatMap((g) => g.map((c, i) => ({ ...c, className: groupCellClass(i === 0, c.strong) })));
-  const metrics = (s: MasterStats) => cells.map((c) => ({ label: c.title, value: c.render(s) }));
+  const metrics = (s: Shown) => cells.map((c) => ({ label: c.title, value: c.render(s) }));
 
   const columns: TableProps<MasterRow>["columns"] = [
     { key: "name", title: t("master"), fixed: "left", render: (_, r) => person(r) },
@@ -199,6 +212,13 @@ export function MasterTable({ data, loading, brief }: {
             </Table.Summary.Row>
           ) : null} />
       )}
+      {opened ? (
+        <MasterReviewsModal onClose={() => setOpened(null)}
+          title={`${opened.master ? nameOf(opened.master) ?? "—" : t("total")} · ${t(`rating.${opened.level}`)}`}
+          masterName={opened.master ? undefined : nameOf}
+          reviews={(data?.reviews ?? []).filter((r) => (!opened.master || r.master_id === opened.master)
+            && (opened.level === "total" || starLevel(r.master_stars) === opened.level))} />
+      ) : null}
     </Section>
   );
 }

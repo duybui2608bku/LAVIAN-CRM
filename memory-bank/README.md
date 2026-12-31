@@ -77,6 +77,21 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — Bảng Master: bấm số khách để xem từng đánh giá (openspec master-table-groups)
+- **Thay đổi:** quản trị viên bấm số ở cột Tốt / Trung tính / Xấu / Tổng khách đánh giá thì mở cửa sổ có tên, SĐT, sao, góp ý, lúc gửi. Master Leader vẫn chỉ thấy số tổng (server không trả `reviews`).
+- **File ảnh hưởng:** `components/reports/master-reviews-modal.tsx`, `components/reports/master-report-view.tsx`, `app/(app)/tour/report/actions.ts`, `lib/master-report{,.test}.ts`, `lib/assistant-knowledge.ts`, `messages/*.json`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
+### 2026-12-31 — Biểu đồ đường mượt hơn, bỏ chấm tròn
+- **Thay đổi:** `TrendChart` không vẽ chấm ở từng ngày (chỉ hiện khi rê chuột, hoặc kỳ 1 ngày), đường cong không vọt quá số thật.
+- **File ảnh hưởng:** `components/reports/telesales-charts.tsx`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
+### 2026-12-31 — Đánh giá: thêm cột Khách hàng, góp ý hiện đủ (openspec review-link-per-visit)
+- **Thay đổi:** tab Link đánh giá có cột Khách hàng (tên, SĐT) lấy từ lịch của link riêng; link chung hiện "—". Góp ý trong bảng xuống dòng, không cắt.
+- **File ảnh hưởng:** `app/(app)/ratings/page.tsx`, `components/ratings/ratings-view.tsx`, `lib/ratings.ts`, `lib/assistant-knowledge.ts`, `messages/*.json`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
 ### 2026-12-31 — Báo cáo: thanh tỉ lệ đánh giá xuống dưới hàng số
 - **Thay đổi:** ở khối trải nghiệm khách hàng, thanh Tốt / Trung lập / Xấu nằm dưới 8 ô số (trước ở trên).
 - **File ảnh hưởng:** `components/reports/report-overview.tsx`

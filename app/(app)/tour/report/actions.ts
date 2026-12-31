@@ -5,7 +5,7 @@ import { vnToday } from "@/lib/cards";
 import { AppError, normalizeError } from "@/lib/errors";
 import { te } from "@/lib/errors/translate";
 import { supaRange } from "@/lib/marketing";
-import { buildMasterReport, type MasterPerson, type MasterRating, type MasterReportData, type MasterTour, type MasterUpsale } from "@/lib/master-report";
+import { buildMasterReport, countedRatings, type MasterPerson, type MasterRating, type MasterReportData, type MasterReview, type MasterTour, type MasterUpsale } from "@/lib/master-report";
 import { canViewMasterReport } from "@/lib/permissions";
 import { previousRange, rangeError } from "@/lib/reports";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -14,6 +14,11 @@ import { createClient } from "@/lib/supabase/server";
 import { TECHNICIAN_DEPARTMENTS } from "@/types/user";
 
 const MAX_DAYS = 366;
+
+type RatingRow = Omit<MasterRating, "customer_id"> & {
+  master_comment: string;
+  visit: { customer_id: string; customer: MasterReview["customer"] } | null;
+};
 
 /** Báo cáo Master theo khoảng ngày VN `YYYY-MM-DD`, kèm kỳ liền trước. Chỉ quản trị viên + Master Leader. */
 export async function getMasterReport(from: string, to: string): Promise<{ data: MasterReportData | null; error?: string }> {
@@ -41,25 +46,31 @@ export async function getMasterReport(from: string, to: string): Promise<{ data:
         .gte("created_at", range.start).lt("created_at", range.end)
         .order("id").range(a, b)
         .overrideTypes<MasterUpsale[], { merge: false }>()),
-      // Admin client: RLS chỉ cho quản trị viên đọc `ratings`; Master Leader được xem số tổng nên không trả góp ý hay từng lượt ra ngoài.
-      fetchAll<Omit<MasterRating, "customer_id"> & { visit: { customer_id: string } | null }>((a, b) => createAdminClient().from("ratings")
-        .select("id, master_id, master_stars, created_at, visit:clinic_appointments(customer_id)")
+      // Admin client: RLS chỉ cho quản trị viên đọc `ratings`; Master Leader chỉ được xem số tổng, từng lượt chỉ trả cho quản trị viên (`reviews` bên dưới).
+      fetchAll<RatingRow>((a, b) => createAdminClient().from("ratings")
+        .select("id, master_id, master_stars, master_comment, created_at, visit:clinic_appointments(customer_id, customer:customers(full_name, phone))")
         .not("master_id", "is", null)
         .gte("created_at", range.start).lt("created_at", range.end)
         .order("id").range(a, b)
-        .overrideTypes<(Omit<MasterRating, "customer_id"> & { visit: { customer_id: string } | null })[], { merge: false }>()),
+        .overrideTypes<RatingRow[], { merge: false }>()),
       // Không lọc bộ phận: người đã đổi bộ phận vẫn có dòng cho tour cũ.
       db.from("profiles").select("id, user_name, avatar_url, status, department").order("user_name"),
     ]);
+    const rated = ratings.map((r) => ({ ...r, customer_id: r.visit?.customer_id ?? null }));
+    const reviews = me.role === "admin"
+      ? countedRatings(rated, from, to).map((r): MasterReview => ({
+        id: r.id, master_id: r.master_id!, master_stars: r.master_stars, master_comment: r.master_comment,
+        created_at: r.created_at, customer: r.visit?.customer ?? null,
+      })).sort((x, y) => y.created_at.localeCompare(x.created_at))
+      : undefined;
     return {
-      data: buildMasterReport({
-        from, to, prev, today: vnToday(), tours, upsells,
-        ratings: ratings.map(({ visit, ...r }) => ({ ...r, customer_id: visit?.customer_id ?? null })),
+      data: { reviews, ...buildMasterReport({
+        from, to, prev, today: vnToday(), tours, upsells, ratings: rated,
         staff: (must(staff) as (MasterPerson & { status: string; department: string | null })[]).map((p) => ({
           id: p.id, user_name: p.user_name, avatar_url: p.avatar_url,
           master: p.status === "active" && TECHNICIAN_DEPARTMENTS.includes(p.department ?? ""),
         })),
-      }),
+      }) },
     };
   } catch (error) {
     return { data: null, error: normalizeError(error).message };

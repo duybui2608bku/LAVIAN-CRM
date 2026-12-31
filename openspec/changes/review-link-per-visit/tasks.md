@@ -4,4 +4,5 @@
 - [x] Cập nhật `lib/assistant-knowledge.ts`
 - [x] typecheck, lint, test
 - [x] Chạy migration trên Supabase (29/12/2026)
+- [x] `/ratings` hiện tên, SĐT khách của link riêng; góp ý hiện đủ (31/12/2026)
 - [ ] Xem trên trình duyệt

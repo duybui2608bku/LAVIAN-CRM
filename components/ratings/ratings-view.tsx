@@ -10,6 +10,7 @@ import { DASH, DateTimeCell } from "@/components/common/cells";
 import { DataTable } from "@/components/common/data-table";
 import { DateRangeFilter } from "@/components/common/date-range-filter";
 import { ClearFilters } from "@/components/common/filter-controls";
+import { NamePhone } from "@/components/common/name-phone";
 import { StatCard } from "@/components/common/stat-card";
 import { staffLabel, staffName, type StaffRef } from "@/components/common/user-avatar";
 import { Page, PageToolbar } from "@/components/layout/page";
@@ -22,6 +23,9 @@ import { averageStars, RATING_PARTS, type Rating, type RatingPart } from "@/lib/
 import { cn } from "@/lib/utils";
 
 const personOf = (r: Rating, part: RatingPart) => (part === "place" ? null : r[`${part}_id`]);
+
+/** Khách của lịch gắn với link riêng; link chung là ẩn danh. */
+const customerCell = ({ visit }: Rating) => visit?.customer ? <NamePhone name={visit.customer.full_name} phone={visit.customer.phone} /> : DASH;
 
 /** Trang Đánh giá của khách (openspec `customer-ratings`), chỉ quản trị viên. */
 export function RatingsView({ rows, staff, range, sources }: { rows: Rating[]; staff: StaffRef[]; range: DateRange; sources: ReviewSource[] }) {
@@ -41,14 +45,15 @@ export function RatingsView({ rows, staff, range, sources }: { rows: Rating[]; s
 
   const columns: TableProps<Rating>["columns"] = [
     { title: t("colTime"), width: 110, render: (_, r) => <DateTimeCell value={r.created_at} /> },
+    { title: t("customer"), width: 200, render: (_, r) => customerCell(r) },
     ...RATING_PARTS.map((part) => ({
       title: t(part),
-      render: (_: unknown, r: Rating) => <div className="max-w-72 min-w-0 leading-tight">
+      render: (_: unknown, r: Rating) => <div className="min-w-0 leading-tight">
         <div className="flex min-w-0 items-center gap-2">
           <Stars value={r[`${part}_stars`]} />
           {part !== "place" && staffName(staff, personOf(r, part))}
         </div>
-        {r[`${part}_comment`] && <div className="mt-1 truncate text-xs text-muted-foreground">{r[`${part}_comment`]}</div>}
+        {r[`${part}_comment`] && <div className="mt-1 text-xs wrap-break-word text-muted-foreground">{r[`${part}_comment`]}</div>}
       </div>,
     })),
   ];
@@ -65,20 +70,23 @@ export function RatingsView({ rows, staff, range, sources }: { rows: Rating[]; s
       <StatCard label={t("count")} value={format.number(shown.length)} />
       {RATING_PARTS.map((part) => <StatCard key={part} label={t(part)} value={<AverageStars value={averageStars(shown, part)} />} />)}
     </div>
-    <DataTable<Rating> columns={columns} dataSource={shown} loading={loading} empty={t("empty")}
+    {/* Chia đều bề ngang cho 3 mục để góp ý xuống dòng, hiện đủ chữ. */}
+    <DataTable<Rating> tableLayout="fixed" scroll={{ x: 1000 }} columns={columns} dataSource={shown} loading={loading} empty={t("empty")}
       mobileCard={(r) => <div className="flex min-w-0 flex-col gap-2">
         <span className="text-xs text-muted-foreground tabular-nums">{dayjs(r.created_at).format("DD/MM/YYYY HH:mm")}</span>
+        {r.visit?.customer && customerCell(r)}
         {RATING_PARTS.map((part) => <div key={part} className="min-w-0">
           <div className="flex min-w-0 items-center justify-between gap-2">
             {part === "place" ? <span>{t(part)}</span> : staffName(staff, personOf(r, part))}
             <Stars value={r[`${part}_stars`]} />
           </div>
-          {r[`${part}_comment`] && <div className="line-clamp-2 text-xs wrap-break-word text-muted-foreground">{r[`${part}_comment`]}</div>}
+          {r[`${part}_comment`] && <div className="text-xs wrap-break-word text-muted-foreground">{r[`${part}_comment`]}</div>}
         </div>)}
       </div>}
       onRow={(r) => ({ onClick: () => setOpen(r), className: "cursor-pointer" })} />
     <AppDrawer open={!!open} onClose={() => setOpen(null)} size={420} title={t("detail")}>
       {open && <div className="flex flex-col gap-5 text-sm leading-relaxed">
+        {open.visit?.customer && customerCell(open)}
         {RATING_PARTS.map((part) => <div key={part} className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2 font-medium">{t(part)}<Stars value={open[`${part}_stars`]} /></div>
           {part !== "place" && staffName(staff, personOf(open, part))}

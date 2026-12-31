@@ -23,3 +23,14 @@ Mỗi lịch SHALL có tối đa 1 đánh giá từ link riêng.
 #### Scenario: Mở lại link đã gửi
 - **WHEN** khách mở lại link sau khi đã gửi
 - **THEN** hiện màn hình cảm ơn, không gửi thêm được
+
+### Requirement: Khách của lượt đánh giá
+Trang `/ratings` SHALL hiện tên và SĐT khách của lượt gửi từ link riêng, và hiện đủ góp ý trong bảng, không cắt chữ.
+
+#### Scenario: Gửi từ link riêng
+- **WHEN** quản trị viên xem lượt gửi từ link riêng của lịch
+- **THEN** cột Khách hàng hiện tên và SĐT khách của lịch đó
+
+#### Scenario: Gửi từ link chung
+- **WHEN** lượt đánh giá không gắn lịch
+- **THEN** cột Khách hàng hiện "—"

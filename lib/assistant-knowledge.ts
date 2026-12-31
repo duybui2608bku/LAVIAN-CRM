@@ -352,8 +352,8 @@ Hoàn và huỷ:
 - Chỉ quản trị viên mở được {nav.ratings}. Trang chia tab theo loại: {ratings.linkTab} và Google Maps.
 - Tab {ratings.linkTab}: mỗi dòng là một lượt khách gửi từ {common.reviewLink}, link chung hoặc link riêng ở {nav.bookings}.
 - Lọc theo ngày gửi, Sales, Master. {ratings.count} và điểm trung bình của từng mục tính theo đúng bộ lọc đang chọn.
-- Từ 2 sao trở xuống tô đỏ. Bấm vào dòng để đọc đủ góp ý, lúc gửi, ngôn ngữ và thiết bị của khách.
-- Lượt gửi từ link chung là ẩn danh. Lượt từ link riêng có lưu lịch hẹn, nhưng trang này chưa hiện tên khách. Không sửa hay xoá được trong CRM.
+- Từ 2 sao trở xuống tô đỏ. Bảng hiện đủ góp ý. Bấm vào dòng để xem thêm ngôn ngữ và thiết bị của khách.
+- Cột {ratings.customer} hiện tên và SĐT khi khách gửi từ link riêng ở {nav.bookings}. Lượt gửi từ link chung là ẩn danh nên cột này hiện "—". Không sửa hay xoá được trong CRM.
 - Một mạng gửi tối đa 20 lượt mỗi giờ; quá thì khách thấy câu {review.tooMany}
 - Tab Google Maps: mỗi đánh giá có một số sao chung, không gắn với Sales hay Master. CRM không tự lấy từ Google: bấm {ratings.import} để đưa file .xlsx vào. Nhập lại file mới thì thêm người mới, cập nhật người cũ, không bị trùng. Đánh giá đã xoá trên Google vẫn còn trong CRM.
 - Nhập xong, AI tự dịch sang tiếng Việt, Anh, Indonesia; đổi ngôn ngữ CRM là nội dung đổi theo. Đang dịch dở mà đóng trang thì mở lại trang sẽ dịch tiếp. Góp ý ở tab {ratings.linkTab} không được dịch.
@@ -429,7 +429,8 @@ Hoàn và huỷ:
 - {masterReport.upsale}: dịch vụ do chính Master thêm vào thẻ, không gồm dịch vụ Sales bán thêm.
 - Bảng {masterReport.byMaster} có số tour theo loại, hoá đơn, bán thêm, hoa hồng và đánh giá của khách. Dưới {masterReport.bill} là số tour có ghi hoá đơn. Bấm tên cột để sắp xếp, chọn một Master ở ô góc phải bảng.
 - Đánh giá của khách trong bảng (4 cột cuối): lấy sao mục {ratings.master} ở {nav.ratings}, tab {ratings.linkTab}, theo ngày khách gửi. {masterReport.rating.good} là 4 đến 5 sao, {masterReport.rating.neutral} là 3 sao, {masterReport.rating.bad} là 1 đến 2 sao; tỉ lệ chia {masterReport.rating.total}. Khách đánh giá cùng một Master nhiều lần thì tính 1 khách, lấy lần mới nhất trong kỳ; gửi qua link chung thì mỗi lượt là 1 khách, nên số này có thể khác {ratings.count}. Không gồm Google Maps vì ở đó không ghi Master.
-- Master Leader chỉ thấy số khách và tỉ lệ; góp ý và từng đánh giá chỉ quản trị viên xem ở {nav.ratings}.
+- Quản trị viên bấm vào số khách ở các cột đánh giá (cả dòng {masterReport.total}) để xem từng đánh giá: tên, SĐT khách, số sao, góp ý, lúc gửi. Gửi qua link chung thì hiện {masterReport.rating.anonymous}. Bảng Master ở trang {nav.reports} cũng bấm được.
+- Master Leader chỉ thấy số khách và tỉ lệ, không bấm xem từng đánh giá được.
 - {masterReport.unconfirmed} chỉ còn ở ô số đầu trang, tính cho mọi Master.
 - Tour đã qua ngày mà chưa Master nào nhận thì không được tính vào báo cáo: quản trị viên gán Master ở trang {nav.tour}.`,
   },

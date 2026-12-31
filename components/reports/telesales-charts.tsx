@@ -234,13 +234,14 @@ export function TrendChart({ labels, series, ariaLabel }: { labels: string[]; se
               return g;
             },
             fill: "origin",
-            tension: 0.35,
+            // Cong mượt mà không vọt quá số thật (không lõm xuống dưới 0).
+            cubicInterpolationMode: "monotone" as const,
             borderWidth: 2,
-            pointRadius: 3,
-            pointHoverRadius: 5,
-            pointBackgroundColor: p.card,
+            // Không chấm từng ngày, chỉ hiện khi rê chuột; kỳ 1 ngày không có đường nên giữ chấm.
+            pointRadius: labels.length === 1 ? 3 : 0,
+            pointHoverRadius: 4,
+            pointBackgroundColor: colors[i],
             pointBorderColor: colors[i],
-            pointBorderWidth: 2,
           })),
         }}
       />

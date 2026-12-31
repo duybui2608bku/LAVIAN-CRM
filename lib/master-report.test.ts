@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { buildMasterReport, type MasterRating, type MasterTour, type MasterUpsale } from "./master-report.ts";
+import { buildMasterReport, countedRatings, type MasterRating, type MasterTour, type MasterUpsale } from "./master-report.ts";
 import { canViewMasterReport } from "./permissions.ts";
 
 const an = { id: "an", user_name: "An", avatar_url: null, master: true };
@@ -55,11 +55,14 @@ test("bán thêm: chỉ dịch vụ Master tự thêm, theo ngày UTC+7", () => 
 test("đánh giá: mỗi khách 1 lần cho mỗi Master, lấy lần mới nhất; link chung thì mỗi lượt 1 khách", () => {
   const rate = (id: string, master_id: string | null, master_stars: number, customer_id: string | null, day = "10"): MasterRating =>
     ({ id, master_id, master_stars, customer_id, created_at: `2026-12-${day}T03:00:00Z` });
-  const r = run([], [], [
+  const ratings = [
     rate("1", "an", 5, "k", "20"), rate("2", "an", 1, "k"), rate("3", "binh", 3, "k"),
     rate("4", "an", 4, null), rate("5", "an", 2, null), rate("6", null, 1, "x"), rate("7", "boss", 5, "y"),
     { ...rate("8", "an", 1, "z"), created_at: "2026-11-30T16:59:00Z" },
-  ]);
+  ];
+  const r = run([], [], ratings);
+  // Danh sách mở ra khi bấm số phải đúng những lượt đã đếm.
+  assert.deepEqual(countedRatings(ratings, "2026-12-01", "2026-12-31").map((x) => x.id).sort(), ["1", "3", "4", "5", "7"]);
   const of = (id: string) => r.masters.find((m) => m.id === id)!.ratings;
   assert.deepEqual(of("an"), { good: 2, neutral: 0, bad: 1, total: 3 });
   assert.deepEqual(of("binh"), { good: 0, neutral: 1, bad: 0, total: 1 });

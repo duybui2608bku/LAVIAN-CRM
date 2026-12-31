@@ -2012,7 +2012,9 @@
       "neutral": "Netral",
       "bad": "Buruk",
       "total": "Total pelanggan menilai",
-      "people": "{n} pelanggan"
+      "people": "{n} pelanggan",
+      "anonymous": "Pelanggan anonim",
+      "view": "Lihat setiap penilaian"
     }
   },
   "assistant": {
@@ -2136,6 +2138,7 @@
     "tooMany": "Terlalu banyak ulasan masuk. Silakan coba lagi dalam 1 jam."
   },
   "ratings": {
+    "customer": "Pelanggan",
     "count": "Jumlah penilaian",
     "sales": "Sales",
     "master": "Produk & Master",
