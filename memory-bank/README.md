@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — Báo cáo: tỉ lệ cạnh số, thêm ô Lịch hẹn mới, bỏ ô Không đến (openspec reports-overview-kpi)
+- **Thay đổi:** các ô Booking và lịch hiện tỉ lệ chữ nhỏ cạnh số ("6 - 3%"): Tổng Booking / Tin nhắn; Booking mới, cũ / Tổng Booking; Lịch hẹn mới, Hủy / Đổi, Khách đến / Lịch hẹn; Khách mua, Không mua / Khách đến. Lịch hẹn mới (`newDue`) = ngày hẹn và ngày tạo Booking cùng trong kỳ, đứng sau Lịch hẹn. Dòng phụ, thanh, KPI vẫn ẩn (`SHOW_TILE_DETAILS`).
+- **File ảnh hưởng:** `lib/reports.ts`, `app/(app)/reports/actions.ts`, `components/reports/{report-overview,reports-view}.tsx`, `messages/*.json`, `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** ô Lịch hẹn không có tỉ lệ vì là mẫu số. Chưa xem trên trang thật có đăng nhập.
+
 ### 2026-12-31 — Báo cáo: ô số tạm chỉ còn 2 dòng (nhãn, số)
 - **Thay đổi:** 21 ô số tạm ẩn % so kỳ trước, dòng phụ, thanh tiến độ và mức đạt KPI. Hiện lại: `SHOW_TILE_DETAILS = true`. Thanh Mục tiêu tháng và Trải nghiệm khách hàng giữ nguyên.
 - **File ảnh hưởng:** `components/reports/report-overview.tsx`, `lib/assistant-knowledge.ts`

@@ -56,7 +56,7 @@ const WIDE_TREND_DAYS = 14;
 const OF_MESSAGES: ReadonlySet<Metric> = new Set(["data", "bookings", "deposits", "arrivals", "purchases"]);
 
 /** Cột bảng Chi tiết từng ngày; %Ads đứng cuối, sau Thực thu. */
-const STAT_ONLY: readonly Metric[] = ["costPerBooking", "costPerVisit", "costPerArrival", "avgOrder", "newBookings", "due", "cancelled", "rescheduled", "noShows", "debt"];
+const STAT_ONLY: readonly Metric[] = ["costPerBooking", "costPerVisit", "costPerArrival", "avgOrder", "newBookings", "due", "newDue", "cancelled", "rescheduled", "noShows", "debt"];
 const DAY_METRICS: Metric[] = [...METRICS.filter((m) => !STAT_ONLY.includes(m) && m !== "adsPct"), "adsPct"];
 
 export function ReportsView({ canEditKpi }: { canEditKpi: boolean }) {

@@ -23,6 +23,7 @@ export const METRICS = [
   "newBookings",
   "deposits",
   "due",
+  "newDue",
   "arrivals",
   "cancelled",
   "rescheduled",
@@ -68,6 +69,8 @@ export type DayRow = {
   newBookings: number | null;
   /** Lịch hẹn: mọi lịch có ngày hẹn là ngày này, trạng thái nào cũng tính: mẫu số của Đã đến, Huỷ, Đổi lịch, Không đến. */
   due: number | null;
+  /** Lịch hẹn mới: trong số Lịch hẹn, lịch của Booking cũng được tạo trong kỳ. */
+  newDue: number | null;
   arrivals: number | null;
   cancelled: number | null;
   rescheduled: number | null;
@@ -124,7 +127,7 @@ export type ReportSources = {
   /** Lịch hẹn (ngày tạo) — Đặt lịch = số lịch TẠO trong ngày; Booking có cọc = trong số đó khách có tiền cọc > 0. null = DB lỗi. */
   appointments: { created_at: string; customer: { created_at: string; deposit_amount: number | null } | null }[] | null;
   /** Mọi lịch theo ngày hẹn — Lịch hẹn, Đã đến, Mua (`sold` = lịch đã bán thẻ), Huỷ, Đổi lịch, Không đến. null = DB lỗi. */
-  visits: { scheduled_at: string; visit_status: string; sold: boolean }[] | null;
+  visits: { created_at: string; scheduled_at: string; visit_status: string; sold: boolean }[] | null;
   /** Thẻ chưa huỷ (theo ngày tạo) — số thẻ, Doanh thu (`value` = `cardMoney().value`), Công nợ (`due`, âm = phải hoàn khách nên không tính). null = DB lỗi. */
   cards: { created_at: string; value: number; due: number }[] | null;
   /** Tiền thu ở thẻ liệu trình (thẻ chưa huỷ): cọc trừ vào thẻ theo giờ bán thẻ + từng lần thu (âm = hoàn) theo giờ thu. */
@@ -148,6 +151,7 @@ export function buildDays(from: string, to: string, src: ReportSources, now = Da
       newBookings: src.appointments ? 0 : null,
       deposits: src.appointments ? 0 : null,
       due: src.visits ? 0 : null,
+      newDue: src.visits ? 0 : null,
       arrivals: src.visits ? 0 : null,
       cancelled: src.visits ? 0 : null,
       rescheduled: src.visits ? 0 : null,
@@ -163,10 +167,10 @@ export function buildDays(from: string, to: string, src: ReportSources, now = Da
     const row = rows.get(vnDay(at));
     if (row) row[key]! += n;
   };
-  /** Khách mới: tạo cùng kỳ (đang xem / kỳ trước) với việc xảy ra lúc `at`. */
-  const isNew = (customer: { created_at: string } | null, at: string) => {
-    if (!customer) return false;
-    const [day, created] = [vnDay(at), vnDay(customer.created_at)];
+  /** Mới: khách hoặc Booking tạo cùng kỳ (đang xem / kỳ trước) với việc xảy ra lúc `at`. */
+  const isNew = (row: { created_at: string } | null, at: string) => {
+    if (!row) return false;
+    const [day, created] = [vnDay(at), vnDay(row.created_at)];
     return day >= current ? created >= current && created <= to : created >= from && created < current;
   };
   for (const c of src.customers ?? []) add("data", c.created_at);
@@ -177,6 +181,7 @@ export function buildDays(from: string, to: string, src: ReportSources, now = Da
   }
   for (const v of src.visits ?? []) {
     add("due", v.scheduled_at);
+    if (isNew(v, v.scheduled_at)) add("newDue", v.scheduled_at);
     if (isArrived(v.visit_status)) {
       add("arrivals", v.scheduled_at);
       if (v.sold) add("purchases", v.scheduled_at);
@@ -236,6 +241,7 @@ export function totals(rows: DayRow[], currency?: string | null, rate = FALLBACK
     newBookings: sum(rows, "newBookings"),
     deposits: sum(rows, "deposits"),
     due,
+    newDue: sum(rows, "newDue"),
     arrivals,
     cancelled: sum(rows, "cancelled"),
     rescheduled: sum(rows, "rescheduled"),

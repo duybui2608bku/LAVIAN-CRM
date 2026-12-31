@@ -4,7 +4,7 @@ import * as React from "react";
 import { Button, Tooltip } from "antd";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  ArrowDownRight, ArrowUpRight, Calculator, CalendarCheck, CalendarDays, CalendarX2, CircleCheck, CircleX, HandCoins, Headset, Megaphone, MessageCircle, Percent, ReceiptText, ShoppingBag, Smile, TrendingUp, UserCheck, UserPlus, UserX, Wallet,
+  ArrowDownRight, ArrowUpRight, Calculator, CalendarCheck, CalendarDays, CalendarPlus, CalendarX2, CircleCheck, CircleX, HandCoins, Headset, Megaphone, MessageCircle, Percent, ReceiptText, ShoppingBag, Smile, TrendingUp, UserCheck, UserPlus, Wallet,
 } from "lucide-react";
 
 import type { Report } from "@/app/(app)/reports/actions";
@@ -27,30 +27,31 @@ export const TEAMS = {
 } as const satisfies Record<string, { name: string; tone: IconTone; icon: React.ElementType; bar: string }>;
 export const TEAM_KEYS = Object.keys(TEAMS) as (keyof typeof TEAMS)[];
 
-/** Dòng phụ: `share` = tỉ lệ `stat` chia `of`, `bar` = kèm thanh; `parts` = các chỉ số con. `goals` = KPI hiện ở ô này. */
+/** `rate` = tỉ lệ chữ nhỏ cạnh số: `stat` chia `of`. Dòng phụ: `share` = tỉ lệ `stat` chia `of`, `bar` = kèm thanh; `parts` = các chỉ số con. `goals` = KPI hiện ở ô này. */
 type Tile = {
   stat: Stat; icon: React.ElementType; goals?: readonly KpiKey[];
-  share?: { stat?: Stat; of: Stat; key: "deposits" | "bookings" | "due" | "revenue" | "closed" | "arrivals"; bar?: true };
+  rate?: { of: Stat; key: "messages" | "bookings" | "due" | "closed" | "arrivals"; bar?: true };
+  share?: { stat?: Stat; of: Stat; key: "deposits" | "revenue"; bar?: true };
   parts?: readonly Stat[];
 };
 const ROWS: Record<keyof typeof TEAMS, readonly Tile[]> = {
   tele: [
     { stat: "messages", icon: MessageCircle, parts: ["data"], goals: ["messages"] },
-    { stat: "bookings", icon: CalendarCheck, share: { stat: "deposits", of: "bookings", key: "deposits", bar: true }, goals: ["bookings"] },
-    { stat: "newBookings", icon: UserPlus, share: { of: "bookings", key: "bookings" } },
-    { stat: "oldBookings", icon: UserCheck, share: { of: "bookings", key: "bookings" } },
+    { stat: "bookings", icon: CalendarCheck, rate: { of: "messages", key: "messages" }, share: { stat: "deposits", of: "bookings", key: "deposits", bar: true }, goals: ["bookings"] },
+    { stat: "newBookings", icon: UserPlus, rate: { of: "bookings", key: "bookings" } },
+    { stat: "oldBookings", icon: UserCheck, rate: { of: "bookings", key: "bookings" } },
     { stat: "due", icon: CalendarDays, goals: ["due"] },
-    { stat: "broken", icon: CalendarX2 },
-    { stat: "noShows", icon: UserX, share: { of: "due", key: "due" } },
+    { stat: "newDue", icon: CalendarPlus, rate: { of: "due", key: "due" } },
+    { stat: "broken", icon: CalendarX2, rate: { of: "due", key: "due" } },
   ],
   sales: [
     { stat: "revenue", icon: ReceiptText, goals: ["revenue"] },
     { stat: "collected", icon: HandCoins, share: { of: "revenue", key: "revenue" }, goals: ["collected"] },
     { stat: "debt", icon: Wallet, share: { of: "revenue", key: "revenue" } },
     { stat: "avgOrder", icon: Calculator, goals: ["avgOrder"] },
-    { stat: "arrivals", icon: CircleCheck, share: { of: "due", key: "due", bar: true }, goals: ["arrivals", "showRate"] },
-    { stat: "purchases", icon: ShoppingBag, share: { of: "arrivals", key: "closed", bar: true }, goals: ["purchases", "closeRate"] },
-    { stat: "notBought", icon: CircleX, share: { of: "arrivals", key: "arrivals" } },
+    { stat: "arrivals", icon: CircleCheck, rate: { of: "due", key: "due", bar: true }, goals: ["arrivals", "showRate"] },
+    { stat: "purchases", icon: ShoppingBag, rate: { of: "arrivals", key: "closed", bar: true }, goals: ["purchases", "closeRate"] },
+    { stat: "notBought", icon: CircleX, rate: { of: "arrivals", key: "arrivals" } },
   ],
   marketing: [
     { stat: "adsPct", icon: Percent, goals: ["adsPct"] },
@@ -63,7 +64,7 @@ const ROWS: Record<keyof typeof TEAMS, readonly Tile[]> = {
   ],
 };
 
-/** Tạm ẩn từ 31/12/2026: ô số chỉ còn nhãn và số. Đổi thành `true` để hiện lại thanh, dòng phụ, % so kỳ trước, KPI. */
+/** Tạm ẩn từ 31/12/2026: ô số chỉ còn nhãn, số và tỉ lệ cạnh số. Đổi thành `true` để hiện lại thanh, dòng phụ, % so kỳ trước, KPI. */
 const SHOW_TILE_DETAILS: boolean = false;
 
 const FB_STATS: ReadonlySet<Stat> = new Set(["spend", "messages", "costPerMessage", "costPerBooking", "costPerVisit", "costPerArrival", "adsPct", "arrivalRate"]);
@@ -99,6 +100,14 @@ export function ReportOverview({ report, cur, prev, from, to, pending, onSetKpi 
     if (error) return <Tooltip title={error}><span className="text-muted-foreground">—</span></Tooltip>;
     const idr = isMoney(s) ? toIdr(s, v) : null;
     return idr == null ? fmt(s, v) : <FitMoney value={idr} />;
+  };
+
+  /** Tỉ lệ cạnh số: "6 - 3%"; rê chuột xem chia cho gì. */
+  const rateOf = ({ stat, rate }: Tile) => {
+    const v = rate && cur ? ratio(cur[stat], cur[rate.of]) : null;
+    return !rate || v == null ? null : (
+      <span className="text-xs font-normal tracking-normal text-muted-foreground" title={t(`share.${rate.key}`, { pct: pct(v) })}> - {pct(v)}</span>
+    );
   };
 
   /** Tăng, giảm so với kỳ trước. Công nợ không so: thẻ kỳ trước đã có thêm thời gian để trả. */
@@ -166,18 +175,18 @@ export function ReportOverview({ report, cur, prev, from, to, pending, onSetKpi 
             <section key={team} aria-label={name} className={fade}>
               <StatRow cols={7}>
                 {ROWS[team].map((tile, i) => {
-                  const { stat, share, goals } = tile;
+                  const { stat, share, rate, goals } = tile;
                   const reached = (goals ?? []).flatMap((g) => goalOf(g) ?? []);
                   const total = reached.find((g) => kpiDef(g.key).total);
                   // Có KPI cộng dồn thì thanh theo KPI, không thì theo tỉ lệ của ô.
-                  const fill = total ? total.share : share?.bar && cur ? ratio(cur[share.stat ?? stat], cur[share.of]) : null;
+                  const fill = total ? total.share : !cur ? null : share?.bar ? ratio(cur[share.stat ?? stat], cur[share.of]) : rate?.bar ? ratio(cur[stat], cur[rate.of]) : null;
                   // 3 cột bên phải (từ lịch hẹn đến khách mua) cùng một màu ở cả 3 hàng.
                   const right = i >= ROWS[team].length - 3;
                   const text = hintOf(tile);
                   const delta = deltaOf(stat);
                   return (
                     <StatCard key={stat} icon={tile.icon} iconTone={right ? "primary" : tone} label={t(`metric.${stat}`)}
-                      value={<span className="block text-[clamp(12px,13cqw,1em)]">{valueOf(stat)}</span>}
+                      value={<span className="block text-[clamp(12px,13cqw,1em)]">{valueOf(stat)}{rateOf(tile)}</span>}
                       hint={!SHOW_TILE_DETAILS || fill == null && !text && !delta && !reached.length ? null : (
                         <span className="flex flex-col gap-1 tabular-nums">
                           {fill == null ? null : <Bar share={fill} tone={right ? "bg-primary" : bar} label={t(`metric.${stat}`)} />}

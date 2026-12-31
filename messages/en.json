@@ -704,6 +704,7 @@
       "showRate": "Arrivals / Appointments",
       "closeRate": "Close rate",
       "costPerVisit": "Cost / Appointment",
+      "newDue": "New appointments",
       "newBookings": "New bookings",
       "oldBookings": "Returning bookings",
       "broken": "Cancelled / Rescheduled",
@@ -754,6 +755,7 @@
     },
     "share": {
       "deposits": "{n} with deposit · {pct}",
+      "messages": "{pct} of messages",
       "bookings": "{pct} of bookings",
       "due": "{pct} of appointments",
       "revenue": "{pct} of revenue",
