@@ -46,7 +46,7 @@ export interface Report {
   salesTeam?: Pick<SalesReportData, "cur" | "sellers">;
   salesError?: string;
   telesales?: Awaited<ReturnType<typeof getTelesalesStaff>>;
-  master?: Pick<MasterReportData, "cur" | "masters">;
+  master?: Pick<MasterReportData, "cur" | "masters" | "reviews">;
   masterError?: string;
   /** Mọi dòng KPI đã đặt; null = chưa đọc được (vd. chưa chạy migration `report_kpis`). */
   kpis: KpiRow[] | null;
@@ -306,8 +306,8 @@ export async function getReport(from: string, to: string, source: ReportSource =
 
   if (master.status === "rejected") report.masterError = normalizeError(master.reason).message;
   else if (master.value?.data) {
-    const { cur, masters } = master.value.data;
-    report.master = { cur, masters };
+    const { cur, masters, reviews } = master.value.data;
+    report.master = { cur, masters, reviews };
   } else if (master.value?.error) report.masterError = master.value.error;
 
   if (hidden.status === "fulfilled") report.hidden = hidden.value;

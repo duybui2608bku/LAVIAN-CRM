@@ -2012,7 +2012,9 @@
       "neutral": "Trung tính",
       "bad": "Xấu",
       "total": "Tổng khách đánh giá",
-      "people": "{n} khách"
+      "people": "{n} khách",
+      "anonymous": "Khách ẩn danh",
+      "view": "Xem từng đánh giá"
     }
   },
   "assistant": {
@@ -2136,6 +2138,7 @@
     "tooMany": "Đã nhận quá nhiều đánh giá. Vui lòng thử lại sau 1 giờ."
   },
   "ratings": {
+    "customer": "Khách hàng",
     "count": "Lượt đánh giá",
     "sales": "Sales",
     "master": "Sản phẩm & Master",

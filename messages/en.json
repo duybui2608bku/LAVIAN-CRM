@@ -2012,7 +2012,9 @@
       "neutral": "Neutral",
       "bad": "Bad",
       "total": "Customers who rated",
-      "people": "{n} customers"
+      "people": "{n} customers",
+      "anonymous": "Anonymous customer",
+      "view": "View each rating"
     }
   },
   "assistant": {
@@ -2136,6 +2138,7 @@
     "tooMany": "Too many reviews received. Please try again in 1 hour."
   },
   "ratings": {
+    "customer": "Customer",
     "count": "Ratings",
     "sales": "Sales",
     "master": "Product & Master",

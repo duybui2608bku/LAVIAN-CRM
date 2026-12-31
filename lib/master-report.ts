@@ -31,6 +31,12 @@ export type MasterUpsale = { created_by: string | null; price: number; created_a
 /** `customer_id` null = gửi qua link chung, không biết khách nào → mỗi lượt là 1 khách. */
 export type MasterRating = { id: string; master_id: string | null; master_stars: number; created_at: string; customer_id: string | null };
 
+/** Một đánh giá để xem chi tiết; `customer` null = gửi qua link chung. */
+export type MasterReview = {
+  id: string; master_id: string; master_stars: number; master_comment: string; created_at: string;
+  customer: { full_name: string; phone: string | null } | null;
+};
+
 export type MasterStats = {
   tours: number;
   customers: number;
@@ -50,7 +56,19 @@ export type MasterReportData = {
   prev: MasterStats;
   days: { date: string; tours: number; fresh: number }[];
   masters: MasterRow[];
+  /** Từng đánh giá đã đếm trong kỳ, mới nhất trước. Chỉ trả cho quản trị viên. */
+  reviews?: MasterReview[];
 };
+
+/** Đánh giá được đếm trong [from, to]: mỗi khách 1 lần cho mỗi Master, lấy lần mới nhất. */
+export function countedRatings<T extends MasterRating>(ratings: readonly T[], from: string, to: string): T[] {
+  const latest = new Map<string, T>();
+  for (const r of [...ratings].sort((x, y) => x.created_at.localeCompare(y.created_at))) {
+    const day = vnDay(r.created_at);
+    if (r.master_id && day >= from && day <= to) latest.set(r.customer_id ? `${r.master_id}|${r.customer_id}` : r.id, r);
+  }
+  return [...latest.values()];
+}
 
 export function buildMasterReport(input: {
   from: string;
@@ -73,7 +91,7 @@ export function buildMasterReport(input: {
   const masters = new Set([...working, ...done.map((t) => t.technician_id!)]);
   const upsells = input.upsells.filter((u) => u.created_by && masters.has(u.created_by));
 
-  const ratings = input.ratings.filter((r) => r.master_id).sort((x, y) => x.created_at.localeCompare(y.created_at));
+  const ratings = input.ratings.filter((r) => r.master_id);
   const rated = new Set(ratings.map((r) => r.master_id!));
 
   const statsOf = (a: string, b: string, id?: string): MasterStats => {
@@ -100,14 +118,10 @@ export function buildMasterReport(input: {
       s.upsale += u.price;
       s.upsales++;
     }
-    const latest = new Map<string, number>();
-    for (const r of ratings) {
-      if (!within(vnDay(r.created_at)) || (id && r.master_id !== id)) continue;
-      latest.set(r.customer_id ? `${r.master_id}|${r.customer_id}` : r.id, r.master_stars);
-    }
-    for (const stars of latest.values()) {
+    for (const r of countedRatings(ratings, a, b)) {
+      if (id && r.master_id !== id) continue;
       s.ratings.total++;
-      s.ratings[starLevel(stars)]++;
+      s.ratings[starLevel(r.master_stars)]++;
     }
     return { ...s, customers: customers.size };
   };

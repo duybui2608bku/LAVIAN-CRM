@@ -39,11 +39,12 @@ export default async function RatingsPage({ searchParams }: { searchParams: Prom
   const range = rangeParam(params, today);
   const [rows, staff] = await Promise.all([
     fetchAll<Rating>((from, to) => db.from("ratings")
-      .select("id,created_at,sales_id,sales_stars,sales_comment,master_id,master_stars,master_comment,place_stars,place_comment,locale,device")
+      .select("id,created_at,sales_id,sales_stars,sales_comment,master_id,master_stars,master_comment,place_stars,place_comment,locale,device,visit:clinic_appointments(customer:customers(full_name,phone))")
       // Ranh giới ngày theo giờ +07 (server chạy UTC).
       .gte("created_at", `${range.from}T00:00:00+07:00`)
       .lt("created_at", `${addDays(range.to, 1)}T00:00:00+07:00`)
-      .order("created_at", { ascending: false }).order("id").range(from, to)),
+      .order("created_at", { ascending: false }).order("id").range(from, to)
+      .overrideTypes<Rating[], { merge: false }>()),
     db.from("profiles").select("id,user_name,avatar_url,status,department").order("user_name"),
   ]);
   return <RatingsView rows={rows} staff={must(staff) as StaffRef[]} range={range} sources={sources} />;

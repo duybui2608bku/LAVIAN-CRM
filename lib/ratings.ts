@@ -34,6 +34,8 @@ export type Rating = Omit<RatingInput, "sales_id" | "master_id"> & {
   master_id: string | null;
   locale: string;
   device: string;
+  /** Lịch của link riêng; null = gửi từ link chung (ẩn danh). */
+  visit: { customer: { full_name: string; phone: string | null } | null } | null;
 };
 
 /** Người khách chọn được ở /review. */
