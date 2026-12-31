@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — Biểu đồ Theo ngày: cố định 3 chỉ số, bỏ ô chọn (openspec report-trend-compare)
+- **Thay đổi:** biểu đồ luôn hiện Tiềm năng, Tổng Booking, Khách đến; ô chọn chỉ số thay bằng chú thích màu. Bỏ khung tiền riêng vì không còn chỉ số tiền.
+- **File ảnh hưởng:** `components/reports/trend-section.tsx`, `reports-view.tsx`, `messages/*.json`, `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
 ### 2026-12-31 — Bảng Chi tiết từng ngày: bỏ vạch dọc trong từng nhóm, số 0 hiện "-"
 - **Thay đổi:** chỉ còn vạch dọc giữa các nhóm Marketing / Telesales / Sales, các cột trong cùng nhóm không có vạch (thay quyết định vạch dọc mọi cột cùng ngày). Số 0 hiện "-" màu nhạt, cả dòng Tổng và điện thoại; "—" vẫn là không tính được.
 - **File ảnh hưởng:** `components/reports/daily-section.tsx`

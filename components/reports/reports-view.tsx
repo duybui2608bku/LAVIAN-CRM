@@ -76,11 +76,11 @@ export function ReportsView({ canEditKpi }: { canEditKpi: boolean }) {
   // Cả trang dùng 1 loại tiền chọn ở header; tiền quảng cáo lạ (không có tỷ giá) thì giữ nguyên gốc.
   const shown = useCurrency();
   const money = (idr: number) => formatFromIdr(idr, shown);
-  const fmt = (m: Metric, v: number | null, adCurrency = currency): string => {
+  const fmt = (m: Metric, v: number | null): string => {
     if (v == null) return "—";
     if (m === "adsPct") return pct(v);
     if (IDR_MONEY.has(m)) return money(v);
-    if (AD_MONEY.has(m)) return formatAdMoney(v, adCurrency, locale, shown);
+    if (AD_MONEY.has(m)) return formatAdMoney(v, currency, locale, shown);
     return v.toLocaleString(locale);
   };
   const pct = (v: number | null) =>
@@ -171,7 +171,7 @@ export function ReportsView({ canEditKpi }: { canEditKpi: boolean }) {
         </Section>
 
         <TrendSection report={report} pagePending={pending} range={{ from: range.from, to }} source={source} reloads={reloads}
-          tab={trendTab} onTabChange={setTrendTab} format={fmt} dayLabel={(d) => `${weekday(d)} ${ddmm(d)}`} tick={ddmm} />
+          tab={trendTab} onTabChange={setTrendTab} dayLabel={(d) => `${weekday(d)} ${ddmm(d)}`} tick={ddmm} />
         <ReportBreakdown report={report} small={wideTrend} />
       </div>
 

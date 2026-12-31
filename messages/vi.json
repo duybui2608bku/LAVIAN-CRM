@@ -681,7 +681,6 @@
     },
     "funnel": "Phễu chuyển đổi",
     "trend": "Theo ngày",
-    "trendCompare": "Chỉ số so sánh",
     "noData": "Chưa có dữ liệu",
     "daily": "Chi tiết từng ngày",
     "period": { "month": "Tháng", "quarter": "Quý", "custom": "Tùy chọn" },

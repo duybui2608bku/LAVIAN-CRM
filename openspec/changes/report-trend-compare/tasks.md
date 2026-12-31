@@ -8,4 +8,5 @@
 - [x] 1.5 Gộp 1 hàng, bỏ tab 30 ngày (26/12)
 - [x] 1.6 Số trên cột theo chỗ trống thật (26/12)
 - [x] 1.7 Kỳ dài hơn 14 ngày: thu nhỏ phễu và biểu đồ tròn (26/12)
+- [x] 1.8 Cố định 3 chỉ số Tiềm năng, Tổng Booking, Khách đến; bỏ ô chọn và khung tiền, thay 1.3 (31/12)
 - [ ] 2.2 Xem trên trang thật
