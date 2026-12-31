@@ -77,6 +77,21 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — Báo cáo: ô số hiện lại % so kỳ trước
+- **Thay đổi:** mũi tên và % so với kỳ liền trước hiện lại dưới số, căn trái. Dòng phụ, thanh, KPI vẫn ẩn (`SHOW_TILE_DETAILS`).
+- **File ảnh hưởng:** `components/reports/report-overview.tsx`, `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập. Trang đang báo token Facebook Ads hết hạn từ 05/12/2026, phải thay token thì các ô quảng cáo mới có số.
+
+### 2026-12-31 — Báo cáo: thanh Mục tiêu tháng bỏ nền, chữ nhỏ hơn
+- **Thay đổi:** thanh không còn nền, viền, bóng; mọi chữ 10px (trước 11px), bánh răng nhỏ lại.
+- **File ảnh hưởng:** `components/reports/report-overview.tsx`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
+### 2026-12-31 — Biểu đồ Theo ngày: chọn được Lịch hẹn
+- **Thay đổi:** ô chọn chỉ số có thêm Lịch hẹn (`due`, theo ngày hẹn), đứng trước Khách đến. Mặc định vẫn là Tiềm năng, Tổng Booking, Khách đến.
+- **File ảnh hưởng:** `components/reports/trend-section.tsx`, `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
 ### 2026-12-31 — Bảng Telesales, Sales, Master: bỏ hàng nhóm màu, tiêu đề nền xám
 - **Thay đổi:** 3 bảng nhân viên (trang Báo cáo và trang báo cáo riêng) còn 1 hàng tiêu đề, nền xám đậm hơn bảng thường (lớp `head-gray` ở `globals.css`). Vạch dọc giữa các nhóm cột giữ nguyên. Xoá khoá dịch `group` của `telesales`, `salesReport`, `masterReport`.
 - **File ảnh hưởng:** `components/reports/{column-tint,telesales-report-view,sales-report-view,master-report-view}`, `app/globals.css`, `messages/*.json`, `lib/assistant-knowledge.ts`
