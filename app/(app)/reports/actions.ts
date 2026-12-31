@@ -33,7 +33,7 @@ const PEOPLE = "seller:profiles!created_by(id, user_name, avatar_url), appointme
 
 type Booked = BookingDetail & { customer: { created_at: string; deposit_amount: number | null } | null };
 
-type Visit = { id: string; scheduled_at: string; visit_status: string };
+type Visit = { id: string; created_at: string; scheduled_at: string; visit_status: string };
 
 export interface Report {
   /** Currency tài khoản ads (vd. "IDR"); null khi FB lỗi. */
@@ -155,11 +155,11 @@ async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, sta
         .range(a, b)
         .overrideTypes<Booked[], { merge: false }>(),
     ),
-    // Lịch có ngày hẹn trong kỳ: Lịch hẹn, Đã đến, Mua, Huỷ, Đổi lịch, Không đến.
+    // Lịch có ngày hẹn trong kỳ: Lịch hẹn, Lịch hẹn mới, Đã đến, Mua, Huỷ, Đổi lịch, Không đến.
     fetchAll<Visit>((a, b) =>
       by(supabase
         .from("clinic_appointments")
-        .select("id, scheduled_at, visit_status")
+        .select("id, created_at, scheduled_at, visit_status")
         .is("deleted_at", null)
         .gte("scheduled_at", range.start)
         .lt("scheduled_at", range.end))

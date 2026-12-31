@@ -704,6 +704,7 @@
       "showRate": "Khách đến / Lịch hẹn",
       "closeRate": "Tỉ lệ chốt",
       "costPerVisit": "CP / Lịch hẹn",
+      "newDue": "Lịch hẹn mới",
       "newBookings": "Booking mới",
       "oldBookings": "Booking cũ",
       "broken": "Hủy / Đổi lịch",
@@ -754,6 +755,7 @@
     },
     "share": {
       "deposits": "Có cọc {n} · {pct}",
+      "messages": "{pct} tin nhắn",
       "bookings": "{pct} tổng Booking",
       "due": "{pct} lịch hẹn",
       "revenue": "{pct} doanh thu",

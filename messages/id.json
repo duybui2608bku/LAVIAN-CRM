@@ -704,6 +704,7 @@
       "showRate": "Datang / Janji temu",
       "closeRate": "Tingkat closing",
       "costPerVisit": "Biaya / Janji temu",
+      "newDue": "Janji temu baru",
       "newBookings": "Booking baru",
       "oldBookings": "Booking lama",
       "broken": "Batal / Jadwal ulang",
@@ -754,6 +755,7 @@
     },
     "share": {
       "deposits": "DP {n} · {pct}",
+      "messages": "{pct} pesan",
       "bookings": "{pct} total booking",
       "due": "{pct} janji temu",
       "revenue": "{pct} pendapatan",
