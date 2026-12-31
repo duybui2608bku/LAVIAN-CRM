@@ -799,6 +799,8 @@
       "unset": "KPI belum diatur",
       "ranking": "Peringkat tim",
       "score": "Skor KPI",
+      "teamMessagesHint": "Seluruh tim: pesan dari iklan Facebook. Angka tiap orang dari SMAX, jadi jumlahnya bisa berbeda",
+      "staffMessagesHint": "Pelanggan baru SMAX menurut tag nama staf",
       "dueHint": "Semua janji temu bulan ini, termasuk booking dari bulan lalu",
       "noScore": "KPI orang ini belum diatur, atau jumlah pesan belum ada"
     },

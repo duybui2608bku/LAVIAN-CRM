@@ -45,3 +45,10 @@ Bấm một việc SHALL mở danh sách khách đã lọc theo việc đó và 
 #### Scenario: Khách quá giờ hẹn
 - **WHEN** bấm Gọi khách quá giờ hẹn
 - **THEN** trang Đặt lịch mở với các lịch trong tháng đã quá giờ mà khách chưa đến
+
+### Requirement: Nguồn Tin nhắn mới
+Khi xem cả đội, Tin nhắn mới và Khách đến / Tin nhắn mới SHALL tính theo tin nhắn quảng cáo Facebook. Số từng người, bảng xếp hạng và hoa hồng SHALL tính theo khách mới SMAX.
+
+#### Scenario: Facebook lỗi
+- **WHEN** token Facebook hết hạn
+- **THEN** 2 ô của cả đội hiện "—" kèm cảnh báo, bảng xếp hạng và hoa hồng vẫn có số

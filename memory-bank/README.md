@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — Tab KPI: Tin nhắn mới của cả đội lấy từ Facebook (openspec telesales-kpi-tab)
+- **Thay đổi:** xem cả đội thì ô Tin nhắn mới, Khách đến / Tin nhắn mới tính theo tin nhắn quảng cáo Facebook; từng người, bảng xếp hạng, hoa hồng vẫn theo SMAX vì Facebook không chia theo nhân viên. Facebook lỗi thì 2 ô đó hiện "—" kèm cảnh báo.
+- **File ảnh hưởng:** `app/api/telesales-ad-messages/route.ts`, `components/reports/telesales-kpi-view.tsx`, `lib/{telesales-kpi,assistant-knowledge}.ts`, `messages/*.json`
+- **Còn dở / ghi chú:** token Facebook hết hạn từ 05/12/2026, phải thay `FB_TOKEN` thì 2 ô này mới có số. Chưa thử với số Facebook thật.
+
 ### 2026-12-31 — Hiệu suất cá nhân: tab KPI cho Telesales (openspec telesales-kpi-tab)
 - **Thay đổi:** trang chia 2 tab Tổng quan (giữ nguyên) và KPI. Tab KPI theo tháng: 5 ô so với mục tiêu, bảng xếp hạng theo Điểm KPI (trung bình % đạt, mỗi chỉ số tối đa 100%, khớp demo), modal Thiết lập KPI cho cả đội và từng người. Telesales chỉ thấy số, mục tiêu của mình; chỉ quản trị viên đặt KPI. Thêm ô Hoa hồng & thưởng tạm tính (modal Cách tính) và Việc cần làm (bấm mở trang Đặt lịch / Khách tiềm năng đã lọc sẵn qua `?todo=`). Lịch hẹn, Khách đến ở tab này đếm theo ngày hẹn như ô số trang Báo cáo.
 - **File ảnh hưởng:** `supabase/migrations/20261231150000_telesales_kpis.sql`, `lib/telesales-kpi.ts` (+ test), `app/(app)/customers/performance/{page.tsx,actions.ts}`, `components/reports/{performance-tabs,telesales-kpi-view,telesales-kpi-modal,telesales-income,telesales-report-view}.tsx`, `components/{appointments/bookings-manager,customers/potential-manager}.tsx`, `lib/{smax-inbox,date-presets}.ts`, `messages/*.json`, `lib/assistant-knowledge.ts`
