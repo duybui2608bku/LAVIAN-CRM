@@ -6,6 +6,7 @@ import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
 import { Bookmark, CalendarDays, MessageSquareText, Percent, RefreshCw, SlidersHorizontal, UserCheck } from "lucide-react";
 
+import type { AdMessagesResponse } from "@/app/api/telesales-ad-messages/route";
 import { getTelesalesKpi, type KpiData } from "@/app/(app)/customers/performance/actions";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { DataTable } from "@/components/common/data-table";
@@ -20,6 +21,8 @@ import { useStaffData } from "@/components/reports/telesales-report-view";
 import { useTelesalesChannels } from "@/components/reports/use-telesales-channels";
 import { useIsTouch } from "@/hooks/use-is-mobile";
 import { useMoney } from "@/hooks/use-money";
+import type { DateRange } from "@/lib/date-presets";
+import { fetchSmax } from "@/lib/fetch-smax";
 import { monthOf } from "@/lib/report-kpi";
 import { staffAlias, sumChannels } from "@/lib/smax-inbox";
 import { incomeOf, KPI_METRICS, kpiScore, kpiTargets, kpiValues, type KpiMetric, type KpiValues } from "@/lib/telesales-kpi";
@@ -33,6 +36,20 @@ const CARDS: Record<KpiMetric, { icon: React.ElementType; tone: IconTone; bar: s
   arrivedRate: { icon: Percent, tone: "primary", bar: "bg-primary", text: "text-primary" },
 };
 type Row = IncomeRow & { values: KpiValues; score: number | null };
+
+/** Tin nhắn mới của cả đội, lấy từ quảng cáo Facebook; null = đang tải. Chỉ gọi khi `enabled` (đang xem cả đội). */
+function useAdMessages({ from, to }: DateRange, reloads: number, enabled: boolean): AdMessagesResponse | null {
+  const query = new URLSearchParams({ from, to }).toString();
+  const key = `${query}|${reloads}`;
+  const [state, setState] = React.useState<{ key: string; res: AdMessagesResponse } | null>(null);
+  React.useEffect(() => {
+    if (!enabled) return;
+    const ctrl = new AbortController();
+    void fetchSmax<AdMessagesResponse>(`/api/telesales-ad-messages?${query}`, ctrl.signal, (res) => setState({ key, res }));
+    return () => ctrl.abort();
+  }, [query, key, enabled]);
+  return state?.key === key ? state.res : null;
+}
 
 /** Tab KPI: 5 chỉ số của tháng so với mục tiêu, bảng xếp hạng cả đội. `staff` null = Telesales xem số của mình (`initialStaff`). */
 export function TelesalesKpiView({ staff, initialStaff, canSet }: { staff: StaffRef[] | null; initialStaff: string; canSet: boolean }) {
@@ -65,6 +82,9 @@ export function TelesalesKpiView({ staff, initialStaff, canSet }: { staff: Staff
   const end = dayjs(month).endOf("month").format("YYYY-MM-DD");
   const range = React.useMemo(() => ({ from: month, to: end < today ? end : today }), [month, end, today]);
   const channels = useTelesalesChannels(range, staffId, reloads);
+  // Cả đội: Tin nhắn mới theo Facebook. Từng người và hoa hồng: theo SMAX, vì Facebook không chia theo nhân viên.
+  const wholeTeam = !!staff && !staffId;
+  const ads = useAdMessages(range, reloads, wholeTeam);
   // Số từng người chỉ cần cho bảng xếp hạng; chờ lượt trên xong vì SMAX dễ nghẽn khi gọi cùng lúc.
   const [teamPeriod, setTeamPeriod] = React.useState<typeof range>();
   const period = teamPeriod?.from === range.from && teamPeriod.to === range.to ? teamPeriod : undefined;
@@ -79,22 +99,24 @@ export function TelesalesKpiView({ staff, initialStaff, canSet }: { staff: Staff
   const counts = ready?.counts;
   // Telesales: server chỉ trả lịch của mình nên lấy tổng.
   const own = staff && staffId ? counts?.byStaff[staffId] : counts?.total;
-  const values = counts ? kpiValues(own, channels?.data ? sumChannels(channels.data).conversations : null) : null;
+  const messages = wholeTeam ? ads?.messages ?? null : channels?.data ? sumChannels(channels.data).conversations : null;
+  const values = counts ? kpiValues(own, messages) : null;
   const targets = ready?.targets ? kpiTargets(ready.targets, staffId || null, month) : {};
 
   const card = (key: KpiMetric) => {
     const { icon, tone, bar, text } = CARDS[key];
     const value = values?.[key];
     const target = targets[key];
-    const smax = key === "messages" || key === "arrivedRate";
+    const byMessages = key === "messages" || key === "arrivedRate";
+    const source = wholeTeam ? ads : channels;
     const share = value != null && target ? value / target : null;
     const gap = value != null && target ? value - target : null;
     const gapText = gap == null ? null : key === "arrivedRate" ? t("kpi.points", { n: num(Math.abs(gap) * 100, 2) }) : num(Math.abs(gap));
     return (
-      <StatCard key={key} icon={icon} iconTone={tone} loading={!ready || (smax && !channels)}
-        label={<span title={key === "scheduled" || key === "arrived" ? t("kpi.dueHint") : undefined}>{t(`kpi.metric.${key}`)}</span>}
+      <StatCard key={key} icon={icon} iconTone={tone} loading={!ready || (byMessages && !source)}
+        label={<span title={byMessages ? t(wholeTeam ? "kpi.teamMessagesHint" : "kpi.staffMessagesHint") : key === "bookings" ? undefined : t("kpi.dueHint")}>{t(`kpi.metric.${key}`)}</span>}
         value={<>
-          {value == null ? <Tooltip title={smax ? channels?.error ?? tt("noTag") : ready?.error}><span className="cursor-help">—</span></Tooltip> : show(key, value)}
+          {value == null ? <Tooltip title={byMessages ? source?.error ?? tt("noTag") : ready?.error}><span className="cursor-help">—</span></Tooltip> : show(key, value)}
           {target ? <span className="text-sm font-normal text-muted-foreground"> / {show(key, target)}</span> : null}
         </>}
         hint={
@@ -170,6 +192,7 @@ export function TelesalesKpiView({ staff, initialStaff, canSet }: { staff: Staff
       </div>
 
       {ready?.error ? <Alert type="error" showIcon title={ready.error} /> : null}
+      {wholeTeam && ads?.error ? <Alert type="warning" showIcon title={`Facebook Ads: ${ads.error}`} /> : null}
 
       <div className={cn("fade-load flex flex-col gap-4", pending && ready && "is-loading")}>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5 compact:gap-2 max-md:[&>:last-child]:col-span-2">{KPI_METRICS.map(card)}</div>

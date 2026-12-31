@@ -799,6 +799,8 @@
       "unset": "No KPI set",
       "ranking": "Team ranking",
       "score": "KPI score",
+      "teamMessagesHint": "Whole team: messages from Facebook ads. Individual numbers come from SMAX, so their sum may differ",
+      "staffMessagesHint": "New SMAX customers by staff name tag",
       "dueHint": "Every appointment dated this month, including bookings made last month",
       "noScore": "No KPI set for this person, or message count not available"
     },

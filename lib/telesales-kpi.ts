@@ -1,6 +1,6 @@
 /**
  * Tab KPI của trang Hiệu suất cá nhân (openspec `telesales-kpi-tab`) — hàm thuần, có test.
- *  - Tin nhắn mới = khách mới SMAX; Booking = lịch TẠO trong tháng.
+ *  - Tin nhắn mới: cả đội = tin nhắn quảng cáo Facebook, từng người = khách mới SMAX (Facebook không chia theo nhân viên); Booking = lịch TẠO trong tháng.
  *  - Lịch hẹn, Khách đến = mọi lịch có NGÀY HẸN trong tháng, kể cả Booking tháng trước (như ô số ở /reports). Khác tab Tổng quan:
  *    ở đó Lịch hẹn là con của Booking, nên không bao giờ đạt được mục tiêu Lịch hẹn cao hơn mục tiêu Booking.
  *  - Mục tiêu cả đội (`staff_id` null) và từng người lưu riêng; tháng chưa đặt lấy tháng gần nhất trước đó.
@@ -22,7 +22,7 @@ export type KpiCounts = {
   /** Trong số Lịch hẹn: quá giờ hẹn mà khách chưa đến (`todoOf`). */
   late: number;
 };
-/** null = chưa có số SMAX. */
+/** null = chưa có số tin nhắn (SMAX hoặc Facebook lỗi). */
 export type KpiValues = Record<KpiMetric, number | null>;
 export type KpiTargets = Partial<Record<KpiMetric, number>>;
 /** 1 dòng `telesales_kpis`; `month` = ngày 1, `staff_id` null = cả đội, `target` null = từ tháng đó thôi đặt. */

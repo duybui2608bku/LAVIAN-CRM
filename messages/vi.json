@@ -799,6 +799,8 @@
       "unset": "Chưa đặt KPI",
       "ranking": "Bảng xếp hạng toàn đội",
       "score": "Điểm KPI",
+      "teamMessagesHint": "Cả đội: tin nhắn từ quảng cáo Facebook. Từng người lấy theo SMAX nên cộng lại có thể khác",
+      "staffMessagesHint": "Khách mới trên SMAX theo tag tên nhân viên",
       "dueHint": "Mọi lịch có ngày hẹn trong tháng, kể cả Booking từ tháng trước",
       "noScore": "Chưa đặt KPI cho người này, hoặc chưa có số tin nhắn"
     },
