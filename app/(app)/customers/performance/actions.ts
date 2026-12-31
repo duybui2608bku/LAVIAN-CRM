@@ -45,6 +45,18 @@ export async function getPersonalData(from: string, to: string, staff: string | 
   }
 }
 
+/** Số từng ngày cho bảng Chi tiết từng ngày khi xem kỳ khác kỳ của trang. Cùng khoá quyền với `getPersonalData`. */
+export async function getPersonalDays(from: string, to: string, staff: string | null): Promise<Pick<PersonalData, "report" | "error">> {
+  const staffId = await personalStaffId(staff);
+  const badRange = rangeError(from, to, MAX_DAYS);
+  if (badRange) return { report: null, error: await te(...badRange) };
+  try {
+    return { report: await loadReport(await createClient(), from, to, staffId) };
+  } catch (error) {
+    return { report: null, error: normalizeError(error).message };
+  }
+}
+
 type Db = Awaited<ReturnType<typeof createClient>>;
 
 async function loadReport(db: Db, from: string, to: string, staffId: string | null): Promise<PersonalReport> {

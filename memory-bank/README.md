@@ -82,6 +82,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`, `app/globals.css`
 - **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
 
+### 2026-12-31 — Hiệu suất cá nhân: bảng Chi tiết từng ngày có bộ lọc kỳ riêng (openspec telesales-personal-report)
+- **Thay đổi:** bảng có bộ lọc Tháng / Quý / Tùy chọn như trang Báo cáo (dùng chung `PeriodFilter`), mở ra ở tháng này, không theo ô ngày của trang; vẫn theo người đang chọn. Số tin nhắn của bảng chỉ tải sau khi lượt SMAX của trang xong, tránh gọi dồn.
+- **File ảnh hưởng:** `components/reports/{period-filter,telesales-daily-table,telesales-personal-view,daily-section}.tsx`, `components/reports/use-telesales-channels.ts`, `app/(app)/customers/performance/actions.ts`, `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
+### 2026-12-31 — Bảng Chi tiết từng ngày: % Khách đến / Tin nhắn thành cột cuối riêng (openspec report-message-rates)
+- **Thay đổi:** cột này ra khỏi nhóm Telesales, đứng cuối bảng, căn giữa, chữ tím, tiêu đề gộp 2 hàng, như cột Khách đến / Data của bảng Telesales. Bảng dùng `sticky` để tiêu đề là bảng riêng, vì hàng tên nhóm Marketing / Telesales / Sales bị trắng trên trình duyệt chủ dự án.
+- **File ảnh hưởng:** `components/reports/daily-section.tsx`, `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** lỗi hàng tên nhóm bị trắng không tái hiện được trên Chrome 159, chưa rõ nguyên nhân; cần chủ dự án xem lại trên trang thật (Vercel đang khoá, 402).
+
 ### 2026-12-31 — SMAX nghẽn: trang tự thử lại, không tải lại từ đầu
 - **Thay đổi:** trang Hiệu suất cá nhân và bảng nhân viên Telesales tự gọi lại sau 10 giây, tối đa 3 lần, khi SMAX lỗi. Server giữ tạm (3 phút) các ngày đã tải xong nên lượt sau chỉ tải ngày còn thiếu.
 - **File ảnh hưởng:** `lib/{fetch-smax,fetch-smax.test,smax-threads}.ts`, `components/reports/telesales-{personal,report}-view.tsx`, `lib/assistant-knowledge.ts`
