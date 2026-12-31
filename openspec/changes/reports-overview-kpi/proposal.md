@@ -29,3 +29,5 @@ Chủ dự án gửi demo mới: chỉ giữ thanh Mục tiêu tháng, bỏ Hàn
 - Khách mua đổi sang đếm khách đến đã bán thẻ (325), không đếm thẻ tạo trong kỳ (328): Khách mua + Không mua = Khách đến, tỉ lệ chốt không vượt 100%. Áp dụng cả phễu, biểu đồ và bảng ngày của trang.
 - Thực thu + Công nợ không bằng Doanh thu như demo, vì Thực thu gồm tiền trả cho thẻ tháng trước. Giữ định nghĩa đã chốt 26/12.
 - Demo tính chi phí mỗi bước trên riêng khách từ quảng cáo. CRM chưa lưu khách nào đến từ quảng cáo nên vẫn chia cho mọi khách.
+
+Chốt 31/12/2026: Trải nghiệm khách hàng đủ 8 ô như demo; Khiếu nại, Chưa xử lý, Tỷ lệ khiếu nại hiện "—" tới khi CRM có chỗ ghi khiếu nại.

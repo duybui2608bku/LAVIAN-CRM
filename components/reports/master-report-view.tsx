@@ -167,7 +167,7 @@ export function MasterTable({ data, loading, brief }: {
       { key: "rated", title: t("rating.total"), strong: true, sort: (s) => s.ratings.total, render: (s) => count(s.ratings.total) },
     ] },
   ];
-  const cells = groups.flatMap((g) => g.cells.map((c, i) => ({ ...c, className: groupCellClass(g.tone, i === 0, c.strong) })));
+  const cells = groups.flatMap((g) => g.cells.map((c, i) => ({ ...c, className: groupCellClass(i === 0, c.strong) })));
   const metrics = (s: MasterStats) => cells.map((c) => ({ label: c.title, value: c.render(s) }));
 
   const columns: TableProps<MasterRow>["columns"] = [
@@ -175,7 +175,7 @@ export function MasterTable({ data, loading, brief }: {
     ...groups.map((g) => ({
       key: g.key, title: g.title, align: "center" as const, className: groupHeadClass(g.tone),
       children: g.cells.map((c, i) => ({
-        key: c.key, title: c.title, align: "right" as const, className: groupCellClass(g.tone, i === 0, c.strong),
+        key: c.key, title: c.title, align: "right" as const, className: groupCellClass(i === 0, c.strong),
         sorter: (a: MasterRow, b: MasterRow) => c.sort(a) - c.sort(b),
         render: (_: unknown, r: MasterRow) => c.render(r),
       })),

@@ -768,7 +768,11 @@
       "good": "Baik",
       "neutral": "Netral",
       "bad": "Buruk",
-      "refunds": "Pengembalian dana"
+      "refunds": "Pengembalian dana",
+      "responses": "{n} tanggapan",
+      "complaints": "Keluhan",
+      "unhandled": "Belum ditangani",
+      "complaintRate": "Rasio keluhan"
     }
   },
   "performance": {

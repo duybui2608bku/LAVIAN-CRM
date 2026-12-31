@@ -768,7 +768,11 @@
       "good": "Good",
       "neutral": "Neutral",
       "bad": "Bad",
-      "refunds": "Refunds"
+      "refunds": "Refunds",
+      "responses": "{n} responses",
+      "complaints": "Complaints",
+      "unhandled": "Unresolved",
+      "complaintRate": "Complaint rate"
     }
   },
   "performance": {

@@ -65,7 +65,7 @@ export function StatCard({
   );
 }
 
-/** 8 ô số trên 1 hàng từ iPad để ngang (vùng nội dung ≥ 840px); hẹp hơn 4 ô, điện thoại 2 ô mỗi hàng. Ô tiền dùng `<FitMoney shrink>`. `cols={7}`: 7 ô, màn hẹp thì ô cuối rộng 2 cột cho khỏi hở. */
+/** 8 ô số trên 1 hàng từ iPad để ngang (vùng nội dung ≥ 840px); hẹp hơn 4 ô, điện thoại 2 ô mỗi hàng. Ô tiền dùng `<FitMoney>`. `cols={7}`: 7 ô, màn hẹp thì ô cuối rộng 2 cột cho khỏi hở. */
 export function StatRow({ children, cols = 8 }: { children: React.ReactNode; cols?: 7 | 8 }) {
   return (
     <div className="report-page @container">

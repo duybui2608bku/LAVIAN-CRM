@@ -9,9 +9,10 @@ import {
 
 import type { Report } from "@/app/(app)/reports/actions";
 import { useCurrency } from "@/components/common/currency";
+import { FitMoney } from "@/components/common/fit-money";
 import { Section } from "@/components/common/section";
 import { StatCard, StatRow, type IconTone } from "@/components/common/stat-card";
-import { convertMoney, formatAdMoney, formatFromIdr, IDR_CURRENCY, type Money } from "@/lib/currency";
+import { convertMoney, formatAdMoney, formatFromIdr, IDR_CURRENCY } from "@/lib/currency";
 import { formatPct } from "@/lib/percent";
 import { kpiDef, kpiResult, monthEnd, monthOf, monthProgress, targetFor, targetsOf, type KpiKey, type Stat, type Stats } from "@/lib/report-kpi";
 import { addDays } from "@/lib/date-presets";
@@ -68,14 +69,6 @@ const has = (set: ReadonlySet<Metric>, s: Stat) => (set as ReadonlySet<Stat>).ha
 
 const Bone = ({ className }: { className?: string }) => <span className={cn("inline-block h-6 w-20 max-w-full animate-pulse rounded-md bg-muted", className)} />;
 
-/** Tiền viết gọn 4 chữ số có nghĩa: "Rp 1,935 tỷ"; rê chuột thấy số đầy đủ. */
-function ShortMoney({ idr, money }: { idr: number; money: Money }) {
-  const locale = useLocale();
-  const text = new Intl.NumberFormat(locale, { notation: "compact", compactDisplay: "long", maximumSignificantDigits: 4 })
-    .format(money.currency === "VND" ? idr * money.rate : idr);
-  return <span className="whitespace-nowrap" title={formatFromIdr(idr, money)}>{money.currency === "VND" ? `${text} ₫` : `Rp ${text}`}</span>;
-}
-
 /** Phần đầu trang Báo cáo: thanh mục tiêu tháng, rồi 3 hàng Telesales, Sales, Marketing, mỗi hàng 7 ô, cuối cùng là trải nghiệm khách hàng. */
 export function ReportOverview({ report, cur, prev, from, to, pending }: {
   report: Report | null; cur: Stats | null; prev: Stats | null; from: string; to: string; pending: boolean;
@@ -88,9 +81,8 @@ export function ReportOverview({ report, cur, prev, from, to, pending }: {
   const pct = (v: number) => formatPct(v, locale);
   const isAd = (s: Stat) => has(AD_MONEY, s);
   const isMoney = (s: Stat) => isAd(s) || has(IDR_MONEY, s);
-  /** Tiền quảng cáo đổi về Rupiah (để viết gọn và so KPI); tiền lạ không có tỷ giá → null. */
+  /** Tiền quảng cáo đổi về Rupiah (để so KPI); tiền lạ không có tỷ giá → null. */
   const toIdr = (s: Stat, v: number | null) => (isAd(s) ? convertMoney(v, report?.currency, IDR_CURRENCY, shown.rate) : v);
-  /** Số đầy đủ. */
   const fmt = (s: Stat, v: number | null) =>
     v == null ? "—" : PCT_STATS.has(s) ? pct(v) : isAd(s) ? formatAdMoney(v, report?.currency, locale, shown)
       : isMoney(s) ? formatFromIdr(v, shown) : v.toLocaleString(locale);
@@ -101,7 +93,7 @@ export function ReportOverview({ report, cur, prev, from, to, pending }: {
     const error = v == null ? ((FB_STATS.has(s) ? report?.errors.fb : null) ?? report?.errors.db) : null;
     if (error) return <Tooltip title={error}><span className="text-muted-foreground">—</span></Tooltip>;
     const idr = isMoney(s) ? toIdr(s, v) : null;
-    return idr == null ? fmt(s, v) : <ShortMoney idr={idr} money={shown} />;
+    return idr == null ? fmt(s, v) : <FitMoney value={idr} />;
   };
 
   /** Tăng, giảm so với kỳ trước. Công nợ không so: thẻ kỳ trước đã có thêm thời gian để trả. */
@@ -144,7 +136,7 @@ export function ReportOverview({ report, cur, prev, from, to, pending }: {
       key, share: res?.share, met: res?.met,
       node: (
         <span key={key} className="flex flex-wrap items-center justify-between gap-x-2">
-          <span>KPI {down ? "≤ " : ""}{unit === "money" ? <ShortMoney idr={target} money={shown} />
+          <span>KPI {down ? "≤ " : ""}{unit === "money" ? <span className="whitespace-nowrap">{formatFromIdr(target, shown)}</span>
             : unit === "pct" ? `${(target * 100).toLocaleString(locale, { maximumFractionDigits: 1 })}%` : Math.ceil(target).toLocaleString(locale)}</span>
           {res && value != null ? (
             <span className={cn("font-medium", res.met ? "text-success" : "text-destructive")}>
@@ -232,11 +224,11 @@ function MonthGoal({ report, className }: { report: Report | null; className?: s
   const end = monthEnd(asOf);
   const tiles = [
     ...(p.missing == null ? [] : [
-      { label: t("goal.missing"), value: <ShortMoney idr={p.missing} money={shown} />, hint: t("goal.daysLeft", { n: p.left }) },
-      { label: t("goal.perDay"), value: p.perDay == null ? "—" : <ShortMoney idr={p.perDay} money={shown} />,
+      { label: t("goal.missing"), value: <FitMoney value={p.missing} />, hint: t("goal.daysLeft", { n: p.left }) },
+      { label: t("goal.perDay"), value: p.perDay == null ? "—" : <FitMoney value={p.perDay} />,
         hint: !p.left ? null : next === end ? ddmm(end) : `${ddmm(next)} – ${ddmm(end)}` },
     ]),
-    { label: t("goal.forecast"), value: <ShortMoney idr={p.forecast} money={shown} />, hint: gap == null ? null : (
+    { label: t("goal.forecast"), value: <FitMoney value={p.forecast} />, hint: gap == null ? null : (
       <span className={cn("font-medium", gap >= 0 ? "text-success" : "text-destructive")}>{t(gap >= 0 ? "goal.above" : "goal.below", { pct: pct(Math.abs(gap)) })}</span>
     ) },
   ];
@@ -251,7 +243,7 @@ function MonthGoal({ report, className }: { report: Report | null; className?: s
           </div>
           {share == null ? null : <Bar share={share} mark={p.time} className="h-2" tone={share >= 1 ? "bg-success" : "bg-primary"} label={title} />}
           <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground tabular-nums">
-            <span><span className="font-medium text-foreground"><ShortMoney idr={revenue} money={shown} /></span>{target == null ? null : <> / <ShortMoney idr={target} money={shown} /></>}</span>
+            <span><span className="font-medium text-foreground">{formatFromIdr(revenue, shown)}</span>{target == null ? null : ` / ${formatFromIdr(target, shown)}`}</span>
             <span>{t("goal.time", { date: ddmm(asOf), pct: pct(p.time) })}</span>
           </div>
         </div>
@@ -285,9 +277,13 @@ function Experience({ report, className }: { report: Report | null; className?: 
   const num = (v: number | undefined) => (!report ? <Bone className="h-5 w-10" /> : v == null ? "—" : v.toLocaleString(locale));
   const shares = LEVELS.map((l) => (reviews?.total ? formatPct(reviews[l.key] / reviews.total, locale) : null));
   const tiles = [
-    { key: "total", border: "border-primary", value: num(reviews?.total), hint: null },
+    { key: "total", border: "border-primary", value: num(reviews?.total), hint: reviews ? t("experience.responses", { n: reviews.total.toLocaleString(locale) }) : null },
     ...LEVELS.map((l, i) => ({ key: l.key, border: l.border, value: num(reviews?.[l.key]), hint: shares[i] })),
-    { key: "refunds", border: "border-pink", value: num(refunds?.count), hint: refunds?.count ? <ShortMoney idr={refunds.amount} money={shown} /> : null },
+    // CRM chưa ghi khiếu nại: 3 ô này để "—" tới khi có dữ liệu.
+    { key: "complaints", border: "border-destructive", value: "—", hint: null },
+    { key: "unhandled", border: "border-warning", value: "—", hint: null },
+    { key: "refunds", border: "border-pink", value: num(refunds?.count), hint: refunds?.count ? formatFromIdr(refunds.amount, shown) : null },
+    { key: "complaintRate", border: "border-destructive", value: "—", hint: null },
   ];
   return (
     <Section icon={Smile} title={t("experience.title")} extra={reviews?.total ? (
@@ -298,7 +294,7 @@ function Experience({ report, className }: { report: Report | null; className?: 
           <div className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-muted" aria-hidden>
             {reviews?.total ? LEVELS.map((l) => reviews[l.key] ? <span key={l.key} className={l.bg} style={{ flexGrow: reviews[l.key] }} /> : null) : null}
           </div>
-          <dl className="grid grid-cols-2 gap-x-3 gap-y-4 @min-[560px]:grid-cols-5">
+          <dl className="grid grid-cols-2 gap-x-3 gap-y-4 @min-[560px]:grid-cols-4 @min-[840px]:grid-cols-8">
             {tiles.map((x) => (
               <div key={x.key} className={cn("flex min-w-0 flex-col gap-1 border-s-2 ps-3", x.border)}>
                 <dt className="text-xs text-muted-foreground">{t(`experience.${x.key}`)}</dt>
