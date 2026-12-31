@@ -77,9 +77,14 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — Quản lý bán hàng: 12 ô số theo demo, tách khách mới và khách cũ (openspec sales-management-stats)
+- **Thay đổi:** hàng 1 là tiền của mọi lịch (Doanh thu, Thực thu, Công nợ, AOV, Upsale) và ô Khách cũ màu cam (doanh thu, Lịch, Đến). Hàng 2 chỉ đếm khách mới: Lịch hẹn, Khách đến, Khách mua, Khách huỷ, Khách đổi lịch, Chưa đến. Bỏ ô Tổng KH.
+- **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`, `components/common/stat-card.tsx`, `lib/{appointments,appointments.test,assistant-knowledge}.ts`, `messages/*.json`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập. Demo không ghi rõ hàng 2 chỉ là khách mới; hiểu theo nhãn "Lịch hẹn khách mới" và ô Khách cũ tách riêng.
+
 ### 2026-12-31 — Quản lý bán hàng: hàng so le xám nhẹ, cột Nhân sự chia 2 cột
-- **Thay đổi:** bảng có hàng so le nền xám rất nhạt (`table-striped`), rê chuột thì đậm hơn. Cột Nhân sự: Telesales, Sales xếp dọc bên trái, Master sang bên phải (trước cả 3 xếp dọc); cột rộng 260px, bảng cuộn ngang 1950px.
-- **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`, `app/globals.css`
+- **Thay đổi:** bảng có hàng so le nền xám rất nhạt (`table-striped`), rê chuột thì đậm hơn, tiêu đề cột in đậm. Cột Tài chính ẩn dòng Công nợ khi hết nợ, thẻ trên điện thoại cũng vậy; còn nợ hoặc phải trả lại khách thì vẫn hiện. Cột Nhân sự: Telesales, Sales xếp dọc bên trái, Master sang bên phải (trước cả 3 xếp dọc); cột rộng 260px, bảng cuộn ngang 1950px.
+- **File ảnh hưởng:** `components/appointments/{appointments-manager,appointment-board}.tsx`, `app/globals.css`
 - **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
 
 ### 2026-12-31 — Hiệu suất cá nhân: bảng Chi tiết từng ngày có bộ lọc kỳ riêng (openspec telesales-personal-report)

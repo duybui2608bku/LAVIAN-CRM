@@ -148,9 +148,9 @@ function AppointmentCard({ row, customerMap, staff, newIds, cardByAppointment, d
 
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
       <span className="min-w-0 text-muted-foreground">{people.join(" · ") || t("unassigned")}</span>
-      {money ? <span className="flex items-center gap-2 tabular-nums">
+      {money ? (money.due ? <span className="flex items-center gap-2 tabular-nums">
         <span className="text-muted-foreground">{t("due")}</span><DueText due={money.due} />
-      </span> : deposit > 0 ? <span className="flex items-center gap-2 tabular-nums">
+      </span> : null) : deposit > 0 ? <span className="flex items-center gap-2 tabular-nums">
         <span className="text-muted-foreground">{t("deposit")}</span>{fmtMoney(deposit)}
       </span> : null}
     </div>
