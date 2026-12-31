@@ -744,6 +744,64 @@
     }
   },
   "performance": {
+    "income": {
+      "title": "Hoa hồng & thưởng",
+      "how": "Cách tính",
+      "estimate": "Tạm tính · {who}",
+      "commission": "Hoa hồng",
+      "bonus": "Thưởng cùng ngày",
+      "total": "Hoa hồng + thưởng",
+      "modal": "Thu nhập tạm tính",
+      "rule": "Áp dụng một mức cho toàn bộ khách đến của từng người theo tỉ lệ khách đến / tin nhắn mới trong tháng. Cộng {bonus} cho mỗi khách đặt và đến cùng ngày. Chưa tính các thưởng khác.",
+      "note": "Tính theo tỉ lệ trước khi làm tròn. Không có tin nhắn mới thì hoa hồng bằng 0.",
+      "noData": "Chưa có số tin nhắn SMAX nên chưa tính được hoa hồng",
+      "partial": "Chưa gồm hoa hồng của người chưa có số tin nhắn SMAX",
+      "perVisit": "Hoa hồng mỗi khách",
+      "rate": "Mức / khách",
+      "sameDay": "Cùng ngày",
+      "tier": {
+        "under5": "Dưới 5%",
+        "from5": "Từ 5% đến 8%",
+        "over8": "Trên 8% đến dưới 10%",
+        "from10": "Từ 10% đến dưới 12%",
+        "from12": "Từ 12% đến 15%",
+        "over15": "Trên 15%"
+      }
+    },
+    "todo": {
+      "title": "Việc cần làm",
+      "late": "Gọi khách quá giờ hẹn",
+      "confirm": "Xác nhận lịch sắp tới",
+      "followUp": "Liên hệ lại khách quá hạn",
+      "reply": "Trả lời tin nhắn mới"
+    },
+    "tabs": {
+      "overview": "Tổng quan",
+      "kpi": "KPI"
+    },
+    "kpi": {
+      "set": "Thiết lập KPI",
+      "save": "Lưu KPI",
+      "saved": "Đã lưu KPI",
+      "month": "Tháng",
+      "wholeTeam": "Toàn đội (tổng)",
+      "metric": {
+        "messages": "Tin nhắn mới",
+        "bookings": "Tổng Booking",
+        "scheduled": "Lịch hẹn",
+        "arrived": "Khách đến",
+        "arrivedRate": "Khách đến / Tin nhắn mới"
+      },
+      "short": "Thiếu {n}",
+      "over": "Vượt {n}",
+      "points": "{n} điểm %",
+      "met": "Đạt KPI",
+      "unset": "Chưa đặt KPI",
+      "ranking": "Bảng xếp hạng toàn đội",
+      "score": "Điểm KPI",
+      "dueHint": "Mọi lịch có ngày hẹn trong tháng, kể cả Booking từ tháng trước",
+      "noScore": "Chưa đặt KPI cho người này, hoặc chưa có số tin nhắn"
+    },
     "productivity": "Năng suất làm việc",
     "reply": "Thời gian phản hồi",
     "replyCount": "{n} khách mới đã trả lời",
@@ -1110,6 +1168,8 @@
     "kpiAction": "Cần xử lý",
     "kpiShowUp": "Đã đến",
     "tab": {
+      "late": "Quá giờ hẹn",
+      "confirm": "Sắp tới chưa xác nhận",
       "today": "Hôm nay",
       "tomorrow": "Ngày mai",
       "action": "Cần xử lý",

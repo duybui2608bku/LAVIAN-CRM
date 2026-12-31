@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — Hiệu suất cá nhân: tab KPI cho Telesales (openspec telesales-kpi-tab)
+- **Thay đổi:** trang chia 2 tab Tổng quan (giữ nguyên) và KPI. Tab KPI theo tháng: 5 ô so với mục tiêu, bảng xếp hạng theo Điểm KPI (trung bình % đạt, mỗi chỉ số tối đa 100%, khớp demo), modal Thiết lập KPI cho cả đội và từng người. Telesales chỉ thấy số, mục tiêu của mình; chỉ quản trị viên đặt KPI. Thêm ô Hoa hồng & thưởng tạm tính (modal Cách tính) và Việc cần làm (bấm mở trang Đặt lịch / Khách tiềm năng đã lọc sẵn qua `?todo=`). Lịch hẹn, Khách đến ở tab này đếm theo ngày hẹn như ô số trang Báo cáo.
+- **File ảnh hưởng:** `supabase/migrations/20261231150000_telesales_kpis.sql`, `lib/telesales-kpi.ts` (+ test), `app/(app)/customers/performance/{page.tsx,actions.ts}`, `components/reports/{performance-tabs,telesales-kpi-view,telesales-kpi-modal,telesales-income,telesales-report-view}.tsx`, `components/{appointments/bookings-manager,customers/potential-manager}.tsx`, `lib/{smax-inbox,date-presets}.ts`, `messages/*.json`, `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** đã chạy migration trên DB thật (31/12/2026). Chưa xem với dữ liệu thật. Mức hoa hồng ở `COMMISSION_TIERS`, `SAME_DAY_BONUS` (`lib/telesales-kpi.ts`); chưa khoá sổ theo tháng nên sửa lịch cũ thì số tháng cũ đổi theo.
+
 ### 2026-12-31 — Tiêu đề mọi bảng màu đen, Master căn góc trên
 - **Thay đổi:** tiêu đề cột của mọi bảng dùng màu chữ chính thay cho xám. Cột Nhân sự ở Quản lý bán hàng: Master ngang hàng người đầu tiên, không căn giữa.
 - **File ảnh hưởng:** `components/common/antd-provider.tsx`, `app/globals.css`, `components/{appointments/appointments-manager,upsells/upsells-view}.tsx`

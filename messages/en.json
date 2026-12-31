@@ -744,6 +744,64 @@
     }
   },
   "performance": {
+    "income": {
+      "title": "Commission & bonus",
+      "how": "How it works",
+      "estimate": "Estimate · {who}",
+      "commission": "Commission",
+      "bonus": "Same-day bonus",
+      "total": "Commission + bonus",
+      "modal": "Estimated income",
+      "rule": "One rate applies to all of a person's arrivals, based on their arrivals / new messages this month. Plus {bonus} for each customer who books and arrives the same day. Other bonuses are not included.",
+      "note": "Uses the ratio before rounding. No new messages means no commission.",
+      "noData": "No SMAX message count yet, so commission can't be calculated",
+      "partial": "Excludes commission for people without a SMAX message count",
+      "perVisit": "Commission per arrival",
+      "rate": "Rate / arrival",
+      "sameDay": "Same day",
+      "tier": {
+        "under5": "Under 5%",
+        "from5": "5% to 8%",
+        "over8": "Over 8% to under 10%",
+        "from10": "10% to under 12%",
+        "from12": "12% to 15%",
+        "over15": "Over 15%"
+      }
+    },
+    "todo": {
+      "title": "To do",
+      "late": "Call customers past their appointment",
+      "confirm": "Confirm upcoming appointments",
+      "followUp": "Follow up overdue customers",
+      "reply": "Reply to new messages"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "kpi": "KPI"
+    },
+    "kpi": {
+      "set": "Set KPI",
+      "save": "Save KPI",
+      "saved": "KPI saved",
+      "month": "Month",
+      "wholeTeam": "Whole team (total)",
+      "metric": {
+        "messages": "New messages",
+        "bookings": "Total bookings",
+        "scheduled": "Appointments",
+        "arrived": "Arrived",
+        "arrivedRate": "Arrived / New messages"
+      },
+      "short": "{n} short",
+      "over": "{n} over",
+      "points": "{n} pts",
+      "met": "KPI met",
+      "unset": "No KPI set",
+      "ranking": "Team ranking",
+      "score": "KPI score",
+      "dueHint": "Every appointment dated this month, including bookings made last month",
+      "noScore": "No KPI set for this person, or message count not available"
+    },
     "productivity": "Productivity",
     "reply": "Response time",
     "replyCount": "{n} new customers answered",
@@ -1110,6 +1168,8 @@
     "kpiAction": "Needs action",
     "kpiShowUp": "Arrived",
     "tab": {
+      "late": "Past appointment time",
+      "confirm": "Upcoming, unconfirmed",
       "today": "Today",
       "tomorrow": "Tomorrow",
       "action": "Needs action",
