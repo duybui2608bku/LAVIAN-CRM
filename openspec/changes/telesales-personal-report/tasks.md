@@ -11,4 +11,5 @@
 - [x] 3.4 Bảng Chi tiết từng ngày theo demo 31/12: nhóm Tin nhắn / Booking / Lịch hẹn & kết quả, cột Khách đến / Data, header xám, xuất CSV; SMAX trả số khách theo ngày
 - [x] 3.5 Kỳ mặc định: 7 ngày gần nhất thay cho tháng này
 - [x] 3.6 Bảng Hiệu suất nhân viên Telesales trên bảng ngày (Trưởng nhóm, quản trị viên), bấm tên là chọn người
+- [x] 3.7 Bảng Chi tiết từng ngày có kỳ riêng (tháng, quý, tùy chọn) như trang Báo cáo, mặc định tháng này
 - [ ] 4.1 Xem trên trình duyệt bằng tài khoản Telesales và quản trị viên

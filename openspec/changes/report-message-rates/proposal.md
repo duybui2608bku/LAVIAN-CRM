@@ -16,7 +16,7 @@ Chủ dự án muốn thấy ngay mỗi bước đạt bao nhiêu phần trăm s
 - Ô Đến trong ngày = khách đã đến mà lịch được tạo đúng ngày hẹn, cùng cách tính bảng Telesales. Chỉ hiện số, không có ở bảng Chi tiết từng ngày. Đặt lịch đứng trước Đặt cọc, ở ô số, bảng ngày và biểu đồ.
 - Cột Data ở bảng Telesales đổi tên thành "Khách SMAX" để không nhầm với ô Data (khách tạo trong CRM). Cách tính không đổi.
 - Phễu: mọi bước chia cho Tin nhắn, không chia bước liền trước (chủ dự án chốt 26/12/2026); Tỉ lệ chốt ở ô Mua giữ nguyên.
-- 31/12/2026: bảng Chi tiết từng ngày làm lại theo demo của chủ dự án, thay các ý về bảng này ở trên. Kỳ riêng (tháng, quý, tùy chọn), mặc định tháng này; cột chia nhóm Marketing, Telesales, Sales, tiêu đề nền xám, không tô màu; ngày tăng dần, hiện hết các ngày trong kỳ (không cuộn trong bảng), mỗi cột có vạch dọc, tiêu đề 1 dòng, dòng tổng ở cuối bảng. Bỏ cột Tiềm năng, Booking có cọc và phần trăm dưới số. Không có ô chọn tiền tệ: theo loại tiền ở header.
+- 31/12/2026: bảng Chi tiết từng ngày làm lại theo demo của chủ dự án, thay các ý về bảng này ở trên. Kỳ riêng (tháng, quý, tùy chọn), mặc định tháng này; cột chia nhóm Marketing, Telesales, Sales, tiêu đề nền xám, không tô màu; ngày tăng dần, hiện hết các ngày trong kỳ (không cuộn trong bảng), mỗi cột có vạch dọc, tiêu đề 1 dòng, dòng tổng ở cuối bảng. Bỏ cột Tiềm năng, Booking có cọc và phần trăm dưới số. Không có ô chọn tiền tệ: theo loại tiền ở header. % Khách đến / Tin nhắn là cột cuối đứng riêng ngoài 3 nhóm, căn giữa, chữ tím, như cột Khách đến / Data của bảng Telesales.
 
 ## Impact
 - `components/reports/{reports-view,telesales-report-view,count-share}.tsx`, `lib/reports.ts`, `messages/*.json`, `lib/assistant-{knowledge,data}.ts`. Không đổi DB.
