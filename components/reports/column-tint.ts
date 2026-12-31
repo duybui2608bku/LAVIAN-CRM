@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/** Bảng nhiều cột của báo cáo: hàng tiêu đề nền xám đậm hơn bảng thường (màu ở globals.css). */
+/** Bảng nhiều cột của báo cáo: hàng tiêu đề và dòng Tổng cùng nền xám nhạt (màu ở globals.css). */
 export const HEAD_GRAY = "head-gray";
 
 /** Vạch dọc ở cột đầu mỗi nhóm; cột chính (`strong`) in đậm. */

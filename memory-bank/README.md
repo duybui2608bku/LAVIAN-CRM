@@ -77,6 +77,21 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — Bảng báo cáo: tiêu đề xám nhạt hơn, dòng Tổng cùng nền
+- **Thay đổi:** lớp `head-gray` đổi sang `--muted` và phủ cả dòng Tổng, gồm ô ghim trái. Áp dụng cho bảng Telesales, Sales, Master và Chi tiết từng ngày.
+- **File ảnh hưởng:** `app/globals.css`, `components/reports/{column-tint,daily-section,telesales-report-view,sales-report-view,master-report-view}`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
+### 2026-12-31 — Báo cáo: Lịch hẹn ở biểu đồ và bảng ngày sinh ra từ Booking
+- **Thay đổi:** chủ dự án chốt Lịch hẹn không cộng dồn Booking của kỳ trước. Biểu đồ Theo ngày và bảng Chi tiết từng ngày dùng `scheduled`: Booking tạo ngày đó và hẹn trong kỳ, xếp vào ngày tạo, không vượt Booking. Biểu đồ khác kỳ của trang thì luôn tải riêng.
+- **File ảnh hưởng:** `lib/{reports,reports.test,kpi}.ts`, `components/reports/{trend-section,daily-section}.tsx`, `messages/*.json`, `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** ô số Lịch hẹn đầu trang vẫn đếm mọi lịch theo ngày hẹn (mẫu số của Khách đến, Hủy / Đổi lịch), chủ dự án chốt giữ nguyên. Chưa xem trên trang thật.
+
+### 2026-12-31 — Báo cáo: bảng Chi tiết từng ngày theo demo (openspec report-message-rates)
+- **Thay đổi:** bảng có kỳ riêng (Tháng / Quý / Tùy chọn, mặc định tháng này), không theo ô ngày của trang. Cột chia 3 nhóm Marketing, Telesales, Sales, tiêu đề nền xám; ngày tăng dần, dòng tổng ghim ở đáy. Tiền không ký hiệu. Bỏ cột Tiềm năng, Booking có cọc và phần trăm dưới số.
+- **File ảnh hưởng:** `components/reports/{daily-section,reports-view}.tsx`, `lib/reports.ts`, `messages/*.json`, `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
 ### 2026-12-31 — Báo cáo: ô số hiện lại % so kỳ trước
 - **Thay đổi:** mũi tên và % so với kỳ liền trước hiện lại dưới số, căn trái. Dòng phụ, thanh, KPI vẫn ẩn (`SHOW_TILE_DETAILS`).
 - **File ảnh hưởng:** `components/reports/report-overview.tsx`, `lib/assistant-knowledge.ts`

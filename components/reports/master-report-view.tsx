@@ -193,7 +193,7 @@ export function MasterTable({ data, loading, brief }: {
       ) : (
         <DataTable<MasterRow> className={HEAD_GRAY} pageSize={0} loading={loading} columns={columns} dataSource={masters} empty={t("empty")}
           summary={() => total ? (
-            <Table.Summary.Row className="bg-muted/50 font-semibold">
+            <Table.Summary.Row className="font-semibold">
               <Table.Summary.Cell index={0}>{t("total")}</Table.Summary.Cell>
               {cells.map((c, i) => <Table.Summary.Cell key={c.key} index={i + 1} align="right" className={c.className}>{c.render(total)}</Table.Summary.Cell>)}
             </Table.Summary.Row>

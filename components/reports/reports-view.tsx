@@ -4,7 +4,7 @@ import * as React from "react";
 import { Alert, Button, Segmented, Table, Tooltip } from "antd";
 import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronDown, Filter, Info } from "lucide-react";
+import { Filter, Info } from "lucide-react";
 
 import { getReport, type Report } from "@/app/(app)/reports/actions";
 import { useCurrency } from "@/components/common/currency";
@@ -19,7 +19,7 @@ import { initialRange, todayYmd } from "@/components/common/date-range-filter";
 import { TelesalesSummary } from "@/components/reports/telesales-report-view";
 import { SalesTeamTable } from "@/components/reports/sales-report-view";
 import { MasterTable } from "@/components/reports/master-report-view";
-import { CountShare } from "@/components/reports/count-share";
+import { DailySection } from "@/components/reports/daily-section";
 import { ReportBreakdown } from "@/components/reports/report-breakdown";
 import { FunnelChart } from "@/components/reports/telesales-charts";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
@@ -35,29 +35,17 @@ import {
   dayCount,
   FUNNEL,
   IDR_MONEY,
-  METRICS,
   ratio,
   REPORT_SOURCES,
   totals,
   trendRange,
-  type DayRow,
   type Metric,
   type ReportSource,
-  type Totals,
 } from "@/lib/reports";
 import { cn } from "@/lib/utils";
 
-/** Chi tiết từng ngày: số dòng hiện sẵn, còn lại sau nút "Xem thêm". */
-const DAYS_SHOWN = 7;
 /** Biểu đồ Theo ngày dài hơn số ngày này → phễu và biểu đồ tròn thu nhỏ, nhường chỗ cho cột. */
 const WIDE_TREND_DAYS = 14;
-
-/** Bảng Chi tiết từng ngày: cột kèm tỉ lệ so với Tin nhắn. */
-const OF_MESSAGES: ReadonlySet<Metric> = new Set(["data", "bookings", "deposits", "arrivals", "purchases"]);
-
-/** Cột bảng Chi tiết từng ngày; %Ads đứng cuối, sau Thực thu. */
-const STAT_ONLY: readonly Metric[] = ["costPerBooking", "costPerVisit", "costPerArrival", "avgOrder", "newBookings", "due", "newDue", "cancelled", "rescheduled", "noShows", "debt"];
-const DAY_METRICS: Metric[] = [...METRICS.filter((m) => !STAT_ONLY.includes(m) && m !== "adsPct"), "adsPct"];
 
 export function ReportsView({ canEditKpi }: { canEditKpi: boolean }) {
   const t = useTranslations("reports");
@@ -71,7 +59,6 @@ export function ReportsView({ canEditKpi }: { canEditKpi: boolean }) {
   const [pending, startTransition] = React.useTransition();
   const [trendTab, setTrendTab] = React.useState<DatePreset | null>("last7");
   const [reloads, setReloads] = React.useState(0);
-  const [allDays, setAllDays] = React.useState(false);
   const [editing, setEditing] = React.useState(false);
   const requestId = React.useRef(0);
 
@@ -88,8 +75,6 @@ export function ReportsView({ canEditKpi }: { canEditKpi: boolean }) {
   const currency = report?.currency;
   // Cả trang dùng 1 loại tiền chọn ở header; tiền quảng cáo lạ (không có tỷ giá) thì giữ nguyên gốc.
   const shown = useCurrency();
-  /** Chỉ số của 1 ngày (dòng bảng / cột biểu đồ). */
-  const dayTotals = (r: DayRow): Totals => totals([r], currency, shown.rate);
   const money = (idr: number) => formatFromIdr(idr, shown);
   const fmt = (m: Metric, v: number | null, adCurrency = currency): string => {
     if (v == null) return "—";
@@ -100,8 +85,6 @@ export function ReportsView({ canEditKpi }: { canEditKpi: boolean }) {
   };
   const pct = (v: number | null) =>
     v == null ? "—" : formatPct(v, locale);
-  /** Tỉ lệ so với Tin nhắn; chỉ số không có tỉ lệ / thiếu số → null. */
-  const shareOf = (m: Metric, v: Totals) => (OF_MESSAGES.has(m) ? ratio(v[m], v.messages) : null);
   const ddmm = (d: string) => dayjs(d).format("DD/MM");
   const weekday = (d: string) =>
     new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
@@ -118,26 +101,10 @@ export function ReportsView({ canEditKpi }: { canEditKpi: boolean }) {
   const salesMetrics = (row: { collected: number }) => [
     { label: t("collected"), value: money(row.collected) },
   ];
-  const dayCell = (m: Metric, v: Totals) => {
-    const share = shareOf(m, v);
-    return <CountShare value={fmt(m, v[m])} share={share == null ? null : pct(share)} />;
-  };
-  const dayMetrics = (v: Totals) => DAY_METRICS.map((m) => {
-    const share = shareOf(m, v);
-    return { label: t(`metric.${m}`), value: fmt(m, v[m]), sub: share == null ? undefined : pct(share) };
-  });
-  // Ngày mới nhất trước; dòng Tổng vẫn tính cả kỳ.
-  const days = [...rows].reverse();
-  const shownDays = allDays ? days : days.slice(0, DAYS_SHOWN);
-  const moreDays = days.length > DAYS_SHOWN ? (
-    <Button type="link" className="self-center" aria-expanded={allDays} onClick={() => setAllDays(!allDays)}>
-      {allDays ? t("showLess") : t("showMore", { n: days.length - DAYS_SHOWN })}
-    </Button>
-  ) : null;
 
   return (
     <>
-      <ReportToolbar range={{ from: range.from, to }} onRangeChange={(r) => { setRange(r); setAllDays(false); setTrendTab(null); }}
+      <ReportToolbar range={{ from: range.from, to }} onRangeChange={(r) => { setRange(r); setTrendTab(null); }}
         pending={pending} onReload={() => { load(); setReloads((n) => n + 1); }}
         end={<MonthGoal report={report} pending={pending} onSetKpi={canEditKpi ? () => setEditing(true) : undefined} />}>
         {/* Nguồn: CRM / dữ liệu cũ import từ Google Sheet (khách, lịch hẹn, thẻ có sheet_ref). */}
@@ -252,76 +219,7 @@ export function ReportsView({ canEditKpi }: { canEditKpi: boolean }) {
       {report?.masterError ? <Alert type="error" showIcon title={report.masterError} /> : null}
       {report?.master ? <MasterTable brief data={report.master} loading={pending} /> : null}
 
-      {mobile ? (
-        <details className="group surface overflow-hidden">
-          <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-semibold">
-            {t("daily")}
-            <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
-          </summary>
-          <div className={cn("fade-load", pending && report && "is-loading")}>
-            <MetricList
-              className="[&_dl]:grid-cols-2"
-              loading={!report}
-              rows={[
-                ...(cur && rows.length > 1
-                  ? [{ key: "total", title: t("total"), strong: true, metrics: dayMetrics(cur) }]
-                  : []),
-                ...shownDays.map((r) => ({
-                  key: r.date,
-                  title: (
-                    <span>
-                      <span className="text-muted-foreground">{weekday(r.date)}</span> {ddmm(r.date)}
-                    </span>
-                  ),
-                  metrics: dayMetrics(dayTotals(r)),
-                })),
-              ]}
-            />
-            {moreDays ? <div className="flex justify-center border-t border-border py-1">{moreDays}</div> : null}
-          </div>
-        </details>
-      ) : (
-        <Section title={t("daily")}>
-          <DataTable<DayRow>
-            rowKey="date"
-            loading={pending || !report}
-            dataSource={shownDays}
-            pageSize={0}
-            columns={[
-              {
-                key: "date",
-                title: t("date"),
-                dataIndex: "date",
-                fixed: "left",
-                render: (d: string) => (
-                  <span className="whitespace-nowrap">
-                    <span className="text-muted-foreground">{weekday(d)}</span> {ddmm(d)}
-                  </span>
-                ),
-              },
-              ...DAY_METRICS.map((m) => ({
-                key: m,
-                title: t(`metric.${m}`),
-                align: "right" as const,
-                render: (_: unknown, r: DayRow) => dayCell(m, dayTotals(r)),
-              })),
-            ]}
-            summary={() =>
-              cur ? (
-                <Table.Summary>
-                  <Table.Summary.Row className="bg-muted/50 font-semibold">
-                    <Table.Summary.Cell index={0}>{t("total")}</Table.Summary.Cell>
-                    {DAY_METRICS.map((m, i) => (
-                      <Table.Summary.Cell key={m} index={i + 1} align="right">{dayCell(m, cur)}</Table.Summary.Cell>
-                    ))}
-                  </Table.Summary.Row>
-                </Table.Summary>
-              ) : null
-            }
-          />
-          {moreDays}
-        </Section>
-      )}
+      <DailySection source={source} reloads={reloads} />
     </>
   );
 }

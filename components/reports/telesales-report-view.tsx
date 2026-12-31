@@ -380,7 +380,7 @@ function StaffTable({
         locale={{ emptyText: t("noStaff") }}
         summary={() =>
           staff.length ? (
-            <Table.Summary.Row className="bg-muted/40 font-semibold">
+            <Table.Summary.Row className="font-semibold">
               <Table.Summary.Cell index={0}>{t("total")}</Table.Summary.Cell>
               {cells.map((c, i) => <Table.Summary.Cell key={c.key} index={i + 1} align="right" className={c.className}>{c.render(total, total.tagged)}</Table.Summary.Cell>)}
             </Table.Summary.Row>

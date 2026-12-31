@@ -9,7 +9,7 @@ import { hasDeposit, isArrived, vnDay } from "./kpi.ts";
 
 export { vnDay };
 
-/** Mọi chỉ số, theo thứ tự cột bảng ngày. Ô số và bộ phận: components/reports/report-overview.tsx. */
+/** Mọi chỉ số. Ô số và bộ phận: components/reports/report-overview.tsx. */
 export const METRICS = [
   "spend",
   "messages",
@@ -24,6 +24,7 @@ export const METRICS = [
   "deposits",
   "due",
   "newDue",
+  "scheduled",
   "arrivals",
   "cancelled",
   "rescheduled",
@@ -71,6 +72,8 @@ export type DayRow = {
   due: number | null;
   /** Lịch hẹn mới: trong số Lịch hẹn, lịch của Booking cũng được tạo trong kỳ. */
   newDue: number | null;
+  /** Cùng các lịch với `newDue` nhưng xếp vào ngày TẠO Booking: con của Booking từng ngày, không bao giờ vượt Booking (biểu đồ, bảng ngày). */
+  scheduled: number | null;
   arrivals: number | null;
   cancelled: number | null;
   rescheduled: number | null;
@@ -152,6 +155,7 @@ export function buildDays(from: string, to: string, src: ReportSources, now = Da
       deposits: src.appointments ? 0 : null,
       due: src.visits ? 0 : null,
       newDue: src.visits ? 0 : null,
+      scheduled: src.visits ? 0 : null,
       arrivals: src.visits ? 0 : null,
       cancelled: src.visits ? 0 : null,
       rescheduled: src.visits ? 0 : null,
@@ -181,7 +185,10 @@ export function buildDays(from: string, to: string, src: ReportSources, now = Da
   }
   for (const v of src.visits ?? []) {
     add("due", v.scheduled_at);
-    if (isNew(v, v.scheduled_at)) add("newDue", v.scheduled_at);
+    if (isNew(v, v.scheduled_at)) {
+      add("newDue", v.scheduled_at);
+      add("scheduled", v.created_at);
+    }
     if (isArrived(v.visit_status)) {
       add("arrivals", v.scheduled_at);
       if (v.sold) add("purchases", v.scheduled_at);
@@ -242,6 +249,7 @@ export function totals(rows: DayRow[], currency?: string | null, rate = FALLBACK
     deposits: sum(rows, "deposits"),
     due,
     newDue: sum(rows, "newDue"),
+    scheduled: sum(rows, "scheduled"),
     arrivals,
     cancelled: sum(rows, "cancelled"),
     rescheduled: sum(rows, "rescheduled"),

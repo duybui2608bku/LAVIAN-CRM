@@ -14,3 +14,4 @@
 - [x] 1.11 Ô số: 8 ô quảng cáo và tiền hàng trên, 5 ô khách hàng dưới
 - [x] 1.12 Ô Đến trong ngày
 - [ ] 2.2 Xem trên trình duyệt
+- [x] 1.13 Bảng Chi tiết từng ngày theo demo: kỳ riêng, 3 nhóm cột nền xám, dòng tổng ghim (31/12)
