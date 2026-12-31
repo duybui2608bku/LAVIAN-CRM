@@ -160,7 +160,6 @@ function TrendBars({ rows, panels, value, isMoney, label, tick, locale }: {
   const [width, setWidth] = React.useState(0);
   const measure = React.useCallback((el: HTMLDivElement | null) => {
     if (!el) return;
-    el.scrollLeft = el.scrollWidth; // mở ở ngày mới nhất
     const ro = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
     ro.observe(el);
     return () => ro.disconnect();
@@ -171,7 +170,7 @@ function TrendBars({ rows, panels, value, isMoney, label, tick, locale }: {
   const day = width / Math.min(rows.length, VISIBLE_DAYS);
   const inner = rows.length > VISIBLE_DAYS ? `calc((100% + var(--gap)) * ${rows.length / VISIBLE_DAYS} - var(--gap))` : undefined;
   return (
-    // key: đổi kỳ thì dựng lại để về ngày mới nhất.
+    // key: đổi kỳ thì dựng lại để cuộn về ngày đầu kỳ.
     <div key={`${rows[0].date}_${rows.length}`} ref={measure} className="overflow-x-auto [--gap:8px] sm:[--gap:12px]">
       <div className="flex flex-col gap-1" style={{ width: inner }}>
         {panels.map((series) => {
