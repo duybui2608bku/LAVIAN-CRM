@@ -10,11 +10,8 @@ import { useIsTouch } from "@/hooks/use-is-mobile";
 export const nowMinute = () => dayjs().second(0).millisecond(0).toISOString();
 
 /** Confirm date and time together; changing the day alone never writes a booking. */
-export function AppointmentDate({ value, disabled, className, format = "DD/MM/YYYY HH:mm", onSave }: {
+export function AppointmentDate({ value, className, onSave }: {
   value?: string | null;
-  /** Định dạng hiển thị (picker vẫn chọn cả ngày + giờ). */
-  format?: string;
-  disabled?: boolean;
   className?: string;
   onSave: (iso: string) => void;
 }) {
@@ -24,10 +21,9 @@ export function AppointmentDate({ value, disabled, className, format = "DD/MM/YY
     inputReadOnly={touch}
     value={value ? dayjs(value) : null}
     showTime={{ format: "HH:mm" }}
-    format={format}
+    format="DD/MM/YYYY HH:mm"
     needConfirm
     allowClear={false}
-    disabled={disabled}
     aria-label={t("date")}
     placeholder={t("chooseDate")}
     className={className ?? "w-48"}

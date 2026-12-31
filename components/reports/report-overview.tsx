@@ -147,7 +147,7 @@ export function ReportOverview({ report, cur, prev, from, to, pending }: {
     const res = value == null ? null : kpiResult(key, value, target);
     const { down, unit } = kpiDef(key);
     return {
-      key, share: res?.share, met: res?.met,
+      key, share: res?.share,
       node: (
         <span key={key} className="flex flex-wrap items-center justify-between gap-x-2">
           <span>KPI {down ? "≤ " : ""}{unit === "money" ? <span className="whitespace-nowrap">{formatFromIdr(target, shown)}</span>

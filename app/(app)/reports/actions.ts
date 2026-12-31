@@ -48,7 +48,6 @@ export interface Report {
   telesales?: Awaited<ReturnType<typeof getTelesalesStaff>>;
   master?: Pick<MasterReportData, "cur" | "masters">;
   masterError?: string;
-  previous: { from: string; to: string };
   /** Mọi dòng KPI đã đặt; null = chưa đọc được (vd. chưa chạy migration `report_kpis`). */
   kpis: KpiRow[] | null;
   /** Doanh thu từ ngày 1 tới `asOf` của tháng chứa ngày cuối kỳ (tháng này thì tới hôm nay). */
@@ -261,7 +260,7 @@ export async function getReport(from: string, to: string, source: ReportSource =
   const badRange = rangeError(from, to, MAX_DAYS);
   const error = badRange ? await te(...badRange) : null;
   const previous = error ? { from, to } : previousRange(from, to);
-  const report: Report = { currency: null, rows: [], sales: null, previous, hidden: null, errors: {}, kpis: null, month: { asOf: to, revenue: null }, reviews: null, refunds: null };
+  const report: Report = { currency: null, rows: [], sales: null, hidden: null, errors: {}, kpis: null, month: { asOf: to, revenue: null }, reviews: null, refunds: null };
   if (error) return { ...report, error };
 
   const supabase = await createClient();

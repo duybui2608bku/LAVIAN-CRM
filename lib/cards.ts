@@ -138,7 +138,7 @@ export function cardDone(items: ({ id: string; sessions: number; refunded_at: st
 export const LASER_CHECK_DAYS = 20;
 export const RETOUCH_DAYS = 45;
 export const LIP_STEP_DAYS = 60;
-/** Loại tour chọn được = tours.service_detail (debt chỉ còn ở dữ liệu cũ). Khớp tourPatchSchema.kind (lib/tours.ts). */
+/** Loại tour chọn được = tours.service_detail (debt chỉ còn ở dữ liệu cũ). */
 export const TOUR_KINDS = ["laser", "plasma", "new", "retouch"] as const;
 export type TourKind = (typeof TOUR_KINDS)[number];
 

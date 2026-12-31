@@ -43,7 +43,7 @@ import { SALES_DEPARTMENTS } from "@/types/user";
  * canUpsell = thêm DV vào thẻ (cards.edit hoặc tour.upsell của Master); finance = có quyền cards.* → thấy tiền thu,
  * thanh toán, lịch sử, hoàn / huỷ / in. Master chỉ có tour.upsell: xem DV + lộ trình, bán thêm DV.
  */
-export type CardMe = { id: string; isAdmin: boolean; canEdit: boolean; canCancel: boolean; canUpsell: boolean; finance: boolean; tour: TourMe };
+export type CardMe = { isAdmin: boolean; canEdit: boolean; canCancel: boolean; canUpsell: boolean; finance: boolean; tour: TourMe };
 
 const CARD_DRAWER_WIDTH = 600;
 
@@ -227,8 +227,8 @@ function CardActions({ card, tours, me, onCancelled }: Pick<CardProps, "card" | 
  * Bảng dịch vụ: tên, nhóm · giá, "Đã dùng x/y" (sửa tại chỗ khi `editable`), Upsale · người bán, dòng đã hoàn, đổi / xoá DV, kết quả laser
  * + dòng tổng tiền thẻ (`money` — người không có quyền thẻ, vd Master, chỉ thấy Tổng DV − Voucher = Giá trị, không thấy Đã thu / Công nợ).
  */
-function CardServices({ card, tours, services, staff, editable, money, className }: Pick<CardProps, "card" | "tours" | "services" | "staff"> & {
-  editable: boolean; money: boolean; className?: string;
+function CardServices({ card, tours, services, staff, editable, money }: Pick<CardProps, "card" | "tours" | "services" | "staff"> & {
+  editable: boolean; money: boolean;
 }) {
   const fmtMoney = useMoney();
   const t = useTranslations("cards");
@@ -249,7 +249,7 @@ function CardServices({ card, tours, services, staff, editable, money, className
   // Điện thoại: bỏ cột Upsale (chật), người bán thêm hiện dưới tên DV.
   const mobile = useIsMobile();
   const cols = ["minmax(0,1fr)", "auto", ...(mobile ? [] : ["auto"]), "auto", ...(editable ? ["auto"] : [])].join("_");
-  return <div className={`grid gap-x-4 gap-y-1 ${className ?? ""}`} style={{ gridTemplateColumns: cols.replaceAll("_", " ") }}>
+  return <div className="grid gap-x-4 gap-y-1" style={{ gridTemplateColumns: cols.replaceAll("_", " ") }}>
     <div className="col-span-full grid grid-cols-subgrid border-b border-border px-3 pb-1.5">
       <span className={head}>{t("colService")}</span>
       <span className={head}>{t("usedHeader")}</span>

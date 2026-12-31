@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  appointmentStats, canConfirmShowUp, canSetVisitStatus, validateVisitStatus, appointmentPatchSchema, nearestByCustomer, newCustomerAppointmentIds, salesNotesOf, shownVisitStatus, matchesVisitStatus, ARRIVED_STATUSES, BOOKING_STATUS_VALUES, NO_PURCHASE_REASON_VALUES, VISIT_STATUS_VALUES,
+  appointmentStats, canConfirmShowUp, canSetVisitStatus, validateVisitStatus, appointmentPatchSchema, nearestByCustomer, newCustomerAppointmentIds, salesNotesOf, shownVisitStatus, matchesVisitStatus, BOOKING_STATUS_VALUES, NO_PURCHASE_REASON_VALUES, VISIT_STATUS_VALUES,
 } from "./appointments.ts";
+import { ARRIVED_STATUSES } from "./kpi.ts";
 
 test("lý do không mua nằm chung ghi chú Sales, xếp theo giờ ghi", () => {
   const note = (id: string, at: string) => ({ id, title: null, text: id, at, by: null, by_id: "s1" });

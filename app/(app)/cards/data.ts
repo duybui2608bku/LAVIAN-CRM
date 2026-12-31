@@ -28,7 +28,7 @@ export function cardMe(profile: CurrentProfile): CardMe {
   const isAdmin = profile.role === "admin";
   const can = (p: Permission) => profile.permissions.includes(p);
   return {
-    id: profile.id, isAdmin, canEdit: can("cards.edit"), canCancel: isAdmin && can("cards.delete"),
+    isAdmin, canEdit: can("cards.edit"), canCancel: isAdmin && can("cards.delete"),
     canUpsell: can("cards.edit") || can("tour.upsell"),
     finance: can("cards.view") || can("cards.edit") || can("cards.delete"),
     tour: {

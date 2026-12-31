@@ -108,8 +108,8 @@ export function instagramUsername(u: unknown): string | null {
 
 export const CUSTOMER_OPTIONS: EnumOption[] = definitions.map(
   ([kind, value, label_vi, label_en, label_id, color], sort_order) => ({
-    id: `${kind}-${value}`, kind, value, label_vi, label_en,
-    label_id, icon: null, color, sort_order,
-    is_active: true, created_at: "", updated_at: "",
+    kind, value, label_vi, label_en,
+    label_id, color, sort_order,
+    is_active: true,
   }),
 );

@@ -66,8 +66,6 @@ export type SalesReportData = {
   sellers: SellerRow[];
   /** Lý do khách không mua trong kỳ, nhiều nhất trước; "none" = chưa ghi lý do. */
   reasons: { reason: string; n: number }[];
-  /** Lịch trong kỳ đã qua ngày mà còn Chưa đến → tỉ lệ chốt chưa đúng. */
-  overdue: number;
 };
 
 export function buildSalesReport(input: {
@@ -167,11 +165,6 @@ export function buildSalesReport(input: {
     sellers,
     reasons: [...groupBy(visits.filter((v) => vnDay(v.scheduled_at) >= from && noPurchase(v)), (v) => v.no_purchase_reason ?? "none")]
       .map(([reason, vs]) => ({ reason, n: vs.length })).sort((x, y) => y.n - x.n),
-    // Lịch chưa đến thường chưa có Sales → đếm cả team, kể cả khi Sales xem số của mình.
-    overdue: input.visits.filter((v) => {
-      const day = vnDay(v.scheduled_at);
-      return v.visit_status === "waiting" && day >= from && day <= to && day < today;
-    }).length,
   };
 }
 

@@ -1,14 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { confirmStatus } from "./kpi.ts";
+import { confirmStatus, vnDay } from "./kpi.ts";
 import {
   bookingBreakdown,
   buildTelesalesReport,
   hasActivity,
   staffTotals,
   comparableStaff,
-  vnDay,
   withData,
   type TelesalesAppointment,
   type TelesalesStaff,

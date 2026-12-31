@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — Dọn code không dùng (không đổi chức năng)
+- **Thay đổi:** xoá 53 khoá dịch mỗi ngôn ngữ, prop của component chung mà không nơi nào truyền, trường server trả về không ai đọc (`previous`, `lastError`, `overdue`, `unclaimed`), hàm và kiểu chỉ test dùng (`parseISODate`, bộ lọc `salesId`, `SmaxTag`, `SmaxThread`), CSS `.tag-inline`, `.tag-motion`. Không đụng truy vấn DB, migration, công thức.
+- **File ảnh hưởng:** `messages/*.json`, `components/common/`, `components/{layout,documents,leave,cards,appointments}/`, `lib/`, `types/customer.ts`, `app/globals.css`
+- **Còn dở / ghi chú:** giữ lại vì chưa chắc: `SHOW_TILE_DETAILS` (tạm ẩn), `OLD_CDN` và script chuyển ảnh, cột select không đọc, 7 khoá dịch, trang chuyển hướng cũ `/customers/journey`. Chưa xem trên trang thật.
+
 ### 2026-12-31 — Bảng báo cáo: tiêu đề xám nhạt hơn, dòng Tổng cùng nền
 - **Thay đổi:** lớp `head-gray` đổi sang `--muted` và phủ cả dòng Tổng, gồm ô ghim trái. Áp dụng cho bảng Telesales, Sales, Master và Chi tiết từng ngày.
 - **File ảnh hưởng:** `app/globals.css`, `components/reports/{column-tint,daily-section,telesales-report-view,sales-report-view,master-report-view}`

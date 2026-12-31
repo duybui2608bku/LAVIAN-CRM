@@ -4,18 +4,14 @@ export type EnumKind = (typeof ENUM_KINDS)[number];
 
 /** Một giá trị danh mục (stage/source/potential_status) — định nghĩa trong `CUSTOMER_OPTIONS`. */
 export interface EnumOption {
-  id: string;
   kind: EnumKind;
   value: string;
   label_vi: string;
   label_en: string | null; // không bắt buộc — UI fallback label_vi
   label_id: string | null;
-  icon: string | null; // tên icon Lucide (kebab-case)
   color: string | null; // hex #rrggbb
   sort_order: number;
   is_active: boolean;
-  created_at: string;
-  updated_at: string;
 }
 
 /** Một lần ghi chú của khách hàng (lưu trong cột jsonb `customers.notes`). */
@@ -26,22 +22,6 @@ export interface CustomerNote {
   at: string; // ISO timestamp
   by?: string | null; // tên người ghi (server stamp) — note cũ không có
   by_id?: string | null; // id profile người ghi → tra tên/avatar hiện tại (note cũ không có)
-}
-
-/** Tag SMAX gắn cho khách — lưu nguyên mảng từ event `__SM_FORM_CUSTOMER`. */
-export interface SmaxTag {
-  id?: string;
-  name: string;
-  alias?: string;
-  time?: string; // ISO timestamp
-}
-
-/** Hội thoại SMAX tạo ra lead — lưu từ `data.thread` của event. */
-export interface SmaxThread {
-  id?: string;
-  tid?: string;
-  message?: string;
-  link?: string;
 }
 
 /** Kênh SMAX thứ hai của khách (cột `other_channel`) — vd khách IG chuyển sang WA. */
@@ -77,11 +57,7 @@ export interface Customer {
   full_name: string;
   phone: string;
   social_name: string | null; // tên hiển thị MXH (SMAX name_original)
-  /** Chỉ có ở DB / lead-form — /customers không nạp. */
-  tags?: SmaxTag[];
   thread_link?: string | null; // link hội thoại SMAX (customers.thread->>link)
-  /** Nguyên `data` event SMAX lúc gửi form — chỉ có ở DB, /customers không nạp. */
-  smax_data?: Record<string, unknown> | null;
   /** Rút từ smax_data.customer.instagram.username lúc nạp /customers (không phải cột DB). */
   instagram_username?: string | null;
   /** Kênh thứ hai (null = chỉ 1 kênh). */

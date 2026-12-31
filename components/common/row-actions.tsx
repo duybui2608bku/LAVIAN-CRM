@@ -7,8 +7,6 @@ import { MoreHorizontal } from "lucide-react";
 export type RowAction = {
   icon: ReactNode;
   label: string;
-  /** Số lượng liên quan — chỉ để hiển thị; khoá mục bằng `disabled`. */
-  count?: number;
   disabled?: boolean;
   danger?: boolean;
   onSelect: () => void;
@@ -39,11 +37,6 @@ export function RowActions({
           label: (
             <span className="flex min-w-36 items-center justify-between gap-3">
               {item.label}
-              {item.count ? (
-                <span className="text-xs tabular-nums text-muted-foreground">
-                  {item.count}
-                </span>
-              ) : null}
             </span>
           ),
         })),

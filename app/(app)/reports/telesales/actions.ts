@@ -26,7 +26,6 @@ export interface TelesalesReport {
   data: TelesalesReportData | null;
   /** Kỳ của số liệu này: bảng nhân viên dùng để tải Data đúng kỳ. */
   period: { from: string; to: string };
-  previous: { from: string; to: string };
   /** Lỗi từng nguồn — nguồn lỗi hiện "—", các phần khác vẫn chạy. */
   errors: { fb?: string };
   /** Nguồn "CRM": số lịch sheet cũ tạo trong kỳ không tính (0 = không có). */
@@ -51,7 +50,7 @@ async function loadTelesales(from: string, to: string, source: ReportSource, sta
   const badRange = rangeError(from, to, MAX_DAYS);
   const error = badRange ? await te(...badRange) : null;
   const previous = error ? { from, to } : previousRange(from, to);
-  const out: TelesalesReport = { data: null, period: { from, to }, previous, errors: {}, hidden: 0 };
+  const out: TelesalesReport = { data: null, period: { from, to }, errors: {}, hidden: 0 };
   if (error) return { ...out, error };
 
   const supabase = await createClient();

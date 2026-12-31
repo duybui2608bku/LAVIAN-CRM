@@ -99,12 +99,6 @@ test("không mua: có hẹn mà chưa có thẻ, trừ khách có cọc, lịch 
   assert.deepEqual(r.sellers.map((s) => [s.id, s.noPurchase, s.expected]), [["an", 1, 2], [null, 3, 3]]);
 });
 
-test("lịch quá ngày: chỉ đếm Chưa đến trước hôm nay trong kỳ", () => {
-  const w = (scheduled_at: string) => visit({ visit_status: "waiting", sales: null, scheduled_at });
-  const r = run([], [w("2026-12-16T03:00:00Z"), w("2026-12-16T17:30:00Z"), w("2026-11-20T03:00:00Z"), w("2026-12-20T03:00:00Z")], "an");
-  assert.equal(r.overdue, 1); // 16/12 17:30Z = 17/12 giờ VN = hôm nay
-});
-
 test("Sales chỉ nhận số của mình", () => {
   const r = run(
     [card({ id: "a" }), card({ id: "b", appointment: { sales: binh } })],

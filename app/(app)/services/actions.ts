@@ -43,7 +43,7 @@ export async function updateService(
   }
 }
 
-/** Xóa cứng — nhưng chặn nếu dịch vụ đã dùng trong tour/thẻ (pattern deleteOption). */
+/** Xóa cứng — nhưng chặn nếu dịch vụ đã dùng trong tour/thẻ. */
 export async function deleteService(id: string): Promise<Result> {
   try {
     await requirePermission("services.delete");

@@ -138,13 +138,6 @@
   }
 }
 
-/* Tag có icon: canh icon + chữ trên 1 hàng, cho phép truncate. */
-.tag-inline {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
 @utility surface {
   border-radius: var(--radius-xl);
   border: 1px solid var(--border);
@@ -221,7 +214,7 @@
   .link-pending.is-pending { opacity: 1; transition-delay: 100ms; }
 }
 
-/* React remounts the page on navigation and tags when their value changes. */
+/* React remounts the page on navigation. */
 @keyframes page-enter {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
@@ -244,7 +237,6 @@
   }
   .page-motion > :nth-child(2) { animation-delay: 35ms; }
   .page-motion > :nth-child(3) { animation-delay: 70ms; }
-  .tag-motion { animation: tag-enter 160ms ease-out; }
   .page-motion .ant-table-cell { transition: background-color 160ms ease; }
 }
 /* Hoạt ảnh thời tiết ở header (components/layout/weather-art.tsx). Chớp ≤ 2 nháy mỗi 6 giây: an toàn cho người nhạy ánh sáng. */

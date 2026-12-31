@@ -9,12 +9,12 @@ export const DASH = <span className="text-muted-foreground">—</span>;
 
 /**
  * Icon mở drawer — bảng không bấm dòng, mở drawer bằng icon: chỉ hiện khi hover dòng (bảng cần `rowClassName="group"`),
- * máy cảm ứng / thẻ điện thoại (`always`) luôn hiện. Không lan click ra ngoài. Chỉ dùng trong Client Component.
+ * máy cảm ứng luôn hiện. Không lan click ra ngoài. Chỉ dùng trong Client Component.
  */
-export function OpenIcon({ label, onClick, always }: { label: string; onClick: () => void; always?: boolean }) {
+export function OpenIcon({ label, onClick }: { label: string; onClick: () => void }) {
   return <Button type="text" size="small" aria-label={label} title={label} icon={<PanelRightOpen className="size-4" />}
     onClick={(e) => { e.stopPropagation(); onClick(); }}
-    className={always ? "shrink-0" : "shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"} />;
+    className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100" />;
 }
 
 /**
