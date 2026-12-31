@@ -154,11 +154,11 @@ export function CustomersManager({
     setPage(1);
   }
 
-  // Option cho Select lọc: active + giá trị hiện tại (kể cả inactive), theo sort_order.
+  // Option cho Select lọc: active, theo sort_order.
   // Chữ trần — tag màu chỉ ở ô hiển thị trên bảng (`tagFor`).
-  const kindOptions = (kind: EnumKind, current?: string | null): SelectOption[] =>
+  const kindOptions = (kind: EnumKind): SelectOption[] =>
     options
-      .filter((o) => o.kind === kind && (o.is_active || o.value === current))
+      .filter((o) => o.kind === kind && o.is_active)
       .sort((a, b) => a.sort_order - b.sort_order)
       .map((o) => ({ value: o.value, label: optionLabel(o, locale) }));
 

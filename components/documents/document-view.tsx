@@ -32,7 +32,7 @@ export const COMMENTS_COOKIE = "doc_comments";
 
 const when = (iso: string) => dayjs(iso).format("DD/MM/YYYY HH:mm");
 
-type CurrentUser = { id: string; user_name: string; avatar_url: string | null };
+type CurrentUser = { id: string; avatar_url: string | null };
 
 export function DocumentView({
   doc,
@@ -295,7 +295,6 @@ function Comments({
                       <Composer
                         key={replyTo.name}
                         user={currentUser}
-                        small
                         autoFocus
                         placeholder={t("replyPlaceholder", { name: replyTo.name })}
                         onSend={(body) => addComment(documentId, body, root.id)}
@@ -316,7 +315,6 @@ function Comments({
       <div className="border-t border-border p-3">
         <Composer
           user={currentUser}
-          small
           placeholder={t("commentPlaceholder")}
           onSend={(body) => addComment(documentId, body)}
         />
@@ -381,7 +379,6 @@ function CommentItem({
 function Composer({
   user,
   placeholder,
-  small,
   autoFocus,
   onSend,
   onSent,
@@ -389,7 +386,6 @@ function Composer({
 }: {
   user: CurrentUser;
   placeholder: string;
-  small?: boolean;
   autoFocus?: boolean;
   onSend: (body: string) => Promise<{ error?: string }>;
   onSent?: () => void;
@@ -410,12 +406,12 @@ function Composer({
   };
 
   return (
-    // Avatar · ô nhập · nút gửi căn giữa theo chiều dọc; bản nhỏ (pane bình luận, trả lời) cho màn hẹp.
+    // Avatar · ô nhập · nút gửi căn giữa theo chiều dọc.
     <div className="flex items-center gap-2">
-      <UserAvatar src={user.avatar_url} size={small ? 24 : 32} />
+      <UserAvatar src={user.avatar_url} size={24} />
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
         <Input.TextArea
-          size={small ? "small" : "middle"}
+          size="small"
           value={body}
           autoFocus={autoFocus}
           onChange={(e) => setBody(e.target.value)}
@@ -433,10 +429,10 @@ function Composer({
           loading={sending}
           disabled={!body.trim()}
           onClick={send}
-          size={small ? "small" : "middle"}
+          size="small"
           aria-label={t("send")}
           title={`${t("send")} (Ctrl+Enter)`}
-          icon={<SendHorizontal className={small ? "size-3.5" : "size-4"} />}
+          icon={<SendHorizontal className="size-3.5" />}
         />
       </div>
     </div>

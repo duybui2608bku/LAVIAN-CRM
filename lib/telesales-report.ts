@@ -1,6 +1,6 @@
 /**
  * Báo cáo Leader Telesales (/reports/telesales) — hàm thuần, có test (lib/telesales-report.test.ts).
- * Ngày là chuỗi `YYYY-MM-DD` theo giờ VN/WIB (UTC+7). Không import runtime từ file khác (node --test).
+ * Ngày là chuỗi `YYYY-MM-DD` theo giờ VN/WIB (UTC+7).
  *
  * Định nghĩa (kỳ = [from, to]):
  *  - Booking       = lịch có NGÀY TẠO trong kỳ.
@@ -20,8 +20,6 @@
 import { addDays } from "./date-presets.ts";
 import { confirmStatus, isArrived, scheduledIn, vnDay } from "./kpi.ts";
 import { staffAlias, type StaffSmax } from "./smax-inbox.ts";
-
-export { vnDay };
 
 export type TelesalesAppointment = {
   id: string;

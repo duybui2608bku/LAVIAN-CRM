@@ -9,17 +9,15 @@ export function SearchInput({
   value,
   onChange,
   placeholder,
-  className,
 }: {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
-  className?: string;
 }) {
   return (
     <Input
       allowClear
-      className={className ?? "w-full sm:max-w-64"}
+      className="w-full sm:max-w-64"
       prefix={<Search className="size-4 text-muted-foreground" />}
       placeholder={placeholder}
       aria-label={placeholder}

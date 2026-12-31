@@ -54,15 +54,9 @@ export function PageHeader({
  * Hàng bộ lọc. Thứ tự: nút chính → khoảng ngày → tìm kiếm → ô chọn → Xoá bộ lọc; lọc nhanh dùng FilterTabs ở hàng trên.
  * Bề rộng ô chọn / ô ngày và lưới 2 cột trên điện thoại do `.page-toolbar` (globals.css) lo — trang con không tự đặt `w-*`.
  */
-export function PageToolbar({
-  className,
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
+export function PageToolbar({ children }: { children: React.ReactNode }) {
   return (
-    <div className={cn("page-toolbar", className)}>
+    <div className="page-toolbar">
       {children}
     </div>
   );

@@ -13,7 +13,6 @@ export function ConfirmAction({
   okText,
   cancelText,
   danger = true,
-  disabled,
   onConfirm,
   children,
 }: {
@@ -22,7 +21,6 @@ export function ConfirmAction({
   okText?: string;
   cancelText?: string;
   danger?: boolean;
-  disabled?: boolean;
   onConfirm: () => void | Promise<unknown>;
   children: React.ReactElement;
 }) {
@@ -33,7 +31,6 @@ export function ConfirmAction({
       okText={okText}
       cancelText={cancelText}
       okButtonProps={{ danger }}
-      disabled={disabled}
       onConfirm={onConfirm}
       placement="bottomRight"
     >

@@ -43,7 +43,7 @@ export interface AdsStats {
   potential: PotentialCounts | null;
   /** "WA-xxxx" đã nối Pancake (tra được ad_id) — số khác hiện "—" ở dòng Biết nguồn QC. */
   pancakeWa: string[];
-  errors: { fb?: string; campaigns?: string; db?: string; potential?: string; pancake?: string };
+  errors: { fb?: string; campaigns?: string; potential?: string; pancake?: string };
   error?: string;
 }
 
@@ -139,9 +139,8 @@ export async function updateCampaignStatus(
 export interface AdsHealth {
   /** Token còn ≤ 5 ngày hoặc đã hết hạn (âm). Chỉ số ngày — không bao giờ trả token. */
   tokens: { name: string; env: string; days: number }[];
-  /** Sự kiện Meta chưa gửi được trong 60 ngày + lý do gần nhất. */
+  /** Sự kiện Meta chưa gửi được trong 60 ngày. */
   unsent: number;
-  lastError: string | null;
   error?: string;
 }
 
@@ -163,11 +162,10 @@ export async function getAdsHealth(): Promise<AdsHealth> {
     return {
       tokens,
       unsent: events.count ?? 0,
-      lastError: events.data?.[0]?.error ?? null,
       ...(events.error ? { error: normalizeError(events.error).message } : {}),
     };
   } catch (err) {
-    return { tokens: [], unsent: 0, lastError: null, error: normalizeError(err).message };
+    return { tokens: [], unsent: 0, error: normalizeError(err).message };
   }
 }
 

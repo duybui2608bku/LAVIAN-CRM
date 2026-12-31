@@ -59,7 +59,7 @@ const peopleOf = (r: Row) => (r.kind === "tour" ? [r.tour.technician_id] : [r.up
  * admin xem tất cả + lọc nhân viên. Tag Loại phân biệt Tour / Upsale. Tổng upsale bỏ DV đã hoàn / thẻ huỷ.
  */
 export function UpsellsView({ me, range, rows, tours, staff }: {
-  me: { id: string; isAdmin: boolean };
+  me: { isAdmin: boolean };
   range: DateRange;
   rows: UpsellRow[];
   tours: HistoryTour[];

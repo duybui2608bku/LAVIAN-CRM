@@ -17,9 +17,6 @@ export function ClearableSelect({
   clearable = true,
   ariaLabel,
   className,
-  disabled,
-  size,
-  variant,
   searchable,
 }: {
   value?: string | null;
@@ -29,9 +26,6 @@ export function ClearableSelect({
   clearable?: boolean;
   ariaLabel?: string;
   className?: string;
-  disabled?: boolean;
-  size?: "small" | "middle";
-  variant?: "outlined" | "borderless" | "filled";
   /** Lọc theo label dạng chữ hoặc title khi label có avatar. */
   searchable?: boolean | "title";
 }) {
@@ -44,9 +38,6 @@ export function ClearableSelect({
       allowClear={clearable}
       aria-label={ariaLabel}
       className={className}
-      disabled={disabled}
-      size={size}
-      variant={variant}
       popupMatchSelectWidth={false}
       showSearch={searchable ? { optionFilterProp: searchable === "title" ? "title" : "label" } : undefined}
     />

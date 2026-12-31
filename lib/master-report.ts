@@ -50,8 +50,6 @@ export type MasterReportData = {
   prev: MasterStats;
   days: { date: string; tours: number; fresh: number }[];
   masters: MasterRow[];
-  /** Tour trong kỳ đã qua ngày mà chưa Master nào nhận → số tour và công đang thiếu. */
-  unclaimed: number;
 };
 
 export function buildMasterReport(input: {
@@ -131,6 +129,5 @@ export function buildMasterReport(input: {
       .map((p) => ({ id: p.id, name: p.user_name, avatar_url: p.avatar_url, ...statsOf(from, to, p.id) }))
       .filter((r) => working.has(r.id) || r.tours || r.upsales || r.ratings.total)
       .sort((x, y) => y.tours - x.tours || y.commission - x.commission),
-    unclaimed: input.tours.filter((t) => !t.technician_id && t.tour_date >= from && t.tour_date <= to && t.tour_date < today).length,
   };
 }

@@ -10,7 +10,6 @@ const base: Customer = {
   phone: "0900123456",
   social_name: null,
   picture: null,
-  tags: [],
   thread: null,
   source: "instagrams",
   stage: "consulting",
@@ -47,15 +46,6 @@ test("lọc theo tỉnh (region_code tỉnh hoặc huyện/TP)", () => {
   assert.equal(matchesCustomerFilters({ ...base, region_code: null }, { province: "31" }), false);
 });
 
-test("lọc theo Sales", () => {
-  assert.equal(matchesCustomerFilters(base, { salesId: "sales-1" }), true);
-  assert.equal(matchesCustomerFilters(base, { salesId: "sales-2" }), false);
-  assert.equal(
-    matchesCustomerFilters({ ...base, sales_id: null }, { salesId: "sales-1" }),
-    false,
-  );
-});
-
 test("khoảng ngày created_at (bao gồm biên)", () => {
   assert.equal(matchesCustomerFilters(base, { from: "2026-07-05" }), true);
   assert.equal(matchesCustomerFilters(base, { from: "2026-07-06" }), false);
@@ -69,7 +59,6 @@ test("khoảng ngày created_at (bao gồm biên)", () => {
 
 test("optionLabel theo locale, fallback vi", () => {
   const opt: EnumOption = {
-    id: "o1",
     kind: "stage",
     value: "new_lead",
     label_vi: "Khách mới",
@@ -77,8 +66,6 @@ test("optionLabel theo locale, fallback vi", () => {
     label_id: "Prospek baru",
     sort_order: 10,
     is_active: true,
-    created_at: "",
-    updated_at: "",
   };
   assert.equal(optionLabel(opt, "vi"), "Khách mới");
   assert.equal(optionLabel(opt, "en"), "New lead");

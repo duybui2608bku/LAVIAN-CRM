@@ -33,12 +33,11 @@ test("kpiResult: chi phí thấp hơn là đạt, sát mục tiêu không hiện
 
 test("monthProgress: số của demo (27/12, 1,6 / 2 tỷ)", () => {
   const p = monthProgress(1_600_000_000, 2_000_000_000, "2026-12-27");
-  assert.deepEqual([p.left, p.share, p.missing, p.perDay], [4, 0.8, 400_000_000, 100_000_000]);
+  assert.deepEqual([p.left, p.missing, p.perDay], [4, 400_000_000, 100_000_000]);
   assert.equal(Math.round(p.forecast / 1e7), 184);
   assert.equal(p.time.toFixed(3), "0.871");
   assert.equal(monthProgress(5, 10, "2026-12-31").perDay, null); // hết tháng
   assert.equal(monthProgress(12, 10, "2026-12-30").missing, 0);
-  assert.equal(monthProgress(12, null, "2026-12-30").share, null);
   assert.deepEqual([monthEnd("2028-02-10"), monthEnd("2026-12-01")], ["2028-02-29", "2026-12-31"]);
 });
 

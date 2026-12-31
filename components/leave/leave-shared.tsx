@@ -39,17 +39,16 @@ export function LeaveKindLabel({ kind }: { kind: LeaveKind }) {
 }
 
 /** "10/12 → 12/12/2026 · 3 ngày" / "10/12/2026 · Sáng". */
-export function LeaveRangeText({ r, withDays = true }: {
+export function LeaveRangeText({ r }: {
   r: Pick<LeaveRequest, "start_date" | "end_date" | "period">;
-  withDays?: boolean;
 }) {
   const t = useTranslations("leave");
   const s = dayjs(r.start_date);
   const e = dayjs(r.end_date);
   const range = r.start_date === r.end_date ? s.format("DD/MM/YYYY")
     : `${s.format(s.year() === e.year() ? "DD/MM" : "DD/MM/YYYY")} → ${e.format("DD/MM/YYYY")}`;
-  const tail = r.period !== "full" ? t(`period_${r.period}`) : withDays ? t("days", { n: leaveDays(r) }) : null;
-  return <span className="tabular-nums">{range}{tail && <span className="text-muted-foreground"> · {tail}</span>}</span>;
+  const tail = r.period !== "full" ? t(`period_${r.period}`) : t("days", { n: leaveDays(r) });
+  return <span className="tabular-nums">{range}<span className="text-muted-foreground"> · {tail}</span></span>;
 }
 
 /** Thẻ đơn nghỉ trên điện thoại: người xin (trang duyệt) hoặc loại nghỉ + trạng thái, ngày, lý do; nút chia đều ở đáy thẻ. */

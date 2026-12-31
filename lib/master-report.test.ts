@@ -39,7 +39,7 @@ test("tour sắp tới chưa tính là đã làm; chưa ai nhận chỉ đếm t
     tour({ id: "3", technician_id: null, tour_date: "2026-12-23" }), tour({ id: "4", technician_id: null, tour_date: "2026-12-24" }),
     tour({ id: "5", technician_id: null, tour_date: "2026-11-23" }),
   ]);
-  assert.deepEqual([r.cur.tours, r.unclaimed], [1, 1]);
+  assert.equal(r.cur.tours, 1);
   assert.equal(r.days.length, 31);
   assert.deepEqual(r.days.filter((d) => d.tours), [{ date: "2026-12-24", tours: 1, fresh: 1 }]);
 });

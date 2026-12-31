@@ -61,7 +61,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
       liked={!!mine.data}
       pdfUrl={pdf?.data?.signedUrl ?? null}
       videoUrl={video?.data?.signedUrl ?? null}
-      currentUser={{ id: profile.id, user_name: profile.user_name || profile.email, avatar_url: profile.avatar_url }}
+      currentUser={{ id: profile.id, avatar_url: profile.avatar_url }}
       isAdmin={profile.role === "admin"}
     />
   );

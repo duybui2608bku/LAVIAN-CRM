@@ -27,7 +27,6 @@ export type VoucherLogRow = {
   issued_on: string;
   created_at: string;
   created_by: string | null;
-  customer_id: string;
   customer_name: string | null;
   customer_phone: string | null;
   card_id: string | null;

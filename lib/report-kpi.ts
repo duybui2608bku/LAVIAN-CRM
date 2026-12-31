@@ -99,7 +99,6 @@ export function monthProgress(revenue: number, target: number | null, asOf: stri
   return {
     left,
     time: passed / days,
-    share: target == null ? null : revenue / target,
     missing,
     perDay: missing != null && left ? missing / left : null,
     forecast: (revenue / passed) * days,

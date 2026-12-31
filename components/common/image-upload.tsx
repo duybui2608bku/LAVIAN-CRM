@@ -34,6 +34,8 @@ export async function uploadImage(file: File, { kind, token }: { kind?: FileKind
   return url;
 }
 
+const MAX_SIZE_MB = 10;
+
 export interface ImageUploadProps {
   /** URL ảnh hiện tại (public URL). */
   value?: string | null;
@@ -41,8 +43,6 @@ export interface ImageUploadProps {
   onChange?: (url: string | null) => void;
   /** Đang tải ảnh lên — form phải chờ rồi mới cho lưu, nếu không sẽ lưu thiếu ảnh. */
   onBusyChange?: (busy: boolean) => void;
-  maxSizeMb?: number;
-  disabled?: boolean;
   className?: string;
   /** Nhãn hiển thị khi chưa có ảnh. */
   label?: string;
@@ -64,8 +64,6 @@ export function ImageUpload({
   value,
   onChange,
   onBusyChange,
-  maxSizeMb = 10,
-  disabled,
   className,
   label,
   paste = false,
@@ -77,15 +75,14 @@ export function ImageUpload({
   const [busy, setBusy] = useState(false);
   const [local, setLocal] = useState<{ url: string; src: string } | null>(null); // ảnh vừa tải: hiện ngay từ máy
   const inputRef = useRef<HTMLInputElement>(null);
-  const locked = disabled || busy;
 
   const onFile = async (file: File) => {
     if (!file.type.startsWith("image/")) {
       toast.error(t("imageRequired"));
       return;
     }
-    if (file.size > maxSizeMb * 1024 * 1024) {
-      toast.error(t("imageTooLarge", { mb: maxSizeMb }));
+    if (file.size > MAX_SIZE_MB * 1024 * 1024) {
+      toast.error(t("imageTooLarge", { mb: MAX_SIZE_MB }));
       return;
     }
     setBusy(true);
@@ -103,11 +100,11 @@ export function ImageUpload({
   };
 
   const pick = () => {
-    if (!locked) inputRef.current?.click();
+    if (!busy) inputRef.current?.click();
   };
 
   const onPaste = (e: React.ClipboardEvent) => {
-    if (locked) return;
+    if (busy) return;
     const file = Array.from(e.clipboardData.files).find((f) => f.type.startsWith("image/"));
     if (!file) return;
     e.preventDefault();
@@ -135,9 +132,8 @@ export function ImageUpload({
       />
       <div
         role="button"
-        tabIndex={disabled ? -1 : 0}
+        tabIndex={0}
         aria-label={label ?? t("uploadImage")}
-        aria-disabled={disabled}
         onClick={paste ? undefined : pick}
         onDoubleClick={paste ? pick : undefined}
         onPaste={paste ? onPaste : undefined}
@@ -149,11 +145,10 @@ export function ImageUpload({
         }}
         className={cn(
           "group relative flex aspect-square w-32 items-center justify-center overflow-hidden rounded border border-dashed border-border bg-muted/40 text-muted-foreground outline-none transition-colors",
-          !disabled && "cursor-pointer hover:border-primary hover:text-primary",
+          "cursor-pointer hover:border-primary hover:text-primary",
           // Chế độ dán: ô đang chọn viền liền + màu primary để biết Ctrl+V sẽ vào đây.
-          !disabled && "focus-visible:border-primary",
-          paste && !disabled && "focus:border-solid focus:border-primary focus:text-primary",
-          disabled && "cursor-not-allowed opacity-60",
+          "focus-visible:border-primary",
+          paste && "focus:border-solid focus:border-primary focus:text-primary",
           className,
         )}
       >
@@ -166,17 +161,15 @@ export function ImageUpload({
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={local?.url === value ? local.src : previewSrc || value} alt="" className="size-full object-cover" draggable={false} />
-            {!disabled && (
-              <Button
-                size="small"
-                shape="circle"
-                aria-label={t("removeImage")}
-                icon={<X className="size-3.5" />}
-                onClick={remove}
-                onDoubleClick={(e) => e.stopPropagation()}
-                className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
-              />
-            )}
+            <Button
+              size="small"
+              shape="circle"
+              aria-label={t("removeImage")}
+              icon={<X className="size-3.5" />}
+              onClick={remove}
+              onDoubleClick={(e) => e.stopPropagation()}
+              className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+            />
           </>
         ) : (
           <div className="flex flex-col items-center gap-1 px-2 text-center">
