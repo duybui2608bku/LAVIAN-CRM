@@ -9,13 +9,14 @@ import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { DateRange } from "@/lib/date-presets";
 import { cn } from "@/lib/utils";
 
-/** Đầu trang của mọi báo cáo: ô ngày + Tải lại cùng 1 hàng, không tiêu đề (điện thoại: ô ngày giãn hết chỗ, nút chỉ còn icon). `children` = bộ lọc thêm. */
-export function ReportToolbar({ range, onRangeChange, pending, onReload, children }: {
+/** Đầu trang của mọi báo cáo: ô ngày + Tải lại cùng 1 hàng, không tiêu đề (điện thoại: ô ngày giãn hết chỗ, nút chỉ còn icon). `children` = bộ lọc thêm, `end` = phần sau nút Tải lại. */
+export function ReportToolbar({ range, onRangeChange, pending, onReload, children, end }: {
   range: DateRange;
   onRangeChange: (range: DateRange) => void;
   pending: boolean;
   onReload: () => void;
   children?: React.ReactNode;
+  end?: React.ReactNode;
 }) {
   const t = useTranslations("reports");
   const mobile = useIsMobile();
@@ -34,6 +35,7 @@ export function ReportToolbar({ range, onRangeChange, pending, onReload, childre
       >
         {mobile ? null : t("refresh")}
       </Button>
+      {end}
     </div>
   );
 }

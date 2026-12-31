@@ -77,6 +77,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — Bảng Telesales, Sales, Master: bỏ hàng nhóm màu, tiêu đề nền xám
+- **Thay đổi:** 3 bảng nhân viên (trang Báo cáo và trang báo cáo riêng) còn 1 hàng tiêu đề, nền xám đậm hơn bảng thường (lớp `head-gray` ở `globals.css`). Vạch dọc giữa các nhóm cột giữ nguyên. Xoá khoá dịch `group` của `telesales`, `salesReport`, `masterReport`.
+- **File ảnh hưởng:** `components/reports/{column-tint,telesales-report-view,sales-report-view,master-report-view}`, `app/globals.css`, `messages/*.json`, `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
+### 2026-12-31 — Báo cáo: thanh Mục tiêu tháng lên cùng hàng ô ngày
+- **Thay đổi:** thanh gọn còn 2 dòng chữ, nằm sau nút Tải lại; chỗ trống dưới 800px thì tự xuống hàng riêng. Bỏ nút Đặt KPI, thay bằng bánh răng ở cuối thanh (chỉ quản trị viên). Số dưới tên thanh là KPI tháng; doanh thu, số ngày còn lại xem khi rê chuột. Bỏ vạch thời gian trên thanh.
+- **File ảnh hưởng:** `components/reports/{report-overview,reports-view,report-toolbar}.tsx`, `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
 ### 2026-12-31 — Báo cáo: tỉ lệ cạnh số, thêm ô Lịch hẹn mới, bỏ ô Không đến (openspec reports-overview-kpi)
 - **Thay đổi:** các ô Booking và lịch hiện tỉ lệ chữ nhỏ cạnh số ("6 - 3%"): Tổng Booking / Tin nhắn; Booking mới, cũ / Tổng Booking; Lịch hẹn mới, Hủy / Đổi, Khách đến / Lịch hẹn; Khách mua, Không mua / Khách đến. Lịch hẹn mới (`newDue`) = ngày hẹn và ngày tạo Booking cùng trong kỳ, đứng sau Lịch hẹn. Dòng phụ, thanh, KPI vẫn ẩn (`SHOW_TILE_DETAILS`).
 - **File ảnh hưởng:** `lib/reports.ts`, `app/(app)/reports/actions.ts`, `components/reports/{report-overview,reports-view}.tsx`, `messages/*.json`, `lib/assistant-knowledge.ts`

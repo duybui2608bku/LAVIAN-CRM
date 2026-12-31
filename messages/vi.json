@@ -836,11 +836,6 @@
     "trend": "Xu hướng Booking",
     "staffTitle": "Hiệu suất nhân viên Telesales",
     "rank": "Hạng {n}",
-    "group": {
-      "messages": "Tin nhắn",
-      "booking": "Booking",
-      "results": "Kết quả lịch hẹn"
-    },
     "col": {
       "staff": "Nhân viên",
       "data": "Tin nhắn mới",
@@ -2034,12 +2029,6 @@
     "bought": "Khách mua",
     "allSellers": "Tất cả nhân viên",
     "revenueShare": "Tỷ trọng doanh thu",
-    "group": {
-      "customers": "Khách hàng",
-      "revenue": "Doanh thu và thanh toán",
-      "performance": "Hiệu quả bán hàng",
-      "income": "Thu nhập"
-    },
     "sub": {
       "bought": "{pct} mua",
       "paid": "{pct} đã thu",
@@ -2068,12 +2057,6 @@
     "totalTours": "Tổng tour",
     "bills": "{n} hoá đơn",
     "allMasters": "Mọi Master",
-    "group": {
-      "work": "Lượt thực hiện",
-      "revenue": "Doanh thu",
-      "revenueCommission": "Doanh thu và hoa hồng",
-      "rating": "Đánh giá của khách hàng"
-    },
     "rating": {
       "good": "Tốt",
       "neutral": "Trung tính",

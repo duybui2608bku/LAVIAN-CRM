@@ -4,7 +4,7 @@ import * as React from "react";
 import { Alert, Button, Segmented, Table, Tooltip } from "antd";
 import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronDown, Filter, Info, Target } from "lucide-react";
+import { ChevronDown, Filter, Info } from "lucide-react";
 
 import { getReport, type Report } from "@/app/(app)/reports/actions";
 import { useCurrency } from "@/components/common/currency";
@@ -24,7 +24,7 @@ import { ReportBreakdown } from "@/components/reports/report-breakdown";
 import { FunnelChart } from "@/components/reports/telesales-charts";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { KpiDrawer } from "@/components/reports/kpi-drawer";
-import { ReportOverview } from "@/components/reports/report-overview";
+import { MonthGoal, ReportOverview } from "@/components/reports/report-overview";
 import { TrendSection } from "@/components/reports/trend-section";
 import { monthOf, statsOf } from "@/lib/report-kpi";
 import { formatPct } from "@/lib/percent";
@@ -138,11 +138,11 @@ export function ReportsView({ canEditKpi }: { canEditKpi: boolean }) {
   return (
     <>
       <ReportToolbar range={{ from: range.from, to }} onRangeChange={(r) => { setRange(r); setAllDays(false); setTrendTab(null); }}
-        pending={pending} onReload={() => { load(); setReloads((n) => n + 1); }}>
+        pending={pending} onReload={() => { load(); setReloads((n) => n + 1); }}
+        end={<MonthGoal report={report} pending={pending} onSetKpi={canEditKpi ? () => setEditing(true) : undefined} />}>
         {/* Nguồn: CRM / dữ liệu cũ import từ Google Sheet (khách, lịch hẹn, thẻ có sheet_ref). */}
         {SHEET_ENABLED && <Segmented<ReportSource> aria-label={t("dataSource")} value={source} onChange={setSource}
           options={REPORT_SOURCES.map((s) => ({ value: s, label: t(`dataSources.${s}`) }))} />}
-        {canEditKpi ? <Button icon={<Target className="size-4" />} disabled={!report?.kpis} onClick={() => setEditing(true)}>{t("kpi.title")}</Button> : null}
       </ReportToolbar>
 
       {report?.error ? <Alert type="error" showIcon title={report.error} /> : null}
@@ -175,8 +175,7 @@ export function ReportsView({ canEditKpi }: { canEditKpi: boolean }) {
         />
       ) : null}
 
-      <ReportOverview report={report} cur={cur && statsOf(cur)} prev={prev && statsOf(prev)} from={range.from} to={to} pending={pending}
-        onSetKpi={canEditKpi ? () => setEditing(true) : undefined} />
+      <ReportOverview report={report} cur={cur && statsOf(cur)} prev={prev && statsOf(prev)} from={range.from} to={to} pending={pending} />
       {editing ? <KpiDrawer rows={report?.kpis ?? []} month={monthOf(to)} onClose={() => setEditing(false)} onSaved={load} /> : null}
 
       <div className={cn("grid gap-4 md:grid-cols-2", wideTrend

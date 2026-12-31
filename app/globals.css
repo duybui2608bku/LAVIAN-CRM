@@ -321,6 +321,11 @@
   font-size: var(--text-xs);
   font-weight: 500;
 }
+/* Bảng báo cáo nhiều cột: tiêu đề nền xám, đè cả màu cột đang sắp xếp. */
+.head-gray .ant-table-thead > tr > th {
+  background: color-mix(in oklab, var(--muted), var(--foreground) 8%) !important;
+  color: var(--foreground) !important;
+}
 .ant-table-wrapper .ant-table-pagination.ant-pagination {
   margin: 0;
   padding: 10px 14px;

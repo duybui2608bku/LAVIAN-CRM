@@ -5,7 +5,7 @@ Biểu đồ, nhóm cột và biểu tượng số liệu SHALL chỉ dùng tím
 
 #### Scenario: Bảng Telesales dưới biểu đồ Theo ngày
 - **WHEN** quản trị viên mở trang Báo cáo
-- **THEN** nhóm Tin nhắn màu tím, Booking màu cam, Kết quả lịch hẹn màu hồng, trùng 3 màu cột của biểu đồ
+- **THEN** cột của biểu đồ dùng 3 màu tím, cam, hồng; hàng tiêu đề bảng nền xám, không tô màu theo nhóm cột
 
 #### Scenario: Biểu đồ có hơn 3 mục
 - **WHEN** biểu đồ tròn có 4 mục trở lên
