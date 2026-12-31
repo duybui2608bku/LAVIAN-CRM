@@ -175,7 +175,8 @@ export function ReportsView({ canEditKpi }: { canEditKpi: boolean }) {
         />
       ) : null}
 
-      <ReportOverview report={report} cur={cur && statsOf(cur)} prev={prev && statsOf(prev)} from={range.from} to={to} pending={pending} />
+      <ReportOverview report={report} cur={cur && statsOf(cur)} prev={prev && statsOf(prev)} from={range.from} to={to} pending={pending}
+        onSetKpi={canEditKpi ? () => setEditing(true) : undefined} />
       {editing ? <KpiDrawer rows={report?.kpis ?? []} month={monthOf(to)} onClose={() => setEditing(false)} onSaved={load} /> : null}
 
       <div className={cn("grid gap-4 md:grid-cols-2", wideTrend

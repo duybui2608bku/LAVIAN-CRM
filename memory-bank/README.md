@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — Báo cáo: thanh Mục tiêu tháng theo demo
+- **Thay đổi:** thanh luôn đủ khung như demo (nền tím nhạt, thanh tiến độ, vạch thời gian, Còn thiếu, Cần đạt mỗi ngày, Dự báo) kể cả khi chưa đặt KPI: số cần KPI hiện "—", quản trị viên có nút Đặt KPI ngay trên thanh. Nền tím chỉ dùng ở thanh này, các ô số vẫn nền trắng.
+- **File ảnh hưởng:** `components/reports/{report-overview,reports-view}.tsx`, `lib/assistant-knowledge.ts`
+- **Còn dở / ghi chú:** DB thật chưa có KPI nào. Chưa xem trên trang thật có đăng nhập.
+
 ### 2026-12-31 — Ô số ở Báo cáo không vỡ dòng trên màn nhỏ
 - **Thay đổi:** chữ nhãn, dòng phụ, số trong `StatRow` co theo bề ngang ô (9–11px, số 13–20px) từ 840px; dòng phụ và % tăng giảm luôn cùng 1 dòng, dài quá thì cắt "…" (rê chuột xem đủ). Ô Hủy / Đổi lịch chỉ hiện 2 số "15 / 16". Áp dụng cả Báo cáo Sales, Quản lý bán hàng.
 - **File ảnh hưởng:** `components/common/stat-card.tsx`, `components/reports/report-overview.tsx`, `lib/assistant-knowledge.ts`
