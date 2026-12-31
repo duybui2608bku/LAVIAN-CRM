@@ -269,13 +269,13 @@ export function AppointmentsManager({ appointments, customers, staff, services, 
         {m.due ? line(t("due"), <DueText due={m.due} />) : null}
       </div>;
     } },
-    // Nhân sự: Telesales, Sales xếp dọc bên trái, Master ngay bên phải (cột trái rộng cố định: các dòng thẳng hàng mà không cách xa khi bảng giãn);
+    // Nhân sự: Telesales, Sales xếp dọc bên trái, Master ngay bên phải, ngang hàng người đầu tiên (cột trái rộng cố định: các dòng thẳng hàng mà không cách xa khi bảng giãn);
     // người chưa gán thì bỏ qua, hover thấy vai trò. Chỉ xem — đổi Sales / Master trong drawer.
     { title: t("staffColumn"), width: 220, render: (_, row) => {
       if (!row.staff_id && !row.sales_id && !row.technician_id) return DASH;
       const person = (role: "staff" | "sales" | "master", id: string | null) =>
         id ? <span title={t(role)} className="flex min-w-0">{staffName(staff, id)}</span> : null;
-      return <div className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-2">
+      return <div className="grid grid-cols-[7rem_minmax(0,1fr)] items-start gap-x-2">
         <div className="flex min-w-0 flex-col gap-1">{person("staff", row.staff_id)}{person("sales", row.sales_id)}</div>
         {person("master", row.technician_id)}
       </div>;

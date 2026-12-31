@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — Tiêu đề mọi bảng màu đen, Master căn góc trên
+- **Thay đổi:** tiêu đề cột của mọi bảng dùng màu chữ chính thay cho xám. Cột Nhân sự ở Quản lý bán hàng: Master ngang hàng người đầu tiên, không căn giữa.
+- **File ảnh hưởng:** `components/common/antd-provider.tsx`, `app/globals.css`, `components/{appointments/appointments-manager,upsells/upsells-view}.tsx`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
 ### 2026-12-31 — Quản lý bán hàng: 12 ô số theo demo, tách khách mới và khách cũ (openspec sales-management-stats)
 - **Thay đổi:** hàng 1 là tiền của mọi lịch (Doanh thu, Thực thu, Công nợ, AOV, Upsale) và ô Khách cũ màu cam (doanh thu, Lịch hẹn, Đã đến). Hàng 2 chỉ đếm khách mới: Lịch hẹn, Khách đến, Khách mua, Khách huỷ, Khách đổi lịch, Chưa đến. Bỏ ô Tổng KH.
 - **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`, `components/common/stat-card.tsx`, `lib/{appointments,appointments.test,assistant-knowledge}.ts`, `messages/*.json`

@@ -119,7 +119,7 @@ function buildTheme(dark: boolean, touch: boolean): ThemeConfig {
       Form: { itemMarginBottom: 16, verticalLabelPadding: "0 0 6px" },
       Table: {
         headerBg: c.colorBgContainer,
-        headerColor: c.colorTextSecondary,
+        headerColor: c.colorText,
         headerSplitColor: "transparent",
         headerSortActiveBg: c.colorFillTertiary,
         headerSortHoverBg: c.colorFillTertiary,
