@@ -312,9 +312,6 @@ function Experience({ report, className }: { report: Report | null; className?: 
     ) : null}>
       <div className="surface @container p-4 compact:p-3">
         <div className={cn(className, "flex flex-col gap-4")}>
-          <div className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-muted" aria-hidden>
-            {reviews?.total ? LEVELS.map((l) => reviews[l.key] ? <span key={l.key} className={l.bg} style={{ flexGrow: reviews[l.key] }} /> : null) : null}
-          </div>
           <dl className="grid grid-cols-2 gap-x-3 gap-y-4 @min-[560px]:grid-cols-4 @min-[840px]:grid-cols-8">
             {tiles.map((x) => (
               <div key={x.key} className={cn("flex min-w-0 flex-col gap-1 border-s-2 ps-3", x.border)}>
@@ -324,6 +321,9 @@ function Experience({ report, className }: { report: Report | null; className?: 
               </div>
             ))}
           </dl>
+          <div className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-muted" aria-hidden>
+            {reviews?.total ? LEVELS.map((l) => reviews[l.key] ? <span key={l.key} className={l.bg} style={{ flexGrow: reviews[l.key] }} /> : null) : null}
+          </div>
         </div>
       </div>
     </Section>

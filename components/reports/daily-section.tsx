@@ -32,6 +32,9 @@ const has = (set: ReadonlySet<Metric>, s: Stat) => (set as ReadonlySet<Stat>).ha
 const MODES = ["month", "quarter", "custom"] as const;
 type Mode = (typeof MODES)[number];
 
+/** Mọi cột đều có vạch dọc, đậm hơn viền thường để thấy rõ trên nền xám. */
+const cellClass = (strong?: boolean) => cn(groupCellClass(true, strong), "border-l-foreground/15!");
+
 /** Điện thoại: số ngày hiện sẵn, còn lại sau nút "Xem thêm". */
 const DAYS_SHOWN = 7;
 
@@ -141,14 +144,14 @@ export function DailySection({ source, reloads }: {
   }
 
   type Row = { date: string; stats: Stats };
-  const cells = GROUPS.flatMap((g) => g.stats.map((stat, i) => ({ stat, className: groupCellClass(i === 0, STRONG.has(stat)) })));
+  const cells = GROUPS.flatMap((g) => g.stats.map((stat) => ({ stat, className: cellClass(STRONG.has(stat)) })));
   const columns: TableProps<Row>["columns"] = [
     { key: "date", title: t("date"), fixed: "left", width: 110, render: (_, r) => day(r.date) },
     ...GROUPS.map((g) => ({
-      key: g.name, title: g.name, align: "center" as const, className: groupCellClass(true),
+      key: g.name, title: g.name, align: "center" as const, className: cellClass(),
       children: cells.filter((c) => g.stats.includes(c.stat)).map(({ stat, className }) => ({
         key: stat, align: "right" as const, className,
-        title: <span className="inline-block max-w-24 text-balance">{t(`metric.${stat}`)}</span>,
+        title: <span className="whitespace-nowrap">{t(`metric.${stat}`)}</span>,
         render: (_: unknown, r: Row) => cell(stat, r.stats),
       })),
     })),
@@ -161,10 +164,10 @@ export function DailySection({ source, reloads }: {
       </div>
       {error}
       <DataTable<Row> className={cn("rounded-none! border-0! shadow-none!", HEAD_GRAY)} rowKey="date" pageSize={0}
-        loading={pending || !data} empty={t("noData")} columns={columns} scroll={{ y: 560 }}
+        loading={pending || !data} empty={t("noData")} columns={columns}
         dataSource={rows.map((r) => ({ date: r.date, stats: statsFor([r]) }))}
         summary={() => total ? (
-          <Table.Summary fixed>
+          <Table.Summary>
             <Table.Summary.Row className="font-semibold">
               <Table.Summary.Cell index={0}>{totalLabel}</Table.Summary.Cell>
               {cells.map((c, i) => (

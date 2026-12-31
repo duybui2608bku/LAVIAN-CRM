@@ -77,6 +77,16 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — Báo cáo: thanh tỉ lệ đánh giá xuống dưới hàng số
+- **Thay đổi:** ở khối trải nghiệm khách hàng, thanh Tốt / Trung lập / Xấu nằm dưới 8 ô số (trước ở trên).
+- **File ảnh hưởng:** `components/reports/report-overview.tsx`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
+### 2026-12-31 — Bảng Chi tiết từng ngày: vạch dọc mọi cột, hiện đủ tháng
+- **Thay đổi:** mỗi cột có vạch dọc ngăn cách, tiêu đề cột luôn 1 dòng ("% Khách đến / Tin nhắn"), bỏ khung cuộn dọc 560px nên bảng hiện hết các ngày trong kỳ, dòng Tổng ở cuối bảng.
+- **File ảnh hưởng:** `components/reports/daily-section.tsx`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
 ### 2026-12-31 — Dọn code không dùng (không đổi chức năng)
 - **Thay đổi:** xoá 53 khoá dịch mỗi ngôn ngữ, prop của component chung mà không nơi nào truyền, trường server trả về không ai đọc (`previous`, `lastError`, `overdue`, `unclaimed`), hàm và kiểu chỉ test dùng (`parseISODate`, bộ lọc `salesId`, `SmaxTag`, `SmaxThread`), CSS `.tag-inline`, `.tag-motion`. Không đụng truy vấn DB, migration, công thức.
 - **File ảnh hưởng:** `messages/*.json`, `components/common/`, `components/{layout,documents,leave,cards,appointments}/`, `lib/`, `types/customer.ts`, `app/globals.css`
