@@ -175,7 +175,7 @@ function CompactTable({ rows, hasTours, onOpen }: { rows: Row[]; hasTours: boole
   const num = (idr: number) => formatIdr(convertMoney(idr, IDR_CURRENCY, currency, rate));
   return <div className="surface overflow-hidden">
     <table className="w-full text-xs">
-      <thead className="sticky top-0 bg-card text-muted-foreground">
+      <thead className="sticky top-0 bg-card">
         <tr className="border-b border-border text-left">
           <th className={th}>{t("date")}</th>
           {hasTours ? <th className={th}>{t("kind")}</th> : null}
