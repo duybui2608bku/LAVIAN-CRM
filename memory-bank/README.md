@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — Quản lý bán hàng: hàng so le xám nhẹ, cột Nhân sự chia 2 cột
+- **Thay đổi:** bảng có hàng so le nền xám rất nhạt (`table-striped`), rê chuột thì đậm hơn. Cột Nhân sự: Telesales, Sales xếp dọc bên trái, Master sang bên phải (trước cả 3 xếp dọc); cột rộng 260px, bảng cuộn ngang 1950px.
+- **File ảnh hưởng:** `components/appointments/appointments-manager.tsx`, `app/globals.css`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
 ### 2026-12-31 — Hiệu suất cá nhân: bảng Chi tiết từng ngày có bộ lọc kỳ riêng (openspec telesales-personal-report)
 - **Thay đổi:** bảng có bộ lọc Tháng / Quý / Tùy chọn như trang Báo cáo (dùng chung `PeriodFilter`), mở ra ở tháng này, không theo ô ngày của trang; vẫn theo người đang chọn. Số tin nhắn của bảng chỉ tải sau khi lượt SMAX của trang xong, tránh gọi dồn.
 - **File ảnh hưởng:** `components/reports/{period-filter,telesales-daily-table,telesales-personal-view,daily-section}.tsx`, `components/reports/use-telesales-channels.ts`, `app/(app)/customers/performance/actions.ts`, `lib/assistant-knowledge.ts`
