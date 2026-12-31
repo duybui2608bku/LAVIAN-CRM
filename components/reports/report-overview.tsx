@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Tooltip } from "antd";
+import { Button, Tooltip } from "antd";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowDownRight, ArrowUpRight, Calculator, CalendarCheck, CalendarDays, CalendarX2, CircleCheck, CircleX, HandCoins, Headset, Megaphone, MessageCircle, Percent, ReceiptText, ShoppingBag, Smile, TrendingUp, UserCheck, UserPlus, UserX, Wallet,
@@ -70,8 +70,10 @@ const has = (set: ReadonlySet<Metric>, s: Stat) => (set as ReadonlySet<Stat>).ha
 const Bone = ({ className }: { className?: string }) => <span className={cn("inline-block h-6 w-20 max-w-full animate-pulse rounded-md bg-muted", className)} />;
 
 /** Phần đầu trang Báo cáo: thanh mục tiêu tháng, rồi 3 hàng Telesales, Sales, Marketing, mỗi hàng 7 ô, cuối cùng là trải nghiệm khách hàng. */
-export function ReportOverview({ report, cur, prev, from, to, pending }: {
+export function ReportOverview({ report, cur, prev, from, to, pending, onSetKpi }: {
   report: Report | null; cur: Stats | null; prev: Stats | null; from: string; to: string; pending: boolean;
+  /** Mở form Đặt KPI; không truyền = không có quyền. */
+  onSetKpi?: () => void;
 }) {
   const t = useTranslations("reports");
   const locale = useLocale();
@@ -153,7 +155,7 @@ export function ReportOverview({ report, cur, prev, from, to, pending }: {
   const fade = cn("fade-load", pending && report && "is-loading");
   return (
     <>
-      <MonthGoal report={report} className={fade} />
+      <MonthGoal report={report} className={fade} onSetKpi={onSetKpi} />
       <div className="flex flex-col gap-3 compact:gap-2">
         {TEAM_KEYS.map((team) => {
           const { name, tone, bar } = TEAMS[team];
@@ -205,8 +207,8 @@ function Bar({ share, label, tone, mark, className }: { share: number; label: st
   );
 }
 
-/** Doanh thu tháng so với KPI: tháng của ngày cuối kỳ đang lọc. */
-function MonthGoal({ report, className }: { report: Report | null; className?: string }) {
+/** Doanh thu tháng so với KPI: tháng của ngày cuối kỳ đang lọc. Chưa đặt KPI vẫn đủ khung, số hiện "—". */
+function MonthGoal({ report, className, onSetKpi }: { report: Report | null; className?: string; onSetKpi?: () => void }) {
   const t = useTranslations("reports");
   const locale = useLocale();
   const shown = useCurrency();
@@ -219,37 +221,35 @@ function MonthGoal({ report, className }: { report: Report | null; className?: s
   // Làm tròn xuống: chưa đủ thì không hiện 100%.
   const share = target == null ? null : kpiResult("revenue", revenue, target).share;
   const gap = target == null ? null : p.forecast / target - 1;
-  const [year, month] = asOf.split("-");
-  const title = `${t("goal.title")} ${Number(month)}/${year}`;
+  const title = `${t("goal.title")} ${Number(asOf.slice(5, 7))}`;
   const ddmm = (d: string) => `${d.slice(8)}/${d.slice(5, 7)}`;
   const next = addDays(asOf, 1);
   const end = monthEnd(asOf);
   const tiles = [
-    ...(p.missing == null ? [] : [
-      { label: t("goal.missing"), value: <FitMoney value={p.missing} />, hint: t("goal.daysLeft", { n: p.left }) },
-      { label: t("goal.perDay"), value: p.perDay == null ? "—" : <FitMoney value={p.perDay} />,
-        hint: !p.left ? null : next === end ? ddmm(end) : `${ddmm(next)} – ${ddmm(end)}` },
-    ]),
+    { label: t("goal.missing"), value: p.missing == null ? "—" : <FitMoney value={p.missing} />, hint: t("goal.daysLeft", { n: p.left }) },
+    { label: t("goal.perDay"), value: p.perDay == null ? "—" : <FitMoney value={p.perDay} />,
+      hint: !p.left ? null : next === end ? ddmm(end) : `${next.slice(8)} – ${ddmm(end)}` },
     { label: t("goal.forecast"), value: <FitMoney value={p.forecast} />, hint: gap == null ? null : (
       <span className={cn("font-medium", gap >= 0 ? "text-success" : "text-destructive")}>{t(gap >= 0 ? "goal.above" : "goal.below", { pct: pct(Math.abs(gap)) })}</span>
     ) },
   ];
   return (
-    <section className="surface @container" aria-label={title}>
+    <section className="surface @container border-primary/20! bg-linear-to-r from-primary/10 to-card to-50%" aria-label={title}>
       <div className={cn(className, "grid gap-4 p-4 @min-[840px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] @min-[840px]:gap-6 compact:p-3")}>
         <div className="flex flex-col justify-center gap-2.5">
-          <div className="flex items-baseline justify-between gap-3">
+          <div className="flex items-center justify-between gap-3">
             <h3 className="text-sm font-semibold">{title}</h3>
-            {share == null ? <span className="text-xs text-muted-foreground">{t("goal.unset")}</span>
+            {share == null ? onSetKpi && report.kpis ? <Button size="small" type="primary" onClick={onSetKpi}>{t("kpi.title")}</Button>
+              : <span className="text-xs text-muted-foreground">{t("goal.unset")}</span>
               : <span className={cn("text-xl font-semibold tabular-nums", share >= 1 ? "text-success" : "text-primary")}>{pct(share)}</span>}
           </div>
-          {share == null ? null : <Bar share={share} mark={p.time} className="h-2" tone={share >= 1 ? "bg-success" : "bg-primary"} label={title} />}
+          <Bar share={share ?? 0} mark={p.time} className="h-2" tone={share != null && share >= 1 ? "bg-success" : "bg-linear-to-r from-primary to-primary/70"} label={title} />
           <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground tabular-nums">
-            <span><span className="font-medium text-foreground">{formatFromIdr(revenue, shown)}</span>{target == null ? null : ` / ${formatFromIdr(target, shown)}`}</span>
+            <span><span className="font-medium text-foreground">{formatFromIdr(revenue, shown)}</span>{` / ${target == null ? "—" : formatFromIdr(target, shown)}`}</span>
             <span>{t("goal.time", { date: ddmm(asOf), pct: pct(p.time) })}</span>
           </div>
         </div>
-        <dl className={cn("grid gap-3", tiles.length > 1 && "grid-cols-2 @min-[560px]:grid-cols-3")}>
+        <dl className="grid grid-cols-2 gap-3 @min-[560px]:grid-cols-3">
           {tiles.map((x) => (
             <div key={x.label} className="flex min-w-0 flex-col gap-1 border-s border-border ps-4 compact:ps-3">
               <dt className="text-xs text-muted-foreground">{x.label}</dt>
