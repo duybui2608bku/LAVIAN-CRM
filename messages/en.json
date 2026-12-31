@@ -681,7 +681,6 @@
     },
     "funnel": "Conversion funnel",
     "trend": "By day",
-    "trendCompare": "Metrics to compare",
     "noData": "No data yet",
     "daily": "Daily breakdown",
     "period": { "month": "Month", "quarter": "Quarter", "custom": "Custom" },

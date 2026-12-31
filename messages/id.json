@@ -681,7 +681,6 @@
     },
     "funnel": "Funnel konversi",
     "trend": "Per hari",
-    "trendCompare": "Metrik yang dibandingkan",
     "noData": "Belum ada data",
     "daily": "Rincian harian",
     "period": { "month": "Bulan", "quarter": "Kuartal", "custom": "Kustom" },
