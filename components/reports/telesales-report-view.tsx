@@ -205,18 +205,20 @@ function ChartSkeleton() {
   return <div className="h-60 animate-pulse rounded-lg bg-muted/60" />;
 }
 
-export function TelesalesSummary({ staff, period, loading, error }: {
+export function TelesalesSummary({ staff, period, loading, error, onPick }: {
   staff: StaffPerf[];
   period: Period;
   loading: boolean;
   error?: string;
+  /** Bấm tên: chọn người ngay tại trang, thay cho mở trang Hiệu suất cá nhân. */
+  onPick?: (id: string) => void;
 }) {
   const t = useTranslations("telesales");
   const locale = useLocale();
   return (
     <Section title={t("staffTitle")}>
       {error ? <Alert type="error" showIcon title={error} /> : (
-        <StaffTable staff={staff} period={period} loading={loading} overview
+        <StaffTable staff={staff} period={period} loading={loading} overview onPick={onPick}
           num={(v) => v == null ? "—" : v.toLocaleString(locale)}
           pct={(v) => v == null ? "—" : formatPct(v, locale)} />
       )}
@@ -253,8 +255,10 @@ function StaffTable({
   loading,
   num,
   pct,
+  onPick,
 }: {
   overview?: boolean;
+  onPick?: (id: string) => void;
   staff: StaffPerf[];
   period?: Period;
   loading: boolean;
@@ -333,7 +337,9 @@ function StaffTable({
     <span className="flex min-w-0 items-center gap-2 whitespace-nowrap">
       {badge(r)}
       <UserAvatar src={r.avatar_url} size={22} />
-      {canOpen && period
+      {onPick
+        ? <button type="button" className="cursor-pointer truncate font-medium hover:text-primary hover:underline" onClick={() => onPick(r.id)}>{r.name || "-"}</button>
+        : canOpen && period
         ? <Link className="truncate font-medium hover:text-primary hover:underline" href={`/customers/performance?${new URLSearchParams({ staff: r.id, ...period })}`}>{r.name || "-"}</Link>
         : <span className="truncate font-medium">{r.name || "-"}</span>}
     </span>

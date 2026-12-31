@@ -1,5 +1,6 @@
 "use server";
 
+import { getTelesalesStaff } from "@/app/(app)/reports/telesales/actions";
 import { countGroups, type CheckRow } from "@/lib/booking-check";
 import { FOLLOW_UP_STAGES } from "@/lib/customer-options";
 import { normalizeError } from "@/lib/errors";
@@ -18,20 +19,27 @@ const MAX_DAYS = 366;
 /** Booking tạo trong kỳ: `checked` = đã kiểm tra (AI, Trưởng nhóm, hoặc khách đã đến), `fake` = trong số đó bị coi là ảo. */
 export type FakeBookings = { fake: number; checked: number };
 /** `late` = khách có hạn liên hệ lại trong kỳ, đã qua hạn mà chưa xử lý. */
-export type PersonalData = { report: PersonalReport | null; late: number | null; fakes: FakeBookings | null; error?: string };
+export type PersonalData = {
+  report: PersonalReport | null; late: number | null; fakes: FakeBookings | null;
+  /** Bảng nhân viên của cả đội, chỉ có khi gọi với `withTeam`. */
+  team?: Awaited<ReturnType<typeof getTelesalesStaff>>;
+  error?: string;
+};
 
 /**
  * Số liệu của 1 Telesales (null = cả đội), kỳ theo ngày VN `YYYY-MM-DD`. Telesales gửi id nào cũng chỉ nhận số của mình.
+ * `withTeam`: kèm bảng nhân viên, cần quyền `telesales.view` (getTelesalesStaff tự kiểm).
  * Gộp 1 lượt gọi: trình duyệt chạy server action lần lượt, tách đôi thì lượt sau phải chờ lượt trước.
  */
-export async function getPersonalData(from: string, to: string, staff: string | null): Promise<PersonalData> {
+export async function getPersonalData(from: string, to: string, staff: string | null, withTeam = false): Promise<PersonalData> {
   const staffId = await personalStaffId(staff);
   const badRange = rangeError(from, to, MAX_DAYS);
   if (badRange) return { report: null, late: null, fakes: null, error: await te(...badRange) };
   try {
     const db = await createClient();
-    const [report, late, fakes] = await Promise.all([loadReport(db, from, to, staffId), countLate(db, from, to, staffId), loadFakes(from, to, staffId)]);
-    return { report, late, fakes };
+    const [report, late, fakes, team] = await Promise.all([loadReport(db, from, to, staffId), countLate(db, from, to, staffId), loadFakes(from, to, staffId),
+      withTeam ? getTelesalesStaff(from, to, "crm") : undefined]);
+    return { report, late, fakes, team };
   } catch (error) {
     return { report: null, late: null, fakes: null, error: normalizeError(error).message };
   }
@@ -44,7 +52,7 @@ async function loadReport(db: Db, from: string, to: string, staffId: string | nu
   const [appointments, sold] = await Promise.all([
     fetchAll<PersonalAppointment>((a, b) => {
       const q = db.from("clinic_appointments")
-        .select("id, created_at, scheduled_at, visit_status, booking_confirm, customer:customers!inner(deposit_amount, source)")
+        .select("id, created_at, scheduled_at, visit_status, booking_confirm, customer:customers!inner(created_at, deposit_amount, source)")
         .is("deleted_at", null).is("customer.deleted_at", null).is("sheet_ref", null)
         .gte("created_at", range.start).lt("created_at", range.end);
       return (staffId ? q.eq("staff_id", staffId) : q).order("id").range(a, b)

@@ -763,20 +763,20 @@
     "team": "Cả đội",
     "deposits": "Booking có cọc",
     "scheduled": "Lịch hẹn",
-    "showRate": "Tỉ lệ đến",
     "sameDay": "{n} đến trong ngày",
     "bought": "Khách mua",
     "outcome": {
       "arrived": "Khách đến",
       "rescheduled": "Đổi lịch",
-      "cancelled": "Khách huỷ",
-      "overdue": "Quá giờ chưa đến",
-      "upcoming": "Chưa tới giờ"
+      "cancelled": "Khách huỷ"
     },
     "channels": "Khách mới theo kênh",
     "daily": "Chi tiết từng ngày",
     "date": "Ngày",
-    "empty": "Chưa có số liệu trong kỳ"
+    "empty": "Chưa có số liệu trong kỳ",
+    "group": { "booking": "Booking", "results": "Lịch hẹn & kết quả" },
+    "dayCount": "{n} ngày",
+    "exportCsv": "Xuất CSV"
   },
   "telesales": {
     "sourceError": "Một số nguồn dữ liệu lỗi — phần liên quan hiện “-”",

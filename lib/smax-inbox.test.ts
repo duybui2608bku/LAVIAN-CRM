@@ -392,6 +392,25 @@ test("staffAlias / staffData: Data = khách mới, Follow-up = khách cũ mang t
   assert.equal(UNASSIGNED in data, false);
 });
 
+test("buildInboxReport: khách theo ngày cộng lại bằng số cả kỳ; khách cũ xếp vào ngày nhắn mới nhất", () => {
+  const thread = (id: string, tags: string[], created_at: string, last_message_at: string) =>
+    ({ ...t(id, "whatsappweb", tags), created_at, last_message_at });
+  const created = [
+    thread("1", ["ken"], "2026-11-13T16:59:00Z", "2026-11-14T03:00:00Z"), // 23:59 ngày 13 WIB
+    thread("2", [], "2026-11-13T17:00:00Z", "2026-11-14T03:00:00Z"), // 00:00 ngày 14 WIB
+  ];
+  const old = thread("3", ["ken"], "2026-10-01T03:00:00Z", "2026-11-14T03:00:00Z");
+  const later = { // nhắn tiếp sau kỳ → xếp theo lúc gắn Booking
+    ...thread("4", ["ken", "booking"], "2026-10-01T03:00:00Z", "2026-11-20T03:00:00Z"),
+    customer: { id: "4", tags: [{ alias: "booking", time: "2026-11-13T03:00:00Z" }] },
+  };
+  const r = buildInboxReport(created, [...created, old, later], "2026-11-13", "2026-11-14");
+  assert.deepEqual(r.days, { "2026-11-13": { data: 1, followUp: 1 }, "2026-11-14": { data: 1, followUp: 1 } });
+  assert.deepEqual(r.staff.find((s) => s.alias === "ken")!.days, { "2026-11-13": { data: 1, followUp: 1 }, "2026-11-14": { data: 0, followUp: 1 } });
+  const c = sumChannels(r.total);
+  assert.deepEqual([c.conversations, c.reEngaged], [2, 2]);
+});
+
 test("replyStats: trung vị của khách mới, theo tag nhân viên; chưa trả lời thì bỏ", () => {
   const at = (id: string, wait: number | null, tags: string[] = ["zila"], seen?: string) => ({
     ...t(id, "whatsappweb", tags), created_at: "2026-12-14T03:00:00Z", customer: { id, created_at: seen },

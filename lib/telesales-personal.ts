@@ -2,6 +2,7 @@
  * Hiệu suất cá nhân của Telesales (/customers/performance, openspec `telesales-personal-report`) — hàm thuần, có test.
  * Ngày là `YYYY-MM-DD` theo UTC+7. Lịch đã lọc theo người ở server.
  *  - Booking, Booking có cọc = lịch TẠO trong kỳ (cọc: khách có tiền cọc > 0).
+ *  - Booking mới = khách cũng được tạo trong kỳ, như bảng nhân viên ở lib/telesales-report.ts.
  *  - Lịch hẹn = trong số Booking đó, lịch có NGÀY HẸN cũng trong kỳ (`scheduledIn` ở lib/kpi.ts); theo ngày thì xếp vào ngày hẹn. Mỗi lịch đúng 1 kết quả (`OUTCOMES`).
  *  - Tỉ lệ đến = Khách đến / Lịch hẹn, gồm cả lịch chưa tới giờ (theo bản demo của chủ dự án).
  *  - Khách mua = khách đến mà lịch có thẻ (`soldAppointmentIds`).
@@ -16,7 +17,7 @@ export type PersonalAppointment = {
   scheduled_at: string;
   visit_status: string;
   booking_confirm: string;
-  customer: { deposit_amount: number | null; source: string | null };
+  customer: { created_at: string; deposit_amount: number | null; source: string | null };
 };
 
 /** Kết quả của 1 lịch: overdue = quá giờ hẹn mà còn Chưa đến, upcoming = chưa tới giờ. */
@@ -25,6 +26,8 @@ export type Outcome = (typeof OUTCOMES)[number];
 
 export type PersonalStats = Record<Outcome, number> & {
   bookings: number;
+  /** Trong số Booking: khách cũng được tạo trong kỳ. */
+  newBookings: number;
   deposits: number;
   scheduled: number;
   /** Trong số lịch hẹn: đã xác nhận, hoặc khách đã đến. */
@@ -37,7 +40,7 @@ export type PersonalDay = PersonalStats & { date: string };
 export type PersonalReport = { cur: PersonalStats; days: PersonalDay[]; sources: Record<BookingSource, PersonalStats> };
 
 const empty = (): PersonalStats => ({
-  bookings: 0, deposits: 0, scheduled: 0, confirmed: 0, arrived: 0, rescheduled: 0, cancelled: 0, overdue: 0, upcoming: 0, sameDay: 0, bought: 0,
+  bookings: 0, newBookings: 0, deposits: 0, scheduled: 0, confirmed: 0, arrived: 0, rescheduled: 0, cancelled: 0, overdue: 0, upcoming: 0, sameDay: 0, bought: 0,
 });
 
 export function outcomeOf(a: Pick<PersonalAppointment, "scheduled_at" | "visit_status">, now: number): Outcome {
@@ -71,8 +74,10 @@ export function buildPersonalReport({ from, to, now, appointments, sold }: {
     const source = sources[sourceOf(a.customer.source)];
     const booked = byDay.get(created);
     if (!booked) continue; // Booking từ kỳ trước: cả lịch hẹn, kết quả đều không tính
+    const isNew = byDay.has(vnDay(a.customer.created_at));
     for (const s of [booked, source]) {
       s.bookings++;
+      if (isNew) s.newBookings++;
       if (hasDeposit(a.customer.deposit_amount)) s.deposits++;
     }
     const day = byDay.get(visit);

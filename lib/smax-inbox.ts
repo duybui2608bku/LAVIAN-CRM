@@ -210,8 +210,10 @@ export type InboxCounts = Record<InboxStatus, number> & {
   bookingShowUp: number;
 };
 export type ChannelCounts = Record<InboxChannel, InboxCounts>;
-export type InboxStaffRow = { alias: string; name: string; counts: ChannelCounts };
-export type InboxReport = { total: ChannelCounts; staff: InboxStaffRow[] };
+/** Ngày WIB → khách mới, khách cũ của ngày đó (WA + IG); ngày không có khách thì không có khoá. Cộng các ngày = số cả kỳ. */
+export type SmaxDays = Record<string, StaffSmax>;
+export type InboxStaffRow = { alias: string; name: string; counts: ChannelCounts; days: SmaxDays };
+export type InboxReport = { total: ChannelCounts; days: SmaxDays; staff: InboxStaffRow[] };
 
 const emptyCounts = (): InboxCounts => ({
   booking: 0,
@@ -270,38 +272,50 @@ export function buildInboxReport(
   const staff = new Map<string, ChannelCounts>(
     [...INBOX_STAFF.map((s) => s.alias), UNASSIGNED].map((a) => [a, emptyChannels()]),
   );
+  const totalDays: SmaxDays = {};
+  const staffDays = new Map<string, SmaxDays>([...staff.keys()].map((a) => [a, {}]));
+  const addDay = (days: SmaxDays, key: keyof StaffSmax, ms: number) => {
+    const day = wibDate(ms);
+    if (day) (days[day] ??= { data: 0, followUp: 0 })[key]++;
+  };
 
   // Cộng 1 khách vào tổng + từng nhân viên gắn tag (2 nhân viên → tính cho cả 2; tổng vẫn đếm 1 lần).
   // `onlyNew`: bỏ người xuất hiện trước kỳ (xét SAU khi gộp IG ↔ WA, vd khách IG cũ mở hội thoại WA mới).
-  const tally = (threads: InboxThread[], add: (c: InboxCounts, tags: string[], t: InboxThread) => void, onlyNew = false) => {
+  const tally = (threads: InboxThread[], add: (c: InboxCounts, tags: string[], t: InboxThread, days: SmaxDays) => void, onlyNew = false) => {
     for (const t of byCustomer(threads, igByPhone)) {
       if (onlyNew && firstSeen(t) < start) continue;
       const channel = CHANNEL_OF[t.platform ?? ""];
       if (!channel) continue;
       const tags = t.tag_aliases ?? [];
       const owners = INBOX_STAFF.filter((s) => tags.includes(s.alias)).map((s) => s.alias);
-      add(total[channel], tags, t);
-      for (const o of owners.length ? owners : [UNASSIGNED]) add(staff.get(o)![channel], tags, t);
+      add(total[channel], tags, t, totalDays);
+      for (const o of owners.length ? owners : [UNASSIGNED]) add(staff.get(o)![channel], tags, t, staffDays.get(o)!);
     }
   };
 
   // Khách cũ mở hội thoại mới (vd bình luận IG) không phải khách mới.
   tally(
     created,
-    (c, tags) => {
+    (c, tags, t, days) => {
       c.conversations++;
+      addDay(days, "data", firstSeen(t));
       const status = STATUS_ALIASES.find(([, aliases]) => aliases.some((a) => tags.includes(a)))?.[0];
       if (!status) c.untagged++;
       else if (status !== "booking") c[status]++; // Booking đếm từ `booked` (tránh đếm 2 lần)
     },
     true,
   );
-  tally(active, (c, tags, t) => {
+  tally(active, (c, tags, t, days) => {
     const bookedAt = taggedAt(t, BOOKING_ALIASES);
     const showedAt = taggedAt(t, [SHOW_UP_ALIAS]);
     const showed = inRange(showedAt);
     // Khách cũ (xuất hiện trước kỳ) có nhắn / gắn Booking / gắn Purchase trong kỳ.
-    if (firstSeen(t) < start && (inRange(Date.parse(t.last_message_at ?? "")) || inRange(bookedAt) || showed)) c.reEngaged++;
+    // Theo ngày: mỗi khách cũ 1 ngày, là ngày của tin nhắn mới nhất (SMAX không lưu các ngày trước đó).
+    const returnedAt = [Date.parse(t.last_message_at ?? ""), bookedAt, showedAt].find(inRange);
+    if (firstSeen(t) < start && returnedAt != null) {
+      c.reEngaged++;
+      addDay(days, "followUp", returnedAt);
+    }
     if (showed) {
       c.showUp++;
       if (wibDate(firstSeen(t)) === wibDate(showedAt)) c.showUpSameDay++;
@@ -315,9 +329,10 @@ export function buildInboxReport(
 
   return {
     total,
+    days: totalDays,
     staff: [
-      ...INBOX_STAFF.map((s) => ({ alias: s.alias, name: s.name, counts: staff.get(s.alias)! })),
-      { alias: UNASSIGNED, name: "", counts: staff.get(UNASSIGNED)! },
+      ...INBOX_STAFF.map((s) => ({ alias: s.alias, name: s.name, counts: staff.get(s.alias)!, days: staffDays.get(s.alias)! })),
+      { alias: UNASSIGNED, name: "", counts: staff.get(UNASSIGNED)!, days: staffDays.get(UNASSIGNED)! },
     ],
   };
 }

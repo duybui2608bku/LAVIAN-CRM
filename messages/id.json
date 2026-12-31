@@ -763,20 +763,20 @@
     "team": "Seluruh tim",
     "deposits": "Booking dengan deposit",
     "scheduled": "Janji temu",
-    "showRate": "Tingkat kedatangan",
     "sameDay": "{n} datang di hari sama",
     "bought": "Pelanggan membeli",
     "outcome": {
       "arrived": "Datang",
       "rescheduled": "Dijadwal ulang",
-      "cancelled": "Dibatalkan",
-      "overdue": "Lewat jam, belum datang",
-      "upcoming": "Belum waktunya"
+      "cancelled": "Dibatalkan"
     },
     "channels": "Pelanggan baru per kanal",
     "daily": "Detail harian",
     "date": "Tanggal",
-    "empty": "Belum ada data pada periode ini"
+    "empty": "Belum ada data pada periode ini",
+    "group": { "booking": "Booking", "results": "Janji temu & hasil" },
+    "dayCount": "{n} hari",
+    "exportCsv": "Ekspor CSV"
   },
   "telesales": {
     "sourceError": "Beberapa sumber data gagal — angka terkait ditampilkan “-”",

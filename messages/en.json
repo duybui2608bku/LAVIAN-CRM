@@ -763,20 +763,20 @@
     "team": "Whole team",
     "deposits": "Bookings with deposit",
     "scheduled": "Appointments",
-    "showRate": "Show-up rate",
     "sameDay": "{n} same-day",
     "bought": "Buyers",
     "outcome": {
       "arrived": "Showed up",
       "rescheduled": "Rescheduled",
-      "cancelled": "Cancelled",
-      "overdue": "Past due, not arrived",
-      "upcoming": "Not yet due"
+      "cancelled": "Cancelled"
     },
     "channels": "New customers by channel",
     "daily": "Daily details",
     "date": "Date",
-    "empty": "No data in this period"
+    "empty": "No data in this period",
+    "group": { "booking": "Bookings", "results": "Appointments & results" },
+    "dayCount": "{n, plural, one {# day} other {# days}}",
+    "exportCsv": "Export CSV"
   },
   "telesales": {
     "sourceError": "Some data sources failed — related figures show “-”",
