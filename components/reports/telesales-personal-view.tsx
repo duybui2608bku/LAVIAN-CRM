@@ -1,28 +1,27 @@
 "use client";
 
 import * as React from "react";
-import { Alert, Table, Tooltip } from "antd";
+import { Alert, Tooltip } from "antd";
 import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeftRight, Bookmark, CalendarCheck, CalendarDays, ChartColumn, ClipboardList, Clock, CreditCard, Gauge, Inbox, MessageSquareText, ShoppingBag, Star, UserCheck, X } from "lucide-react";
+import { ArrowLeftRight, Bookmark, CalendarDays, ChartColumn, ClipboardList, Clock, CreditCard, Gauge, Inbox, MessageSquareText, ShoppingBag, Star, UserCheck, X } from "lucide-react";
 
 import { getPersonalData, type PersonalData } from "@/app/(app)/customers/performance/actions";
 import type { TelesalesChannelsResponse } from "@/app/api/telesales-channels/route";
-import { DASH } from "@/components/common/cells";
 import { ClearableSelect } from "@/components/common/clearable-select";
-import { DataTable } from "@/components/common/data-table";
 import { Section } from "@/components/common/section";
 import { StatCard } from "@/components/common/stat-card";
 import { staffLabel, type StaffRef } from "@/components/common/user-avatar";
 import { ChannelTable } from "@/components/customers/smax-report-tables";
 import { ReportToolbar } from "@/components/reports/report-toolbar";
 import { DayBarChart } from "@/components/reports/telesales-charts";
+import { TelesalesDailyTable } from "@/components/reports/telesales-daily-table";
+import { TelesalesSummary } from "@/components/reports/telesales-report-view";
 import { Productivity, VisitReport } from "@/components/reports/telesales-personal-parts";
 import type { DateRange } from "@/lib/date-presets";
 import { formatPct } from "@/lib/percent";
 import { ratio } from "@/lib/reports";
 import { potentialOf, sumChannels } from "@/lib/smax-inbox";
-import { OUTCOMES, type PersonalDay, type PersonalStats } from "@/lib/telesales-personal";
 import { cn } from "@/lib/utils";
 
 /** Giữ chỗ dòng gợi ý khi chưa có số: SMAX về sau không làm ô nhảy chiều cao. */
@@ -68,15 +67,18 @@ export function TelesalesPersonalView({ staff, initialStaff, initialRange, initi
   const channels = useChannels(range, staffId, reloads);
   const smax = pending ? null : channels; // không ghép số SMAX mới với số DB của kỳ / người cũ
 
-  const load = async (nextRange: DateRange, nextStaff: string) => {
+  const load = async (nextRange: DateRange, nextStaff: string, reload = false) => {
     const current = ++requestId.current;
     setRange(nextRange);
     setStaffId(nextStaff);
     setPending(true);
-    const next = await getPersonalData(nextRange.from, nextRange.to, nextStaff || null)
+    // Chỉ đổi người thì bảng nhân viên giữ nguyên, không tải lại.
+    const team = result.team;
+    const keepTeam = !reload && team?.period.from === nextRange.from && team.period.to === nextRange.to;
+    const next = await getPersonalData(nextRange.from, nextRange.to, nextStaff || null, staff !== null && !keepTeam)
       .catch((e: Error): PersonalData => ({ report: null, late: null, fakes: null, error: e.message }));
     if (current !== requestId.current) return; // đã chọn kỳ / người khác
-    setResult(next);
+    setResult(keepTeam ? { ...next, team } : next);
     setPending(false);
   };
 
@@ -100,7 +102,7 @@ export function TelesalesPersonalView({ staff, initialStaff, initialRange, initi
   return (
     <>
       <ReportToolbar range={range} onRangeChange={(r) => load(r, staffId)} pending={pending || !smax}
-        onReload={() => { setReloads((n) => n + 1); void load(range, staffId); }}>
+        onReload={() => { setReloads((n) => n + 1); void load(range, staffId, true); }}>
         {staff ? (
           <ClearableSelect value={staffId} onChange={(id) => load(range, id)} placeholder={t("team")} ariaLabel={tt("col.staff")} searchable="title"
             className="min-w-44 max-sm:order-last max-sm:w-full"
@@ -153,39 +155,10 @@ export function TelesalesPersonalView({ staff, initialStaff, initialRange, initi
           </Section>
         </div>
 
-        <Section icon={CalendarCheck} title={t("daily")}>
-          <DailyTable days={data?.days ?? []} total={cur} loading={pending} num={num} pct={pct} />
-        </Section>
+        {result.team ? <TelesalesSummary {...result.team} loading={false} onPick={(id) => { void load(range, id); window.scrollTo({ top: 0, behavior: "smooth" }); }} /> : null}
+
+        <TelesalesDailyTable range={range} days={data?.days ?? []} total={cur} smax={smax} loading={pending} />
       </div>
     </>
-  );
-}
-
-function DailyTable({ days, total, loading, num, pct }: {
-  days: PersonalDay[]; total?: PersonalStats; loading: boolean; num: (v: number) => string; pct: (v: number | null) => string;
-}) {
-  const t = useTranslations("performance");
-  const tt = useTranslations("telesales");
-  const n = (v: number) => (v ? <span className="tabular-nums">{num(v)}</span> : DASH);
-  const cells: { key: string; title: string; render: (s: PersonalStats) => React.ReactNode }[] = [
-    { key: "bookings", title: tt("card.bookings"), render: (s) => n(s.bookings) },
-    { key: "deposits", title: t("deposits"), render: (s) => n(s.deposits) },
-    { key: "scheduled", title: t("scheduled"), render: (s) => n(s.scheduled) },
-    ...OUTCOMES.map((k) => ({ key: k, title: t(`outcome.${k}`), render: (s: PersonalStats) => n(s[k]) })),
-    { key: "showRate", title: t("showRate"), render: (s) => <span className="tabular-nums">{pct(ratio(s.arrived, s.scheduled))}</span> },
-    { key: "bought", title: t("bought"), render: (s) => n(s.bought) },
-  ];
-  return (
-    <DataTable<PersonalDay> rowKey="date" pageSize={10} loading={loading} dataSource={days.toReversed()} empty={t("empty")}
-      columns={[
-        { key: "date", title: t("date"), fixed: "left", render: (_, r) => <span className="font-medium tabular-nums">{dayjs(r.date).format("DD/MM/YYYY")}</span> },
-        ...cells.map((c) => ({ key: c.key, title: c.title, align: "right" as const, render: (_: unknown, r: PersonalDay) => c.render(r) })),
-      ]}
-      summary={() => total && days.length > 1 ? (
-        <Table.Summary.Row className="bg-muted/50 font-semibold">
-          <Table.Summary.Cell index={0}>{tt("total")}</Table.Summary.Cell>
-          {cells.map((c, i) => <Table.Summary.Cell key={c.key} index={i + 1} align="right">{c.render(total)}</Table.Summary.Cell>)}
-        </Table.Summary.Row>
-      ) : null} />
   );
 }

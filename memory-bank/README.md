@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2026-12-31 — Hiệu suất cá nhân Telesales: bảng Chi tiết từng ngày theo demo (openspec telesales-personal-report)
+- **Thay đổi:** thêm bảng Hiệu suất nhân viên Telesales (chỉ Trưởng nhóm, quản trị viên; bấm tên là chọn người). Trang mở ra ở Tuần này thay cho tháng này. 3 nhóm cột Tin nhắn / Booking / Lịch hẹn & kết quả và cột Khách đến / Data, header chỉ nền xám, cuộn trong bảng, dòng Tổng cố định, nút Xuất CSV. Bỏ cột Booking có cọc, Tỉ lệ đến; Quá giờ + Chưa tới giờ gộp thành Chưa đến. Tin nhắn cũ mỗi khách chỉ nằm 1 ngày (ngày nhắn mới nhất) vì SMAX không lưu lịch sử.
+- **File ảnh hưởng:** `components/reports/{telesales-daily-table,day-label,telesales-personal-view,daily-section}.tsx`, `column-tint.ts`, `lib/{smax-inbox,telesales-personal}{,.test}.ts`, `app/api/telesales-channels/route.ts`, `app/(app)/customers/performance/actions.ts`, `lib/assistant-knowledge.ts`, `messages/*.json`
+- **Còn dở / ghi chú:** chưa xem trên trang thật có đăng nhập.
+
 ### 2026-12-31 — Biểu đồ Theo ngày: cố định 3 chỉ số, bỏ ô chọn (openspec report-trend-compare)
 - **Thay đổi:** biểu đồ luôn hiện Tiềm năng, Tổng Booking, Khách đến; ô chọn chỉ số thay bằng chú thích màu. Bỏ khung tiền riêng vì không còn chỉ số tiền.
 - **File ảnh hưởng:** `components/reports/trend-section.tsx`, `reports-view.tsx`, `messages/*.json`, `lib/assistant-knowledge.ts`

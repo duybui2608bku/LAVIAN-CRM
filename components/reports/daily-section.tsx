@@ -11,7 +11,8 @@ import { useCurrency } from "@/components/common/currency";
 import { DataTable } from "@/components/common/data-table";
 import { DateRangeFilter, todayYmd } from "@/components/common/date-range-filter";
 import { MetricList } from "@/components/common/metric-list";
-import { groupCellClass, HEAD_GRAY } from "@/components/reports/column-tint";
+import { GROUP_HEAD, groupLineClass, HEAD_GRAY } from "@/components/reports/column-tint";
+import { DayLabel } from "@/components/reports/day-label";
 import { useIsMobile, useIsTouch } from "@/hooks/use-is-mobile";
 import { convertMoney, formatAdMoney, formatIdr, IDR_CURRENCY } from "@/lib/currency";
 import type { DateRange } from "@/lib/date-presets";
@@ -31,9 +32,6 @@ const has = (set: ReadonlySet<Metric>, s: Stat) => (set as ReadonlySet<Stat>).ha
 
 const MODES = ["month", "quarter", "custom"] as const;
 type Mode = (typeof MODES)[number];
-
-/** Vạch dọc chỉ ở cột đầu mỗi nhóm, đậm hơn viền thường để thấy rõ trên nền xám. */
-const cellClass = (first: boolean, strong?: boolean) => cn(groupCellClass(first, strong), first && "border-l-foreground/15!");
 
 /** Điện thoại: số ngày hiện sẵn, còn lại sau nút "Xem thêm". */
 const DAYS_SHOWN = 7;
@@ -89,14 +87,6 @@ export function DailySection({ source, reloads }: {
     return money == null ? formatAdMoney(v, currency, locale, shown) : formatIdr(money);
   };
   const cell = (s: Stat, v: Stats) => <span className={cn("whitespace-nowrap tabular-nums", !v[s] && "text-muted-foreground")}>{fmt(s, v[s])}</span>;
-  const day = (d: string) => (
-    <span className="whitespace-nowrap">
-      <span className="font-semibold tabular-nums">{dayjs(d).format("DD/MM")}</span>{" "}
-      <span className="text-muted-foreground">
-        {new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`))}
-      </span>
-    </span>
-  );
   const totalLabel = t(`dailyTotal.${mode}`);
 
   const change = (next: DateRange) => { setRange(next); setAllDays(false); };
@@ -130,7 +120,7 @@ export function DailySection({ source, reloads }: {
         <div className={cn("fade-load", pending && data && "is-loading")}>
           <MetricList className="border-t border-border [&_dl]:grid-cols-2" loading={!data} empty={t("noData")} rows={[
             ...(total && rows.length > 1 ? [{ key: "total", title: totalLabel, strong: true, metrics: metrics(total) }] : []),
-            ...(allDays ? days : days.slice(0, DAYS_SHOWN)).map((r) => ({ key: r.date, title: day(r.date), metrics: metrics(statsFor([r])) })),
+            ...(allDays ? days : days.slice(0, DAYS_SHOWN)).map((r) => ({ key: r.date, title: <DayLabel date={r.date} />, metrics: metrics(statsFor([r])) })),
           ]} />
           {days.length > DAYS_SHOWN ? (
             <div className="flex justify-center border-t border-border py-1">
@@ -145,12 +135,12 @@ export function DailySection({ source, reloads }: {
   }
 
   type Row = { date: string; stats: Stats };
-  const cells = GROUPS.flatMap((g) => g.stats.map((stat, i) => ({ stat, className: cellClass(i === 0, STRONG.has(stat)) })));
+  const cells = GROUPS.flatMap((g) => g.stats.map((stat, i) => ({ stat, className: groupLineClass(i === 0, STRONG.has(stat)) })));
   const columns: TableProps<Row>["columns"] = [
-    { key: "date", title: t("date"), fixed: "left", width: 110, render: (_, r) => day(r.date) },
+    { key: "date", title: t("date"), fixed: "left", width: 110, render: (_, r) => <DayLabel date={r.date} /> },
     ...GROUPS.map((g) => ({
       key: g.name, title: g.name, align: "center" as const,
-      className: cn(cellClass(true), "border-b! border-b-foreground/15!"), // Ant Design bỏ viền dưới của ô gộp cột
+      className: GROUP_HEAD,
       children: cells.filter((c) => g.stats.includes(c.stat)).map(({ stat, className }) => ({
         key: stat, align: "right" as const, className,
         title: <span className="whitespace-nowrap">{t(`metric.${stat}`)}</span>,

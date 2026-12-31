@@ -9,7 +9,7 @@ const RANGE = { from: "2026-12-14", to: "2026-12-16", now: NOW };
 let seq = 0;
 const appt = (p: Partial<PersonalAppointment>): PersonalAppointment => ({
   id: `a${++seq}`, created_at: "2026-12-14T03:00:00Z", scheduled_at: "2026-12-15T03:00:00Z", visit_status: "waiting", booking_confirm: "pending",
-  customer: { deposit_amount: null, source: "instagrams" }, ...p,
+  customer: { created_at: "2026-12-14T03:00:00Z", deposit_amount: null, source: "instagrams" }, ...p,
 });
 
 test("mỗi lịch đúng 1 kết quả; khách đã đến tính là đã xác nhận", () => {
@@ -33,12 +33,23 @@ test("lịch huỷ, đổi ở ngày sắp tới vẫn là đã có kết quả"
 test("Lịch hẹn là con của Booking: bỏ Booking kỳ trước và lịch hẹn sau kỳ", () => {
   const early = appt({ created_at: "2026-12-13T16:59:00Z", visit_status: "done" }); // 23:59 ngày 13 → đặt trước kỳ, đến trong kỳ
   const later = appt({ scheduled_at: "2027-03-01T03:00:00Z" });
-  const today = appt({ created_at: "2026-12-14T17:00:00Z", visit_status: "done", customer: { deposit_amount: 500_000, source: "whatsapp" } }); // 00:00 ngày 15
+  const today = appt({ created_at: "2026-12-14T17:00:00Z", visit_status: "done", customer: { created_at: "2026-12-14T03:00:00Z", deposit_amount: 500_000, source: "whatsapp" } }); // 00:00 ngày 15
   const { cur, days, sources } = buildPersonalReport({ ...RANGE, appointments: [early, later, today, today], sold: new Set([early.id, today.id]) });
   assert.deepEqual([cur.bookings, cur.deposits, cur.scheduled, cur.arrived, cur.sameDay, cur.bought], [2, 1, 1, 1, 1, 1]);
   assert.deepEqual([sources.instagrams.arrived, sources.whatsapp.arrived, sources.other.arrived], [0, 1, 0]);
   assert.deepEqual([sources.instagrams.bookings, sources.instagrams.bought, sources.whatsapp.bookings], [1, 0, 1]);
   assert.deepEqual(days.map((d) => d.date), ["2026-12-14", "2026-12-15", "2026-12-16"]);
+});
+
+test("Booking mới: khách tạo trong kỳ, không cần cùng ngày với Booking", () => {
+  const created_at = "2026-12-15T03:00:00Z";
+  const customer = (day: string) => ({ created_at: `${day}T03:00:00Z`, deposit_amount: null, source: null });
+  const { cur, days } = buildPersonalReport({
+    ...RANGE, sold: new Set(),
+    appointments: [appt({ created_at, customer: customer("2026-12-14") }), appt({ created_at, customer: customer("2026-12-13") })],
+  });
+  assert.deepEqual([cur.bookings, cur.newBookings], [2, 1]);
+  assert.equal(days[1].newBookings, 1);
 });
 
 test("thẻ ở lịch chưa đến không tính là khách mua", () => {
