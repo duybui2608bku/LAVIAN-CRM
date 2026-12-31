@@ -1,21 +1,19 @@
 "use client";
 
 import * as React from "react";
-import { Alert, Button, DatePicker, Segmented, Table, type TableProps } from "antd";
-import dayjs from "dayjs";
+import { Alert, Button, Table, type TableProps } from "antd";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronDown } from "lucide-react";
 
 import { getTrend, type Trend } from "@/app/(app)/reports/actions";
 import { useCurrency } from "@/components/common/currency";
 import { DataTable } from "@/components/common/data-table";
-import { DateRangeFilter, todayYmd } from "@/components/common/date-range-filter";
 import { MetricList } from "@/components/common/metric-list";
 import { GROUP_HEAD, groupLineClass, HEAD_GRAY } from "@/components/reports/column-tint";
 import { DayLabel } from "@/components/reports/day-label";
-import { useIsMobile, useIsTouch } from "@/hooks/use-is-mobile";
+import { PeriodFilter, thisMonth, type Period } from "@/components/reports/period-filter";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { convertMoney, formatAdMoney, formatIdr, IDR_CURRENCY } from "@/lib/currency";
-import type { DateRange } from "@/lib/date-presets";
 import { formatPct } from "@/lib/percent";
 import { statsOf, type Stat, type Stats } from "@/lib/report-kpi";
 import { AD_MONEY, IDR_MONEY, totals, type DayRow, type Metric, type ReportSource } from "@/lib/reports";
@@ -23,27 +21,18 @@ import { cn } from "@/lib/utils";
 
 const GROUPS: readonly { name: string; stats: readonly Stat[] }[] = [
   { name: "Marketing", stats: ["spend", "messages", "costPerMessage", "adsPct"] },
-  { name: "Telesales", stats: ["bookings", "newBookings", "oldBookings", "scheduled", "arrivals", "arrivalRate"] },
+  { name: "Telesales", stats: ["bookings", "newBookings", "oldBookings", "scheduled", "arrivals"] },
   { name: "Sales", stats: ["purchases", "revenue", "collected", "avgOrder"] },
 ];
+/** Cột cuối, đứng riêng ngoài các nhóm: tính từ số của cả Marketing lẫn Telesales. */
+const RATE: Stat = "arrivalRate";
+const COLUMN_SETS: readonly (readonly Stat[])[] = [...GROUPS.map((g) => g.stats), [RATE]];
 const STRONG: ReadonlySet<Stat> = new Set(["adsPct", "bookings", "arrivalRate", "revenue"]);
 const PCT: ReadonlySet<Stat> = new Set(["adsPct", "arrivalRate"]);
 const has = (set: ReadonlySet<Metric>, s: Stat) => (set as ReadonlySet<Stat>).has(s);
 
-const MODES = ["month", "quarter", "custom"] as const;
-type Mode = (typeof MODES)[number];
-
 /** Điện thoại: số ngày hiện sẵn, còn lại sau nút "Xem thêm". */
 const DAYS_SHOWN = 7;
-
-/** Tháng / quý chứa ngày `ymd`; kỳ chưa hết thì tới hôm nay. */
-function periodOf(mode: "month" | "quarter", ymd: string): DateRange {
-  const month = dayjs(ymd).startOf("month");
-  const start = mode === "quarter" ? month.subtract(month.month() % 3, "month") : month;
-  const end = start.add(mode === "quarter" ? 2 : 0, "month").endOf("month").format("YYYY-MM-DD");
-  const today = todayYmd();
-  return { from: start.format("YYYY-MM-DD"), to: end < today ? end : today };
-}
 
 /** Bảng Chi tiết từng ngày: kỳ riêng (tháng, quý, tùy chọn), không theo ô ngày của trang. */
 export function DailySection({ source, reloads }: {
@@ -54,10 +43,9 @@ export function DailySection({ source, reloads }: {
   const t = useTranslations("reports");
   const locale = useLocale();
   const mobile = useIsMobile();
-  const touch = useIsTouch();
   const shown = useCurrency();
-  const [mode, setMode] = React.useState<Mode>("month");
-  const [{ from, to }, setRange] = React.useState(() => periodOf("month", todayYmd()));
+  const [period, setPeriod] = React.useState(thisMonth);
+  const { mode, from, to } = period;
   const [data, setData] = React.useState<Trend | null>(null);
   const [allDays, setAllDays] = React.useState(false);
   const [pending, startTransition] = React.useTransition();
@@ -86,28 +74,14 @@ export function DailySection({ source, reloads }: {
     const money = convertMoney(v, ad ? currency : IDR_CURRENCY, shown.currency, shown.rate);
     return money == null ? formatAdMoney(v, currency, locale, shown) : formatIdr(money);
   };
-  const cell = (s: Stat, v: Stats) => <span className={cn("whitespace-nowrap tabular-nums", !v[s] && "text-muted-foreground")}>{fmt(s, v[s])}</span>;
+  const cell = (s: Stat, v: Stats) => <span className={cn("whitespace-nowrap tabular-nums", v[s] ? s === RATE && "text-primary" : "text-muted-foreground")}>{fmt(s, v[s])}</span>;
   const totalLabel = t(`dailyTotal.${mode}`);
 
-  const change = (next: DateRange) => { setRange(next); setAllDays(false); };
-  const controls = (
-    <div className="flex min-w-0 flex-wrap items-center gap-2">
-      <Segmented<Mode> aria-label={t("daily")} value={mode} options={MODES.map((m) => ({ value: m, label: t(`period.${m}`) }))}
-        onChange={(m) => { setMode(m); if (m !== "custom") change(periodOf(m, to)); }} />
-      {mode === "custom" ? (
-        <DateRangeFilter value={{ from, to }} onChange={change} className="w-auto!" />
-      ) : (
-        <DatePicker picker={mode} format={mode === "month" ? "MM/YYYY" : "[Q]Q/YYYY"} allowClear={false} inputReadOnly={touch}
-          aria-label={t(`period.${mode}`)} className="w-32" value={dayjs(from)}
-          disabledDate={(d) => d.startOf("month").isAfter(dayjs())}
-          onChange={(d) => { if (d) change(periodOf(mode, d.format("YYYY-MM-DD"))); }} />
-      )}
-    </div>
-  );
+  const controls = <PeriodFilter value={period} ariaLabel={t("daily")} onChange={(p: Period) => { setPeriod(p); setAllDays(false); }} />;
   const error = data?.error ? <Alert type="error" showIcon title={data.error} className="mx-4! mb-4!" /> : null;
 
   if (mobile) {
-    const metrics = (v: Stats) => GROUPS.flatMap((g) => g.stats.map((s) => ({ label: t(`metric.${s}`), value: fmt(s, v[s]) })));
+    const metrics = (v: Stats) => COLUMN_SETS.flat().map((s) => ({ label: t(`metric.${s}`), value: cell(s, v) }));
     const days = [...rows].reverse(); // ngày mới nhất trước
     return (
       <details className="group surface overflow-hidden">
@@ -135,18 +109,22 @@ export function DailySection({ source, reloads }: {
   }
 
   type Row = { date: string; stats: Stats };
-  const cells = GROUPS.flatMap((g) => g.stats.map((stat, i) => ({ stat, className: groupLineClass(i === 0, STRONG.has(stat)) })));
+  const cells = COLUMN_SETS.flatMap((stats) => stats.map((stat, i) => ({
+    stat, align: stat === RATE ? "center" as const : "right" as const, className: groupLineClass(i === 0, STRONG.has(stat)),
+  })));
+  const column = ({ stat, align, className }: (typeof cells)[number]) => ({
+    key: stat, align, className,
+    title: <span className="whitespace-nowrap">{t(`metric.${stat}`)}</span>,
+    render: (_: unknown, r: Row) => cell(stat, r.stats),
+  });
   const columns: TableProps<Row>["columns"] = [
     { key: "date", title: t("date"), fixed: "left", width: 110, render: (_, r) => <DayLabel date={r.date} /> },
     ...GROUPS.map((g) => ({
       key: g.name, title: g.name, align: "center" as const,
       className: GROUP_HEAD,
-      children: cells.filter((c) => g.stats.includes(c.stat)).map(({ stat, className }) => ({
-        key: stat, align: "right" as const, className,
-        title: <span className="whitespace-nowrap">{t(`metric.${stat}`)}</span>,
-        render: (_: unknown, r: Row) => cell(stat, r.stats),
-      })),
+      children: cells.filter((c) => g.stats.includes(c.stat)).map(column),
     })),
+    column(cells.at(-1)!),
   ];
   return (
     <section className="surface overflow-hidden">
@@ -155,7 +133,8 @@ export function DailySection({ source, reloads }: {
         {controls}
       </div>
       {error}
-      <DataTable<Row> className={cn("rounded-none! border-0! shadow-none!", HEAD_GRAY)} rowKey="date" pageSize={0}
+      {/* `sticky` tách tiêu đề thành bảng riêng như bảng của Telesales: để chung, hàng tên nhóm bị trắng trên trình duyệt chủ dự án. */}
+      <DataTable<Row> sticky className={cn("rounded-none! border-0! shadow-none!", HEAD_GRAY)} rowKey="date" pageSize={0}
         loading={pending || !data} empty={t("noData")} columns={columns}
         dataSource={rows.map((r) => ({ date: r.date, stats: statsFor([r]) }))}
         summary={() => total ? (
@@ -163,7 +142,7 @@ export function DailySection({ source, reloads }: {
             <Table.Summary.Row className="font-semibold">
               <Table.Summary.Cell index={0}>{totalLabel}</Table.Summary.Cell>
               {cells.map((c, i) => (
-                <Table.Summary.Cell key={c.stat} index={i + 1} align="right" className={c.className}>{cell(c.stat, total)}</Table.Summary.Cell>
+                <Table.Summary.Cell key={c.stat} index={i + 1} align={c.align} className={c.className}>{cell(c.stat, total)}</Table.Summary.Cell>
               ))}
             </Table.Summary.Row>
           </Table.Summary>

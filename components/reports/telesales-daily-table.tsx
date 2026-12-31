@@ -1,22 +1,23 @@
 "use client";
 
 import * as React from "react";
-import { Button, Table, Tooltip, type TableProps } from "antd";
+import { Alert, Button, Table, Tooltip, type TableProps } from "antd";
 import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
 import { Download } from "lucide-react";
 
-import type { TelesalesChannelsResponse } from "@/app/api/telesales-channels/route";
+import { getPersonalDays } from "@/app/(app)/customers/performance/actions";
 import { DataTable } from "@/components/common/data-table";
 import { MetricList } from "@/components/common/metric-list";
 import { GROUP_HEAD, groupLineClass, HEAD_GRAY } from "@/components/reports/column-tint";
 import { DayLabel } from "@/components/reports/day-label";
+import { PeriodFilter, thisMonth } from "@/components/reports/period-filter";
+import { useTelesalesChannels } from "@/components/reports/use-telesales-channels";
 import { useIsMobile } from "@/hooks/use-is-mobile";
-import type { DateRange } from "@/lib/date-presets";
 import { formatPct } from "@/lib/percent";
 import { ratio } from "@/lib/reports";
 import type { StaffSmax } from "@/lib/smax-inbox";
-import type { PersonalDay, PersonalStats } from "@/lib/telesales-personal";
+import type { PersonalStats } from "@/lib/telesales-personal";
 import { cn } from "@/lib/utils";
 
 /** `smax` null = không có số tin nhắn (đang tải, lỗi, hoặc tên không có tag). */
@@ -37,13 +38,14 @@ function downloadCsv(name: string, lines: string[][]) {
   URL.revokeObjectURL(url);
 }
 
-/** Bảng Chi tiết từng ngày của trang Hiệu suất cá nhân. `smax` null = đang tải số tin nhắn. */
-export function TelesalesDailyTable({ range, days, total, smax, loading }: {
-  range: DateRange;
-  days: PersonalDay[];
-  total?: PersonalStats;
-  smax: TelesalesChannelsResponse | null;
-  loading: boolean;
+/** Bảng Chi tiết từng ngày của trang Hiệu suất cá nhân: kỳ riêng (tháng, quý, tùy chọn), không theo ô ngày của trang. */
+export function TelesalesDailyTable({ staff, reloads, smaxReady }: {
+  /** Người đang xem; "" = cả đội. */
+  staff: string;
+  /** Tăng 1 mỗi lần bấm Tải lại. */
+  reloads: number;
+  /** Lượt SMAX của trang đã xong. */
+  smaxReady: boolean;
 }) {
   const t = useTranslations("performance");
   const tt = useTranslations("telesales");
@@ -51,6 +53,23 @@ export function TelesalesDailyTable({ range, days, total, smax, loading }: {
   const locale = useLocale();
   const mobile = useIsMobile();
   const [allDays, setAllDays] = React.useState(false);
+  const [period, setPeriod] = React.useState(thisMonth);
+  const { from, to } = period;
+
+  const key = `${from}|${to}|${staff}|${reloads}`;
+  const [result, setResult] = React.useState<{ key: string; data: Awaited<ReturnType<typeof getPersonalDays>> } | null>(null);
+  React.useEffect(() => {
+    let live = true;
+    void getPersonalDays(from, to, staff || null)
+      .catch((e: Error) => ({ report: null, error: e.message }))
+      .then((data) => { if (live) setResult({ key, data }); });
+    return () => { live = false; };
+  }, [from, to, staff, key]);
+  const loading = result?.key !== key; // số cũ vẫn hiện, mờ đi
+  const channels = useTelesalesChannels(period, staff, reloads, smaxReady);
+  const smax = loading ? null : channels; // không ghép số SMAX mới với số DB của kỳ / người cũ
+  const days = result?.data.report?.days ?? [];
+  const total = result?.data.report?.cur;
 
   const smaxDays = smax?.data ? smax.days ?? {} : null;
   const rows = days.map((d): Row => ({ date: d.date, stats: d, smax: smaxDays && (smaxDays[d.date] ?? { data: 0, followUp: 0 }) }));
@@ -99,7 +118,7 @@ export function TelesalesDailyTable({ range, days, total, smax, loading }: {
       const v = c.value(r);
       return v == null ? "" : c.pct ? formatPct(v, locale) : String(v);
     })];
-    downloadCsv(`telesales_${range.from}_${range.to}.csv`, [
+    downloadCsv(`telesales_${from}_${to}.csv`, [
       [t("date"), ...cells.map((c) => c.title)],
       ...rows.map((r) => line(dayjs(r.date).format("DD/MM/YYYY"), r)),
       ...(totalRow ? [line(tt("total"), totalRow)] : []),
@@ -107,15 +126,21 @@ export function TelesalesDailyTable({ range, days, total, smax, loading }: {
   };
 
   const header = (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 p-4">
-      <h3 className="text-sm font-semibold">{t("daily")}</h3>
-      <span className="text-xs text-muted-foreground tabular-nums">
-        {dayjs(range.from).format("DD/MM/YYYY")} – {dayjs(range.to).format("DD/MM/YYYY")} · {t("dayCount", { n: rows.length })}
-      </span>
-      <Button className="ml-auto" icon={<Download className="size-4" />} disabled={loading || !smax || !rows.length} onClick={exportCsv}>
-        {t("exportCsv")}
-      </Button>
-    </div>
+    <>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 p-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3">
+          <h3 className="text-sm font-semibold">{t("daily")}</h3>
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {dayjs(from).format("DD/MM/YYYY")} – {dayjs(to).format("DD/MM/YYYY")} · {t("dayCount", { n: dayjs(to).diff(from, "day") + 1 })}
+          </span>
+        </div>
+        <PeriodFilter value={period} ariaLabel={t("daily")} onChange={(p) => { setPeriod(p); setAllDays(false); }} />
+        <Button className="ml-auto" icon={<Download className="size-4" />} disabled={loading || !smax || !rows.length} onClick={exportCsv}>
+          {t("exportCsv")}
+        </Button>
+      </div>
+      {result?.data.error ? <Alert type="error" showIcon title={result.data.error} className="mx-4! mb-4!" /> : null}
+    </>
   );
 
   if (mobile) {

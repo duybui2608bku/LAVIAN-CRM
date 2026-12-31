@@ -7,7 +7,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeftRight, Bookmark, CalendarDays, ChartColumn, ClipboardList, Clock, CreditCard, Gauge, Inbox, MessageSquareText, ShoppingBag, Star, UserCheck, X } from "lucide-react";
 
 import { getPersonalData, type PersonalData } from "@/app/(app)/customers/performance/actions";
-import type { TelesalesChannelsResponse } from "@/app/api/telesales-channels/route";
 import { ClearableSelect } from "@/components/common/clearable-select";
 import { Section } from "@/components/common/section";
 import { StatCard } from "@/components/common/stat-card";
@@ -18,8 +17,8 @@ import { DayBarChart } from "@/components/reports/telesales-charts";
 import { TelesalesDailyTable } from "@/components/reports/telesales-daily-table";
 import { TelesalesSummary } from "@/components/reports/telesales-report-view";
 import { Productivity, VisitReport } from "@/components/reports/telesales-personal-parts";
+import { useTelesalesChannels } from "@/components/reports/use-telesales-channels";
 import type { DateRange } from "@/lib/date-presets";
-import { fetchSmax } from "@/lib/fetch-smax";
 import { formatPct } from "@/lib/percent";
 import { ratio } from "@/lib/reports";
 import { potentialOf, sumChannels } from "@/lib/smax-inbox";
@@ -27,19 +26,6 @@ import { cn } from "@/lib/utils";
 
 /** Giữ chỗ dòng gợi ý khi chưa có số: SMAX về sau không làm ô nhảy chiều cao. */
 const BLANK = "\u00a0";
-
-/** Khách mới SMAX của kỳ và người đang xem; null = đang tải. Gọi riêng vì SMAX mất vài giây, `reloads` tăng = bấm Tải lại. */
-function useChannels({ from, to }: DateRange, staff: string, reloads: number): TelesalesChannelsResponse | null {
-  const query = new URLSearchParams({ from, to, staff }).toString();
-  const key = `${query}|${reloads}`;
-  const [state, setState] = React.useState<{ key: string; res: TelesalesChannelsResponse } | null>(null);
-  React.useEffect(() => {
-    const ctrl = new AbortController();
-    void fetchSmax<TelesalesChannelsResponse>(`/api/telesales-channels?${query}`, ctrl.signal, (res) => setState({ key, res }));
-    return () => ctrl.abort();
-  }, [query, key]);
-  return state?.key === key ? state.res : null;
-}
 
 /** Hiệu suất cá nhân của Telesales. `staff` null = chỉ xem số của mình (server khoá); có danh sách = chọn từng người, bỏ trống là cả đội. */
 export function TelesalesPersonalView({ staff, initialStaff, initialRange, initial }: {
@@ -60,7 +46,7 @@ export function TelesalesPersonalView({ staff, initialStaff, initialRange, initi
   // Không dùng useTransition: React gộp các lượt chờ, số của DB về rồi mà trang vẫn mờ tới khi SMAX xong.
   const [pending, setPending] = React.useState(false);
   const requestId = React.useRef(0);
-  const channels = useChannels(range, staffId, reloads);
+  const channels = useTelesalesChannels(range, staffId, reloads);
   const smax = pending ? null : channels; // không ghép số SMAX mới với số DB của kỳ / người cũ
 
   const load = async (nextRange: DateRange, nextStaff: string, reload = false) => {
@@ -153,7 +139,7 @@ export function TelesalesPersonalView({ staff, initialStaff, initialRange, initi
 
         {result.team ? <TelesalesSummary {...result.team} loading={false} onPick={(id) => { void load(range, id); window.scrollTo({ top: 0, behavior: "smooth" }); }} /> : null}
 
-        <TelesalesDailyTable range={range} days={data?.days ?? []} total={cur} smax={smax} loading={pending} />
+        <TelesalesDailyTable staff={staffId} reloads={reloads} smaxReady={Boolean(channels)} />
       </div>
     </>
   );
