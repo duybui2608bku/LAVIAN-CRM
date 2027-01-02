@@ -13,11 +13,13 @@ type CashCard = {
   deposit_used: number;
   refund_amount: number | null;
   refunded_at: string | null;
-  payments: { amount: number; paid_at: string }[];
+  refund_method?: string | null;
+  payments: { amount: number; paid_at: string; method?: string }[];
 };
 /** 1 dòng sổ cọc `customer_deposits`; âm = sửa giảm cọc. */
 export type Deposit = { customer_id: string; amount: number; received_at: string };
-export type CashEntry = { at: string; amount: number; kind: "deposit" | "payment" | "refund" };
+/** `method` = phương thức thu / hoàn; cọc không có (sổ cọc không ghi). */
+export type CashEntry = { at: string; amount: number; kind: "deposit" | "payment" | "refund"; method?: string | null };
 
 /** Tiền ở các thẻ chưa huỷ. */
 export const cardCash = <C extends CashCard>(cards: readonly C[]): (CashEntry & { customer_id: string; card: C | null })[] =>
@@ -25,8 +27,8 @@ export const cardCash = <C extends CashCard>(cards: readonly C[]): (CashEntry & 
     const of = { customer_id: card.customer_id, card };
     return [
       ...(card.deposit_used ? [{ ...of, kind: "deposit" as const, at: card.created_at, amount: card.deposit_used }] : []),
-      ...card.payments.map((p) => ({ ...of, kind: "payment" as const, at: p.paid_at, amount: p.amount })),
-      ...(card.refund_amount && card.refunded_at ? [{ ...of, kind: "refund" as const, at: card.refunded_at, amount: -card.refund_amount }] : []),
+      ...card.payments.map((p) => ({ ...of, kind: "payment" as const, at: p.paid_at, amount: p.amount, method: p.method })),
+      ...(card.refund_amount && card.refunded_at ? [{ ...of, kind: "refund" as const, at: card.refunded_at, amount: -card.refund_amount, method: card.refund_method }] : []),
     ];
   });
 

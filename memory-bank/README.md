@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2027-01-02 — Trang Báo cáo tài chính (openspec finance-report)
+- **Thay đổi:** trang mới `/finance`, chỉ quản trị viên, không có ô nhập: 8 ô số, bảng Thực thu theo phương thức, bảng Chi phí (quảng cáo, công Master, hoa hồng Sales, hoa hồng giới thiệu), bảng theo ngày. Dùng lại hàm tính của các báo cáo khác. Bỏ tồn quỹ, đối chiếu sao kê, kiểm két, phí cà thẻ của bản demo vì CRM không có dữ liệu.
+- **File ảnh hưởng:** `lib/finance.ts` (+ test), `lib/cash.ts` (dòng tiền có thêm phương thức), `app/(app)/finance/`, `components/finance/finance-view.tsx`, `lib/{menu,assistant-knowledge}.ts`, `components/layout/app-shell.tsx`, `messages/*.json`
+- **Còn dở / ghi chú:** chưa xem trên trình duyệt. `FB_TOKEN` ở `.env.local` hết hạn 05/12/2026 nên chưa thử được số quảng cáo trên máy. Thẻ ALIS0082 nghi cọc 100.000 tính hai lần (có ở sổ cọc và trong khoản thu).
+
 ### 2027-01-02 — Định nghĩa lại Doanh số, Doanh thu, Thực thu; sổ cọc có ngày nhận (openspec money-metrics-redefine)
 - **Thay đổi:** Doanh số = toàn bộ bill của thẻ (trước tên Doanh thu); Doanh thu = tiền đã thu của chính các thẻ đó; Thực thu = mọi tiền nhận trong kỳ theo ngày nhận (cọc, thu ở thẻ, trả nợ), trừ hoàn, cọc tính 1 lần. Áp dụng Quản lý bán hàng (12 ô theo demo, thêm Khách cọc), Báo cáo, Báo cáo Sales, trợ lý. Hoa hồng và KPI doanh số đã đặt không đổi.
 - **File ảnh hưởng:** `supabase/migrations/20270102150000_customer_deposits.sql`, `lib/{cash,deposits,cards,kpi,appointments,reports,sales-report,assistant-data,assistant-knowledge}.ts` (+ test), `app/(app)/{appointments/page.tsx,reports/actions.ts,cards/report/actions.ts}`, `components/appointments/appointments-manager.tsx`, `components/reports/{report-overview,sales-report-view,daily-section}.tsx`, `messages/*.json`, `supabase/checks/money.sql`

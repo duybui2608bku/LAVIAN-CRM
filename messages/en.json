@@ -322,7 +322,8 @@
     "salesReport": "Sales report",
     "upsellHistory": "Upsell history",
     "masterReport": "Master report",
-    "ratings": "Customer ratings"
+    "ratings": "Customer ratings",
+    "finance": "Financial report"
   },
   "errors": {
     "notFoundTitle": "Page not found",
@@ -2242,5 +2243,37 @@
     "starsOption": "{count} stars",
     "average": "Average",
     "low": "2 stars or lower"
+  },
+  "finance": {
+    "ads": "Ads",
+    "pay": "Staff pay & commission",
+    "rest": "After ads & commission",
+    "dueNow": "Outstanding now",
+    "heldDeposit": "Unused deposits",
+    "byMethod": "Cash received by method",
+    "source": "Method",
+    "count": "Payments",
+    "received": "Received",
+    "refunded": "Refunded",
+    "method": {
+      "card": "Card",
+      "bank": "Bank transfer",
+      "cash": "Cash",
+      "deposit": "Deposits"
+    },
+    "costs": "Costs",
+    "item": "Item",
+    "amount": "Amount",
+    "ofCollected": "% of cash received",
+    "cost": {
+      "ads": "Facebook Ads",
+      "master": "Master pay",
+      "sales": "Sales commission",
+      "referral": "Referral commission",
+      "telesales": "Telesales commission"
+    },
+    "monthly": "View by month",
+    "daily": "By day",
+    "date": "Date"
   }
 }

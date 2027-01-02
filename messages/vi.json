@@ -322,7 +322,8 @@
     "salesReport": "Báo cáo Sales",
     "upsellHistory": "Lịch sử bán thêm",
     "masterReport": "Báo cáo Master",
-    "ratings": "Đánh giá của khách"
+    "ratings": "Đánh giá của khách",
+    "finance": "Báo cáo tài chính"
   },
   "errors": {
     "notFoundTitle": "Không tìm thấy trang",
@@ -2242,5 +2243,37 @@
     "starsOption": "{count} sao",
     "average": "Điểm trung bình",
     "low": "Từ 2 sao trở xuống"
+  },
+  "finance": {
+    "ads": "Quảng cáo",
+    "pay": "Công & hoa hồng",
+    "rest": "Sau quảng cáo, hoa hồng",
+    "dueNow": "Công nợ hiện tại",
+    "heldDeposit": "Cọc chưa dùng",
+    "byMethod": "Thực thu theo phương thức",
+    "source": "Phương thức",
+    "count": "Lượt thu",
+    "received": "Tiền thu",
+    "refunded": "Hoàn",
+    "method": {
+      "card": "Cà thẻ",
+      "bank": "Chuyển khoản",
+      "cash": "Tiền mặt",
+      "deposit": "Tiền cọc"
+    },
+    "costs": "Chi phí",
+    "item": "Khoản",
+    "amount": "Số tiền",
+    "ofCollected": "% Thực thu",
+    "cost": {
+      "ads": "Quảng cáo Facebook",
+      "master": "Công Master",
+      "sales": "Hoa hồng Sales",
+      "referral": "Hoa hồng giới thiệu",
+      "telesales": "Hoa hồng Telesales"
+    },
+    "monthly": "Xem theo tháng",
+    "daily": "Theo ngày",
+    "date": "Ngày"
   }
 }

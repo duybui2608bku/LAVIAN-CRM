@@ -70,6 +70,8 @@ const MAIN: readonly Entry[] = [
 const ADMIN: readonly Entry[] = [
   // Báo cáo tổng. Báo cáo từng bộ phận nằm ở menu của bộ phận đó (MAIN).
   { key: "reports", href: "/reports", rule: "reports.view" },
+  // Có công Master, hoa hồng của mọi người (openspec `finance-report`).
+  { key: "finance", href: "/finance", rule: "admin" },
   { key: "marketing", href: "/marketing", rule: "marketing.view" },
   // Đánh giá của khách gửi từ /review (openspec `customer-ratings`).
   { key: "ratings", href: "/ratings", rule: "admin" },

@@ -322,7 +322,8 @@
     "salesReport": "Laporan Sales",
     "upsellHistory": "Riwayat upsell",
     "masterReport": "Laporan Master",
-    "ratings": "Penilaian pelanggan"
+    "ratings": "Penilaian pelanggan",
+    "finance": "Laporan keuangan"
   },
   "errors": {
     "notFoundTitle": "Halaman tidak ditemukan",
@@ -2242,5 +2243,37 @@
     "starsOption": "{count} bintang",
     "average": "Rata-rata",
     "low": "2 bintang ke bawah"
+  },
+  "finance": {
+    "ads": "Iklan",
+    "pay": "Upah & komisi",
+    "rest": "Setelah iklan & komisi",
+    "dueNow": "Piutang saat ini",
+    "heldDeposit": "DP belum terpakai",
+    "byMethod": "Uang diterima per metode",
+    "source": "Metode",
+    "count": "Jumlah transaksi",
+    "received": "Diterima",
+    "refunded": "Refund",
+    "method": {
+      "card": "Kartu",
+      "bank": "Transfer bank",
+      "cash": "Tunai",
+      "deposit": "DP"
+    },
+    "costs": "Biaya",
+    "item": "Pos",
+    "amount": "Jumlah",
+    "ofCollected": "% uang diterima",
+    "cost": {
+      "ads": "Iklan Facebook",
+      "master": "Upah Master",
+      "sales": "Komisi Sales",
+      "referral": "Komisi referensi",
+      "telesales": "Komisi Telesales"
+    },
+    "monthly": "Lihat per bulan",
+    "daily": "Per hari",
+    "date": "Tanggal"
   }
 }
