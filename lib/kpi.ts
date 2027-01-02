@@ -2,10 +2,9 @@
  * Định nghĩa KPI dùng chung (sếp chốt 2026-11-27) — /reports, Báo cáo Telesales, pipeline /customers, Đặt lịch,
  * Quản lý bán hàng đều tính theo file này. Đổi định nghĩa → chỉ sửa ở đây.
  *  - Đặt lịch       = lịch hẹn có NGÀY TẠO trong kỳ (`bookedIn`).
- *  - Lịch hẹn       = trong số Booking tạo trong kỳ, lịch có ngày hẹn cũng trong kỳ (`scheduledIn`) — con của Booking, không trừ khỏi
- *                     Booking (chủ dự án chốt 2026-12-30; bảng nhân viên Telesales, Hiệu suất cá nhân). Biểu đồ và bảng ngày ở /reports cũng vậy,
- *                     xếp vào ngày tạo Booking (chốt 2026-12-31). Riêng ô số Lịch hẹn ở /reports đếm mọi
- *                     lịch có ngày hẹn trong kỳ (demo chốt cùng ngày): = Khách đến + Huỷ + Đổi + Không đến + chưa tới giờ.
+ *  - Lịch hẹn       = mọi lịch có NGÀY HẸN trong kỳ, kể cả Booking từ kỳ trước (chốt 2027-01-02): ô số /reports, bảng nhân viên Telesales,
+ *                     Hiệu suất cá nhân. = Khách đến + Huỷ + Đổi + Không đến + chưa tới giờ. Riêng biểu đồ và bảng ngày ở /reports chỉ đếm
+ *                     Booking tạo trong kỳ mà hẹn cũng trong kỳ, xếp vào ngày tạo Booking (chốt 2026-12-31).
  *  - Đã đến         = lịch có NGÀY HẸN trong kỳ và `visit_status` đã đến (`arrivedIn`).
  *  - Khách mua ở /reports = trong số Khách đến, lịch đã bán thẻ (`soldAppointmentIds`) → Khách mua + Không mua = Khách đến.
  *  - Mua (nơi khác) = thẻ liệu trình chưa huỷ TẠO trong kỳ. Tỉ lệ chốt ở Báo cáo Sales = Mua / khách có hẹn (lib/sales-report.ts).
@@ -43,10 +42,6 @@ export const bookedIn = (a: { created_at: string }, from: string, to: string) =>
   const day = vnDay(a.created_at);
   return day >= from && day <= to;
 };
-
-/** Lịch được tính "Lịch hẹn" trong kỳ [from, to]: Booking tạo trong kỳ và hẹn trong kỳ. */
-export const scheduledIn = (a: { created_at: string; scheduled_at: string }, from: string, to: string) =>
-  bookedIn(a, from, to) && dayInRange(a.scheduled_at, from, to);
 
 /** Lịch được tính "Đã đến" trong kỳ [from, to]: ngày hẹn trong kỳ và khách đã đến. */
 export const arrivedIn = (a: { scheduled_at: string; visit_status: string }, from: string, to: string) => {

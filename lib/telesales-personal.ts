@@ -3,7 +3,8 @@
  * Ngày là `YYYY-MM-DD` theo UTC+7. Lịch đã lọc theo người ở server.
  *  - Booking, Booking có cọc = lịch TẠO trong kỳ (cọc: khách có tiền cọc > 0).
  *  - Booking mới = khách cũng được tạo trong kỳ, như bảng nhân viên ở lib/telesales-report.ts.
- *  - Lịch hẹn = trong số Booking đó, lịch có NGÀY HẸN cũng trong kỳ (`scheduledIn` ở lib/kpi.ts); theo ngày thì xếp vào ngày hẹn. Mỗi lịch đúng 1 kết quả (`OUTCOMES`).
+ *  - Lịch hẹn = mọi lịch có NGÀY HẸN trong kỳ, kể cả Booking từ kỳ trước (chủ dự án chốt 02/01/2027), xếp vào ngày hẹn. Mỗi lịch đúng 1 kết quả (`OUTCOMES`).
+ *  - Lịch hẹn trong ngày, Khách đến trong ngày = trong số đó, lịch TẠO đúng ngày hẹn.
  *  - Tỉ lệ đến = Khách đến / Lịch hẹn, gồm cả lịch chưa tới giờ (theo bản demo của chủ dự án).
  *  - Khách mua = khách đến mà lịch có thẻ (`soldAppointmentIds`).
  */
@@ -32,6 +33,8 @@ export type PersonalStats = Record<Outcome, number> & {
   scheduled: number;
   /** Trong số lịch hẹn: đã xác nhận, hoặc khách đã đến. */
   confirmed: number;
+  /** Trong số lịch hẹn: lịch tạo đúng ngày hẹn. */
+  scheduledSameDay: number;
   /** Trong số khách đến: lịch tạo đúng ngày hẹn. */
   sameDay: number;
   bought: number;
@@ -40,7 +43,7 @@ export type PersonalDay = PersonalStats & { date: string };
 export type PersonalReport = { cur: PersonalStats; days: PersonalDay[]; sources: Record<BookingSource, PersonalStats> };
 
 const empty = (): PersonalStats => ({
-  bookings: 0, newBookings: 0, deposits: 0, scheduled: 0, confirmed: 0, arrived: 0, rescheduled: 0, cancelled: 0, overdue: 0, upcoming: 0, sameDay: 0, bought: 0,
+  bookings: 0, newBookings: 0, deposits: 0, scheduled: 0, scheduledSameDay: 0, confirmed: 0, arrived: 0, rescheduled: 0, cancelled: 0, overdue: 0, upcoming: 0, sameDay: 0, bought: 0,
 });
 
 export function outcomeOf(a: Pick<PersonalAppointment, "scheduled_at" | "visit_status">, now: number): Outcome {
@@ -59,7 +62,7 @@ export function buildPersonalReport({ from, to, now, appointments, sold }: {
   from: string;
   to: string;
   now: number;
-  /** Lịch tạo trong [from, to]. */
+  /** Lịch tạo hoặc hẹn trong [from, to]. */
   appointments: readonly PersonalAppointment[];
   sold: ReadonlySet<string>;
 }): PersonalReport {
@@ -73,12 +76,13 @@ export function buildPersonalReport({ from, to, now, appointments, sold }: {
     const visit = vnDay(a.scheduled_at);
     const source = sources[sourceOf(a.customer.source)];
     const booked = byDay.get(created);
-    if (!booked) continue; // Booking từ kỳ trước: cả lịch hẹn, kết quả đều không tính
-    const isNew = byDay.has(vnDay(a.customer.created_at));
-    for (const s of [booked, source]) {
-      s.bookings++;
-      if (isNew) s.newBookings++;
-      if (hasDeposit(a.customer.deposit_amount)) s.deposits++;
+    if (booked) {
+      const isNew = byDay.has(vnDay(a.customer.created_at));
+      for (const s of [booked, source]) {
+        s.bookings++;
+        if (isNew) s.newBookings++;
+        if (hasDeposit(a.customer.deposit_amount)) s.deposits++;
+      }
     }
     const day = byDay.get(visit);
     if (!day) continue;
@@ -86,6 +90,7 @@ export function buildPersonalReport({ from, to, now, appointments, sold }: {
     const arrived = outcome === "arrived";
     for (const s of [day, source]) {
       s.scheduled++;
+      if (created === visit) s.scheduledSameDay++;
       s[outcome]++;
       if (arrived || a.booking_confirm === "confirmed") s.confirmed++;
       if (arrived && created === visit) s.sameDay++;

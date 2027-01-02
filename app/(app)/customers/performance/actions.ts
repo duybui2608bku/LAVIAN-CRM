@@ -150,12 +150,13 @@ type Db = Awaited<ReturnType<typeof createClient>>;
 
 async function loadReport(db: Db, from: string, to: string, staffId: string | null): Promise<PersonalReport> {
   const range = supaRange(from, to);
+  const inRange = (column: string) => `and(${column}.gte.${range.start},${column}.lt.${range.end})`;
   const [appointments, sold] = await Promise.all([
     fetchAll<PersonalAppointment>((a, b) => {
       const q = db.from("clinic_appointments")
         .select("id, created_at, scheduled_at, visit_status, booking_confirm, customer:customers!inner(created_at, deposit_amount, source)")
         .is("deleted_at", null).is("customer.deleted_at", null).is("sheet_ref", null)
-        .gte("created_at", range.start).lt("created_at", range.end);
+        .or(`${inRange("created_at")},${inRange("scheduled_at")}`);
       return (staffId ? q.eq("staff_id", staffId) : q).order("id").range(a, b)
         .overrideTypes<PersonalAppointment[], { merge: false }>();
     }),

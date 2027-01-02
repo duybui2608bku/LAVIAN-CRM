@@ -1,0 +1,4 @@
+- [x] 1.1 Cách đếm, truy vấn, test
+- [x] 1.2 Ô số, nhãn 3 ngôn ngữ, chatbot
+- [x] 1.3 typecheck, lint, test
+- [ ] 1.4 Xem trên trình duyệt

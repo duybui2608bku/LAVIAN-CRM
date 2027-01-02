@@ -828,6 +828,8 @@
     "team": "Seluruh tim",
     "deposits": "Booking dengan deposit",
     "scheduled": "Janji temu",
+    "scheduledSameDay": "Janji temu hari sama",
+    "arrivedSameDay": "Datang hari sama",
     "sameDay": "{n} datang di hari sama",
     "bought": "Pelanggan membeli",
     "outcome": {

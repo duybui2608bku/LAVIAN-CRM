@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2027-01-02 — Hiệu suất cá nhân: Lịch hẹn, Khách đến theo ngày hẹn, thêm 2 ô trong ngày (openspec performance-same-day-stats)
+- **Thay đổi:** tab Tổng quan có 12 ô. Lịch hẹn, Khách đến, mua, đổi, huỷ, chưa đến đếm mọi lịch có ngày hẹn trong kỳ (trước chỉ tính Booking tạo trong kỳ); thêm Lịch hẹn trong ngày, Khách đến trong ngày = lịch tạo đúng ngày hẹn. Biểu đồ, Báo cáo lịch hẹn, Chi tiết từng ngày, bảng Hiệu suất nhân viên Telesales (cả ở Báo cáo Telesales, Báo cáo) theo cùng cách đếm; bỏ `scheduledIn`.
+- **File ảnh hưởng:** `lib/{telesales-personal,telesales-report,kpi,assistant-knowledge}.ts` (+ test), `app/(app)/customers/performance/actions.ts`, `components/reports/telesales-personal-view.tsx`, `messages/*.json`
+- **Còn dở / ghi chú:** biểu đồ và bảng ngày ở `/reports` vẫn đếm Lịch hẹn theo ngày tạo Booking (chốt 31/12/2026). Chưa xem trên trình duyệt.
+
 ### 2026-12-31 — Tab KPI: Tin nhắn mới của cả đội lấy từ Facebook (openspec telesales-kpi-tab)
 - **Thay đổi:** xem cả đội thì ô Tin nhắn mới, Khách đến / Tin nhắn mới tính theo tin nhắn quảng cáo Facebook; từng người, bảng xếp hạng, hoa hồng vẫn theo SMAX vì Facebook không chia theo nhân viên. Facebook lỗi thì 2 ô đó hiện "—" kèm cảnh báo.
 - **File ảnh hưởng:** `app/api/telesales-ad-messages/route.ts`, `components/reports/telesales-kpi-view.tsx`, `lib/{telesales-kpi,assistant-knowledge}.ts`, `messages/*.json`

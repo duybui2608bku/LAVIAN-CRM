@@ -828,6 +828,8 @@
     "team": "Whole team",
     "deposits": "Bookings with deposit",
     "scheduled": "Appointments",
+    "scheduledSameDay": "Same-day appointments",
+    "arrivedSameDay": "Same-day show-ups",
     "sameDay": "{n} same-day",
     "bought": "Buyers",
     "outcome": {
