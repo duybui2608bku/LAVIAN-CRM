@@ -406,6 +406,22 @@ Hoàn và huỷ:
 - Chi tiêu và tin nhắn lấy từ Facebook Ads. Ô hiện gạch ngang là nguồn đó đang lỗi, thường do token hết hạn.`,
   },
   {
+    id: "finance",
+    href: "/finance",
+    overview: "{nav.finance}: tiền vào, chi phí, công nợ trong kỳ, dành cho quản trị viên.",
+    detail: `
+- Không có chỗ nhập số liệu: mọi số tự tính từ thẻ liệu trình, tiền cọc, tour và Facebook Ads. Mở ra là 7 ngày gần nhất, đổi kỳ ở ô ngày (tối đa 366 ngày).
+- 8 ô số: {salesReport.collected}, {finance.ads}, {finance.pay}, {finance.rest}, {salesReport.value}, {salesReport.paid} (có {salesReport.due} của các thẻ đó ở dòng dưới), {finance.dueNow}, {finance.heldDeposit}. Mũi tên là so với kỳ liền trước cùng số ngày.
+- {salesReport.value}, {salesReport.paid}, {salesReport.collected} tính giống trang {nav.reports} và {nav.salesReport}.
+- {finance.pay} = công Master + hoa hồng Sales (0,5% tiền thu ở thẻ) + hoa hồng người giới thiệu (5% tiền thu ở thẻ của khách được giới thiệu). Đây là số phát sinh trong kỳ, không phải số đã trả. Công Master gồm cả tour chưa xác nhận, khớp trang {nav.masterReport}.
+- {finance.cost.telesales} không nằm trong tổng vì bậc hoa hồng tính theo tỉ lệ của cả tháng; bấm "{finance.monthly}" để sang trang {nav.performance}.
+- {finance.rest} = {salesReport.collected} trừ {finance.ads} trừ {finance.pay}. Không phải lợi nhuận: CRM không có lương, mặt bằng, vật tư, phí cà thẻ, hoa hồng Telesales.
+- {finance.dueNow}: số khách còn nợ tới nay của mọi thẻ. {finance.heldDeposit}: tiền cọc đã nhận mà chưa trừ vào thẻ nào. Hai số này không đổi theo ô ngày.
+- Bảng {finance.byMethod}: {finance.method.card}, {finance.method.bank}, {finance.method.cash} theo phương thức Sales chọn khi thu tiền; {finance.method.deposit} là dòng riêng vì CRM không ghi khách cọc bằng cách nào. {finance.refunded} trừ ở phương thức đã hoàn, vào ngày hoàn. Dòng tổng bằng ô {salesReport.collected}.
+- Trang không có tồn quỹ, số dư ngân hàng, đối chiếu sao kê, kiểm két: CRM không có các số đó.
+- Ô {finance.ads} và {finance.rest} hiện gạch ngang là Facebook đang lỗi, thường do token hết hạn.`,
+  },
+  {
     id: "sales_report",
     href: "/cards/report",
     overview: "{nav.salesReport}: kết quả bán hàng theo từng Sales, dành cho Sales, Sales Leader và quản trị viên. Trong menu nằm dưới {nav.appointments}.",

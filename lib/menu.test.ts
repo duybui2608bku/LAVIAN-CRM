@@ -50,7 +50,7 @@ test("không phải quản trị viên: không có nhóm Quản trị; mục con
 test("quản trị viên thấy đủ 2 nhóm", () => {
   const { main, admin } = visibleMenu({ role: "admin", department: null, permissions: ALL_PERMISSIONS });
   assert.equal(main.length, 7);
-  assert.deepEqual(admin.map((i) => i.key), ["reports", "marketing", "ratings", "users", "services", "vouchers"]);
+  assert.deepEqual(admin.map((i) => i.key), ["reports", "finance", "marketing", "ratings", "users", "services", "vouchers"]);
   // Báo cáo từng bộ phận nằm cuối menu của bộ phận đó; "Báo cáo" chỉ còn trang tổng.
   assert.deepEqual(admin[0].children, []);
   for (const [parent, report] of [["customers", "telesales"], ["appointments", "salesReport"], ["tour", "masterReport"]])
@@ -61,7 +61,7 @@ test("quản trị viên thấy đủ 2 nhóm", () => {
 test("gõ thẳng địa chỉ: cùng luật với menu", () => {
   const sales = viewer("sales");
   for (const p of ["/cards", "/cards/report", "/upsells", "/documents/abc"]) assert.equal(canOpenPath(p, sales), true, p);
-  for (const p of ["/customers", "/tour", "/reports", "/reports/telesales", "/users", "/users/permissions", "/vouchers", "/leave/approvals", "/care/cards", "/feedback/assistant", "/ratings"])
+  for (const p of ["/customers", "/tour", "/reports", "/finance", "/reports/telesales", "/users", "/users/permissions", "/vouchers", "/leave/approvals", "/care/cards", "/feedback/assistant", "/ratings"])
     assert.equal(canOpenPath(p, sales), false, p);
   for (const p of ["/customers/bookings", "/customers/potential", "/customers/smax-report", "/customers/performance"]) assert.equal(canOpenPath(p, viewer("sales_leader")), false, p);
   for (const p of ["/cards/report", "/tour/report", "/reports"]) assert.equal(canOpenPath(p, viewer("telesales_leader")), false, p);
