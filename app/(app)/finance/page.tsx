@@ -1,4 +1,4 @@
-import { FinanceView } from "@/components/finance/finance-view";
+import { CashBookView } from "@/components/finance/cash-book-view";
 import { Page } from "@/components/layout/page";
 import { openPage } from "@/lib/auth";
 
@@ -7,7 +7,7 @@ export default async function FinancePage() {
 
   return (
     <Page className="report-page">
-      <FinanceView />
+      <CashBookView />
     </Page>
   );
 }

@@ -323,7 +323,8 @@
     "upsellHistory": "Lịch sử bán thêm",
     "masterReport": "Báo cáo Master",
     "ratings": "Đánh giá của khách",
-    "finance": "Báo cáo tài chính"
+    "finance": "Báo cáo tài chính",
+    "expenses": "Chi khác"
   },
   "errors": {
     "notFoundTitle": "Không tìm thấy trang",
@@ -2245,35 +2246,51 @@
     "low": "Từ 2 sao trở xuống"
   },
   "finance": {
-    "ads": "Quảng cáo",
-    "pay": "Công & hoa hồng",
-    "rest": "Sau quảng cáo, hoa hồng",
-    "dueNow": "Công nợ hiện tại",
-    "heldDeposit": "Cọc chưa dùng",
-    "byMethod": "Thực thu theo phương thức",
-    "source": "Phương thức",
-    "count": "Lượt thu",
-    "received": "Tiền thu",
-    "refunded": "Hoàn",
-    "method": {
-      "card": "Cà thẻ",
-      "bank": "Chuyển khoản",
-      "cash": "Tiền mặt",
-      "deposit": "Tiền cọc"
-    },
-    "costs": "Chi phí",
-    "item": "Khoản",
+    "daily": "Sổ thu chi theo ngày",
+    "date": "Ngày",
+    "open": "Tồn đầu",
+    "ads": "Chi Ads",
+    "other": "Chi khác",
+    "out": "Tổng chi",
+    "net": "Thu − chi",
+    "close": "Tồn cuối",
+    "wholePeriod": "Cả kỳ",
+    "periodOpen": "Tồn đầu kỳ",
+    "periodNet": "Dòng tiền ròng",
+    "periodClose": "Tồn cuối kỳ",
+    "detail": "Chi tiết",
+    "setOpening": "Nhập tồn đầu tháng",
+    "month": "Tháng",
+    "openingAt": "Tiền đang có đầu ngày {day}",
+    "noOpening": "Chưa nhập tồn đầu tháng nên chưa tính được tồn quỹ.",
+    "saved": "Đã lưu",
+    "deleted": "Đã xoá",
+    "delete": "Xoá",
+    "deleteConfirm": "Xoá khoản chi này?",
+    "required": "Vui lòng nhập mục này.",
+    "addExpense": "Thêm khoản chi",
+    "editExpense": "Sửa khoản chi",
+    "noExpenses": "Chưa có khoản chi nào",
+    "categoryLabel": "Danh mục",
     "amount": "Số tiền",
-    "ofCollected": "% Thực thu",
-    "cost": {
-      "ads": "Quảng cáo Facebook",
-      "master": "Công Master",
-      "sales": "Hoa hồng Sales",
-      "referral": "Hoa hồng giới thiệu",
-      "telesales": "Hoa hồng Telesales"
+    "content": "Nội dung",
+    "receipt": {
+      "cash": "Tiền mặt",
+      "bank": "Chuyển khoản",
+      "card": "Cà thẻ",
+      "deposit": "Tiền cọc",
+      "refund": "Hoàn tiền"
     },
-    "monthly": "Xem theo tháng",
-    "daily": "Theo ngày",
-    "date": "Ngày"
+    "category": {
+      "salary": "Lương",
+      "commission": "Hoa hồng, thưởng",
+      "rent": "Mặt bằng",
+      "utilities": "Điện, nước, internet",
+      "supplies": "Vật tư, mỹ phẩm",
+      "equipment": "Thiết bị, sửa chữa",
+      "marketing": "Marketing ngoài Ads",
+      "tax": "Thuế, phí",
+      "other": "Khác"
+    }
   }
 }

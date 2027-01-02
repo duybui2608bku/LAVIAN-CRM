@@ -1,6 +1,0 @@
-- [x] 1 `lib/finance.ts` và test
-- [x] 2 Trang, menu, quyền, 3 ngôn ngữ
-- [x] 3 Kiến thức trợ lý, memory bank
-- [x] 4 typecheck, lint, test, build
-- [x] 5 Đối chiếu số với DB thật (trừ quảng cáo: token Facebook trên máy hết hạn)
-- [ ] 6 Xem trên trình duyệt

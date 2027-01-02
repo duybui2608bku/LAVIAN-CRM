@@ -323,7 +323,8 @@
     "upsellHistory": "Riwayat upsell",
     "masterReport": "Laporan Master",
     "ratings": "Penilaian pelanggan",
-    "finance": "Laporan keuangan"
+    "finance": "Laporan keuangan",
+    "expenses": "Pengeluaran lain"
   },
   "errors": {
     "notFoundTitle": "Halaman tidak ditemukan",
@@ -2245,35 +2246,51 @@
     "low": "2 bintang ke bawah"
   },
   "finance": {
-    "ads": "Iklan",
-    "pay": "Upah & komisi",
-    "rest": "Setelah iklan & komisi",
-    "dueNow": "Piutang saat ini",
-    "heldDeposit": "DP belum terpakai",
-    "byMethod": "Uang diterima per metode",
-    "source": "Metode",
-    "count": "Jumlah transaksi",
-    "received": "Diterima",
-    "refunded": "Refund",
-    "method": {
-      "card": "Kartu",
-      "bank": "Transfer bank",
-      "cash": "Tunai",
-      "deposit": "DP"
-    },
-    "costs": "Biaya",
-    "item": "Pos",
+    "daily": "Buku kas harian",
+    "date": "Tanggal",
+    "open": "Saldo awal",
+    "ads": "Biaya Ads",
+    "other": "Pengeluaran lain",
+    "out": "Total keluar",
+    "net": "Masuk − keluar",
+    "close": "Saldo akhir",
+    "wholePeriod": "Seluruh periode",
+    "periodOpen": "Saldo awal periode",
+    "periodNet": "Arus kas bersih",
+    "periodClose": "Saldo akhir periode",
+    "detail": "Detail",
+    "setOpening": "Isi saldo awal bulan",
+    "month": "Bulan",
+    "openingAt": "Uang yang ada di awal {day}",
+    "noOpening": "Saldo awal bulan belum diisi, jadi saldo kas belum bisa dihitung.",
+    "saved": "Tersimpan",
+    "deleted": "Terhapus",
+    "delete": "Hapus",
+    "deleteConfirm": "Hapus pengeluaran ini?",
+    "required": "Mohon isi bagian ini.",
+    "addExpense": "Tambah pengeluaran",
+    "editExpense": "Ubah pengeluaran",
+    "noExpenses": "Belum ada pengeluaran",
+    "categoryLabel": "Kategori",
     "amount": "Jumlah",
-    "ofCollected": "% uang diterima",
-    "cost": {
-      "ads": "Iklan Facebook",
-      "master": "Upah Master",
-      "sales": "Komisi Sales",
-      "referral": "Komisi referensi",
-      "telesales": "Komisi Telesales"
+    "content": "Keterangan",
+    "receipt": {
+      "cash": "Tunai",
+      "bank": "Transfer bank",
+      "card": "Kartu",
+      "deposit": "Deposit",
+      "refund": "Pengembalian dana"
     },
-    "monthly": "Lihat per bulan",
-    "daily": "Per hari",
-    "date": "Tanggal"
+    "category": {
+      "salary": "Gaji",
+      "commission": "Komisi, bonus",
+      "rent": "Sewa tempat",
+      "utilities": "Listrik, air, internet",
+      "supplies": "Bahan, kosmetik",
+      "equipment": "Peralatan, perbaikan",
+      "marketing": "Marketing selain Ads",
+      "tax": "Pajak, biaya",
+      "other": "Lainnya"
+    }
   }
 }
