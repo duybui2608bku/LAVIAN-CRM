@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Alert, Table, type TableProps } from "antd";
 import { useLocale, useTranslations } from "next-intl";
-import { CreditCard, HandCoins, ReceiptText, ShoppingBag, Target, TrendingUp, UserX, Wallet } from "lucide-react";
+import { CreditCard, HandCoins, NotebookText, ReceiptText, ShoppingBag, Target, UserX, Wallet } from "lucide-react";
 
 import { getSalesReport } from "@/app/(app)/cards/report/actions";
 import { MetricList } from "@/components/common/metric-list";
@@ -67,8 +67,11 @@ export function SalesReportView({ team }: { team: boolean }) {
 
       <div className={cn("fade-load flex flex-col gap-4", pending && report && "is-loading")}>
         <StatRow>
-          <StatCard label={t("value")} icon={ReceiptText} loading={!report} value={value(total?.value)} hint={<DeltaHint cur={total?.value} prev={data?.prev.value} />} />
-          <StatCard label={t("collected")} icon={Wallet} iconTone="success" loading={!report} value={value(total?.collected)}
+          <StatCard label={t("value")} icon={ReceiptText} loading={!report} value={value(total?.value)} 
+            hint={<DeltaHint cur={total?.value} prev={data?.prev.value} note={total ? `${t("upsale")}: ${fmtMoney(total.upsale)}` : null} />} />
+          <StatCard label={t("paid")} icon={Wallet} iconTone="success" loading={!report} value={value(total?.paid)}
+            hint={<DeltaHint cur={total?.paid} prev={data?.prev.paid} note={total ? `${t("due")}: ${fmtMoney(total.debt)}` : null} />} />
+          <StatCard label={t("collected")} icon={HandCoins} iconTone="success" loading={!report} value={value(total?.collected)}
             hint={<DeltaHint cur={total?.collected} prev={data?.prev.collected} />} />
           <StatCard label={t("cards")} icon={CreditCard} loading={!report} value={total ? num(total.cards) : "—"}
             hint={<DeltaHint cur={total?.cards} prev={data?.prev.cards} note={avg == null ? null : t("average", { value: fmtMoney(Math.round(avg)) })} />} />
@@ -78,9 +81,7 @@ export function SalesReportView({ team }: { team: boolean }) {
             hint={total ? t("ofExpected", { n: num(total.expected) }) : null} />
           <StatCard label={t("noPurchase")} icon={UserX} iconTone="destructive" loading={!report} value={total ? num(total.noPurchase) : "—"}
             hint={total?.expected ? t("shareOfExpected", { pct: pct(ratio(total.noPurchase, total.expected)) }) : null} />
-          <StatCard label={t("upsale")} icon={TrendingUp} loading={!report} value={value(total?.upsale)}
-            hint={<DeltaHint cur={total?.upsale} prev={data?.prev.upsale} />} />
-          <StatCard label={t("dueNow")} icon={HandCoins} iconTone="warning" loading={!report} value={value(total?.due)}
+          <StatCard label={t("dueNow")} icon={NotebookText} iconTone="warning" loading={!report} value={value(total?.due)}
             hint={total ? t("dueCards", { n: num(total.dueCards) }) : null} />
         </StatRow>
 
@@ -162,9 +163,9 @@ export function SalesTeamTable({ data, loading, ranked, only }: {
     ],
     [
       { key: "value", title: t("value"), strong: true, sort: (r) => r.value, render: (r) => money(r.value) },
-      { key: "collected", title: t("collected"), sort: (r) => r.collected,
-        render: (r) => money(r.collected, share("paid", ratio(r.collected, r.value)), "text-success") },
-      { key: "due", title: t("due"), sort: (r) => r.due, render: (r) => money(r.due, null, "text-warning") },
+      { key: "paid", title: t("paid"), sort: (r) => r.paid, render: (r) => money(r.paid, share("paid", ratio(r.paid, r.value))) },
+      { key: "collected", title: t("collected"), sort: (r) => r.collected, render: (r) => money(r.collected, null, "text-success") },
+      { key: "due", title: t("dueNow"), sort: (r) => r.due, render: (r) => money(r.due, null, "text-warning") },
     ],
     [
       { key: "perBuyer", title: t("perBuyer"), sort: aov, render: (r) => money(aov(r), t("sub.cards", { n: num(r.cards) })) },
@@ -217,7 +218,7 @@ export function SalesTeamTable({ data, loading, ranked, only }: {
   );
 }
 
-/** Thanh tỷ trọng doanh thu giữa các Sales có bán trong kỳ; dưới 2 người thì không hiện. */
+/** Thanh tỷ trọng doanh số giữa các Sales có bán trong kỳ; dưới 2 người thì không hiện. */
 function RevenueShare({ sellers }: { sellers: readonly SellerRow[] }) {
   const t = useTranslations("salesReport");
   const locale = useLocale();

@@ -2,7 +2,8 @@ import { z } from "zod";
 
 import type { Appointment, BookingStatus, NoPurchaseReason, ShownVisitStatus, VisitStatus } from "@/types/appointment";
 import type { TimelineNote } from "@/types/note";
-import { ARRIVED_STATUSES } from "./kpi.ts";
+import { paidOf } from "./cards.ts";
+import { ARRIVED_STATUSES, hasDeposit } from "./kpi.ts";
 
 // Literal (không import giá trị từ types/ — node --test không hiểu alias "@/"); test đối chiếu BOOKING_STATUSES.
 export const BOOKING_STATUS_VALUES = ["pending", "confirmed", "cancelled", "rescheduled"] as const satisfies readonly BookingStatus[];
@@ -132,23 +133,29 @@ export function newCustomerAppointmentIds(
 
 /**
  * Dải số liệu Sales Management — tính trên các lịch đang lọc. Tiền lấy từ thẻ liệu trình bán ở lịch
- * (`moneyOf` → cardMoney, lịch chưa có thẻ = null): Doanh thu (`bill`, gồm Upsale), Thực thu (cọc trừ vào thẻ + đã thu), Phải thu (không âm).
- * Khách mua = lịch đã bán thẻ; Trung bình đơn = Doanh thu / Khách mua (chưa ai mua → null).
+ * (`moneyOf` → cardMoney, lịch chưa có thẻ = null): Doanh số (`bill`, gồm Upsale), Doanh thu (`paid`), Công nợ (`due`, không âm).
+ * Khách mua = lịch đã bán thẻ; Trung bình đơn = Doanh số / Khách mua (chưa ai mua → null). Thực thu không theo lịch: lib/cash.ts.
  */
 export function appointmentStats<T extends { visit_status: string }>(
   rows: T[],
-  moneyOf: (row: T) => { value: number; upsale: number; collected: number; due: number } | null | undefined,
+  moneyOf: (row: T) => { value: number; upsale: number; due: number } | null | undefined,
 ) {
-  const s = { total: rows.length, arrived: 0, cancelled: 0, rescheduled: 0, waiting: 0, purchases: 0, bill: 0, upsale: 0, collected: 0, due: 0 };
+  const s = { total: rows.length, arrived: 0, cancelled: 0, rescheduled: 0, waiting: 0, purchases: 0, bill: 0, upsale: 0, paid: 0, due: 0 };
   for (const a of rows) {
     if (ARRIVED_STATUSES.includes(a.visit_status)) s.arrived++;
     else if (a.visit_status === "cancelled") s.cancelled++;
     else if (a.visit_status === "rescheduled") s.rescheduled++;
     else if (a.visit_status === "waiting") s.waiting++;
     const m = moneyOf(a);
-    if (m) { s.purchases++; s.bill += m.value; s.upsale += m.upsale; s.collected += m.collected; s.due += Math.max(m.due, 0); }
+    if (m) { s.purchases++; s.bill += m.value; s.upsale += m.upsale; s.paid += paidOf(m); s.due += Math.max(m.due, 0); }
   }
   return { ...s, avgOrder: s.purchases ? Math.round(s.bill / s.purchases) : null };
+}
+
+/** Khách cọc: số khách (mỗi khách 1 lần dù có nhiều lịch) có tiền cọc trong các lịch đang lọc + tổng cọc của họ. */
+export function depositStats(rows: readonly { customer_id: string }[], depositOf: (customerId: string) => number | null | undefined) {
+  const amounts = [...new Set(rows.map((r) => r.customer_id))].map(depositOf).filter(hasDeposit);
+  return { customers: amounts.length, amount: amounts.reduce<number>((s, a) => s + Number(a), 0) };
 }
 
 /** Số liệu của mọi lịch đang lọc (ô tiền), riêng khách mới (ô đếm khách) và riêng khách cũ (ô Khách cũ). `newIds` từ `newCustomerAppointmentIds`. */

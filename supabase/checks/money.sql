@@ -38,11 +38,16 @@ bad(ten, ma) as (
   select '9. Thẻ CRM nghi nhập trùng thẻ sheet', a.code || ' / ' || b.code
   from live a join live b on b.customer_id = a.customer_id and b.sheet_ref is not null
   where a.sheet_ref is null and a.total = b.total and abs(a.created_at::date - b.created_at::date) <= 25
+  union all
+  -- Cần migration 20270102150000_customer_deposits.
+  select '10. Sổ cọc lệch với tiền cọc của khách', k.id::text from public.customers k
+  where coalesce(k.deposit_amount, 0) <> (select coalesce(sum(d.amount), 0) from public.customer_deposits d where d.customer_id = k.id)
 )
 select n.ten as kiem_tra, count(b.ma) as so_dong, string_agg(b.ma, ', ' order by b.ma) as vi_du
 from (values
   ('1. Thẻ CRM thu vượt giá trị'), ('2. Cọc đã dùng nhiều hơn cọc của khách'), ('3. Khoản thu bằng 0 hoặc âm'),
   ('4. Thẻ CRM đã huỷ nhưng còn tiền thu'), ('5. Tiền hoàn lớn hơn tiền đã thu'), ('6. Tour làm nhiều hơn số lần đã mua'),
-  ('7. Tour còn gắn thẻ đã huỷ'), ('8. Một mã voucher dùng ở nhiều thẻ'), ('9. Thẻ CRM nghi nhập trùng thẻ sheet')
+  ('7. Tour còn gắn thẻ đã huỷ'), ('8. Một mã voucher dùng ở nhiều thẻ'), ('9. Thẻ CRM nghi nhập trùng thẻ sheet'),
+  ('10. Sổ cọc lệch với tiền cọc của khách')
 ) n(ten) left join bad b using (ten)
 group by n.ten order by n.ten;

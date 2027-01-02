@@ -11,12 +11,14 @@ import { canViewMasterReport, salesReportScope } from "@/lib/permissions";
 import type { MasterReportData } from "@/lib/master-report";
 import { requireAdmin, requirePermission } from "@/lib/auth";
 import { cardMoney, vnToday } from "@/lib/cards";
+import { depositCard, receivedCash, type CashEntry } from "@/lib/cash";
+import { loadDeposits } from "@/lib/deposits";
 import { normalizeError } from "@/lib/errors";
 import { dayInRange } from "@/lib/kpi";
 import { fetchFbAdsDaily, supaRange } from "@/lib/marketing";
 import { countLevels } from "@/lib/ratings";
 import { isKpi, KPI_KEYS, monthEnd, monthOf, type KpiKey, type KpiRow } from "@/lib/report-kpi";
-import { buildDays, bySource, previousRange, rangeError, REPORT_SOURCES, salesCommission, type DayRow, type ReportSource } from "@/lib/reports";
+import { buildDays, bySource, previousRange, rangeError, REPORT_SOURCES, cashBySeller, type DayRow, type ReportSource } from "@/lib/reports";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { soldAppointmentIds } from "@/lib/sold-appointments";
 import { fetchAll } from "@/lib/supabase/fetch-all";
@@ -33,6 +35,8 @@ const PEOPLE = "seller:profiles!created_by(id, user_name, avatar_url), appointme
 
 type Booked = BookingDetail & { customer: { created_at: string; deposit_amount: number | null } | null };
 
+type CashRow = CashEntry & { seller: string; sheet: boolean };
+
 type Visit = { id: string; created_at: string; scheduled_at: string; visit_status: string };
 
 export interface Report {
@@ -40,8 +44,8 @@ export interface Report {
   currency: string | null;
   /** Kỳ đang xem + kỳ liền trước cùng số ngày, tăng dần theo ngày. */
   rows: DayRow[];
-  /** Hoa hồng Sales kỳ đang xem (0,5% tiền thực thu, theo Sales của thẻ — `cardSeller`); null = DB lỗi. */
-  sales: (ReturnType<typeof salesCommission>[number] & { profile: Seller })[] | null;
+  /** Thực thu kỳ đang xem theo Sales của thẻ (`cardSeller`), nhiều nhất trước; null = DB lỗi. */
+  sales: { seller: string; collected: number; profile: Seller }[] | null;
   bookings?: ReturnType<typeof bookingBreakdown>;
   salesTeam?: Pick<SalesReportData, "cur" | "sellers">;
   salesError?: string;
@@ -50,7 +54,7 @@ export interface Report {
   masterError?: string;
   /** Mọi dòng KPI đã đặt; null = chưa đọc được (vd. chưa chạy migration `report_kpis`). */
   kpis: KpiRow[] | null;
-  /** Doanh thu từ ngày 1 tới `asOf` của tháng chứa ngày cuối kỳ (tháng này thì tới hôm nay). */
+  /** Doanh số từ ngày 1 tới `asOf` của tháng chứa ngày cuối kỳ (tháng này thì tới hôm nay). */
   month: { asOf: string; revenue: number | null };
   /** Đánh giá của khách trong kỳ (link /review + nguồn ngoài); null = DB lỗi. */
   reviews: ReturnType<typeof countLevels> | null;
@@ -83,7 +87,7 @@ async function hiddenSheet(db: Awaited<ReturnType<typeof createClient>>, range: 
 
 type Db = Awaited<ReturnType<typeof createClient>>;
 
-/** Doanh thu (giá trị thẻ chưa huỷ) từ ngày 1 của tháng tới `asOf`. */
+/** Doanh số (giá trị thẻ chưa huỷ) từ ngày 1 của tháng tới `asOf`. */
 async function monthRevenue(db: Db, asOf: string, source: ReportSource) {
   const range = supaRange(monthOf(asOf), asOf);
   const cards = await fetchAll<Parameters<typeof cardMoney>[0]>((a, b) => bySource(db.from("treatment_cards")
@@ -130,7 +134,7 @@ export async function saveKpis(month: string, targets: { metric: KpiKey; target:
 async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, start: string, to: string, source: ReportSource, current = start) {
   const by = <Q,>(q: Q, col?: string) => bySource(q, source, col);
   const range = supaRange(start, to);
-  const [fb, customers, booked, visits, cards, payments, refunds, sold] = await Promise.allSettled([
+  const [fb, customers, booked, visits, cards, payments, refunds, deposits, sold] = await Promise.allSettled([
     fetchFbAdsDaily(start, to),
     fetchAll<{ created_at: string }>((a, b) =>
       by(supabase
@@ -165,11 +169,11 @@ async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, sta
         .order("id")
         .range(a, b),
     ),
-    // Doanh thu, Công nợ, trung bình đơn = giá trị, phần còn nợ của thẻ chưa huỷ tạo trong kỳ. Thực thu = tiền thu ở thẻ (cọc trừ vào thẻ + các lần thu). Kèm Sales của thẻ (hoa hồng).
+    // Doanh số, Doanh thu, Công nợ, trung bình đơn: thẻ chưa huỷ tạo trong kỳ. Thực thu: khoản thu, hoàn, sổ cọc bên dưới (lib/cash.ts). Kèm Sales của thẻ.
     fetchAll((a, b) =>
       by(supabase
         .from("treatment_cards")
-        .select(`created_at, deposit_used, voucher_amount, refund_amount, items:treatment_card_items(price, refund_amount), payments:treatment_card_payments(amount), ${PEOPLE}`)
+        .select(`created_at, sheet_ref, deposit_used, voucher_amount, refund_amount, items:treatment_card_items(price, refund_amount), payments:treatment_card_payments(amount), ${PEOPLE}`)
         .is("cancelled_at", null)
         .gte("created_at", range.start)
         .lt("created_at", range.end))
@@ -190,7 +194,7 @@ async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, sta
     fetchAll((a, b) =>
       by(supabase
         .from("treatment_cards")
-        .select(`refunded_at, refund_amount, ${PEOPLE}`)
+        .select(`refunded_at, refund_amount, sheet_ref, ${PEOPLE}`)
         .is("cancelled_at", null)
         .gt("refund_amount", 0)
         .gte("refunded_at", range.start)
@@ -198,12 +202,15 @@ async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, sta
         .order("id")
         .range(a, b),
     ),
+    loadDeposits<{ cards: (CardPeople & { created_at: string; cancelled_at: string | null; deposit_used: number })[] }>(supabase, {
+      customer: `cards:treatment_cards(created_at, cancelled_at, deposit_used, ${PEOPLE})`, source, range,
+    }),
     soldAppointmentIds(),
   ]);
 
   const errors: Report["errors"] = {};
   if (fb.status === "rejected") errors.fb = normalizeError(fb.reason).message;
-  const dbError = [customers, booked, visits, cards, payments, refunds, sold].find((r) => r.status === "rejected");
+  const dbError = [customers, booked, visits, cards, payments, refunds, deposits, sold].find((r) => r.status === "rejected");
   if (dbError) errors.db = normalizeError(dbError.reason).message;
 
   // Join many-to-one trả object (kiểu suy ra của supabase-js là mảng).
@@ -213,15 +220,18 @@ async function loadDaily(supabase: Awaited<ReturnType<typeof createClient>>, sta
     if (person) sellers.set(person.id, person);
     return person?.id ?? "";
   };
-  const money = cards.status === "fulfilled" && payments.status === "fulfilled" && refunds.status === "fulfilled" ? [
-    ...(cards.value as unknown as (CardPeople & { created_at: string; deposit_used: number })[])
+  const money = cards.status === "fulfilled" && payments.status === "fulfilled" && refunds.status === "fulfilled" && deposits.status === "fulfilled" ? receivedCash<CashRow>([
+    ...(cards.value as unknown as (CardPeople & { created_at: string; deposit_used: number; sheet_ref: string | null })[])
       .filter((c) => c.deposit_used > 0)
-      .map((c) => ({ at: c.created_at, amount: c.deposit_used, seller: sellerId(c) })),
+      .map((c) => ({ kind: "deposit" as const, at: c.created_at, amount: c.deposit_used, seller: sellerId(c), sheet: !!c.sheet_ref })),
     ...(payments.value as unknown as { paid_at: string; amount: number; card: CardPeople & { sheet_ref: string | null } }[])
-      .map((p) => ({ at: p.paid_at, amount: p.amount, seller: sellerId(p.card), sheet: !!p.card.sheet_ref })),
-    ...(refunds.value as unknown as (CardPeople & { refunded_at: string; refund_amount: number })[])
-      .map((c) => ({ at: c.refunded_at, amount: -c.refund_amount, seller: sellerId(c) })),
-  ] : null;
+      .map((p) => ({ kind: "payment" as const, at: p.paid_at, amount: p.amount, seller: sellerId(p.card), sheet: !!p.card.sheet_ref })),
+    ...(refunds.value as unknown as (CardPeople & { refunded_at: string; refund_amount: number; sheet_ref: string | null })[])
+      .map((c) => ({ kind: "refund" as const, at: c.refunded_at, amount: -c.refund_amount, seller: sellerId(c), sheet: !!c.sheet_ref })),
+  ], deposits.value && deposits.value.map((d) => {
+    const card = depositCard(d.customer.cards);
+    return { kind: "deposit" as const, at: d.received_at, amount: d.amount, seller: card ? sellerId(card) : "", sheet: false };
+  })) : null;
   const rows = buildDays(start, to, {
     fb: fb.status === "fulfilled" ? fb.value.days : null,
     customers: customers.status === "fulfilled" ? customers.value : null,
@@ -313,8 +323,8 @@ export async function getReport(from: string, to: string, source: ReportSource =
   if (hidden.status === "fulfilled") report.hidden = hidden.value;
   else report.errors.db ??= normalizeError(hidden.reason).message;
 
-  // Tiền thẻ sheet cũ không có người bán trên CRM → không tính hoa hồng.
-  if (!report.salesTeam) report.sales = money && salesCommission(money.filter((m) => !("sheet" in m && m.sheet)), from, to)
-    .map((row) => ({ ...row, profile: sellers.get(row.seller) ?? null }));
+  // Tiền thẻ sheet cũ không có người bán trên CRM → không chia theo Sales.
+  if (!report.salesTeam) report.sales = money && [...cashBySeller(money.filter((m) => !m.sheet), from, to)]
+    .map(([seller, collected]) => ({ seller, collected, profile: sellers.get(seller) ?? null })).sort((a, b) => b.collected - a.collected);
   return report;
 }

@@ -1,0 +1,6 @@
+- [x] 1 Migration sổ cọc, view trợ lý
+- [x] 2 `lib/cash.ts`, số liệu 3 trang, test
+- [x] 3 Ô số, nhãn 3 ngôn ngữ, kiến thức trợ lý, tài liệu
+- [x] 4 typecheck, lint, test
+- [ ] 5 Chạy migration trên DB thật
+- [ ] 6 Xem trên trình duyệt
