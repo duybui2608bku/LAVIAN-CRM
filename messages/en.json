@@ -323,7 +323,8 @@
     "upsellHistory": "Upsell history",
     "masterReport": "Master report",
     "ratings": "Customer ratings",
-    "finance": "Financial report"
+    "finance": "Financial report",
+    "expenses": "Other expenses"
   },
   "errors": {
     "notFoundTitle": "Page not found",
@@ -2245,35 +2246,51 @@
     "low": "2 stars or lower"
   },
   "finance": {
-    "ads": "Ads",
-    "pay": "Staff pay & commission",
-    "rest": "After ads & commission",
-    "dueNow": "Outstanding now",
-    "heldDeposit": "Unused deposits",
-    "byMethod": "Cash received by method",
-    "source": "Method",
-    "count": "Payments",
-    "received": "Received",
-    "refunded": "Refunded",
-    "method": {
-      "card": "Card",
-      "bank": "Bank transfer",
-      "cash": "Cash",
-      "deposit": "Deposits"
-    },
-    "costs": "Costs",
-    "item": "Item",
+    "daily": "Daily cash book",
+    "date": "Date",
+    "open": "Opening",
+    "ads": "Ads spend",
+    "other": "Other expenses",
+    "out": "Total out",
+    "net": "In − out",
+    "close": "Closing",
+    "wholePeriod": "Whole period",
+    "periodOpen": "Opening balance",
+    "periodNet": "Net cash flow",
+    "periodClose": "Closing balance",
+    "detail": "Details",
+    "setOpening": "Set month opening",
+    "month": "Month",
+    "openingAt": "Cash on hand at the start of {day}",
+    "noOpening": "No month opening has been entered, so balances cannot be calculated.",
+    "saved": "Saved",
+    "deleted": "Deleted",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this expense?",
+    "required": "Please fill this in.",
+    "addExpense": "Add expense",
+    "editExpense": "Edit expense",
+    "noExpenses": "No expenses yet",
+    "categoryLabel": "Category",
     "amount": "Amount",
-    "ofCollected": "% of cash received",
-    "cost": {
-      "ads": "Facebook Ads",
-      "master": "Master pay",
-      "sales": "Sales commission",
-      "referral": "Referral commission",
-      "telesales": "Telesales commission"
+    "content": "Description",
+    "receipt": {
+      "cash": "Cash",
+      "bank": "Bank transfer",
+      "card": "Card",
+      "deposit": "Deposit",
+      "refund": "Refunds"
     },
-    "monthly": "View by month",
-    "daily": "By day",
-    "date": "Date"
+    "category": {
+      "salary": "Salaries",
+      "commission": "Commission, bonus",
+      "rent": "Rent",
+      "utilities": "Electricity, water, internet",
+      "supplies": "Supplies, cosmetics",
+      "equipment": "Equipment, repairs",
+      "marketing": "Marketing besides ads",
+      "tax": "Tax, fees",
+      "other": "Other"
+    }
   }
 }

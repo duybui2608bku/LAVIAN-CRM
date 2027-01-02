@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2027-01-02 — Báo cáo tài chính làm lại thành Sổ thu chi theo ngày (openspec cash-book)
+- **Thay đổi:** bỏ hết trang Báo cáo tài chính cũ (PR 401, làm sai demo). `/finance` giờ là sổ thu chi từng ngày có tồn đầu, tồn cuối; nhập tồn đầu tháng 1 lần mỗi tháng; trang con Chi khác nhập Ngày, Danh mục, Số tiền, Nội dung. Chủ dự án chốt bỏ Thực nhận, Lệch thu, Chờ về vì CRM không có số đó.
+- **File ảnh hưởng:** `supabase/migrations/20270102190000_cash_book.sql`, `lib/cash-book.ts` (+ test), `app/(app)/finance/`, `components/finance/`, `lib/{menu,assistant-knowledge}.ts`, `components/layout/app-shell.tsx`, `messages/*.json`
+- **Còn dở / ghi chú:** đã chạy migration trên DB thật 02/01/2027. Chưa xem trên trình duyệt.
+
 ### 2027-01-02 — Trang Báo cáo tài chính (openspec finance-report)
 - **Thay đổi:** trang mới `/finance`, chỉ quản trị viên, không có ô nhập: 8 ô số, bảng Thực thu theo phương thức, bảng Chi phí (quảng cáo, công Master, hoa hồng Sales, hoa hồng giới thiệu), bảng theo ngày. Dùng lại hàm tính của các báo cáo khác. Bỏ tồn quỹ, đối chiếu sao kê, kiểm két, phí cà thẻ của bản demo vì CRM không có dữ liệu.
 - **File ảnh hưởng:** `lib/finance.ts` (+ test), `lib/cash.ts` (dòng tiền có thêm phương thức), `app/(app)/finance/`, `components/finance/finance-view.tsx`, `lib/{menu,assistant-knowledge}.ts`, `components/layout/app-shell.tsx`, `messages/*.json`

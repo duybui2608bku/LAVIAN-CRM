@@ -408,18 +408,17 @@ Hoàn và huỷ:
   {
     id: "finance",
     href: "/finance",
-    overview: "{nav.finance}: tiền vào, chi phí, công nợ trong kỳ, dành cho quản trị viên.",
+    overview: "{nav.finance}: sổ thu chi theo ngày và tồn quỹ, dành cho quản trị viên. Trang con {nav.expenses} để nhập các khoản chi ngoài quảng cáo.",
     detail: `
-- Không có chỗ nhập số liệu: mọi số tự tính từ thẻ liệu trình, tiền cọc, tour và Facebook Ads. Mở ra là 7 ngày gần nhất, đổi kỳ ở ô ngày (tối đa 366 ngày).
-- 8 ô số: {salesReport.collected}, {finance.ads}, {finance.pay}, {finance.rest}, {salesReport.value}, {salesReport.paid} (có {salesReport.due} của các thẻ đó ở dòng dưới), {finance.dueNow}, {finance.heldDeposit}. Mũi tên là so với kỳ liền trước cùng số ngày.
-- {salesReport.value}, {salesReport.paid}, {salesReport.collected} tính giống trang {nav.reports} và {nav.salesReport}.
-- {finance.pay} = công Master + hoa hồng Sales (0,5% tiền thu ở thẻ) + hoa hồng người giới thiệu (5% tiền thu ở thẻ của khách được giới thiệu). Đây là số phát sinh trong kỳ, không phải số đã trả. Công Master gồm cả tour chưa xác nhận, khớp trang {nav.masterReport}.
-- {finance.cost.telesales} không nằm trong tổng vì bậc hoa hồng tính theo tỉ lệ của cả tháng; bấm "{finance.monthly}" để sang trang {nav.performance}.
-- {finance.rest} = {salesReport.collected} trừ {finance.ads} trừ {finance.pay}. Không phải lợi nhuận: CRM không có lương, mặt bằng, vật tư, phí cà thẻ, hoa hồng Telesales.
-- {finance.dueNow}: số khách còn nợ tới nay của mọi thẻ. {finance.heldDeposit}: tiền cọc đã nhận mà chưa trừ vào thẻ nào. Hai số này không đổi theo ô ngày.
-- Bảng {finance.byMethod}: {finance.method.card}, {finance.method.bank}, {finance.method.cash} theo phương thức Sales chọn khi thu tiền; {finance.method.deposit} là dòng riêng vì CRM không ghi khách cọc bằng cách nào. {finance.refunded} trừ ở phương thức đã hoàn, vào ngày hoàn. Dòng tổng bằng ô {salesReport.collected}.
-- Trang không có tồn quỹ, số dư ngân hàng, đối chiếu sao kê, kiểm két: CRM không có các số đó.
-- Ô {finance.ads} và {finance.rest} hiện gạch ngang là Facebook đang lỗi, thường do token hết hạn.`,
+- Chỉ nhập hai thứ: tồn đầu tháng (nút "{finance.setOpening}", mỗi tháng một lần) và {nav.expenses}. Còn lại tự tính. Mở ra là tháng này, đổi kỳ ở ô ngày (tối đa 366 ngày), tính tới hôm nay.
+- Tồn đầu tháng là toàn bộ tiền đang có lúc bắt đầu ngày 1, trước khi thu chi của ngày đó. Tháng không nhập thì lấy {finance.close} của tháng trước chạy tiếp; tháng có nhập thì dùng số đã nhập, nên có thể lệch với {finance.close} ngày cuối tháng trước. Muốn bỏ số đã nhập thì xoá trống rồi lưu.
+- {finance.close} = {finance.open} + {salesReport.collected} − {finance.ads} − {finance.other}, rồi thành {finance.open} của ngày sau. {finance.out} = {finance.ads} + {finance.other}. {finance.net} = {salesReport.collected} − {finance.out}.
+- {salesReport.collected} tính giống trang {nav.reports} và {nav.salesReport}: mọi tiền nhận theo ngày nhận, gồm cọc, trừ tiền hoàn. {finance.ads} lấy từ Facebook, đổi sang Rupiah.
+- {finance.open}, {finance.close} hiện gạch ngang: chưa nhập tồn đầu tháng cho tháng đó hay tháng nào trước đó, hoặc Facebook đang lỗi nên không biết {finance.ads}.
+- {finance.detail} ở mỗi ngày: tiền thu theo phương thức (cọc là dòng riêng vì CRM không ghi khách cọc bằng cách nào) và từng khoản chi.
+- {salesReport.value}, {salesReport.paid}, {salesReport.due} dưới các ô số là của thẻ tạo trong kỳ.
+- {nav.expenses}: bấm "{finance.addExpense}", chọn {finance.date}, {finance.categoryLabel}, {finance.amount} (Rupiah), {finance.content}. Khoản chi tự cộng vào cột {finance.other} đúng ngày đó. Bấm icon cạnh ngày để sửa hoặc xoá. Không nhập tiền quảng cáo Facebook ở đây vì đã có ở cột {finance.ads}.
+- Trang không có tiền thực về tài khoản, tiền chờ về, phí cà thẻ, đối chiếu sao kê: CRM không có các số đó.`,
   },
   {
     id: "sales_report",
