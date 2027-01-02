@@ -10,7 +10,13 @@
  *  - Mua (nơi khác) = thẻ liệu trình chưa huỷ TẠO trong kỳ. Tỉ lệ chốt ở Báo cáo Sales = Mua / khách có hẹn (lib/sales-report.ts).
  *  - Data           = khách TẠO trong kỳ, theo nguồn đang chọn (CRM / sheet cũ) — không trang nào tự cộng thêm nguồn khác.
  *  Đếm theo sự kiện trong kỳ, không theo nhóm khách → kỳ ngắn có thể > 100% (khách tháng trước đến tháng này).
- *  - Doanh thu      = giá trị thẻ chưa huỷ TẠO trong kỳ; Thực thu = tiền thu ở thẻ trong kỳ (chủ dự án chốt 2026-12-26).
+ *  Tiền (chủ dự án chốt 2027-01-02):
+ *  - Doanh số       = giá trị (toàn bộ bill) thẻ chưa huỷ TẠO trong kỳ; ở Quản lý bán hàng là thẻ của các lịch đang lọc.
+ *  - Doanh thu      = tiền đã thu của chính các thẻ đó (`paidOf`, lib/cards.ts). Doanh số − Doanh thu = Công nợ của các thẻ đó.
+ *  - Thực thu       = mọi tiền NHẬN trong kỳ theo ngày nhận: cọc (sổ `customer_deposits`) + khoản thu ở thẻ − hoàn (lib/cash.ts).
+ *                     Cọc tính 1 lần ở ngày nhận, không tính lại khi trừ vào thẻ.
+ *  - Hoa hồng Sales KHÔNG theo Thực thu: 0,5% tiền thu ở thẻ, cọc tính vào ngày bán thẻ (`cardCash`).
+ *  - Khoá `revenue` trong mã và bảng `report_kpis` = Doanh số (giữ tên cũ để KPI đã đặt không đổi); Doanh thu là `paid`, Thực thu là `collected`.
  *  - Không đến      = lịch có NGÀY HẸN trong kỳ, đã qua giờ hẹn mà vẫn Chưa đến.
  *  - Huỷ / Đổi lịch = `visit_status` cancelled / rescheduled — nguồn duy nhất; `booking_confirm` chỉ còn Chờ / Đã xác nhận.
  *  - Đã xác nhận    = Telesales đã xác nhận, hoặc khách đã đến (chốt 2026-12-24).

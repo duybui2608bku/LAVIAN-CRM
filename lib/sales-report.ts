@@ -1,22 +1,24 @@
 /**
  * Báo cáo Sales (/cards/report, openspec `sales-report`) — hàm thuần, có test.
  * Ngày là `YYYY-MM-DD` theo UTC+7, kỳ = [from, to]. Đã đến / Mua theo lib/kpi.ts, tiền thẻ theo `cardMoney`.
- *  - Giá trị, Số thẻ, Voucher = thẻ TẠO trong kỳ (giá trị hiện tại của thẻ).
+ *  - Doanh số (`value`), Doanh thu (`paid`), Công nợ kỳ này (`debt`), Số thẻ, Voucher = thẻ TẠO trong kỳ (số hiện tại của thẻ).
  *  - Bán thêm = dịch vụ bán thêm TRONG kỳ, kể cả trên thẻ kỳ trước; bỏ dịch vụ / thẻ đã hoàn (khớp trang Lịch sử); `upsaleCards` = số thẻ có bán thêm đó.
- *  - Trung bình đơn = Giá trị / số khách có thẻ tạo trong kỳ (mỗi khách đếm 1 lần dù mua nhiều thẻ, kể cả mua của 2 Sales ở dòng Tổng).
+ *  - Trung bình đơn = Doanh số / số khách có thẻ tạo trong kỳ (mỗi khách đếm 1 lần dù mua nhiều thẻ, kể cả mua của 2 Sales ở dòng Tổng).
  *  - Không mua = lịch "Đã đến không mua", cộng khách có hẹn mà tới nay chưa có thẻ (chủ dự án chốt 2026-12-26): kể cả lịch còn
  *    Chưa đến, trừ khách có cọc, trừ lịch hôm nay và hôm qua. Mỗi khách tính 1 lần, ở lịch gần nhất chưa huỷ / đổi.
  *  - Tỉ lệ chốt = Số thẻ / Khách có hẹn (`expected`) = Khách đến + khách không mua mà lịch còn Chưa đến.
  *  - Tỉ lệ mua ở bảng từng Sales = khách có thẻ tạo trong kỳ (`buyers`) / Khách đến (openspec sales-table-groups).
- *  - Đã thu   = cọc trừ vào thẻ + khoản thu − hoàn, theo ngày có tiền. Hoa hồng = 0,5% Đã thu.
- *  - Công nợ  = số dư hiện tại của mọi thẻ, không theo kỳ.
+ *  - Thực thu (`collected`) = cọc theo ngày nhận + khoản thu − hoàn (lib/cash.ts). Cọc tính cho Sales của thẻ đã trừ cọc, chưa trừ vào thẻ nào → "Chưa gán".
+ *  - Hoa hồng = 0,5% tiền thu ở thẻ, cọc tính vào ngày bán thẻ (không theo Thực thu).
+ *  - Công nợ hiện tại (`due`) = số dư của mọi thẻ, không theo kỳ.
  * Trang chỉ hiện số liệu tổng hợp, không có danh sách khách / thẻ (chủ dự án chốt 2026-12-17).
  */
-import { cardMoney, upsaleItems } from "./cards.ts";
+import { cardMoney, paidOf, upsaleItems } from "./cards.ts";
+import { cardCash, cashOf, type Deposit } from "./cash.ts";
 import { addDays } from "./date-presets.ts";
 import { groupBy } from "./group-by.ts";
 import { arrivedIn, hasDeposit, isArrived, vnDay } from "./kpi.ts";
-import { salesCommission } from "./reports.ts";
+import { cashBySeller, salesCommission } from "./reports.ts";
 
 /**
  * Thẻ tính cho ai (chủ dự án chốt 2026-12-17): Sales trên lịch bán thẻ; không có lịch / lịch không có Sales → người tạo thẻ.
@@ -51,7 +53,7 @@ export type SalesVisit = {
   sales: SalesPerson | null;
 };
 
-const TOTALS = ["arrived", "expected", "noPurchase", "cards", "buyers", "value", "upsale", "upsaleCards", "vouchers", "discount", "collected", "commission", "due", "dueCards"] as const;
+const TOTALS = ["arrived", "expected", "noPurchase", "cards", "buyers", "value", "paid", "debt", "upsale", "upsaleCards", "vouchers", "discount", "collected", "commission", "due", "dueCards"] as const;
 export type SalesTotals = Record<(typeof TOTALS)[number], number>;
 export type SellerRow = SalesTotals & {
   /** null = thẻ / lịch chưa gán được cho ai. */
@@ -75,6 +77,8 @@ export function buildSalesReport(input: {
   today: string;
   /** Mọi thẻ CRM chưa huỷ. */
   cards: readonly SalesCard[];
+  /** Sổ cọc; null = chưa chạy migration. */
+  deposits: readonly Deposit[] | null;
   /** Lịch có ngày hẹn từ đầu kỳ trước trở đi, gồm cả lịch sau kỳ (để biết khách còn hẹn nữa không). */
   visits: readonly SalesVisit[];
   /** Khách đã mua thẻ ở dữ liệu sheet cũ: không tính là không mua. */
@@ -103,14 +107,12 @@ export function buildSalesReport(input: {
   const people = new Map<string | null, SalesPerson | null>();
   for (const p of [...input.staff.filter(mine), ...cards.map((c) => c.who), ...visits.map((v) => v.sales)]) people.set(p?.id ?? null, p);
 
-  const money = cards.flatMap((c) => {
-    const seller = c.who?.id ?? "";
-    return [
-      { at: c.created_at, amount: c.deposit_used, seller },
-      ...c.payments.map((p) => ({ at: p.paid_at, amount: p.amount, seller })),
-      ...(c.refund_amount && c.refunded_at ? [{ at: c.refunded_at, amount: -c.refund_amount, seller }] : []),
-    ];
-  });
+  const bySeller = <E extends { card: SalesCard | null }>(entries: E[]) => entries
+    .map((e) => ({ ...e, who: e.card && cardSeller(e.card) })).filter((e) => mine(e.who)).map((e) => ({ ...e, seller: e.who?.id ?? "" }));
+  const money = bySeller(cardCash(input.cards));
+  const cash = bySeller(cashOf(input.cards, input.deposits));
+  // Cọc chưa thuộc thẻ nào vẫn cần dòng "Chưa gán" để dòng Tổng đủ tiền.
+  if (cash.some((e) => !e.seller) && !people.has(null)) people.set(null, null);
 
   const cardsOf = groupBy(cards, (c) => c.who?.id ?? null);
   const visitsOf = groupBy(visits, (v) => v.sales?.id ?? null);
@@ -122,7 +124,8 @@ export function buildSalesReport(input: {
   });
   const rowsOf = (a: string, b: string): SellerRow[] => {
     const within = (iso: string) => { const d = vnDay(iso); return d >= a && d <= b; };
-    const paid = new Map(salesCommission(money, a, b).map((r) => [r.seller, r]));
+    const commission = salesCommission(money, a, b);
+    const received = cashBySeller(cash, a, b);
     return [...people].map(([id, p]) => {
       const own = cardsOf.get(id) ?? [];
       const sold = own.filter((c) => within(c.created_at));
@@ -142,12 +145,14 @@ export function buildSalesReport(input: {
         cards: sold.length,
         buyers: buyers(sold),
         value: sum(sold.map((c) => cardMoney(c).value)),
+        paid: sum(sold.map((c) => paidOf(cardMoney(c)))),
+        debt: sum(sold.map((c) => Math.max(cardMoney(c).due, 0))),
         upsale: sum(upsales.flat().map((i) => i.price)),
         upsaleCards: upsales.length,
         vouchers: sold.filter((c) => c.voucher_amount > 0).length,
         discount: sum(sold.map((c) => c.voucher_amount)),
-        collected: paid.get(id ?? "")?.collected ?? 0,
-        commission: paid.get(id ?? "")?.commission ?? 0,
+        collected: received.get(id ?? "") ?? 0,
+        commission: commission.get(id ?? "") ?? 0,
         due: sum(owing),
         dueCards: owing.length,
       };

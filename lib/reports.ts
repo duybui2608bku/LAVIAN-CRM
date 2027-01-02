@@ -4,6 +4,7 @@
  * Định nghĩa Đặt cọc / Đặt lịch: lib/kpi.ts (dùng chung với Báo cáo Telesales + pipeline /customers).
  */
 import { convertMoney, FALLBACK_RATE, IDR_CURRENCY } from "./currency.ts";
+import { paidOf } from "./cards.ts";
 import { addDays } from "./date-presets.ts";
 import { hasDeposit, isArrived, vnDay } from "./kpi.ts";
 
@@ -32,6 +33,7 @@ export const METRICS = [
   "purchases",
   "avgOrder",
   "revenue",
+  "paid",
   "collected",
   "debt",
 ] as const;
@@ -51,9 +53,9 @@ export function bySource<Q>(q: Q, source: ReportSource, col = "sheet_ref"): Q {
   return source === "crm" ? f.is(col, null) : f.not(col, "is", null);
 }
 
-/** Chỉ số tiền theo currency FB; doanh thu, thực thu, trung bình đơn là Rupiah (`IDR_MONEY`). */
+/** Chỉ số tiền theo currency FB; doanh số, doanh thu, thực thu, trung bình đơn là Rupiah (`IDR_MONEY`). */
 export const AD_MONEY: ReadonlySet<Metric> = new Set(["spend", "costPerMessage", "costPerBooking", "costPerVisit", "costPerArrival"]);
-export const IDR_MONEY: ReadonlySet<Metric> = new Set(["avgOrder", "revenue", "collected", "debt"]);
+export const IDR_MONEY: ReadonlySet<Metric> = new Set(["avgOrder", "revenue", "paid", "collected", "debt"]);
 /** Chi phí, lịch hỏng: giảm = tốt. */
 export const LOWER_IS_BETTER: ReadonlySet<Metric> = new Set(["costPerMessage", "costPerBooking", "costPerVisit", "costPerArrival", "adsPct", "cancelled", "rescheduled", "noShows", "debt"]);
 
@@ -82,9 +84,11 @@ export type DayRow = {
   purchases: number | null;
   /** Thẻ bán trong ngày, chỉ để tính trung bình đơn. */
   cards: number | null;
-  /** Doanh thu: giá trị thẻ bán trong ngày. */
+  /** Doanh số: giá trị thẻ bán trong ngày. */
   revenue: number | null;
-  /** Thực thu: tiền thu trong ngày, kể cả của thẻ bán trước đó. */
+  /** Doanh thu: tiền đã thu tới nay của thẻ bán trong ngày = Doanh số − Công nợ. */
+  paid: number | null;
+  /** Thực thu: mọi tiền nhận trong ngày (cọc, thu ở thẻ, trả nợ thẻ cũ) − tiền hoàn. */
   collected: number | null;
   /** Công nợ: phần khách còn nợ tới nay của thẻ bán trong ngày. */
   debt: number | null;
@@ -131,9 +135,9 @@ export type ReportSources = {
   appointments: { created_at: string; customer: { created_at: string; deposit_amount: number | null } | null }[] | null;
   /** Mọi lịch theo ngày hẹn — Lịch hẹn, Đã đến, Mua (`sold` = lịch đã bán thẻ), Huỷ, Đổi lịch, Không đến. null = DB lỗi. */
   visits: { created_at: string; scheduled_at: string; visit_status: string; sold: boolean }[] | null;
-  /** Thẻ chưa huỷ (theo ngày tạo) — số thẻ, Doanh thu (`value` = `cardMoney().value`), Công nợ (`due`, âm = phải hoàn khách nên không tính). null = DB lỗi. */
+  /** Thẻ chưa huỷ (theo ngày tạo) — số thẻ, Doanh số (`value` = `cardMoney().value`), Công nợ (`due`, âm = phải hoàn khách nên không tính). null = DB lỗi. */
   cards: { created_at: string; value: number; due: number }[] | null;
-  /** Tiền thu ở thẻ liệu trình (thẻ chưa huỷ): cọc trừ vào thẻ theo giờ bán thẻ + từng lần thu (âm = hoàn) theo giờ thu. */
+  /** Thực thu (`receivedCash`, lib/cash.ts): cọc theo giờ nhận + từng lần thu ở thẻ chưa huỷ (âm = hoàn) theo giờ thu. */
   money: { at: string; amount: number }[] | null;
 };
 
@@ -163,6 +167,7 @@ export function buildDays(from: string, to: string, src: ReportSources, now = Da
       purchases: src.visits ? 0 : null,
       cards: src.cards ? 0 : null,
       revenue: src.cards ? 0 : null,
+      paid: src.cards ? 0 : null,
       collected: src.money ? 0 : null,
       debt: src.cards ? 0 : null,
     });
@@ -198,25 +203,29 @@ export function buildDays(from: string, to: string, src: ReportSources, now = Da
   for (const c of src.cards ?? []) {
     add("cards", c.created_at);
     add("revenue", c.created_at, c.value);
+    add("paid", c.created_at, paidOf(c));
     add("debt", c.created_at, Math.max(c.due, 0));
   }
   for (const m of src.money ?? []) add("collected", m.at, m.amount);
   return [...rows.values()];
 }
 
-/** Hoa hồng Sales = 0,5% tiền thực thu của thẻ (chủ dự án chốt 25/12/2026); thẻ tính cho ai: `cardSeller` (lib/sales-report.ts). */
+/** Hoa hồng Sales = 0,5% tiền thu ở thẻ (`cardCash`, không phải Thực thu: cọc tính vào ngày bán thẻ; chủ dự án chốt 25/12/2026); thẻ tính cho ai: `cardSeller` (lib/sales-report.ts). */
 export const SALES_RATE = 0.005;
 
-/** Tiền thực thu theo Sales trong kỳ [from, to] (ngày VN): cọc trừ vào thẻ + các lần thu; hoàn tiền (âm) trừ ngược. */
-export function salesCommission(money: { at: string; amount: number; seller: string }[], from: string, to: string) {
+/** Cộng tiền theo Sales trong kỳ [from, to] (ngày VN); hoàn tiền (âm) trừ ngược. */
+export function cashBySeller(money: { at: string; amount: number; seller: string }[], from: string, to: string) {
   const by = new Map<string, number>();
   for (const m of money) {
     const day = vnDay(m.at);
     if (day >= from && day <= to) by.set(m.seller, (by.get(m.seller) ?? 0) + m.amount);
   }
-  return [...by].map(([seller, collected]) => ({ seller, collected, commission: Math.round(collected * SALES_RATE) }))
-    .sort((a, b) => b.collected - a.collected);
+  return by;
 }
+
+/** Hoa hồng theo Sales. `money` = tiền ở thẻ (`cardCash`). */
+export const salesCommission = (money: Parameters<typeof cashBySeller>[0], from: string, to: string) =>
+  new Map([...cashBySeller(money, from, to)].map(([seller, paid]) => [seller, Math.round(paid * SALES_RATE)]));
 
 /** Chia an toàn: thiếu số hoặc mẫu 0 → null ("—"). */
 export const ratio = (a: number | null, b: number | null) =>
@@ -242,7 +251,7 @@ export function totals(rows: DayRow[], currency?: string | null, rate = FALLBACK
     costPerVisit: ratio(spend, due),
     costPerArrival: ratio(spend, arrivals),
     data,
-    // Chi tiêu / Doanh thu, đổi về cùng loại tiền; chưa có doanh thu → null.
+    // Chi tiêu / Doanh số, đổi về cùng loại tiền; chưa có doanh số → null.
     adsPct: revenue != null && revenue > 0 ? ratio(convertMoney(spend, currency, IDR_CURRENCY, rate), revenue) : null,
     bookings,
     newBookings: sum(rows, "newBookings"),
@@ -257,6 +266,7 @@ export function totals(rows: DayRow[], currency?: string | null, rate = FALLBACK
     purchases: sum(rows, "purchases"),
     avgOrder: ratio(revenue, sum(rows, "cards")),
     revenue,
+    paid: sum(rows, "paid"),
     collected: sum(rows, "collected"),
     debt: sum(rows, "debt"),
   };

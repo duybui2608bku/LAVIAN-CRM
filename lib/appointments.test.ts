@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  appointmentStats, statsByCustomerType, canConfirmShowUp, canSetVisitStatus, validateVisitStatus, appointmentPatchSchema, nearestByCustomer, newCustomerAppointmentIds, salesNotesOf, shownVisitStatus, matchesVisitStatus, BOOKING_STATUS_VALUES, NO_PURCHASE_REASON_VALUES, VISIT_STATUS_VALUES,
+  appointmentStats, depositStats, statsByCustomerType, canConfirmShowUp, canSetVisitStatus, validateVisitStatus, appointmentPatchSchema, nearestByCustomer, newCustomerAppointmentIds, salesNotesOf, shownVisitStatus, matchesVisitStatus, BOOKING_STATUS_VALUES, NO_PURCHASE_REASON_VALUES, VISIT_STATUS_VALUES,
 } from "./appointments.ts";
 import { ARRIVED_STATUSES } from "./kpi.ts";
 
@@ -129,8 +129,14 @@ test("Số liệu Sales Management: đếm theo Status + cộng tiền thẻ (c�
     row("a", "done"), row("b", "in_progress"), row("c", "arrived"),
     row("d", "cancelled"), row("e", "rescheduled"), row("f", "waiting"),
   ], (r) => money[r.id]);
-  assert.deepEqual(s, { total: 6, arrived: 3, cancelled: 1, rescheduled: 1, waiting: 1, purchases: 2, bill: 5_500_000, upsale: 1_000_000, collected: 4_800_000, due: 1_000_000, avgOrder: 2_750_000 });
+  assert.deepEqual(s, { total: 6, arrived: 3, cancelled: 1, rescheduled: 1, waiting: 1, purchases: 2, bill: 5_500_000, upsale: 1_000_000, paid: 4_500_000, due: 1_000_000, avgOrder: 2_750_000 });
+  assert.equal(s.bill - s.paid, s.due); // Doanh số − Doanh thu = Công nợ, kể cả khi có thẻ phải trả lại khách
   assert.equal(appointmentStats([row("f", "waiting")], () => null).avgOrder, null); // chưa ai mua
+});
+
+test("Khách cọc: khách có 2 lịch chỉ đếm 1 lần", () => {
+  const deposits: Record<string, number | null> = { a: 500_000, b: 0, c: null, d: 200_000 };
+  assert.deepEqual(depositStats(["a", "a", "b", "c", "d", "x"].map((customer_id) => ({ customer_id })), (id) => deposits[id]), { customers: 2, amount: 700_000 });
 });
 
 test("Số liệu tách khách mới và khách cũ: hai phần cộng lại bằng tổng", () => {

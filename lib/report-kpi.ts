@@ -90,7 +90,7 @@ export function kpiResult(key: KpiKey, value: number, target: number) {
   return { met: kpiDef(key).down ? share <= 1 : share >= 1, share: Math.floor(share * 100 + 1e-9) / 100 };
 }
 
-/** Doanh thu tháng so với KPI, tính tới `asOf` (hôm nay, hoặc ngày cuối của tháng đã qua). */
+/** Doanh số tháng so với KPI, tính tới `asOf` (hôm nay, hoặc ngày cuối của tháng đã qua). */
 export function monthProgress(revenue: number, target: number | null, asOf: string) {
   const days = dayCount(monthOf(asOf), monthEnd(asOf));
   const passed = Number(asOf.slice(8));

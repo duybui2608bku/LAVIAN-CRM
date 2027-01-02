@@ -69,17 +69,17 @@ test("buildDays: Data theo ngày tạo khách, Booking + có cọc theo ngày t�
     ],
   }, Date.parse("2026-11-02T06:00:00Z"));
   assert.deepEqual(rows, [
-    { date: "2026-11-01", spend: 100, messages: 4, data: 2, bookings: 1, newBookings: 1, deposits: 1, due: 2, newDue: 0, scheduled: 1, arrivals: 0, cancelled: 1, rescheduled: 1, noShows: 0, purchases: 0, cards: 0, revenue: 0, collected: 0, debt: 0 },
-    { date: "2026-11-02", spend: 0, messages: 0, data: 1, bookings: 2, newBookings: 0, deposits: 0, due: 4, newDue: 1, scheduled: 0, arrivals: 2, cancelled: 0, rescheduled: 0, noShows: 1, purchases: 1, cards: 2, revenue: 800, collected: 500, debt: 300 },
+    { date: "2026-11-01", spend: 100, messages: 4, data: 2, bookings: 1, newBookings: 1, deposits: 1, due: 2, newDue: 0, scheduled: 1, arrivals: 0, cancelled: 1, rescheduled: 1, noShows: 0, purchases: 0, cards: 0, revenue: 0, paid: 0, collected: 0, debt: 0 },
+    { date: "2026-11-02", spend: 0, messages: 0, data: 1, bookings: 2, newBookings: 0, deposits: 0, due: 4, newDue: 1, scheduled: 0, arrivals: 2, cancelled: 0, rescheduled: 0, noShows: 1, purchases: 1, cards: 2, revenue: 800, paid: 500, collected: 500, debt: 300 },
   ]);
   const t = totals(rows);
   assert.deepEqual([t.costPerMessage, t.costPerBooking, t.costPerVisit, t.costPerArrival], [25, 100 / 3, 100 / 6, 50]);
   assert.equal(t.revenue, 800);
-  assert.equal(t.collected, 500);
-  assert.equal(t.avgOrder, 400); // Doanh thu / số thẻ
+  assert.deepEqual([t.paid, t.debt, t.collected], [500, 300, 500]);
+  assert.equal(t.avgOrder, 400); // Doanh số / số thẻ
   assert.equal(totals(rows.slice(0, 1)).avgOrder, null); // ngày không có đơn
   assert.equal(ratio(t.purchases, t.arrivals), 0.5); // tỉ lệ chốt
-  assert.equal(totals(rows, "IDR").adsPct, 0.125); // Chi tiêu / Doanh thu
+  assert.equal(totals(rows, "IDR").adsPct, 0.125); // Chi tiêu / Doanh số
   assert.equal(totals(rows, "VND", 1.6).adsPct, 0.078125); // 100 VND = 62,5 IDR
   assert.equal(t.adsPct, null); // không rõ loại tiền
   assert.equal(totals(rows.slice(0, 1), "IDR").adsPct, null); // ngày chưa có doanh thu
@@ -164,10 +164,7 @@ test("hoa hồng Sales = 0,5% tiền thực thu trong kỳ, hoàn tiền trừ n
     { at: "2026-11-03T03:00:00Z", amount: 3_000_000, seller: "Bình" },
     { at: "2026-10-31T16:59:00Z", amount: 5_000_000, seller: "Bình" }, // 23:59 VN 31/10 → ngoài kỳ
   ], "2026-11-01", "2026-11-30");
-  assert.deepEqual(rows, [
-    { seller: "An", collected: 9_000_000, commission: 45_000 },
-    { seller: "Bình", collected: 3_000_000, commission: 15_000 },
-  ]);
+  assert.deepEqual([...rows], [["An", 45_000], ["Bình", 15_000]]);
 });
 
 test("rankOf: bằng nhau cùng hạng, hạng sau nhảy số", () => {

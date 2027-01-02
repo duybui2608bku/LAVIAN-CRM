@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { Deposit } from "./cash.ts";
 import { salesReportScope } from "./permissions.ts";
 import { buildSalesReport, cardSeller, type SalesCard, type SalesVisit } from "./sales-report.ts";
 
@@ -16,8 +17,8 @@ const card = (c: Partial<SalesCard> & { id: string }): SalesCard => ({
 let n = 0;
 /** Mỗi lịch 1 khách khác nhau, có cọc nên mặc định không bị tính là không mua. */
 const visit = (v: Partial<SalesVisit> = {}): SalesVisit => ({ customer_id: `v${n++}`, customer: { deposit_amount: 1 }, scheduled_at: "2026-12-05T03:00:00Z", visit_status: "done", sales: an, ...v });
-const run = (cards: SalesCard[], visits: SalesVisit[] = [], only: string | null = null) => buildSalesReport({
-  from: "2026-12-01", to: "2026-12-31", prev: { from: "2026-10-31", to: "2026-11-30" }, today: "2026-12-17", cards, visits, staff: [an, binh], only,
+const run = (cards: SalesCard[], visits: SalesVisit[] = [], only: string | null = null, deposits: Deposit[] | null = null) => buildSalesReport({
+  from: "2026-12-01", to: "2026-12-31", prev: { from: "2026-10-31", to: "2026-11-30" }, today: "2026-12-17", cards, deposits, visits, staff: [an, binh], only,
 });
 
 test("cardSeller: Sales trên lịch, thiếu thì người tạo thẻ", () => {
@@ -81,7 +82,7 @@ test("không mua: vẫn là khách đến, đếm theo lý do trong kỳ, đúng
 test("không mua: có hẹn mà chưa có thẻ, trừ khách có cọc, lịch hôm nay / hôm qua, khách còn hẹn sau", () => {
   const w = (customer_id: string, v: Partial<SalesVisit> = {}) => visit({ customer_id, customer: { deposit_amount: 0 }, visit_status: "waiting", sales: null, ...v });
   const r = buildSalesReport({
-    from: "2026-12-01", to: "2026-12-17", prev: { from: "2026-11-14", to: "2026-11-30" }, today: "2026-12-17", staff: [an], only: null,
+    from: "2026-12-01", to: "2026-12-17", prev: { from: "2026-11-14", to: "2026-11-30" }, today: "2026-12-17", staff: [an], only: null, deposits: null,
     cards: [card({ id: "c", customer_id: "mua" })], oldBuyers: new Set(["mua-sheet"]),
     visits: [
       visit({ customer_id: "mua" }), w("mua", { scheduled_at: "2026-12-10T03:00:00Z" }), w("mua-sheet"),
@@ -97,6 +98,20 @@ test("không mua: có hẹn mà chưa có thẻ, trừ khách có cọc, lịch 
   assert.deepEqual([r.cur.noPurchase, r.cur.arrived, r.cur.expected, r.cur.cards], [4, 2, 5, 1]);
   assert.deepEqual(r.reasons, [{ reason: "none", n: 4 }]);
   assert.deepEqual(r.sellers.map((s) => [s.id, s.noPurchase, s.expected]), [["an", 1, 2], [null, 3, 3]]);
+});
+
+test("sổ cọc đổi Thực thu, không đổi hoa hồng: cọc tháng trước, cọc chưa mua thẻ", () => {
+  const cards = [card({ id: "a", deposit_used: 1_000_000, payments: [{ amount: 2_000_000, paid_at: "2026-12-06T03:00:00Z" }] })];
+  const deposits = [
+    { customer_id: "a", amount: 1_000_000, received_at: "2026-11-20T03:00:00Z" },
+    { customer_id: "chi-coc", amount: 300_000, received_at: "2026-12-07T03:00:00Z" },
+  ];
+  const before = run(cards), after = run(cards, [], null, deposits);
+  assert.deepEqual([before.cur.collected, before.cur.commission], [3_000_000, 15_000]);
+  assert.deepEqual([after.cur.collected, after.prev.collected, after.cur.commission, after.prev.commission], [2_300_000, 1_000_000, 15_000, 0]);
+  assert.deepEqual([after.cur.value, after.cur.paid, after.cur.debt], [5_000_000, 3_000_000, 2_000_000]);
+  assert.deepEqual(after.sellers.filter((s) => s.collected).map((s) => [s.id, s.collected]), [["an", 2_000_000], [null, 300_000]]);
+  assert.equal(run(cards, [], "an", deposits).cur.collected, 2_000_000); // Sales không thấy cọc chưa gán
 });
 
 test("Sales chỉ nhận số của mình", () => {

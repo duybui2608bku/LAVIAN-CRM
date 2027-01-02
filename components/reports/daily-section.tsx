@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 const GROUPS: readonly { name: string; stats: readonly Stat[] }[] = [
   { name: "Marketing", stats: ["spend", "messages", "costPerMessage", "adsPct"] },
   { name: "Telesales", stats: ["bookings", "newBookings", "oldBookings", "scheduled", "arrivals"] },
-  { name: "Sales", stats: ["purchases", "revenue", "collected", "avgOrder"] },
+  { name: "Sales", stats: ["purchases", "revenue", "paid", "collected", "avgOrder"] },
 ];
 /** Cột cuối, đứng riêng ngoài các nhóm: tính từ số của cả Marketing lẫn Telesales. */
 const RATE: Stat = "arrivalRate";

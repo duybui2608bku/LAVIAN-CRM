@@ -3,6 +3,7 @@ import { AppointmentsManager } from "@/components/appointments/appointments-mana
 import { openPage } from "@/lib/auth";
 import { canSetVisitStatus } from "@/lib/appointments";
 import { isSoldCard } from "@/lib/cards";
+import { loadDeposits } from "@/lib/deposits";
 import { instagramUsername } from "@/lib/customer-options";
 import { SHEET_ENABLED, withoutSheetNotes } from "@/lib/sheet-data";
 import { showSheetData } from "@/lib/sheet-data-server";
@@ -16,7 +17,7 @@ export default async function AppointmentsPage({ searchParams }: {
 }) {
   const db = await createClient();
   const showSheet = await showSheetData();
-  const [appointments, staff, services, params, profile, cardData] = await Promise.all([
+  const [appointments, staff, services, params, profile, cardData, deposits] = await Promise.all([
     // fetchAllResult: đọc đủ mọi trang (PostgREST trả tối đa 1000 dòng/lần), id làm khoá phụ để phân trang ổn định.
     fetchAllResult((a, b) => {
       const q = db.from("clinic_appointments").select("id,customer_id,scheduled_at,booking_confirm,checked_in,visit_status,no_purchase_reason,no_purchase_note,service_categories,staff_id,sales_id,technician_id,notes,sales_notes")
@@ -29,6 +30,7 @@ export default async function AppointmentsPage({ searchParams }: {
     searchParams,
     openPage("/appointments"),
     loadCards(db, showSheet), // thẻ liệu trình: cột Thẻ + Tài chính
+    loadDeposits<{ full_name: string; phone: string | null }>(db, { customer: "full_name, phone", source: showSheet ? "all" : "crm" }), // ô Thực thu
   ]);
   // Chỉ khách mà lịch hẹn đang tải tham chiếu (+ khách ở ?customer=) — không kéo cả bảng khách (~4.000 dòng, sheet cũ chiếm 85%).
   // Ô chọn khách ở form Tạo lịch hẹn tự tải danh sách đủ khi mở (loadPickCustomers).
@@ -62,6 +64,7 @@ export default async function AppointmentsPage({ searchParams }: {
     // Status được chọn: Sales/admin mọi trạng thái, Master chỉ "Đã thực hiện" (rỗng = không đổi được).
     visitChoices={VISIT_STATUSES.filter((s) => canSetVisitStatus(profile, s))}
     {...cardData}
+    deposits={deposits}
     cardMe={cardMe(profile)}
   />;
 }

@@ -31,8 +31,10 @@ export const TEAM_KEYS = Object.keys(TEAMS) as (keyof typeof TEAMS)[];
 type Tile = {
   stat: Stat; icon: React.ElementType; goals?: readonly KpiKey[];
   rate?: { of: Stat; key: "messages" | "bookings" | "due" | "closed" | "arrivals"; bar?: true };
-  share?: { stat?: Stat; of: Stat; key: "deposits" | "revenue"; bar?: true };
+  share?: { stat?: Stat; of: Stat; key: "deposits"; bar?: true };
   parts?: readonly Stat[];
+  /** Dòng phụ luôn hiện, kể cả khi `SHOW_TILE_DETAILS` tắt. */
+  pin?: true;
 };
 const ROWS: Record<keyof typeof TEAMS, readonly Tile[]> = {
   tele: [
@@ -46,8 +48,8 @@ const ROWS: Record<keyof typeof TEAMS, readonly Tile[]> = {
   ],
   sales: [
     { stat: "revenue", icon: ReceiptText, goals: ["revenue"] },
-    { stat: "collected", icon: HandCoins, share: { of: "revenue", key: "revenue" }, goals: ["collected"] },
-    { stat: "debt", icon: Wallet, share: { of: "revenue", key: "revenue" } },
+    { stat: "paid", icon: Wallet, parts: ["debt"], pin: true },
+    { stat: "collected", icon: HandCoins, goals: ["collected"] },
     { stat: "avgOrder", icon: Calculator, goals: ["avgOrder"] },
     { stat: "arrivals", icon: CircleCheck, rate: { of: "due", key: "due", bar: true }, goals: ["arrivals", "showRate"] },
     { stat: "purchases", icon: ShoppingBag, rate: { of: "arrivals", key: "closed", bar: true }, goals: ["purchases", "closeRate"] },
@@ -108,9 +110,9 @@ export function ReportOverview({ report, cur, prev, from, to, pending }: {
     );
   };
 
-  /** Tăng, giảm so với kỳ trước. Công nợ không so: thẻ kỳ trước đã có thêm thời gian để trả. */
+  /** Tăng, giảm so với kỳ trước. */
   const deltaOf = (s: Stat) => {
-    const delta = s === "debt" ? null : change(cur?.[s] ?? null, prev?.[s] ?? null);
+    const delta = change(cur?.[s] ?? null, prev?.[s] ?? null);
     if (delta == null) return null;
     const lower = has(LOWER_IS_BETTER, s) || s === "broken" || s === "notBought";
     const good = delta === 0 || s === "spend" ? null : lower ? delta < 0 : delta > 0;
@@ -184,7 +186,7 @@ export function ReportOverview({ report, cur, prev, from, to, pending }: {
                   return (
                     <StatCard key={stat} icon={tile.icon} iconTone={right ? "primary" : tone} label={t(`metric.${stat}`)}
                       value={<span className="block text-[clamp(12px,13cqw,1em)]">{valueOf(stat)}{rateOf(tile)}</span>}
-                      hint={!SHOW_TILE_DETAILS ? delta : fill == null && !text && !delta && !reached.length ? null : (
+                      hint={!SHOW_TILE_DETAILS ? (tile.pin && text ? <span className="flex flex-wrap items-center justify-between gap-x-2 tabular-nums">{delta}<span>{text}</span></span> : delta) : fill == null && !text && !delta && !reached.length ? null : (
                         <span className="flex flex-col gap-1 tabular-nums">
                           {fill == null ? null : <Bar share={fill} tone={right ? "bg-primary" : bar} label={t(`metric.${stat}`)} />}
                           {text || delta ? <span className="flex flex-wrap items-center justify-between gap-x-1 sm:flex-nowrap"><span className="min-w-0 sm:truncate" title={text ?? undefined}>{text}</span>{delta}</span> : null}
@@ -215,7 +217,7 @@ function Bar({ share, label, tone }: { share: number; label: string; tone: strin
   );
 }
 
-/** Doanh thu tháng so với KPI (tháng của ngày cuối kỳ đang lọc): 1 dòng, nằm cùng hàng với ô ngày. Hẹp hơn 800px thì tự xuống hàng riêng. */
+/** Doanh số tháng so với KPI (tháng của ngày cuối kỳ đang lọc): 1 dòng, nằm cùng hàng với ô ngày. Hẹp hơn 800px thì tự xuống hàng riêng. */
 export function MonthGoal({ report, pending, onSetKpi }: {
   report: Report | null; pending: boolean;
   /** Mở form Đặt KPI; không truyền = không có quyền. */

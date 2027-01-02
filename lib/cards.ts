@@ -40,6 +40,9 @@ export function cardMoney(card: MoneyCard) {
   return { value, collected: paid, due: value - paid };
 }
 
+/** Doanh thu của thẻ = Doanh số − Công nợ (tiền phải trả lại khách không tính) → Doanh số − Doanh thu luôn bằng Công nợ. */
+export const paidOf = ({ value, due }: { value: number; due: number }) => value - Math.max(due, 0);
+
 /** Thẻ còn tính là đã mua: chưa huỷ và chưa hoàn hết tiền (hoàn một phần vẫn là đã mua). */
 export const isSoldCard = (card: Pick<MoneyCard, "deposit_used" | "payments" | "refund_amount"> & { cancelled_at: string | null }) =>
   !card.cancelled_at && (card.refund_amount == null || cardMoney({ ...card, items: [] }).collected > 0);

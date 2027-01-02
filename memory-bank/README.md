@@ -77,6 +77,11 @@ Tiêu đề: `### YYYY-MM-DD — <tiêu đề ngắn>` — kèm 3 gạch đầu 
 - Change còn mở trong `openspec/changes/` đa số chỉ thiếu ô xem trên trình duyệt; đủ 2 tuần chạy thật thì lưu trữ.
 
 ## Nhật ký session
+### 2027-01-02 — Định nghĩa lại Doanh số, Doanh thu, Thực thu; sổ cọc có ngày nhận (openspec money-metrics-redefine)
+- **Thay đổi:** Doanh số = toàn bộ bill của thẻ (trước tên Doanh thu); Doanh thu = tiền đã thu của chính các thẻ đó; Thực thu = mọi tiền nhận trong kỳ theo ngày nhận (cọc, thu ở thẻ, trả nợ), trừ hoàn, cọc tính 1 lần. Áp dụng Quản lý bán hàng (12 ô theo demo, thêm Khách cọc), Báo cáo, Báo cáo Sales, trợ lý. Hoa hồng và KPI doanh số đã đặt không đổi.
+- **File ảnh hưởng:** `supabase/migrations/20270102150000_customer_deposits.sql`, `lib/{cash,deposits,cards,kpi,appointments,reports,sales-report,assistant-data,assistant-knowledge}.ts` (+ test), `app/(app)/{appointments/page.tsx,reports/actions.ts,cards/report/actions.ts}`, `components/appointments/appointments-manager.tsx`, `components/reports/{report-overview,sales-report-view,daily-section}.tsx`, `messages/*.json`, `supabase/checks/money.sql`
+- **Còn dở / ghi chú:** CHƯA chạy migration trên DB thật; chạy trước khi đưa app lên. Chưa chạy thì Thực thu tạm tính cọc vào ngày bán thẻ. Khoá `revenue` trong mã và `report_kpis` là Doanh số. Chưa xem trên trình duyệt.
+
 ### 2027-01-02 — Hiệu suất cá nhân: Lịch hẹn, Khách đến theo ngày hẹn, thêm 2 ô trong ngày (openspec performance-same-day-stats)
 - **Thay đổi:** tab Tổng quan có 12 ô. Lịch hẹn, Khách đến, mua, đổi, huỷ, chưa đến đếm mọi lịch có ngày hẹn trong kỳ (trước chỉ tính Booking tạo trong kỳ); thêm Lịch hẹn trong ngày, Khách đến trong ngày = lịch tạo đúng ngày hẹn. Biểu đồ, Báo cáo lịch hẹn, Chi tiết từng ngày, bảng Hiệu suất nhân viên Telesales (cả ở Báo cáo Telesales, Báo cáo) theo cùng cách đếm; bỏ `scheduledIn`.
 - **File ảnh hưởng:** `lib/{telesales-personal,telesales-report,kpi,assistant-knowledge}.ts` (+ test), `app/(app)/customers/performance/actions.ts`, `components/reports/telesales-personal-view.tsx`, `messages/*.json`
