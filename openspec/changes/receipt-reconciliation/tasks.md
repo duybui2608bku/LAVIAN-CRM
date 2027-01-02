@@ -1,0 +1,6 @@
+- [x] 1 Migration `cash_receipts`, gỡ bảng cũ
+- [x] 2 `lib/reconcile.ts` và test
+- [x] 3 Ô số, bảng, form nhập, 3 ngôn ngữ
+- [x] 4 Gỡ sổ thu chi, kiến thức trợ lý, memory bank
+- [x] 5 Chạy migration trên DB thật
+- [ ] 6 Xem trên trình duyệt

@@ -323,8 +323,7 @@
     "upsellHistory": "Riwayat upsell",
     "masterReport": "Laporan Master",
     "ratings": "Penilaian pelanggan",
-    "finance": "Laporan keuangan",
-    "expenses": "Pengeluaran lain"
+    "finance": "Laporan keuangan"
   },
   "errors": {
     "notFoundTitle": "Halaman tidak ditemukan",
@@ -695,8 +694,16 @@
     "trend": "Per hari",
     "noData": "Belum ada data",
     "daily": "Rincian harian",
-    "period": { "month": "Bulan", "quarter": "Kuartal", "custom": "Kustom" },
-    "dailyTotal": { "month": "Total bulan", "quarter": "Total kuartal", "custom": "Total" },
+    "period": {
+      "month": "Bulan",
+      "quarter": "Kuartal",
+      "custom": "Kustom"
+    },
+    "dailyTotal": {
+      "month": "Total bulan",
+      "quarter": "Total kuartal",
+      "custom": "Total"
+    },
     "showMore": "Lihat lagi ({n})",
     "showLess": "Tampilkan lebih sedikit",
     "date": "Tanggal",
@@ -847,7 +854,10 @@
     "daily": "Detail harian",
     "date": "Tanggal",
     "empty": "Belum ada data pada periode ini",
-    "group": { "booking": "Booking", "results": "Janji temu & hasil" },
+    "group": {
+      "booking": "Booking",
+      "results": "Janji temu & hasil"
+    },
     "dayCount": "{n} hari",
     "exportCsv": "Ekspor CSV"
   },
@@ -2246,51 +2256,32 @@
     "low": "2 bintang ke bawah"
   },
   "finance": {
-    "daily": "Buku kas harian",
+    "reconcile": "Rekonsiliasi penerimaan",
+    "toCheck": "{n} perlu dicek",
+    "method": "Metode",
+    "ledger": "Tercatat",
+    "pendingStart": "Tertunda awal",
+    "pendingEnd": "Tertunda akhir",
+    "fee": "Biaya dipotong",
+    "expected": "Perkiraan masuk",
+    "received": "Diterima",
+    "diff": "Selisih",
+    "statusLabel": "Status",
+    "status": {
+      "match": "Cocok",
+      "short": "Kurang",
+      "over": "Lebih"
+    },
+    "missing": "{n} hari belum diisi",
+    "enter": "Isi uang diterima",
+    "pendingDay": "Masih tertunda di akhir hari",
     "date": "Tanggal",
-    "open": "Saldo awal",
-    "ads": "Biaya Ads",
-    "other": "Pengeluaran lain",
-    "out": "Total keluar",
-    "net": "Masuk − keluar",
-    "close": "Saldo akhir",
-    "wholePeriod": "Seluruh periode",
-    "periodOpen": "Saldo awal periode",
-    "periodNet": "Arus kas bersih",
-    "periodClose": "Saldo akhir periode",
-    "detail": "Detail",
-    "setOpening": "Isi saldo awal bulan",
-    "month": "Bulan",
-    "openingAt": "Uang yang ada di awal {day}",
-    "noOpening": "Saldo awal bulan belum diisi, jadi saldo kas belum bisa dihitung.",
+    "ads": "Biaya iklan",
     "saved": "Tersimpan",
-    "deleted": "Terhapus",
-    "delete": "Hapus",
-    "deleteConfirm": "Hapus pengeluaran ini?",
-    "required": "Mohon isi bagian ini.",
-    "addExpense": "Tambah pengeluaran",
-    "editExpense": "Ubah pengeluaran",
-    "noExpenses": "Belum ada pengeluaran",
-    "categoryLabel": "Kategori",
-    "amount": "Jumlah",
-    "content": "Keterangan",
     "receipt": {
-      "cash": "Tunai",
       "bank": "Transfer bank",
       "card": "Kartu",
-      "deposit": "Deposit",
-      "refund": "Pengembalian dana"
-    },
-    "category": {
-      "salary": "Gaji",
-      "commission": "Komisi, bonus",
-      "rent": "Sewa tempat",
-      "utilities": "Listrik, air, internet",
-      "supplies": "Bahan, kosmetik",
-      "equipment": "Peralatan, perbaikan",
-      "marketing": "Marketing selain Ads",
-      "tax": "Pajak, biaya",
-      "other": "Lainnya"
+      "cash": "Tunai"
     }
   }
 }

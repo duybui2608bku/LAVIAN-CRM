@@ -323,8 +323,7 @@
     "upsellHistory": "Lịch sử bán thêm",
     "masterReport": "Báo cáo Master",
     "ratings": "Đánh giá của khách",
-    "finance": "Báo cáo tài chính",
-    "expenses": "Chi khác"
+    "finance": "Báo cáo tài chính"
   },
   "errors": {
     "notFoundTitle": "Không tìm thấy trang",
@@ -695,8 +694,16 @@
     "trend": "Theo ngày",
     "noData": "Chưa có dữ liệu",
     "daily": "Chi tiết từng ngày",
-    "period": { "month": "Tháng", "quarter": "Quý", "custom": "Tùy chọn" },
-    "dailyTotal": { "month": "Tổng tháng", "quarter": "Tổng quý", "custom": "Tổng" },
+    "period": {
+      "month": "Tháng",
+      "quarter": "Quý",
+      "custom": "Tùy chọn"
+    },
+    "dailyTotal": {
+      "month": "Tổng tháng",
+      "quarter": "Tổng quý",
+      "custom": "Tổng"
+    },
     "showMore": "Xem thêm ({n})",
     "showLess": "Thu gọn",
     "date": "Ngày",
@@ -847,7 +854,10 @@
     "daily": "Chi tiết từng ngày",
     "date": "Ngày",
     "empty": "Chưa có số liệu trong kỳ",
-    "group": { "booking": "Booking", "results": "Lịch hẹn & kết quả" },
+    "group": {
+      "booking": "Booking",
+      "results": "Lịch hẹn & kết quả"
+    },
     "dayCount": "{n} ngày",
     "exportCsv": "Xuất CSV"
   },
@@ -2246,51 +2256,32 @@
     "low": "Từ 2 sao trở xuống"
   },
   "finance": {
-    "daily": "Sổ thu chi theo ngày",
+    "reconcile": "Đối chiếu tiền thu",
+    "toCheck": "{n} khoản cần kiểm tra",
+    "method": "Phương thức",
+    "ledger": "Thu sổ sách",
+    "pendingStart": "Chờ đầu kỳ",
+    "pendingEnd": "Chờ cuối kỳ",
+    "fee": "Phí đã trừ",
+    "expected": "Dự kiến về",
+    "received": "Thực nhận",
+    "diff": "Chênh lệch",
+    "statusLabel": "Trạng thái",
+    "status": {
+      "match": "Khớp",
+      "short": "Thiếu",
+      "over": "Thừa"
+    },
+    "missing": "Chưa nhập {n} ngày",
+    "enter": "Nhập thực nhận",
+    "pendingDay": "Còn chờ về cuối ngày",
     "date": "Ngày",
-    "open": "Tồn đầu",
-    "ads": "Chi Ads",
-    "other": "Chi khác",
-    "out": "Tổng chi",
-    "net": "Thu − chi",
-    "close": "Tồn cuối",
-    "wholePeriod": "Cả kỳ",
-    "periodOpen": "Tồn đầu kỳ",
-    "periodNet": "Dòng tiền ròng",
-    "periodClose": "Tồn cuối kỳ",
-    "detail": "Chi tiết",
-    "setOpening": "Nhập tồn đầu tháng",
-    "month": "Tháng",
-    "openingAt": "Tiền đang có đầu ngày {day}",
-    "noOpening": "Chưa nhập tồn đầu tháng nên chưa tính được tồn quỹ.",
+    "ads": "Chi phí Ads",
     "saved": "Đã lưu",
-    "deleted": "Đã xoá",
-    "delete": "Xoá",
-    "deleteConfirm": "Xoá khoản chi này?",
-    "required": "Vui lòng nhập mục này.",
-    "addExpense": "Thêm khoản chi",
-    "editExpense": "Sửa khoản chi",
-    "noExpenses": "Chưa có khoản chi nào",
-    "categoryLabel": "Danh mục",
-    "amount": "Số tiền",
-    "content": "Nội dung",
     "receipt": {
-      "cash": "Tiền mặt",
       "bank": "Chuyển khoản",
       "card": "Cà thẻ",
-      "deposit": "Tiền cọc",
-      "refund": "Hoàn tiền"
-    },
-    "category": {
-      "salary": "Lương",
-      "commission": "Hoa hồng, thưởng",
-      "rent": "Mặt bằng",
-      "utilities": "Điện, nước, internet",
-      "supplies": "Vật tư, mỹ phẩm",
-      "equipment": "Thiết bị, sửa chữa",
-      "marketing": "Marketing ngoài Ads",
-      "tax": "Thuế, phí",
-      "other": "Khác"
+      "cash": "Tiền mặt"
     }
   }
 }
