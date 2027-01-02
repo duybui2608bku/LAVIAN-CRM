@@ -68,7 +68,7 @@ test("thẻ số liệu: booking theo ngày tạo, khách đến theo ngày hẹ
   const r = buildTelesalesReport({ ...RANGE, appointments, fb, staff: STAFF, sold: new Set() });
 
   assert.deepEqual(r.cur, {
-    messages: 30, bookings: 3, newBookings: 1, confirmed: 1, cancelled: 1, rescheduled: 1, scheduled: 1, arrived: 1, arrivedSameDay: 0,
+    messages: 30, bookings: 3, newBookings: 1, confirmed: 1, cancelled: 1, rescheduled: 1, scheduled: 2, arrived: 1, arrivedSameDay: 0,
   });
   assert.deepEqual(r.prev, {
     messages: 12, bookings: 1, newBookings: 0, confirmed: 1, cancelled: 0, rescheduled: 0, scheduled: 0, arrived: 0, arrivedSameDay: 0,
@@ -129,8 +129,8 @@ test("kết quả lịch hẹn: mỗi lịch đúng 1 cột; Khách mua chỉ t�
   const sold = new Set([0, 1, 4, 8].map((i) => appointments[i].id)); // 4 = lịch huỷ, 8 = ngoài kỳ
   const r = buildTelesalesReport({ ...RANGE, appointments, fb: null, staff: STAFF, sold });
   const [s] = r.staff;
-  assert.deepEqual([s.bookings, r.cur.scheduled, r.cur.arrived], [9, 8, 5]); // thẻ Đã đến vẫn gồm Booking kỳ trước
-  assert.deepEqual([s.scheduled, s.arrived, s.cancelled, s.rescheduled, s.waiting, s.bought], [8, 4, 1, 2, 1, 2]);
+  assert.deepEqual([s.bookings, r.cur.scheduled, r.cur.arrived], [9, 9, 5]); // Lịch hẹn, Khách đến gồm Booking kỳ trước
+  assert.deepEqual([s.scheduled, s.arrived, s.cancelled, s.rescheduled, s.waiting, s.bought], [9, 5, 1, 2, 1, 2]);
   assert.equal(s.arrived + s.cancelled + s.rescheduled + s.waiting, s.scheduled);
 });
 

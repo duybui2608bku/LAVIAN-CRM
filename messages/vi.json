@@ -828,6 +828,8 @@
     "team": "Cả đội",
     "deposits": "Booking có cọc",
     "scheduled": "Lịch hẹn",
+    "scheduledSameDay": "Lịch hẹn trong ngày",
+    "arrivedSameDay": "Khách đến trong ngày",
     "sameDay": "{n} đến trong ngày",
     "bought": "Khách mua",
     "outcome": {

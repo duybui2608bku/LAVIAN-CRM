@@ -4,7 +4,7 @@ import * as React from "react";
 import { Alert, Tooltip } from "antd";
 import dayjs from "dayjs";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeftRight, Bookmark, CalendarDays, ChartColumn, ClipboardList, Clock, CreditCard, Gauge, Inbox, MessageSquareText, ShoppingBag, Star, UserCheck, X } from "lucide-react";
+import { ArrowLeftRight, Bookmark, CalendarCheck, CalendarDays, ChartColumn, ClipboardList, Clock, CreditCard, Gauge, Inbox, MessageSquareText, ShoppingBag, Star, UserCheck, Users, X } from "lucide-react";
 
 import { getPersonalData, type PersonalData } from "@/app/(app)/customers/performance/actions";
 import { ClearableSelect } from "@/components/common/clearable-select";
@@ -95,7 +95,7 @@ export function TelesalesPersonalView({ staff, initialStaff, initialRange, initi
       {result.error ? <Alert type="error" showIcon title={result.error} /> : null}
 
       <div className={cn("fade-load flex flex-col gap-4", pending && "is-loading")}>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-5 compact:gap-2">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6 compact:gap-2">
           <StatCard label={t("messages")} icon={MessageSquareText} loading={!smax} value={fromSmax(messages)}
             hint={smax?.data ? `${num(smax.data.ig.conversations)} Instagram · ${num(smax.data.wa.conversations)} WhatsApp` : BLANK} />
           <StatCard label={t("potential")} icon={Star} loading={!smax} value={fromSmax(potential)} hint={share("ofMessages", potential, messages) ?? BLANK} />
@@ -103,7 +103,9 @@ export function TelesalesPersonalView({ staff, initialStaff, initialRange, initi
           <StatCard label={t("deposits")} icon={CreditCard} iconTone="success" value={count(cur?.deposits)} hint={share("ofBookings", cur?.deposits, cur?.bookings) ?? BLANK} />
           <StatCard label={t("scheduled")} icon={CalendarDays} value={count(cur?.scheduled)}
             hint={cur ? t("confirmSplit", { yes: num(cur.confirmed), no: num(cur.scheduled - cur.confirmed) }) : BLANK} />
-          <StatCard label={t("outcome.arrived")} icon={UserCheck} iconTone="success" value={count(cur?.arrived)} hint={cur ? t("sameDay", { n: num(cur.sameDay) }) : BLANK} />
+          <StatCard label={t("scheduledSameDay")} icon={CalendarCheck} value={count(cur?.scheduledSameDay)} hint={share("ofScheduled", cur?.scheduledSameDay, cur?.scheduled) ?? BLANK} />
+          <StatCard label={t("outcome.arrived")} icon={Users} iconTone="success" value={count(cur?.arrived)} hint={share("ofScheduled", cur?.arrived, cur?.scheduled) ?? BLANK} />
+          <StatCard label={t("arrivedSameDay")} icon={UserCheck} iconTone="success" value={count(cur?.sameDay)} hint={share("ofArrived", cur?.sameDay, cur?.arrived) ?? BLANK} />
           <StatCard label={t("bought")} icon={ShoppingBag} iconTone="success" value={count(cur?.bought)} hint={share("ofArrived", cur?.bought, cur?.arrived) ?? BLANK} />
           <StatCard label={t("outcome.rescheduled")} icon={ArrowLeftRight} iconTone="warning" value={count(cur?.rescheduled)} hint={share("ofScheduled", cur?.rescheduled, cur?.scheduled) ?? BLANK} />
           <StatCard label={t("outcome.cancelled")} icon={X} iconTone="destructive" value={count(cur?.cancelled)} hint={share("ofScheduled", cur?.cancelled, cur?.scheduled) ?? BLANK} />
