@@ -408,17 +408,16 @@ Hoàn và huỷ:
   {
     id: "finance",
     href: "/finance",
-    overview: "{nav.finance}: sổ thu chi theo ngày và tồn quỹ, dành cho quản trị viên. Trang con {nav.expenses} để nhập các khoản chi ngoài quảng cáo.",
+    overview: "{nav.finance}: doanh số, doanh thu, công nợ, thực thu, chi phí quảng cáo và bảng {finance.reconcile}, dành cho quản trị viên.",
     detail: `
-- Chỉ nhập hai thứ: tồn đầu tháng (nút "{finance.setOpening}", mỗi tháng một lần) và {nav.expenses}. Còn lại tự tính. Mở ra là tháng này, đổi kỳ ở ô ngày (tối đa 366 ngày), tính tới hôm nay.
-- Tồn đầu tháng là toàn bộ tiền đang có lúc bắt đầu ngày 1, trước khi thu chi của ngày đó. Tháng không nhập thì lấy {finance.close} của tháng trước chạy tiếp; tháng có nhập thì dùng số đã nhập, nên có thể lệch với {finance.close} ngày cuối tháng trước. Muốn bỏ số đã nhập thì xoá trống rồi lưu.
-- {finance.close} = {finance.open} + {salesReport.collected} − {finance.ads} − {finance.other}, rồi thành {finance.open} của ngày sau. {finance.out} = {finance.ads} + {finance.other}. {finance.net} = {salesReport.collected} − {finance.out}.
-- {salesReport.collected} tính giống trang {nav.reports} và {nav.salesReport}: mọi tiền nhận theo ngày nhận, gồm cọc, trừ tiền hoàn. {finance.ads} lấy từ Facebook, đổi sang Rupiah.
-- {finance.open}, {finance.close} hiện gạch ngang: chưa nhập tồn đầu tháng cho tháng đó hay tháng nào trước đó, hoặc Facebook đang lỗi nên không biết {finance.ads}.
-- {finance.detail} ở mỗi ngày: tiền thu theo phương thức (cọc là dòng riêng vì CRM không ghi khách cọc bằng cách nào) và từng khoản chi.
-- {salesReport.value}, {salesReport.paid}, {salesReport.due} dưới các ô số là của thẻ tạo trong kỳ.
-- {nav.expenses}: bấm "{finance.addExpense}", chọn {finance.date}, {finance.categoryLabel}, {finance.amount} (Rupiah), {finance.content}. Khoản chi tự cộng vào cột {finance.other} đúng ngày đó. Bấm icon cạnh ngày để sửa hoặc xoá. Không nhập tiền quảng cáo Facebook ở đây vì đã có ở cột {finance.ads}.
-- Trang không có tiền thực về tài khoản, tiền chờ về, phí cà thẻ, đối chiếu sao kê: CRM không có các số đó.`,
+- Mở ra là tháng này, đổi kỳ ở ô ngày (tối đa 366 ngày), tính tới hôm nay.
+- {salesReport.value}, {salesReport.paid} là của thẻ tạo trong kỳ. {salesReport.dueNow} là số còn nợ của mọi thẻ, không theo kỳ. {salesReport.collected} là mọi tiền nhận theo ngày nhận, gồm cọc, trừ tiền hoàn. Tính giống trang {nav.salesReport}. {finance.ads} lấy từ Facebook, đổi sang Rupiah; hiện gạch ngang là Facebook đang lỗi.
+- Nhập tiền thật về: bấm "{finance.enter}", chọn {finance.date}, nhập {finance.received}, {finance.fee}, {finance.pendingDay} cho từng phương thức (Rupiah), lấy theo sao kê ngân hàng và tiền mặt kiểm đếm. Chỉ chọn được ngày trong kỳ đang xem. Ngày có hoàn tiền thì nhập số đã trừ tiền hoàn. Xoá trống hết các ô của một phương thức rồi lưu là bỏ số đã nhập.
+- {finance.ledger} = tiền CRM ghi nhận theo phương thức, đã trừ tiền hoàn. Tiền cọc tính vào {finance.receipt.bank} vì CRM không ghi khách cọc bằng cách nào, nên khách cọc tiền mặt sẽ làm lệch hai dòng.
+- {finance.expected} = {finance.ledger} + {finance.pendingStart} − {finance.pendingEnd} − {finance.fee}. {finance.diff} = {finance.received} − {finance.expected}.
+- {finance.pendingStart} là số chờ về ở lần nhập gần nhất trước kỳ; {finance.pendingEnd} là số chờ về ở lần nhập gần nhất tới cuối kỳ.
+- {finance.statusLabel}: {finance.status.match} = không lệch, {finance.status.short} = nhận ít hơn dự kiến, {finance.status.over} = nhận nhiều hơn. Còn ngày có thu mà chưa nhập thì báo số ngày chưa nhập, lúc đó {finance.diff} chưa phải là thiếu tiền thật.
+- Sổ thu chi theo ngày, tồn quỹ và trang Chi khác đã bỏ từ 02/01/2027.`,
   },
   {
     id: "sales_report",

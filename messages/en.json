@@ -323,8 +323,7 @@
     "upsellHistory": "Upsell history",
     "masterReport": "Master report",
     "ratings": "Customer ratings",
-    "finance": "Financial report",
-    "expenses": "Other expenses"
+    "finance": "Financial report"
   },
   "errors": {
     "notFoundTitle": "Page not found",
@@ -695,8 +694,16 @@
     "trend": "By day",
     "noData": "No data yet",
     "daily": "Daily breakdown",
-    "period": { "month": "Month", "quarter": "Quarter", "custom": "Custom" },
-    "dailyTotal": { "month": "Month total", "quarter": "Quarter total", "custom": "Total" },
+    "period": {
+      "month": "Month",
+      "quarter": "Quarter",
+      "custom": "Custom"
+    },
+    "dailyTotal": {
+      "month": "Month total",
+      "quarter": "Quarter total",
+      "custom": "Total"
+    },
     "showMore": "Show more ({n})",
     "showLess": "Show less",
     "date": "Date",
@@ -847,7 +854,10 @@
     "daily": "Daily details",
     "date": "Date",
     "empty": "No data in this period",
-    "group": { "booking": "Bookings", "results": "Appointments & results" },
+    "group": {
+      "booking": "Bookings",
+      "results": "Appointments & results"
+    },
     "dayCount": "{n, plural, one {# day} other {# days}}",
     "exportCsv": "Export CSV"
   },
@@ -2246,51 +2256,32 @@
     "low": "2 stars or lower"
   },
   "finance": {
-    "daily": "Daily cash book",
+    "reconcile": "Receipt reconciliation",
+    "toCheck": "{n, plural, one {# item} other {# items}} to check",
+    "method": "Method",
+    "ledger": "Recorded",
+    "pendingStart": "Opening pending",
+    "pendingEnd": "Closing pending",
+    "fee": "Fees deducted",
+    "expected": "Expected",
+    "received": "Received",
+    "diff": "Difference",
+    "statusLabel": "Status",
+    "status": {
+      "match": "Matched",
+      "short": "Short",
+      "over": "Over"
+    },
+    "missing": "{n, plural, one {# day} other {# days}} not entered",
+    "enter": "Enter received money",
+    "pendingDay": "Still pending at day end",
     "date": "Date",
-    "open": "Opening",
-    "ads": "Ads spend",
-    "other": "Other expenses",
-    "out": "Total out",
-    "net": "In − out",
-    "close": "Closing",
-    "wholePeriod": "Whole period",
-    "periodOpen": "Opening balance",
-    "periodNet": "Net cash flow",
-    "periodClose": "Closing balance",
-    "detail": "Details",
-    "setOpening": "Set month opening",
-    "month": "Month",
-    "openingAt": "Cash on hand at the start of {day}",
-    "noOpening": "No month opening has been entered, so balances cannot be calculated.",
+    "ads": "Ad spend",
     "saved": "Saved",
-    "deleted": "Deleted",
-    "delete": "Delete",
-    "deleteConfirm": "Delete this expense?",
-    "required": "Please fill this in.",
-    "addExpense": "Add expense",
-    "editExpense": "Edit expense",
-    "noExpenses": "No expenses yet",
-    "categoryLabel": "Category",
-    "amount": "Amount",
-    "content": "Description",
     "receipt": {
-      "cash": "Cash",
       "bank": "Bank transfer",
       "card": "Card",
-      "deposit": "Deposit",
-      "refund": "Refunds"
-    },
-    "category": {
-      "salary": "Salaries",
-      "commission": "Commission, bonus",
-      "rent": "Rent",
-      "utilities": "Electricity, water, internet",
-      "supplies": "Supplies, cosmetics",
-      "equipment": "Equipment, repairs",
-      "marketing": "Marketing besides ads",
-      "tax": "Tax, fees",
-      "other": "Other"
+      "cash": "Cash"
     }
   }
 }
